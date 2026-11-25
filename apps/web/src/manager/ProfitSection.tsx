@@ -20,13 +20,12 @@ import { translate } from '../i18n/I18n';
 import { KIND_LABEL, PRODUCTS, money } from './model';
 
 /**
- * D-20 "Foyda va narx": the overall profit %, how a board is charged (D-48: by area with the
- * waste % or by the whole sheets of the raskroy), and what the customer pays for each product's
+ * D-20 "Foyda va narx": the overall profit %, how a board is charged (D-56: always the whole
+ * sheets of the raskroy x the sheet price), and what the customer pays for each product's
  * default model with the list being edited (before saving), with its sheets per board; the
  * nearest LESTER models of dafna.uz priced the same way to compare.
  */
 export function ProfitSection({ list, edit }: { list: PriceList; edit: (l: PriceList) => void }) {
-  const billing = list.boardBilling ?? 'area';
   return (
     <section className="mgr-section" data-testid="mgr-profit">
       <header className="mgr-section-head">
@@ -58,54 +57,13 @@ export function ProfitSection({ list, edit }: { list: PriceList; edit: (l: Price
       <div className="mgr-card mgr-profit" data-testid="mgr-billing">
         <div className="mgr-field">
           <span>Plita (list) narxi qanday hisoblanadi</span>
-          <div className="segmented" role="radiogroup" aria-label="Plita narxi">
-            {(
-              [
-                ['area', "m² bo'yicha + chiqindi"],
-                ['sheets', "Butun listlar bo'yicha (raskroy)"],
-              ] as const
-            ).map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={billing === v}
-                className={billing === v ? 'segment active' : 'segment'}
-                onClick={() => edit({ ...list, boardBilling: v })}
-                data-testid={`mgr-billing-${v}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
           <p className="mgr-note">
-            {billing === 'area'
-              ? "Mahsulot detallarining maydoni × chiqindi foizi. Qolgan bo'laklar keyingi buyurtmalarga ishlatiladi deb hisoblanadi."
-              : "Har bir plita uchun raskroy qilinadi (arra 4 mm, list cheti 10 mm, yog'och tekstura bo'ylab) va butun listlar soni × list narxi olinadi. Kichik mahsulotlar qimmatlashadi: qolgan bo'lak mijozga tushadi."}
+            Har bir mahsulot uchun raskroy qilinadi (list 2800 × 2070 yoki plitaga kiritilgan
+            o&apos;lcham, arra 4 mm, list cheti 10 mm, yog&apos;och tekstura bo&apos;ylab) va{' '}
+            <strong>ketgan butun listlar soni × list narxi</strong> olinadi. List narxi kiritilmagan
+            plitada: m² narxi × list maydoni. Har bir plita nechta list olishi pastdagi jadvalda.
           </p>
         </div>
-        {billing === 'area' && (
-          <label className="mgr-field">
-            <span>Chiqindi (kesishdan qoladigan bo&apos;laklar)</span>
-            <span className="mgr-input">
-              <input
-                type="number"
-                min={0}
-                max={100}
-                step={1}
-                value={Math.round((list.wasteFactor - 1) * 100)}
-                onChange={(e) =>
-                  edit({
-                    ...list,
-                    wasteFactor: 1 + Math.min(100, Math.max(0, Number(e.target.value))) / 100,
-                  })
-                }
-                data-testid="mgr-waste"
-              />
-              <em>%</em>
-            </span>
-          </label>
-        )}
       </div>
       <Preview list={list} />
       <LesterCompare list={list} />
@@ -149,7 +107,14 @@ function priced(t: Template, params: Params, list: PriceList) {
   const catalog = catalogForTemplate(t);
   const nests = nestBoards(result, (id) => sheetSizeOf(id, list), catalog);
   const sheets = Object.fromEntries(nests.map((n) => [n.material, n.nest.sheets.length]));
-  const r = computePrice(computeBom(t, params, result), catalog, list, t.productType, sheets);
+  // D-56: as the server prices it - always the whole sheets of the raskroy
+  const r = computePrice(
+    computeBom(t, params, result),
+    catalog,
+    { ...list, boardBilling: 'sheets' },
+    t.productType,
+    sheets,
+  );
   return { r, nests };
 }
 

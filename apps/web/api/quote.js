@@ -77658,7 +77658,7 @@ function priceListToRows(list, updatedAt) {
   rows.push([
     "chiqindi_foiz",
     "",
-    "Chiqindi %, m\xB2 bo'yicha hisobda",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
     Math.round((list.wasteFactor - 1) * 100),
     "",
     "",
@@ -77667,7 +77667,7 @@ function priceListToRows(list, updatedAt) {
   rows.push([
     "plita_hisobi",
     "",
-    "Plita narxi: area = m\xB2 + chiqindi, sheets = butun listlar (raskroy)",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
     list.boardBilling ?? "area",
     "",
     "",
@@ -78230,6 +78230,7 @@ async function workingUser(req, deps2) {
 }
 
 // server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
 var CachedPrices = class {
   constructor(store, ttlMs = 6e4, now = Date.now) {
     this.store = store;
@@ -78245,7 +78246,7 @@ var CachedPrices = class {
     if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
     const saved = await this.store.load();
     this.cached = {
-      list: saved?.list ?? priceListDemo,
+      list: bySheets(saved?.list ?? priceListDemo),
       updatedAt: saved?.updatedAt ?? null,
       at: t
     };
@@ -78253,7 +78254,7 @@ var CachedPrices = class {
   }
   /** after a save: this instance uses the new list at once (others within ttlMs) */
   set(list, updatedAt) {
-    this.cached = { list, updatedAt, at: this.now() };
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
   }
 };
 var json = (status, body) => new Response(JSON.stringify(body), {
@@ -78287,7 +78288,7 @@ async function handleQuote(req, deps2) {
     list,
     template.productType,
     // D-48: the raskroy (used when the list bills boards by the whole sheet)
-    list.boardBilling === "sheets" ? sheetCounts(result, list, catalog) : void 0
+    sheetCounts(result, list, catalog)
   );
   const quote = {
     total: price.total,

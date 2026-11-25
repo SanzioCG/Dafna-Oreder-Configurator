@@ -178,8 +178,12 @@ describe('D-20 the kiosk path: manager saves, catalog and quote use it', () => {
         missing: string[];
       };
     };
-    // 1 159 200 / (2.8 × 2.07) = 200 000 per m²
-    expect(q.breakdown.lines.find((l) => l.ref === 'x_m1')?.unitPrice).toBe(200000);
+    // D-56: charged by the whole sheet - the unit is one sheet (its 1C sheet price)
+    const boardLine = q.breakdown.lines.find((l) => l.ref === 'x_m1') as
+      { unitPrice: number; sheets?: number; cost: number } | undefined;
+    expect(boardLine?.unitPrice).toBe(1159200);
+    expect(boardLine?.sheets).toBeGreaterThan(0);
+    expect(boardLine?.cost).toBe(1159200 * boardLine!.sheets!);
     expect(q.breakdown.services.map((s) => s.cost)).toEqual([150000]);
     expect(q.breakdown.missing).toEqual([]);
     expect(store.saved?.list.erpCodes).toEqual({ x_m1: 'LD-0457' });

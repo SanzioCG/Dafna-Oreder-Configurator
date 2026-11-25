@@ -48,6 +48,13 @@ export class MemoryPriceStore implements PriceStore {
 }
 
 /** Keeps the loaded list for `ttlMs` per warm instance (the sheet is read at most that often). */
+/**
+ * D-56 (founder: "the price by the sheets used after the raskroy, not by m²"): a board is always
+ * charged by the whole sheets of the product's raskroy (nesting.ts) x the sheet price. Whatever a
+ * stored list says ("area" was the D-48 default), every list the server uses bills by the sheet.
+ */
+export const bySheets = (list: PriceList): PriceList => ({ ...list, boardBilling: 'sheets' });
+
 export class CachedPrices {
   private cached: { list: PriceList; updatedAt: string | null; at: number } | null = null;
   constructor(
@@ -61,7 +68,7 @@ export class CachedPrices {
     if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
     const saved = await this.store.load();
     this.cached = {
-      list: saved?.list ?? priceListDemo,
+      list: bySheets(saved?.list ?? priceListDemo),
       updatedAt: saved?.updatedAt ?? null,
       at: t,
     };
@@ -70,7 +77,7 @@ export class CachedPrices {
 
   /** after a save: this instance uses the new list at once (others within ttlMs) */
   set(list: PriceList, updatedAt: string) {
-    this.cached = { list, updatedAt, at: this.now() };
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
   }
 }
 
@@ -140,7 +147,7 @@ export async function handleQuote(req: Request, deps: QuoteDeps): Promise<Respon
     list,
     template.productType,
     // D-48: the raskroy (used when the list bills boards by the whole sheet)
-    list.boardBilling === 'sheets' ? sheetCounts(result, list, catalog) : undefined,
+    sheetCounts(result, list, catalog),
   );
   const quote: Quote = {
     total: price.total,
@@ -267,7 +274,8 @@ export function parsePriceList(
       laborPerM2: Math.round(v.laborPerM2 as number),
       markupPct: markup,
       wasteFactor: Math.round(waste * 1000) / 1000,
-      boardBilling: v.boardBilling === 'sheets' ? 'sheets' : 'area',
+      // D-56: always the whole sheets of the raskroy
+      boardBilling: 'sheets',
     },
   };
 }

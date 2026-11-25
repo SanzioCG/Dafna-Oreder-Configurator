@@ -48,7 +48,7 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
   rows.push([
     'chiqindi_foiz',
     '',
-    "Chiqindi %, m² bo'yicha hisobda",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
     Math.round((list.wasteFactor - 1) * 100),
     '',
     '',
@@ -57,7 +57,7 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
   rows.push([
     'plita_hisobi',
     '',
-    'Plita narxi: area = m² + chiqindi, sheets = butun listlar (raskroy)',
+    'Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)',
     list.boardBilling ?? 'area',
     '',
     '',

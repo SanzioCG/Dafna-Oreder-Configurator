@@ -102,22 +102,20 @@ describe('D-19 /api/quote: the price is computed on the server', () => {
 });
 
 describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {
-  it('D-48: a list billed by the sheet prices the quote by the raskroy', async () => {
-    const { manager, quote } = setup();
+  it('D-56: the quote always prices boards by the whole sheets of the raskroy', async () => {
+    const { manager, quote, store } = setup();
     const staff = { 'x-test-staff': '9137' };
+    // even a list stored before D-56 with "area" (m² x waste)
     await handleManager(managerReq('PUT', '9137', { list: live }), manager);
-    const area = (await (await handleQuote(quoteReq(wardrobe, staff), quote)).json()) as QuoteBody;
-    await handleManager(
-      managerReq('PUT', '9137', { list: { ...live, boardBilling: 'sheets' } }),
-      manager,
-    );
-    const sheets = (await (
-      await handleQuote(quoteReq(wardrobe, staff), quote)
-    ).json()) as QuoteBody;
-    const white = sheets.breakdown?.lines.find((l) => l.ref === 'ldsp_white_16');
-    expect(white?.sheets).toBeGreaterThan(0);
-    expect(white?.cost).toBe(579600 * white!.sheets!);
-    expect(sheets.total).not.toBe(area.total);
+    await store.save({ ...store.saved!.list, boardBilling: 'area' }, store.saved!.updatedAt);
+    for (const prices of [quote.prices, new CachedPrices(store, 0)]) {
+      const q = (await (
+        await handleQuote(quoteReq(wardrobe, staff), { ...quote, prices })
+      ).json()) as QuoteBody;
+      const white = q.breakdown?.lines.find((l) => l.ref === 'ldsp_white_16');
+      expect(white?.sheets).toBeGreaterThan(0);
+      expect(white?.cost).toBe(579600 * white!.sheets!);
+    }
   });
 
   it('not signed in -> 401', async () => {
@@ -189,15 +187,12 @@ describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {
   });
 });
 
-describe('D-48 board billing in a saved list', () => {
-  it('area by default; sheets kept; a wrong value or waste refused', () => {
-    const area = parsePriceList(live, 'v');
-    expect(area.ok && area.list.boardBilling).toBe('area');
-    const sheets = parsePriceList({ ...live, boardBilling: 'sheets', wasteFactor: 1.25 }, 'v');
-    expect(sheets.ok && [sheets.list.boardBilling, sheets.list.wasteFactor]).toEqual([
-      'sheets',
-      1.25,
-    ]);
+describe('D-48 / D-56 board billing in a saved list', () => {
+  it('always the whole sheets (D-56); a wrong value or waste refused', () => {
+    for (const boardBilling of [undefined, 'area', 'sheets']) {
+      const r = parsePriceList({ ...live, boardBilling }, 'v');
+      expect(r.ok && r.list.boardBilling).toBe('sheets');
+    }
     expect(parsePriceList({ ...live, boardBilling: 'pieces' }, 'v')).toEqual({
       ok: false,
       field: 'boardBilling',
@@ -252,7 +247,8 @@ describe('D-19 "Narxlar" sheet tab', () => {
     };
     let t = 0;
     const cache = new CachedPrices(counting, 60_000, () => t);
-    expect((await cache.get()).list).toBe(priceListDemo);
+    // D-56: billed by the whole sheets
+    expect((await cache.get()).list).toEqual({ ...priceListDemo, boardBilling: 'sheets' });
     await cache.get();
     t = 61_000;
     await cache.get();

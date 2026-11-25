@@ -38,3 +38,18 @@ Customers must see only the final price, never the costs or the profit %.
 - Tests compute the price locally with the DEMO list (no server in jsdom).
 - New env var: `MANAGER_PIN`. No new service: the existing Google service account and sheet
   are used.
+
+## Update D-56 (2026-11-25): boards are always charged by the whole sheets of the raskroy
+
+Founder: "the price must come from the sheets used after the raskroy, not from m²".
+
+- Every product is nested on its boards' sheets (`packages/engine/src/nesting.ts`: guillotine,
+  saw kerf 4 mm, 10 mm sheet trim, wood decors keep their grain; the sheet is the size typed for
+  the board, else 2800 × 2070) and each board costs **whole sheets used × the sheet price** (a
+  board without a sheet price: its m² price × the sheet's area).
+- The server applies it to every price list it uses (`bySheets` in `server/prices.ts`), so a list
+  stored with the D-48 "area" setting is billed by the sheet too; a saved list always records
+  `plita_hisobi = sheets`. The m² / sheets switch and the waste % field are gone from
+  "Foyda va narx" (the waste % stays in the sheet, unused).
+- Each product is nested on its own; several pieces of one product cost that many times its
+  sheets (a joint raskroy of a whole order would be cheaper and is not done).
