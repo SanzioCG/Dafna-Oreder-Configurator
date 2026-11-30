@@ -23,7 +23,7 @@ import { useOrderQuote, type OrderLine } from './state/priceSource';
 import { PRODUCT_TEMPLATES } from '@dafna/engine';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
-import { ReviewPanel } from './ui/ReviewPanel';
+import { ReviewPanel, presentSubtitleKey } from './ui/ReviewPanel';
 import type { CaptureFn } from './viewer/renderCapture';
 import type { MechanismDemo, MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
@@ -227,6 +227,7 @@ function Configurator({
           onRevealEvents={onRevealEvents}
           captureRef={captureRef}
           summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
+          presentSubtitle={t(presentSubtitleKey(config.product))}
           mechanism={{
             hingeBrand: String(config.params.hingeBrand ?? 'strax'),
             slideBrand: String(config.params.slideBrand ?? 'strax'),

@@ -35,6 +35,8 @@ export const ru: Messages = {
 
   'present.title': 'Отличный выбор!',
   'present.subtitle': 'Вы успешно создали дизайн своего шкафа.',
+  'present.subtitle.pedestal': 'Вы успешно создали дизайн своей тумбы.',
+  'present.subtitle.desk': 'Вы успешно создали дизайн своего стола.',
   'present.skip': 'Пропустить',
   'present.corpus': 'Корпус',
   'present.door': 'Дверь',

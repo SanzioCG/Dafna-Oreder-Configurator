@@ -86,6 +86,24 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(screen.queryByTestId('review-panel')).toBeNull();
   });
 
+  it('the review names the product on screen and never one row twice (the desk in Russian)', async () => {
+    const { ru } = await import('./i18n/ru');
+    render(<App />);
+    fireEvent.click(document.querySelector('[data-product="desk"]') as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    const panel = screen.getByTestId('review-panel');
+    expect(panel.querySelector('.review-sub')!.textContent).toBe(uz['present.subtitle.desk']);
+    expect(screen.getByTestId('present-title').textContent).toContain(uz['present.subtitle.desk']);
+    const labels = () =>
+      [...screen.getByTestId('review-specs').querySelectorAll('dt')].map((d) => d.textContent);
+    expect(labels()).toContain(uz['param.legMaterial']);
+    fireEvent.click(screen.getByRole('button', { name: /RU|Рус/ }));
+    expect(new Set(labels()).size).toBe(labels().length);
+    expect(panel.querySelector('.review-sub')!.textContent).toBe(ru['present.subtitle.desk']);
+  });
+
   it('D-63: the review on a computer - the step pills with the steps before done; a pill goes back', () => {
     render(<App />);
     startWardrobe();

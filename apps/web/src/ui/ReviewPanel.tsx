@@ -6,6 +6,10 @@ import { stepsFor } from '../steps';
 import { Button } from './Button';
 import { StepNavigation } from './StepNavigation';
 
+/** the review's line under "Ajoyib tanlov!": the wardrobe's, the pedestal's, the desk's */
+export const presentSubtitleKey = (product: string) =>
+  product === 'wardrobe' ? 'present.subtitle' : `present.subtitle.${product}`;
+
 /** "2426250" -> "2 426 250" */
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -54,7 +58,11 @@ export function ReviewPanel({
   // the two decors are named per product (as in the summary line)
   const [mainLabel, secondLabel] =
     product === 'desk'
-      ? [t('present.top'), t('present.legs')]
+      ? [
+          t('present.top'),
+          // the legs' decor or the lift frame's colour (never the legs row's word: "Опоры" twice)
+          t(params.legs === 'metal_lift' ? 'param.frameColor' : 'param.legMaterial'),
+        ]
       : product === 'pedestal'
         ? [t('present.corpus'), t('present.front')]
         : [t('present.corpus'), t('present.door')];
@@ -91,7 +99,7 @@ export function ReviewPanel({
       </div>
       <div className="review-card">
         <h1 className="review-title">{t('present.title')}</h1>
-        <p className="review-sub">{t('present.subtitle')}</p>
+        <p className="review-sub">{t(presentSubtitleKey(product))}</p>
         {price !== null && (
           <div className="review-price" data-testid="review-price">
             <span>{t('price.total')}</span>
@@ -101,8 +109,8 @@ export function ReviewPanel({
           </div>
         )}
         <dl className="review-specs" data-testid="review-specs">
-          {rows.map(([k, v]) => (
-            <div key={k}>
+          {rows.map(([k, v], i) => (
+            <div key={i}>
               <dt>{k}</dt>
               <dd>{v}</dd>
             </div>

@@ -57,6 +57,8 @@ interface ViewerProps {
   captureRef?: MutableRefObject<CaptureFn | null>;
   /** D-8: "Korpus: … · Eshik: …" / "Stoleshnitsa: … · Oyoq: …" (product summary) */
   summaryColors?: string;
+  /** the line under "Ajoyib tanlov!" for this product (the wardrobe's when absent) */
+  presentSubtitle?: string;
   /** D-10: chosen mechanism brands and the closing demo to play ("Ko'rish") */
   mechanism?: { hingeBrand: string; slideBrand: string; demo: MechanismDemo | null };
 }
@@ -137,6 +139,7 @@ export function Viewer({
   presentationContent,
   captureRef,
   summaryColors,
+  presentSubtitle,
   mechanism,
 }: ViewerProps) {
   const { t } = useI18n();
@@ -423,7 +426,7 @@ export function Viewer({
           <Confetti ref={confettiRef} />
           <div className="present-head" data-testid="present-title">
             <h2>{t('present.title')}</h2>
-            <p className="present-sub">{t('present.subtitle')}</p>
+            <p className="present-sub">{presentSubtitle ?? t('present.subtitle')}</p>
             <p className="present-line" data-testid="present-summary-line">
               {presentSummaryLine}
             </p>

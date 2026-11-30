@@ -34,6 +34,8 @@ export const uz = {
 
   'present.title': 'Ajoyib tanlov!',
   'present.subtitle': "Siz o'z shkafingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  'present.subtitle.pedestal': "Siz o'z tumbangiz dizaynini muvaffaqiyatli yaratdingiz.",
+  'present.subtitle.desk': "Siz o'z stolingiz dizaynini muvaffaqiyatli yaratdingiz.",
   'present.skip': "O'tkazib yuborish",
   'present.corpus': 'Korpus',
   'present.door': 'Eshik',
