@@ -86,6 +86,28 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(screen.queryByTestId('review-panel')).toBeNull();
   });
 
+  it('D-61: on the website the cart is in the header ("Savat 1"), not in the panel', () => {
+    render(<App />);
+    expect(screen.queryByTestId('site-cart')).toBeNull();
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    fireEvent.click(screen.getByTestId('cart-add'));
+    const button = screen.getByTestId('site-cart');
+    expect(button.textContent).toBe(`${uz['cart.button']}1`);
+    expect(screen.queryByTestId('cart-button')).toBeNull();
+    fireEvent.click(button);
+    const sheet = screen.getByTestId('cart-sheet');
+    expect(sheet.querySelectorAll('[data-testid="cart-item"]')).toHaveLength(1);
+    // "+" first, then the count, then "−" (Figma)
+    const qty = sheet.querySelector('.cart-qty')!;
+    expect([...qty.children].map((c) => c.getAttribute('aria-label') ?? c.textContent)).toEqual([
+      uz['cart.more'],
+      '1',
+      uz['cart.less'],
+    ]);
+  });
+
   it('a kiosk keeps its own header and the consultant call', () => {
     window.localStorage.setItem(KIOSK_KEY, '1');
     render(<App />);

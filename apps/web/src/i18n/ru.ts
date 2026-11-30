@@ -423,6 +423,7 @@ export const ru: Messages = {
   'cart.saving': 'Дешевле при совместном раскрое',
   'cart.orderTotal': 'Весь заказ',
   'cart.boards': 'Раскрой (весь заказ)',
+  'cart.staff': 'Сотрудник',
   'cart.boardLine': '{name}: листов {sheets} (отдельно {apart}) · {pct}%',
   'cart.order': 'Оформить заказ',
   'cart.orderAll': 'Заказать всё',

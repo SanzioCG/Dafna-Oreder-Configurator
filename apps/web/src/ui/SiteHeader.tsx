@@ -1,4 +1,4 @@
-import { Phone, Send } from 'lucide-react';
+import { Phone, Send, ShoppingCart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LANGS, useI18n } from '../i18n/I18n';
 import { DAFNA_CONTACT } from '../site';
@@ -10,8 +10,15 @@ import { CloseIcon, MoonIcon, SunIcon } from './icons';
  * D-43: the website's header (Figma "Web — desktop / mobile"): logo, language, theme and
  * "Bog'lanish" (a popover on a computer, a bottom sheet on a phone). The kiosk keeps its own
  * header in the panel with "Konsultant chaqirish".
+ * D-61: the cart sits here too once something is in it ("Savat 3"; the icon with its count on a
+ * phone - Figma "Cart Button").
  */
-export function SiteHeader() {
+export function SiteHeader({
+  cart,
+}: {
+  /** pieces in the cart and opening it (null or 0 pieces: no cart button) */
+  cart?: { count: number; onOpen: () => void } | null;
+} = {}) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme, logoUrl } = useTheme();
   const [open, setOpen] = useState(false);
@@ -65,6 +72,20 @@ export function SiteHeader() {
             <MoonIcon />
           </button>
         </div>
+        {cart && cart.count > 0 && (
+          <button
+            type="button"
+            className="site-cart"
+            aria-haspopup="dialog"
+            aria-label={`${t('cart.button')}: ${cart.count}`}
+            onClick={cart.onOpen}
+            data-testid="site-cart"
+          >
+            <ShoppingCart className="icon" aria-hidden />
+            <span className="site-cart-label">{t('cart.button')}</span>
+            <span className="site-cart-count">{cart.count}</span>
+          </button>
+        )}
         <div className="site-contact-wrap">
           <button
             type="button"

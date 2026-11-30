@@ -150,6 +150,12 @@ function Configurator({
     edit('start');
   };
   const canAddMore = cart.length + 1 < MAX_ORDER_ITEMS;
+  const cartPieces = cart.reduce((n, c) => n + c.quantity, 0);
+  /** the cart opens over the configurator (from the review: back to it first) */
+  const openCart = () => {
+    if (flowRef.current === 'ready_to_confirm') edit();
+    setCartOpen(true);
+  };
 
   // D-60: the whole order is priced as one raskroy (its pieces nested together): the cart, and
   // on the review the cart with the product on screen
@@ -200,7 +206,15 @@ function Configurator({
         data-flow={flow}
         data-start={step === 'start' ? (startProduct ? 'models' : 'products') : undefined}
       >
-        {!kiosk && <SiteHeader />}
+        {!kiosk && (
+          <SiteHeader
+            cart={
+              flow === 'configurator' || flow === 'ready_to_confirm'
+                ? { count: cartPieces, onOpen: openCart }
+                : null
+            }
+          />
+        )}
         <Viewer
           view={config.view}
           mode={mode}
@@ -306,8 +320,9 @@ function Configurator({
             config.switchProduct(product);
             setStep('size');
           }}
-          cartCount={cart.reduce((n, c) => n + c.quantity, 0)}
-          onOpenCart={() => setCartOpen(true)}
+          cartCount={cartPieces}
+          // D-61: on the website the cart is in the header
+          onOpenCart={kiosk ? openCart : undefined}
           site={!kiosk}
           onStartProduct={setStartProduct}
         />

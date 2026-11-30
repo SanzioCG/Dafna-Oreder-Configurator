@@ -70,26 +70,26 @@ export function CartSheet({
 
   return (
     <div
-      className="modal-backdrop hw-backdrop"
+      className="modal-backdrop cart-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="hw-sheet cart-sheet"
+        className="cart-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
         data-testid="cart-sheet"
       >
-        <header className="hw-sheet-head">
+        <header className="cart-head">
           <h2 id="cart-title">
             {t('cart.title')} <span className="cart-count">{pieces}</span>
           </h2>
           <button
             ref={closeRef}
             type="button"
-            className="btn btn-secondary hw-sheet-close"
+            className="cart-close"
             aria-label={t('cart.close')}
             onClick={onClose}
           >
@@ -121,27 +121,15 @@ export function CartSheet({
                     </span>
                   )}
                   <div className="cart-actions">
-                    <Button variant="secondary" onClick={() => onEdit(c.uid)}>
+                    <button type="button" className="cart-edit" onClick={() => onEdit(c.uid)}>
                       {t('cart.edit')}
-                    </Button>
-                    <Button variant="text" onClick={() => onRemove(c.uid)}>
+                    </button>
+                    <button type="button" className="cart-remove" onClick={() => onRemove(c.uid)}>
                       {t('cart.remove')}
-                    </Button>
+                    </button>
                   </div>
                 </div>
                 <div className="cart-qty" role="group" aria-label={t('cart.qty')}>
-                  <button
-                    type="button"
-                    className="stepper-btn"
-                    aria-label={t('cart.less')}
-                    disabled={c.quantity <= 1}
-                    onClick={() => onQuantity(c.uid, c.quantity - 1)}
-                  >
-                    −
-                  </button>
-                  <span className="cart-qty-n" data-testid="cart-qty">
-                    {c.quantity}
-                  </span>
                   <button
                     type="button"
                     className="stepper-btn"
@@ -150,6 +138,18 @@ export function CartSheet({
                     onClick={() => onQuantity(c.uid, c.quantity + 1)}
                   >
                     +
+                  </button>
+                  <span className="cart-qty-n" data-testid="cart-qty">
+                    {c.quantity}
+                  </span>
+                  <button
+                    type="button"
+                    className="stepper-btn"
+                    aria-label={t('cart.less')}
+                    disabled={c.quantity <= 1}
+                    onClick={() => onQuantity(c.uid, c.quantity - 1)}
+                  >
+                    −
                   </button>
                 </div>
               </li>
@@ -175,7 +175,10 @@ export function CartSheet({
           )}
           {order?.boards && order.boards.length > 0 && (
             <div className="cart-boards" data-testid="cart-boards">
-              <strong>{t('cart.boards')}</strong>
+              <p className="cart-boards-head">
+                <strong>{t('cart.boards')}</strong>
+                <span className="cart-staff-badge">{t('cart.staff')}</span>
+              </p>
               <ul>
                 {order.boards.map((b) => (
                   <li key={b.material}>

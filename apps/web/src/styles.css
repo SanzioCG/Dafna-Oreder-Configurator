@@ -1918,7 +1918,7 @@ p {
   background: var(--paper);
   color: var(--ink);
   list-style: none;
-  font-size: var(--fs-md, 1rem);
+  font-size: var(--fs-md);
   font-weight: var(--fw-bold);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
   pointer-events: none;
@@ -2149,8 +2149,7 @@ p {
   font-size: 1.4em;
 }
 
-.cart-button-count,
-.cart-count {
+.cart-button-count {
   display: inline-grid;
   place-items: center;
   min-width: 2rem;
@@ -2163,126 +2162,338 @@ p {
   font-size: var(--fs-sm);
 }
 
+/* D-61: the cart in the website's header (Figma "Cart Button"): "Savat 3" on a computer, the
+   icon with its count on a phone */
+.site-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: var(--line-on-bg);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.site-cart:focus-visible {
+  outline: var(--focus-line);
+  outline-offset: 2px;
+}
+.site-cart .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.site-cart-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.6875rem;
+}
+@media (max-width: 768px) {
+  .site-cart {
+    justify-content: center;
+    width: 2.5rem;
+    padding: 0;
+  }
+  .site-cart-label {
+    display: none;
+  }
+  .site-cart-count {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.3rem;
+  }
+}
+
+/* D-61: the cart as designed (Figma "Mobile / Savat", "Desktop / Savat (drawer)"): a drawer on
+   the right on a computer, a bottom sheet on a phone; each product a card with a +/− column; what
+   cutting together saves (mint), "Jami", the office's raskroy (peach) and "Buyurtma berish" */
+.cart-backdrop {
+  place-items: stretch end;
+  padding: 0;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.cart-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, 100vw);
+  height: 100dvh;
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+.cart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+.cart-head h2 {
+  font-size: 1.75rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+}
 .cart-count {
-  margin-left: var(--space-2);
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--fs-xs);
   vertical-align: middle;
 }
-
-.cart-sheet {
-  width: min(56rem, 96vw);
+.cart-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--platform);
+  color: var(--text);
+  cursor: pointer;
 }
-
+.cart-close svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 .cart-list {
+  flex: 1;
   list-style: none;
   margin: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: 0 var(--space-6);
-  display: grid;
+  padding: 0 var(--space-5) var(--space-3);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
 }
-
 .cart-item {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  align-items: flex-start;
+  gap: var(--space-3);
   padding: var(--space-3);
-  border-radius: var(--radius-card);
-  border: var(--line-in-card);
-  background: var(--paper);
+  border-radius: 1.5rem;
+  background: var(--platform);
+  color: var(--text);
 }
-
 .cart-thumb {
   flex: none;
   display: block;
-  width: 8rem;
-  height: 8rem;
+  width: 4.5rem;
+  height: 4.5rem;
   object-fit: contain;
-  border-radius: calc(var(--radius-card) - 8px);
+  border-radius: 1rem;
   background: var(--viewport);
+  overflow: hidden;
 }
-
 .cart-info {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.15rem;
   min-width: 0;
   flex: 1;
 }
-
 .cart-name {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
 }
-
 .cart-line {
-  font-size: var(--fs-sm);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-2);
   line-height: var(--lh-snug);
 }
-
 .cart-price {
+  font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
 }
-
 .cart-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
+  gap: var(--space-1);
+  margin-top: var(--space-2);
 }
-
-.cart-item .btn-text {
-  color: var(--ink);
-  border: var(--line-in-card);
+.cart-edit,
+.cart-remove {
+  min-height: 2.25rem;
+  padding: 0 var(--space-4);
+  border: 0;
   border-radius: var(--radius-pill);
-}
-
-.cart-qty {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.cart-qty button {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  border: var(--line-in-card);
-  background: var(--paper);
-  color: var(--ink);
+  background: transparent;
+  color: var(--text);
   font: inherit;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   cursor: pointer;
 }
-
+.cart-edit {
+  background: var(--bg);
+}
+.cart-edit:focus-visible,
+.cart-remove:focus-visible,
+.cart-close:focus-visible {
+  outline: var(--focus-line);
+  outline-offset: 2px;
+}
+/* the number of pieces: a column, "+" on top */
+.cart-qty {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.2rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+}
+.cart-qty button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--platform);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  cursor: pointer;
+}
 .cart-qty button:disabled {
+  background: transparent;
   opacity: 0.35;
   cursor: default;
 }
-
 .cart-qty-n {
   min-width: 2ch;
   text-align: center;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
 }
-
 .cart-foot {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-6) var(--space-6);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
 }
-
+.cart-saving,
+.cart-total,
+.cart-boards {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 1.25rem;
+}
+/* D-60: what cutting the whole order together saves */
+.cart-saving {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--step-size);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.cart-saving strong {
+  flex: none;
+  font-size: var(--fs-sm);
+}
 .cart-total {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  font-size: var(--fs-xl);
+  gap: var(--space-3);
+  background: var(--platform);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
+}
+.cart-total strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+/* the office only: the order's sheets per board */
+.cart-boards {
+  background: var(--accent-peach);
+  color: var(--ink);
+}
+.cart-boards-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+}
+.cart-staff-badge {
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 0.75rem;
+  font-weight: var(--fw-bold);
+}
+.cart-boards ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  line-height: var(--lh-normal);
+}
+@media (max-width: 768px) {
+  .cart-backdrop {
+    place-items: end stretch;
+  }
+  .cart-sheet {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 3rem);
+    border-radius: 1.5rem 1.5rem 0 0;
+    animation: hw-sheet-up 0.22s ease-out;
+  }
+  .cart-sheet::before {
+    content: '';
+    flex: none;
+    align-self: flex-start;
+    width: 2.5rem;
+    height: 4px;
+    margin: var(--space-2) 0 0 var(--space-4);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--text) 35%, transparent);
+  }
+  .cart-head,
+  .cart-list,
+  .cart-foot {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .cart-sheet {
+    animation: none;
+  }
 }
 
 .present-cart-note {
@@ -2291,34 +2502,26 @@ p {
   font-weight: var(--fw-bold);
 }
 
-/* D-60: what cutting the whole order together saves; the office's sheets per board */
-.cart-saving {
+/* D-61: "Butun buyurtma" - the whole order with this product, a mint card (Figma "Ko'rib chiqish —
+   savat bilan") */
+.review-order,
+.present-price.present-order {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-}
-.cart-boards {
-  font-size: var(--fs-xs);
-  color: var(--text-2);
-}
-.cart-boards ul {
-  margin: var(--space-1) 0 0;
-  padding-left: var(--space-4);
-}
-.review-order {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--paper);
+  border-radius: 1.25rem;
+  background: var(--step-size);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
 }
 .review-order strong {
-  font-size: var(--fs-lg);
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .submitted-items {

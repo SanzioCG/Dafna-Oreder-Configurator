@@ -63281,6 +63281,7 @@ var uz = {
   "cart.saving": "Birga kesilgani uchun arzonroq",
   "cart.orderTotal": "Butun buyurtma",
   "cart.boards": "Raskroy (butun buyurtma)",
+  "cart.staff": "Xodim",
   "cart.boardLine": "{name}: {sheets} list (alohida {apart}) \xB7 {pct}%",
   "cart.order": "Buyurtma berish",
   "cart.orderAll": "Hammasini buyurtma qilish",
