@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { I18nProvider } from './i18n/I18n';
 import { isKioskDevice } from './site';
 import { SiteHeader } from './ui/SiteHeader';
@@ -19,6 +19,7 @@ import { useConfigurator } from './state/useConfigurator';
 import { TemplateContext } from './state/templateContext';
 import { modelParams } from './state/presets';
 import { priceVisible, usePrice } from './ui/PriceTag';
+import { useOrderQuote, type OrderLine } from './state/priceSource';
 import { PRODUCT_TEMPLATES } from '@dafna/engine';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
@@ -150,6 +151,23 @@ function Configurator({
   };
   const canAddMore = cart.length + 1 < MAX_ORDER_ITEMS;
 
+  // D-60: the whole order is priced as one raskroy (its pieces nested together): the cart, and
+  // on the review the cart with the product on screen
+  const cartLines = useMemo<OrderLine[]>(
+    () => cart.map((c) => ({ product: c.product, params: c.params, quantity: c.quantity })),
+    [cart],
+  );
+  const cartQuote = useOrderQuote(cartLines);
+  const reviewLines = useMemo<OrderLine[]>(
+    () =>
+      flow === 'ready_to_confirm' && cart.length > 0 && !config.hasErrors
+        ? [...cartLines, { product: config.product, params: config.params, quantity: 1 }]
+        : [],
+    [flow, cart.length, cartLines, config.hasErrors, config.product, config.params],
+  );
+  const reviewOrder = useOrderQuote(reviewLines);
+  const orderTotal = reviewOrder && priceVisible(mode, reviewOrder) ? reviewOrder.total : null;
+
   const changeStep = (next: string) => {
     if (next === step) return;
     if (next === 'review') present();
@@ -219,6 +237,15 @@ function Configurator({
                     {t('cart.note', { count: cart.length })}
                   </p>
                 )}
+                {cart.length > 0 && orderTotal !== null && (
+                  <p className="present-price present-order" data-testid="present-order-total">
+                    <span>{t('cart.orderTotal')}</span>
+                    <strong>
+                      {String(orderTotal).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
+                      {t('price.currency')}
+                    </strong>
+                  </p>
+                )}
                 <Button
                   variant="success"
                   large
@@ -251,6 +278,7 @@ function Configurator({
                 : null
             }
             cartCount={cart.length}
+            orderTotal={orderTotal}
             canAddMore={canAddMore}
             onConfirm={() => {
               setCheckoutFrom('review');
@@ -287,6 +315,7 @@ function Configurator({
           <CartSheet
             mode={mode}
             cart={cart}
+            order={cartQuote}
             onQuantity={(uid, q) =>
               setCart((c) =>
                 c.map((x) => (x.uid === uid ? { ...x, quantity: clampQuantity(q) } : x)),

@@ -268,6 +268,8 @@ describe('D-25 several products in one order (cart)', () => {
     pickDesk();
     toPresentation();
     expect(screen.getByTestId('present-cart-note').textContent).toContain('1');
+    // D-60: the whole order (wardrobe + desk) priced as one raskroy
+    expect(screen.getByTestId('present-order-total').textContent).toContain(uz['cart.orderTotal']);
     fireEvent.click(screen.getByRole('button', { name: uz['cart.orderAll'] }));
     fillValid();
     await act(async () => fireEvent.click(submitBtn()));
@@ -296,6 +298,11 @@ describe('D-25 several products in one order (cart)', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: uz['cart.more'] }));
     fireEvent.click(within(sheet).getByRole('button', { name: uz['cart.more'] }));
     expect(within(sheet).getByTestId('cart-qty').textContent).toBe('3');
+    // D-60: the total is the whole order's (3 pieces nested together)
+    const n = (el: HTMLElement) => Number(el.textContent!.replace(/\D/g, ''));
+    expect(n(within(sheet).getByTestId('cart-total'))).toBe(
+      3 * n(within(sheet).getByTestId('cart-price')),
+    );
     expect(screen.getByTestId('cart-button').textContent).toContain('3');
     fireEvent.click(within(sheet).getByTestId('cart-order'));
     expect(flow()).toBe('contact');

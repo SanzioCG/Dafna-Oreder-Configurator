@@ -1,13 +1,15 @@
 import {
+  PRODUCT_TEMPLATES,
   catalogForTemplate,
   computeBom,
   computePrice,
+  priceOrder,
   type GenerateResult,
   type Params,
   type PriceResult,
   type Template,
 } from '@dafna/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * D-19: the price comes from the server (POST /api/quote): the price list (costs, profit %) never
@@ -129,4 +131,125 @@ export function pickQuote(
 ): Quote | null {
   if (!remote.quote || remote.product !== product) return null;
   return remote.key === key ? remote.quote : { ...remote.quote, stale: true };
+}
+
+/** D-60: one product of the order (the cart, plus the product on screen) */
+export interface OrderLine {
+  product: string;
+  params: Params;
+  quantity: number;
+}
+
+/** D-60: the whole order's price: its pieces nested together (POST /api/quote {items}) */
+export interface OrderQuote {
+  /** the order: pieces x each item's total */
+  total: number;
+  /** the same pieces each cut alone */
+  alone: number;
+  currency: string;
+  demo: boolean;
+  priceListVersion: string;
+  /** per line, one piece: with its share of the order's sheets / cut alone */
+  items: { total: number; alone: number }[];
+  /** the office only: whole sheets per board, together / apart */
+  boards?: { material: string; sheets: number; apart: number; utilization: number }[];
+}
+
+const orderBody = (lines: OrderLine[]) =>
+  lines.map((l) => {
+    const t = PRODUCT_TEMPLATES[l.product]!;
+    return {
+      templateId: t.templateId,
+      templateVersion: t.templateVersion,
+      params: l.params,
+      quantity: l.quantity,
+    };
+  });
+
+/** local DEMO price of an order (tests) */
+export function localOrderQuote(lines: OrderLine[]): OrderQuote {
+  const o = priceOrder(
+    lines.map((l) => ({
+      template: PRODUCT_TEMPLATES[l.product]!,
+      params: l.params,
+      quantity: l.quantity,
+    })),
+  );
+  return {
+    total: o.total,
+    alone: o.alone,
+    currency: o.currency,
+    demo: o.demo,
+    priceListVersion: o.priceListVersion,
+    items: o.items.map((i) => ({ total: i.total, alone: i.alone })),
+  };
+}
+
+export async function fetchOrderQuote(
+  lines: OrderLine[],
+  signal?: AbortSignal,
+  fetchImpl: typeof fetch = fetch,
+): Promise<OrderQuote | null> {
+  try {
+    const res = await fetchImpl(QUOTE_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ items: orderBody(lines) }),
+      signal,
+    });
+    if (!res.ok) return null;
+    const q = (await res.json()) as Partial<OrderQuote>;
+    return typeof q.total === 'number' && Array.isArray(q.items) && q.items.length === lines.length
+      ? (q as OrderQuote)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * D-60: the price of the whole order (no lines: null). Only the answer for these very lines is
+ * returned (null while it is on its way or the server is unreachable): the cart then shows each
+ * product's own price and no total.
+ */
+export function useOrderQuote(lines: OrderLine[]): OrderQuote | null {
+  const key = useMemo(
+    () =>
+      JSON.stringify(
+        lines.map((l) => [
+          l.product,
+          PRODUCT_TEMPLATES[l.product]?.templateVersion,
+          l.params,
+          l.quantity,
+        ]),
+      ),
+    [lines],
+  );
+  const local = useMemo(
+    () => (LOCAL && lines.length > 0 ? localOrderQuote(lines) : null),
+    // the key stands for the lines
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  );
+  const [remote, setRemote] = useState<{ key: string; quote: OrderQuote | null }>({
+    key: '',
+    quote: null,
+  });
+  const linesRef = useRef(lines);
+  linesRef.current = lines;
+  useEffect(() => {
+    if (LOCAL || linesRef.current.length === 0) return;
+    const ctrl = new AbortController();
+    const id = setTimeout(() => {
+      void fetchOrderQuote(linesRef.current, ctrl.signal).then((q) => {
+        if (!ctrl.signal.aborted) setRemote({ key, quote: q });
+      });
+    }, QUOTE_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(id);
+      ctrl.abort();
+    };
+  }, [key]);
+  if (lines.length === 0) return null;
+  return LOCAL ? local : remote.key === key ? remote.quote : null;
 }

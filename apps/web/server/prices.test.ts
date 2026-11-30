@@ -1,5 +1,10 @@
 // @vitest-environment node
-import { defaultParams, priceListDemo, wardrobeTemplate as W } from '@dafna/engine';
+import {
+  PRODUCT_TEMPLATES,
+  defaultParams,
+  priceListDemo,
+  wardrobeTemplate as W,
+} from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
 import {
@@ -184,6 +189,82 @@ describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {
     await handleManager(managerReq('GET', '0000'), m);
     await handleManager(managerReq('GET', '0000'), m);
     expect((await handleManager(managerReq('GET', '9137'), m)).status).toBe(429);
+  });
+});
+
+describe('D-60 /api/quote for the whole order: its pieces nested together', () => {
+  const item = (product: string, quantity = 1) => {
+    const t = PRODUCT_TEMPLATES[product]!;
+    return {
+      templateId: product,
+      templateVersion: t.templateVersion,
+      params: defaultParams(t),
+      quantity,
+    };
+  };
+  interface OrderBody {
+    total: number;
+    alone: number;
+    items: { total: number; alone: number }[];
+    boards?: { material: string; sheets: number; apart: number }[];
+  }
+  const order = async (items: unknown[], headers: Record<string, string> = {}) => {
+    const { quote, manager } = setup();
+    // a saved list: boards by the whole sheet (D-56)
+    await handleManager(managerReq('PUT', '9137', { list: live }), manager);
+    const r = await handleQuote(quoteReq({ items }, headers), quote);
+    return { status: r.status, body: (await r.json()) as OrderBody & Record<string, unknown> };
+  };
+
+  it('one product alone costs what its own quote says', async () => {
+    const { quote, manager } = setup();
+    await handleManager(managerReq('PUT', '9137', { list: live }), manager);
+    const single = (await (
+      await handleQuote(quoteReq({ ...item('pedestal'), quantity: undefined }), quote)
+    ).json()) as { total: number };
+    const { body } = await order([item('pedestal')]);
+    expect(body.total).toBe(single.total);
+    expect(body.items).toEqual([{ total: single.total, alone: single.total }]);
+  });
+
+  it('a wardrobe and two pedestals: cheaper together, never above apart; the customer sees no costs', async () => {
+    const { status, body } = await order([item('wardrobe'), item('pedestal', 2)]);
+    expect(status).toBe(200);
+    expect(Object.keys(body).sort()).toEqual([
+      'alone',
+      'currency',
+      'demo',
+      'items',
+      'priceListVersion',
+      'total',
+    ]);
+    expect(body.total).toBeLessThan(body.alone);
+    expect(body.total).toBe(body.items[0]!.total + 2 * body.items[1]!.total);
+    for (const i of body.items) expect(i.total).toBeLessThanOrEqual(i.alone);
+  });
+
+  it('the office sees the raskroy per board: sheets together / apart', async () => {
+    const { body } = await order([item('wardrobe'), item('pedestal', 2)], {
+      'x-test-staff': '9137',
+    });
+    const white = body.boards!.find((b) => b.material === 'ldsp_white_16')!;
+    expect(white.sheets).toBeLessThan(white.apart);
+  });
+
+  it('a bad order -> 400', async () => {
+    for (const items of [
+      [],
+      [{ ...item('wardrobe'), templateId: 'sofa' }],
+      [{ ...item('wardrobe'), quantity: 0 }],
+      [{ ...item('wardrobe'), quantity: 11 }],
+      [{ ...item('wardrobe'), quantity: 1.5 }],
+      [{ ...item('wardrobe'), params: null }],
+      Array.from({ length: 6 }, () => item('pedestal')),
+      'x',
+    ])
+      expect((await order(items as unknown[])).status, JSON.stringify(items).slice(0, 60)).toBe(
+        400,
+      );
   });
 });
 

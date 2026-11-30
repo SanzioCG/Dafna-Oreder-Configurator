@@ -2291,6 +2291,36 @@ p {
   font-weight: var(--fw-bold);
 }
 
+/* D-60: what cutting the whole order together saves; the office's sheets per board */
+.cart-saving {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.cart-boards {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.cart-boards ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+.review-order {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+.review-order strong {
+  font-size: var(--fs-lg);
+}
+
 .submitted-items {
   list-style: none;
   margin: 0;

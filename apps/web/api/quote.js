@@ -76720,6 +76720,56 @@ function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterial
     nest: nestParts(parts, sheetOf(material))
   }));
 }
+var r4 = (v) => Math.round(v * 1e4) / 1e4;
+function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
+  const alone = pieces.map((p) => nestBoards(p.result, sheetOf, p.catalog));
+  const parts = /* @__PURE__ */ new Map();
+  pieces.forEach((p, i) => {
+    for (let c = 0; c < p.quantity; c++)
+      for (const panel of p.result.panels) {
+        if (panel.role === "frame") continue;
+        const part2 = panelPart(panel, p.catalog);
+        const list = parts.get(panel.material) ?? [];
+        list.push({ ...part2, id: `${i + 1}.${c + 1}/${part2.id}` });
+        parts.set(panel.material, list);
+      }
+  });
+  const own = (i, material) => alone[i].find((b) => b.material === material)?.nest;
+  const boards = [...parts].map(([material, list]) => {
+    const nest = nestParts(list, sheetOf(material));
+    const apart = pieces.reduce(
+      (n3, p, i) => n3 + p.quantity * (own(i, material)?.sheets.length ?? 0),
+      0
+    );
+    const sheets = Math.min(nest.sheets.length, apart);
+    const sheetM2 = nest.sheet.lengthMm * nest.sheet.widthMm / 1e6;
+    const utilization = sheets > 0 ? r3(nest.partsAreaM2 / (sheets * sheetM2)) : 0;
+    return { material, sheets, apart, utilization, nest };
+  });
+  const wasteOf = (n3) => {
+    const sheetM2 = n3.sheet.lengthMm * n3.sheet.widthMm / 1e6;
+    return Math.max(0, n3.sheets.length - n3.partsAreaM2 / sheetM2);
+  };
+  const shares = pieces.map(
+    (_, i) => Object.fromEntries(
+      alone[i].map(({ material, nest }) => {
+        const board = boards.find((b) => b.material === material);
+        const totalWaste = pieces.reduce((s, p, j) => {
+          const n3 = own(j, material);
+          return s + (n3 ? p.quantity * wasteOf(n3) : 0);
+        }, 0);
+        const saving = board.apart - board.sheets;
+        const share = totalWaste > 0 ? nest.sheets.length - wasteOf(nest) * saving / totalWaste : nest.sheets.length;
+        return [material, r4(share)];
+      })
+    )
+  );
+  return {
+    boards,
+    shares,
+    alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
+  };
+}
 
 // ../../packages/engine/src/bom.ts
 var hardwareV1 = hardware_v1_default;
@@ -76888,6 +76938,34 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     markup,
     total,
     missing
+  };
+}
+
+// ../../packages/engine/src/orderPrice.ts
+function priceOrder(items, list = priceListDemo) {
+  const made = items.map((it) => {
+    const catalog = catalogForTemplate(it.template);
+    const result = generate(it.template, it.params, catalog);
+    return { ...it, catalog, result, bom: computeBom(it.template, it.params, result) };
+  });
+  const sheets = nestOrder(
+    made.map((m) => ({ result: m.result, quantity: m.quantity, catalog: m.catalog })),
+    (id) => sheetSizeOf(id, list)
+  );
+  const priced = made.map((m, i) => {
+    const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
+    const breakdown = price(sheets.shares[i]);
+    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown };
+  });
+  const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
+  return {
+    items: priced,
+    total: sum("total"),
+    alone: sum("alone"),
+    boards: sheets.boards,
+    currency: list.currency,
+    demo: list.demo,
+    priceListVersion: list.priceListVersion
   };
 }
 
@@ -77353,6 +77431,10 @@ var uz = {
   "cart.less": "Kamaytirish",
   "cart.more": "Ko'paytirish",
   "cart.total": "Jami",
+  "cart.saving": "Birga kesilgani uchun arzonroq",
+  "cart.orderTotal": "Butun buyurtma",
+  "cart.boards": "Raskroy (butun buyurtma)",
+  "cart.boardLine": "{name}: {sheets} list (alohida {apart}) \xB7 {pct}%",
   "cart.order": "Buyurtma berish",
   "cart.orderAll": "Hammasini buyurtma qilish",
   "cart.addMore": "Savatga qo'shish va yana tanlash",
@@ -78087,6 +78169,10 @@ var GoogleSheetsCatalogStore = class {
   }
 };
 
+// src/lead/api.ts
+var MAX_ORDER_ITEMS = 5;
+var MAX_QUANTITY = 10;
+
 // server/staffAuth.ts
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -78276,19 +78362,64 @@ var json = (status, body) => new Response(JSON.stringify(body), {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 var MAX_BODY = 2e4;
+var MAX_ORDER_BODY = 1e5;
+function templateOf(templateId, templateVersion) {
+  const versions = typeof templateId === "string" && Object.hasOwn(PRODUCT_ARCHIVE, templateId) ? PRODUCT_ARCHIVE[templateId] : void 0;
+  return versions && typeof templateVersion === "string" && Object.hasOwn(versions, templateVersion) ? versions[templateVersion] : void 0;
+}
+function orderItems(raw) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_ORDER_ITEMS) return null;
+  const items = [];
+  for (const it of raw) {
+    if (typeof it !== "object" || it === null) return null;
+    const template = templateOf(it.templateId, it.templateVersion);
+    const q = it.quantity ?? 1;
+    if (!template || typeof it.params !== "object" || it.params === null) return null;
+    if (typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > MAX_QUANTITY) return null;
+    items.push({ template, params: it.params, quantity: q });
+  }
+  return items;
+}
 async function handleQuote(req, deps2) {
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
   let body;
   try {
     const text = await req.text();
-    if (text.length > MAX_BODY) return json(413, { error: { code: "too_large" } });
+    if (text.length > MAX_ORDER_BODY) return json(413, { error: { code: "too_large" } });
     body = JSON.parse(text);
+    if (body.items === void 0 && text.length > MAX_BODY)
+      return json(413, { error: { code: "too_large" } });
   } catch {
     return json(400, { error: { code: "invalid_request" } });
   }
-  const { templateId, templateVersion } = body;
-  const versions = typeof templateId === "string" && Object.hasOwn(PRODUCT_ARCHIVE, templateId) ? PRODUCT_ARCHIVE[templateId] : void 0;
-  const template = versions && typeof templateVersion === "string" && Object.hasOwn(versions, templateVersion) ? versions[templateVersion] : void 0;
+  const office = async () => {
+    const who = deps2.auth ? await deps2.auth(req) : null;
+    return deps2.breakdownWithoutPin || who !== null && !isOperator(who);
+  };
+  if (body.items !== void 0) {
+    const items = orderItems(body.items);
+    if (!items) return json(400, { error: { code: "invalid_request" } });
+    await deps2.catalog?.get();
+    const { list: list2 } = await deps2.prices.get();
+    const order = priceOrder(items, list2);
+    const quote2 = {
+      total: order.total,
+      alone: order.alone,
+      currency: order.currency,
+      demo: order.demo,
+      priceListVersion: order.priceListVersion,
+      items: order.items.map((i) => ({ total: i.total, alone: i.alone }))
+    };
+    if (await office())
+      quote2.boards = order.boards.map((b) => ({
+        material: b.material,
+        sheets: b.sheets,
+        apart: b.apart,
+        utilization: b.utilization
+      }));
+    return json(200, quote2);
+  }
+  const template = templateOf(body.templateId, body.templateVersion);
   if (!template || typeof body.params !== "object" || body.params === null)
     return json(400, { error: { code: "invalid_request" } });
   await deps2.catalog?.get();
@@ -78310,9 +78441,7 @@ async function handleQuote(req, deps2) {
     demo: price.demo,
     priceListVersion: price.priceListVersion
   };
-  const who = deps2.auth ? await deps2.auth(req) : null;
-  const staff = deps2.breakdownWithoutPin || who !== null && !isOperator(who);
-  if (staff) quote.breakdown = price;
+  if (await office()) quote.breakdown = price;
   return json(200, quote);
 }
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;

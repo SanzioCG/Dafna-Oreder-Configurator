@@ -64644,6 +64644,10 @@ var ru = {
   "cart.less": "\u041C\u0435\u043D\u044C\u0448\u0435",
   "cart.more": "\u0411\u043E\u043B\u044C\u0448\u0435",
   "cart.total": "\u0418\u0442\u043E\u0433\u043E",
+  "cart.saving": "\u0414\u0435\u0448\u0435\u0432\u043B\u0435 \u043F\u0440\u0438 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u043C \u0440\u0430\u0441\u043A\u0440\u043E\u0435",
+  "cart.orderTotal": "\u0412\u0435\u0441\u044C \u0437\u0430\u043A\u0430\u0437",
+  "cart.boards": "\u0420\u0430\u0441\u043A\u0440\u043E\u0439 (\u0432\u0435\u0441\u044C \u0437\u0430\u043A\u0430\u0437)",
+  "cart.boardLine": "{name}: \u043B\u0438\u0441\u0442\u043E\u0432 {sheets} (\u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E {apart}) \xB7 {pct}%",
   "cart.order": "\u041E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437",
   "cart.orderAll": "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0441\u0451",
   "cart.addMore": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0435\u0449\u0451",
@@ -65102,6 +65106,10 @@ var uz = {
   "cart.less": "Kamaytirish",
   "cart.more": "Ko'paytirish",
   "cart.total": "Jami",
+  "cart.saving": "Birga kesilgani uchun arzonroq",
+  "cart.orderTotal": "Butun buyurtma",
+  "cart.boards": "Raskroy (butun buyurtma)",
+  "cart.boardLine": "{name}: {sheets} list (alohida {apart}) \xB7 {pct}%",
   "cart.order": "Buyurtma berish",
   "cart.orderAll": "Hammasini buyurtma qilish",
   "cart.addMore": "Savatga qo'shish va yana tanlash",
@@ -67146,6 +67154,10 @@ var GoogleSheetsCatalogStore = class {
   }
 };
 
+// src/lead/api.ts
+var MAX_ORDER_ITEMS = 5;
+var MAX_QUANTITY = 10;
+
 // server/staffAuth.ts
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
@@ -67364,10 +67376,6 @@ async function applyCatalogFromEnv(env) {
     console.error(JSON.stringify({ event: "catalog_load_failed", message: e.message }));
   }
 }
-
-// src/lead/api.ts
-var MAX_ORDER_ITEMS = 5;
-var MAX_QUANTITY = 10;
 
 // src/lead/phone.ts
 var PHONE_COUNTRY_CODE = "+998";

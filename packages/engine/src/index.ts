@@ -115,14 +115,24 @@ export {
   DEFAULT_SHEET,
   DEFAULT_TRIM_MM,
   nestBoards,
+  nestOrder,
   nestParts,
   panelPart,
   type BoardSheets,
   type NestPart,
   type NestResult,
+  type OrderBoard,
+  type OrderPiece,
+  type OrderSheets,
   type PlacedPart,
   type SheetSize,
 } from './nesting.js';
+export {
+  priceOrder,
+  type OrderItemInput,
+  type OrderItemPrice,
+  type OrderPrice,
+} from './orderPrice.js';
 export {
   applyCatalogExtension,
   catalogExtension,

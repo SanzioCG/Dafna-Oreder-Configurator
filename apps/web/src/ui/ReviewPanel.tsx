@@ -19,6 +19,7 @@ export function ReviewPanel({
   config,
   price,
   cartCount,
+  orderTotal,
   canAddMore,
   onConfirm,
   onAddMore,
@@ -29,6 +30,8 @@ export function ReviewPanel({
   price: number | null;
   /** other products already in the cart */
   cartCount: number;
+  /** D-60: the whole order with this product (its pieces nested together; null: not known) */
+  orderTotal: number | null;
   canAddMore: boolean;
   onConfirm: () => void;
   onAddMore: () => void;
@@ -96,6 +99,14 @@ export function ReviewPanel({
         ))}
       </dl>
       {cartCount > 0 && <p className="present-cart-note">{t('cart.note', { count: cartCount })}</p>}
+      {cartCount > 0 && orderTotal !== null && (
+        <div className="review-order" data-testid="review-order-total">
+          <span>{t('cart.orderTotal')}</span>
+          <strong>
+            {money(orderTotal)} {t('price.currency')}
+          </strong>
+        </div>
+      )}
       <div className="review-actions">
         <Button variant="success" large onClick={onConfirm} data-testid="review-confirm">
           {t(cartCount > 0 ? 'cart.orderAll' : 'present.confirm')}

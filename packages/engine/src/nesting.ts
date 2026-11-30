@@ -187,3 +187,102 @@ export function nestBoards(
     nest: nestParts(parts, sheetOf(material)),
   }));
 }
+
+/** D-60: one product of an order: its generated boards and how many pieces */
+export interface OrderPiece {
+  result: Pick<GenerateResult, 'panels'>;
+  /** pieces of this product (1..) */
+  quantity: number;
+  /** the product's materials (grain / plain); allMaterials when absent */
+  catalog?: MaterialCatalog;
+}
+
+export interface OrderBoard {
+  material: string;
+  /** whole sheets of the order's joint raskroy (never more than `apart`) */
+  sheets: number;
+  /** whole sheets if every piece were cut from its own fresh sheets */
+  apart: number;
+  /** the order's parts area / the area of its `sheets` (0..1) */
+  utilization: number;
+  /** the joint raskroy (every piece of every product on the same sheets) */
+  nest: NestResult;
+}
+
+export interface OrderSheets {
+  boards: OrderBoard[];
+  /** per order item, one piece: its share of each board's sheets (a fraction) */
+  shares: Record<string, number>[];
+  /** per order item, one piece: whole sheets when it is cut alone */
+  alone: Record<string, number>[];
+}
+
+const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+
+/**
+ * D-60 the order's raskroy: the workshop cuts one order from the same sheets, so every piece of
+ * every product is nested together per board (a pedestal fills the wardrobe's offcut). Each piece
+ * then pays its share of the order's sheets: the area it uses plus the part of the waste it would
+ * leave alone that the joint raskroy does not save -
+ *   share = alone - waste_alone x saving / (the order's waste_alone)
+ * so a piece never pays more than alone, the shares add up to the order's whole sheets, and with
+ * a perfect fit a piece pays its area only. If the greedy raskroy of the whole order comes out
+ * worse than the pieces apart, the order keeps the pieces apart.
+ */
+export function nestOrder(
+  pieces: OrderPiece[],
+  sheetOf: (material: string) => SheetSize = () => DEFAULT_SHEET,
+): OrderSheets {
+  const alone = pieces.map((p) => nestBoards(p.result, sheetOf, p.catalog));
+  const parts = new Map<string, NestPart[]>();
+  pieces.forEach((p, i) => {
+    for (let c = 0; c < p.quantity; c++)
+      for (const panel of p.result.panels) {
+        if (panel.role === 'frame') continue;
+        const part = panelPart(panel, p.catalog);
+        const list = parts.get(panel.material) ?? [];
+        // "2.1/side-left": item 2, its first piece
+        list.push({ ...part, id: `${i + 1}.${c + 1}/${part.id}` });
+        parts.set(panel.material, list);
+      }
+  });
+  const own = (i: number, material: string) => alone[i]!.find((b) => b.material === material)?.nest;
+  const boards: OrderBoard[] = [...parts].map(([material, list]) => {
+    const nest = nestParts(list, sheetOf(material));
+    const apart = pieces.reduce(
+      (n, p, i) => n + p.quantity * (own(i, material)?.sheets.length ?? 0),
+      0,
+    );
+    const sheets = Math.min(nest.sheets.length, apart);
+    const sheetM2 = (nest.sheet.lengthMm * nest.sheet.widthMm) / 1e6;
+    const utilization = sheets > 0 ? r3(nest.partsAreaM2 / (sheets * sheetM2)) : 0;
+    return { material, sheets, apart, utilization, nest };
+  });
+  // a piece's waste when cut alone, in sheets
+  const wasteOf = (n: NestResult) => {
+    const sheetM2 = (n.sheet.lengthMm * n.sheet.widthMm) / 1e6;
+    return Math.max(0, n.sheets.length - n.partsAreaM2 / sheetM2);
+  };
+  const shares = pieces.map((_, i) =>
+    Object.fromEntries(
+      alone[i]!.map(({ material, nest }) => {
+        const board = boards.find((b) => b.material === material)!;
+        const totalWaste = pieces.reduce((s, p, j) => {
+          const n = own(j, material);
+          return s + (n ? p.quantity * wasteOf(n) : 0);
+        }, 0);
+        const saving = board.apart - board.sheets;
+        const share =
+          totalWaste > 0
+            ? nest.sheets.length - (wasteOf(nest) * saving) / totalWaste
+            : nest.sheets.length;
+        return [material, r4(share)];
+      }),
+    ),
+  );
+  return {
+    boards,
+    shares,
+    alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length]))),
+  };
+}

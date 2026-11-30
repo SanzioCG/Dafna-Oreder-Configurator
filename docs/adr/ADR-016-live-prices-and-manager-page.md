@@ -53,3 +53,22 @@ Founder: "the price must come from the sheets used after the raskroy, not from m
   "Foyda va narx" (the waste % stays in the sheet, unused).
 - Each product is nested on its own; several pieces of one product cost that many times its
   sheets (a joint raskroy of a whole order would be cheaper and is not done).
+
+## Update D-60 (2026-11-30): the whole order is one raskroy
+
+Founder chose the third way out of the whole-sheet prices (a pedestal alone came out +60 % over
+dafna.uz): the workshop cuts one order from the same sheets, so the order is priced that way.
+
+- `nestOrder` (`packages/engine/src/nesting.ts`) nests every piece of every product in the order
+  together per board; `priceOrder` (`packages/engine/src/orderPrice.ts`) prices it. If the greedy
+  raskroy of the whole order comes out worse than the pieces apart, the pieces apart are kept.
+- Each piece pays its share of the order's sheets: the area it uses plus the part of its own
+  waste that cutting together does not save
+  (`share = alone − waste_alone × saving / the order's waste_alone`). A piece never pays more
+  than alone, the shares add up to the order's whole sheets, a perfect fit pays its area only.
+- `POST /api/quote {items: [{templateId, templateVersion, params, quantity}]}` returns the order
+  (`total`, `alone`, per item `total` / `alone`); the office also gets the sheets per board
+  (together / apart). The single-product form is unchanged: a product alone is still whole sheets.
+- The cart shows each product with its share, the total and what cutting together saves
+  ("Birga kesilgani uchun arzonroq"); the review with a cart shows the whole order's total.
+- Not done: the order's workshop papers (order sheet PDF, GibLab) are still per product.

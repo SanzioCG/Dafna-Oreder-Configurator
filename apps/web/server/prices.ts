@@ -5,12 +5,16 @@ import {
   computePrice,
   generate,
   priceListDemo,
+  priceOrder,
   sheetCounts,
+  type OrderItemInput,
+  type Params,
   type PriceList,
   type PriceResult,
   type PriceService,
   type SheetPrice,
 } from '@dafna/engine';
+import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
 import type { RateLimiter } from './rateLimit';
 import { isOperator, type StaffUser } from './staffAuth';
@@ -26,6 +30,8 @@ export type AuthOf = (req: Request) => Promise<StaffUser | null>;
  * PIN) and the manager also receive the breakdown.
  *
  *   POST /api/quote    {templateId, templateVersion, params} -> {total, currency, demo, …}
+ *   POST /api/quote    {items: [{templateId, templateVersion, params, quantity}]} -> the whole
+ *                      order (D-60: its pieces nested together) {total, alone, items, …}
  *   GET  /api/manager  (x-manager-pin) -> {list, updatedAt}
  *   PUT  /api/manager  (x-manager-pin) {list} -> {ok, list}
  *
@@ -112,27 +118,96 @@ export interface QuoteDeps {
   catalog?: CachedCatalog;
 }
 
-const MAX_BODY = 20_000;
+/** D-60: the whole order (the cart) as one raskroy */
+export interface OrderQuote {
+  /** the order: pieces x each item's total */
+  total: number;
+  /** the same pieces each cut alone (the customer sees what cutting together saves) */
+  alone: number;
+  currency: string;
+  demo: boolean;
+  priceListVersion: string;
+  /** per item, one piece: with its share of the order's sheets / cut alone */
+  items: { total: number; alone: number }[];
+  /** office only: the order's raskroy per board (whole sheets together / apart) */
+  boards?: { material: string; sheets: number; apart: number; utilization: number }[];
+}
 
-export async function handleQuote(req: Request, deps: QuoteDeps): Promise<Response> {
-  if (req.method !== 'POST') return json(405, { error: { code: 'method_not_allowed' } });
-  let body: { templateId?: unknown; templateVersion?: unknown; params?: unknown };
-  try {
-    const text = await req.text();
-    if (text.length > MAX_BODY) return json(413, { error: { code: 'too_large' } });
-    body = JSON.parse(text) as typeof body;
-  } catch {
-    return json(400, { error: { code: 'invalid_request' } });
-  }
-  const { templateId, templateVersion } = body;
+/** a single product: 5 products of several kB each still fit */
+const MAX_BODY = 20_000;
+const MAX_ORDER_BODY = 100_000;
+
+type TemplateOf = (typeof PRODUCT_ARCHIVE)[string][string];
+
+/** the archived template a request names (an old kiosk keeps its own version) */
+function templateOf(templateId: unknown, templateVersion: unknown): TemplateOf | undefined {
   const versions =
     typeof templateId === 'string' && Object.hasOwn(PRODUCT_ARCHIVE, templateId)
       ? PRODUCT_ARCHIVE[templateId]
       : undefined;
-  const template =
-    versions && typeof templateVersion === 'string' && Object.hasOwn(versions, templateVersion)
-      ? versions[templateVersion]
-      : undefined;
+  return versions && typeof templateVersion === 'string' && Object.hasOwn(versions, templateVersion)
+    ? versions[templateVersion]
+    : undefined;
+}
+
+/** D-60: the order's items, or null if any is not a product of the archive */
+function orderItems(raw: unknown): OrderItemInput[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_ORDER_ITEMS) return null;
+  const items: OrderItemInput[] = [];
+  for (const it of raw as Record<string, unknown>[]) {
+    if (typeof it !== 'object' || it === null) return null;
+    const template = templateOf(it.templateId, it.templateVersion);
+    const q = it.quantity ?? 1;
+    if (!template || typeof it.params !== 'object' || it.params === null) return null;
+    if (typeof q !== 'number' || !Number.isInteger(q) || q < 1 || q > MAX_QUANTITY) return null;
+    items.push({ template, params: it.params as Params, quantity: q });
+  }
+  return items;
+}
+
+export async function handleQuote(req: Request, deps: QuoteDeps): Promise<Response> {
+  if (req.method !== 'POST') return json(405, { error: { code: 'method_not_allowed' } });
+  let body: { templateId?: unknown; templateVersion?: unknown; params?: unknown; items?: unknown };
+  try {
+    const text = await req.text();
+    if (text.length > MAX_ORDER_BODY) return json(413, { error: { code: 'too_large' } });
+    body = JSON.parse(text) as typeof body;
+    if (body.items === undefined && text.length > MAX_BODY)
+      return json(413, { error: { code: 'too_large' } });
+  } catch {
+    return json(400, { error: { code: 'invalid_request' } });
+  }
+  // D-54: the cost breakdown is for the office (admin, manager), never an operator
+  const office = async () => {
+    const who = deps.auth ? await deps.auth(req) : null;
+    return deps.breakdownWithoutPin || (who !== null && !isOperator(who));
+  };
+
+  if (body.items !== undefined) {
+    const items = orderItems(body.items);
+    if (!items) return json(400, { error: { code: 'invalid_request' } });
+    await deps.catalog?.get();
+    const { list } = await deps.prices.get();
+    const order = priceOrder(items, list);
+    const quote: OrderQuote = {
+      total: order.total,
+      alone: order.alone,
+      currency: order.currency,
+      demo: order.demo,
+      priceListVersion: order.priceListVersion,
+      items: order.items.map((i) => ({ total: i.total, alone: i.alone })),
+    };
+    if (await office())
+      quote.boards = order.boards.map((b) => ({
+        material: b.material,
+        sheets: b.sheets,
+        apart: b.apart,
+        utilization: b.utilization,
+      }));
+    return json(200, quote);
+  }
+
+  const template = templateOf(body.templateId, body.templateVersion);
   if (!template || typeof body.params !== 'object' || body.params === null)
     return json(400, { error: { code: 'invalid_request' } });
 
@@ -155,10 +230,7 @@ export async function handleQuote(req: Request, deps: QuoteDeps): Promise<Respon
     demo: price.demo,
     priceListVersion: price.priceListVersion,
   };
-  // D-54: the cost breakdown is for the office (admin, manager), never an operator
-  const who = deps.auth ? await deps.auth(req) : null;
-  const staff = deps.breakdownWithoutPin || (who !== null && !isOperator(who));
-  if (staff) quote.breakdown = price;
+  if (await office()) quote.breakdown = price;
   return json(200, quote);
 }
 

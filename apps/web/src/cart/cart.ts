@@ -56,13 +56,3 @@ export function orderItems(
     return rest;
   });
 }
-
-/** Total of the cart (pieces × price); null if any price is unknown. */
-export function cartTotal(cart: CartItem[]): number | null {
-  let sum = 0;
-  for (const c of cart) {
-    if (!c.price) return null;
-    sum += c.price.total * c.quantity;
-  }
-  return sum;
-}

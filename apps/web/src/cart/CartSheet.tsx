@@ -1,4 +1,4 @@
-import { PRODUCT_TEMPLATES } from '@dafna/engine';
+import { PRODUCT_TEMPLATES, allMaterials, getMaterial } from '@dafna/engine';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { summarizeParams } from '../lead/summary';
@@ -7,7 +7,9 @@ import { ModelThumbnail } from '../start/ModelThumbnail';
 import { Button } from '../ui/Button';
 import { CloseIcon } from '../ui/icons';
 import { priceVisible } from '../ui/PriceTag';
-import { MAX_QUANTITY, cartTotal, type CartItem } from './cart';
+import { translate } from '../i18n/translate';
+import type { OrderQuote } from '../state/priceSource';
+import { MAX_QUANTITY, type CartItem } from './cart';
 
 /** "3 139 000" (plain spaces) */
 const money = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -16,10 +18,14 @@ const money = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))
  * D-25 "Savat": every product the customer has put in the cart (picture, name, size, decors,
  * price), with the number of pieces, "O'zgartirish" (back into the configurator) and
  * "O'chirish"; the total and "Buyurtma berish" (one contact form for the whole order).
+ * D-60: the prices are the whole order's (its pieces nested together, `order`): each product with
+ * its share of the sheets, the total, what cutting together saves; the office also sees the
+ * sheets per board. Until that answer arrives each product shows its own price and no total.
  */
 export function CartSheet({
   mode,
   cart,
+  order,
   onQuantity,
   onRemove,
   onEdit,
@@ -28,6 +34,8 @@ export function CartSheet({
 }: {
   mode: Mode;
   cart: CartItem[];
+  /** D-60: the order's price for exactly this cart (null: not known yet) */
+  order: OrderQuote | null;
   onQuantity: (uid: string, quantity: number) => void;
   onRemove: (uid: string) => void;
   onEdit: (uid: string) => void;
@@ -46,8 +54,15 @@ export function CartSheet({
   }, [onClose]);
 
   const shown = (p: CartItem['price']) => p !== null && priceVisible(mode, p);
-  const total = cartTotal(cart);
-  const showTotal = total !== null && cart.every((c) => shown(c.price));
+  const orderShown = order !== null && priceVisible(mode, order);
+  /** one piece: its share of the order, else its own price */
+  const pieceTotal = (c: CartItem, i: number): number | null =>
+    orderShown ? (order.items[i]?.total ?? null) : shown(c.price) ? c.price!.total : null;
+  const saving = orderShown ? order.alone - order.total : 0;
+  const boardName = (id: string) => {
+    const m = getMaterial(allMaterials, id);
+    return m ? `${translate(lang, m.decorName)} ${m.thicknessMm}` : id;
+  };
   const pieces = cart.reduce((n, c) => n + c.quantity, 0);
 
   return (
@@ -79,7 +94,8 @@ export function CartSheet({
           </button>
         </header>
         <ul className="cart-list">
-          {cart.map((c) => {
+          {cart.map((c, i) => {
+            const each = pieceTotal(c, i);
             const template = PRODUCT_TEMPLATES[c.product]!;
             const s = summarizeParams(c.params, lang, template);
             return (
@@ -96,9 +112,9 @@ export function CartSheet({
                   <span className="cart-line">
                     {s.sizeCm} · {s.colorsLine}
                   </span>
-                  {shown(c.price) && (
-                    <span className="cart-price">
-                      {money(c.price!.total)} {t('price.currency')}
+                  {each !== null && (
+                    <span className="cart-price" data-testid="cart-price">
+                      {money(each)} {t('price.currency')}
                     </span>
                   )}
                   <div className="cart-actions">
@@ -138,13 +154,38 @@ export function CartSheet({
           })}
         </ul>
         <footer className="cart-foot">
-          {showTotal && (
+          {orderShown && saving > 0 && (
+            <p className="cart-saving" data-testid="cart-saving">
+              <span>{t('cart.saving')}</span>
+              <strong>
+                −{money(saving)} {t('price.currency')}
+              </strong>
+            </p>
+          )}
+          {orderShown && (
             <p className="cart-total" data-testid="cart-total">
               <span>{t('cart.total')}</span>
               <strong>
-                {money(total)} {t('price.currency')}
+                {money(order.total)} {t('price.currency')}
               </strong>
             </p>
+          )}
+          {order?.boards && order.boards.length > 0 && (
+            <div className="cart-boards" data-testid="cart-boards">
+              <strong>{t('cart.boards')}</strong>
+              <ul>
+                {order.boards.map((b) => (
+                  <li key={b.material}>
+                    {t('cart.boardLine', {
+                      name: boardName(b.material),
+                      sheets: b.sheets,
+                      apart: b.apart,
+                      pct: Math.round(b.utilization * 100),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <Button variant="primary" large wide onClick={onOrder} data-testid="cart-order">
             {t('cart.order')}
