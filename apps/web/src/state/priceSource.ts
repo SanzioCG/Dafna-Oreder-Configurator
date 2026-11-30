@@ -23,6 +23,11 @@ export interface Quote {
   priceListVersion: string;
   /** staff only */
   breakdown?: PriceResult;
+  /**
+   * D-59: the answer for an earlier configuration of the same product, while the new one is on
+   * its way (the price tag keeps counting from it; the review never shows it)
+   */
+  stale?: boolean;
 }
 
 export interface QuoteInput {
@@ -85,19 +90,43 @@ export function useQuote(input: QuoteInput): Quote | null {
     () => (LOCAL ? localQuote({ template, params, result }) : null),
     [template, params, result],
   );
-  const [remote, setRemote] = useState<Quote | null>(null);
+  // D-59: every answer remembers what it was for - another product's price is never shown
+  // (it showed the wardrobe's price on a pedestal until the pedestal's arrived)
+  const key = useMemo(
+    () => `${template.templateId}@${template.templateVersion}|${JSON.stringify(params)}`,
+    [template, params],
+  );
+  const [remote, setRemote] = useState<{ key: string; product: string; quote: Quote | null }>({
+    key: '',
+    product: '',
+    quote: null,
+  });
   useEffect(() => {
     if (LOCAL) return;
     const ctrl = new AbortController();
+    const product = template.templateId;
     const id = setTimeout(() => {
       void fetchQuote({ template, params, result }, ctrl.signal).then((q) => {
-        if (!ctrl.signal.aborted) setRemote(q);
+        if (!ctrl.signal.aborted) setRemote({ key, product, quote: q });
       });
     }, QUOTE_DEBOUNCE_MS);
     return () => {
       clearTimeout(id);
       ctrl.abort();
     };
-  }, [template, params, result]);
-  return LOCAL ? local : remote;
+  }, [template, params, result, key]);
+  return LOCAL ? local : pickQuote(remote, key, template.templateId);
+}
+
+/**
+ * D-59: the server's last answer for what is on screen: itself; for an earlier configuration of
+ * the same product, marked stale; for another product, nothing.
+ */
+export function pickQuote(
+  remote: { key: string; product: string; quote: Quote | null },
+  key: string,
+  product: string,
+): Quote | null {
+  if (!remote.quote || remote.product !== product) return null;
+  return remote.key === key ? remote.quote : { ...remote.quote, stale: true };
 }

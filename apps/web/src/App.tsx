@@ -204,7 +204,8 @@ function Configurator({
             flow === 'ready_to_confirm' ? (
               <div className="present-actions" data-testid="present-actions">
                 {/* D-43: the price before "Tasdiqlash" (Figma "Ko'rib chiqish") */}
-                {price && priceVisible(mode, price) && !config.hasErrors && (
+                {/* D-59: only the price of this very configuration */}
+                {price && !price.stale && priceVisible(mode, price) && !config.hasErrors && (
                   <p className="present-price" data-testid="present-price">
                     <span>{t('price.total')}</span>
                     <strong>
@@ -244,7 +245,11 @@ function Configurator({
         {!kiosk && flow === 'ready_to_confirm' && (
           <ReviewPanel
             config={config}
-            price={price && priceVisible(mode, price) && !config.hasErrors ? price.total : null}
+            price={
+              price && !price.stale && priceVisible(mode, price) && !config.hasErrors
+                ? price.total
+                : null
+            }
             cartCount={cart.length}
             canAddMore={canAddMore}
             onConfirm={() => {
