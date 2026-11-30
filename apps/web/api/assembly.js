@@ -77,15 +77,15 @@ function __extends(d, b) {
   d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
 }
 function __rest(s, e) {
-  var t2 = {};
+  var t = {};
   for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-    t2[p] = s[p];
+    t[p] = s[p];
   if (s != null && typeof Object.getOwnPropertySymbols === "function")
     for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
       if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-        t2[p[i]] = s[p[i]];
+        t[p[i]] = s[p[i]];
     }
-  return t2;
+  return t;
 }
 function __decorate(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -130,9 +130,9 @@ function __awaiter(thisArg, _arguments, P, generator) {
 }
 function __generator(thisArg, body) {
   var _ = { label: 0, sent: function() {
-    if (t2[0] & 1) throw t2[1];
-    return t2[1];
-  }, trys: [], ops: [] }, f, y, t2, g;
+    if (t[0] & 1) throw t[1];
+    return t[1];
+  }, trys: [], ops: [] }, f, y, t, g;
   return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() {
     return this;
   }), g;
@@ -144,12 +144,12 @@ function __generator(thisArg, body) {
   function step(op) {
     if (f) throw new TypeError("Generator is already executing.");
     while (_) try {
-      if (f = 1, y && (t2 = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t2 = y["return"]) && t2.call(y), 0) : y.next) && !(t2 = t2.call(y, op[1])).done) return t2;
-      if (y = 0, t2) op = [op[0] & 2, t2.value];
+      if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+      if (y = 0, t) op = [op[0] & 2, t.value];
       switch (op[0]) {
         case 0:
         case 1:
-          t2 = op;
+          t = op;
           break;
         case 4:
           _.label++;
@@ -164,25 +164,25 @@ function __generator(thisArg, body) {
           _.trys.pop();
           continue;
         default:
-          if (!(t2 = _.trys, t2 = t2.length > 0 && t2[t2.length - 1]) && (op[0] === 6 || op[0] === 2)) {
+          if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) {
             _ = 0;
             continue;
           }
-          if (op[0] === 3 && (!t2 || op[1] > t2[0] && op[1] < t2[3])) {
+          if (op[0] === 3 && (!t || op[1] > t[0] && op[1] < t[3])) {
             _.label = op[1];
             break;
           }
-          if (op[0] === 6 && _.label < t2[1]) {
-            _.label = t2[1];
-            t2 = op;
+          if (op[0] === 6 && _.label < t[1]) {
+            _.label = t[1];
+            t = op;
             break;
           }
-          if (t2 && _.label < t2[2]) {
-            _.label = t2[2];
+          if (t && _.label < t[2]) {
+            _.label = t[2];
             _.ops.push(op);
             break;
           }
-          if (t2[2]) _.ops.pop();
+          if (t[2]) _.ops.pop();
           _.trys.pop();
           continue;
       }
@@ -191,7 +191,7 @@ function __generator(thisArg, body) {
       op = [6, e];
       y = 0;
     } finally {
-      f = t2 = 0;
+      f = t = 0;
     }
     if (op[0] & 5) throw op[1];
     return { value: op[0] ? op[1] : void 0, done: true };
@@ -357,12 +357,12 @@ var init_tslib_es6 = __esm({
       return extendStatics(d, b);
     };
     __assign = function() {
-      __assign = Object.assign || function __assign2(t2) {
+      __assign = Object.assign || function __assign2(t) {
         for (var s, i = 1, n3 = arguments.length; i < n3; i++) {
           s = arguments[i];
-          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t2[p] = s[p];
+          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
         }
-        return t2;
+        return t;
       };
       return __assign.apply(this, arguments);
     };
@@ -542,10 +542,10 @@ var require_strings = __commonJS({
       var words = exports.cleanText(text2).match(regex);
       var currLine = "";
       var currWidth = 0;
-      var lines = [];
+      var lines2 = [];
       var pushCurrLine = function() {
         if (currLine !== "")
-          lines.push(currLine);
+          lines2.push(currLine);
         currLine = "";
         currWidth = 0;
       };
@@ -562,7 +562,7 @@ var require_strings = __commonJS({
         }
       }
       pushCurrLine();
-      return lines;
+      return lines2;
     };
     var dateRegex = /^D:(\d\d\d\d)(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?([+\-Z])?(\d\d)?'?(\d\d)?'?$/;
     exports.parseDate = function(dateStr) {
@@ -1704,10 +1704,10 @@ var require_crc32 = __commonJS({
     }
     var crcTable = makeTable();
     function crc32(crc, buf, len, pos) {
-      var t2 = crcTable, end = pos + len;
+      var t = crcTable, end = pos + len;
       crc ^= -1;
       for (var i = pos; i < end; i++) {
-        crc = crc >>> 8 ^ t2[(crc ^ buf[i]) & 255];
+        crc = crc >>> 8 ^ t[(crc ^ buf[i]) & 255];
       }
       return crc ^ -1;
     }
@@ -2405,15 +2405,15 @@ var require_deflate = __commonJS({
       if (!strm) {
         return Z_STREAM_ERROR;
       }
-      var wrap2 = 1;
+      var wrap = 1;
       if (level === Z_DEFAULT_COMPRESSION) {
         level = 6;
       }
       if (windowBits < 0) {
-        wrap2 = 0;
+        wrap = 0;
         windowBits = -windowBits;
       } else if (windowBits > 15) {
-        wrap2 = 2;
+        wrap = 2;
         windowBits -= 16;
       }
       if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method !== Z_DEFLATED || windowBits < 8 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > Z_FIXED) {
@@ -2425,7 +2425,7 @@ var require_deflate = __commonJS({
       var s = new DeflateState();
       strm.state = s;
       s.strm = strm;
-      s.wrap = wrap2;
+      s.wrap = wrap;
       s.gzhead = null;
       s.w_bits = windowBits;
       s.w_size = 1 << s.w_bits;
@@ -2718,7 +2718,7 @@ var require_deflate = __commonJS({
       var dictLength = dictionary.length;
       var s;
       var str, n3;
-      var wrap2;
+      var wrap;
       var avail;
       var next;
       var input;
@@ -2727,16 +2727,16 @@ var require_deflate = __commonJS({
         return Z_STREAM_ERROR;
       }
       s = strm.state;
-      wrap2 = s.wrap;
-      if (wrap2 === 2 || wrap2 === 1 && s.status !== INIT_STATE || s.lookahead) {
+      wrap = s.wrap;
+      if (wrap === 2 || wrap === 1 && s.status !== INIT_STATE || s.lookahead) {
         return Z_STREAM_ERROR;
       }
-      if (wrap2 === 1) {
+      if (wrap === 1) {
         strm.adler = adler32(strm.adler, dictionary, dictLength, 0);
       }
       s.wrap = 0;
       if (dictLength >= s.w_size) {
-        if (wrap2 === 0) {
+        if (wrap === 0) {
           zero(s.head);
           s.strstart = 0;
           s.block_start = 0;
@@ -2776,7 +2776,7 @@ var require_deflate = __commonJS({
       strm.next_in = next;
       strm.input = input;
       strm.avail_in = avail;
-      s.wrap = wrap2;
+      s.wrap = wrap;
       return Z_OK;
     }
     exports.deflateInit = deflateInit;
@@ -3796,17 +3796,17 @@ var require_inflate = __commonJS({
       return inflateResetKeep(strm);
     }
     function inflateReset2(strm, windowBits) {
-      var wrap2;
+      var wrap;
       var state;
       if (!strm || !strm.state) {
         return Z_STREAM_ERROR;
       }
       state = strm.state;
       if (windowBits < 0) {
-        wrap2 = 0;
+        wrap = 0;
         windowBits = -windowBits;
       } else {
-        wrap2 = (windowBits >> 4) + 1;
+        wrap = (windowBits >> 4) + 1;
         if (windowBits < 48) {
           windowBits &= 15;
         }
@@ -3817,7 +3817,7 @@ var require_inflate = __commonJS({
       if (state.window !== null && state.wbits !== windowBits) {
         state.window = null;
       }
-      state.wrap = wrap2;
+      state.wrap = wrap;
       state.wbits = windowBits;
       return inflateReset(strm);
     }
@@ -5849,9 +5849,9 @@ var require_errors2 = __commonJS({
         tslib_1.__extends(UnexpectedObjectTypeError2, _super);
         function UnexpectedObjectTypeError2(expected, actual) {
           var _this = this;
-          var name = function(t2) {
+          var name = function(t) {
             var _a, _b;
-            return (_a = t2 === null || t2 === void 0 ? void 0 : t2.name) !== null && _a !== void 0 ? _a : (_b = t2 === null || t2 === void 0 ? void 0 : t2.constructor) === null || _b === void 0 ? void 0 : _b.name;
+            return (_a = t === null || t === void 0 ? void 0 : t.name) !== null && _a !== void 0 ? _a : (_b = t === null || t === void 0 ? void 0 : t.constructor) === null || _b === void 0 ? void 0 : _b.name;
           };
           var expectedTypes = Array.isArray(expected) ? expected.map(name) : [name(expected)];
           var msg = "Expected instance of " + expectedTypes.join(" or ") + ", " + ("but got instance of " + (actual ? name(actual) : actual));
@@ -11055,9 +11055,9 @@ var require_UPNG = __commonJS({
         while (vecDot(nimg, i0, e) <= eMq) i0 += 4;
         while (vecDot(nimg, i1, e) > eMq) i1 -= 4;
         if (i0 >= i1) break;
-        var t2 = nimg32[i0 >> 2];
+        var t = nimg32[i0 >> 2];
         nimg32[i0 >> 2] = nimg32[i1 >> 2];
-        nimg32[i1 >> 2] = t2;
+        nimg32[i1 >> 2] = t;
         i0 += 4;
         i1 -= 4;
       }
@@ -11628,13 +11628,13 @@ var require_Ascii85Stream = __commonJS({
               }
               this.eof = true;
             }
-            var t2 = 0;
+            var t = 0;
             for (i = 0; i < 5; ++i) {
-              t2 = t2 * 85 + (input[i] - 33);
+              t = t * 85 + (input[i] - 33);
             }
             for (i = 3; i >= 0; --i) {
-              buffer[bufferLength + i] = t2 & 255;
-              t2 >>= 8;
+              buffer[bufferLength + i] = t & 255;
+              t >>= 8;
             }
           }
         };
@@ -12576,10 +12576,10 @@ var require_FlateStream = __commonJS({
             for (var val = 0; val < n3; ++val) {
               if (lengths[val] === len) {
                 var code2 = 0;
-                var t2 = code;
+                var t = code;
                 for (i = 0; i < len; ++i) {
-                  code2 = code2 << 1 | t2 & 1;
-                  t2 >>= 1;
+                  code2 = code2 << 1 | t & 1;
+                  t >>= 1;
                 }
                 for (i = code2; i < size; i += skip) {
                   codes[i] = len << 16 | val;
@@ -16983,13 +16983,13 @@ var require_svgPath = __commonJS({
       var a10 = sinTh * rx;
       var a11 = cosTh * ry;
       var thHalf = 0.5 * (th1 - th0);
-      var t2 = 8 / 3 * Math.sin(thHalf * 0.5) * Math.sin(thHalf * 0.5) / Math.sin(thHalf);
-      var x1 = cx1 + Math.cos(th0) - t2 * Math.sin(th0);
-      var y1 = cy1 + Math.sin(th0) + t2 * Math.cos(th0);
+      var t = 8 / 3 * Math.sin(thHalf * 0.5) * Math.sin(thHalf * 0.5) / Math.sin(thHalf);
+      var x1 = cx1 + Math.cos(th0) - t * Math.sin(th0);
+      var y1 = cy1 + Math.sin(th0) + t * Math.cos(th0);
       var x3 = cx1 + Math.cos(th1);
       var y3 = cy1 + Math.sin(th1);
-      var x2 = x3 + t2 * Math.sin(th1);
-      var y2 = y3 - t2 * Math.cos(th1);
+      var x2 = x3 + t * Math.sin(th1);
+      var y2 = y3 - t * Math.cos(th1);
       var result = [
         a00 * x1 + a01 * y1,
         a10 * x1 + a11 * y1,
@@ -17031,7 +17031,7 @@ var require_operations = __commonJS({
         operators_1.popGraphicsState()
       ].filter(Boolean);
     };
-    exports.drawLinesOfText = function(lines, options) {
+    exports.drawLinesOfText = function(lines2, options) {
       var operators = [
         operators_1.pushGraphicsState(),
         options.graphicsState && operators_1.setGraphicsState(options.graphicsState),
@@ -17041,8 +17041,8 @@ var require_operations = __commonJS({
         operators_1.setLineHeight(options.lineHeight),
         operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), options.x, options.y)
       ].filter(Boolean);
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        operators.push(operators_1.showText(lines[idx]), operators_1.nextLine());
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        operators.push(operators_1.showText(lines2[idx]), operators_1.nextLine());
       }
       operators.push(operators_1.endText(), operators_1.popGraphicsState());
       return operators;
@@ -17309,7 +17309,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines = exports.drawTextLines(options.textLines, {
+      var lines2 = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17317,16 +17317,16 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines, [operators_1.popGraphicsState()]);
+      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines2, [operators_1.popGraphicsState()]);
     };
-    exports.drawTextLines = function(lines, options) {
+    exports.drawTextLines = function(lines2, options) {
       var operators = [
         operators_1.beginText(),
         colors_1.setFillingColor(options.color),
         operators_1.setFontAndSize(options.font, options.size)
       ];
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        var _a = lines[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        var _a = lines2[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
         operators.push(operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), x, y), operators_1.showText(encoded));
       }
       operators.push(operators_1.endText());
@@ -17364,7 +17364,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines = exports.drawTextLines(options.textLines, {
+      var lines2 = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17375,7 +17375,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines, [
+      ], lines2, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17434,7 +17434,7 @@ var require_operations = __commonJS({
           ySkew: rotations_1.degrees(0)
         }));
       }
-      var lines = exports.drawTextLines(options.textLines, {
+      var lines2 = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17445,7 +17445,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines, [
+      ], lines2, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17693,16 +17693,16 @@ var require_layout = __commonJS({
     var utils_1 = require_utils2();
     var MIN_FONT_SIZE = 4;
     var MAX_FONT_SIZE = 500;
-    var computeFontSize = function(lines, font, bounds, multiline) {
+    var computeFontSize = function(lines2, font, bounds, multiline) {
       if (multiline === void 0) {
         multiline = false;
       }
       var fontSize = MIN_FONT_SIZE;
       while (fontSize < MAX_FONT_SIZE) {
         var linesUsed = 0;
-        for (var lineIdx = 0, lineLen = lines.length; lineIdx < lineLen; lineIdx++) {
+        for (var lineIdx = 0, lineLen = lines2.length; lineIdx < lineLen; lineIdx++) {
           linesUsed += 1;
-          var line = lines[lineIdx];
+          var line = lines2[lineIdx];
           var words = line.split(" ");
           var spaceInLineRemaining = bounds.width;
           for (var idx = 0, len = words.length; idx < len; idx++) {
@@ -17716,7 +17716,7 @@ var require_layout = __commonJS({
             }
           }
         }
-        if (!multiline && linesUsed > lines.length)
+        if (!multiline && linesUsed > lines2.length)
           return fontSize - 1;
         var height = font.heightAtSize(fontSize);
         var lineHeight = height + height * 0.2;
@@ -17775,9 +17775,9 @@ var require_layout = __commonJS({
     };
     exports.layoutMultilineText = function(text2, _a) {
       var alignment = _a.alignment, fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds;
-      var lines = utils_1.lineSplit(utils_1.cleanText(text2));
+      var lines2 = utils_1.lineSplit(utils_1.cleanText(text2));
       if (fontSize === void 0 || fontSize === 0) {
-        fontSize = computeFontSize(lines, font, bounds, true);
+        fontSize = computeFontSize(lines2, font, bounds, true);
       }
       var height = font.heightAtSize(fontSize);
       var lineHeight = height + height * 0.2;
@@ -17787,8 +17787,8 @@ var require_layout = __commonJS({
       var maxX = bounds.x + bounds.width;
       var maxY = bounds.y + bounds.height;
       var y = bounds.y + bounds.height;
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        var prevRemainder = lines[idx];
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        var prevRemainder = lines2[idx];
         while (prevRemainder !== void 0) {
           var _b = splitOutLines(prevRemainder, bounds.width, font, fontSize), line = _b.line, encoded = _b.encoded, width = _b.width, remainder = _b.remainder;
           var x = alignment === alignment_1.TextAlignment.Left ? bounds.x : alignment === alignment_1.TextAlignment.Center ? bounds.x + bounds.width / 2 - width / 2 : alignment === alignment_1.TextAlignment.Right ? bounds.x + bounds.width - width : bounds.x;
@@ -18250,10 +18250,10 @@ var require_appearances = __commonJS({
         fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
         font,
         bounds
-      }), lines = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
+      }), lines2 = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
       var selectedLines = [];
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        var line = lines[idx];
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        var line = lines2[idx];
         if (selected.includes(line.text))
           selectedLines.push(idx);
       }
@@ -18275,7 +18275,7 @@ var require_appearances = __commonJS({
         font: font.name,
         fontSize,
         color: normalBackgroundColor,
-        textLines: lines,
+        textLines: lines2,
         lineHeight,
         selectedColor: blue,
         selectedLines,
@@ -21394,13 +21394,13 @@ var require_PDFPage = __commonJS({
           var _h = this.setOrEmbedFont(options.font), oldFont = _h.oldFont, newFont = _h.newFont, newFontKey = _h.newFontKey;
           var fontSize = options.size || this.fontSize;
           var wordBreaks = options.wordBreaks || this.doc.defaultWordBreaks;
-          var textWidth = function(t2) {
-            return newFont.widthOfTextAtSize(t2, fontSize);
+          var textWidth = function(t) {
+            return newFont.widthOfTextAtSize(t, fontSize);
           };
-          var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text2)) : utils_1.breakTextIntoLines(text2, wordBreaks, options.maxWidth, textWidth);
-          var encodedLines = new Array(lines.length);
-          for (var idx = 0, len = lines.length; idx < len; idx++) {
-            encodedLines[idx] = newFont.encodeText(lines[idx]);
+          var lines2 = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text2)) : utils_1.breakTextIntoLines(text2, wordBreaks, options.maxWidth, textWidth);
+          var encodedLines = new Array(lines2.length);
+          for (var idx = 0, len = lines2.length; idx < len; idx++) {
+            encodedLines[idx] = newFont.encodeText(lines2[idx]);
           }
           var graphicsStateKey = this.maybeEmbedGraphicsState({
             opacity: options.opacity,
@@ -37577,8 +37577,8 @@ var require_fontkit_umd = __commonJS({
           length: restructure.uint16,
           language: restructure.uint16,
           subHeaderKeys: new restructure.Array(restructure.uint16, 256),
-          subHeaderCount: function subHeaderCount(t3) {
-            return Math.max.apply(Math, t3.subHeaderKeys);
+          subHeaderCount: function subHeaderCount(t2) {
+            return Math.max.apply(Math, t2.subHeaderKeys);
           },
           subHeaders: new restructure.LazyArray(SubHeader, "subHeaderCount"),
           glyphIndexArray: new restructure.LazyArray(restructure.uint16, "subHeaderCount")
@@ -37590,8 +37590,8 @@ var require_fontkit_umd = __commonJS({
           language: restructure.uint16,
           // Language code
           segCountX2: restructure.uint16,
-          segCount: function segCount(t3) {
-            return t3.segCountX2 >> 1;
+          segCount: function segCount(t2) {
+            return t2.segCountX2 >> 1;
           },
           searchRange: restructure.uint16,
           entrySelector: restructure.uint16,
@@ -37602,8 +37602,8 @@ var require_fontkit_umd = __commonJS({
           startCode: new restructure.LazyArray(restructure.uint16, "segCount"),
           idDelta: new restructure.LazyArray(restructure.int16, "segCount"),
           idRangeOffset: new restructure.LazyArray(restructure.uint16, "segCount"),
-          glyphIndexArray: new restructure.LazyArray(restructure.uint16, function(t3) {
-            return (t3.length - t3._currentOffset) / 2;
+          glyphIndexArray: new restructure.LazyArray(restructure.uint16, function(t2) {
+            return (t2.length - t2._currentOffset) / 2;
           })
         },
         6: {
@@ -37732,11 +37732,11 @@ var require_fontkit_umd = __commonJS({
         bearing: restructure.int16
       });
       var hmtx = new restructure.Struct({
-        metrics: new restructure.LazyArray(HmtxEntry, function(t3) {
-          return t3.parent.hhea.numberOfMetrics;
+        metrics: new restructure.LazyArray(HmtxEntry, function(t2) {
+          return t2.parent.hhea.numberOfMetrics;
         }),
-        bearings: new restructure.LazyArray(restructure.int16, function(t3) {
-          return t3.parent.maxp.numGlyphs - t3.parent.hhea.numberOfMetrics;
+        bearings: new restructure.LazyArray(restructure.int16, function(t2) {
+          return t2.parent.maxp.numGlyphs - t2.parent.hhea.numberOfMetrics;
         })
       });
       var maxp = new restructure.Struct({
@@ -38196,8 +38196,8 @@ var require_fontkit_umd = __commonJS({
         languageID: restructure.uint16,
         nameID: restructure.uint16,
         length: restructure.uint16,
-        string: new restructure.Pointer(restructure.uint16, new restructure.String("length", function(t3) {
-          return getEncoding(t3.platformID, t3.encodingID, t3.languageID);
+        string: new restructure.Pointer(restructure.uint16, new restructure.String("length", function(t2) {
+          return getEncoding(t2.platformID, t2.encodingID, t2.languageID);
         }), {
           type: "parent",
           relativeTo: "parent.stringOffset",
@@ -38449,8 +38449,8 @@ var require_fontkit_umd = __commonJS({
         3: {},
         // version 3 has no additional fields
         4: {
-          map: new restructure.Array(restructure.uint32, function(t3) {
-            return t3.parent.maxp.numGlyphs;
+          map: new restructure.Array(restructure.uint32, function(t2) {
+            return t2.parent.maxp.numGlyphs;
           })
         }
       });
@@ -39834,8 +39834,8 @@ var require_fontkit_umd = __commonJS({
           flags: LookupFlags,
           subTableCount: restructure.uint16,
           subTables: new restructure.Array(new restructure.Pointer(restructure.uint16, SubTable), "subTableCount"),
-          markFilteringSet: new restructure.Optional(restructure.uint16, function(t3) {
-            return t3.flags.flags.useMarkFilteringSet;
+          markFilteringSet: new restructure.Optional(restructure.uint16, function(t2) {
+            return t2.flags.flags.useMarkFilteringSet;
           })
         });
         return new restructure.LazyArray(new restructure.Pointer(restructure.uint16, Lookup), restructure.uint16);
@@ -39887,8 +39887,8 @@ var require_fontkit_umd = __commonJS({
       var Rule = new restructure.Struct({
         glyphCount: restructure.uint16,
         lookupCount: restructure.uint16,
-        input: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.glyphCount - 1;
+        input: new restructure.Array(restructure.uint16, function(t2) {
+          return t2.glyphCount - 1;
         }),
         lookupRecords: new restructure.Array(LookupRecord, "lookupCount")
       });
@@ -39896,8 +39896,8 @@ var require_fontkit_umd = __commonJS({
       var ClassRule = new restructure.Struct({
         glyphCount: restructure.uint16,
         lookupCount: restructure.uint16,
-        classes: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.glyphCount - 1;
+        classes: new restructure.Array(restructure.uint16, function(t2) {
+          return t2.glyphCount - 1;
         }),
         lookupRecords: new restructure.Array(LookupRecord, "lookupCount")
       });
@@ -39927,8 +39927,8 @@ var require_fontkit_umd = __commonJS({
         backtrackGlyphCount: restructure.uint16,
         backtrack: new restructure.Array(restructure.uint16, "backtrackGlyphCount"),
         inputGlyphCount: restructure.uint16,
-        input: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.inputGlyphCount - 1;
+        input: new restructure.Array(restructure.uint16, function(t2) {
+          return t2.inputGlyphCount - 1;
         }),
         lookaheadGlyphCount: restructure.uint16,
         lookahead: new restructure.Array(restructure.uint16, "lookaheadGlyphCount"),
@@ -39977,14 +39977,14 @@ var require_fontkit_umd = __commonJS({
         variationRegions: new restructure.Array(new restructure.Array(RegionAxisCoordinates, "axisCount"), "regionCount")
       });
       var DeltaSet = new restructure.Struct({
-        shortDeltas: new restructure.Array(restructure.int16, function(t3) {
-          return t3.parent.shortDeltaCount;
+        shortDeltas: new restructure.Array(restructure.int16, function(t2) {
+          return t2.parent.shortDeltaCount;
         }),
-        regionDeltas: new restructure.Array(restructure.int8, function(t3) {
-          return t3.parent.regionIndexCount - t3.parent.shortDeltaCount;
+        regionDeltas: new restructure.Array(restructure.int8, function(t2) {
+          return t2.parent.regionIndexCount - t2.parent.shortDeltaCount;
         }),
-        deltas: function deltas(t3) {
-          return t3.shortDeltas.concat(t3.regionDeltas);
+        deltas: function deltas(t2) {
+          return t2.shortDeltas.concat(t2.regionDeltas);
         }
       });
       var ItemVariationData = new restructure.Struct({
@@ -40118,18 +40118,18 @@ var require_fontkit_umd = __commonJS({
       })(restructure.Array);
       var CFFCustomCharset = new restructure.VersionedStruct(restructure.uint8, {
         0: {
-          glyphs: new restructure.Array(restructure.uint16, function(t3) {
-            return t3.parent.CharStrings.length - 1;
+          glyphs: new restructure.Array(restructure.uint16, function(t2) {
+            return t2.parent.CharStrings.length - 1;
           })
         },
         1: {
-          ranges: new RangeArray(Range1, function(t3) {
-            return t3.parent.CharStrings.length - 1;
+          ranges: new RangeArray(Range1, function(t2) {
+            return t2.parent.CharStrings.length - 1;
           })
         },
         2: {
-          ranges: new RangeArray(Range2, function(t3) {
-            return t3.parent.CharStrings.length - 1;
+          ranges: new RangeArray(Range2, function(t2) {
+            return t2.parent.CharStrings.length - 1;
           })
         }
       });
@@ -40146,8 +40146,8 @@ var require_fontkit_umd = __commonJS({
       });
       var FDSelect = new restructure.VersionedStruct(restructure.uint8, {
         0: {
-          fds: new restructure.Array(restructure.uint8, function(t3) {
-            return t3.parent.CharStrings.length;
+          fds: new restructure.Array(restructure.uint8, function(t2) {
+            return t2.parent.CharStrings.length;
           })
         },
         3: {
@@ -40493,8 +40493,8 @@ var require_fontkit_umd = __commonJS({
           imageDataOffset: restructure.uint32
         },
         1: {
-          offsetArray: new restructure.Array(restructure.uint32, function(t3) {
-            return t3.parent.lastGlyphIndex - t3.parent.firstGlyphIndex + 1;
+          offsetArray: new restructure.Array(restructure.uint32, function(t2) {
+            return t2.parent.lastGlyphIndex - t2.parent.firstGlyphIndex + 1;
           })
         },
         2: {
@@ -40502,14 +40502,14 @@ var require_fontkit_umd = __commonJS({
           bigMetrics: BigMetrics
         },
         3: {
-          offsetArray: new restructure.Array(restructure.uint16, function(t3) {
-            return t3.parent.lastGlyphIndex - t3.parent.firstGlyphIndex + 1;
+          offsetArray: new restructure.Array(restructure.uint16, function(t2) {
+            return t2.parent.lastGlyphIndex - t2.parent.firstGlyphIndex + 1;
           })
         },
         4: {
           numGlyphs: restructure.uint32,
-          glyphArray: new restructure.Array(CodeOffsetPair, function(t3) {
-            return t3.numGlyphs + 1;
+          glyphArray: new restructure.Array(CodeOffsetPair, function(t2) {
+            return t2.numGlyphs + 1;
           })
         },
         5: {
@@ -40549,8 +40549,8 @@ var require_fontkit_umd = __commonJS({
       var ImageTable = new restructure.Struct({
         ppem: restructure.uint16,
         resolution: restructure.uint16,
-        imageOffsets: new restructure.Array(new restructure.Pointer(restructure.uint32, "void"), function(t3) {
-          return t3.parent.parent.maxp.numGlyphs + 1;
+        imageOffsets: new restructure.Array(new restructure.Pointer(restructure.uint32, "void"), function(t2) {
+          return t2.parent.parent.maxp.numGlyphs + 1;
         })
       });
       var sbix = new restructure.Struct({
@@ -40850,12 +40850,12 @@ var require_fontkit_umd = __commonJS({
         })
       });
       var MarkArray = new restructure.Array(MarkRecord, restructure.uint16);
-      var BaseRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t3) {
-        return t3.parent.classCount;
+      var BaseRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t2) {
+        return t2.parent.classCount;
       });
       var BaseArray = new restructure.Array(BaseRecord, restructure.uint16);
-      var ComponentRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t3) {
-        return t3.parent.parent.classCount;
+      var ComponentRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t2) {
+        return t2.parent.parent.classCount;
       });
       var LigatureAttach = new restructure.Array(ComponentRecord, restructure.uint16);
       var LigatureArray = new restructure.Array(new restructure.Pointer(restructure.uint16, LigatureAttach), restructure.uint16);
@@ -40960,8 +40960,8 @@ var require_fontkit_umd = __commonJS({
       var Ligature = new restructure.Struct({
         glyph: restructure.uint16,
         compCount: restructure.uint16,
-        components: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.compCount - 1;
+        components: new restructure.Array(restructure.uint16, function(t2) {
+          return t2.compCount - 1;
         })
       });
       var LigatureSet = new restructure.Array(new restructure.Pointer(restructure.uint16, Ligature), restructure.uint16);
@@ -41093,14 +41093,14 @@ var require_fontkit_umd = __commonJS({
         return VariableSizeNumber2;
       })();
       var MapDataEntry = new restructure.Struct({
-        entry: new VariableSizeNumber(function(t3) {
-          return ((t3.parent.entryFormat & 48) >> 4) + 1;
+        entry: new VariableSizeNumber(function(t2) {
+          return ((t2.parent.entryFormat & 48) >> 4) + 1;
         }),
-        outerIndex: function outerIndex(t3) {
-          return t3.entry >> (t3.parent.entryFormat & 15) + 1;
+        outerIndex: function outerIndex(t2) {
+          return t2.entry >> (t2.parent.entryFormat & 15) + 1;
         },
-        innerIndex: function innerIndex(t3) {
-          return t3.entry & (1 << (t3.parent.entryFormat & 15) + 1) - 1;
+        innerIndex: function innerIndex(t2) {
+          return t2.entry & (1 << (t2.parent.entryFormat & 15) + 1) - 1;
         }
       });
       var DeltaSetIndexMap = new restructure.Struct({
@@ -41159,8 +41159,8 @@ var require_fontkit_umd = __commonJS({
       var DeviceRecord = new restructure.Struct({
         pixelSize: restructure.uint8,
         maximumWidth: restructure.uint8,
-        widths: new restructure.Array(restructure.uint8, function(t3) {
-          return t3.parent.parent.maxp.numGlyphs;
+        widths: new restructure.Array(restructure.uint8, function(t2) {
+          return t2.parent.parent.maxp.numGlyphs;
         })
       });
       var hdmx = new restructure.Struct({
@@ -41178,16 +41178,16 @@ var require_fontkit_umd = __commonJS({
         firstGlyph: restructure.uint16,
         nGlyphs: restructure.uint16,
         offsets: new restructure.Array(restructure.uint16, "nGlyphs"),
-        max: function max(t3) {
-          return t3.offsets.length && Math.max.apply(Math, t3.offsets);
+        max: function max(t2) {
+          return t2.offsets.length && Math.max.apply(Math, t2.offsets);
         }
       });
       var Kern2Array = new restructure.Struct({
-        off: function off2(t3) {
-          return t3._startOffset - t3.parent.parent._startOffset;
+        off: function off2(t2) {
+          return t2._startOffset - t2.parent.parent._startOffset;
         },
-        len: function len2(t3) {
-          return ((t3.parent.leftTable.max - t3.off) / t3.parent.rowWidth + 1) * (t3.parent.rowWidth / 2);
+        len: function len2(t2) {
+          return ((t2.parent.leftTable.max - t2.off) / t2.parent.rowWidth + 1) * (t2.parent.rowWidth / 2);
         },
         values: new restructure.LazyArray(restructure.int16, "len")
       });
@@ -41220,8 +41220,8 @@ var require_fontkit_umd = __commonJS({
           kernValue: new restructure.Array(restructure.int16, "kernValueCount"),
           leftClass: new restructure.Array(restructure.uint8, "glyphCount"),
           rightClass: new restructure.Array(restructure.uint8, "glyphCount"),
-          kernIndex: new restructure.Array(restructure.uint8, function(t3) {
-            return t3.leftClassCount * t3.rightClassCount;
+          kernIndex: new restructure.Array(restructure.uint8, function(t2) {
+            return t2.leftClassCount * t2.rightClassCount;
           })
         }
       });
@@ -41245,8 +41245,8 @@ var require_fontkit_umd = __commonJS({
             // If set to 1 the value in this table replaces the accumulated value
           ]),
           subtable: KernSubtable,
-          padding: new restructure.Reserved(restructure.uint8, function(t3) {
-            return t3.length - t3._currentOffset;
+          padding: new restructure.Reserved(restructure.uint8, function(t2) {
+            return t2.length - t2._currentOffset;
           })
         },
         1: {
@@ -41268,8 +41268,8 @@ var require_fontkit_umd = __commonJS({
           format: restructure.uint8,
           tupleIndex: restructure.uint16,
           subtable: KernSubtable,
-          padding: new restructure.Reserved(restructure.uint8, function(t3) {
-            return t3.length - t3._currentOffset;
+          padding: new restructure.Reserved(restructure.uint8, function(t2) {
+            return t2.length - t2._currentOffset;
           })
         }
       });
@@ -41385,11 +41385,11 @@ var require_fontkit_umd = __commonJS({
         // The top sidebearing of the glyph
       });
       var vmtx = new restructure.Struct({
-        metrics: new restructure.LazyArray(VmtxEntry, function(t3) {
-          return t3.parent.vhea.numberOfMetrics;
+        metrics: new restructure.LazyArray(VmtxEntry, function(t2) {
+          return t2.parent.vhea.numberOfMetrics;
         }),
-        bearings: new restructure.LazyArray(restructure.int16, function(t3) {
-          return t3.parent.maxp.numGlyphs - t3.parent.vhea.numberOfMetrics;
+        bearings: new restructure.LazyArray(restructure.int16, function(t2) {
+          return t2.parent.maxp.numGlyphs - t2.parent.vhea.numberOfMetrics;
         })
       });
       var shortFrac = new restructure.Fixed(16, "BE", 14);
@@ -41484,8 +41484,8 @@ var require_fontkit_umd = __commonJS({
         var LookupSegmentArray = new restructure.Struct({
           lastGlyph: restructure.uint16,
           firstGlyph: restructure.uint16,
-          values: new restructure.Pointer(restructure.uint16, new restructure.Array(ValueType, function(t3) {
-            return t3.lastGlyph - t3.firstGlyph + 1;
+          values: new restructure.Pointer(restructure.uint16, new restructure.Array(ValueType, function(t2) {
+            return t2.lastGlyph - t2.firstGlyph + 1;
           }), {
             type: "parent"
           })
@@ -41501,20 +41501,20 @@ var require_fontkit_umd = __commonJS({
           },
           2: {
             binarySearchHeader: BinarySearchHeader,
-            segments: new restructure.Array(LookupSegmentSingle, function(t3) {
-              return t3.binarySearchHeader.nUnits;
+            segments: new restructure.Array(LookupSegmentSingle, function(t2) {
+              return t2.binarySearchHeader.nUnits;
             })
           },
           4: {
             binarySearchHeader: BinarySearchHeader,
-            segments: new restructure.Array(LookupSegmentArray, function(t3) {
-              return t3.binarySearchHeader.nUnits;
+            segments: new restructure.Array(LookupSegmentArray, function(t2) {
+              return t2.binarySearchHeader.nUnits;
             })
           },
           6: {
             binarySearchHeader: BinarySearchHeader,
-            segments: new restructure.Array(LookupSingle, function(t3) {
-              return t3.binarySearchHeader.nUnits;
+            segments: new restructure.Array(LookupSingle, function(t2) {
+              return t2.binarySearchHeader.nUnits;
             })
           },
           8: {
@@ -41536,8 +41536,8 @@ var require_fontkit_umd = __commonJS({
           flags: restructure.uint16
         }, entryData);
         var Entry = new restructure.Struct(entry);
-        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint16, function(t3) {
-          return t3.nClasses;
+        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint16, function(t2) {
+          return t2.nClasses;
         }));
         var StateHeader = new restructure.Struct({
           nClasses: restructure.uint32,
@@ -41565,14 +41565,14 @@ var require_fontkit_umd = __commonJS({
         var entry = Object.assign({
           newStateOffset: restructure.uint16,
           // convert offset to stateArray index
-          newState: function newState(t3) {
-            return (t3.newStateOffset - (t3.parent.stateArray.base - t3.parent._startOffset)) / t3.parent.nClasses;
+          newState: function newState(t2) {
+            return (t2.newStateOffset - (t2.parent.stateArray.base - t2.parent._startOffset)) / t2.parent.nClasses;
           },
           flags: restructure.uint16
         }, entryData);
         var Entry = new restructure.Struct(entry);
-        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint8, function(t3) {
-          return t3.nClasses;
+        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint8, function(t2) {
+          return t2.nClasses;
         }));
         var StateHeader1 = new restructure.Struct({
           nClasses: restructure.uint16,
@@ -41613,8 +41613,8 @@ var require_fontkit_umd = __commonJS({
       var Setting = new restructure.Struct({
         setting: restructure.uint16,
         nameIndex: restructure.int16,
-        name: function name(t3) {
-          return t3.parent.parent.parent.name.records.fontFeatures[t3.nameIndex];
+        name: function name(t2) {
+          return t2.parent.parent.parent.name.records.fontFeatures[t2.nameIndex];
         }
       });
       var FeatureName = new restructure.Struct({
@@ -41626,8 +41626,8 @@ var require_fontkit_umd = __commonJS({
         featureFlags: new restructure.Bitfield(restructure.uint8, [null, null, null, null, null, null, "hasDefault", "exclusive"]),
         defaultSetting: restructure.uint8,
         nameIndex: restructure.int16,
-        name: function name(t3) {
-          return t3.parent.parent.name.records.fontFeatures[t3.nameIndex];
+        name: function name(t2) {
+          return t2.parent.parent.name.records.fontFeatures[t2.nameIndex];
         }
       });
       var feat = new restructure.Struct({
@@ -41644,21 +41644,21 @@ var require_fontkit_umd = __commonJS({
         maxValue: restructure.fixed32,
         flags: restructure.uint16,
         nameID: restructure.uint16,
-        name: function name(t3) {
-          return t3.parent.parent.name.records.fontFeatures[t3.nameID];
+        name: function name(t2) {
+          return t2.parent.parent.name.records.fontFeatures[t2.nameID];
         }
       });
       var Instance = new restructure.Struct({
         nameID: restructure.uint16,
-        name: function name(t3) {
-          return t3.parent.parent.name.records.fontFeatures[t3.nameID];
+        name: function name(t2) {
+          return t2.parent.parent.name.records.fontFeatures[t2.nameID];
         },
         flags: restructure.uint16,
-        coord: new restructure.Array(restructure.fixed32, function(t3) {
-          return t3.parent.axisCount;
+        coord: new restructure.Array(restructure.fixed32, function(t2) {
+          return t2.parent.axisCount;
         }),
-        postscriptNameID: new restructure.Optional(restructure.uint16, function(t3) {
-          return t3.parent.instanceSize - t3._currentOffset > 0;
+        postscriptNameID: new restructure.Optional(restructure.uint16, function(t2) {
+          return t2.parent.instanceSize - t2._currentOffset > 0;
         })
       });
       var fvar = new restructure.Struct({
@@ -41693,8 +41693,8 @@ var require_fontkit_umd = __commonJS({
         offsets: new restructure.Array(new restructure.Pointer(Offset, "void", {
           relativeTo: "offsetToData",
           allowNull: false
-        }), function(t3) {
-          return t3.glyphCount + 1;
+        }), function(t2) {
+          return t2.glyphCount + 1;
         })
       });
       var ClassTable$1 = new restructure.Struct({
@@ -41751,8 +41751,8 @@ var require_fontkit_umd = __commonJS({
         actionType: restructure.uint16,
         actionLength: restructure.uint32,
         actionData: ActionData,
-        padding: new restructure.Reserved(restructure.uint8, function(t3) {
-          return t3.actionLength - t3._currentOffset;
+        padding: new restructure.Reserved(restructure.uint8, function(t2) {
+          return t2.actionLength - t2._currentOffset;
         })
       });
       var PostcompensationAction = new restructure.Array(Action, restructure.uint32);
@@ -41825,8 +41825,8 @@ var require_fontkit_umd = __commonJS({
         type: restructure.uint8,
         subFeatureFlags: restructure.uint32,
         table: SubtableData,
-        padding: new restructure.Reserved(restructure.uint8, function(t3) {
-          return t3.length - t3._currentOffset;
+        padding: new restructure.Reserved(restructure.uint8, function(t2) {
+          return t2.length - t2._currentOffset;
         })
       });
       var FeatureEntry = new restructure.Struct({
@@ -42465,21 +42465,21 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs = new Uint16Array(16);
-      function tinf_build_tree(t3, lengths2, off2, num) {
+      function tinf_build_tree(t2, lengths2, off2, num) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
-          t3.table[i2] = 0;
+          t2.table[i2] = 0;
         }
         for (i2 = 0; i2 < num; ++i2) {
-          t3.table[lengths2[off2 + i2]]++;
+          t2.table[lengths2[off2 + i2]]++;
         }
-        t3.table[0] = 0;
+        t2.table[0] = 0;
         for (sum = 0, i2 = 0; i2 < 16; ++i2) {
           offs[i2] = sum;
-          sum += t3.table[i2];
+          sum += t2.table[i2];
         }
         for (i2 = 0; i2 < num; ++i2) {
-          if (lengths2[off2 + i2]) t3.trans[offs[lengths2[off2 + i2]]++] = i2;
+          if (lengths2[off2 + i2]) t2.trans[offs[lengths2[off2 + i2]]++] = i2;
         }
       }
       function tinf_getbit(d) {
@@ -42502,7 +42502,7 @@ var require_fontkit_umd = __commonJS({
         d.bitcount -= num;
         return val + base2;
       }
-      function tinf_decode_symbol(d, t3) {
+      function tinf_decode_symbol(d, t2) {
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -42513,12 +42513,12 @@ var require_fontkit_umd = __commonJS({
           cur = 2 * cur + (tag2 & 1);
           tag2 >>>= 1;
           ++len2;
-          sum += t3.table[len2];
-          cur -= t3.table[len2];
+          sum += t2.table[len2];
+          cur -= t2.table[len2];
         } while (cur >= 0);
         d.tag = tag2;
         d.bitcount -= len2;
-        return t3.trans[sum + cur];
+        return t2.trans[sum + cur];
       }
       function tinf_decode_trees(d, lt, dt) {
         var hlit, hdist, hclen;
@@ -43467,10 +43467,10 @@ var require_fontkit_umd = __commonJS({
       }
       var crcTable = makeTable();
       function crc32(crc, buf, len2, pos) {
-        var t3 = crcTable, end = pos + len2;
+        var t2 = crcTable, end = pos + len2;
         crc ^= -1;
         for (var i2 = pos; i2 < end; i2++) {
-          crc = crc >>> 8 ^ t3[(crc ^ buf[i2]) & 255];
+          crc = crc >>> 8 ^ t2[(crc ^ buf[i2]) & 255];
         }
         return crc ^ -1;
       }
@@ -44149,15 +44149,15 @@ var require_fontkit_umd = __commonJS({
         if (!strm) {
           return Z_STREAM_ERROR;
         }
-        var wrap2 = 1;
+        var wrap = 1;
         if (level === Z_DEFAULT_COMPRESSION) {
           level = 6;
         }
         if (windowBits < 0) {
-          wrap2 = 0;
+          wrap = 0;
           windowBits = -windowBits;
         } else if (windowBits > 15) {
-          wrap2 = 2;
+          wrap = 2;
           windowBits -= 16;
         }
         if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method2 !== Z_DEFLATED || windowBits < 8 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > Z_FIXED$1) {
@@ -44169,7 +44169,7 @@ var require_fontkit_umd = __commonJS({
         var s = new DeflateState();
         strm.state = s;
         s.strm = strm;
-        s.wrap = wrap2;
+        s.wrap = wrap;
         s.gzhead = null;
         s.w_bits = windowBits;
         s.w_size = 1 << s.w_bits;
@@ -44459,7 +44459,7 @@ var require_fontkit_umd = __commonJS({
         var dictLength = dictionary2.length;
         var s;
         var str, n3;
-        var wrap2;
+        var wrap;
         var avail;
         var next;
         var input;
@@ -44468,16 +44468,16 @@ var require_fontkit_umd = __commonJS({
           return Z_STREAM_ERROR;
         }
         s = strm.state;
-        wrap2 = s.wrap;
-        if (wrap2 === 2 || wrap2 === 1 && s.status !== INIT_STATE || s.lookahead) {
+        wrap = s.wrap;
+        if (wrap === 2 || wrap === 1 && s.status !== INIT_STATE || s.lookahead) {
           return Z_STREAM_ERROR;
         }
-        if (wrap2 === 1) {
+        if (wrap === 1) {
           strm.adler = adler32_1(strm.adler, dictionary2, dictLength, 0);
         }
         s.wrap = 0;
         if (dictLength >= s.w_size) {
-          if (wrap2 === 0) {
+          if (wrap === 0) {
             zero$1(s.head);
             s.strstart = 0;
             s.block_start = 0;
@@ -44517,7 +44517,7 @@ var require_fontkit_umd = __commonJS({
         strm.next_in = next;
         strm.input = input;
         strm.avail_in = avail;
-        s.wrap = wrap2;
+        s.wrap = wrap;
         return Z_OK;
       }
       var deflateInit_1 = deflateInit;
@@ -45498,17 +45498,17 @@ var require_fontkit_umd = __commonJS({
         return inflateResetKeep(strm);
       }
       function inflateReset2(strm, windowBits) {
-        var wrap2;
+        var wrap;
         var state;
         if (!strm || !strm.state) {
           return Z_STREAM_ERROR$1;
         }
         state = strm.state;
         if (windowBits < 0) {
-          wrap2 = 0;
+          wrap = 0;
           windowBits = -windowBits;
         } else {
-          wrap2 = (windowBits >> 4) + 1;
+          wrap = (windowBits >> 4) + 1;
           if (windowBits < 48) {
             windowBits &= 15;
           }
@@ -45519,7 +45519,7 @@ var require_fontkit_umd = __commonJS({
         if (state.window !== null && state.wbits !== windowBits) {
           state.window = null;
         }
-        state.wrap = wrap2;
+        state.wrap = wrap;
         state.wbits = windowBits;
         return inflateReset(strm);
       }
@@ -47447,8 +47447,8 @@ var require_fontkit_umd = __commonJS({
         var tag = UNICODE_SCRIPTS[script];
         if (Array.isArray(tag)) {
           for (var _iterator = _createForOfIteratorHelperLoose$6(tag), _step; !(_step = _iterator()).done; ) {
-            var t2 = _step.value;
-            OPENTYPE_SCRIPTS[t2] = script;
+            var t = _step.value;
+            OPENTYPE_SCRIPTS[t] = script;
           }
         } else {
           OPENTYPE_SCRIPTS[tag] = script;
@@ -49888,11 +49888,11 @@ var require_fontkit_umd = __commonJS({
         var glyph2 = glyphs[i2];
         var code2 = glyph2.codePoints[0];
         var s = code2 - HANGUL_BASE;
-        var t3 = T_BASE + s % T_COUNT;
+        var t2 = T_BASE + s % T_COUNT;
         s = s / T_COUNT | 0;
         var l = L_BASE + s / V_COUNT | 0;
         var v2 = V_BASE + s % V_COUNT;
-        if (!font.hasGlyphForCodePoint(l) || !font.hasGlyphForCodePoint(v2) || t3 !== T_BASE && !font.hasGlyphForCodePoint(t3)) {
+        if (!font.hasGlyphForCodePoint(l) || !font.hasGlyphForCodePoint(v2) || t2 !== T_BASE && !font.hasGlyphForCodePoint(t2)) {
           return i2;
         }
         var ljmo = getGlyph(font, l, glyph2.features);
@@ -49900,8 +49900,8 @@ var require_fontkit_umd = __commonJS({
         var vjmo = getGlyph(font, v2, glyph2.features);
         vjmo.features.vjmo = true;
         var insert = [ljmo, vjmo];
-        if (t3 > T_BASE) {
-          var tjmo = getGlyph(font, t3, glyph2.features);
+        if (t2 > T_BASE) {
+          var tjmo = getGlyph(font, t2, glyph2.features);
           tjmo.features.tjmo = true;
           insert.push(tjmo);
         }
@@ -49933,9 +49933,9 @@ var require_fontkit_umd = __commonJS({
             lv = HANGUL_BASE + ((l - L_BASE) * V_COUNT + (v2 - V_BASE)) * T_COUNT;
           }
         }
-        var t3 = tjmo && tjmo.codePoints[0] || T_BASE;
-        if (lv != null && (t3 === T_BASE || isCombiningT(t3))) {
-          var s = lv + (t3 - T_BASE);
+        var t2 = tjmo && tjmo.codePoints[0] || T_BASE;
+        if (lv != null && (t2 === T_BASE || isCombiningT(t2))) {
+          var s = lv + (t2 - T_BASE);
           if (font.hasGlyphForCodePoint(s)) {
             var del = prevType === V ? 3 : 2;
             glyphs.splice(i2 - del + 1, del, getGlyph(font, s, glyph2.features));
@@ -50536,9 +50536,9 @@ var require_fontkit_umd = __commonJS({
                   }
                 }
                 if (glyphs[_j].shaperInfo.category !== CATEGORIES.H && _j > _i8) {
-                  var t3 = glyphs[_i8];
+                  var t2 = glyphs[_i8];
                   glyphs.splice.apply(glyphs, [_i8, 0].concat(glyphs.splice(_i8 + 1, _j - _i8)));
-                  glyphs[_j] = t3;
+                  glyphs[_j] = t2;
                 }
                 break;
               }
@@ -52075,8 +52075,8 @@ var require_fontkit_umd = __commonJS({
             }
             var bbox = new BBox();
             var cx = 0, cy = 0;
-            var f = function f2(t4) {
-              return Math.pow(1 - t4, 3) * p0[i2] + 3 * Math.pow(1 - t4, 2) * t4 * p1[i2] + 3 * (1 - t4) * Math.pow(t4, 2) * p2[i2] + Math.pow(t4, 3) * p3[i2];
+            var f = function f2(t3) {
+              return Math.pow(1 - t3, 3) * p0[i2] + 3 * Math.pow(1 - t3, 2) * t3 * p1[i2] + 3 * (1 - t3) * Math.pow(t3, 2) * p2[i2] + Math.pow(t3, 3) * p3[i2];
             };
             for (var _iterator3 = _createForOfIteratorHelperLoose$l(this.commands), _step3; !(_step3 = _iterator3()).done; ) {
               var c = _step3.value;
@@ -52112,12 +52112,12 @@ var require_fontkit_umd = __commonJS({
                       if (b === 0) {
                         continue;
                       }
-                      var t3 = -c / b;
-                      if (0 < t3 && t3 < 1) {
+                      var t2 = -c / b;
+                      if (0 < t2 && t2 < 1) {
                         if (i2 === 0) {
-                          bbox.addPoint(f(t3), bbox.maxY);
+                          bbox.addPoint(f(t2), bbox.maxY);
                         } else if (i2 === 1) {
-                          bbox.addPoint(bbox.maxX, f(t3));
+                          bbox.addPoint(bbox.maxX, f(t2));
                         }
                       }
                       continue;
@@ -53083,20 +53083,20 @@ var require_fontkit_umd = __commonJS({
                         var _j = stack.pop();
                         if (_j >= 0) {
                           while (_j > 0) {
-                            var t3 = stack[n3 - 1];
+                            var t2 = stack[n3 - 1];
                             for (var _i2 = n3 - 2; _i2 >= 0; _i2--) {
                               stack[_i2 + 1] = stack[_i2];
                             }
-                            stack[0] = t3;
+                            stack[0] = t2;
                             _j--;
                           }
                         } else {
                           while (_j < 0) {
-                            var t3 = stack[0];
+                            var t2 = stack[0];
                             for (var _i22 = 0; _i22 <= n3; _i22++) {
                               stack[_i22] = stack[_i22 + 1];
                             }
-                            stack[n3 - 1] = t3;
+                            stack[n3 - 1] = t2;
                             _j++;
                           }
                         }
@@ -53205,8 +53205,8 @@ var require_fontkit_umd = __commonJS({
         originX: restructure.uint16,
         originY: restructure.uint16,
         type: new restructure.String(4),
-        data: new restructure.Buffer(function(t3) {
-          return t3.parent.buflen - t3._currentOffset;
+        data: new restructure.Buffer(function(t2) {
+          return t2.parent.buflen - t2._currentOffset;
         })
       });
       var SBIXGlyph = /* @__PURE__ */ (function(_TTFGlyph) {
@@ -54904,21 +54904,21 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs$1 = new Uint16Array(16);
-      function tinf_build_tree$1(t3, lengths2, off2, num) {
+      function tinf_build_tree$1(t2, lengths2, off2, num) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
-          t3.table[i2] = 0;
+          t2.table[i2] = 0;
         }
         for (i2 = 0; i2 < num; ++i2) {
-          t3.table[lengths2[off2 + i2]]++;
+          t2.table[lengths2[off2 + i2]]++;
         }
-        t3.table[0] = 0;
+        t2.table[0] = 0;
         for (sum = 0, i2 = 0; i2 < 16; ++i2) {
           offs$1[i2] = sum;
-          sum += t3.table[i2];
+          sum += t2.table[i2];
         }
         for (i2 = 0; i2 < num; ++i2) {
-          if (lengths2[off2 + i2]) t3.trans[offs$1[lengths2[off2 + i2]]++] = i2;
+          if (lengths2[off2 + i2]) t2.trans[offs$1[lengths2[off2 + i2]]++] = i2;
         }
       }
       function tinf_getbit$1(d) {
@@ -54941,7 +54941,7 @@ var require_fontkit_umd = __commonJS({
         d.bitcount -= num;
         return val + base2;
       }
-      function tinf_decode_symbol$1(d, t3) {
+      function tinf_decode_symbol$1(d, t2) {
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -54952,12 +54952,12 @@ var require_fontkit_umd = __commonJS({
           cur = 2 * cur + (tag2 & 1);
           tag2 >>>= 1;
           ++len2;
-          sum += t3.table[len2];
-          cur -= t3.table[len2];
+          sum += t2.table[len2];
+          cur -= t2.table[len2];
         } while (cur >= 0);
         d.tag = tag2;
         d.bitcount -= len2;
-        return t3.trans[sum + cur];
+        return t2.trans[sum + cur];
       }
       function tinf_decode_trees$1(d, lt, dt) {
         var hlit, hdist, hclen;
@@ -57316,8 +57316,8 @@ var require_fontkit_umd = __commonJS({
       var transformDictionaryWord = function transformDictionaryWord2(dst, idx, word, len2, transform2) {
         var prefix2 = kTransforms[transform2].prefix;
         var suffix = kTransforms[transform2].suffix;
-        var t3 = kTransforms[transform2].transform;
-        var skip = t3 < kOmitFirst1 ? 0 : t3 - (kOmitFirst1 - 1);
+        var t2 = kTransforms[transform2].transform;
+        var skip = t2 < kOmitFirst1 ? 0 : t2 - (kOmitFirst1 - 1);
         var i2 = 0;
         var start_idx = idx;
         var uppercase;
@@ -57330,16 +57330,16 @@ var require_fontkit_umd = __commonJS({
         }
         word += skip;
         len2 -= skip;
-        if (t3 <= kOmitLast9) {
-          len2 -= t3;
+        if (t2 <= kOmitLast9) {
+          len2 -= t2;
         }
         for (i2 = 0; i2 < len2; i2++) {
           dst[idx++] = dictionary.dictionary[word + i2];
         }
         uppercase = idx - len2;
-        if (t3 === kUppercaseFirst) {
+        if (t2 === kUppercaseFirst) {
           ToUpperCase(dst, uppercase);
-        } else if (t3 === kUppercaseAll) {
+        } else if (t2 === kUppercaseAll) {
           while (len2 > 0) {
             var step = ToUpperCase(dst, uppercase);
             uppercase += step;
@@ -58124,22 +58124,22 @@ var require_fontkit_umd = __commonJS({
       var knownTags = ["cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post", "cvt ", "fpgm", "glyf", "loca", "prep", "CFF ", "VORG", "EBDT", "EBLC", "gasp", "hdmx", "kern", "LTSH", "PCLT", "VDMX", "vhea", "vmtx", "BASE", "GDEF", "GPOS", "GSUB", "EBSC", "JSTF", "MATH", "CBDT", "CBLC", "COLR", "CPAL", "SVG ", "sbix", "acnt", "avar", "bdat", "bloc", "bsln", "cvar", "fdsc", "feat", "fmtx", "fvar", "gvar", "hsty", "just", "lcar", "mort", "morx", "opbd", "prop", "trak", "Zapf", "Silf", "Glat", "Gloc", "Feat", "Sill"];
       var WOFF2DirectoryEntry = new restructure.Struct({
         flags: restructure.uint8,
-        customTag: new restructure.Optional(new restructure.String(4), function(t3) {
-          return (t3.flags & 63) === 63;
+        customTag: new restructure.Optional(new restructure.String(4), function(t2) {
+          return (t2.flags & 63) === 63;
         }),
-        tag: function tag2(t3) {
-          return t3.customTag || knownTags[t3.flags & 63];
+        tag: function tag2(t2) {
+          return t2.customTag || knownTags[t2.flags & 63];
         },
         // || (() => { throw new Error(`Bad tag: ${flags & 0x3f}`); })(); },
         length: Base128,
-        transformVersion: function transformVersion(t3) {
-          return t3.flags >>> 6 & 3;
+        transformVersion: function transformVersion(t2) {
+          return t2.flags >>> 6 & 3;
         },
-        transformed: function transformed(t3) {
-          return t3.tag === "glyf" || t3.tag === "loca" ? t3.transformVersion === 0 : t3.transformVersion !== 0;
+        transformed: function transformed(t2) {
+          return t2.tag === "glyf" || t2.tag === "loca" ? t2.transformVersion === 0 : t2.transformVersion !== 0;
         },
-        transformLength: new restructure.Optional(Base128, function(t3) {
-          return t3.transformed;
+        transformLength: new restructure.Optional(Base128, function(t2) {
+          return t2.transformed;
         })
       });
       var WOFF2Directory = new restructure.Struct({
@@ -58497,16 +58497,16 @@ var require_fontkit_umd = __commonJS({
       var Type = new restructure.Struct({
         name: new restructure.String(4),
         maxTypeIndex: restructure.uint16,
-        refList: new restructure.Pointer(restructure.uint16, new restructure.Array(Ref, function(t3) {
-          return t3.maxTypeIndex + 1;
+        refList: new restructure.Pointer(restructure.uint16, new restructure.Array(Ref, function(t2) {
+          return t2.maxTypeIndex + 1;
         }), {
           type: "parent"
         })
       });
       var TypeList = new restructure.Struct({
         length: restructure.uint16,
-        types: new restructure.Array(Type, function(t3) {
-          return t3.length + 1;
+        types: new restructure.Array(Type, function(t2) {
+          return t2.length + 1;
         })
       });
       var DFontMap = new restructure.Struct({
@@ -61210,7 +61210,7 @@ function roundLeaves(nominal, total, step) {
   return out;
 }
 function planInsetDoors(input) {
-  const { t: t2, innerWidths, gapEdge: g } = input;
+  const { t, innerWidths, gapEdge: g } = input;
   const n3 = innerWidths.length;
   const splitAfter = input.splitAfter ?? null;
   const source = [];
@@ -61231,7 +61231,7 @@ function planInsetDoors(input) {
     return { types, source, leaves: spanInsetLeaves(input, types), singleLeafWidths };
   }
   const leaves = [];
-  let xStart = input.x0 ?? t2;
+  let xStart = input.x0 ?? t;
   innerWidths.forEach((inner, i) => {
     const type = types[i];
     const num = i + 1;
@@ -61267,7 +61267,7 @@ function planInsetDoors(input) {
         widthMm: inner - 2 * g
       });
     }
-    xStart += inner + (i === splitAfter ? input.splitGap ?? 2 * t2 : t2);
+    xStart += inner + (i === splitAfter ? input.splitGap ?? 2 * t : t);
   });
   return { types, source, leaves, singleLeafWidths };
 }
@@ -61276,19 +61276,19 @@ function partitionHidden(i, types, lowerOnly, splitAfter) {
   return i !== splitAfter && full(i) && full(i + 1);
 }
 function spanInsetLeaves(input, types) {
-  const { t: t2, innerWidths, gapEdge: g } = input;
+  const { t, innerWidths, gapEdge: g } = input;
   const n3 = innerWidths.length;
   const splitAfter = input.splitAfter ?? null;
   const lowerOnly = input.lowerOnly ?? [];
   const hidden = (i) => partitionHidden(i, types, lowerOnly, splitAfter);
   const x0 = [];
-  let xs = input.x0 ?? t2;
+  let xs = input.x0 ?? t;
   innerWidths.forEach((inner, i) => {
     x0.push(xs);
-    xs += inner + (i === splitAfter ? input.splitGap ?? 2 * t2 : t2);
+    xs += inner + (i === splitAfter ? input.splitGap ?? 2 * t : t);
   });
-  const left = (i) => i > 0 && hidden(i - 1) ? x0[i] - t2 / 2 : x0[i];
-  const right = (i) => hidden(i) ? x0[i] + innerWidths[i] + t2 / 2 : x0[i] + innerWidths[i];
+  const left = (i) => i > 0 && hidden(i - 1) ? x0[i] - t / 2 : x0[i];
+  const right = (i) => hidden(i) ? x0[i] + innerWidths[i] + t / 2 : x0[i] + innerWidths[i];
   const leaves = [];
   for (let i = 0; i < n3; ) {
     if (types[i] === "none") {
@@ -61349,13 +61349,13 @@ function spanInsetLeaves(input, types) {
   return leaves;
 }
 function planDoors(input) {
-  const { widthMm: W, t: t2, innerWidths, gapEdge, gapBetween } = input;
+  const { widthMm: W, t, innerWidths, gapEdge, gapBetween } = input;
   const n3 = innerWidths.length;
   const splitAfter = input.splitAfter ?? null;
-  const bt = (i) => i === splitAfter ? input.splitGap ?? 2 * t2 : t2;
+  const bt = (i) => i === splitAfter ? input.splitGap ?? 2 * t : t;
   const left = [];
   const right = [];
-  let xStart = input.x0 ?? t2;
+  let xStart = input.x0 ?? t;
   innerWidths.forEach((inner, i) => {
     left.push(i === 0 ? 0 : xStart - bt(i - 1) / 2);
     right.push(i === n3 - 1 ? W : xStart + inner + bt(i) / 2);
@@ -61456,13 +61456,13 @@ function defaultPresetFor(doorType, c) {
   return c?.autoPresetSingle ?? "shelves";
 }
 var half2 = (v) => Math.round(v * 2) / 2;
-function evenShelfBottoms(yFrom, yTo, t2, pitch) {
+function evenShelfBottoms(yFrom, yTo, t, pitch) {
   const available = yTo - yFrom;
   if (available <= 0) return [];
   const c = Math.max(1, Math.round(available / pitch));
   const k = c - 1;
-  const h = (available - k * t2) / c;
-  return Array.from({ length: k }, (_, i) => half2(yFrom + (i + 1) * h + i * t2));
+  const h = (available - k * t) / c;
+  return Array.from({ length: k }, (_, i) => half2(yFrom + (i + 1) * h + i * t));
 }
 function slideLength(depthAvailable, c) {
   const fit = Math.floor(depthAvailable / c.drawerSlideStepMm) * c.drawerSlideStepMm;
@@ -61475,7 +61475,7 @@ function planInterior(box, preset, c) {
   if (preset === "long_hang" || preset === "short_hang" || preset === "short_hang_drawers") {
     return c.ergonomics ? planErgonomic(box, preset, c, c.ergonomics) : planInterior(box, "shelves", c);
   }
-  const { t: t2, yBottom, yTop } = box;
+  const { t, yBottom, yTop } = box;
   const n3 = box.index + 1;
   const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
   const shelves = [];
@@ -61489,7 +61489,7 @@ function planInterior(box, preset, c) {
   if (hasDrawers) {
     const boxW = box.innerW - 2 * c.drawerSlideClearanceMm;
     const depth = slideLength(
-      box.innerDepth - c.drawerFrontSetbackMm - t2 - c.drawerBackClearanceMm,
+      box.innerDepth - c.drawerFrontSetbackMm - t - c.drawerBackClearanceMm,
       c
     );
     for (let i = 0; i < c.drawerCount; i++) {
@@ -61505,11 +61505,11 @@ function planInterior(box, preset, c) {
     }
     const zone = c.drawerGapMm + c.drawerCount * (c.drawerFrontHeightMm + c.drawerGapMm);
     addShelf(yBottom + zone, "fixed", `s${n3}-shelf-fixed`);
-    floorY = yBottom + zone + t2;
+    floorY = yBottom + zone + t;
   }
   let ceilingY = yTop;
   if (hasTopShelf) {
-    const shelfBottom = yTop - c.railTopShelfDropMm - t2;
+    const shelfBottom = yTop - c.railTopShelfDropMm - t;
     addShelf(shelfBottom, "top", `s${n3}-shelf-top`);
     ceilingY = shelfBottom;
   }
@@ -61526,7 +61526,7 @@ function planInterior(box, preset, c) {
     clearHangingHeightMm = axisY - floorY;
   }
   if (preset === "shelves" || preset === "drawers_shelves") {
-    evenShelfBottoms(floorY, ceilingY, t2, c.shelfPitchTargetMm).forEach(
+    evenShelfBottoms(floorY, ceilingY, t, c.shelfPitchTargetMm).forEach(
       (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
     );
   }
@@ -61542,10 +61542,10 @@ function planInterior(box, preset, c) {
   return { preset, shelves, rails, drawers, clearHangingHeightMm, warnings };
 }
 function drawerStack(box, c, n3) {
-  const { t: t2, yBottom } = box;
+  const { t, yBottom } = box;
   const boxW = box.innerW - 2 * c.drawerSlideClearanceMm;
   const depth = slideLength(
-    box.innerDepth - c.drawerFrontSetbackMm - t2 - c.drawerBackClearanceMm,
+    box.innerDepth - c.drawerFrontSetbackMm - t - c.drawerBackClearanceMm,
     c
   );
   const drawers = [];
@@ -61561,10 +61561,10 @@ function drawerStack(box, c, n3) {
     });
   }
   const zone = c.drawerGapMm + c.drawerCount * (c.drawerFrontHeightMm + c.drawerGapMm);
-  return { drawers, shelfY: yBottom + zone, floorY: yBottom + zone + t2 };
+  return { drawers, shelfY: yBottom + zone, floorY: yBottom + zone + t };
 }
 function planErgonomic(box, preset, c, e) {
-  const { t: t2, yBottom, yTop } = box;
+  const { t, yBottom, yTop } = box;
   const n3 = box.index + 1;
   const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
   const shelves = [];
@@ -61587,18 +61587,18 @@ function planErgonomic(box, preset, c, e) {
     zMm: box.zBack + box.innerDepth / 2
   });
   const dividerY = railTop + e.railTopToShelfMm;
-  if (yTop - (dividerY + t2) >= e.minShelfGapMm) {
+  if (yTop - (dividerY + t) >= e.minShelfGapMm) {
     addShelf(dividerY, "top", `s${n3}-shelf-top`);
-    evenShelfBottoms(dividerY + t2, yTop, t2, c.shelfPitchTargetMm).forEach(
+    evenShelfBottoms(dividerY + t, yTop, t, c.shelfPitchTargetMm).forEach(
       (y, i) => addShelf(y, "removable", `s${n3}-shelf-antresol-${i + 1}`)
     );
   }
   let clear = railTop - floorY;
   if (preset === "short_hang") {
     const shelfTop = railTop - e.shortHangClearMm;
-    if (shelfTop - t2 - floorY >= e.minShelfGapMm) {
-      addShelf(shelfTop - t2, "fixed", `s${n3}-shelf-fixed`);
-      evenShelfBottoms(floorY, shelfTop - t2, t2, c.shelfPitchTargetMm).forEach(
+    if (shelfTop - t - floorY >= e.minShelfGapMm) {
+      addShelf(shelfTop - t, "fixed", `s${n3}-shelf-fixed`);
+      evenShelfBottoms(floorY, shelfTop - t, t, c.shelfPitchTargetMm).forEach(
         (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
       );
       clear = railTop - shelfTop;
@@ -61616,35 +61616,35 @@ function planErgonomic(box, preset, c, e) {
   }
   return { preset, shelves, rails, drawers, clearHangingHeightMm: clear, warnings };
 }
-function bookShelfBottoms(yFrom, yTo, t2, gapMin, gapMax) {
+function bookShelfBottoms(yFrom, yTo, t, gapMin, gapMax) {
   const available = yTo - yFrom;
   if (available <= 0) return [];
-  let c = Math.max(1, Math.floor((available + t2) / (gapMin + t2)));
-  const gap = (n3) => (available - (n3 - 1) * t2) / n3;
+  let c = Math.max(1, Math.floor((available + t) / (gapMin + t)));
+  const gap = (n3) => (available - (n3 - 1) * t) / n3;
   if (gap(c) > gapMax && gap(c + 1) >= BOOK_GAP_GOST_MIN_MM) c += 1;
   const h = gap(c);
-  return Array.from({ length: c - 1 }, (_, i) => half2(yFrom + (i + 1) * h + i * t2));
+  return Array.from({ length: c - 1 }, (_, i) => half2(yFrom + (i + 1) * h + i * t));
 }
 var BOOK_GAP_GOST_MIN_MM = 180;
 function planBooksLower(box, c, b) {
-  const { t: t2, yBottom, yTop } = box;
+  const { t, yBottom, yTop } = box;
   const n3 = box.index + 1;
   const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
   const shelves = [];
   const addShelf = (yMm, kind, id) => shelves.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
   const gapEdge = c.doorGapEdgeMm ?? 1.5;
-  const doorBottom = (c.insetDoors ? yBottom : yBottom - t2) + gapEdge;
+  const doorBottom = (c.insetDoors ? yBottom : yBottom - t) + gapEdge;
   const doorTop = doorBottom + (c.lowerDoorHeightMm ?? 800);
   const dividerTop = doorTop + gapEdge;
   const warnings = [];
-  if (dividerTop - t2 - yBottom < BOOK_GAP_GOST_MIN_MM || yTop - dividerTop < BOOK_GAP_GOST_MIN_MM) {
+  if (dividerTop - t - yBottom < BOOK_GAP_GOST_MIN_MM || yTop - dividerTop < BOOK_GAP_GOST_MIN_MM) {
     warnings.push("LOWER_DOOR_HEIGHT");
   } else {
-    addShelf(dividerTop - t2, "fixed", `s${n3}-shelf-fixed`);
-    evenShelfBottoms(yBottom, dividerTop - t2, t2, c.shelfPitchTargetMm).forEach(
+    addShelf(dividerTop - t, "fixed", `s${n3}-shelf-fixed`);
+    evenShelfBottoms(yBottom, dividerTop - t, t, c.shelfPitchTargetMm).forEach(
       (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
     );
-    bookShelfBottoms(dividerTop, yTop, t2, b.gapMinMm, b.gapMaxMm).forEach(
+    bookShelfBottoms(dividerTop, yTop, t, b.gapMinMm, b.gapMaxMm).forEach(
       (y, i) => addShelf(y, "removable", `s${n3}-shelf-book-${i + 1}`)
     );
   }
@@ -61694,31 +61694,31 @@ function carcassSplit(template, params, widthMm) {
   if (choice === "2") return true;
   return widthMm >= getNumberConstant(template, "splitCarcassFromWidthMm");
 }
-function innerTotal(widthMm, t2, n3) {
-  return widthMm - (n3 + 1) * t2;
+function innerTotal(widthMm, t, n3) {
+  return widthMm - (n3 + 1) * t;
 }
-function maxSectionInnerWidth(widthMm, t2, n3) {
-  return Math.ceil(innerTotal(widthMm, t2, n3) / n3);
+function maxSectionInnerWidth(widthMm, t, n3) {
+  return Math.ceil(innerTotal(widthMm, t, n3) / n3);
 }
-function autoSectionCount(template, widthMm, t2, acceptable = () => true) {
+function autoSectionCount(template, widthMm, t, acceptable = () => true) {
   const maxSpan = getNumberConstant(template, "maxShelfSpanMm");
   const counts = (getParamDef(template, "sections")?.options ?? []).filter((o) => typeof o === "number").sort((a, b) => a - b);
   for (const n3 of counts) {
-    if (maxSectionInnerWidth(widthMm, t2, n3) <= maxSpan && acceptable(n3)) return n3;
+    if (maxSectionInnerWidth(widthMm, t, n3) <= maxSpan && acceptable(n3)) return n3;
   }
   return counts[counts.length - 1] ?? 1;
 }
-function doorPlanFor(template, params, widthMm, t2, innerWidths, splitAfter = null) {
+function doorPlanFor(template, params, widthMm, t, innerWidths, splitAfter = null) {
   const inset = params.doorMount === "inset";
   const gap = getNumberConstant(template, inset ? "insetDoorGapMm" : "doorGapEdgeMm");
   const e = sideInset(template).endMm;
   return (inset ? planInsetDoors : planDoors)({
     widthMm,
-    t: t2,
+    t,
     innerWidths,
     splitAfter,
-    x0: e + t2,
-    splitGap: 2 * t2 + 2 * e,
+    x0: e + t,
+    splitGap: 2 * t + 2 * e,
     preset: String(params.doors),
     overrides: innerWidths.map((_, i) => {
       const o = params[`doorSection${i + 1}`];
@@ -61803,7 +61803,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
   const widthMm = Number(params.width);
   const heightMm = Number(params.height);
   const depthMm = Number(params.depth);
-  const t2 = corpusMaterial.thicknessMm;
+  const t = corpusMaterial.thicknessMm;
   const hasPlinth = params.base === "plinth";
   const feetHeightMm = params.base === "feet" ? getNumberConstant(template, "feetHeightMm") : 0;
   const plinthHeightMm = hasPlinth ? Number(params.plinthHeight) : feetHeightMm;
@@ -61819,21 +61819,21 @@ function computeLayout(template, params, catalog = currentCatalog) {
   const splitFor = (n3) => splitWanted && n3 >= 2 ? Math.ceil(n3 / 2) - 1 : null;
   const { endMm: sideE, frontMm: sideF } = sideInset(template);
   const innerFor = (n3) => distributeEvenly(
-    innerTotal(widthMm - 2 * sideE, t2, n3) - (splitFor(n3) !== null ? t2 + 2 * sideE : 0),
+    innerTotal(widthMm - 2 * sideE, t, n3) - (splitFor(n3) !== null ? t + 2 * sideE : 0),
     n3
   );
   const sectionCount = params.sections === "auto" ? autoSectionCount(
     template,
     widthMm - 2 * sideE,
-    t2,
+    t,
     (n3) => params.doors === "none" || doorPlanValid(
-      doorPlanFor(template, params, widthMm, t2, innerFor(n3), splitFor(n3)),
+      doorPlanFor(template, params, widthMm, t, innerFor(n3), splitFor(n3)),
       maxSingleLeafWidthMm
     )
   ) : Number(params.sections);
   const sectionInnerWidthsMm = innerFor(sectionCount);
   const splitAfter = splitFor(sectionCount);
-  const doors = doorPlanFor(template, params, widthMm, t2, sectionInnerWidthsMm, splitAfter);
+  const doors = doorPlanFor(template, params, widthMm, t, sectionInnerWidthsMm, splitAfter);
   const hasDoors = doors.types.some((d) => d !== "none");
   const insetDoors = hasDoors && params.doorMount === "inset";
   const doorThicknessMm = hasDoors ? doorMaterial.thicknessMm : 0;
@@ -61859,20 +61859,20 @@ function computeLayout(template, params, catalog = currentCatalog) {
     doorGapEdgeMm,
     ...insetDoors ? { insetDoors: true } : {}
   };
-  let xs = sideE + t2;
+  let xs = sideE + t;
   const interior = sectionInnerWidthsMm.map((innerW, index) => {
     const box = {
       index,
       xStart: xs,
       innerW,
-      yBottom: plinthHeightMm + t2,
-      yTop: heightMm - t2,
+      yBottom: plinthHeightMm + t,
+      yTop: heightMm - t,
       zBack: interiorBackZMm,
       innerDepth: carcassDepthMm - (interiorBackZMm - backStackMm) - doorDepthIn(index) - sideF,
-      t: t2,
+      t,
       ...shelfSetbackFor(index)
     };
-    xs += innerW + (index === splitAfter ? 2 * t2 + 2 * sideE : t2);
+    xs += innerW + (index === splitAfter ? 2 * t + 2 * sideE : t);
     const choice = params[`interior${index + 1}`];
     return resolveInterior(
       box,
@@ -61888,7 +61888,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
     corpusMaterial,
     doorMaterial,
     backMaterial,
-    panelThicknessMm: t2,
+    panelThicknessMm: t,
     hasPlinth,
     plinthHeightMm,
     plinthRecessMm,
@@ -61909,7 +61909,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
     doorTypes: doors.types,
     doorTypeSource: doors.source,
     doorLeaves: doors.leaves,
-    doorHeightMm: carcassHeightMm - 2 * doorGapEdgeMm - (insetDoors ? 2 * t2 : 0),
+    doorHeightMm: carcassHeightMm - 2 * doorGapEdgeMm - (insetDoors ? 2 * t : 0),
     insetDoors,
     // D-27: partitions standing behind inset doors (index = the section left of the partition)
     hiddenPartitions: sectionInnerWidthsMm.map(
@@ -62061,14 +62061,14 @@ function validate(params, template = wardrobeTemplate, catalogIn) {
   return [...resolved.issues, ...layoutIssues(computeLayout(template, resolved.params, catalog))];
 }
 function buildSections(layout) {
-  const t2 = layout.panelThicknessMm;
+  const t = layout.panelThicknessMm;
   const sections = [];
-  let x = layout.sideInsetMm + t2;
+  let x = layout.sideInsetMm + t;
   layout.sectionInnerWidthsMm.forEach((w, index) => {
     sections.push({
       index,
       innerWidthMm: w,
-      innerHeightMm: layout.carcassHeightMm - 2 * t2,
+      innerHeightMm: layout.carcassHeightMm - 2 * t,
       innerDepthMm: layout.carcassDepthMm - layout.sideFrontShortMm,
       xStartMm: x,
       doorType: layout.doorTypes[index] ?? "none",
@@ -62079,7 +62079,7 @@ function buildSections(layout) {
       drawers: layout.interior[index]?.drawers ?? [],
       clearHangingHeightMm: layout.interior[index]?.clearHangingHeightMm ?? null
     });
-    x += w + (index === layout.splitAfter ? 2 * t2 + 2 * layout.sideInsetMm : t2);
+    x += w + (index === layout.splitAfter ? 2 * t + 2 * layout.sideInsetMm : t);
   });
   return sections;
 }
@@ -62089,7 +62089,7 @@ function buildPanels(layout, sections) {
   );
 }
 function buildCarcassAndDoors(layout, sections) {
-  const t2 = layout.panelThicknessMm;
+  const t = layout.panelThicknessMm;
   const W = layout.widthMm;
   const H = layout.heightMm;
   const ph = layout.plinthHeightMm;
@@ -62102,29 +62102,29 @@ function buildCarcassAndDoors(layout, sections) {
   const f = layout.sideFrontShortMm;
   const split = layout.splitAfter;
   const splitSection = split === null ? null : sections[split];
-  const xSplit = splitSection ? splitSection.xStartMm + splitSection.innerWidthMm + t2 : null;
+  const xSplit = splitSection ? splitSection.xStartMm + splitSection.innerWidthMm + t : null;
   const carcasses = xSplit === null ? [[0, W]] : [
     [0, xSplit + e],
     [xSplit + e, W]
   ];
   const suffix = (i) => carcasses.length > 1 ? `-${i + 1}` : "";
-  const sideY0 = layout.bottomFull ? ph + t2 : 0;
-  const sideH = (layout.topOverSides ? H - t2 : H) - sideY0;
+  const sideY0 = layout.bottomFull ? ph + t : 0;
+  const sideH = (layout.topOverSides ? H - t : H) - sideY0;
   const side = (id, x) => ({
     id,
     role: "side",
     lengthMm: sideH,
     widthMm: Dc - f,
-    thicknessMm: t2,
+    thicknessMm: t,
     material: corpus,
     position: [x, sideY0 + sideH / 2, zC + (Dc - f) / 2],
     rotation: ROT_VERTICAL_YZ
   });
-  const panels = [side("side-left", e + t2 / 2), side("side-right", W - e - t2 / 2)];
+  const panels = [side("side-left", e + t / 2), side("side-right", W - e - t / 2)];
   if (xSplit !== null) {
     panels.push(
-      side("side-split-left", xSplit - t2 / 2),
-      side("side-split-right", xSplit + 2 * e + t2 / 2)
+      side("side-split-left", xSplit - t / 2),
+      side("side-split-right", xSplit + 2 * e + t / 2)
     );
   }
   carcasses.forEach(([x0, x1], i) => {
@@ -62132,21 +62132,21 @@ function buildCarcassAndDoors(layout, sections) {
       {
         id: `bottom${suffix(i)}`,
         role: "bottom",
-        lengthMm: x1 - x0 - (layout.bottomFull ? 0 : 2 * t2 + 2 * e),
+        lengthMm: x1 - x0 - (layout.bottomFull ? 0 : 2 * t + 2 * e),
         widthMm: Dc,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: corpus,
-        position: [(x0 + x1) / 2, ph + t2 / 2, zMid],
+        position: [(x0 + x1) / 2, ph + t / 2, zMid],
         rotation: ROT_HORIZONTAL
       },
       {
         id: `top${suffix(i)}`,
         role: "top",
-        lengthMm: x1 - x0 - (layout.topOverSides ? 0 : 2 * t2 + 2 * e),
+        lengthMm: x1 - x0 - (layout.topOverSides ? 0 : 2 * t + 2 * e),
         widthMm: Dc,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: corpus,
-        position: [(x0 + x1) / 2, H - t2 / 2, zMid],
+        position: [(x0 + x1) / 2, H - t / 2, zMid],
         rotation: ROT_HORIZONTAL
       }
     );
@@ -62159,11 +62159,11 @@ function buildCarcassAndDoors(layout, sections) {
     panels.push({
       id: `partition-${s.index + 1}`,
       role: "partition",
-      lengthMm: Hc - 2 * t2,
+      lengthMm: Hc - 2 * t,
       widthMm: pDepth,
-      thicknessMm: t2,
+      thicknessMm: t,
       material: corpus,
-      position: [s.xStartMm + s.innerWidthMm + t2 / 2, ph + Hc / 2, pz0 + pDepth / 2],
+      position: [s.xStartMm + s.innerWidthMm + t / 2, ph + Hc / 2, pz0 + pDepth / 2],
       rotation: ROT_VERTICAL_YZ
     });
   }
@@ -62175,8 +62175,8 @@ function buildCarcassAndDoors(layout, sections) {
       panels.push({
         id: `back${suffix(i)}`,
         role: "back",
-        lengthMm: g > 0 ? x1 - x0 - 2 * t2 - 2 * e + into : x1 - x0,
-        widthMm: g > 0 ? Hc - 2 * t2 + into : Hc,
+        lengthMm: g > 0 ? x1 - x0 - 2 * t - 2 * e + into : x1 - x0,
+        widthMm: g > 0 ? Hc - 2 * t + into : Hc,
         thicknessMm: tb,
         material: layout.backMaterial.id,
         position: [(x0 + x1) / 2, ph + Hc / 2, g + tb / 2],
@@ -62208,25 +62208,25 @@ function buildCarcassAndDoors(layout, sections) {
         {
           id: `plinth-front${suffix(i)}`,
           role: "plinth",
-          lengthMm: x1 - x0 - 2 * t2 - 2 * e,
+          lengthMm: x1 - x0 - 2 * t - 2 * e,
           widthMm: ph,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
           position: [
             (x0 + x1) / 2,
             ph / 2,
-            layout.carcassFrontZMm - f - layout.plinthRecessMm - t2 / 2
+            layout.carcassFrontZMm - f - layout.plinthRecessMm - t / 2
           ],
           rotation: ROT_VERTICAL_XY
         },
         {
           id: `plinth-back${suffix(i)}`,
           role: "plinth",
-          lengthMm: x1 - x0 - 2 * t2 - 2 * e,
+          lengthMm: x1 - x0 - 2 * t - 2 * e,
           widthMm: ph,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
-          position: [(x0 + x1) / 2, ph / 2, zC + t2 / 2],
+          position: [(x0 + x1) / 2, ph / 2, zC + t / 2],
           rotation: ROT_VERTICAL_XY
         }
       );
@@ -62236,7 +62236,7 @@ function buildCarcassAndDoors(layout, sections) {
   for (const leaf of layout.doorLeaves) {
     const lower = layout.interior[leaf.sectionIndex]?.preset === "books_lower";
     const leafH = lower ? layout.lowerDoorHeightMm : layout.doorHeightMm;
-    const bottomY = ph + (layout.insetDoors ? t2 : 0) + layout.doorGapEdgeMm;
+    const bottomY = ph + (layout.insetDoors ? t : 0) + layout.doorGapEdgeMm;
     const leafY = lower ? bottomY + leafH / 2 : ph + Hc / 2;
     const frontZ = layout.insetDoors ? layout.interiorFrontZMm : layout.depthMm;
     panels.push({
@@ -62256,7 +62256,7 @@ function buildCarcassAndDoors(layout, sections) {
   return panels;
 }
 function buildInterior(layout, sections) {
-  const t2 = layout.panelThicknessMm;
+  const t = layout.panelThicknessMm;
   const zBack = layout.interiorBackZMm;
   const zFront = layout.interiorFrontZMm;
   const corpus = layout.corpusMaterial.id;
@@ -62269,7 +62269,7 @@ function buildInterior(layout, sections) {
     const doorIn = layout.insetDoors && s.doorType !== "none" ? layout.doorThicknessMm : 0;
     for (const d of plan.drawers) {
       const frontFaceZ = zFront - doorIn - layoutDrawerSetback(layout);
-      const boxBackZ = frontFaceZ - t2 - d.boxDepthMm;
+      const boxBackZ = frontFaceZ - t - d.boxDepthMm;
       const boxBottomY = d.frontYMm + (d.frontHeightMm - d.boxHeightMm) / 2;
       const boxLeft = xMid - d.boxWidthMm / 2;
       const extra = { sectionIndex: s.index };
@@ -62279,9 +62279,9 @@ function buildInterior(layout, sections) {
           role: "drawer_front",
           lengthMm: d.frontWidthMm,
           widthMm: d.frontHeightMm,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
-          position: [xMid, d.frontYMm + d.frontHeightMm / 2, frontFaceZ - t2 / 2],
+          position: [xMid, d.frontYMm + d.frontHeightMm / 2, frontFaceZ - t / 2],
           rotation: ROT_VERTICAL_XY,
           ...extra
         },
@@ -62290,9 +62290,9 @@ function buildInterior(layout, sections) {
           role: "drawer_side",
           lengthMm: d.boxHeightMm,
           widthMm: d.boxDepthMm,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
-          position: [boxLeft + t2 / 2, boxBottomY + d.boxHeightMm / 2, boxBackZ + d.boxDepthMm / 2],
+          position: [boxLeft + t / 2, boxBottomY + d.boxHeightMm / 2, boxBackZ + d.boxDepthMm / 2],
           rotation: ROT_VERTICAL_YZ,
           ...extra
         },
@@ -62301,10 +62301,10 @@ function buildInterior(layout, sections) {
           role: "drawer_side",
           lengthMm: d.boxHeightMm,
           widthMm: d.boxDepthMm,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
           position: [
-            boxLeft + d.boxWidthMm - t2 / 2,
+            boxLeft + d.boxWidthMm - t / 2,
             boxBottomY + d.boxHeightMm / 2,
             boxBackZ + d.boxDepthMm / 2
           ],
@@ -62314,11 +62314,11 @@ function buildInterior(layout, sections) {
         {
           id: `${d.id}-back`,
           role: "drawer_back",
-          lengthMm: d.boxWidthMm - 2 * t2,
+          lengthMm: d.boxWidthMm - 2 * t,
           widthMm: d.boxHeightMm,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
-          position: [xMid, boxBottomY + d.boxHeightMm / 2, boxBackZ + t2 / 2],
+          position: [xMid, boxBottomY + d.boxHeightMm / 2, boxBackZ + t / 2],
           rotation: ROT_VERTICAL_XY,
           ...extra
         },
@@ -62342,9 +62342,9 @@ function buildInterior(layout, sections) {
         // D-26: a removable shelf is 1 mm short at each side (Bazis)
         lengthMm: layout.lester && sh.kind !== "fixed" ? sh.lengthMm - 2 : sh.lengthMm,
         widthMm: sh.depthMm,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: corpus,
-        position: [xMid, sh.yMm + t2 / 2, zBack + sh.depthMm / 2],
+        position: [xMid, sh.yMm + t / 2, zBack + sh.depthMm / 2],
         rotation: ROT_HORIZONTAL,
         sectionIndex: s.index
       });
@@ -62470,7 +62470,7 @@ function build(template, p, catalog) {
   const corpus = String(p.corpusMaterial);
   const frame = String(p.frameColor);
   const tt = getMaterial(catalog, top)?.thicknessMm ?? 22;
-  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
+  const t = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
   const band = {
     bandId: getStringConstant(template, "edgeBandId"),
     thicknessMm: n(template, "edgeBandThicknessMm")
@@ -62534,13 +62534,13 @@ function build(template, p, catalog) {
     );
   }
   if (legs === "ldsp" && lester) {
-    panels.push(...lesterLegs(template, W, D, t2, under, corpus));
+    panels.push(...lesterLegs(template, W, D, t, under, corpus));
   } else if (legs === "ldsp") {
     const inset = n(template, "legDepthInsetMm");
     const legD = D - 2 * inset;
     for (const [id, x] of [
-      ["leg-left", t2 / 2],
-      ["leg-right", W - t2 / 2]
+      ["leg-left", t / 2],
+      ["leg-right", W - t / 2]
     ]) {
       panels.push(
         part({
@@ -62548,7 +62548,7 @@ function build(template, p, catalog) {
           role: "leg",
           lengthMm: under,
           widthMm: legD,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
           position: [x, under / 2, D / 2],
           rotation: ROT_SIDE,
@@ -62564,11 +62564,11 @@ function build(template, p, catalog) {
       part({
         id: "modesty",
         role: "modesty",
-        lengthMm: W - 2 * t2,
+        lengthMm: W - 2 * t,
         widthMm: mh,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: corpus,
-        position: [W / 2, under - mh / 2, mz + t2 / 2],
+        position: [W / 2, under - mh / 2, mz + t / 2],
         rotation: ROT_FRONT,
         banding: "front",
         band,
@@ -62620,7 +62620,7 @@ function build(template, p, catalog) {
   };
   return { panels, dimensions, legs, under };
 }
-function lesterLegs(template, W, D, t2, under, corpus) {
+function lesterLegs(template, W, D, t, under, corpus) {
   const inset = n(template, "legDepthInsetMm");
   const pad = n(template, "footPadMm");
   const thin = {
@@ -62644,9 +62644,9 @@ function lesterLegs(template, W, D, t2, under, corpus) {
           role: "leg",
           lengthMm: legH,
           widthMm: legD,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: corpus,
-          position: [x02 + dir * (layer * t2 + t2 / 2), pad + legH / 2, D / 2],
+          position: [x02 + dir * (layer * t + t / 2), pad + legH / 2, D / 2],
           rotation: ROT_SIDE,
           // the thickening layer carries the band over both boards (front and back)
           banding: layer === 1 ? "front" : "none",
@@ -62664,7 +62664,7 @@ function lesterLegs(template, W, D, t2, under, corpus) {
       );
     }
   }
-  const x0 = inset + 2 * t2;
+  const x0 = inset + 2 * t;
   const width = W - 2 * x0;
   const back = n(template, "modestyBackInsetMm");
   const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
@@ -62680,12 +62680,12 @@ function lesterLegs(template, W, D, t2, under, corpus) {
         role: "modesty",
         lengthMm: width,
         widthMm: h,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: corpus,
         position: [
           W / 2,
           under - h / 2,
-          front ? D - back - (layers - 1 - i) * t2 - t2 / 2 : back + i * t2 + t2 / 2
+          front ? D - back - (layers - 1 - i) * t - t / 2 : back + i * t + t / 2
         ],
         rotation: ROT_FRONT,
         banding: "front",
@@ -62765,8 +62765,8 @@ function layoutOf(template, p, catalog) {
   const corpus = String(p.corpusMaterial);
   const front = p.doorMaterial === SAME ? corpus : String(p.doorMaterial);
   const back = getStringConstant(template, "backMaterial");
-  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
-  const frontT = getMaterial(catalog, front)?.thicknessMm ?? t2;
+  const t = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
+  const frontT = getMaterial(catalog, front)?.thicknessMm ?? t;
   const backT = getMaterial(catalog, back)?.thicknessMm ?? 3;
   const base2 = p.base === "plinth" ? "plinth" : "castors";
   const baseH = base2 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
@@ -62775,7 +62775,7 @@ function layoutOf(template, p, catalog) {
     W: Number(p.width),
     H: Number(p.height),
     D,
-    t: t2,
+    t,
     frontT,
     backT,
     baseH,
@@ -63074,7 +63074,7 @@ function buildLester(template, L) {
     thicknessMm: n2(template, "edgeBandMidMm")
   };
   const none = { bandId: null, thicknessMm: null };
-  const { W, H, D, t: t2, frontT } = L;
+  const { W, H, D, t, frontT } = L;
   const sideIn = n2(template, "sideInsetMm");
   const sideRear = n2(template, "sideRearInsetMm");
   const backRear = n2(template, "backRearInsetMm");
@@ -63082,11 +63082,11 @@ function buildLester(template, L) {
   const frontFace = D - over;
   const zFront = frontFace - frontT;
   const sideD = zFront - sideRear;
-  const y0 = L.baseH + t2;
-  const y1 = H - t2;
+  const y0 = L.baseH + t;
+  const y1 = H - t;
   const sideH = y1 - y0;
-  const innerW = W - 2 * sideIn - 2 * t2;
-  const xIn = sideIn + t2;
+  const innerW = W - 2 * sideIn - 2 * t;
+  const xIn = sideIn + t;
   const banded = (b, sides) => {
     const e = { front: { ...none }, back: { ...none }, left: { ...none }, right: { ...none } };
     for (const k of sides) e[k] = { ...b };
@@ -63101,9 +63101,9 @@ function buildLester(template, L) {
         role: "bottom",
         lengthMm: W,
         widthMm: D,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: L.corpus,
-        position: [W / 2, L.baseH + t2 / 2, D / 2],
+        position: [W / 2, L.baseH + t / 2, D / 2],
         rotation: ROT_FLAT
       },
       all4
@@ -63114,9 +63114,9 @@ function buildLester(template, L) {
         role: "top",
         lengthMm: W,
         widthMm: D,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: L.corpus,
-        position: [W / 2, H - t2 / 2, D / 2],
+        position: [W / 2, H - t / 2, D / 2],
         rotation: ROT_FLAT
       },
       all4
@@ -63128,10 +63128,10 @@ function buildLester(template, L) {
           role: "side",
           lengthMm: sideH,
           widthMm: sideD,
-          thicknessMm: t2,
+          thicknessMm: t,
           material: L.corpus,
           position: [
-            s === "left" ? sideIn + t2 / 2 : W - sideIn - t2 / 2,
+            s === "left" ? sideIn + t / 2 : W - sideIn - t / 2,
             y0 + sideH / 2,
             sideRear + sideD / 2
           ],
@@ -63146,9 +63146,9 @@ function buildLester(template, L) {
         role: "back",
         lengthMm: innerW,
         widthMm: sideH,
-        thicknessMm: t2,
+        thicknessMm: t,
         material: L.corpus,
-        position: [W / 2, y0 + sideH / 2, backRear + t2 / 2],
+        position: [W / 2, y0 + sideH / 2, backRear + t / 2],
         rotation: ROT_FRONT
       },
       banded(thick, [])
@@ -63156,8 +63156,8 @@ function buildLester(template, L) {
   ];
   if (L.base === "plinth") {
     for (const [id, z] of [
-      ["plinth-front", zFront - 20 - t2 / 2],
-      ["plinth-back", sideRear + t2 / 2]
+      ["plinth-front", zFront - 20 - t / 2],
+      ["plinth-back", sideRear + t / 2]
     ]) {
       panels.push(
         board(
@@ -63166,7 +63166,7 @@ function buildLester(template, L) {
             role: "plinth",
             lengthMm: innerW,
             widthMm: L.baseH,
-            thicknessMm: t2,
+            thicknessMm: t,
             material: L.corpus,
             position: [W / 2, L.baseH / 2, z],
             rotation: ROT_FRONT
@@ -63221,10 +63221,10 @@ function buildLester(template, L) {
           id: "s1-shelf-1",
           role: "shelf",
           lengthMm: innerW,
-          widthMm: zFront - 1 - (backRear + t2),
-          thicknessMm: t2,
+          widthMm: zFront - 1 - (backRear + t),
+          thicknessMm: t,
           material: L.corpus,
-          position: [W / 2, half((y0 + y1) / 2), (backRear + t2 + zFront - 1) / 2],
+          position: [W / 2, half((y0 + y1) / 2), (backRear + t + zFront - 1) / 2],
           rotation: ROT_FLAT
         },
         banded(mid, ["front"])
@@ -63235,7 +63235,7 @@ function buildLester(template, L) {
     const clearance = n2(template, "drawerSlideClearanceMm");
     const boxW = innerW - 2 * clearance;
     const boxH = n2(template, "drawerBoxHeightMm");
-    const len = slide(template, zFront - (backRear + t2) - n2(template, "drawerBackClearanceMm"));
+    const len = slide(template, zFront - (backRear + t) - n2(template, "drawerBackClearanceMm"));
     const hdf = L.backT;
     const grooved = template.constructionRules.some((r) => r.id === "drawer-bottom-in-grooves");
     const bottom = grooved ? {
@@ -63279,10 +63279,10 @@ function buildLester(template, L) {
               role: "drawer_side",
               lengthMm: boxH,
               widthMm: len,
-              thicknessMm: t2,
+              thicknessMm: t,
               material: L.corpus,
               position: [
-                s === "left" ? xIn + clearance + t2 / 2 : xIn + clearance + boxW - t2 / 2,
+                s === "left" ? xIn + clearance + t / 2 : xIn + clearance + boxW - t / 2,
                 by,
                 zBox
               ],
@@ -63295,11 +63295,11 @@ function buildLester(template, L) {
           {
             id: `${id}-back`,
             role: "drawer_back",
-            lengthMm: boxW - 2 * t2,
+            lengthMm: boxW - 2 * t,
             widthMm: boxH - n2(template, "drawerBackLowerMm"),
-            thicknessMm: t2,
+            thicknessMm: t,
             material: L.corpus,
-            position: [W / 2, by + n2(template, "drawerBackLowerMm") / 2, zFront - len + t2 / 2],
+            position: [W / 2, by + n2(template, "drawerBackLowerMm") / 2, zFront - len + t / 2],
             rotation: ROT_FRONT
           },
           banded(mid, ["front"])
@@ -63308,7 +63308,7 @@ function buildLester(template, L) {
           ...part({
             id: `${id}-bottom`,
             role: "drawer_bottom",
-            lengthMm: boxW - 2 * t2 + 2 * n2(template, "drawerBottomGrooveMm"),
+            lengthMm: boxW - 2 * t + 2 * n2(template, "drawerBottomGrooveMm"),
             widthMm: bottom.depthMm,
             thicknessMm: hdf,
             material: L.back,
@@ -63326,7 +63326,7 @@ function buildLester(template, L) {
     index: 0,
     innerWidthMm: innerW,
     innerHeightMm: sideH,
-    innerDepthMm: zFront - (backRear + t2),
+    innerDepthMm: zFront - (backRear + t),
     xStartMm: xIn,
     doorType: L.layout === "door_shelf" ? "single_left" : "none",
     preset: L.layout === "door_shelf" ? "shelves" : "drawers_shelves",
@@ -63342,7 +63342,7 @@ function buildLester(template, L) {
     depthMm: D,
     carcassHeightMm: sideH,
     carcassDepthMm: sideD,
-    backThicknessMm: t2,
+    backThicknessMm: t,
     doorThicknessMm: frontT,
     doorGapFrontMm: 0,
     plinthHeightMm: L.baseH
@@ -64157,7 +64157,7 @@ function applyCatalogExtension(ext) {
 }
 
 // server/assemblyPdf.ts
-var import_pdf_lib3 = __toESM(require_cjs(), 1);
+var import_pdf_lib2 = __toESM(require_cjs(), 1);
 
 // src/i18n/ru.ts
 var ru = {
@@ -65103,9 +65103,6 @@ function translate(lang, key, values) {
   });
 }
 
-// server/orderPdf.ts
-var import_pdf_lib2 = __toESM(require_cjs(), 1);
-
 // server/pdfKit.ts
 var import_fontkit = __toESM(require_fontkit_umd(), 1);
 var import_pdf_lib = __toESM(require_cjs(), 1);
@@ -65401,74 +65398,6 @@ function polygon(w, pts, o) {
   });
 }
 
-// server/orderPdf.ts
-var t = (key, values) => translate("uz", key, values);
-var ROLE_NAMES = {
-  side: "Yon devor",
-  top: "Yuqori qopqoq",
-  bottom: "Pastki taglik",
-  partition: "Oraliq devor",
-  back: "Orqa devor",
-  plinth: "Tsokol",
-  door: "Eshik",
-  shelf: "Polka",
-  drawer_front: "Tortma old paneli",
-  drawer_side: "Tortma yon devori",
-  drawer_back: "Tortma orqa devori",
-  drawer_bottom: "Tortma tagi",
-  worktop: "Stoleshnitsa",
-  leg: "Oyoq paneli",
-  modesty: "Old to'siq paneli"
-};
-var decorName = (id) => {
-  const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  return m.code ? `${t(m.decorName)} (${m.code})` : t(m.decorName);
-};
-function cutList(result) {
-  const rows = /* @__PURE__ */ new Map();
-  for (const p of result.panels) {
-    if (p.role === "frame") continue;
-    const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
-    const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
-    const key = [p.role, p.lengthMm, p.widthMm, p.thicknessMm, p.material, edgeLength, edgeWidth].map(String).join("|");
-    const row = rows.get(key);
-    if (row) {
-      row.count += 1;
-      row.panelIds.push(p.id);
-    } else
-      rows.set(key, {
-        role: p.role,
-        name: ROLE_NAMES[p.role] ?? p.role,
-        lengthMm: p.lengthMm,
-        widthMm: p.widthMm,
-        thicknessMm: p.thicknessMm,
-        count: 1,
-        material: decorName(p.material),
-        edgeLength,
-        edgeWidth,
-        panelIds: [p.id]
-      });
-  }
-  return [...rows.values()].sort(
-    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.name.localeCompare(b.name)
-  );
-}
-function orderPdfInput(lead) {
-  const template = PRODUCT_TEMPLATES[lead.templateId || "wardrobe"];
-  if (!template) return null;
-  let raw;
-  try {
-    raw = JSON.parse(lead.paramsJson);
-  } catch {
-    return null;
-  }
-  const params = resolveParams(template, raw).params;
-  const result = generate(template, params);
-  if (!result.dimensions) return null;
-  return { lead, template, params, result };
-}
-
 // server/assemblyPdf.ts
 var TXT = {
   uz: {
@@ -65476,71 +65405,103 @@ var TXT = {
     order: "Ariza",
     parts: "Detallar",
     hardware: "Furnitura",
-    fasteners: "Shuruplar va mahkamlagichlar to\u2018plamda keladi.",
+    fasteners: "Shuruplar, dyubellar va polka ushlagichlari to\u2018plamda keladi.",
     tools: "Kerakli asboblar: krestli otvertka, shurupovert, ruletka.",
     twoPeople: "Ikki kishi bilan yig\u2018ing.",
     floor: "Yig\u2018ishni yumshoq, toza polda bajaring \u2014 detallar tirnalmasin.",
-    step: "Qadam",
     wallTitle: "Devorga mahkamlang",
     wallText: "Shkaf ag\u2018darilib ketmasligi uchun uni yuqori qismidan devorga albatta mahkamlang. Devor turiga mos dyubel ishlating.",
     help: "Savol bo\u2018lsa, Dafna menejeriga ariza raqamini ayting: {id}",
     doneTitle: "Tayyor!",
-    page: "sahifa",
+    times: "\xD7 {n}",
+    eachDrawer: "Har bir tortma uchun \u2014 {n} marta",
     // steps
     base: "Pastki qism",
     sides: "Yon devorlar",
-    partitions: "Oraliq devorlar",
+    partitions: "Oraliq devor",
+    partitionsMany: "Oraliq devorlar",
     top: "Yuqori qopqoq",
     back: "Orqa devor",
     backTip: "Korpusni yotqizing, diagonallarini teng qiling, so\u2018ng orqa devorni mahkamlang.",
+    join: "Korpuslarni birlashtiring",
+    joinTip: "Ikki korpusni yonma-yon qo\u2018ying, old va yuqori qirralarini tekislang, so\u2018ng bir-biriga vintlar bilan mahkamlang.",
     shelves: "Polkalar va kiyim trubasi",
+    fixedShelfTip: "{fixed} \u2014 qo'zg'almas polka: yon devorlarga vintlar bilan mahkamlanadi. {loose} \u2014 polka ushlagichlariga qo'yiladi.",
     castors: "G'ildirakchalar",
-    drawers: "Tortmalar",
-    drawersTip: "Har bir tortmani yig\u2018ing, yo\u2018naltiruvchilarni korpusga va tortmaga mahkamlang, tortmani joyiga kiriting.",
+    drawerBox: "Tortma qutisi",
+    drawerBottom: "Tortma tagi",
+    drawerBottomTip: "Tagni orqa tomondan yon devorlar va old qismdagi tarnovlarga kiriting va oxirigacha suring.",
+    drawerBottomBelowTip: "Tagni tortma qutisining ostiga qo\u2018yib mahkamlang.",
+    drawersIn: "Yo'naltiruvchilar va tortmalar",
+    drawersTip: "Yo\u2018naltiruvchilarni korpusga va tortmalarga mahkamlang, so\u2018ng tortmalarni joyiga kiriting.",
     doors: "Eshiklar",
-    doorsTip: "Petlyalarni avval eshikka, keyin korpusga mahkamlang. Eshiklar orasidagi tirqishni petlya vintlari bilan teng sozlang.",
+    doorsOne: "Eshik",
+    doorsTip: "Petlyalarni avval eshikka, montaj plankalarini korpusga mahkamlang, so\u2018ng eshikni ilib qo\u2018ying. Tirqishlarni petlya vintlari bilan teng sozlang.",
+    doorRow: "{n}-eshik ({letter})",
+    hingeLeft: "petlyalar chap tomonda",
+    hingeRight: "petlyalar o'ng tomonda",
+    platePerHinge: "Har bir petlyaga bitta montaj planka ({plate}).",
     legs: "Oyoqlar",
-    modesty: "Old to'siq paneli",
+    modesty: "Old to'siq",
     worktop: "Stoleshnitsa",
     rest: "Qolgan detallar",
+    layers: "{n} qatlam, yelimlangan",
     pcs: "dona",
     pair: "juft",
-    m: "m"
+    m: "m",
+    sm: "sm",
+    mm: "mm"
   },
   ru: {
     title: "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435",
     order: "\u0417\u0430\u044F\u0432\u043A\u0430",
     parts: "\u0414\u0435\u0442\u0430\u043B\u0438",
     hardware: "\u0424\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0430",
-    fasteners: "\u0428\u0443\u0440\u0443\u043F\u044B \u0438 \u043A\u0440\u0435\u043F\u0451\u0436 \u2014 \u0432 \u043A\u043E\u043C\u043F\u043B\u0435\u043A\u0442\u0435.",
+    fasteners: "\u0428\u0443\u0440\u0443\u043F\u044B, \u0434\u044E\u0431\u0435\u043B\u0438 \u0438 \u043F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u0438 \u2014 \u0432 \u043A\u043E\u043C\u043F\u043B\u0435\u043A\u0442\u0435.",
     tools: "\u0418\u043D\u0441\u0442\u0440\u0443\u043C\u0435\u043D\u0442\u044B: \u043A\u0440\u0435\u0441\u0442\u043E\u0432\u0430\u044F \u043E\u0442\u0432\u0451\u0440\u0442\u043A\u0430, \u0448\u0443\u0440\u0443\u043F\u043E\u0432\u0451\u0440\u0442, \u0440\u0443\u043B\u0435\u0442\u043A\u0430.",
     twoPeople: "\u0421\u043E\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u0432\u0434\u0432\u043E\u0451\u043C.",
     floor: "\u0421\u043E\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043D\u0430 \u043C\u044F\u0433\u043A\u043E\u043C \u0447\u0438\u0441\u0442\u043E\u043C \u043F\u043E\u043B\u0443, \u0447\u0442\u043E\u0431\u044B \u043D\u0435 \u043F\u043E\u0446\u0430\u0440\u0430\u043F\u0430\u0442\u044C \u0434\u0435\u0442\u0430\u043B\u0438.",
-    step: "\u0428\u0430\u0433",
     wallTitle: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u043D\u0430 \u0441\u0442\u0435\u043D\u0435",
     wallText: "\u0427\u0442\u043E\u0431\u044B \u0448\u043A\u0430\u0444 \u043D\u0435 \u043E\u043F\u0440\u043E\u043A\u0438\u043D\u0443\u043B\u0441\u044F, \u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E \u0437\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u0435\u0433\u043E \u0432\u0435\u0440\u0445\u043D\u044E\u044E \u0447\u0430\u0441\u0442\u044C \u043D\u0430 \u0441\u0442\u0435\u043D\u0435. \u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439\u0442\u0435 \u0434\u044E\u0431\u0435\u043B\u0438, \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0435 \u0434\u043B\u044F \u0432\u0430\u0448\u0435\u0439 \u0441\u0442\u0435\u043D\u044B.",
     help: "\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043D\u0430\u0437\u043E\u0432\u0438\u0442\u0435 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440\u0443 Dafna \u043D\u043E\u043C\u0435\u0440 \u0437\u0430\u044F\u0432\u043A\u0438: {id}",
     doneTitle: "\u0413\u043E\u0442\u043E\u0432\u043E!",
-    page: "\u0441\u0442\u0440.",
+    times: "\xD7 {n}",
+    eachDrawer: "\u0414\u043B\u044F \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u044F\u0449\u0438\u043A\u0430 \u2014 {n} \u0440\u0430\u0437(\u0430)",
     base: "\u041D\u0438\u0436\u043D\u044F\u044F \u0447\u0430\u0441\u0442\u044C",
     sides: "\u0411\u043E\u043A\u043E\u0432\u0438\u043D\u044B",
-    partitions: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0438",
+    partitions: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430",
+    partitionsMany: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0438",
     top: "\u041A\u0440\u044B\u0448\u0430",
     back: "\u0417\u0430\u0434\u043D\u044F\u044F \u0441\u0442\u0435\u043D\u043A\u0430",
     backTip: "\u041F\u043E\u043B\u043E\u0436\u0438\u0442\u0435 \u043A\u043E\u0440\u043F\u0443\u0441, \u0432\u044B\u0440\u043E\u0432\u043D\u044F\u0439\u0442\u0435 \u0434\u0438\u0430\u0433\u043E\u043D\u0430\u043B\u0438, \u0437\u0430\u0442\u0435\u043C \u0437\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u0437\u0430\u0434\u043D\u044E\u044E \u0441\u0442\u0435\u043D\u043A\u0443.",
+    join: "\u0421\u043E\u0435\u0434\u0438\u043D\u0438\u0442\u0435 \u043A\u043E\u0440\u043F\u0443\u0441\u0430",
+    joinTip: "\u041F\u043E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0434\u0432\u0430 \u043A\u043E\u0440\u043F\u0443\u0441\u0430 \u0440\u044F\u0434\u043E\u043C, \u0432\u044B\u0440\u043E\u0432\u043D\u044F\u0439\u0442\u0435 \u043F\u0435\u0440\u0435\u0434\u043D\u0438\u0435 \u0438 \u0432\u0435\u0440\u0445\u043D\u0438\u0435 \u043A\u0440\u043E\u043C\u043A\u0438 \u0438 \u0441\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u0438\u0445 \u0432\u0438\u043D\u0442\u0430\u043C\u0438.",
     shelves: "\u041F\u043E\u043B\u043A\u0438 \u0438 \u0448\u0442\u0430\u043D\u0433\u0430",
+    fixedShelfTip: "{fixed} \u2014 \u043D\u0435\u043F\u043E\u0434\u0432\u0438\u0436\u043D\u0430\u044F \u043F\u043E\u043B\u043A\u0430: \u043A\u0440\u0435\u043F\u0438\u0442\u0441\u044F \u043A \u0431\u043E\u043A\u043E\u0432\u0438\u043D\u0430\u043C \u0432\u0438\u043D\u0442\u0430\u043C\u0438. {loose} \u2014 \u0441\u0442\u0430\u0432\u0438\u0442\u0441\u044F \u043D\u0430 \u043F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u0438.",
     castors: "\u041A\u043E\u043B\u0451\u0441\u0438\u043A\u0438",
-    drawers: "\u042F\u0449\u0438\u043A\u0438",
-    drawersTip: "\u0421\u043E\u0431\u0435\u0440\u0438\u0442\u0435 \u043A\u0430\u0436\u0434\u044B\u0439 \u044F\u0449\u0438\u043A, \u0437\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u043D\u0430 \u043A\u043E\u0440\u043F\u0443\u0441\u0435 \u0438 \u043D\u0430 \u044F\u0449\u0438\u043A\u0435, \u0432\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u044F\u0449\u0438\u043A.",
+    drawerBox: "\u041A\u043E\u0440\u043E\u0431 \u044F\u0449\u0438\u043A\u0430",
+    drawerBottom: "\u0414\u043D\u043E \u044F\u0449\u0438\u043A\u0430",
+    drawerBottomTip: "\u0412\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u0434\u043D\u043E \u0441\u0437\u0430\u0434\u0438 \u0432 \u043F\u0430\u0437\u044B \u0431\u043E\u043A\u043E\u0432\u0438\u043D \u0438 \u0444\u0430\u0441\u0430\u0434\u0430 \u0438 \u0437\u0430\u0434\u0432\u0438\u043D\u044C\u0442\u0435 \u0434\u043E \u0443\u043F\u043E\u0440\u0430.",
+    drawerBottomBelowTip: "\u041F\u043E\u043B\u043E\u0436\u0438\u0442\u0435 \u0434\u043D\u043E \u043F\u043E\u0434 \u043A\u043E\u0440\u043E\u0431 \u044F\u0449\u0438\u043A\u0430 \u0438 \u0437\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435.",
+    drawersIn: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u0438 \u044F\u0449\u0438\u043A\u0438",
+    drawersTip: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u043D\u0430 \u043A\u043E\u0440\u043F\u0443\u0441\u0435 \u0438 \u043D\u0430 \u044F\u0449\u0438\u043A\u0430\u0445, \u0437\u0430\u0442\u0435\u043C \u0432\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u044F\u0449\u0438\u043A\u0438.",
     doors: "\u0414\u0432\u0435\u0440\u0438",
-    doorsTip: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u043F\u0435\u0442\u043B\u0438 \u0441\u043D\u0430\u0447\u0430\u043B\u0430 \u043D\u0430 \u0434\u0432\u0435\u0440\u0438, \u0437\u0430\u0442\u0435\u043C \u043D\u0430 \u043A\u043E\u0440\u043F\u0443\u0441\u0435. \u0412\u044B\u0440\u043E\u0432\u043D\u044F\u0439\u0442\u0435 \u0437\u0430\u0437\u043E\u0440\u044B \u043C\u0435\u0436\u0434\u0443 \u0434\u0432\u0435\u0440\u044F\u043C\u0438 \u0432\u0438\u043D\u0442\u0430\u043C\u0438 \u043F\u0435\u0442\u0435\u043B\u044C.",
+    doorsOne: "\u0414\u0432\u0435\u0440\u044C",
+    doorsTip: "\u0417\u0430\u043A\u0440\u0435\u043F\u0438\u0442\u0435 \u043F\u0435\u0442\u043B\u0438 \u043D\u0430 \u0434\u0432\u0435\u0440\u0438, \u043C\u043E\u043D\u0442\u0430\u0436\u043D\u044B\u0435 \u043F\u043B\u0430\u043D\u043A\u0438 \u2014 \u043D\u0430 \u043A\u043E\u0440\u043F\u0443\u0441\u0435, \u0437\u0430\u0442\u0435\u043C \u043D\u0430\u0432\u0435\u0441\u044C\u0442\u0435 \u0434\u0432\u0435\u0440\u044C. \u0412\u044B\u0440\u043E\u0432\u043D\u044F\u0439\u0442\u0435 \u0437\u0430\u0437\u043E\u0440\u044B \u0432\u0438\u043D\u0442\u0430\u043C\u0438 \u043F\u0435\u0442\u0435\u043B\u044C.",
+    doorRow: "\u0414\u0432\u0435\u0440\u044C {n} ({letter})",
+    hingeLeft: "\u043F\u0435\u0442\u043B\u0438 \u0441\u043B\u0435\u0432\u0430",
+    hingeRight: "\u043F\u0435\u0442\u043B\u0438 \u0441\u043F\u0440\u0430\u0432\u0430",
+    platePerHinge: "\u041D\u0430 \u043A\u0430\u0436\u0434\u0443\u044E \u043F\u0435\u0442\u043B\u044E \u2014 \u043E\u0434\u043D\u0430 \u043C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 ({plate}).",
     legs: "\u041E\u043F\u043E\u0440\u044B",
     modesty: "\u0426\u0430\u0440\u0433\u0430",
     worktop: "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
     rest: "\u041E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0435 \u0434\u0435\u0442\u0430\u043B\u0438",
+    layers: "{n} \u0441\u043B\u043E\u044F, \u0441\u043A\u043B\u0435\u0435\u043D\u043E",
     pcs: "\u0448\u0442.",
     pair: "\u043A\u043E\u043C\u043F\u043B.",
-    m: "\u043C"
+    m: "\u043C",
+    sm: "\u0441\u043C",
+    mm: "\u043C\u043C"
   }
 };
 var ROLE = {
@@ -65558,7 +65519,7 @@ var ROLE = {
     drawer_back: "Tortma orqasi",
     drawer_bottom: "Tortma tagi",
     worktop: "Stoleshnitsa",
-    leg: "Oyoq paneli",
+    leg: "Oyoq",
     modesty: "Old to'siq"
   },
   ru: {
@@ -65579,7 +65540,7 @@ var ROLE = {
     modesty: "\u0426\u0430\u0440\u0433\u0430"
   }
 };
-var HW = {
+var LEGACY_HW = {
   uz: {
     hinge_strax: "Petlya Strax",
     hinge_hettich_sensys: "Petlya Hettich Sensys",
@@ -65601,21 +65562,104 @@ var HW = {
     lift_frame_2leg: "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u0430\u044F \u0440\u0430\u043C\u0430"
   }
 };
+var PSEUDO_HW = {
+  uz: { foot: "Tayanch oyoqcha Bingo 20 mm", desk_frame: "Metall rama" },
+  ru: { foot: "\u041E\u043F\u043E\u0440\u0430 Bingo 20 \u043C\u043C", desk_frame: "\u041C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0440\u0430\u043C\u0430" }
+};
+var KIND = {
+  uz: {
+    hinge: "Petlya",
+    hinge_plate: "Montaj planka",
+    slide: "Yo'naltiruvchi",
+    slide_lock: "Fiksator",
+    rail: "Kiyim trubasi",
+    rail_holder: "Truba ushlagichi",
+    castor: "G'ildirakcha",
+    lift_frame: "Ko'tariluvchi rama",
+    sliding: "Kupe mexanizmi"
+  },
+  ru: {
+    hinge: "\u041F\u0435\u0442\u043B\u044F",
+    hinge_plate: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430",
+    slide: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435",
+    slide_lock: "\u0424\u0438\u043A\u0441\u0430\u0442\u043E\u0440",
+    rail: "\u0428\u0442\u0430\u043D\u0433\u0430",
+    rail_holder: "\u0414\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u0448\u0442\u0430\u043D\u0433\u0438",
+    castor: "\u041A\u043E\u043B\u0451\u0441\u0438\u043A\u043E",
+    lift_frame: "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u0430\u044F \u0440\u0430\u043C\u0430",
+    sliding: "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043A\u0443\u043F\u0435"
+  }
+};
+var SPECIAL_HW = {
+  uz: {
+    sliding_samet_rail_3m: "Alyumin profil Samet 3 m (75 kg)",
+    sliding_samet_smt75_roller: "Kupe mexanizmi Samet SMT 75 T (1 eshik uchun)"
+  },
+  ru: {
+    sliding_samet_rail_3m: "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0435\u0432\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C Samet 3 \u043C (75 \u043A\u0433)",
+    sliding_samet_smt75_roller: "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043A\u0443\u043F\u0435 Samet SMT 75 T (\u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C)"
+  }
+};
+var MODEL_WORDS = [
+  [/^Montaj planka\s*/i, { uz: "", ru: "" }],
+  [/\bchap$/i, { uz: "chap", ru: "\u043B\u0435\u0432\u044B\u0439" }],
+  [/\bo'ng$/i, { uz: "o'ng", ru: "\u043F\u0440\u0430\u0432\u044B\u0439" }]
+];
+function hardwareLabel(ref, lang) {
+  const fixed = LEGACY_HW[lang][ref] ?? PSEUDO_HW[lang][ref] ?? SPECIAL_HW[lang][ref];
+  if (fixed) return fixed;
+  const item = hardwareV1.items.find((i) => i.id === ref);
+  if (!item) return ref;
+  let model = item.model ?? "";
+  for (const [re, words] of MODEL_WORDS) model = model.replace(re, words[lang] ?? "");
+  return [KIND[lang][item.kind] ?? "", item.brand, model.trim()].filter(Boolean).join(" ");
+}
+var LAYERED = /* @__PURE__ */ new Set(["worktop", "leg", "modesty"]);
+var layerBase = (id) => id.replace(/-under$/, "").replace(/-\d+$/, "");
+function assemblyParts(result, rank = () => 0) {
+  const pieces = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const key = LAYERED.has(p.role) ? `${p.role}:${layerBase(p.id)}` : p.id;
+    pieces.set(key, [...pieces.get(key) ?? [], p]);
+  }
+  const rows = /* @__PURE__ */ new Map();
+  for (const boards of pieces.values()) {
+    const p = boards[0];
+    const edge = (q) => ["front", "back", "left", "right"].map((s) => q.edges[s].bandId ?? "-").join(",");
+    const part2 = {
+      role: p.role,
+      lengthMm: Math.max(...boards.map((b) => b.lengthMm)),
+      widthMm: Math.max(...boards.map((b) => b.widthMm)),
+      thicknessMm: boards.reduce((s, b) => s + b.thicknessMm, 0),
+      material: p.material,
+      layers: boards.length
+    };
+    const key = [...Object.values(part2), boards.map(edge).sort().join("|")].join("#");
+    const row = rows.get(key);
+    if (row) {
+      row.count += 1;
+      row.panelIds.push(...boards.map((b) => b.id));
+    } else rows.set(key, { ...part2, count: 1, panelIds: boards.map((b) => b.id) });
+  }
+  return [...rows.values()].sort(
+    (a, b) => rank(a.panelIds[0]) - rank(b.panelIds[0]) || a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.role.localeCompare(b.role)
+  ).map((r, i) => ({ ...r, letter: String.fromCharCode(65 + i % 26) }));
+}
 var isDrawer = (p) => p.role.startsWith("drawer_");
 var isCastor = (p) => p.role === "frame" && p.id.startsWith("castor-");
+var isFoot = (p) => p.role === "frame" && /^foot/.test(p.id);
+var drawerOf = (p) => p.id.replace(/-(front|side-left|side-right|back|bottom)$/, "");
 var PLANS = {
   wardrobe: [
     // D-26: the feet go under the bottom first
-    [
-      "base",
-      (p) => p.role === "bottom" || p.role === "plinth" || p.role === "frame" && p.id.startsWith("foot")
-    ],
+    ["base", (p) => p.role === "bottom" || p.role === "plinth" || isFoot(p)],
     ["sides", (p) => p.role === "side"],
     ["partitions", (p) => p.role === "partition"],
     ["top", (p) => p.role === "top"],
     ["back", (p) => p.role === "back", "backTip"],
     ["shelves", (p) => p.role === "shelf"],
-    ["drawers", isDrawer, "drawersTip"],
+    ["drawers", isDrawer],
     ["doors", (p) => p.role === "door", "doorsTip"]
   ],
   pedestal: [
@@ -65624,7 +65668,7 @@ var PLANS = {
     ["top", (p) => p.role === "top"],
     ["back", (p) => p.role === "back", "backTip"],
     ["castors", isCastor],
-    ["drawers", isDrawer, "drawersTip"],
+    ["drawers", isDrawer],
     ["doors", (p) => p.role === "door", "doorsTip"]
   ],
   desk: [
@@ -65633,24 +65677,88 @@ var PLANS = {
     ["worktop", (p) => p.role === "worktop"]
   ]
 };
+var STEP_KINDS = {
+  shelves: ["rail", "rail_holder"],
+  castors: ["castor"],
+  drawersIn: ["slide", "slide_lock"],
+  doors: ["hinge", "hinge_plate", "sliding"],
+  legs: ["lift_frame"]
+};
 function assemblySteps(template, params, result) {
   const plan = PLANS[template.templateId] ?? PLANS.wardrobe;
   const left = new Set(result.panels.map((p) => p.id));
   const steps = [];
-  const bom = computeBom(template, params, result);
-  const itemsOf = (kind) => bom.filter((b) => b.kind === "hardware").map((b) => b.ref).filter((ref) => hardwareV1.items.find((i) => i.id === ref)?.kind === kind);
-  for (const [key, take, tipKey] of plan) {
-    const panels = result.panels.filter((p) => left.has(p.id) && take(p));
+  const bomHw = computeBom(template, params, result).filter((b) => b.kind === "hardware").map((b) => b.ref);
+  const kindOf = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind ?? "";
+  const hwFor = (key) => {
+    const kinds = STEP_KINDS[key] ?? [];
+    return bomHw.filter((ref) => kinds.includes(kindOf(ref))).sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b)));
+  };
+  const take = (pred) => {
+    const out = result.panels.filter((p) => left.has(p.id) && pred(p));
+    for (const p of out) left.delete(p.id);
+    return out;
+  };
+  const push = (s) => steps.push({ ...s, base: steps.length === 0 });
+  for (const [key, pred, tipKey] of plan) {
+    if (key === "drawers") {
+      const all = take(pred);
+      if (all.length === 0) continue;
+      const box = all.filter((p) => p.role !== "drawer_bottom");
+      const bottoms = all.filter((p) => p.role === "drawer_bottom");
+      push({ key: "drawerBox", panels: box, rails: [], hardware: [], view: "drawer-box" });
+      if (bottoms.length > 0) {
+        const grooved = bottoms.every((b) => {
+          const sides = all.filter((p) => p.role === "drawer_side" && drawerOf(p) === drawerOf(b));
+          return sides.some((s) => boardBox(b).min[1] > boardBox(s).min[1] + 1);
+        });
+        push({
+          key: "drawerBottom",
+          tipKey: grooved ? "drawerBottomTip" : "drawerBottomBelowTip",
+          panels: bottoms,
+          rails: [],
+          hardware: [],
+          view: "drawer-bottom"
+        });
+      }
+      push({
+        key: "drawersIn",
+        tipKey: "drawersTip",
+        panels: [],
+        rails: [],
+        hardware: hwFor("drawersIn"),
+        view: "drawers-in"
+      });
+      continue;
+    }
+    const panels = take(pred);
     const rails = key === "shelves" ? result.rails : [];
     if (panels.length === 0 && rails.length === 0) continue;
-    for (const p of panels) left.delete(p.id);
-    const hardware = key === "doors" ? [...itemsOf("hinge"), ...itemsOf("hinge_plate")] : key === "drawers" ? [...itemsOf("slide"), ...itemsOf("slide_lock")] : key === "castors" ? itemsOf("castor") : rails.length > 0 ? ["rail_oval_25", "rail_holder"] : key === "legs" ? itemsOf("lift_frame") : [];
-    steps.push({ key, tipKey, panels, rails, hardware, base: steps.length === 0 });
+    const hardware = hwFor(key);
+    if (panels.some(isFoot)) hardware.push("foot");
+    if (key === "legs" && panels.some((p) => p.role === "frame") && !hardware.some((r) => kindOf(r) === "lift_frame"))
+      hardware.push("desk_frame");
+    push({ key, tipKey, panels, rails, hardware });
+    if (key === "back" && result.panels.filter((p) => p.role === "bottom").length > 1)
+      push({ key: "join", tipKey: "joinTip", panels: [], rails: [], hardware: [], view: "join" });
   }
   const rest = result.panels.filter((p) => left.has(p.id));
   if (rest.length > 0)
     steps.push({ key: "rest", panels: rest, rails: [], hardware: [], base: steps.length === 0 });
   return steps;
+}
+function doorHinges(params, result) {
+  const key = String(params.hingeBrand ?? "strax");
+  const byMount = hardwareV1.hingeByMount?.[key];
+  const plain = hardwareV1.brands.hinge?.[key] ?? hardwareV1.brands.hinge?.strax ?? "";
+  return result.panels.filter((p) => p.role === "door").sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1]).map((d) => ({
+    panel: d,
+    // as computeBom: the model follows the leaf's mounting
+    hinge: byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : plain,
+    plate: hardwareV1.hingePlate?.[key],
+    count: hingesForDoor(d),
+    side: d.hingeSide
+  }));
 }
 var C = Math.SQRT1_2;
 var S = 1 / Math.sqrt(6);
@@ -65662,6 +65770,10 @@ var centre = (b) => [
   (b.min[1] + b.max[1]) / 2,
   (b.min[2] + b.max[2]) / 2
 ];
+var union = (boxes) => ({
+  min: [0, 1, 2].map((k) => Math.min(...boxes.map((b) => b.min[k]))),
+  max: [0, 1, 2].map((k) => Math.max(...boxes.map((b) => b.max[k])))
+});
 function railBox(r) {
   const h = r.diameterMm / 2;
   const [x, y, z] = r.position;
@@ -65705,11 +65817,25 @@ function paintOrder(items) {
   return out;
 }
 var OLD = {
-  top: (0, import_pdf_lib3.rgb)(0.98, 0.98, 0.99),
-  front: (0, import_pdf_lib3.rgb)(0.93, 0.94, 0.95),
-  right: (0, import_pdf_lib3.rgb)(0.86, 0.87, 0.89)
+  top: (0, import_pdf_lib2.rgb)(1, 1, 1),
+  front: (0, import_pdf_lib2.rgb)(0.985, 0.986, 0.99),
+  right: (0, import_pdf_lib2.rgb)(0.94, 0.945, 0.955),
+  stroke: (0, import_pdf_lib2.rgb)(0.62, 0.64, 0.68),
+  width: 0.45
 };
-var NEW = { top: (0, import_pdf_lib3.rgb)(1, 0.9, 0.7), front: (0, import_pdf_lib3.rgb)(1, 0.82, 0.52), right: (0, import_pdf_lib3.rgb)(0.95, 0.7, 0.33) };
+var NEW = {
+  top: (0, import_pdf_lib2.rgb)(1, 1, 1),
+  front: (0, import_pdf_lib2.rgb)(0.965, 0.97, 0.975),
+  right: (0, import_pdf_lib2.rgb)(0.86, 0.87, 0.885),
+  stroke: INK,
+  width: 0.95
+};
+var BLUE = (0, import_pdf_lib2.rgb)(0, 0.624, 0.89);
+var MINT = (0, import_pdf_lib2.rgb)(0.725, 0.941, 0.827);
+var YELLOW = (0, import_pdf_lib2.rgb)(1, 0.902, 0.502);
+var PEACH = (0, import_pdf_lib2.rgb)(1, 0.788, 0.659);
+var PANEL_BG = (0, import_pdf_lib2.rgb)(0.933, 0.941, 0.949);
+var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 function drawIso(w, items, frame, arrows = true, fit = []) {
   let x0 = Infinity;
   let x1 = -Infinity;
@@ -65734,49 +65860,52 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
   };
   const face = (b, fresh2) => {
     const [a, c] = [b.min, b.max];
-    const col2 = fresh2 ? NEW : OLD;
-    const stroke = fresh2 ? INK : (0, import_pdf_lib3.rgb)(0.6, 0.62, 0.66);
-    const width = fresh2 ? 0.7 : 0.4;
+    const s = fresh2 ? NEW : OLD;
+    const o = { stroke: s.stroke, width: s.width };
     polygon(
       w,
       [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
-      { fill: col2.top, stroke, width }
+      { fill: s.top, ...o }
     );
     polygon(
       w,
       [P([a[0], a[1], c[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
-      { fill: col2.front, stroke, width }
+      { fill: s.front, ...o }
     );
     polygon(
       w,
       [P([c[0], a[1], a[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([c[0], c[1], a[2]])],
-      { fill: col2.right, stroke, width }
+      { fill: s.right, ...o }
     );
   };
-  for (const it of paintOrder(items.filter((i) => !i.fresh))) face(it.box, false);
+  const old = items.filter((i) => !i.fresh);
+  const builtMinZ = old.length ? Math.min(...old.map((i) => i.box.min[2])) : -Infinity;
+  const isBehind = (it) => old.length > 0 && centre(moved(it.box, it.off))[2] <= builtMinZ + 1;
   const fresh = paintOrder(items.filter((i) => i.fresh));
-  if (arrows)
-    for (const it of fresh) {
-      if (!it.off.some((v) => v !== 0)) continue;
-      const [ax, ay] = P(centre(moved(it.box, it.off)));
-      const [bx, by] = P(centre(it.box));
-      w.line(ax, ay, bx, by, INK, 0.7, [3, 2]);
-      const ang = Math.atan2(by - ay, bx - ax);
-      polygon(
-        w,
-        [
-          [bx, by],
-          [bx - 7 * Math.cos(ang - 0.4), by - 7 * Math.sin(ang - 0.4)],
-          [bx - 7 * Math.cos(ang + 0.4), by - 7 * Math.sin(ang + 0.4)]
-        ],
-        { fill: INK }
-      );
-    }
-  for (const it of fresh) face(moved(it.box, it.off), true);
+  const arrow = (it) => {
+    if (!arrows || !it.off.some((v) => v !== 0) || it.arrow === false) return;
+    const [ax, ay] = P(centre(moved(it.box, it.off)));
+    const [bx, by] = P(centre(it.box));
+    w.line(ax, ay, bx, by, INK, 0.8, [3, 2]);
+    const ang = Math.atan2(by - ay, bx - ax);
+    polygon(
+      w,
+      [
+        [bx, by],
+        [bx - 7 * Math.cos(ang - 0.4), by - 7 * Math.sin(ang - 0.4)],
+        [bx - 7 * Math.cos(ang + 0.4), by - 7 * Math.sin(ang + 0.4)]
+      ],
+      { fill: INK }
+    );
+  };
+  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true);
+  for (const it of paintOrder(old)) face(it.box, false);
+  for (const it of fresh) arrow(it);
+  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true);
   const seen = /* @__PURE__ */ new Set();
   const placed = [];
   for (const it of fresh) {
-    if (!it.label || seen.has(it.label)) continue;
+    if (!it.label || !it.number && seen.has(it.label)) continue;
     seen.add(it.label);
     const b = moved(it.box, it.off);
     const at = P([(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]]);
@@ -65784,8 +65913,8 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
     let cx = at[0];
     while (placed.some(([px, py]) => Math.hypot(px - cx, py - cy) < 18)) cx += 20;
     placed.push([cx, cy]);
-    w.page.drawCircle({ x: cx, y: cy, size: 8, color: INK });
-    w.text(it.label, cx, cy - 3.2, { size: 9, bold: true, color: (0, import_pdf_lib3.rgb)(1, 1, 1), align: "center" });
+    w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
+    w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: "center" });
   }
 }
 function pullOut(p, product, reach) {
@@ -65803,6 +65932,8 @@ function pullOut(p, product, reach) {
       return [0, reach * 0.6, 0];
     case "back":
       return [0, 0, -reach * 0.5];
+    case "door":
+      return [0, 0, reach * 0.35];
     case "frame":
       return [0, -reach * 0.3, 0];
     case "modesty":
@@ -65811,211 +65942,413 @@ function pullOut(p, product, reach) {
       return [0, 0, reach * 0.7];
   }
 }
+function roundRect(w, x, y, wd, ht, r, o) {
+  const p = (px, py) => `${px.toFixed(2)} ${(-py).toFixed(2)}`;
+  const d = [
+    `M${p(x + r, y)}`,
+    `L${p(x + wd - r, y)}`,
+    `Q${p(x + wd, y)} ${p(x + wd, y + r)}`,
+    `L${p(x + wd, y + ht - r)}`,
+    `Q${p(x + wd, y + ht)} ${p(x + wd - r, y + ht)}`,
+    `L${p(x + r, y + ht)}`,
+    `Q${p(x, y + ht)} ${p(x, y + ht - r)}`,
+    `L${p(x, y + r)}`,
+    `Q${p(x, y)} ${p(x + r, y)}`,
+    "Z"
+  ].join(" ");
+  w.page.drawSvgPath(d, {
+    x: 0,
+    y: 0,
+    color: o.fill,
+    borderColor: o.stroke,
+    borderWidth: o.stroke ? o.width ?? 1 : 0
+  });
+}
+function lines(w, text2, width, size, bold = false) {
+  const out = [];
+  for (const word of text2.split(" ")) {
+    const last = out.at(-1);
+    if (last !== void 0 && w.width(`${last} ${word}`, size, bold) <= width)
+      out[out.length - 1] = `${last} ${word}`;
+    else out.push(word);
+  }
+  return out;
+}
 async function buildAssemblyPdf(input) {
   const { id, template, params, result } = input;
   const lang = input.lang === "ru" ? "ru" : "uz";
-  const T = (k, v = {}) => (TXT[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, n3) => v[n3] ?? "");
-  const doc = await import_pdf_lib3.PDFDocument.create();
+  const T = (k, v = {}) => (TXT[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, n3) => String(v[n3] ?? ""));
+  const doc = await import_pdf_lib2.PDFDocument.create();
   doc.setTitle(`Dafna \u2014 ${T("title")} ${id}`);
   doc.setProducer("Dafna configurator");
   const w = new Writer(doc, await loadFonts(doc));
   const M = Writer.M;
   const right = Writer.W - M;
+  const CW = right - M;
+  const bottomY = M + 14;
   const productName = translate(lang, `product.${template.templateId}`);
-  const size = `${params.width} \xD7 ${params.height} \xD7 ${params.depth} mm`;
-  const rows = cutList(result);
+  const cm = (mm) => String(Math.round(Number(mm) / 10));
+  const size = `${cm(params.width)} \xD7 ${cm(params.height)} \xD7 ${cm(params.depth)} ${T("sm")}`;
+  const steps = assemblySteps(template, params, result);
+  const stepOf = /* @__PURE__ */ new Map();
+  steps.forEach((s, i) => s.panels.forEach((p, k) => stepOf.set(p.id, i * 1e3 + k)));
+  const parts = assemblyParts(result, (pid) => stepOf.get(pid) ?? 1e9);
   const letterOf = /* @__PURE__ */ new Map();
-  rows.forEach((r, i) => {
-    for (const pid of r.panelIds) letterOf.set(pid, String.fromCharCode(65 + i % 26));
-  });
+  for (const part2 of parts) for (const pid of part2.panelIds) letterOf.set(pid, part2.letter);
   const all = result.panels.map(boardBox);
-  const product = {
-    min: [0, 1, 2].map((k) => Math.min(...all.map((b) => b.min[k]))),
-    max: [0, 1, 2].map((k) => Math.max(...all.map((b) => b.max[k])))
-  };
+  const product = union(all);
   const reach = Math.max(...[0, 1, 2].map((k) => product.max[k] - product.min[k]));
   const bom = computeBom(template, params, result);
+  const doors = doorHinges(params, result);
+  const feet = result.panels.filter(isFoot).length;
+  const unit = (u) => T(u === "pcs" ? "pcs" : u);
   const hwQty = (ref) => {
+    if (ref === "foot") return `${feet} ${T("pcs")}`;
+    if (ref === "desk_frame") return `1 ${T("pcs")}`;
+    if (ref === "rail_oval_25") {
+      const byLen = /* @__PURE__ */ new Map();
+      for (const r of result.rails)
+        byLen.set(Math.round(r.lengthMm), (byLen.get(Math.round(r.lengthMm)) ?? 0) + 1);
+      return [...byLen].map(([len, n3]) => `${len} ${T("mm")} \xD7 ${n3}`).join(", ");
+    }
     const l = bom.find((b) => b.kind === "hardware" && b.ref === ref);
     if (!l) return "";
-    return `${l.unit === "m" ? l.qty.toFixed(2) : l.qty} ${T(l.unit)}`;
+    return `${l.unit === "m" ? l.qty.toFixed(2) : l.qty} ${unit(l.unit)}`;
   };
+  const decorOf = (material) => {
+    const m = getMaterial(allMaterials, material);
+    return m ? translate(lang, m.decorName) : "";
+  };
+  const partName = (p) => ROLE[lang][p.role] ?? p.role;
+  const partLine = (p) => [
+    `${p.lengthMm} \xD7 ${p.widthMm} \xD7 ${p.thicknessMm} ${T("mm")}`,
+    p.layers > 1 ? T("layers", { n: p.layers }) : "",
+    decorOf(p.material)
+  ].filter(Boolean).join(" \xB7 ");
   w.newPage();
-  drawLogo(w, M, Writer.H - M, 150);
-  w.text(`${T("order")} ${id}`, right, Writer.H - M - 14, {
-    size: 10,
-    color: MUTED,
+  const logoW = 88;
+  drawLogo(w, M, Writer.H - M, logoW);
+  w.text(`${T("order")} ${id}`, right, Writer.H - M - 17, {
+    size: 9.5,
+    bold: true,
     align: "right"
   });
-  let y = Writer.H - M - logoHeight(150) - 40;
-  w.text(T("title"), M, y, { size: 26, bold: true });
-  y -= 24;
-  w.text(`${productName} \xB7 ${size}`, M, y, { size: 13, color: MUTED });
-  drawIso(
-    w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
-    { x: M + 40, y: M + 150, w: right - M - 80, h: y - 40 - (M + 150) },
-    false
-  );
-  const notes = [T("twoPeople"), T("tools"), T("floor")];
-  let ny = M + 110;
-  for (const n3 of notes) {
-    w.page.drawCircle({ x: M + 6, y: ny + 3, size: 3, color: ACCENT });
-    w.text(n3, M + 16, ny, { size: 10 });
-    ny -= 18;
-  }
-  w.newPage();
-  w.text(T("parts"), M, w.y - 6, { size: 18, bold: true });
-  const cols = 2;
-  const cardW = (right - M - (cols - 1) * 10) / cols;
-  const cardH = 84;
-  let cy = w.y - 30;
-  rows.forEach((r, i) => {
-    const col2 = i % cols;
-    if (col2 === 0 && i > 0) cy -= cardH + 10;
-    if (cy - cardH < M + 20) {
+  let y = Writer.H - M - logoHeight(logoW) - 34;
+  w.text(T("title"), M, y, { size: 24, bold: true });
+  y -= 26;
+  w.text(`${productName} \xB7 ${size}`, M, y, { size: 12, color: MUTED });
+  y -= 20;
+  const tips = [T("tools"), T("twoPeople"), T("floor")];
+  const tipsH = 18 + tips.length * 18;
+  roundRect(w, M, y - tipsH, CW, tipsH, 12, { fill: MINT });
+  tips.forEach((t, i) => w.text(`\u2022  ${t}`, M + 14, y - 24 - i * 18, { size: 9.5 }));
+  y -= tipsH + 34;
+  const ensure = (h) => {
+    if (y - h < bottomY) {
       w.newPage();
-      cy = w.y - 10;
+      y = Writer.H - M;
     }
-    const x = M + col2 * (cardW + 10);
-    w.rect(x, cy - cardH, cardW, cardH, { stroke: LINE, width: 0.6 });
-    const letter = String.fromCharCode(65 + i % 26);
-    w.page.drawCircle({ x: x + 16, y: cy - 16, size: 10, color: INK });
-    w.text(letter, x + 16, cy - 20, { size: 11, bold: true, color: (0, import_pdf_lib3.rgb)(1, 1, 1), align: "center" });
-    w.text(`\xD7 ${r.count}`, x + cardW - 10, cy - 20, { size: 13, bold: true, align: "right" });
-    const sc = Math.min(70 / r.lengthMm, 40 / r.widthMm);
-    const bw = Math.max(r.lengthMm * sc, 3);
-    const bh = Math.max(r.widthMm * sc, 3);
-    w.rect(x + 12 + (70 - bw) / 2, cy - 58 - bh / 2, bw, bh, {
-      fill: FILL,
-      stroke: INK,
-      width: 0.6
-    });
-    const tx = x + 96;
-    const tw = cardW - 106;
-    w.text(ROLE[lang][r.role] ?? r.role, tx, cy - 40, { size: 10, bold: true, maxWidth: tw });
-    w.text(`${r.lengthMm} \xD7 ${r.widthMm} \xD7 ${r.thicknessMm} mm`, tx, cy - 54, {
-      size: 8.5,
-      color: MUTED
-    });
-    const m = getMaterial(
-      allMaterials,
-      result.panels.find((p) => p.id === r.panelIds[0]).material
-    );
-    w.text(m ? translate(lang, m.decorName) : "", tx, cy - 67, {
-      size: 8.5,
-      color: MUTED,
-      maxWidth: tw
-    });
-  });
-  const hw = bom.filter((b) => b.kind === "hardware");
-  let hy = cy - cardH - 34;
-  if (hy < M + 80 + hw.length * 16) {
-    w.newPage();
-    hy = w.y - 6;
-  }
-  w.text(T("hardware"), M, hy, { size: 18, bold: true });
-  hy -= 24;
-  for (const b of hw) {
-    w.page.drawCircle({ x: M + 6, y: hy + 3, size: 4, color: ACCENT });
-    w.text(HW[lang][b.ref] ?? b.ref, M + 18, hy, { size: 10 });
-    w.text(hwQty(b.ref), right, hy, { size: 10, bold: true, align: "right" });
-    w.line(M, hy - 6, right, hy - 6, LINE, 0.4);
-    hy -= 18;
-  }
-  w.text(T("fasteners"), M, hy - 4, { size: 9, color: MUTED });
-  const steps = assemblySteps(template, params, result);
-  const built = [];
-  const builtRails = [];
-  const half3 = (Writer.H - 2 * M - 20) / 2;
-  steps.forEach((st, i) => {
-    if (i % 2 === 0) w.newPage();
-    const top = Writer.H - M - i % 2 * (half3 + 20);
-    w.page.drawCircle({ x: M + 16, y: top - 16, size: 16, color: INK });
-    w.text(String(i + 1), M + 16, top - 22, {
-      size: 16,
+  };
+  w.text(T("parts"), M, y, { size: 17, bold: true });
+  y -= 16;
+  const cols = 2;
+  const gap = 8;
+  const cardW = (CW - gap) / cols;
+  const cardH = 52;
+  parts.forEach((p, i) => {
+    const col2 = i % cols;
+    if (col2 === 0) {
+      ensure(cardH + gap);
+      y -= cardH + (i === 0 ? 0 : gap);
+    }
+    const x = M + col2 * (cardW + gap);
+    roundRect(w, x, y, cardW, cardH, 10, { stroke: INK, width: 1, fill: WHITE });
+    w.page.drawCircle({ x: x + 26, y: y + cardH / 2, size: 15, color: INK });
+    w.text(p.letter, x + 26, y + cardH / 2 - 4.5, {
+      size: 12,
       bold: true,
-      color: (0, import_pdf_lib3.rgb)(1, 1, 1),
+      color: WHITE,
       align: "center"
     });
-    w.text(T(st.key), M + 42, top - 22, { size: 15, bold: true });
+    const tx = x + 51;
+    const tw = cardW - 51 - 56;
+    w.text(partName(p), tx, y + cardH / 2 + 3, { size: 10, bold: true, maxWidth: tw });
+    w.text(partLine(p), tx, y + cardH / 2 - 10, { size: 7.5, color: MUTED, maxWidth: tw });
+    w.text(T("times", { n: p.count }), x + cardW - 12, y + cardH / 2 - 5, {
+      size: 14,
+      bold: true,
+      align: "right"
+    });
+  });
+  y -= 40;
+  const hwRefs = [...new Set(steps.flatMap((s) => s.hardware))];
+  if (hwRefs.length > 0) {
+    ensure(Math.min(26 + hwRefs.length * 20 + 16, Writer.H - M - bottomY));
+    w.text(T("hardware"), M, y, { size: 17, bold: true });
+    y -= 26;
+    for (const ref of hwRefs) {
+      ensure(20);
+      w.page.drawCircle({ x: M + 3, y: y + 3.5, size: 2, color: INK });
+      w.text(hardwareLabel(ref, lang), M + 12, y, { size: 10, maxWidth: CW - 150 });
+      w.text(hwQty(ref), right, y, { size: 10, bold: true, align: "right" });
+      y -= 20;
+    }
+  } else y += 14;
+  w.text(T("fasteners"), M, y, { size: 8.5, color: MUTED });
+  w.newPage();
+  y = Writer.H - M;
+  const built = [];
+  const builtRails = [];
+  const PAD = 15;
+  const DRAW_H = 205;
+  const drawers = [...new Set(result.panels.filter(isDrawer).map(drawerOf))];
+  const tipOf = (st) => {
+    if (st.key === "shelves") {
+      const letters = (fixed2) => [
+        ...new Set(
+          st.panels.filter((p) => p.id.endsWith("-fixed") === fixed2).map((p) => letterOf.get(p.id))
+        )
+      ].filter(Boolean).sort().join(", ");
+      const fixed = letters(true);
+      const loose = letters(false);
+      if (fixed && loose) return T("fixedShelfTip", { fixed, loose });
+    }
+    return st.tipKey ? T(st.tipKey) : "";
+  };
+  const titleOf = (st) => st.key === "partitions" && st.panels.length > 1 ? T("partitionsMany") : st.key === "doors" && st.panels.length === 1 ? T("doorsOne") : T(st.key);
+  steps.forEach((st, i) => {
     const counts = /* @__PURE__ */ new Map();
     for (const p of st.panels) {
       const l = letterOf.get(p.id);
       if (l) counts.set(l, (counts.get(l) ?? 0) + 1);
     }
-    let chipX = M + 42;
-    const chip = (text2, amber = false) => {
-      const tw = w.width(text2, 9, true) + 14;
-      w.rect(chipX, top - 46, tw, 16, { fill: amber ? (0, import_pdf_lib3.rgb)(1, 0.93, 0.8) : FILL });
-      w.text(text2, chipX + 7, top - 41, { size: 9, bold: true });
-      chipX += tw + 6;
-    };
-    for (const [l, n3] of [...counts].sort()) chip(`${l} \xD7 ${n3}`);
-    for (const ref of st.hardware) {
-      const q = ref.startsWith("hinge_") ? `${st.panels.filter((p) => p.role === "door").reduce((n3, d) => n3 + hingesForDoor(d), 0)} ${T("pcs")}` : hwQty(ref);
-      if (q) chip(`${HW[lang][ref] ?? ref} \xB7 ${q}`, true);
-    }
-    const items = [
-      ...built.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
-      ...builtRails.map((r) => ({ box: railBox(r), fresh: false, off: [0, 0, 0] })),
-      ...st.panels.map((p) => ({
-        box: boardBox(p),
-        fresh: true,
-        off: st.base ? [0, 0, 0] : pullOut(p, product, reach),
-        label: letterOf.get(p.id)
-      })),
-      ...st.rails.map((r) => ({
-        box: railBox(r),
-        fresh: true,
-        off: [0, 0, reach * 0.7]
-      }))
+    for (const part2 of parts)
+      if (part2.layers > 1 && counts.has(part2.letter))
+        counts.set(part2.letter, Math.round(counts.get(part2.letter) / part2.layers));
+    const chips = [
+      ...[...counts].sort().map(([l, n3]) => `${l} \xD7 ${n3}`),
+      ...st.hardware.map((ref) => `${hardwareLabel(ref, lang)} \xB7 ${hwQty(ref)}`)
     ];
-    const tipH = st.tipKey ? 34 : 0;
-    drawIso(
-      w,
-      items,
-      {
-        x: M + 20,
-        y: top - half3 + 10 + tipH,
-        w: right - M - 40,
-        h: half3 - 70 - tipH
-      },
-      true,
-      all
-    );
-    if (st.tipKey) {
-      w.rect(M, top - half3 + 6, right - M, 26, { fill: (0, import_pdf_lib3.rgb)(1, 0.96, 0.88) });
-      w.text(T(st.tipKey), M + 10, top - half3 + 15, { size: 9, maxWidth: right - M - 20 });
+    const chipH = 18;
+    const chipX0 = M + PAD + 40 + w.width(titleOf(st), 14, true) + 12;
+    const chipRows = [];
+    let cx = chipX0;
+    let row = 0;
+    for (const c of chips) {
+      const cw = w.width(c, 8, true) + 18;
+      if (cx + cw > right - PAD) {
+        row += 1;
+        cx = M + PAD + 40;
+      }
+      chipRows.push({ text: c, x: cx, row });
+      cx += cw + 6;
     }
-    built.push(...st.panels);
-    builtRails.push(...st.rails);
-  });
-  w.newPage();
-  let fy = w.y - 10;
-  if (template.templateId === "wardrobe") {
-    w.rect(M, fy - 70, right - M, 74, { fill: (0, import_pdf_lib3.rgb)(1, 0.93, 0.8) });
-    w.text(`! ${T("wallTitle")}`, M + 14, fy - 22, { size: 16, bold: true });
-    wrap(w, T("wallText"), M + 14, fy - 44, right - M - 28, 10.5);
-    fy -= 104;
-  }
-  w.text(T("doneTitle"), M, fy - 10, { size: 22, bold: true });
-  drawIso(
-    w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
-    { x: M + 60, y: M + 80, w: right - M - 120, h: fy - 40 - (M + 80) },
-    false
-  );
-  w.text(T("help", { id }), M, M + 40, { size: 10, color: MUTED });
-  w.pages.forEach((p, i) => {
-    w.page = p;
-    if (i > 0) drawLogo(w, M, M - 6, 44);
-    w.text(`${productName} \xB7 ${size} \xB7 ${id}`, Writer.W / 2, M - 18, {
-      size: 7.5,
-      color: MUTED,
+    const headH = 30 + row * (chipH + 6);
+    const tip = tipOf(st) ? lines(w, tipOf(st), CW - 2 * PAD - 20, 8.5) : [];
+    const tipH = tip.length ? tip.length * 12 + 14 : 0;
+    const doorRows = st.key === "doors" ? doors : [];
+    const plate = doors.find((d) => d.plate)?.plate;
+    const tableH = doorRows.length ? doorRows.length * 16 + (plate ? 16 : 0) + 8 : 0;
+    const cardHt = PAD + headH + 10 + DRAW_H + (tipH ? 10 + tipH : 0) + (tableH ? 10 + tableH : 0) + PAD;
+    if (y - cardHt < bottomY) {
+      w.newPage();
+      y = Writer.H - M;
+    }
+    const top = y;
+    roundRect(w, M, top - cardHt, CW, cardHt, 14, { stroke: INK, width: 1, fill: WHITE });
+    w.page.drawCircle({ x: M + PAD + 15, y: top - PAD - 15, size: 15, color: BLUE });
+    w.text(String(i + 1), M + PAD + 15, top - PAD - 20, {
+      size: 14,
+      bold: true,
+      color: WHITE,
       align: "center"
     });
-    w.text(`${i + 1} / ${w.pages.length}`, right, M - 18, {
+    w.text(titleOf(st), M + PAD + 40, top - PAD - 20, { size: 14, bold: true });
+    for (const c of chipRows) {
+      const cw = w.width(c.text, 8, true) + 18;
+      const cy = top - PAD - 24 - c.row * (chipH + 6);
+      roundRect(w, c.x, cy, cw, chipH, 9, { fill: YELLOW });
+      w.text(c.text, c.x + 9, cy + 6, { size: 8, bold: true });
+    }
+    const dy = top - PAD - headH - 10 - DRAW_H;
+    roundRect(w, M + PAD, dy, CW - 2 * PAD, DRAW_H, 10, { fill: PANEL_BG });
+    const frame = { x: M + PAD + 30, y: dy + 14, w: CW - 2 * PAD - 60, h: DRAW_H - 28 };
+    drawStep(st, frame);
+    let ty = dy - 10;
+    if (tableH) {
+      doorRows.forEach((d, k) => {
+        const yy = ty - 12 - k * 16;
+        w.page.drawCircle({ x: M + PAD + 8, y: yy + 3, size: 7, color: BLUE });
+        w.text(String(k + 1), M + PAD + 8, yy, {
+          size: 8,
+          bold: true,
+          color: WHITE,
+          align: "center"
+        });
+        const letter = letterOf.get(d.panel.id) ?? "";
+        w.text(T("doorRow", { n: k + 1, letter }), M + PAD + 22, yy, { size: 9, bold: true });
+        const side = d.side === "left" ? T("hingeLeft") : d.side === "right" ? T("hingeRight") : "";
+        w.text(
+          `${hardwareLabel(d.hinge, lang)} \xD7 ${d.count}${side ? ` \xB7 ${side}` : ""}`,
+          M + PAD + 110,
+          yy,
+          { size: 9, maxWidth: CW - 2 * PAD - 110 }
+        );
+      });
+      if (plate)
+        w.text(
+          T("platePerHinge", {
+            plate: hardwareLabel(plate, lang).replace(`${KIND[lang].hinge_plate} `, "")
+          }),
+          M + PAD,
+          ty - 12 - doorRows.length * 16,
+          { size: 8.5, color: MUTED }
+        );
+      ty -= tableH + 10;
+    }
+    if (tipH) {
+      roundRect(w, M + PAD, ty - tipH, CW - 2 * PAD, tipH, 8, { fill: MINT });
+      tip.forEach((l, k) => w.text(l, M + PAD + 10, ty - 17 - k * 12, { size: 8.5 }));
+    }
+    y = top - cardHt - 14;
+    if (st.view !== "join") {
+      built.push(...st.panels);
+      builtRails.push(...st.rails);
+    }
+  });
+  function drawStep(st, frame) {
+    const old = (ps) => ps.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] }));
+    const oldRails = builtRails.map((r) => ({
+      box: railBox(r),
+      fresh: false,
+      off: [0, 0, 0]
+    }));
+    if (st.view === "drawer-box" || st.view === "drawer-bottom") {
+      const first = drawers[0];
+      const own = result.panels.filter((p) => isDrawer(p) && drawerOf(p) === first);
+      const box = union(own.map(boardBox));
+      const r = Math.max(...[0, 1, 2].map((k) => box.max[k] - box.min[k]));
+      const items = st.view === "drawer-box" ? own.filter((p) => p.role !== "drawer_bottom").map((p) => ({
+        box: boardBox(p),
+        fresh: true,
+        label: letterOf.get(p.id),
+        off: p.role === "drawer_side" ? [(centre(boardBox(p))[0] < centre(box)[0] ? -1 : 1) * r * 0.3, 0, 0] : p.role === "drawer_back" ? [0, 0, -r * 0.35] : [0, 0, 0]
+      })) : [
+        ...old(own.filter((p) => p.role !== "drawer_bottom")),
+        ...own.filter((p) => p.role === "drawer_bottom").map((p) => ({
+          box: boardBox(p),
+          fresh: true,
+          label: letterOf.get(p.id),
+          off: st.tipKey === "drawerBottomTip" ? [0, 0, -r * 1.05] : [0, -r * 0.4, 0]
+        }))
+      ];
+      drawIso(w, items, frame, true);
+      if (drawers.length > 1) {
+        const label = T("times", { n: drawers.length });
+        roundRect(w, frame.x - 22, frame.y + frame.h - 26, w.width(label, 13, true) + 20, 26, 8, {
+          fill: WHITE,
+          stroke: INK,
+          width: 1
+        });
+        w.text(label, frame.x - 12, frame.y + frame.h - 18, { size: 13, bold: true });
+      }
+      return;
+    }
+    if (st.view === "drawers-in") {
+      const drawerBoards = result.panels.filter(isDrawer);
+      drawIso(
+        w,
+        [
+          ...old(built.filter((p) => !isDrawer(p))),
+          ...oldRails,
+          ...drawerBoards.map((p) => ({
+            box: boardBox(p),
+            fresh: true,
+            off: [0, 0, reach * 0.55],
+            label: p.role === "drawer_front" ? letterOf.get(p.id) : void 0,
+            arrow: p.role === "drawer_front"
+          }))
+        ],
+        frame,
+        true,
+        all
+      );
+      return;
+    }
+    if (st.view === "join") {
+      const bottoms = built.filter((p) => p.role === "bottom").map(boardBox);
+      const split = Math.max(...bottoms.map((b) => b.min[0]));
+      const second = (p) => centre(boardBox(p))[0] >= split;
+      drawIso(
+        w,
+        [
+          ...old(built.filter((p) => !second(p))),
+          ...built.filter(second).map((p) => ({
+            box: boardBox(p),
+            fresh: true,
+            off: [reach * 0.18, 0, 0],
+            arrow: p.role === "bottom"
+          }))
+        ],
+        frame,
+        true,
+        all
+      );
+      return;
+    }
+    const doorNo = new Map(doors.map((d, k) => [d.panel.id, String(k + 1)]));
+    drawIso(
+      w,
+      [
+        ...old(built),
+        ...oldRails,
+        ...st.panels.map((p) => ({
+          box: boardBox(p),
+          fresh: true,
+          off: st.base ? [0, 0, 0] : pullOut(p, product, reach),
+          // D-57: a door shows its number (the table says its hinges); a board its letter
+          label: p.role === "door" ? doorNo.get(p.id) : letterOf.get(p.id),
+          number: p.role === "door",
+          arrow: !LAYERED.has(p.role) || layerBase(p.id) === p.id
+        })),
+        ...st.rails.map((r) => ({
+          box: railBox(r),
+          fresh: true,
+          off: [0, 0, reach * 0.7]
+        }))
+      ],
+      frame,
+      true,
+      st.base ? [] : all
+    );
+  }
+  const wallLines = lines(w, T("wallText"), CW - 28, 9.5);
+  const wallH = template.templateId === "wardrobe" ? 40 + wallLines.length * 13 + 8 : 0;
+  const doneH = 260;
+  if (y - wallH - doneH < bottomY) {
+    w.newPage();
+    y = Writer.H - M;
+  }
+  if (wallH) {
+    roundRect(w, M, y - wallH, CW, wallH, 12, { fill: PEACH });
+    w.text(`! ${T("wallTitle")}`, M + 14, y - 24, { size: 14, bold: true });
+    wallLines.forEach((l, k) => w.text(l, M + 14, y - 42 - k * 13, { size: 9.5 }));
+    y -= wallH + 24;
+  }
+  w.text(T("doneTitle"), M, y - 16, { size: 20, bold: true });
+  const doneBox = { x: M, y: Math.max(bottomY + 24, y - doneH + 10), w: CW, h: 0 };
+  doneBox.h = y - 32 - doneBox.y;
+  drawIso(
+    w,
+    result.panels.map((p) => ({ box: boardBox(p), fresh: true, off: [0, 0, 0] })),
+    { x: doneBox.x + 60, y: doneBox.y + 10, w: doneBox.w - 120, h: doneBox.h - 20 },
+    false
+  );
+  w.text(T("help", { id }), M, bottomY, { size: 9, color: MUTED });
+  w.pages.forEach((p, i) => {
+    w.page = p;
+    w.text(`${productName} \xB7 ${size} \xB7 ${id}`, M, M - 20, { size: 7.5, color: MUTED });
+    w.text(`${i + 1} / ${w.pages.length}`, right, M - 20, {
       size: 7.5,
       color: MUTED,
       align: "right"
@@ -66023,19 +66356,22 @@ async function buildAssemblyPdf(input) {
   });
   return doc.save();
 }
-function wrap(w, text2, x, y, width, size) {
-  const lines = [];
-  for (const word of text2.split(" ")) {
-    const last = lines.at(-1);
-    if (last !== void 0 && w.width(`${last} ${word}`, size) <= width)
-      lines[lines.length - 1] = `${last} ${word}`;
-    else lines.push(word);
+
+// server/orderPdf.ts
+var import_pdf_lib3 = __toESM(require_cjs(), 1);
+function orderPdfInput(lead) {
+  const template = PRODUCT_TEMPLATES[lead.templateId || "wardrobe"];
+  if (!template) return null;
+  let raw;
+  try {
+    raw = JSON.parse(lead.paramsJson);
+  } catch {
+    return null;
   }
-  for (const l of lines) {
-    w.text(l, x, y, { size });
-    y -= size * 1.4;
-  }
-  return y;
+  const params = resolveParams(template, raw).params;
+  const result = generate(template, params);
+  if (!result.dimensions) return null;
+  return { lead, template, params, result };
 }
 
 // server/assemblyLink.ts
@@ -66904,9 +67240,9 @@ var CachedCatalog = class {
   now;
   cached = null;
   async get() {
-    const t2 = this.now();
-    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
-      this.cached = { ext: await this.store.load(), at: t2 };
+    const t = this.now();
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      this.cached = { ext: await this.store.load(), at: t };
     }
     applyCatalogExtension(this.cached.ext);
     return this.cached.ext;
@@ -66984,14 +67320,14 @@ function catalogToRows(ext) {
       h.info ?? "",
       h.photoUrl ?? ""
     ]),
-    ...Object.entries(ext.textures ?? {}).map(([id, t2]) => [
+    ...Object.entries(ext.textures ?? {}).map(([id, t]) => [
       "tekstura",
       id,
-      t2.url,
+      t.url,
       "",
       "",
-      t2.widthMm,
-      t2.heightMm
+      t.widthMm,
+      t.heightMm
     ])
   ];
 }

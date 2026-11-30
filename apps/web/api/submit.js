@@ -64248,7 +64248,7 @@ function applyCatalogExtension(ext) {
 }
 
 // server/assemblyPdf.ts
-var import_pdf_lib3 = __toESM(require_cjs(), 1);
+var import_pdf_lib2 = __toESM(require_cjs(), 1);
 
 // src/i18n/ru.ts
 var ru = {
@@ -65194,77 +65194,6 @@ function translate(lang, key, values) {
   });
 }
 
-// server/orderPdf.ts
-var import_pdf_lib2 = __toESM(require_cjs(), 1);
-
-// src/lead/summary.ts
-var cm = (mm) => Math.round(mm / 10);
-function summarizeResult(params, result, lang, template = wardrobeTemplate) {
-  const t3 = (key, values) => translate(lang, key, values);
-  const label = (key, value) => {
-    const k = `option.${key}.${value}`;
-    const s = t3(k);
-    return s === k ? value : s;
-  };
-  const decor = (id) => {
-    const m = id ? getMaterial(allMaterials, id) : void 0;
-    return m ? t3(m.decorName) : id ?? "";
-  };
-  const code = (id) => id && getMaterial(allMaterials, id)?.code || null;
-  const { params: p } = resolveParams(template, params);
-  const w = Number(p.width);
-  const h = Number(p.height);
-  const d = Number(p.depth);
-  const product = template.templateId;
-  const role = (r) => result.panels.find((x) => x.role === r)?.material;
-  let mainId;
-  let secondId;
-  let mainLabel = t3("present.corpus");
-  let secondLabel = t3("present.door");
-  let sections;
-  let doors;
-  if (product === "desk") {
-    mainId = role("worktop");
-    secondId = role("leg") ?? role("frame");
-    mainLabel = t3("present.top");
-    secondLabel = t3("present.legs");
-    sections = label("legs", String(p.legs));
-    doors = "";
-  } else if (product === "pedestal") {
-    mainId = role("side");
-    secondId = role("drawer_front") ?? role("door");
-    secondLabel = t3("present.front");
-    sections = label("layout", String(p.layout));
-    doors = label("pedestalBase", String(p.base));
-  } else {
-    mainId = role("side");
-    secondId = role("door");
-    const parts = result.sections.map((s) => `${s.index + 1}) ${label("interior", s.preset)}`);
-    sections = `${t3("c.parts", { count: result.sections.length })}: ${parts.join("; ")}`;
-    doors = result.sections.map((s) => `${s.index + 1}) ${label("doorSection", s.doorType)}`).join("; ");
-  }
-  const main = decor(mainId);
-  const second = secondId ? decor(secondId) : null;
-  return {
-    product,
-    productName: t3(`product.${product}`),
-    widthMm: w,
-    heightMm: h,
-    depthMm: d,
-    sizeMm: `${w} \xD7 ${h} \xD7 ${d}`,
-    sizeCm: `${cm(w)} \xD7 ${cm(h)} \xD7 ${cm(d)} ${t3("unit.cm")}`,
-    corpus: main,
-    door: second,
-    corpusCode: code(mainId),
-    doorCode: code(secondId),
-    colorsLine: [`${mainLabel}: ${main}`, ...second ? [`${secondLabel}: ${second}`] : []].join(
-      " \xB7 "
-    ),
-    sections,
-    doors
-  };
-}
-
 // server/pdfKit.ts
 var import_fontkit = __toESM(require_fontkit_umd(), 1);
 var import_pdf_lib = __toESM(require_cjs(), 1);
@@ -65417,6 +65346,100 @@ async function loadFonts(doc) {
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
 
+// server/assemblyPdf.ts
+var S = 1 / Math.sqrt(6);
+var OLD = {
+  top: (0, import_pdf_lib2.rgb)(1, 1, 1),
+  front: (0, import_pdf_lib2.rgb)(0.985, 0.986, 0.99),
+  right: (0, import_pdf_lib2.rgb)(0.94, 0.945, 0.955),
+  stroke: (0, import_pdf_lib2.rgb)(0.62, 0.64, 0.68),
+  width: 0.45
+};
+var NEW = {
+  top: (0, import_pdf_lib2.rgb)(1, 1, 1),
+  front: (0, import_pdf_lib2.rgb)(0.965, 0.97, 0.975),
+  right: (0, import_pdf_lib2.rgb)(0.86, 0.87, 0.885),
+  stroke: INK,
+  width: 0.95
+};
+var BLUE = (0, import_pdf_lib2.rgb)(0, 0.624, 0.89);
+var MINT = (0, import_pdf_lib2.rgb)(0.725, 0.941, 0.827);
+var YELLOW = (0, import_pdf_lib2.rgb)(1, 0.902, 0.502);
+var PEACH = (0, import_pdf_lib2.rgb)(1, 0.788, 0.659);
+var PANEL_BG = (0, import_pdf_lib2.rgb)(0.933, 0.941, 0.949);
+var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
+
+// server/orderPdf.ts
+var import_pdf_lib3 = __toESM(require_cjs(), 1);
+
+// src/lead/summary.ts
+var cm = (mm) => Math.round(mm / 10);
+function summarizeResult(params, result, lang, template = wardrobeTemplate) {
+  const t3 = (key, values) => translate(lang, key, values);
+  const label = (key, value) => {
+    const k = `option.${key}.${value}`;
+    const s = t3(k);
+    return s === k ? value : s;
+  };
+  const decor = (id) => {
+    const m = id ? getMaterial(allMaterials, id) : void 0;
+    return m ? t3(m.decorName) : id ?? "";
+  };
+  const code = (id) => id && getMaterial(allMaterials, id)?.code || null;
+  const { params: p } = resolveParams(template, params);
+  const w = Number(p.width);
+  const h = Number(p.height);
+  const d = Number(p.depth);
+  const product = template.templateId;
+  const role = (r) => result.panels.find((x) => x.role === r)?.material;
+  let mainId;
+  let secondId;
+  let mainLabel = t3("present.corpus");
+  let secondLabel = t3("present.door");
+  let sections;
+  let doors;
+  if (product === "desk") {
+    mainId = role("worktop");
+    secondId = role("leg") ?? role("frame");
+    mainLabel = t3("present.top");
+    secondLabel = t3("present.legs");
+    sections = label("legs", String(p.legs));
+    doors = "";
+  } else if (product === "pedestal") {
+    mainId = role("side");
+    secondId = role("drawer_front") ?? role("door");
+    secondLabel = t3("present.front");
+    sections = label("layout", String(p.layout));
+    doors = label("pedestalBase", String(p.base));
+  } else {
+    mainId = role("side");
+    secondId = role("door");
+    const parts = result.sections.map((s) => `${s.index + 1}) ${label("interior", s.preset)}`);
+    sections = `${t3("c.parts", { count: result.sections.length })}: ${parts.join("; ")}`;
+    doors = result.sections.map((s) => `${s.index + 1}) ${label("doorSection", s.doorType)}`).join("; ");
+  }
+  const main = decor(mainId);
+  const second = secondId ? decor(secondId) : null;
+  return {
+    product,
+    productName: t3(`product.${product}`),
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    sizeMm: `${w} \xD7 ${h} \xD7 ${d}`,
+    sizeCm: `${cm(w)} \xD7 ${cm(h)} \xD7 ${cm(d)} ${t3("unit.cm")}`,
+    corpus: main,
+    door: second,
+    corpusCode: code(mainId),
+    doorCode: code(secondId),
+    colorsLine: [`${mainLabel}: ${main}`, ...second ? [`${secondLabel}: ${second}`] : []].join(
+      " \xB7 "
+    ),
+    sections,
+    doors
+  };
+}
+
 // server/orderPdf.ts
 var t = (key, values) => translate("uz", key, values);
 var ROLE_NAMES = {
@@ -65511,7 +65534,7 @@ async function buildOrderPdf({
   params,
   result
 }) {
-  const doc = await import_pdf_lib2.PDFDocument.create();
+  const doc = await import_pdf_lib3.PDFDocument.create();
   doc.setTitle(`Dafna \u2014 ariza ${lead.id}`);
   doc.setProducer("Dafna configurator");
   const fonts = await loadFonts(doc);
@@ -65521,16 +65544,16 @@ async function buildOrderPdf({
   const summary = summarizeResult(params, result, "uz", template);
   w.newPage();
   w.rect(0, Writer.H - 64, Writer.W, 64, { fill: INK });
-  w.text("DAFNA", M, Writer.H - 40, { size: 20, bold: true, color: (0, import_pdf_lib2.rgb)(1, 1, 1) });
+  w.text("DAFNA", M, Writer.H - 40, { size: 20, bold: true, color: (0, import_pdf_lib3.rgb)(1, 1, 1) });
   w.text(`Ariza ${lead.id}`, right, Writer.H - 34, {
     size: 14,
     bold: true,
-    color: (0, import_pdf_lib2.rgb)(1, 1, 1),
+    color: (0, import_pdf_lib3.rgb)(1, 1, 1),
     align: "right"
   });
   w.text(`${summary.productName} \xB7 ${lead.createdAt}`, right, Writer.H - 50, {
     size: 9,
-    color: (0, import_pdf_lib2.rgb)(0.8, 0.82, 0.85),
+    color: (0, import_pdf_lib3.rgb)(0.8, 0.82, 0.85),
     align: "right"
   });
   w.y = Writer.H - 64 - 22;
@@ -65724,7 +65747,7 @@ function drawViews(w, result, area) {
   for (const { p, b } of order) {
     if (fronts.has(p.role) || p.role === "back") continue;
     w.rect(fx(b.min[0]), fy(b.min[1]), (b.max[0] - b.min[0]) * k, (b.max[1] - b.min[1]) * k, {
-      fill: p.role === "frame" ? (0, import_pdf_lib2.rgb)(0.55, 0.58, 0.62) : FILL,
+      fill: p.role === "frame" ? (0, import_pdf_lib3.rgb)(0.55, 0.58, 0.62) : FILL,
       stroke: INK,
       width: 0.5
     });
@@ -65739,7 +65762,7 @@ function drawViews(w, result, area) {
     const y0 = fy(b.min[1]);
     const ww = (b.max[0] - b.min[0]) * k;
     const hh = (b.max[1] - b.min[1]) * k;
-    w.rect(x0, y0, ww, hh, { fill: (0, import_pdf_lib2.rgb)(1, 1, 1), stroke: INK, width: 0.8 });
+    w.rect(x0, y0, ww, hh, { fill: (0, import_pdf_lib3.rgb)(1, 1, 1), stroke: INK, width: 0.8 });
   }
   for (const { p, b } of boxes) {
     if (p.role !== "door") continue;
@@ -65783,15 +65806,6 @@ function drawViews(w, result, area) {
   w.dim(sx(hi[2]), fy(hi[1]) + 14, sx(lo[2]), fy(hi[1]) + 14, `${Math.round(D)}`);
   return sideX;
 }
-
-// server/assemblyPdf.ts
-var S = 1 / Math.sqrt(6);
-var OLD = {
-  top: (0, import_pdf_lib3.rgb)(0.98, 0.98, 0.99),
-  front: (0, import_pdf_lib3.rgb)(0.93, 0.94, 0.95),
-  right: (0, import_pdf_lib3.rgb)(0.86, 0.87, 0.89)
-};
-var NEW = { top: (0, import_pdf_lib3.rgb)(1, 0.9, 0.7), front: (0, import_pdf_lib3.rgb)(1, 0.82, 0.52), right: (0, import_pdf_lib3.rgb)(0.95, 0.7, 0.33) };
 
 // server/assemblyLink.ts
 var ASSEMBLY_PATH = "/api/assembly";

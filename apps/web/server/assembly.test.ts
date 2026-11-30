@@ -1,8 +1,21 @@
 // @vitest-environment node
-import { PRODUCT_TEMPLATES, defaultParams, generate } from '@dafna/engine';
+import {
+  PRODUCT_TEMPLATES,
+  computeBom,
+  defaultParams,
+  generate,
+  hardwareV1,
+  type Params,
+} from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { assemblyPath, assemblyToken, handleAssembly } from './assemblyLink';
-import { assemblySteps, buildAssemblyPdf } from './assemblyPdf';
+import {
+  assemblyParts,
+  assemblySteps,
+  buildAssemblyPdf,
+  doorHinges,
+  hardwareLabel,
+} from './assemblyPdf';
 import { MemoryLeadStore } from './memory';
 import type { LeadRecord } from './types';
 
@@ -74,6 +87,157 @@ describe('D-12 assembly instructions', () => {
       result: generate(tpl, params),
     });
     expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
+  });
+});
+
+/** D-57: a two-carcass wardrobe, as stored (template 0.16.0 fixture) */
+const W2000: Params = {
+  ...defaultParams(PRODUCT_TEMPLATES.wardrobe!),
+  width: 2000,
+  carcasses: '2',
+  hingeBrand: 'samet',
+};
+const PRODUCTS: [string, string, Params][] = [
+  ['wardrobe', 'wardrobe', defaultParams(PRODUCT_TEMPLATES.wardrobe!)],
+  ['wardrobe 2000 (two carcasses)', 'wardrobe', W2000],
+  ['pedestal', 'pedestal', defaultParams(PRODUCT_TEMPLATES.pedestal!)],
+  ['desk', 'desk', defaultParams(PRODUCT_TEMPLATES.desk!)],
+];
+
+describe('D-57 assembly instructions are never wrong', () => {
+  it('every catalogue item has a name a customer reads (never its id), in both languages', () => {
+    for (const lang of ['uz', 'ru'] as const)
+      for (const item of hardwareV1.items) {
+        const label = hardwareLabel(item.id, lang);
+        expect(label).not.toBe(item.id);
+        expect(label).not.toMatch(/_/);
+      }
+    expect(hardwareLabel('hinge_samet_master_18', 'uz')).toBe('Petlya Samet Master 18 mm');
+    expect(hardwareLabel('plate_samet_5', 'ru')).toBe('Монтажная планка Samet 5 mm');
+    expect(hardwareLabel('slide_samet_so_ball', 'uz')).toBe("Yo'naltiruvchi Camet SO Class");
+  });
+
+  it.each(PRODUCTS)('%s: the steps bring exactly the BOM hardware, each item once', (_, id, p) => {
+    const tpl = PRODUCT_TEMPLATES[id]!;
+    const r = generate(tpl, p);
+    const steps = assemblySteps(tpl, p, r);
+    const bom = computeBom(tpl, p, r)
+      .filter((b) => b.kind === 'hardware')
+      .map((b) => b.ref)
+      .sort();
+    const inSteps = steps.flatMap((s) => s.hardware).filter((h) => h !== 'foot');
+    expect([...inSteps].sort()).toEqual(bom);
+    // every board in exactly one step
+    expect(
+      steps
+        .flatMap((s) => s.panels.map((x) => x.id))
+        .sort()
+        .join(),
+    ).toBe(
+      r.panels
+        .map((x) => x.id)
+        .sort()
+        .join(),
+    );
+  });
+
+  it.each(PRODUCTS)('%s: the parts cover every cut board once', (_, id, p) => {
+    const r = generate(PRODUCT_TEMPLATES[id]!, p);
+    const ids = assemblyParts(r).flatMap((x) => x.panelIds);
+    expect(ids.sort()).toEqual(
+      r.panels
+        .filter((x) => x.role !== 'frame')
+        .map((x) => x.id)
+        .sort(),
+    );
+  });
+
+  it.each(PRODUCTS.filter(([, id]) => id === 'wardrobe'))(
+    '%s: each door says its hinge; together they are the BOM hinges and plates',
+    (_, id, p) => {
+      const tpl = PRODUCT_TEMPLATES[id]!;
+      const r = generate(tpl, p);
+      const doors = doorHinges(p, r);
+      expect(doors.length).toBe(r.panels.filter((x) => x.role === 'door').length);
+      const bom = new Map(
+        computeBom(tpl, p, r)
+          .filter((b) => b.kind === 'hardware')
+          .map((b) => [b.ref, b.qty]),
+      );
+      const sum = new Map<string, number>();
+      for (const d of doors) {
+        sum.set(d.hinge, (sum.get(d.hinge) ?? 0) + d.count);
+        if (d.plate) sum.set(d.plate, (sum.get(d.plate) ?? 0) + d.count);
+      }
+      for (const [ref, n] of sum) expect([ref, n]).toEqual([ref, bom.get(ref)]);
+      // left to right, each with its side
+      const xs = doors.map((d) => d.panel.position[0]);
+      expect(xs).toEqual([...xs].sort((a, b) => a - b));
+      expect(doors.every((d) => d.side === 'left' || d.side === 'right')).toBe(true);
+    },
+  );
+
+  it("the desk's glued layers are one part each; the wardrobe is lettered in the order it is built", () => {
+    const desk = generate(PRODUCT_TEMPLATES.desk!, defaultParams(PRODUCT_TEMPLATES.desk!));
+    const parts = assemblyParts(desk);
+    expect(
+      parts
+        .map((x) => [x.role, x.layers, x.count])
+        .sort((a, b) => String(a).localeCompare(String(b))),
+    ).toEqual([
+      ['leg', 2, 2],
+      ['modesty', 3, 1],
+      ['worktop', 2, 1],
+    ]);
+    const tpl = PRODUCT_TEMPLATES.wardrobe!;
+    const p = defaultParams(tpl);
+    const r = generate(tpl, p);
+    const steps = assemblySteps(tpl, p, r);
+    const rank = new Map<string, number>();
+    steps.forEach((s, i) => s.panels.forEach((x) => rank.set(x.id, i)));
+    const lettered = assemblyParts(r, (pid) => rank.get(pid) ?? 99);
+    expect(lettered[0]).toMatchObject({ letter: 'A', role: 'bottom' });
+    expect(lettered.at(-1)!.role).toBe('door');
+  });
+
+  it('a drawer is built (box, then the bottom into its grooves from the back), then put in on its slides', () => {
+    const tpl = PRODUCT_TEMPLATES.pedestal!;
+    const p = defaultParams(tpl);
+    const steps = assemblySteps(tpl, p, generate(tpl, p));
+    const keys = steps.map((s) => s.key);
+    expect(keys.slice(keys.indexOf('drawerBox'), keys.indexOf('drawerBox') + 3)).toEqual([
+      'drawerBox',
+      'drawerBottom',
+      'drawersIn',
+    ]);
+    expect(steps.find((s) => s.key === 'drawerBottom')!.tipKey).toBe('drawerBottomTip');
+    const slides = steps.find((s) => s.key === 'drawersIn')!.hardware;
+    expect(slides.length).toBeGreaterThan(0);
+    expect(
+      slides.every((h) => hardwareV1.items.find((i) => i.id === h)?.kind.startsWith('slide')),
+    ).toBe(true);
+  });
+
+  it('two carcasses are joined once both are closed; the feet are listed', () => {
+    const tpl = PRODUCT_TEMPLATES.wardrobe!;
+    const steps = assemblySteps(tpl, W2000, generate(tpl, W2000));
+    const keys = steps.map((s) => s.key);
+    expect(keys.indexOf('join')).toBe(keys.indexOf('back') + 1);
+    expect(steps[0]!.hardware).toContain('foot');
+  });
+
+  it.each(PRODUCTS)('%s: a PDF in both languages', async (_, id, p) => {
+    const tpl = PRODUCT_TEMPLATES[id]!;
+    for (const lang of ['uz', 'ru'] as const) {
+      const pdf = await buildAssemblyPdf({
+        id: 'DFN-261130-AB12',
+        lang,
+        template: tpl,
+        params: p,
+        result: generate(tpl, p),
+      });
+      expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
+    }
   });
 });
 
