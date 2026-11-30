@@ -77446,24 +77446,24 @@ var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
 // server/assemblyPdf.ts
 var S = 1 / Math.sqrt(6);
 var OLD = {
-  top: (0, import_pdf_lib2.rgb)(1, 1, 1),
-  front: (0, import_pdf_lib2.rgb)(0.985, 0.986, 0.99),
-  right: (0, import_pdf_lib2.rgb)(0.94, 0.945, 0.955),
-  stroke: (0, import_pdf_lib2.rgb)(0.62, 0.64, 0.68),
-  width: 0.45
+  top: (0, import_pdf_lib2.rgb)(0.98, 0.98, 0.99),
+  front: (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95),
+  right: (0, import_pdf_lib2.rgb)(0.86, 0.87, 0.89),
+  stroke: (0, import_pdf_lib2.rgb)(0.6, 0.62, 0.66),
+  width: 0.4
 };
 var NEW = {
-  top: (0, import_pdf_lib2.rgb)(1, 1, 1),
-  front: (0, import_pdf_lib2.rgb)(0.965, 0.97, 0.975),
-  right: (0, import_pdf_lib2.rgb)(0.86, 0.87, 0.885),
+  top: (0, import_pdf_lib2.rgb)(1, 0.9, 0.7),
+  front: (0, import_pdf_lib2.rgb)(1, 0.82, 0.52),
+  right: (0, import_pdf_lib2.rgb)(0.95, 0.7, 0.33),
   stroke: INK,
-  width: 0.95
+  width: 0.8
 };
 var BLUE = (0, import_pdf_lib2.rgb)(0, 0.624, 0.89);
 var MINT = (0, import_pdf_lib2.rgb)(0.725, 0.941, 0.827);
-var YELLOW = (0, import_pdf_lib2.rgb)(1, 0.902, 0.502);
-var PEACH = (0, import_pdf_lib2.rgb)(1, 0.788, 0.659);
-var PANEL_BG = (0, import_pdf_lib2.rgb)(0.933, 0.941, 0.949);
+var CHIP = (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95);
+var AMBER = (0, import_pdf_lib2.rgb)(1, 0.93, 0.8);
+var TIP = (0, import_pdf_lib2.rgb)(1, 0.96, 0.88);
 var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 
 // server/orderPdf.ts

@@ -14,6 +14,7 @@ import { PDFDocument, rgb } from 'pdf-lib';
 import { translate, type Lang } from '../src/i18n/translate';
 import {
   INK,
+  LINE,
   MUTED,
   Writer,
   boardBox,
@@ -602,26 +603,27 @@ function paintOrder(items: Item[]): Item[] {
   return out;
 }
 
-/** D-57: line art - white boards, what is built in light grey lines, what goes in in black */
+/** what is built in light grey, what goes in at this step in amber with a dark outline */
 const OLD = {
-  top: rgb(1, 1, 1),
-  front: rgb(0.985, 0.986, 0.99),
-  right: rgb(0.94, 0.945, 0.955),
-  stroke: rgb(0.62, 0.64, 0.68),
-  width: 0.45,
+  top: rgb(0.98, 0.98, 0.99),
+  front: rgb(0.93, 0.94, 0.95),
+  right: rgb(0.86, 0.87, 0.89),
+  stroke: rgb(0.6, 0.62, 0.66),
+  width: 0.4,
 };
 const NEW = {
-  top: rgb(1, 1, 1),
-  front: rgb(0.965, 0.97, 0.975),
-  right: rgb(0.86, 0.87, 0.885),
+  top: rgb(1, 0.9, 0.7),
+  front: rgb(1, 0.82, 0.52),
+  right: rgb(0.95, 0.7, 0.33),
   stroke: INK,
-  width: 0.95,
+  width: 0.8,
 };
 const BLUE = rgb(0, 0.624, 0.89); // --primary #009fe3
 const MINT = rgb(0.725, 0.941, 0.827); // --step-size #b9f0d3
-const YELLOW = rgb(1, 0.902, 0.502); // --step-color #ffe680
-const PEACH = rgb(1, 0.788, 0.659); // --step-hardware #ffc9a8
-const PANEL_BG = rgb(0.933, 0.941, 0.949);
+/** a part chip (grey), a hardware chip (amber), a tip, the wall fixing */
+const CHIP = rgb(0.93, 0.94, 0.95);
+const AMBER = rgb(1, 0.93, 0.8);
+const TIP = rgb(1, 0.96, 0.88);
 const WHITE = rgb(1, 1, 1);
 
 /** Draws the items fitted into the frame. */
@@ -746,38 +748,6 @@ function pullOut(p: Panel, product: Box, reach: number): V3 {
   }
 }
 
-/** A rounded rectangle (x, y = bottom-left), as the designer's cards. */
-function roundRect(
-  w: Writer,
-  x: number,
-  y: number,
-  wd: number,
-  ht: number,
-  r: number,
-  o: { fill?: ReturnType<typeof rgb>; stroke?: ReturnType<typeof rgb>; width?: number },
-) {
-  const p = (px: number, py: number) => `${px.toFixed(2)} ${(-py).toFixed(2)}`;
-  const d = [
-    `M${p(x + r, y)}`,
-    `L${p(x + wd - r, y)}`,
-    `Q${p(x + wd, y)} ${p(x + wd, y + r)}`,
-    `L${p(x + wd, y + ht - r)}`,
-    `Q${p(x + wd, y + ht)} ${p(x + wd - r, y + ht)}`,
-    `L${p(x + r, y + ht)}`,
-    `Q${p(x, y + ht)} ${p(x, y + ht - r)}`,
-    `L${p(x, y + r)}`,
-    `Q${p(x, y)} ${p(x + r, y)}`,
-    'Z',
-  ].join(' ');
-  w.page.drawSvgPath(d, {
-    x: 0,
-    y: 0,
-    color: o.fill,
-    borderColor: o.stroke,
-    borderWidth: o.stroke ? (o.width ?? 1) : 0,
-  });
-}
-
 /** Word-wrapped lines of a paragraph. */
 function lines(w: Writer, text: string, width: number, size: number, bold = false): string[] {
   const out: string[] = [];
@@ -876,7 +846,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   y -= 20;
   const tips = [T('tools'), T('twoPeople'), T('floor')];
   const tipsH = 18 + tips.length * 18;
-  roundRect(w, M, y - tipsH, CW, tipsH, 12, { fill: MINT });
+  w.rect(M, y - tipsH, CW, tipsH, { fill: MINT });
   tips.forEach((t, i) => w.text(`•  ${t}`, M + 14, y - 24 - i * 18, { size: 9.5 }));
   y -= tipsH + 34;
 
@@ -899,7 +869,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       y -= cardH + (i === 0 ? 0 : gap);
     }
     const x = M + col * (cardW + gap);
-    roundRect(w, x, y, cardW, cardH, 10, { stroke: INK, width: 1, fill: WHITE });
+    w.rect(x, y, cardW, cardH, { stroke: LINE, width: 0.8 });
     w.page.drawCircle({ x: x + 26, y: y + cardH / 2, size: 15, color: INK });
     w.text(p.letter, x + 26, y + cardH / 2 - 4.5, {
       size: 12,
@@ -985,13 +955,14 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
     for (const part of parts)
       if (part.layers > 1 && counts.has(part.letter))
         counts.set(part.letter, Math.round(counts.get(part.letter)! / part.layers));
+    const letterChips = counts.size;
     const chips = [
       ...[...counts].sort().map(([l, n]) => `${l} × ${n}`),
       ...st.hardware.map((ref) => `${hardwareLabel(ref, lang)} · ${hwQty(ref)}`),
     ];
     const chipH = 18;
     const chipX0 = M + PAD + 40 + w.width(titleOf(st), 14, true) + 12;
-    const chipRows: { text: string; x: number; row: number }[] = [];
+    const chipRows: { text: string; x: number; row: number; hw: boolean }[] = [];
     let cx = chipX0;
     let row = 0;
     for (const c of chips) {
@@ -1000,7 +971,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
         row += 1;
         cx = M + PAD + 40;
       }
-      chipRows.push({ text: c, x: cx, row });
+      chipRows.push({ text: c, x: cx, row, hw: chips.indexOf(c) >= letterChips });
       cx += cw + 6;
     }
     const headH = 30 + row * (chipH + 6);
@@ -1016,7 +987,6 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       y = Writer.H - M;
     }
     const top = y;
-    roundRect(w, M, top - cardHt, CW, cardHt, 14, { stroke: INK, width: 1, fill: WHITE });
     // header: the step number in blue, the title, the chips
     w.page.drawCircle({ x: M + PAD + 15, y: top - PAD - 15, size: 15, color: BLUE });
     w.text(String(i + 1), M + PAD + 15, top - PAD - 20, {
@@ -1029,12 +999,11 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
     for (const c of chipRows) {
       const cw = w.width(c.text, 8, true) + 18;
       const cy = top - PAD - 24 - c.row * (chipH + 6);
-      roundRect(w, c.x, cy, cw, chipH, 9, { fill: YELLOW });
+      w.rect(c.x, cy, cw, chipH, { fill: c.hw ? AMBER : CHIP });
       w.text(c.text, c.x + 9, cy + 6, { size: 8, bold: true });
     }
     // the drawing
     const dy = top - PAD - headH - 10 - DRAW_H;
-    roundRect(w, M + PAD, dy, CW - 2 * PAD, DRAW_H, 10, { fill: PANEL_BG });
     const frame = { x: M + PAD + 30, y: dy + 14, w: CW - 2 * PAD - 60, h: DRAW_H - 28 };
     drawStep(st, frame);
     let ty = dy - 10;
@@ -1070,7 +1039,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       ty -= tableH + 10;
     }
     if (tipH) {
-      roundRect(w, M + PAD, ty - tipH, CW - 2 * PAD, tipH, 8, { fill: MINT });
+      w.rect(M + PAD, ty - tipH, CW - 2 * PAD, tipH, { fill: TIP });
       tip.forEach((l, k) => w.text(l, M + PAD + 10, ty - 17 - k * 12, { size: 8.5 }));
     }
     y = top - cardHt - 14;
@@ -1126,7 +1095,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       drawIso(w, items, frame, true);
       if (drawers.length > 1) {
         const label = T('times', { n: drawers.length });
-        roundRect(w, frame.x - 22, frame.y + frame.h - 26, w.width(label, 13, true) + 20, 26, 8, {
+        w.rect(frame.x - 22, frame.y + frame.h - 26, w.width(label, 13, true) + 20, 26, {
           fill: WHITE,
           stroke: INK,
           width: 1,
@@ -1187,7 +1156,9 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
         ...st.panels.map((p) => ({
           box: boardBox(p),
           fresh: true,
-          off: st.base ? ([0, 0, 0] as V3) : pullOut(p, product, reach),
+          off: st.base
+            ? ((isFoot(p) ? [0, -reach * 0.12, 0] : [0, 0, 0]) as V3)
+            : pullOut(p, product, reach),
           // D-57: a door shows its number (the table says its hinges); a board its letter
           label: p.role === 'door' ? doorNo.get(p.id) : letterOf.get(p.id),
           number: p.role === 'door',
@@ -1214,7 +1185,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
     y = Writer.H - M;
   }
   if (wallH) {
-    roundRect(w, M, y - wallH, CW, wallH, 12, { fill: PEACH });
+    w.rect(M, y - wallH, CW, wallH, { fill: AMBER });
     w.text(`! ${T('wallTitle')}`, M + 14, y - 24, { size: 14, bold: true });
     wallLines.forEach((l, k) => w.text(l, M + 14, y - 42 - k * 13, { size: 9.5 }));
     y -= wallH + 24;
@@ -1224,7 +1195,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   doneBox.h = y - 32 - doneBox.y;
   drawIso(
     w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: true, off: [0, 0, 0] as V3 })),
+    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
     { x: doneBox.x + 60, y: doneBox.y + 10, w: doneBox.w - 120, h: doneBox.h - 20 },
     false,
   );
