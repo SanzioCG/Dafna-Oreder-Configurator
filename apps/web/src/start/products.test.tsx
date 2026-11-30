@@ -73,26 +73,28 @@ describe('D-8 office pedestal', () => {
     expect(stub().dataset.height).toBe('550');
     expect(stub().dataset.roles).toContain('drawer_front');
     expect(stub().dataset.roles).toContain('frame'); // castors
-    // standard widths only
-    const width = screen.getByRole('radiogroup', { name: uz['param.width'] });
+    // D-62: one standard size: one chip (Figma "Tumba / 2 Joy")
+    const size = screen.getByRole('radiogroup', { name: uz['summary.size'] });
     expect(
-      within(width)
+      within(size)
         .getAllByRole('radio')
         .map((r) => r.textContent),
-    ).toEqual(['43 sm']);
+    ).toEqual(['43 × 55 × 55 sm']);
+    expect(screen.queryByRole('radiogroup', { name: uz['param.width'] })).toBeNull();
     fireEvent.click(tab(uz['step.interior.pedestal']));
     expect(document.querySelector('[data-option="drawers2_file"]')).toBeNull();
     fireEvent.click(option('door_shelf'));
     expect(stub().dataset.roles).toContain('door');
   });
 
-  it('"G\'ildirakli" toggle: castors <-> plinth', () => {
+  it('"Asos": castors / plinth (D-62)', () => {
     render(<App />);
     pickProduct('pedestal');
     pickModel('model.pedDrawers');
-    const toggle = screen.getByRole('switch', { name: uz['c.castors'] });
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(toggle);
+    const base = screen.getByRole('radiogroup', { name: uz['c.baseLabel'] });
+    const castors = within(base).getByRole('radio', { name: uz['c.baseCastors'] });
+    expect(castors.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(within(base).getByRole('radio', { name: uz['c.basePlinth'] }));
     expect(stub().dataset.roles).toContain('plinth');
     expect(stub().dataset.roles).not.toContain('frame');
   });

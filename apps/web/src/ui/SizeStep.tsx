@@ -62,6 +62,7 @@ export function SizeStep({ mode, config }: { mode: Mode; config: Configurator })
   const standard = (key: 'width' | 'height' | 'depth') =>
     getParamDef(config.template, key)?.customerValues;
   if (!staff && standard('width')) {
+    const oneSize = (['width', 'height', 'depth'] as const).every((k) => standard(k)?.length === 1);
     const chipGroup = (
       key: 'width' | 'height' | 'depth',
       label: string,
@@ -107,20 +108,42 @@ export function SizeStep({ mode, config }: { mode: Mode; config: Configurator })
           <h2>{t(`step.size.title.${config.product}`)}</h2>
           <p className="muted">{t(`step.size.hint.${config.product}`)}</p>
         </div>
-        {chipGroup('width', t('param.width'))}
-        {chipGroup(
-          'height',
-          t('param.height'),
-          config.product === 'desk'
-            ? (mm) => t(mm >= 1000 ? 'c.heightStand' : 'c.heightSit')
-            : undefined,
-        )}
-        {chipGroup(
-          'depth',
-          t('param.depth'),
-          config.product !== 'wardrobe'
-            ? undefined
-            : (mm) => t(mm >= 560 ? 'c.depthHang' : 'c.depthShallow'),
+        {oneSize ? (
+          // D-62: one standard size (the pedestal): one chip "43 × 55 × 55 sm" (Figma "Tumba / 2 Joy")
+          <div className="param" data-param="size">
+            <span className="param-label">{t('summary.size')}</span>
+            <div className="chips" role="radiogroup" aria-label={t('summary.size')}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked
+                className="segment chip active size-chip"
+              >
+                {(['width', 'height', 'depth'] as const)
+                  .map((k) => toDisplay(Number(config.params[k]), units))
+                  .join(' × ')}{' '}
+                {unit}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {chipGroup('width', t('param.width'))}
+            {chipGroup(
+              'height',
+              t('param.height'),
+              config.product === 'desk'
+                ? (mm) => t(mm >= 1000 ? 'c.heightStand' : 'c.heightSit')
+                : undefined,
+            )}
+            {chipGroup(
+              'depth',
+              t('param.depth'),
+              config.product !== 'wardrobe'
+                ? undefined
+                : (mm) => t(mm >= 560 ? 'c.depthHang' : 'c.depthShallow'),
+            )}
+          </>
         )}
         <BaseToggle config={config} />
       </section>
@@ -177,21 +200,34 @@ export function SizeStep({ mode, config }: { mode: Mode; config: Configurator })
 
 /**
  * Base choice per product (D-8): wardrobe "Pastki yopiq taglik" (plinth / none), pedestal
- * "G'ildirakli" (castors / plinth); products without a base param (desk) show nothing.
+ * "Asos": "G'ildirakli" / "Plintusda" (D-62, Figma "Tumba / 2 Joy"); products without a base
+ * param (desk) show nothing.
  */
 export function BaseToggle({ config }: { config: Configurator }) {
   const { t } = useI18n();
   const def = getParamDef(config.template, 'base');
   if (!def?.options) return null;
   if (def.options.includes('castors')) {
+    const label = t('c.baseLabel');
     return (
-      <Toggle
-        checked={config.params.base === 'castors'}
-        onChange={(on) => config.setParam('base', on ? 'castors' : 'plinth')}
-        testId="toggle-base"
-      >
-        {t('c.castors')}
-      </Toggle>
+      <div className="param" data-param="base">
+        <span className="param-label">{label}</span>
+        <div className="chips" role="radiogroup" aria-label={label} data-testid="base-choice">
+          {(['castors', 'plinth'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={config.params.base === v}
+              data-value={v}
+              className={config.params.base === v ? 'segment chip active' : 'segment chip'}
+              onClick={() => config.setParam('base', v)}
+            >
+              {t(v === 'castors' ? 'c.baseCastors' : 'c.basePlinth')}
+            </button>
+          ))}
+        </div>
+      </div>
     );
   }
   // D-26: without a plinth the wardrobe stands on feet (template 0.13.0+), before: on the floor

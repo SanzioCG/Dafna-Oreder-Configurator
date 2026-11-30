@@ -3546,3 +3546,12 @@ p {
     width: 100%;
   }
 }
+
+/* D-62: the pedestal's one standard size as one chip "43 × 55 × 55 sm" (never broken) */
+.chip.size-chip {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  white-space: nowrap;
+  padding-inline: var(--space-5);
+}
