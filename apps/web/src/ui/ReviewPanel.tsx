@@ -1,0 +1,114 @@
+import { useMemo } from 'react';
+import { useI18n } from '../i18n/I18n';
+import { summarizeResult } from '../lead/summary';
+import type { Configurator } from '../state/useConfigurator';
+import { stepsFor } from '../steps';
+import { Button } from './Button';
+
+/** "2426250" -> "2 426 250" */
+const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/**
+ * D-58: the website's review on a phone, as designed (Figma "Mobile / 6 Ko'rib chiqish"): once
+ * the presentation has closed the doors, the 3D shrinks back to the top and this panel follows -
+ * the last step's line, "Ajoyib tanlov!", the price as a big blue card, the configuration as a
+ * table (size, the decors, sections) and the actions. The desktop site and the kiosk keep the
+ * presentation over the 3D (this panel is hidden there by CSS). Hardware rows come later.
+ */
+export function ReviewPanel({
+  config,
+  price,
+  cartCount,
+  canAddMore,
+  onConfirm,
+  onAddMore,
+  onEdit,
+}: {
+  config: Configurator;
+  /** the price the customer may see (null: none yet, or not shown) */
+  price: number | null;
+  /** other products already in the cart */
+  cartCount: number;
+  canAddMore: boolean;
+  onConfirm: () => void;
+  onAddMore: () => void;
+  onEdit: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const { template, params, view } = config;
+  const summary = useMemo(
+    () => summarizeResult(params, view.result, lang, template),
+    [params, view.result, lang, template],
+  );
+  const steps = stepsFor(template, view.result);
+  const product = template.templateId;
+  // the two decors are named per product (as in the summary line)
+  const [mainLabel, secondLabel] =
+    product === 'desk'
+      ? [t('present.top'), t('present.legs')]
+      : product === 'pedestal'
+        ? [t('present.corpus'), t('present.front')]
+        : [t('present.corpus'), t('present.door')];
+  const sectionsLabel =
+    product === 'desk'
+      ? t('param.legs')
+      : product === 'pedestal'
+        ? t('param.layout')
+        : t('summary.sectionsRow');
+  const rows: [string, string][] = [
+    [t('summary.size'), summary.sizeCm],
+    [mainLabel, summary.corpus],
+    ...(summary.door ? ([[secondLabel, summary.door]] as [string, string][]) : []),
+    ...(summary.sections ? ([[sectionsLabel, summary.sections]] as [string, string][]) : []),
+  ];
+
+  return (
+    <section className="review-panel" data-testid="review-panel">
+      <div className="step-progress review-progress">
+        <p>
+          <strong>
+            {steps.length} / {steps.length} · {t('step.review')}
+          </strong>
+          <span>{t('nav.nextLabel', { label: t('contact.title') })}</span>
+        </p>
+        <div className="step-progress-bars" aria-hidden="true">
+          {steps.map((s) => (
+            <span key={s.key} className="on" style={{ '--step': s.color } as React.CSSProperties} />
+          ))}
+        </div>
+      </div>
+      <h1 className="review-title">{t('present.title')}</h1>
+      <p className="review-sub">{t('present.subtitle')}</p>
+      {price !== null && (
+        <div className="review-price" data-testid="review-price">
+          <span>{t('price.total')}</span>
+          <strong>
+            {money(price)} {t('price.currency')}
+          </strong>
+        </div>
+      )}
+      <dl className="review-specs" data-testid="review-specs">
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {cartCount > 0 && <p className="present-cart-note">{t('cart.note', { count: cartCount })}</p>}
+      <div className="review-actions">
+        <Button variant="success" large onClick={onConfirm} data-testid="review-confirm">
+          {t(cartCount > 0 ? 'cart.orderAll' : 'present.confirm')}
+        </Button>
+        {canAddMore && (
+          <Button variant="secondary" onClick={onAddMore} data-testid="review-cart-add">
+            {t('cart.addMore')}
+          </Button>
+        )}
+        <Button variant="text" onClick={onEdit} data-testid="review-edit">
+          {t('present.edit')}
+        </Button>
+      </div>
+    </section>
+  );
+}

@@ -22,6 +22,7 @@ import { priceVisible, usePrice } from './ui/PriceTag';
 import { PRODUCT_TEMPLATES } from '@dafna/engine';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
+import { ReviewPanel } from './ui/ReviewPanel';
 import type { CaptureFn } from './viewer/renderCapture';
 import type { MechanismDemo, MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
@@ -239,6 +240,21 @@ function Configurator({
             ) : null
           }
         />
+        {/* D-58: the review on a phone (hidden by CSS on a computer; never on a kiosk) */}
+        {!kiosk && flow === 'ready_to_confirm' && (
+          <ReviewPanel
+            config={config}
+            price={price && priceVisible(mode, price) && !config.hasErrors ? price.total : null}
+            cartCount={cart.length}
+            canAddMore={canAddMore}
+            onConfirm={() => {
+              setCheckoutFrom('review');
+              dispatch('confirm');
+            }}
+            onAddMore={addToCart}
+            onEdit={() => edit()}
+          />
+        )}
         <StepPanel
           mode={mode}
           config={config}

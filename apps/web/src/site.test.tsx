@@ -60,6 +60,32 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(screen.getByTestId('to-review').textContent).toBe(uz['nav.readyReview']);
   });
 
+  it('D-58: the review on a phone - once the doors close, a panel with the table and the actions', () => {
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('to-review'));
+    // during the presentation: no panel yet
+    expect(screen.queryByTestId('review-panel')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    const panel = screen.getByTestId('review-panel');
+    expect(panel.textContent).toContain(uz['present.title']);
+    expect(panel.textContent).toContain('5 / 5');
+    const specs = [...screen.getByTestId('review-specs').querySelectorAll('div')].map((d) => [
+      d.querySelector('dt')!.textContent,
+      d.querySelector('dd')!.textContent,
+    ]);
+    expect(specs.map(([k]) => k)).toEqual([
+      uz['summary.size'],
+      uz['present.corpus'],
+      uz['present.door'],
+      uz['summary.sectionsRow'],
+    ]);
+    expect(specs[0]![1]).toMatch(/^\d+ × \d+ × \d+ sm$/);
+    // "Tahrirlash" goes back to the configurator; no panel there
+    fireEvent.click(screen.getByTestId('review-edit'));
+    expect(screen.queryByTestId('review-panel')).toBeNull();
+  });
+
   it('a kiosk keeps its own header and the consultant call', () => {
     window.localStorage.setItem(KIOSK_KEY, '1');
     render(<App />);
