@@ -1,9 +1,11 @@
 import { useI18n } from '../i18n/I18n';
 import { STEPS, type StepDef } from '../steps';
+import { CheckIcon } from './icons';
 
 /**
  * StepNavigation: the step pills (4, or 5 with "Mexanizmlar") (number dot in the step colour). The current one uses the
- * selection contract (--ink fill, white text).
+ * selection contract (--ink fill, white text). D-63: the steps before it are done - a check in
+ * the dot instead of the number (Figma "Step Pill / Done").
  */
 export function StepNavigation({
   step,
@@ -19,19 +21,22 @@ export function StepNavigation({
   steps?: StepDef[];
 }) {
   const { t } = useI18n();
+  const current = steps.findIndex((s) => s.key === step);
   return (
     <nav className="steps" aria-label={t('nav.steps')}>
       {steps.map((s, i) => (
         <button
           key={s.key}
           type="button"
-          className={s.key === step ? 'step-tab active' : 'step-tab'}
+          className={
+            s.key === step ? 'step-tab active' : i < current ? 'step-tab done' : 'step-tab'
+          }
           disabled={!s.enabled}
           aria-current={s.key === step ? 'step' : undefined}
           onClick={() => onStepChange(s.key)}
         >
           <span className="step-num" style={{ '--step': s.color } as React.CSSProperties}>
-            {i + 1}
+            {i < current ? <CheckIcon className="icon step-check" /> : i + 1}
           </span>
           <span className="step-label">
             {s.key === 'interior' && product !== 'wardrobe'

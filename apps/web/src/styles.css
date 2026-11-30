@@ -3555,3 +3555,143 @@ p {
   white-space: nowrap;
   padding-inline: var(--space-5);
 }
+
+/* D-63: the website's review on a computer (Figma "Desktop / 6 Ko'rib chiqish"): once the doors
+   have closed, the 3D stays on the left and the review takes the right column - the step pills,
+   one card (headline, the price as a pill, the table, "Butun buyurtma") and the actions under it.
+   On a phone the card is not a box (its parts stack as in D-58). */
+.review-steps {
+  display: none;
+}
+.review-card .present-cart-note {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  font-weight: var(--fw-regular);
+}
+@media (max-width: 768px) {
+  .review-card {
+    display: contents;
+  }
+}
+@media (min-width: 769px) {
+  .app.site.presenting[data-flow='ready_to_confirm'] {
+    grid-template-columns: 60fr 40fr;
+  }
+  .app.site[data-flow='ready_to_confirm'] .viewer {
+    border-radius: 0 var(--radius-card) 0 0;
+  }
+  .app.site[data-flow='ready_to_confirm'] .present-head,
+  .app.site[data-flow='ready_to_confirm'] .present-actions {
+    display: none;
+  }
+  .app.site .review-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-3) var(--space-5) var(--space-5);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .review-progress {
+    display: none;
+  }
+  .review-steps {
+    display: block;
+  }
+  .review-steps .steps {
+    display: flex;
+    margin: 0;
+  }
+  .review-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-radius: var(--radius-card);
+    background: var(--platform);
+    color: var(--text);
+  }
+  .review-title {
+    font-size: 2.25rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.025em;
+    line-height: var(--lh-tight);
+  }
+  .review-sub {
+    color: var(--text-2);
+  }
+  .review-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+  }
+  .review-price strong {
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .review-specs {
+    margin: 0;
+  }
+  .review-specs div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-2) 0;
+  }
+  .review-specs div + div {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .review-specs dt {
+    color: var(--text-2);
+  }
+  .review-specs dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+  }
+  .review-order {
+    border-radius: var(--radius-pill);
+    padding: var(--space-3) var(--space-5);
+  }
+  .review-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+  .review-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .review-actions .btn-success {
+    grid-column: 1 / -1;
+  }
+}
+
+/* D-63: a done step's dot holds a check (Figma "Step Pill / Done") */
+.step-check {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+/* D-63 (designer's proposal for Russian): five pills do not fit their longer names ("Внут…",
+   "Мех…") - a done step keeps only its check, the name stays on the current and coming steps */
+html[lang='ru'] .step-tab.done {
+  flex: none;
+  padding-inline: var(--space-1);
+}
+html[lang='ru'] .step-tab.done .step-label {
+  display: none;
+}

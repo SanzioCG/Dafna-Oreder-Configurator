@@ -4,6 +4,7 @@ import { summarizeResult } from '../lead/summary';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
 import { Button } from './Button';
+import { StepNavigation } from './StepNavigation';
 
 /** "2426250" -> "2 426 250" */
 const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -12,8 +13,10 @@ const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))
  * D-58: the website's review on a phone, as designed (Figma "Mobile / 6 Ko'rib chiqish"): once
  * the presentation has closed the doors, the 3D shrinks back to the top and this panel follows -
  * the last step's line, "Ajoyib tanlov!", the price as a big blue card, the configuration as a
- * table (size, the decors, sections) and the actions. The desktop site and the kiosk keep the
- * presentation over the 3D (this panel is hidden there by CSS). Hardware rows come later.
+ * table (size, the decors, sections) and the actions. D-63: on a computer the same panel sits on
+ * the right of the 3D (Figma "Desktop / 6 Ko'rib chiqish"): the step pills, one card (headline,
+ * the price as a pill, the table, "Butun buyurtma") and the actions under it. The kiosk keeps the
+ * presentation over the 3D (this panel is never rendered there). Hardware rows come later.
  */
 export function ReviewPanel({
   config,
@@ -24,6 +27,7 @@ export function ReviewPanel({
   onConfirm,
   onAddMore,
   onEdit,
+  onStep,
 }: {
   config: Configurator;
   /** the price the customer may see (null: none yet, or not shown) */
@@ -36,6 +40,8 @@ export function ReviewPanel({
   onConfirm: () => void;
   onAddMore: () => void;
   onEdit: () => void;
+  /** D-63: a step pill (computer) takes the customer back to that step */
+  onStep: (step: string) => void;
 }) {
   const { t, lang } = useI18n();
   const { template, params, view } = config;
@@ -80,33 +86,40 @@ export function ReviewPanel({
           ))}
         </div>
       </div>
-      <h1 className="review-title">{t('present.title')}</h1>
-      <p className="review-sub">{t('present.subtitle')}</p>
-      {price !== null && (
-        <div className="review-price" data-testid="review-price">
-          <span>{t('price.total')}</span>
-          <strong>
-            {money(price)} {t('price.currency')}
-          </strong>
-        </div>
-      )}
-      <dl className="review-specs" data-testid="review-specs">
-        {rows.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
+      <div className="review-steps">
+        <StepNavigation step="review" onStepChange={onStep} product={product} steps={steps} />
+      </div>
+      <div className="review-card">
+        <h1 className="review-title">{t('present.title')}</h1>
+        <p className="review-sub">{t('present.subtitle')}</p>
+        {price !== null && (
+          <div className="review-price" data-testid="review-price">
+            <span>{t('price.total')}</span>
+            <strong>
+              {money(price)} {t('price.currency')}
+            </strong>
           </div>
-        ))}
-      </dl>
-      {cartCount > 0 && <p className="present-cart-note">{t('cart.note', { count: cartCount })}</p>}
-      {cartCount > 0 && orderTotal !== null && (
-        <div className="review-order" data-testid="review-order-total">
-          <span>{t('cart.orderTotal')}</span>
-          <strong>
-            {money(orderTotal)} {t('price.currency')}
-          </strong>
-        </div>
-      )}
+        )}
+        <dl className="review-specs" data-testid="review-specs">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {cartCount > 0 && (
+          <p className="present-cart-note">{t('cart.note', { count: cartCount })}</p>
+        )}
+        {cartCount > 0 && orderTotal !== null && (
+          <div className="review-order" data-testid="review-order-total">
+            <span>{t('cart.orderTotal')}</span>
+            <strong>
+              {money(orderTotal)} {t('price.currency')}
+            </strong>
+          </div>
+        )}
+      </div>
       <div className="review-actions">
         <Button variant="success" large onClick={onConfirm} data-testid="review-confirm">
           {t(cartCount > 0 ? 'cart.orderAll' : 'present.confirm')}

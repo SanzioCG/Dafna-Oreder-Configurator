@@ -300,6 +300,7 @@ function Configurator({
             }}
             onAddMore={addToCart}
             onEdit={() => edit()}
+            onStep={(target) => (target === 'review' ? undefined : edit(target))}
           />
         )}
         <StepPanel

@@ -86,6 +86,25 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(screen.queryByTestId('review-panel')).toBeNull();
   });
 
+  it('D-63: the review on a computer - the step pills with the steps before done; a pill goes back', () => {
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    const pills = screen.getByTestId('review-panel').querySelectorAll('.review-steps .step-tab');
+    expect([...pills].map((p) => p.className.replace('step-tab', '').trim())).toEqual([
+      'done',
+      'done',
+      'done',
+      'done',
+      'active',
+    ]);
+    fireEvent.click(pills[0]!);
+    expect(screen.queryByTestId('review-panel')).toBeNull();
+    expect(document.querySelector('.app')?.getAttribute('data-flow')).toBe('configurator');
+    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 5 · ${uz['step.size']}`);
+  });
+
   it('D-61: on the website the cart is in the header ("Savat 1"), not in the panel', () => {
     render(<App />);
     expect(screen.queryByTestId('site-cart')).toBeNull();
