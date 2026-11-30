@@ -61,7 +61,10 @@ export function CartSheet({
   const saving = orderShown ? order.alone - order.total : 0;
   const boardName = (id: string) => {
     const m = getMaterial(allMaterials, id);
-    return m ? `${translate(lang, m.decorName)} ${m.thicknessMm}` : id;
+    if (!m) return id;
+    const name = translate(lang, m.decorName);
+    // a 1C name already says its thickness ("… 16мм")
+    return /\d\s*(мм|mm)(?![a-zа-я])/i.test(name) ? name : `${name} ${m.thicknessMm}`;
   };
   const pieces = cart.reduce((n, c) => n + c.quantity, 0);
 
