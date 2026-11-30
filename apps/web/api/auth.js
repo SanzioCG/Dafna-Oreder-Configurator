@@ -16401,12 +16401,12 @@ var require_operators = __commonJS({
     exports.restoreDashPattern = function() {
       return exports.setDashPattern([], 0);
     };
-    var LineCapStyle;
-    (function(LineCapStyle2) {
-      LineCapStyle2[LineCapStyle2["Butt"] = 0] = "Butt";
-      LineCapStyle2[LineCapStyle2["Round"] = 1] = "Round";
-      LineCapStyle2[LineCapStyle2["Projecting"] = 2] = "Projecting";
-    })(LineCapStyle = exports.LineCapStyle || (exports.LineCapStyle = {}));
+    var LineCapStyle2;
+    (function(LineCapStyle3) {
+      LineCapStyle3[LineCapStyle3["Butt"] = 0] = "Butt";
+      LineCapStyle3[LineCapStyle3["Round"] = 1] = "Round";
+      LineCapStyle3[LineCapStyle3["Projecting"] = 2] = "Projecting";
+    })(LineCapStyle2 = exports.LineCapStyle || (exports.LineCapStyle = {}));
     exports.setLineCap = function(style) {
       return core_1.PDFOperator.of(core_1.PDFOperatorNames.SetLineCapStyle, [objects_1.asPDFNumber(style)]);
     };

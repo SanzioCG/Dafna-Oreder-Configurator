@@ -7,7 +7,11 @@ import {
   hardwareV1,
   type Params,
 } from '@dafna/engine';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+// @ts-expect-error plain .mjs build script without type declarations
+import { pictogramModule } from '../scripts/build-pictograms.mjs';
 import { assemblyPath, assemblyToken, handleAssembly } from './assemblyLink';
 import {
   assemblyParts,
@@ -15,7 +19,9 @@ import {
   buildAssemblyPdf,
   doorHinges,
   hardwareLabel,
+  pictogramOf,
 } from './assemblyPdf';
+import { PICTOGRAMS } from './pdfPictograms';
 import { MemoryLeadStore } from './memory';
 import type { LeadRecord } from './types';
 
@@ -237,6 +243,42 @@ describe('D-57 assembly instructions are never wrong', () => {
         result: generate(tpl, p),
       });
       expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
+    }
+  });
+});
+
+describe('D-64 the hardware pictograms (Figma "Piktogrammalar")', () => {
+  it('server/pdfPictograms.ts is the SVGs as exported (run: node scripts/build-pictograms.mjs)', async () => {
+    const committed = readFileSync(join(__dirname, 'pdfPictograms.ts'), 'utf8').replace(
+      /\r\n/g,
+      '\n',
+    );
+    expect(committed === ((await pictogramModule()) as string)).toBe(true);
+    expect(Object.keys(PICTOGRAMS)).toHaveLength(14);
+  });
+
+  it('every catalogue item has its icon, except the lift frame and the sliding-door profiles', () => {
+    const none = hardwareV1.items
+      .filter((i) => pictogramOf(i.id) === null)
+      .map((i) => i.kind)
+      .sort();
+    expect([...new Set(none)]).toEqual(['lift_frame', 'sliding']);
+    expect(pictogramOf('foot')).toBe('foot');
+    expect(pictogramOf('screw_confirmat_6_2x50')).toBe('confirmat');
+    expect(pictogramOf('screw_4x16')).toBe('screw');
+    expect(pictogramOf('conn_mesan_dowel_m6')).toBe('wall_plug');
+    expect(pictogramOf('hinge_samet_master_18')).toBe('hinge');
+    expect(pictogramOf('slide_samet_smart')).toBe('slide');
+  });
+
+  it("each product's hardware list gets an icon for every item", () => {
+    for (const t of Object.values(PRODUCT_TEMPLATES)) {
+      const p = defaultParams(t);
+      const result = generate(t, p);
+      for (const st of assemblySteps(t, p, result))
+        for (const ref of st.hardware)
+          if (ref !== 'desk_frame' && !ref.startsWith('lift_frame'))
+            expect(pictogramOf(ref), `${t.templateId} ${ref}`).not.toBeNull();
     }
   });
 });

@@ -10,7 +10,7 @@ import {
   type Rail,
   type Template,
 } from '@dafna/engine';
-import { PDFDocument, rgb } from 'pdf-lib';
+import { LineCapStyle, PDFDocument, rgb } from 'pdf-lib';
 import { translate, type Lang } from '../src/i18n/translate';
 import {
   INK,
@@ -25,6 +25,7 @@ import {
   type Box,
   type V3,
 } from './pdfKit';
+import { PICTOGRAMS, PICTOGRAM_LINE, PICTOGRAM_SIZE, type Pictogram } from './pdfPictograms';
 
 /**
  * D-12: the customer's assembly instructions, generated from the engine output in the customer's
@@ -287,6 +288,50 @@ export function hardwareLabel(ref: string, lang: Lang): string {
   let model = item.model ?? '';
   for (const [re, words] of MODEL_WORDS) model = model.replace(re, words[lang] ?? '');
   return [KIND[lang][item.kind] ?? '', item.brand, model.trim()].filter(Boolean).join(' ');
+}
+
+/**
+ * D-64: the pictogram before a hardware name (Figma "Piktogrammalar — yig'ish PDF"); null when
+ * none of the designer's icons is that item (the lift frame, sliding-door profiles).
+ */
+export function pictogramOf(ref: string): Pictogram | null {
+  if (ref === 'foot') return 'foot';
+  const item = hardwareV1.items.find((i) => i.id === ref);
+  switch (item?.kind) {
+    case 'hinge':
+    case 'hinge_plate':
+      return 'hinge';
+    case 'slide':
+    case 'slide_lock':
+      return 'slide';
+    case 'castor':
+      return 'castor';
+    case 'rail':
+      return 'rail';
+    case 'rail_holder':
+      return 'rail_holder';
+    case 'screw':
+      return ref.includes('confirmat') ? 'confirmat' : 'screw';
+    case 'connector':
+      // a plastic wall plug; the rest are the eccentric connector systems (SamFix, JetFix)
+      return ref.includes('dowel') ? 'wall_plug' : 'minifix';
+    default:
+      return null;
+  }
+}
+
+/** D-64: a pictogram `size` points tall with its top-left corner at (x, yTop), black 2 px lines */
+function drawPictogram(w: Writer, name: Pictogram, x: number, yTop: number, size: number) {
+  const k = size / PICTOGRAM_SIZE;
+  for (const d of PICTOGRAMS[name])
+    w.page.drawSvgPath(d, {
+      x,
+      y: yTop,
+      scale: k,
+      borderColor: INK,
+      borderWidth: PICTOGRAM_LINE,
+      borderLineCap: LineCapStyle.Round,
+    });
 }
 
 // ---------- parts (D-57: the desk's glued layers are one part) ----------
@@ -898,8 +943,11 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
     y -= 26;
     for (const ref of hwRefs) {
       ensure(20);
-      w.page.drawCircle({ x: M + 3, y: y + 3.5, size: 2, color: INK });
-      w.text(hardwareLabel(ref, lang), M + 12, y, { size: 10, maxWidth: CW - 150 });
+      // D-64: the item's pictogram before its name (a dot when none fits)
+      const icon = pictogramOf(ref);
+      if (icon) drawPictogram(w, icon, M, y + 10.5, 14);
+      else w.page.drawCircle({ x: M + 7, y: y + 3.5, size: 2, color: INK });
+      w.text(hardwareLabel(ref, lang), M + 20, y, { size: 10, maxWidth: CW - 158 });
       w.text(hwQty(ref), right, y, { size: 10, bold: true, align: 'right' });
       y -= 20;
     }
