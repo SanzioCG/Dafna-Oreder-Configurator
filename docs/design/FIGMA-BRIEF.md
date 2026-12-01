@@ -128,3 +128,47 @@ panelida (manager) narx, 1C katalogi va xodimlarni boshqaradi.
 - **Prototip**: mijoz yo'li boshidan oxirigacha bosib o'tiladigan bo'lsin (kiosk va telefon).
 - Mavjud bo'lmagan funksiyani "ishlaydi" qilib chizmang — yangi g'oyalar alohida belgilansin
   ("taklif").
+
+## 8. Yangilanish (2026-12-01): kolleksiyalar — sayt va boshqaruv paneli
+
+Endi sayt **kolleksiyalar** bo'yicha ishlaydi (hozir MODEST; keyin boshqalari). Ishlaydigan versiya
+saytda va panelda bor — chizishda shundan foydalaning, yaxshilash taklif qiling.
+
+**Sayt (mijoz yo'li), kolleksiya modeli:**
+
+- **Joy** — har o'lcham alohida qatorda chiplar bilan: Kenglik, Chuqurlik, Balandlik (sm, yarim sm
+  ham bo'ladi: `46,5 sm`); kerak bo'lsa yana **Polkalar soni** (3 / 4 / 5) va **Tortmalar soni**
+  (2 / 3 / 4). Qiymatlar soni 1 tadan 5 tagacha.
+- **Rang** — kolleksiyaning 5 ta dekori (Kashemir, Белый шагрень, Дуб Сонома, Антрацит, Орех) —
+  bir xil ranglar va yog'och guruhlarida.
+- **Mexanizmlar** — tanlov emas, ko'rsatish: modelning petlya / yo'naltiruvchilari (nomi, soni,
+  "yumshoq yopiladi"), "Yopilishini ko'rish" tugmasi; 3D'da eshiklar ochiq, tortmalar chiqqan,
+  mexanizmlar sariq.
+- **Ko'rib chiqish** jadvali: Model, O'lcham (E × Ch × B), Rang, Polkalar / Tortmalar soni,
+  Mexanizmlar.
+- Bosh ekrandagi **tumba rasmi** g'ildirakli — MODEST tumbasi oyoqchada turadi: rasmni almashtiring.
+
+**Boshqaruv paneli — "Kolleksiyalar"** (Katalog guruhida, birinchi bo'lim). Papkalar daraxti, har
+biri "›" bilan ochiladi; o'ngda qisqa ma'lumot ("9 ta model · 5 ta rang", "o'zgartirilgan"):
+
+```
+› MODEST                              9 ta model · 5 ta rang
+    › Materiallar (ranglar)           5 ta
+        rang doirachasi · nomi · kod / 1C holati · [Olib tashlash]
+        [Rang tanlang… ▾] [+ Qo'shish]            (faqat 16 mm LDSP)
+    › Furnitura                       8 ta · 1 ta almashtirilgan
+        jadval: Turi · Bazis faylida · Kolleksiyada ishlatiladi (petlya / yo'naltiruvchi — ro'yxat) · Narxi
+    › O'lchamlar                      9 ta model
+        › Ofis shkafi MODEST          27 ta o'lcham
+            Kenglik  (chegara 500–900 mm)   [600 ×] [720 ×] [800 ×]  [ mm ] [+]
+            Chuqurlik / Balandlik / Polkalar soni — xuddi shunday
+```
+
+Chizish kerak: daraxt qatori (yopiq / ochiq / hover / fokus), ichki darajalar chizig'i, rang
+qatori, o'lcham chipi (× bilan), "chegaradan tashqari" xato holati, yorug' va tungi rejim.
+
+**Taklif (asoschi):** sidebar'dagi **Materiallar** va **Furnitura** bo'limlari kolleksiya ichiga
+ko'chishi mumkin. Ular hozir plita / furnituraning narxi, 1C artikuli va dekor rasmini saqlaydi —
+shu maydonlar kolleksiya papkasidagi har material / furnitura qatoriga qanday sig'ishini
+(qator ochilganda karta? yon panel?) dizayner taklif qilsin. Ko'chirilgandan keyin sidebar:
+`Bosh sahifa · Buyurtmalar · Kolleksiyalar · 1C katalogi · Xizmatlar · Foyda va narx · Xodimlar`.
