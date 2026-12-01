@@ -223,16 +223,21 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
         .map((l) => [l.ref, l.qty]),
     );
     expect(hw).toEqual({
-      conn_samet_samfix_bolt: 8,
-      conn_samet_samfix_cam: 8,
       foot_bingo_20: 4,
       handle_rim_160: 1,
       // founder 2026-12-01: the wardrobe gets the 350 mm hanger under its hat shelf
       hanger_pullout_350: 1,
       hinge_samet_master_18: 4,
       plate_samet_5: 4,
-      screw_confirmat_6_2x50: 8,
     });
+    // D-28: the connectors stay the office's list - in the model's hardware, not in the price
+    expect(r.hardware).toEqual(
+      expect.arrayContaining([
+        { ref: 'conn_samet_samfix_bolt', qty: 8 },
+        { ref: 'conn_samet_samfix_cam', qty: 8 },
+        { ref: 'screw_confirmat_6_2x50', qty: 8 },
+      ]),
+    );
     const ped = model('modest-pedestal-3');
     const pr = gen(ped, '400x520x450');
     const pedHw = computeBom(ped, defaultParams(ped), pr).filter((l) => l.kind === 'hardware');
@@ -243,6 +248,9 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
     // founder 2026-12-01: the pedestal stands on its 20 mm feet, no castors
     expect(pedHw.find((l) => l.ref === 'foot_bingo_20')?.qty).toBe(4);
     expect(pedHw.some((l) => l.ref.startsWith('castor'))).toBe(false);
+    // a production item (connector, screw, dowel, shelf pin) never reaches the price
+    for (const l of pedHw)
+      expect(hardwareV1.items.find((i) => i.id === l.ref)?.use, l.ref).not.toBe('production');
     for (const l of pedHw)
       expect(
         hardwareV1.items.some((i) => i.id === l.ref),

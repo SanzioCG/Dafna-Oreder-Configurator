@@ -63,8 +63,11 @@ model's variants differ only in size, the customer picks one of those sizes. Hin
   `label`) and hardware; its parameters are `size` (the drawn sizes) and `decor` (one option, `kashemir`).
 - Generator `bazis-model-v1` returns the chosen size's panels as they are, its dimensions, and the hardware
   list (`GenerateResult.hardware`); `computeBom` takes that list instead of the hinge / slide rules. The
-  connectors Bazis lists (eccentric bolts → Samet SamFix cam + bolt, euro screws → confirmat, wooden dowels)
-  are counted too; the slide screws are not.
+  connectors Bazis lists (eccentric bolts → Samet SamFix cam + bolt, euro screws → confirmat, wooden dowels,
+  shelf pins) stay in the model's list for the office; as for every product (D-28 `use: production`) they
+  are not in the BOM or the price — the founder's test (M-1, 2026-12-01) found the confirmat's stock-report
+  price is per pack (35 500 so'm counted per screw made the pedestal dearer than the wardrobe). The slide
+  screws are not listed at all.
 - Material catalog 1.2.0 = 1.1.0 + `ldsp_kashemir_5981_16` and `ldsp_kashemir_01901_16`; the manager page
   lists them (with the HDF) so the office links each to its 1C article. Hardware catalogue: + `foot_bingo_20`,
   `glide_white_5`, `handle_rim_160`, `hanger_pullout_350`, `shelf_pin_kp003`, `dowel_wood_8x40` (demo prices).

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   EMPTY_EXTENSION,
   applyCatalogExtension,
@@ -232,6 +232,49 @@ describe('D-19 manager price page', () => {
     });
     expect(list.erpCodes.hdf_white_3).toBe('LD-0001');
     expect(list.edgePerM).toBe(4200);
+  });
+
+  it('ADR-025: the MODEST Kashemir boards are listed; their 1C code and 4.57 sheet are saved', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    await openCatalog();
+    for (const id of ['ldsp_kashemir_5981_16', 'ldsp_kashemir_01901_16']) {
+      const row = screen.getByTestId(`mgr-material-row-${id}`);
+      expect(row.textContent).toContain('Kashemir');
+    }
+    expect(screen.getByTestId('mgr-material-row-ldsp_kashemir_01901_16').textContent).toContain(
+      'Кашемир 4.57 кв. УФА #01901',
+    );
+    fireEvent.click(screen.getByTestId('mgr-material-row-ldsp_kashemir_5981_16'));
+    const card = screen.getByTestId('mgr-material-card');
+    expect(card.textContent).toContain('Oila modellari (Bazis)');
+    fireEvent.change(screen.getByTestId('mgr-erp-ldsp_kashemir_5981_16'), {
+      target: { value: 'LD-5981' },
+    });
+    fireEvent.change(screen.getByTestId('mgr-sheet-ldsp_kashemir_5981_16'), {
+      target: { value: '450000' },
+    });
+    fireEvent.change(within(card).getByLabelText('List uzunligi'), { target: { value: '2500' } });
+    fireEvent.change(within(card).getByLabelText('List eni'), { target: { value: '1830' } });
+    fireEvent.click(screen.getByTestId('mgr-save'));
+    await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
+    const list = (
+      api.calls.find((c) => c.method === 'PUT')!.body as { list: Record<string, unknown> }
+    ).list as {
+      erpCodes: Record<string, string>;
+      boardSheets: Record<string, { price: number; lengthMm: number; widthMm: number }>;
+    };
+    expect(list.erpCodes.ldsp_kashemir_5981_16).toBe('LD-5981');
+    expect(list.boardSheets.ldsp_kashemir_5981_16).toEqual({
+      price: 450000,
+      lengthMm: 2500,
+      widthMm: 1830,
+    });
   });
 
   it('labour and assembly are services; the profit % and services change the price', async () => {

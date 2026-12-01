@@ -196,8 +196,12 @@ export function computeBom(
   }
 
   if (result.hardware) {
-    // ADR-025: a Bazis model lists its hardware (as in Dafna's file); nothing is counted by rule
-    for (const h of result.hardware) addHw(h.ref, h.qty);
+    // ADR-025: a Bazis model lists its hardware (as in Dafna's file); nothing is counted by rule.
+    // D-28: connectors, screws, dowels and shelf pins (use "production") are the office's list
+    // only - not in the BOM or the price, as for every other product (GenerateResult.hardware
+    // still lists them)
+    for (const h of result.hardware)
+      if (hw.items.find((i) => i.id === h.ref)?.use !== 'production') addHw(h.ref, h.qty);
   } else {
     ruleHardware(template, params, result, hw, addHw, hardware);
   }

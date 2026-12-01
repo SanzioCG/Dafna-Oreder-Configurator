@@ -82746,7 +82746,8 @@ function computeBom(template, params, result, hw = hardwareV1) {
     }
   }
   if (result.hardware) {
-    for (const h of result.hardware) addHw(h.ref, h.qty);
+    for (const h of result.hardware)
+      if (hw.items.find((i) => i.id === h.ref)?.use !== "production") addHw(h.ref, h.qty);
   } else {
     ruleHardware(template, params, result, hw, addHw, hardware);
   }
