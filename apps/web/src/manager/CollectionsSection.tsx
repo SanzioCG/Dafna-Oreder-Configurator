@@ -63,20 +63,20 @@ function Node({
   children: ReactNode;
 }) {
   return (
-    <li className="mgr-tree-node">
+    <li className="mgr-folder-node">
       <button
         type="button"
-        className="mgr-tree-row"
+        className="mgr-folder-row"
         aria-expanded={open}
         onClick={onToggle}
         data-testid={`mgr-tree-${id}`}
       >
-        <ChevronRight className="mgr-tree-chev" aria-hidden />
+        <ChevronRight className="mgr-folder-chev" aria-hidden />
         {icon}
-        <span className="mgr-tree-label">{label}</span>
-        {meta && <span className="mgr-tree-meta">{meta}</span>}
+        <span className="mgr-folder-label">{label}</span>
+        {meta && <span className="mgr-folder-meta">{meta}</span>}
       </button>
-      {open && <div className="mgr-tree-body">{children}</div>}
+      {open && <div className="mgr-folder-body">{children}</div>}
     </li>
   );
 }
@@ -121,7 +121,7 @@ export function CollectionsSection({
         </div>
       </header>
       <div className="mgr-card">
-        <ul className="mgr-tree">
+        <ul className="mgr-folders">
           {families.map((family) => (
             <Collection
               key={family}
@@ -219,7 +219,7 @@ function Collection({
       open={isOpen(family)}
       onToggle={() => toggle(family)}
     >
-      <ul className="mgr-tree">
+      <ul className="mgr-folders">
         {/* ---- decors ---- */}
         <Node
           id={`${family}-decors`}
@@ -396,37 +396,38 @@ function Collection({
             Mijoz har qatordan tanlaydi. Chegara — konstruksiya ko&apos;taradigan eng kichik va eng
             katta qiymat (texnolog tasdiqlaydi).
           </p>
-          <ul className="mgr-tree">
-            {models.map((model) => {
-              const id = `${family}-sizes-${model.templateId}`;
-              const name = model.bazis!.names.uz ?? model.templateId;
-              return (
-                <Node
-                  key={model.templateId}
-                  id={id}
-                  icon={<Box className="mgr-icon" aria-hidden />}
-                  label={name}
-                  meta={`${countOf(model)} ta o'lcham${changed(settings.sizes?.[model.templateId] !== undefined)}`}
-                  open={isOpen(id)}
-                  onToggle={() => toggle(id)}
-                >
-                  <ModelSizes
-                    name={name}
-                    model={model}
-                    values={sizesOf(model)}
-                    onChange={(key, values) => {
-                      const mine = { ...sizesOf(model) };
-                      if (values) mine[key] = values;
-                      else delete mine[key];
-                      const sizes = { ...settings.sizes, [model.templateId]: mine };
-                      if (Object.keys(mine).length === 0) delete sizes[model.templateId];
-                      update({ sizes: Object.keys(sizes).length ? sizes : undefined });
-                    }}
-                  />
-                </Node>
-              );
-            })}
-          </ul>
+          {/* founder: "bunchalik hierarchy emas" - the models one after another, no folder each */}
+          {models.map((model) => {
+            const name = model.bazis!.names.uz ?? model.templateId;
+            return (
+              <div className="mgr-col-model" key={model.templateId}>
+                <h4 className="mgr-col-model-head">
+                  <Box className="mgr-icon" aria-hidden />
+                  {name}
+                  <span
+                    className="mgr-folder-meta"
+                    data-testid={`mgr-col-count-${model.templateId}`}
+                  >
+                    {countOf(model)} ta o&apos;lcham
+                    {changed(settings.sizes?.[model.templateId] !== undefined)}
+                  </span>
+                </h4>
+                <ModelSizes
+                  name={name}
+                  model={model}
+                  values={sizesOf(model)}
+                  onChange={(key, values) => {
+                    const mine = { ...sizesOf(model) };
+                    if (values) mine[key] = values;
+                    else delete mine[key];
+                    const sizes = { ...settings.sizes, [model.templateId]: mine };
+                    if (Object.keys(mine).length === 0) delete sizes[model.templateId];
+                    update({ sizes: Object.keys(sizes).length ? sizes : undefined });
+                  }}
+                />
+              </div>
+            );
+          })}
         </Node>
       </ul>
     </Node>
@@ -447,7 +448,7 @@ function ModelSizes({
 }) {
   const [typed, setTyped] = useState<Record<string, string>>({});
   return (
-    <div className="mgr-col-model" data-testid={`mgr-col-model-${model.templateId}`}>
+    <div className="mgr-col-rows" data-testid={`mgr-col-model-${model.templateId}`}>
       {SIZE_KEYS.map(([key, label, unit]) => {
         const def = model.parameters.find((p) => p.key === key && p.type === 'int');
         if (!def?.customerValues) return null;
@@ -501,41 +502,41 @@ function ModelSizes({
                   )}
                 </span>
               ))}
-            </span>
-            {!fixed && (
-              <span className="mgr-col-add">
-                <input
-                  type="number"
-                  min={def.min}
-                  max={def.max}
-                  step={def.step ?? 1}
-                  value={typed[key] ?? ''}
-                  placeholder={unit === 'mm' ? 'mm' : 'soni'}
-                  onChange={(e) => setTyped({ ...typed, [key]: e.target.value })}
-                  onKeyDown={(e) => e.key === 'Enter' && add()}
-                  aria-label={`${name}: ${label} qo'shish`}
-                  aria-invalid={bad || undefined}
-                  data-testid={`mgr-col-size-input-${model.templateId}-${key}`}
-                />
-                <Button
-                  variant="secondary"
-                  disabled={!typed[key] || bad}
-                  onClick={add}
-                  data-testid={`mgr-col-size-add-${model.templateId}-${key}`}
-                >
-                  +
-                </Button>
-                {values[key] && (
-                  <button
-                    type="button"
-                    className="mgr-link"
-                    onClick={() => onChange(key, undefined)}
+              {!fixed && (
+                <span className="mgr-col-add">
+                  <input
+                    type="number"
+                    min={def.min}
+                    max={def.max}
+                    step={def.step ?? 1}
+                    value={typed[key] ?? ''}
+                    placeholder={unit === 'mm' ? 'mm' : 'soni'}
+                    onChange={(e) => setTyped({ ...typed, [key]: e.target.value })}
+                    onKeyDown={(e) => e.key === 'Enter' && add()}
+                    aria-label={`${name}: ${label} qo'shish`}
+                    aria-invalid={bad || undefined}
+                    data-testid={`mgr-col-size-input-${model.templateId}-${key}`}
+                  />
+                  <Button
+                    variant="secondary"
+                    disabled={!typed[key] || bad}
+                    onClick={add}
+                    data-testid={`mgr-col-size-add-${model.templateId}-${key}`}
                   >
-                    asl ro&apos;yxat
-                  </button>
-                )}
-              </span>
-            )}
+                    +
+                  </Button>
+                  {values[key] && (
+                    <button
+                      type="button"
+                      className="mgr-link"
+                      onClick={() => onChange(key, undefined)}
+                    >
+                      asl ro&apos;yxat
+                    </button>
+                  )}
+                </span>
+              )}
+            </span>
           </div>
         );
       })}

@@ -1853,7 +1853,7 @@
 }
 
 /* founder 2026-12-01: "Kolleksiyalar" as folders - "›" opens one, its content below */
-.mgr-tree {
+.mgr-folders {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1861,7 +1861,7 @@
   flex-direction: column;
   gap: 2px;
 }
-.mgr-tree-row {
+.mgr-folder-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1876,37 +1876,37 @@
   text-align: left;
   cursor: pointer;
 }
-.mgr-tree-row:hover {
+.mgr-folder-row:hover {
   background: var(--adm-surface-2);
 }
-.mgr-tree-row:focus-visible {
+.mgr-folder-row:focus-visible {
   outline: none;
   box-shadow: var(--adm-ring);
 }
-.mgr-tree-chev {
+.mgr-folder-chev {
   width: 16px;
   height: 16px;
   flex: none;
   color: var(--adm-text-2);
   transition: transform 0.15s ease;
 }
-.mgr-tree-row[aria-expanded='true'] .mgr-tree-chev {
+.mgr-folder-row[aria-expanded='true'] .mgr-folder-chev {
   transform: rotate(90deg);
 }
-.mgr-tree-row .mgr-icon {
+.mgr-folder-row .mgr-icon {
   color: var(--adm-accent);
 }
-.mgr-tree-label {
+.mgr-folder-label {
   font-weight: 600;
 }
-.mgr-tree-meta {
+.mgr-folder-meta {
   margin-left: auto;
   color: var(--adm-text-3);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
 }
-.mgr-tree-body {
+.mgr-folder-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1914,15 +1914,61 @@
   padding: 6px 0 6px 16px;
   border-left: 1px solid var(--adm-border);
 }
-.mgr-tree-body > .mgr-sub {
+.mgr-folder-body > .mgr-sub {
   margin: 0;
 }
 .mgr-col-table {
   border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius);
 }
-.mgr-tree-body .mgr-col-model {
+.mgr-folder-body .mgr-col-model {
   background: transparent;
   border: 0;
   padding: 0;
+}
+/* founder: "bunchalik hierarchy emas" - a lighter look: no guide line, a small indent, the
+   models of the sizes folder one after another */
+.mgr-folder-body {
+  margin: 0 0 8px;
+  padding: 4px 0 4px 32px;
+  border-left: 0;
+}
+.mgr-folder-body .mgr-folders {
+  margin-left: -24px;
+}
+.mgr-folder-body .mgr-col-model {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--adm-border);
+}
+.mgr-col-model-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mgr-col-model-head .mgr-icon {
+  color: var(--adm-text-3);
+}
+.mgr-col-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* the "add a size" field at the end of its row of chips (one line per size) */
+.mgr-col-chips .mgr-col-add {
+  gap: 4px;
+}
+.mgr-shell .mgr-col-chips .mgr-col-add input[type='number'] {
+  width: 84px;
+  height: 28px;
+}
+.mgr-shell .mgr-col-chips .btn {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
 }

@@ -684,13 +684,13 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.click(screen.getByTestId('mgr-tree-MODEST'));
     expect(screen.getByTestId('mgr-tree-MODEST').getAttribute('aria-expanded')).toBe('true');
     expect(screen.queryByTestId('mgr-col-decors')).toBeNull();
-    for (const id of ['decors', 'hardware', 'sizes', 'sizes-modest-office'])
+    for (const id of ['decors', 'hardware', 'sizes'])
       fireEvent.click(screen.getByTestId(`mgr-tree-MODEST-${id}`));
-    expect(screen.getByTestId('mgr-tree-MODEST-sizes-modest-office').textContent).toContain(
+    // the sizes folder lists every model at once (no folder per model)
+    expect(screen.getByTestId('mgr-col-count-modest-office').textContent).toContain(
       "27 ta o'lcham",
     );
-    // a closed model keeps its rows hidden
-    expect(screen.queryByTestId('mgr-col-model-modest-desk')).toBeNull();
+    expect(screen.getByTestId('mgr-col-model-modest-desk')).toBeTruthy();
     const decors = screen.getByTestId('mgr-col-decors');
     // the models' own five decors, Kashemir first
     expect(
@@ -731,9 +731,10 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.click(screen.getByTestId('mgr-col-size-add-modest-office-width'));
     expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('900');
     // the folders say what changed
-    expect(screen.getByTestId('mgr-tree-MODEST-sizes-modest-office').textContent).toContain(
+    expect(screen.getByTestId('mgr-col-count-modest-office').textContent).toContain(
       "36 ta o'lcham · o'zgartirilgan",
     );
+    expect(screen.getByTestId('mgr-tree-MODEST-sizes').textContent).toContain("o'zgartirilgan");
     expect(screen.getByTestId('mgr-tree-MODEST-hardware').textContent).toContain(
       '1 ta almashtirilgan',
     );
