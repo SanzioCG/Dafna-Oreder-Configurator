@@ -2,7 +2,14 @@ import { defaultParams, type Template } from '@dafna/engine';
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import type { Mode } from '../mode';
-import { PRODUCTS, modelName, modelsOf, type ProductId } from '../state/models';
+import {
+  PRODUCTS,
+  modelName,
+  modelsOf,
+  sizeCount,
+  sizeOptions,
+  type ProductId,
+} from '../state/models';
 import { Button } from '../ui/Button';
 import { ArrowLeftIcon } from '../ui/icons';
 import { toDisplay, unitSystemFor } from '../viewer/dimensions';
@@ -107,17 +114,14 @@ export function StartScreen({
 
   const models = modelsOf(product);
   const collections = [...new Set(models.map((m) => m.bazis!.family))];
-  // "80 × 75 × 60 sm" for one size, "80–140 sm" (widths) for several
+  // "80 × 60 × 75 sm" for one size, "80–160 sm" (widths) for several
   const sizesLine = (m: Template) => {
-    const sizes = m.bazis!.sizes;
+    const s = sizeOptions(m);
     const d = (mm: number) => toDisplay(mm, units);
-    if (sizes.length === 1) {
-      const s = sizes[0]!;
-      return `${d(s.widthMm)} × ${d(s.depthMm)} × ${d(s.heightMm)} ${unit}`;
-    }
-    const pick = sizes.every((s) => s.widthMm === sizes[0]!.widthMm) ? 'heightMm' : 'widthMm';
-    const values = sizes.map((s) => s[pick]);
-    return `${d(Math.min(...values))}–${d(Math.max(...values))} ${unit}`;
+    if (sizeCount(m) === 1)
+      return `${d(s.width[0]!)} × ${d(s.depth[0]!)} × ${d(s.height[0]!)} ${unit}`;
+    const values = s.width.length > 1 ? s.width : s.height.length > 1 ? s.height : s.depth;
+    return `${d(values[0]!)}–${d(values.at(-1)!)} ${unit}`;
   };
 
   return (
@@ -142,7 +146,7 @@ export function StartScreen({
               .filter((m) => m.bazis!.family === family)
               .map((m, i) => {
                 const name = modelName(m, lang);
-                const sizes = m.bazis!.sizes.length;
+                const sizes = sizeCount(m);
                 return (
                   <section
                     key={m.templateId}

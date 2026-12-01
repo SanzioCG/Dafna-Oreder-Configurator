@@ -87,6 +87,11 @@ export function ReviewPanel({
         [t('summary.model'), summary.productName],
         [t('summary.size'), summary.sizeCm],
         [t('param.decor'), summary.corpus],
+        // founder 2026-12-01: "Polkalar soni: 5" / "Tortmalar soni: 4" where it is a choice
+        ...summary.sections
+          .split(' · ')
+          .filter(Boolean)
+          .map((s) => s.split(': ') as [string, string]),
         ...(mechs ? ([[t('summary.mechanisms'), mechs]] as [string, string][]) : []),
       ]
     : [

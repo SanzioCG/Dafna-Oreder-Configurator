@@ -3873,7 +3873,7 @@ var require_inflate = __commonJS({
       state.distcode = distfix;
       state.distbits = 5;
     }
-    function updatewindow(strm, src, end, copy2) {
+    function updatewindow(strm, src, end, copy3) {
       var dist;
       var state = strm.state;
       if (state.window === null) {
@@ -3882,20 +3882,20 @@ var require_inflate = __commonJS({
         state.whave = 0;
         state.window = new utils.Buf8(state.wsize);
       }
-      if (copy2 >= state.wsize) {
+      if (copy3 >= state.wsize) {
         utils.arraySet(state.window, src, end - state.wsize, state.wsize, 0);
         state.wnext = 0;
         state.whave = state.wsize;
       } else {
         dist = state.wsize - state.wnext;
-        if (dist > copy2) {
-          dist = copy2;
+        if (dist > copy3) {
+          dist = copy3;
         }
-        utils.arraySet(state.window, src, end - copy2, dist, state.wnext);
-        copy2 -= dist;
-        if (copy2) {
-          utils.arraySet(state.window, src, end - copy2, copy2, 0);
-          state.wnext = copy2;
+        utils.arraySet(state.window, src, end - copy3, dist, state.wnext);
+        copy3 -= dist;
+        if (copy3) {
+          utils.arraySet(state.window, src, end - copy3, copy3, 0);
+          state.wnext = copy3;
           state.whave = state.wsize;
         } else {
           state.wnext += dist;
@@ -3918,7 +3918,7 @@ var require_inflate = __commonJS({
       var hold;
       var bits;
       var _in, _out;
-      var copy2;
+      var copy3;
       var from;
       var from_source;
       var here = 0;
@@ -4113,11 +4113,11 @@ var require_inflate = __commonJS({
             /* falls through */
             case EXTRA:
               if (state.flags & 1024) {
-                copy2 = state.length;
-                if (copy2 > have) {
-                  copy2 = have;
+                copy3 = state.length;
+                if (copy3 > have) {
+                  copy3 = have;
                 }
-                if (copy2) {
+                if (copy3) {
                   if (state.head) {
                     len = state.head.extra_len - state.length;
                     if (!state.head.extra) {
@@ -4129,17 +4129,17 @@ var require_inflate = __commonJS({
                       next,
                       // extra field is limited to 65536 bytes
                       // - no need for additional size check
-                      copy2,
+                      copy3,
                       /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
                       len
                     );
                   }
                   if (state.flags & 512) {
-                    state.check = crc32(state.check, input, copy2, next);
+                    state.check = crc32(state.check, input, copy3, next);
                   }
-                  have -= copy2;
-                  next += copy2;
-                  state.length -= copy2;
+                  have -= copy3;
+                  next += copy3;
+                  state.length -= copy3;
                 }
                 if (state.length) {
                   break inf_leave;
@@ -4153,18 +4153,18 @@ var require_inflate = __commonJS({
                 if (have === 0) {
                   break inf_leave;
                 }
-                copy2 = 0;
+                copy3 = 0;
                 do {
-                  len = input[next + copy2++];
+                  len = input[next + copy3++];
                   if (state.head && len && state.length < 65536) {
                     state.head.name += String.fromCharCode(len);
                   }
-                } while (len && copy2 < have);
+                } while (len && copy3 < have);
                 if (state.flags & 512) {
-                  state.check = crc32(state.check, input, copy2, next);
+                  state.check = crc32(state.check, input, copy3, next);
                 }
-                have -= copy2;
-                next += copy2;
+                have -= copy3;
+                next += copy3;
                 if (len) {
                   break inf_leave;
                 }
@@ -4179,18 +4179,18 @@ var require_inflate = __commonJS({
                 if (have === 0) {
                   break inf_leave;
                 }
-                copy2 = 0;
+                copy3 = 0;
                 do {
-                  len = input[next + copy2++];
+                  len = input[next + copy3++];
                   if (state.head && len && state.length < 65536) {
                     state.head.comment += String.fromCharCode(len);
                   }
-                } while (len && copy2 < have);
+                } while (len && copy3 < have);
                 if (state.flags & 512) {
-                  state.check = crc32(state.check, input, copy2, next);
+                  state.check = crc32(state.check, input, copy3, next);
                 }
-                have -= copy2;
-                next += copy2;
+                have -= copy3;
+                next += copy3;
                 if (len) {
                   break inf_leave;
                 }
@@ -4325,23 +4325,23 @@ var require_inflate = __commonJS({
               state.mode = COPY;
             /* falls through */
             case COPY:
-              copy2 = state.length;
-              if (copy2) {
-                if (copy2 > have) {
-                  copy2 = have;
+              copy3 = state.length;
+              if (copy3) {
+                if (copy3 > have) {
+                  copy3 = have;
                 }
-                if (copy2 > left) {
-                  copy2 = left;
+                if (copy3 > left) {
+                  copy3 = left;
                 }
-                if (copy2 === 0) {
+                if (copy3 === 0) {
                   break inf_leave;
                 }
-                utils.arraySet(output, input, next, copy2, put);
-                have -= copy2;
-                next += copy2;
-                left -= copy2;
-                put += copy2;
-                state.length -= copy2;
+                utils.arraySet(output, input, next, copy3, put);
+                have -= copy3;
+                next += copy3;
+                left -= copy3;
+                put += copy3;
+                state.length -= copy3;
                 break;
               }
               state.mode = TYPE;
@@ -4442,7 +4442,7 @@ var require_inflate = __commonJS({
                       break;
                     }
                     len = state.lens[state.have - 1];
-                    copy2 = 3 + (hold & 3);
+                    copy3 = 3 + (hold & 3);
                     hold >>>= 2;
                     bits -= 2;
                   } else if (here_val === 17) {
@@ -4458,7 +4458,7 @@ var require_inflate = __commonJS({
                     hold >>>= here_bits;
                     bits -= here_bits;
                     len = 0;
-                    copy2 = 3 + (hold & 7);
+                    copy3 = 3 + (hold & 7);
                     hold >>>= 3;
                     bits -= 3;
                   } else {
@@ -4474,16 +4474,16 @@ var require_inflate = __commonJS({
                     hold >>>= here_bits;
                     bits -= here_bits;
                     len = 0;
-                    copy2 = 11 + (hold & 127);
+                    copy3 = 11 + (hold & 127);
                     hold >>>= 7;
                     bits -= 7;
                   }
-                  if (state.have + copy2 > state.nlen + state.ndist) {
+                  if (state.have + copy3 > state.nlen + state.ndist) {
                     strm.msg = "invalid bit length repeat";
                     state.mode = BAD;
                     break;
                   }
-                  while (copy2--) {
+                  while (copy3--) {
                     state.lens[state.have++] = len;
                   }
                 }
@@ -4702,39 +4702,39 @@ var require_inflate = __commonJS({
               if (left === 0) {
                 break inf_leave;
               }
-              copy2 = _out - left;
-              if (state.offset > copy2) {
-                copy2 = state.offset - copy2;
-                if (copy2 > state.whave) {
+              copy3 = _out - left;
+              if (state.offset > copy3) {
+                copy3 = state.offset - copy3;
+                if (copy3 > state.whave) {
                   if (state.sane) {
                     strm.msg = "invalid distance too far back";
                     state.mode = BAD;
                     break;
                   }
                 }
-                if (copy2 > state.wnext) {
-                  copy2 -= state.wnext;
-                  from = state.wsize - copy2;
+                if (copy3 > state.wnext) {
+                  copy3 -= state.wnext;
+                  from = state.wsize - copy3;
                 } else {
-                  from = state.wnext - copy2;
+                  from = state.wnext - copy3;
                 }
-                if (copy2 > state.length) {
-                  copy2 = state.length;
+                if (copy3 > state.length) {
+                  copy3 = state.length;
                 }
                 from_source = state.window;
               } else {
                 from_source = output;
                 from = put - state.offset;
-                copy2 = state.length;
+                copy3 = state.length;
               }
-              if (copy2 > left) {
-                copy2 = left;
+              if (copy3 > left) {
+                copy3 = left;
               }
-              left -= copy2;
-              state.length -= copy2;
+              left -= copy3;
+              state.length -= copy3;
               do {
                 output[put++] = from_source[from++];
-              } while (--copy2);
+              } while (--copy3);
               if (state.length === 0) {
                 state.mode = LEN;
               }
@@ -10807,9 +10807,9 @@ var require_UPNG = __commonJS({
       if (alwaysBlend) for (var j = 0; j < frms.length; j++) {
         var frm = frms[j];
         if (frm.blend == 1) continue;
-        var r0 = frm.rect, r1 = frms[j - 1].rect;
-        var miX = Math.min(r0.x, r1.x), miY = Math.min(r0.y, r1.y);
-        var maX = Math.max(r0.x + r0.width, r1.x + r1.width), maY = Math.max(r0.y + r0.height, r1.y + r1.height);
+        var r0 = frm.rect, r12 = frms[j - 1].rect;
+        var miX = Math.min(r0.x, r12.x), miY = Math.min(r0.y, r12.y);
+        var maX = Math.max(r0.x + r0.width, r12.x + r12.width), maY = Math.max(r0.y + r0.height, r12.y + r12.height);
         var r = {
           x: miX,
           y: miY,
@@ -23339,7 +23339,7 @@ var require_fontkit_umd = __commonJS({
         Buffer3.prototype.writeDoubleBE = function writeDoubleBE(value, offset, noAssert) {
           return writeDouble(this, value, offset, false, noAssert);
         };
-        Buffer3.prototype.copy = function copy2(target, targetStart, start, end) {
+        Buffer3.prototype.copy = function copy3(target, targetStart, start, end) {
           if (!Buffer3.isBuffer(target)) throw new TypeError("argument should be a Buffer");
           if (!start) start = 0;
           if (!end && end !== 0) end = this.length;
@@ -23863,11 +23863,11 @@ var require_fontkit_umd = __commonJS({
         list.pop();
       }
       function arrayClone(arr, i2) {
-        var copy2 = new Array(i2);
+        var copy3 = new Array(i2);
         while (i2--) {
-          copy2[i2] = arr[i2];
+          copy3[i2] = arr[i2];
         }
-        return copy2;
+        return copy3;
       }
       function unwrapListeners(arr) {
         var ret = new Array(arr.length);
@@ -45578,7 +45578,7 @@ var require_fontkit_umd = __commonJS({
         state.distcode = distfix;
         state.distbits = 5;
       }
-      function updatewindow(strm, src2, end, copy2) {
+      function updatewindow(strm, src2, end, copy3) {
         var dist;
         var state = strm.state;
         if (state.window === null) {
@@ -45587,20 +45587,20 @@ var require_fontkit_umd = __commonJS({
           state.whave = 0;
           state.window = new common.Buf8(state.wsize);
         }
-        if (copy2 >= state.wsize) {
+        if (copy3 >= state.wsize) {
           common.arraySet(state.window, src2, end - state.wsize, state.wsize, 0);
           state.wnext = 0;
           state.whave = state.wsize;
         } else {
           dist = state.wsize - state.wnext;
-          if (dist > copy2) {
-            dist = copy2;
+          if (dist > copy3) {
+            dist = copy3;
           }
-          common.arraySet(state.window, src2, end - copy2, dist, state.wnext);
-          copy2 -= dist;
-          if (copy2) {
-            common.arraySet(state.window, src2, end - copy2, copy2, 0);
-            state.wnext = copy2;
+          common.arraySet(state.window, src2, end - copy3, dist, state.wnext);
+          copy3 -= dist;
+          if (copy3) {
+            common.arraySet(state.window, src2, end - copy3, copy3, 0);
+            state.wnext = copy3;
             state.whave = state.wsize;
           } else {
             state.wnext += dist;
@@ -45623,7 +45623,7 @@ var require_fontkit_umd = __commonJS({
         var hold;
         var bits2;
         var _in, _out;
-        var copy2;
+        var copy3;
         var from;
         var from_source;
         var here = 0;
@@ -45821,11 +45821,11 @@ var require_fontkit_umd = __commonJS({
               /* falls through */
               case EXTRA:
                 if (state.flags & 1024) {
-                  copy2 = state.length;
-                  if (copy2 > have) {
-                    copy2 = have;
+                  copy3 = state.length;
+                  if (copy3 > have) {
+                    copy3 = have;
                   }
-                  if (copy2) {
+                  if (copy3) {
                     if (state.head) {
                       len2 = state.head.extra_len - state.length;
                       if (!state.head.extra) {
@@ -45837,17 +45837,17 @@ var require_fontkit_umd = __commonJS({
                         next,
                         // extra field is limited to 65536 bytes
                         // - no need for additional size check
-                        copy2,
+                        copy3,
                         /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
                         len2
                       );
                     }
                     if (state.flags & 512) {
-                      state.check = crc32_1(state.check, input, copy2, next);
+                      state.check = crc32_1(state.check, input, copy3, next);
                     }
-                    have -= copy2;
-                    next += copy2;
-                    state.length -= copy2;
+                    have -= copy3;
+                    next += copy3;
+                    state.length -= copy3;
                   }
                   if (state.length) {
                     break inf_leave;
@@ -45861,18 +45861,18 @@ var require_fontkit_umd = __commonJS({
                   if (have === 0) {
                     break inf_leave;
                   }
-                  copy2 = 0;
+                  copy3 = 0;
                   do {
-                    len2 = input[next + copy2++];
+                    len2 = input[next + copy3++];
                     if (state.head && len2 && state.length < 65536) {
                       state.head.name += String.fromCharCode(len2);
                     }
-                  } while (len2 && copy2 < have);
+                  } while (len2 && copy3 < have);
                   if (state.flags & 512) {
-                    state.check = crc32_1(state.check, input, copy2, next);
+                    state.check = crc32_1(state.check, input, copy3, next);
                   }
-                  have -= copy2;
-                  next += copy2;
+                  have -= copy3;
+                  next += copy3;
                   if (len2) {
                     break inf_leave;
                   }
@@ -45887,18 +45887,18 @@ var require_fontkit_umd = __commonJS({
                   if (have === 0) {
                     break inf_leave;
                   }
-                  copy2 = 0;
+                  copy3 = 0;
                   do {
-                    len2 = input[next + copy2++];
+                    len2 = input[next + copy3++];
                     if (state.head && len2 && state.length < 65536) {
                       state.head.comment += String.fromCharCode(len2);
                     }
-                  } while (len2 && copy2 < have);
+                  } while (len2 && copy3 < have);
                   if (state.flags & 512) {
-                    state.check = crc32_1(state.check, input, copy2, next);
+                    state.check = crc32_1(state.check, input, copy3, next);
                   }
-                  have -= copy2;
-                  next += copy2;
+                  have -= copy3;
+                  next += copy3;
                   if (len2) {
                     break inf_leave;
                   }
@@ -46034,23 +46034,23 @@ var require_fontkit_umd = __commonJS({
                 state.mode = COPY;
               /* falls through */
               case COPY:
-                copy2 = state.length;
-                if (copy2) {
-                  if (copy2 > have) {
-                    copy2 = have;
+                copy3 = state.length;
+                if (copy3) {
+                  if (copy3 > have) {
+                    copy3 = have;
                   }
-                  if (copy2 > left) {
-                    copy2 = left;
+                  if (copy3 > left) {
+                    copy3 = left;
                   }
-                  if (copy2 === 0) {
+                  if (copy3 === 0) {
                     break inf_leave;
                   }
-                  common.arraySet(output, input, next, copy2, put);
-                  have -= copy2;
-                  next += copy2;
-                  left -= copy2;
-                  put += copy2;
-                  state.length -= copy2;
+                  common.arraySet(output, input, next, copy3, put);
+                  have -= copy3;
+                  next += copy3;
+                  left -= copy3;
+                  put += copy3;
+                  state.length -= copy3;
                   break;
                 }
                 state.mode = TYPE$1;
@@ -46156,7 +46156,7 @@ var require_fontkit_umd = __commonJS({
                         break;
                       }
                       len2 = state.lens[state.have - 1];
-                      copy2 = 3 + (hold & 3);
+                      copy3 = 3 + (hold & 3);
                       hold >>>= 2;
                       bits2 -= 2;
                     } else if (here_val === 17) {
@@ -46172,7 +46172,7 @@ var require_fontkit_umd = __commonJS({
                       hold >>>= here_bits;
                       bits2 -= here_bits;
                       len2 = 0;
-                      copy2 = 3 + (hold & 7);
+                      copy3 = 3 + (hold & 7);
                       hold >>>= 3;
                       bits2 -= 3;
                     } else {
@@ -46188,16 +46188,16 @@ var require_fontkit_umd = __commonJS({
                       hold >>>= here_bits;
                       bits2 -= here_bits;
                       len2 = 0;
-                      copy2 = 11 + (hold & 127);
+                      copy3 = 11 + (hold & 127);
                       hold >>>= 7;
                       bits2 -= 7;
                     }
-                    if (state.have + copy2 > state.nlen + state.ndist) {
+                    if (state.have + copy3 > state.nlen + state.ndist) {
                       strm.msg = "invalid bit length repeat";
                       state.mode = BAD$1;
                       break;
                     }
-                    while (copy2--) {
+                    while (copy3--) {
                       state.lens[state.have++] = len2;
                     }
                   }
@@ -46422,39 +46422,39 @@ var require_fontkit_umd = __commonJS({
                 if (left === 0) {
                   break inf_leave;
                 }
-                copy2 = _out - left;
-                if (state.offset > copy2) {
-                  copy2 = state.offset - copy2;
-                  if (copy2 > state.whave) {
+                copy3 = _out - left;
+                if (state.offset > copy3) {
+                  copy3 = state.offset - copy3;
+                  if (copy3 > state.whave) {
                     if (state.sane) {
                       strm.msg = "invalid distance too far back";
                       state.mode = BAD$1;
                       break;
                     }
                   }
-                  if (copy2 > state.wnext) {
-                    copy2 -= state.wnext;
-                    from = state.wsize - copy2;
+                  if (copy3 > state.wnext) {
+                    copy3 -= state.wnext;
+                    from = state.wsize - copy3;
                   } else {
-                    from = state.wnext - copy2;
+                    from = state.wnext - copy3;
                   }
-                  if (copy2 > state.length) {
-                    copy2 = state.length;
+                  if (copy3 > state.length) {
+                    copy3 = state.length;
                   }
                   from_source = state.window;
                 } else {
                   from_source = output;
                   from = put - state.offset;
-                  copy2 = state.length;
+                  copy3 = state.length;
                 }
-                if (copy2 > left) {
-                  copy2 = left;
+                if (copy3 > left) {
+                  copy3 = left;
                 }
-                left -= copy2;
-                state.length -= copy2;
+                left -= copy3;
+                state.length -= copy3;
                 do {
                   output[put++] = from_source[from++];
-                } while (--copy2);
+                } while (--copy3);
                 if (state.length === 0) {
                   state.mode = LEN;
                 }
@@ -47266,7 +47266,7 @@ var require_fontkit_umd = __commonJS({
             }
           }
         };
-        _proto.copy = function copy2() {
+        _proto.copy = function copy3() {
           return new BBox2(this.minX, this.minY, this.maxX, this.maxY);
         };
         _createClass$1(BBox2, [{
@@ -49715,7 +49715,7 @@ var require_fontkit_umd = __commonJS({
           this.isMultiplied = false;
         }
         var _proto = GlyphInfo2.prototype;
-        _proto.copy = function copy2() {
+        _proto.copy = function copy3() {
           return new GlyphInfo2(this._font, this.id, this.codePoints, this.features);
         };
         _createClass$4(GlyphInfo2, [{
@@ -52418,7 +52418,7 @@ var require_fontkit_umd = __commonJS({
           this.y = y;
         }
         var _proto = Point2.prototype;
-        _proto.copy = function copy2() {
+        _proto.copy = function copy3() {
           return new Point2(this.onCurve, this.endContour, this.x, this.y);
         };
         return Point2;
@@ -61446,11 +61446,462 @@ var materials_v1_2_default = {
   ]
 };
 
+// ../../packages/engine/catalog/materials.v1_3.json
+var materials_v1_3_default = {
+  catalogVersion: "1.3.0",
+  materials: [
+    {
+      id: "ldsp_white_16",
+      kind: "ldsp",
+      decorName: "decor.whiteShagreen",
+      thicknessMm: 16,
+      colorHex: "#f4f4f1",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_white_moisture_16",
+      kind: "ldsp",
+      decorName: "decor.whiteMoisture",
+      thicknessMm: 16,
+      colorHex: "#f6f6f4",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_w1000_st9_18",
+      kind: "ldsp",
+      decorName: "decor.whitePremium",
+      code: "EGGER W1000 ST9",
+      thicknessMm: 18,
+      colorHex: "#f6f6f2",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u104_st9_16",
+      kind: "ldsp",
+      decorName: "decor.alabasterWhite",
+      code: "EGGER U104 ST9",
+      thicknessMm: 16,
+      colorHex: "#ebe6d3",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u702_st9_16",
+      kind: "ldsp",
+      decorName: "decor.cashmereGrey",
+      code: "EGGER U702 ST9",
+      thicknessMm: 16,
+      colorHex: "#ddd3c4",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u707_st9_16",
+      kind: "ldsp",
+      decorName: "decor.silkGrey",
+      code: "EGGER U707 ST9",
+      thicknessMm: 16,
+      colorHex: "#dcdcd7",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u727_st9_16",
+      kind: "ldsp",
+      decorName: "decor.stoneGrey",
+      code: "EGGER U727 ST9",
+      thicknessMm: 16,
+      colorHex: "#a69d91",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u788_st9_16",
+      kind: "ldsp",
+      decorName: "decor.arcticGrey",
+      code: "EGGER U788 ST9",
+      thicknessMm: 16,
+      colorHex: "#9b9c9d",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_f765_st20_16",
+      kind: "ldsp",
+      decorName: "decor.silverMatt",
+      code: "EGGER F765 ST20",
+      thicknessMm: 16,
+      colorHex: "#a7a9aa",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_aluminium_16",
+      kind: "ldsp",
+      decorName: "decor.aluminium",
+      thicknessMm: 16,
+      colorHex: "#c0c4c9",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u963_st9_16",
+      kind: "ldsp",
+      decorName: "decor.anthraciteGrey",
+      code: "EGGER U963 ST9",
+      thicknessMm: 16,
+      colorHex: "#3b3c3e",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u502_st9_16",
+      kind: "ldsp",
+      decorName: "decor.smokyBlue",
+      code: "EGGER U502 ST9",
+      thicknessMm: 16,
+      colorHex: "#566f87",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u665_st9_16",
+      kind: "ldsp",
+      decorName: "decor.stoneGreen",
+      code: "EGGER U665 ST9",
+      thicknessMm: 16,
+      colorHex: "#4e5d58",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u335_st9_16",
+      kind: "ldsp",
+      decorName: "decor.redBrown",
+      code: "EGGER U335 ST9",
+      thicknessMm: 16,
+      colorHex: "#8a4a47",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_red_16",
+      kind: "ldsp",
+      decorName: "decor.red",
+      thicknessMm: 16,
+      colorHex: "#e8211f",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3860_st9_16",
+      kind: "ldsp",
+      decorName: "decor.mapleChampagne",
+      code: "EGGER H3860 ST9",
+      thicknessMm: 16,
+      colorHex: "#e4d6c4",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3730_st10_16",
+      kind: "ldsp",
+      decorName: "decor.hickoryNatural",
+      code: "EGGER H3730 ST10",
+      thicknessMm: 16,
+      colorHex: "#c69661",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_oak_wotan_16",
+      kind: "ldsp",
+      decorName: "decor.oakWotan",
+      thicknessMm: 16,
+      colorHex: "#b7874f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3710_st12_16",
+      kind: "ldsp",
+      decorName: "decor.walnutCarini",
+      code: "EGGER H3710 ST12",
+      thicknessMm: 16,
+      colorHex: "#7a5b44",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3133_st12_16",
+      kind: "ldsp",
+      decorName: "decor.oakDavosTruffle",
+      code: "EGGER H3133 ST12",
+      thicknessMm: 16,
+      colorHex: "#7d6453",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h2033_st10_16",
+      kind: "ldsp",
+      decorName: "decor.oakHantonDark",
+      code: "EGGER H2033 ST10",
+      thicknessMm: 16,
+      colorHex: "#6c4a33",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h1199_st12_16",
+      kind: "ldsp",
+      decorName: "decor.oakThermo",
+      code: "EGGER H1199 ST12",
+      thicknessMm: 16,
+      colorHex: "#3b2d27",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "lmdf_egger_h1367_st40_16",
+      kind: "mdf",
+      decorName: "decor.oakCasellaLight",
+      code: "EGGER H1367 ST40",
+      thicknessMm: 16,
+      colorHex: "#d3ae83",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "lmdf_egger_h1385_st40_16",
+      kind: "mdf",
+      decorName: "decor.oakCasellaNatural",
+      code: "EGGER H1385 ST40",
+      thicknessMm: 16,
+      colorHex: "#c49a6b",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "lmdf_egger_h1344_st32_16_7",
+      kind: "mdf",
+      decorName: "decor.oakShermanCognac",
+      code: "EGGER H1344 ST32",
+      thicknessMm: 16.7,
+      colorHex: "#8c5a34",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "lmdf_egger_h3325_st28_16_7",
+      kind: "mdf",
+      decorName: "decor.oakGladstoneTobacco",
+      code: "EGGER H3325 ST28",
+      thicknessMm: 16.7,
+      colorHex: "#5c4b3f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "ldsp_white_22",
+      kind: "ldsp",
+      decorName: "decor.white22",
+      thicknessMm: 22,
+      colorHex: "#f4f4f1",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list board (2026-11), table tops. Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_oak_sonoma_light_22",
+      kind: "ldsp",
+      decorName: "decor.oakSonomaLight",
+      thicknessMm: 22,
+      colorHex: "#d3b690",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list board (2026-11), table tops. Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3700_st10_25",
+      kind: "ldsp",
+      decorName: "decor.walnutPacific",
+      code: "EGGER H3700 ST10",
+      thicknessMm: 25,
+      colorHex: "#8a6243",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list board (2026-11), table tops. Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "metal_black",
+      kind: "metal",
+      decorName: "decor.metalBlack",
+      thicknessMm: 2,
+      colorHex: "#26272a",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Powder-coated steel frame (desk legs). Purchased part, not cut from board. Finish unconfirmed."
+    },
+    {
+      id: "metal_white",
+      kind: "metal",
+      decorName: "decor.metalWhite",
+      thicknessMm: 2,
+      colorHex: "#ececea",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Powder-coated steel frame (desk legs). Purchased part, not cut from board. Finish unconfirmed."
+    },
+    {
+      id: "hdf_white_3",
+      kind: "hdf",
+      decorName: "decor.white",
+      thicknessMm: 3,
+      colorHex: "#f3f2ee",
+      textureUrl: null,
+      customerVisible: false,
+      unconfirmed: true,
+      note: "Assumed back panel material (HDF 3 mm, white). Unchanged from catalog 0.1.0."
+    },
+    {
+      id: "ldsp_kashemir_5981_16",
+      kind: "ldsp",
+      decorName: "decor.kashemir",
+      code: "\u041A\u0440\u043E\u043D\u043E\u0448\u043F\u0430\u043D 4,57 \u041A\u0430\u0448\u0435\u043C\u0438\u0440 16\u043C\u043C #5981 BS",
+      thicknessMm: 16,
+      colorHex: "#bdb4aa",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-025 (2026-12-01): a MODEST board, as named in Dafna's Bazis files (docs/production/bazis/MODEST). Colour taken from the Bazis renders; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_kashemir_01901_16",
+      kind: "ldsp",
+      decorName: "decor.kashemir",
+      code: "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 4.57 \u043A\u0432. \u0423\u0424\u0410 #01901",
+      thicknessMm: 16,
+      colorHex: "#bdb4aa",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-025 (2026-12-01): a MODEST board, as named in Dafna's Bazis files (docs/production/bazis/MODEST). Colour taken from the Bazis renders; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_oak_sonoma_16",
+      kind: "ldsp",
+      decorName: "decor.oakSonoma",
+      thicknessMm: 16,
+      colorHex: "#c9a97f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: a MODEST decor (\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430 4,57 m2 sheet, 16 mm LDSP). Colour approximated; no texture yet. The office links it to its 1C article on the manager page."
+    }
+  ]
+};
+
 // ../../packages/engine/src/catalog.ts
 var materialsV0 = materials_v0_default;
 var materialsV1 = materials_v1_default;
 var materialsV1_1 = materials_v1_1_default;
 var materialsV1_2 = materials_v1_2_default;
+var materialsV1_3 = materials_v1_3_default;
 var materialFallback = null;
 function getMaterial(catalog, id) {
   if (typeof id !== "string") return void 0;
@@ -74184,6 +74635,922 @@ function generateBazis(template, params, catalog) {
 }
 registerGenerator(BAZIS_GENERATOR, { validate: validateBazis, generate: generateBazis });
 
+// ../../packages/engine/catalog/hardware.v1.json
+var hardware_v1_default = {
+  hardwareVersion: "1.2.1",
+  items: [
+    {
+      id: "slide_strax_ball",
+      kind: "slide",
+      brand: "Strax",
+      nameKey: "hw.slide_strax_ball",
+      softClose: false,
+      unit: "pair",
+      unconfirmed: true,
+      note: "Ball-bearing drawer slides (pair). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy",
+      slideMount: "side"
+    },
+    {
+      id: "slide_hettich_quadro",
+      kind: "slide",
+      brand: "Hettich",
+      nameKey: "hw.slide_hettich_quadro",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: true,
+      note: "Concealed soft-close drawer runners (pair). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy",
+      slideMount: "under"
+    },
+    {
+      id: "hinge_strax",
+      kind: "hinge",
+      brand: "Strax",
+      nameKey: "hw.hinge_strax",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Cup hinge 35 mm. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy"
+    },
+    {
+      id: "hinge_hettich_sensys",
+      kind: "hinge",
+      brand: "Hettich",
+      nameKey: "hw.hinge_hettich_sensys",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Cup hinge with integrated soft close. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy"
+    },
+    {
+      id: "castor_standard",
+      kind: "castor",
+      brand: "Standard",
+      nameKey: "hw.castor_standard",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Office pedestal castor. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "lift_frame_2leg",
+      kind: "lift_frame",
+      brand: "Standard",
+      nameKey: "hw.lift_frame_2leg",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Electric 2-leg sit-stand desk frame. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "rail_oval_25",
+      kind: "rail",
+      brand: "Standard",
+      nameKey: "hw.rail_oval_25",
+      softClose: false,
+      unit: "m",
+      unconfirmed: true,
+      note: "Wardrobe hanging rail (per metre). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "rail_holder",
+      kind: "rail_holder",
+      brand: "Standard",
+      nameKey: "hw.rail_holder",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Rail end holder (2 per rail). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "hinge_samet_master_0",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 0 mm",
+      model: "Master 0 mm",
+      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 0MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 0MM 48AX NI",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.944,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Full overlay (door on an outer side panel)."
+    },
+    {
+      id: "hinge_samet_master_18",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 18 mm",
+      model: "Master 18 mm",
+      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 18MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 18MM 48AX NI",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.943,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Inset (vkladnoy) door."
+    },
+    {
+      id: "hinge_samet_master_8",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 8 mm",
+      model: "Master 8 mm",
+      erpName: "",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Half overlay (door on a partition). NOT in the stock report - Dafna to confirm which hinge it uses; priced as the 0 mm hinge meanwhile."
+    },
+    {
+      id: "plate_samet_5",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka 5 mm",
+      model: "Montaj planka 5 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER/IMPRO/INVO 3D 5\u043C\u043C/5MM ADJUSTABLE MOUNTING PLATE",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.16,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). One per hinge (which plate per hinge: Dafna to confirm)."
+    },
+    {
+      id: "plate_samet_7",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka 7 mm",
+      model: "Montaj planka 7 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C/7MM ADJUSTABLE MOUNTING PLATE",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.18,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "plate_samet_euro_5",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka EURO 5 mm",
+      model: "Montaj planka EURO 5 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 5 \u043C\u043C 6,3x14/5MM ADJUSTABLE MOUNTING PLATE EURO",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.223,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "plate_samet_euro_7",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka EURO 7 mm",
+      model: "Montaj planka EURO 7 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C 6,3x14/7MM ADJUSTABLE MOUNTING PLATE EURO",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.244,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "slide_samet_so_ball",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet SO Class",
+      model: "SO Class",
+      erpName: "\u0428\u0430\u0440\u0438\u043A. \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED 46-300\u2026450",
+      softClose: false,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 4.45,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "side"
+    },
+    {
+      id: "slide_samet_so_soft",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet SO Class Soft Close",
+      model: "SO Class Soft Close",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED SOFT CLOSE 46-300\u2026450",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 6.56,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing with soft close, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "side"
+    },
+    {
+      id: "slide_samet_smart",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Smart Slide",
+      model: "Smart Slide",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u0432\u044B\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F Smart Slide \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 350/400\u043C\u043C/SMSLD FULL OILB FULL EXTENSION SY",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 11.288,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, full extension, soft close, 350 / 400 mm; with the SmartLock left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "slide_samet_slidea",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Slidea",
+      model: "Slidea",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F LOCK FIX (18 \u043C\u043C) Slidea 450 \u043C\u043C/SLIDEA 450 MM SINGLE EXTENSION SOFT CLOSE LOCK-FIX 18MM",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 4.663,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, single extension, soft close, 435 / 450 mm; with the LOCK FIX left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "slide_samet_slidea_pin",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Slidea Pin Fix 435",
+      model: "Slidea Pin Fix 435",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F PIN FIX (18 \u043C\u043C) Slidea 435 \u043C\u043C/SLIDEA 435 MM SINGLE EXTENSION SOFT CLOSE PIN-FIX 18MM",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 4.765,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "smartlock_left",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet SmartLock chap",
+      model: "SmartLock chap",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043B\u0435\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, LEFT (120)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.47,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "smartlock_right",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet SmartLock o'ng",
+      model: "SmartLock o'ng",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043F\u0440\u0430\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, RIGHT (120)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.47,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "slidea_lock_left",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet Lock Fix chap",
+      model: "Lock Fix chap",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043B\u0435\u0432\u0430\u044F/SLIDEA LOCK L",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.355,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "slidea_lock_right",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet Lock Fix o'ng",
+      model: "Lock Fix o'ng",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043F\u0440\u0430\u0432\u0430\u044F/SLIDEA LOCK R",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.355,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "sliding_samet_smt75_roller",
+      kind: "sliding",
+      brand: "Samet",
+      nameKey: "Samet SMT 75 T mexanizm (1 eshik)",
+      model: "SMT 75 T mexanizm (1 eshik)",
+      erpName: "SMT 75 T \u0420\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C/75 KG ADJUSTABLE SLIDING DOOR SYSTEM SINGLE ROLLER",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 3.81,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "sliding_samet_rail_3m",
+      kind: "sliding",
+      brand: "Samet",
+      nameKey: "Samet Alyumin profil 3 m (75 kg)",
+      model: "Alyumin profil 3 m (75 kg)",
+      erpName: "75 \u043A\u0433 - \u041D\u0438\u0436\u043D\u0438\u0439 \u0445\u043E\u0434\u043E\u0432\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0438\u0437 \u0430\u043B\u044E\u043C\u0438\u043D\u0438\u044F 10-12 3 M/75 KG ALU SINGLE LOWER/UPPER RAIL 10-12\xB5 3M",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.1,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_jetfix_34",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet JetFix 34 mm \xD88",
+      model: "JetFix 34 mm \xD88",
+      erpName: "JetFix, \u0434\u044E\u0431\u0435\u043B\u044C+\u043C\u0443\u0444\u0442\u0430 \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \xD88X11, \u0434\u043B\u0438\u043D\u043E\u0439 34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0446\u0438\u043D\u043A/Jetfix 34 mm \xD88 X11 + Bolt",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.042,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_bolt_zinc",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix bolt M6x34 (sink)",
+      model: "SamFix bolt M6x34 (sink)",
+      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0426\u0438\u043D\u043A/Sam-Fix Bolt M6X34 mm Milled ZINC",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.034,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_bolt",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix bolt M6x34",
+      model: "SamFix bolt M6x34",
+      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C,/Sam-Fix Bolt M6X34 mm Milled Not Plated",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.026,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_sleeve_10",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix plastik mufta \xD810x10",
+      model: "SamFix plastik mufta \xD810x10",
+      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD810x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X10X10 PLS. CH",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.012,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_sleeve_8",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix plastik mufta \xD88x10",
+      model: "SamFix plastik mufta \xD88x10",
+      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD88x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X 8 X 10 PLS. CH",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.011,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_cam",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix ekssentrik \xD815x12",
+      model: "SamFix ekssentrik \xD815x12",
+      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, /SAM-FIX CAM DIA 15 x 12",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.057,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_cam_zinc",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix ekssentrik \xD815x12 (sink)",
+      model: "SamFix ekssentrik \xD815x12 (sink)",
+      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, \u0446\u0438\u043D\u043A/SAM-FIX CAM DIA 15 x 12 ZINC",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.064,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_mesan_dowel_m6",
+      kind: "connector",
+      brand: "Mesan",
+      nameKey: "Mesan Plastik dyubel M6 10x10",
+      model: "Plastik dyubel M6 10x10",
+      erpName: "\u0414\u044E\u0431\u0435\u043B\u044C \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u044B\u0439 \u041C6 10x10\u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.02,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "screw_confirmat_6_2x50",
+      kind: "screw",
+      brand: "",
+      nameKey: "Konfirmat 6,2x50",
+      model: "Konfirmat 6,2x50",
+      erpName: "\u0412\u0438\u043D\u0442 \u043A\u043E\u043D\u0444\u0438\u0440\u043C\u0430\u0442 6,2x50\u043C\u043C \u0446\u0438\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.753,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "screw_4x16",
+      kind: "screw",
+      brand: "",
+      nameKey: "Mebel samorezi 4x16",
+      model: "Mebel samorezi 4x16",
+      erpName: "\u0421\u0430\u043C\u043E\u0440\u0435\u0437 \u043C\u0435\u0431\u0435\u043B\u044C\u043D\u044B\u0439 4x16\u043C\u043C \u0446\u044B\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 3.795,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "screw_3_5x30",
+      kind: "screw",
+      brand: "",
+      nameKey: "Shurup 3,5x30",
+      model: "Shurup 3,5x30",
+      erpName: "\u0428\u0443\u0440\u0443\u043F\u044B \u0434\u043B\u044F \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F 3,5x30\u043C\u043C \u0424\u043E\u0441\u0444\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.38,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "foot_bingo_20",
+      kind: "foot",
+      brand: "",
+      nameKey: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
+      model: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "glide_white_5",
+      kind: "foot",
+      brand: "",
+      nameKey: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
+      model: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "handle_rim_160",
+      kind: "handle",
+      brand: "",
+      nameKey: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
+      model: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: `ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C" (12, 13: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C" FR014); one handle until the office says otherwise.`
+    },
+    {
+      id: "hanger_pullout_350",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "shelf_pin_kp003",
+      kind: "shelf_pin",
+      brand: "",
+      nameKey: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
+      model: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "production",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "dowel_wood_8x40",
+      kind: "dowel",
+      brand: "",
+      nameKey: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
+      model: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "production",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    }
+  ],
+  brands: {
+    slide: {
+      strax: "slide_strax_ball",
+      hettich: "slide_hettich_quadro",
+      samet_ball: "slide_samet_so_ball",
+      samet_soft: "slide_samet_so_soft",
+      samet_smart: "slide_samet_smart",
+      samet_slidea: "slide_samet_slidea"
+    },
+    hinge: {
+      strax: "hinge_strax",
+      hettich: "hinge_hettich_sensys",
+      samet: "hinge_samet_master_0"
+    }
+  },
+  hingeRule: [
+    {
+      maxDoorHeightMm: 900,
+      count: 2
+    },
+    {
+      maxDoorHeightMm: 1600,
+      count: 3
+    },
+    {
+      maxDoorHeightMm: 2e3,
+      count: 4
+    },
+    {
+      maxDoorHeightMm: 2600,
+      count: 5
+    }
+  ],
+  hingeRuleNote: "Hinges per leaf by height (fitting makers' usual table: <=900: 2, <=1600: 3, <=2000: 4, <=2600: 5). D-15: the count is the larger of the height rule and the weight rule.",
+  hingeWeightRule: [
+    {
+      maxDoorWeightKg: 6,
+      count: 2
+    },
+    {
+      maxDoorWeightKg: 12,
+      count: 3
+    },
+    {
+      maxDoorWeightKg: 17,
+      count: 4
+    },
+    {
+      maxDoorWeightKg: 22,
+      count: 5
+    }
+  ],
+  hingeWeightRuleNote: "D-15: hinges by door weight (handles included). Blum: 4-6 kg -> 2 hinges, 6-12 kg -> 3 (blum.com 'Number of hinges'); 17 / 22 kg steps follow the usual maker diagrams; Hettich Sensys: max. 22 kg door weight per hinge family table. A guide only - Dafna to confirm.",
+  hingeExtraAboveWidthMm: 600,
+  hingeExtraNote: "Blum: the weight values apply to doors up to 600 mm wide; wider (up to 650 mm) need one more hinge.",
+  boardDensityKgM3: {
+    ldsp: 680,
+    mdf: 760,
+    hdf: 850,
+    metal: 7850
+  },
+  boardDensityNote: "Assumed board densities for the door weight (chipboard ~650-700, MDF ~750-800 kg/m3); unconfirmed until Dafna's supplier data.",
+  hingeByMount: {
+    samet: {
+      full_overlay: "hinge_samet_master_0",
+      half_overlay: "hinge_samet_master_8",
+      inset: "hinge_samet_master_18"
+    }
+  },
+  hingePlate: {
+    samet: "plate_samet_5"
+  },
+  slideExtras: {
+    samet_smart: ["smartlock_left", "smartlock_right"],
+    samet_slidea: ["slidea_lock_left", "slidea_lock_right"]
+  },
+  hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
+};
+
+// ../../packages/engine/src/bom.ts
+var hardwareV1 = hardware_v1_default;
+function hingeCount(heightMm, hw = hardwareV1) {
+  const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
+  return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
+}
+
+// ../../packages/engine/src/bazisParam.ts
+var BAZIS_PARAM_GENERATOR = "bazis-param-v1";
+var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
+function fieldsOf(p) {
+  const [rx, ry, rz] = p.rotation;
+  if (rx === 0 && ry === 0 && rz === 0) return ["lengthMm", "thicknessMm", "widthMm"];
+  if (rx === 0 && ry === 0 && rz === 90) return ["thicknessMm", "lengthMm", "widthMm"];
+  if (rx === 90 && ry === 0 && rz === 0) return ["lengthMm", "widthMm", "thicknessMm"];
+  return null;
+}
+var r1 = (v) => Math.round(v * 10) / 10;
+function extent(p, axis) {
+  const f = fieldsOf(p);
+  const size = f ? p[f[axis]] : 0;
+  const c = p.position[axis];
+  return [c - size / 2, c + size / 2];
+}
+function setExtent(p, axis, lo, hi) {
+  const f = fieldsOf(p);
+  if (f) p[f[axis]] = r1(hi - lo);
+  p.position[axis] = r1((lo + hi) / 2);
+}
+function stretch(panels, axis, cuts) {
+  const shift = (x) => cuts.reduce((s, c) => s + (c.at < x ? c.d : 0), 0);
+  for (const p of panels) {
+    const f = fieldsOf(p);
+    const [lo, hi] = extent(p, axis);
+    if (!f || f[axis] === "thicknessMm") {
+      p.position[axis] = r1(p.position[axis] + shift((lo + hi) / 2));
+      continue;
+    }
+    setExtent(p, axis, lo + shift(lo), hi + shift(hi));
+  }
+}
+var copy2 = (p) => JSON.parse(JSON.stringify(p));
+function migrateV1(input) {
+  const raw = input !== null && typeof input === "object" ? { ...input } : {};
+  const m = typeof raw.size === "string" ? /^(\d+)x(\d+)x(\d+)$/.exec(raw.size) : null;
+  if (m && raw.width === void 0) {
+    raw.width = Number(m[1]);
+    raw.height = Number(m[2]);
+    raw.depth = Number(m[3]);
+    delete raw.size;
+  }
+  if (raw.decor === "kashemir") raw.decor = KASHEMIR_BOARD;
+  return raw;
+}
+function prototypeFor(sizes, w, h, d) {
+  const away = (s) => Math.abs(s.widthMm - w) + Math.abs(s.heightMm - h) + Math.abs(s.depthMm - d);
+  return [...sizes].sort((a, b) => away(a) - away(b))[0];
+}
+var DRAWER_ID = /^(.+-drawer-)(\d+)(-.+)$/;
+var drawerNo = (p) => Number(DRAWER_ID.exec(p.id)?.[2] ?? 0);
+function wanted(template, params) {
+  const sizes = template.bazis.sizes;
+  const num = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
+  const first = sizes[0];
+  const w = num("width", first.widthMm);
+  const h = num("height", first.heightMm);
+  const d = num("depth", first.depthMm);
+  const proto = prototypeFor(sizes, w, h, d);
+  const group = new Set(template.bazis.param?.shelfGroup ?? []);
+  const protoShelves = proto.panels.filter((p) => group.has(p.id)).length;
+  const protoDrawers = proto.panels.filter((p) => p.role === "drawer_front").length;
+  return {
+    proto,
+    w,
+    h,
+    d,
+    shelves: num("shelves", protoShelves),
+    drawers: num("drawers", protoDrawers),
+    decor: String(params.decor ?? KASHEMIR_BOARD)
+  };
+}
+function validateParam(params, template, catalog) {
+  if (!template.bazis?.param) {
+    return [
+      issue("UNSUPPORTED_TEMPLATE", "error", void 0, { generator: template.generator })
+    ];
+  }
+  const resolved = resolveParams(template, migrateV1(params));
+  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
+  const issues = [...resolved.issues];
+  const x = wanted(template, resolved.params);
+  const spec = template.bazis.param;
+  const axes = [
+    ["width", x.w, x.proto.widthMm, spec.x],
+    ["height", x.h, x.proto.heightMm, spec.y],
+    ["depth", x.d, x.proto.depthMm, spec.z]
+  ];
+  for (const [key, want, drawn, planes] of axes)
+    if (want !== drawn && planes.length === 0)
+      issues.push(issue("INVALID_OPTION", "error", key, { value: String(want) }));
+  const decor = getMaterial(catalog, x.decor);
+  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== 16)
+    issues.push(issue("MATERIAL_UNKNOWN", "error", "decor", { material: x.decor }));
+  for (const id of new Set(x.proto.panels.map((p) => p.material)))
+    if (!getMaterial(catalog, id))
+      issues.push(issue("MATERIAL_UNKNOWN", "error", "width", { material: id }));
+  return issues;
+}
+function layoutShelves(panels, ids, count) {
+  const group = panels.filter((p) => ids.includes(p.id));
+  const bottom = panels.find((p) => p.role === "bottom");
+  const top = panels.find((p) => p.role === "top");
+  if (group.length === 0 || !bottom || !top) return panels;
+  const tmpl = group[0];
+  const y0 = extent(bottom, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const t2 = tmpl.thicknessMm;
+  const gap = (y1 - y0 - count * t2) / (count + 1);
+  const taken = new Set(panels.map((p) => p.id));
+  let next = 1;
+  const freeId = () => {
+    while (taken.has(`shelf-${next}`)) next++;
+    taken.add(`shelf-${next}`);
+    return `shelf-${next}`;
+  };
+  const made = Array.from({ length: count }, (_, i) => {
+    const s = copy2(tmpl);
+    s.id = ids[i] ?? freeId();
+    s.position[1] = r1(y0 + (i + 1) * gap + i * t2 + t2 / 2);
+    return s;
+  });
+  const at = panels.indexOf(tmpl);
+  const rest = panels.filter((p) => !ids.includes(p.id));
+  rest.splice(Math.min(at, rest.length), 0, ...made);
+  return rest;
+}
+function layoutDrawers(panels, count) {
+  const parts = panels.filter((p) => DRAWER_ID.test(p.id));
+  const fronts = parts.filter((p) => p.role === "drawer_front").sort((a, b) => a.position[1] - b.position[1]);
+  if (fronts.length === 0 || count < 1) return panels;
+  const [lo] = extent(fronts[0], 1);
+  const hi = extent(fronts.at(-1), 1)[1];
+  const gap = fronts.length > 1 ? extent(fronts[1], 1)[0] - extent(fronts[0], 1)[1] : 3;
+  const first = drawerNo(fronts[0]);
+  const proto = parts.filter((p) => drawerNo(p) === first);
+  const front = proto.find((p) => p.role === "drawer_front");
+  const [f0, f1] = extent(front, 1);
+  const hf = (hi - lo - (count - 1) * gap) / count;
+  const made = [];
+  for (let i = 0; i < count; i++) {
+    const base = lo + i * (hf + gap);
+    for (const part2 of proto) {
+      const p = copy2(part2);
+      p.id = part2.id.replace(DRAWER_ID, `$1${i + 1}$3`);
+      const [a, b] = extent(part2, 1);
+      const bottom = base + (a - f0);
+      const f = fieldsOf(part2);
+      if (f && f[1] !== "thicknessMm") {
+        const height = part2.role === "drawer_front" ? hf : hf - (f1 - f0 - (b - a));
+        setExtent(p, 1, bottom, bottom + height);
+      } else {
+        p.position[1] = r1(bottom + (b - a) / 2);
+      }
+      made.push(p);
+    }
+  }
+  const at = panels.indexOf(parts[0]);
+  const rest = panels.filter((p) => !DRAWER_ID.test(p.id));
+  rest.splice(Math.min(at, rest.length), 0, ...made);
+  return rest;
+}
+var bandFor = (bandId, decor) => {
+  const m = /_(\d+(?:_\d+)?)_(\d+)$/.exec(bandId);
+  return m ? `pvc_${decor}_${m[1]}_${m[2]}` : bandId;
+};
+function hardwareFor(x, panels, perDrawer, group) {
+  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
+  const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
+  const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
+  const drawers = panels.filter((p) => p.role === "drawer_front").length;
+  const extra = drawers - protoDrawers;
+  return x.proto.hardware.map(({ ref, qty }) => {
+    switch (kind(ref)) {
+      case "hinge":
+      case "hinge_plate":
+        return { ref, qty: hinges };
+      case "slide":
+        return { ref, qty: drawers };
+      case "handle":
+        return { ref, qty: qty + extra };
+      case "shelf_pin":
+        return { ref, qty: Math.max(0, qty + 4 * (x.shelves - protoShelves)) };
+      default:
+        return { ref, qty: qty + (perDrawer[ref] ?? 0) * extra };
+    }
+  }).filter((h) => h.qty > 0);
+}
+function generateParam(template, params, catalog) {
+  const issues = validateParam(params, template, catalog);
+  if (issues.some((i) => i.severity === "error")) {
+    return { panels: [], rails: [], sections: [], issues, dimensions: null };
+  }
+  const spec = template.bazis.param;
+  const x = wanted(template, resolveParams(template, migrateV1(params)).params);
+  let panels = x.proto.panels.map(copy2);
+  const drawn = [x.proto.widthMm, x.proto.heightMm, x.proto.depthMm];
+  const target = [x.w, x.h, x.d];
+  const planes = [spec.x, spec.y, spec.z];
+  for (let axis = 0; axis < 3; axis++) {
+    const delta = target[axis] - drawn[axis];
+    if (delta === 0) continue;
+    stretch(
+      panels,
+      axis,
+      planes[axis].map((pl) => ({ at: pl.at * drawn[axis], d: delta * pl.share }))
+    );
+  }
+  const group = spec.shelfGroup ?? [];
+  const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
+  if (group.length > 0 && (x.shelves !== protoShelves || x.h !== x.proto.heightMm))
+    panels = layoutShelves(panels, group, x.shelves);
+  const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
+  if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
+  const decor = getMaterial(catalog, x.decor);
+  const kashemir = getMaterial(catalog, KASHEMIR_BOARD)?.decorName;
+  if (decor.decorName !== kashemir) {
+    for (const p of panels) {
+      const m = getMaterial(catalog, p.material);
+      if (m?.kind !== "ldsp" || m.thicknessMm !== decor.thicknessMm) continue;
+      p.material = decor.id;
+      for (const e of Object.values(p.edges)) if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
+    }
+  }
+  const bottomOf = (p) => extent(p, 1)[0];
+  const floor = Math.min(...panels.map(bottomOf));
+  const back = panels.find((p) => p.role === "back");
+  const door = panels.find((p) => p.role === "door" || p.role === "drawer_front");
+  const dimensions = {
+    widthMm: x.w,
+    heightMm: x.h,
+    depthMm: x.d,
+    carcassHeightMm: r1(x.h - floor),
+    carcassDepthMm: x.d,
+    backThicknessMm: back?.thicknessMm ?? 0,
+    doorThicknessMm: door?.thicknessMm ?? 0,
+    doorGapFrontMm: 0,
+    plinthHeightMm: 0
+  };
+  return {
+    panels,
+    rails: [],
+    sections: [],
+    issues,
+    dimensions,
+    hardware: hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
+  };
+}
+registerGenerator(BAZIS_PARAM_GENERATOR, { validate: validateParam, generate: generateParam });
+
 // ../../packages/engine/src/desk.ts
 var DESK_GENERATOR = "desk-v1";
 function n(template, name) {
@@ -80573,21 +81940,6040 @@ var modest_workdesk_2_v1_default = {
   }
 };
 
+// ../../packages/engine/templates/bazis/modest-combined.v2.json
+var modest_combined_v2_default = {
+  templateId: "modest-combined",
+  templateVersion: "2.0.0",
+  productType: "wardrobe",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 800,
+      min: 700,
+      max: 1e3,
+      step: 10,
+      customerValues: [800, 900, 1e3],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 400,
+      min: 400,
+      max: 600,
+      step: 10,
+      customerValues: [400, 450, 500],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 1800,
+      min: 1400,
+      max: 2200,
+      step: 10,
+      customerValues: [1600, 1800, 2e3],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Kombinatsiyalangan shkaf MODEST",
+      ru: "\u0428\u043A\u0430\u0444 \u043A\u043E\u043C\u0431\u0438\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u043D\u044B\u0439 MODEST"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "800x1800x400",
+        file: "\u0428\u043A\u0430\u0444 \u041A\u043E\u043C\u0431\u0438\u043D\u0438\u0440\u043E\u0432\u0430\u043D\u044B\u0439 MODEST 80x40x180.b3d",
+        widthMm: 800,
+        heightMm: 1800,
+        depthMm: 400,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 800,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [400, 1792, 200],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Krishka"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 800,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [400, 28, 200],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 1748,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [10, 910, 200],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 1748,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [790, 910, 200],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "partition",
+            role: "partition",
+            lengthMm: 1748,
+            widthMm: 379.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [522, 910, 210.25],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 782,
+            widthMm: 1766,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [400, 910, 19],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "XDF"
+          },
+          {
+            id: "shelf-1",
+            role: "shelf",
+            lengthMm: 496,
+            widthMm: 361.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [266, 294, 201.25],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-2",
+            role: "shelf",
+            lengthMm: 496,
+            widthMm: 361.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [266, 1526, 201.25],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-3",
+            role: "shelf",
+            lengthMm: 252,
+            widthMm: 377,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [656, 364, 209.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-4",
+            role: "shelf",
+            lengthMm: 252,
+            widthMm: 377,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [656, 700, 209.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-5",
+            role: "shelf",
+            lengthMm: 252,
+            widthMm: 377,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [656, 1064, 209.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-6",
+            role: "shelf",
+            lengthMm: 252,
+            widthMm: 377,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [656, 1428, 209.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 491,
+            widthMm: 1742,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [266.5, 910, 392],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 0,
+            hingeSide: "left",
+            hingeMount: "inset"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 12
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 12
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 5
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 1
+          },
+          {
+            ref: "hanger_pullout_350",
+            qty: 1
+          },
+          {
+            ref: "hinge_samet_master_18",
+            qty: 4
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 4
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 12
+          },
+          {
+            ref: "shelf_pin_kp003",
+            qty: 12
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 5
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 12
+          },
+          {
+            name: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u044B\u0439 350 \u043C\u043C. #FSH001",
+            count: 1
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 12
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u0433\u043E\u0440\u0431\u0430\u0442\u044B\u0439 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A #FP001",
+            count: 4
+          },
+          {
+            name: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u043E\u043A #KP003",
+            count: 12
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 1
+          }
+        ],
+        ignored: []
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.3325,
+          share: 0.5
+        },
+        {
+          at: 0.82,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      shelfGroup: ["shelf-3", "shelf-4", "shelf-5", "shelf-6"]
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-desk.v2.json
+var modest_desk_v2_default = {
+  templateId: "modest-desk",
+  templateVersion: "2.0.0",
+  productType: "desk",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1200,
+      min: 600,
+      max: 2e3,
+      step: 10,
+      customerValues: [800, 1e3, 1200, 1400, 1600],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 600,
+      min: 400,
+      max: 800,
+      step: 10,
+      customerValues: [465, 500, 600, 700],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 750,
+      max: 750,
+      step: 10,
+      customerValues: [750],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Stol MODEST",
+      ru: "\u0421\u0442\u043E\u043B MODEST"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "800x750x600",
+        file: "\u0421\u0442\u043E\u043B MODEST 80\u044560\u044575.b3d",
+        widthMm: 800,
+        heightMm: 750,
+        depthMm: 600,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 800,
+            widthMm: 600,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [400, 742, 300],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [33, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [767, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 718,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [400, 559, 232],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0446\u0430\u0440\u0433\u0430"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 11
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 11
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 11
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          }
+        ],
+        ignored: []
+      },
+      {
+        id: "1000x750x600",
+        file: "\u0421\u0442\u043E\u043B MODEST 100x60x75.b3d",
+        widthMm: 1e3,
+        heightMm: 750,
+        depthMm: 600,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1e3,
+            widthMm: 600,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [500, 742, 300],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [33, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [967, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 918,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [500, 559, 232],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0446\u0430\u0440\u0433\u0430"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 11
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 11
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 11
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          }
+        ],
+        ignored: []
+      },
+      {
+        id: "1200x750x600",
+        file: "\u0421\u0442\u043E\u043B MODEST 120x60x75.b3d",
+        widthMm: 1200,
+        heightMm: 750,
+        depthMm: 600,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1200,
+            widthMm: 600,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [600, 742, 300],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [33, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [1167, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 1118,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [600, 534, 232],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0446\u0430\u0440\u0433\u0430"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 11
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 11
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 11
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          }
+        ],
+        ignored: []
+      },
+      {
+        id: "1400x750x600",
+        file: "\u0421\u0442\u043E\u043B MODEST 140x60x75.b3d",
+        widthMm: 1400,
+        heightMm: 750,
+        depthMm: 600,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1400,
+            widthMm: 600,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [700, 742, 300],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [33, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [1367, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 1318,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [700, 534, 232],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0446\u0430\u0440\u0433\u0430"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 11
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 11
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 11
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          }
+        ],
+        ignored: []
+      },
+      {
+        id: "800x750x465",
+        file: "\u0421\u0442\u043E\u043B MODEST mini 80\u044546.5\u044575.b3d",
+        widthMm: 800,
+        heightMm: 750,
+        depthMm: 465,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 800,
+            widthMm: 465,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [400, 742, 232.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [33, 369.5, 232.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [767, 369.5, 232.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 718,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [400, 559, 117],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0446\u0430\u0440\u0433\u0430"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 11
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 11
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 11
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          }
+        ],
+        ignored: []
+      },
+      {
+        id: "1000x750x465",
+        file: "\u0421\u0442\u043E\u043B MODEST mini 100\u044546.5\u044575.b3d",
+        widthMm: 1e3,
+        heightMm: 750,
+        depthMm: 465,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1e3,
+            widthMm: 465,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [500, 742, 232.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [33, 369.5, 232.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [967, 369.5, 232.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 918,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [500, 559, 118],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0446\u0430\u0440\u0433\u0430"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 11
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 11
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 11
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          }
+        ],
+        ignored: []
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      y: [],
+      z: [
+        {
+          at: 0.2,
+          share: 1
+        }
+      ]
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-office-open.v2.json
+var modest_office_open_v2_default = {
+  templateId: "modest-office-open",
+  templateVersion: "2.0.0",
+  productType: "wardrobe",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 720,
+      min: 500,
+      max: 900,
+      step: 10,
+      customerValues: [600, 720, 800],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 350,
+      min: 300,
+      max: 600,
+      step: 10,
+      customerValues: [350, 400, 450],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 1400,
+      min: 1400,
+      max: 1400,
+      step: 10,
+      customerValues: [1400],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Ofis shkafi MODEST, ochiq tepa",
+      ru: "\u0428\u043A\u0430\u0444 \u043E\u0444\u0438\u0441\u043D\u044B\u0439 MODEST \u043C\u0430\u043B\u044B\u0439"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "720x1400x350",
+        file: "\u0428\u043A\u0430\u0444 \u043E\u0444\u0438\u0441\u043D\u044B\u0439 MODEST \u043C\u0430\u043B\u044B\u0439 72\u044535\u0445140.b3d",
+        widthMm: 720,
+        heightMm: 1400,
+        depthMm: 350,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 720,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 1392, 175],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Krishka"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 720,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 28, 175],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 1348,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [10, 710, 175],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 1348,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [710, 710, 175],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 702,
+            widthMm: 1366,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [360, 710, 10],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "XDF"
+          },
+          {
+            id: "shelf-1",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 320.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 364, 171.75],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "polka"
+          },
+          {
+            id: "shelf-2",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 320.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 698, 171.75],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "polka"
+          },
+          {
+            id: "shelf-3",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 320.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 1045, 171.75],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "polka"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 340,
+            widthMm: 666,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [190, 371, 342],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 0,
+            hingeSide: "left",
+            hingeMount: "inset"
+          },
+          {
+            id: "door-2",
+            role: "door",
+            lengthMm: 336,
+            widthMm: 666,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [532, 371, 342],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 1,
+            hingeSide: "right",
+            hingeMount: "inset"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 8
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 8
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 4
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 2
+          },
+          {
+            ref: "hinge_samet_master_18",
+            qty: 4
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 4
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 4
+          },
+          {
+            ref: "shelf_pin_kp003",
+            qty: 8
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 4
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 8
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 4
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u0433\u043E\u0440\u0431\u0430\u0442\u044B\u0439 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A #FP001",
+            count: 4
+          },
+          {
+            name: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u043E\u043A #KP003",
+            count: 8
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 2
+          }
+        ],
+        ignored: []
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.25,
+          share: 0.5
+        },
+        {
+          at: 0.75,
+          share: 0.5
+        }
+      ],
+      y: [],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ]
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-office.v2.json
+var modest_office_v2_default = {
+  templateId: "modest-office",
+  templateVersion: "2.0.0",
+  productType: "wardrobe",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 720,
+      min: 500,
+      max: 900,
+      step: 10,
+      customerValues: [600, 720, 800],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 350,
+      min: 300,
+      max: 600,
+      step: 10,
+      customerValues: [350, 400, 450],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 1800,
+      min: 1200,
+      max: 2200,
+      step: 10,
+      customerValues: [1400, 1800, 2e3],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "shelves",
+      type: "int",
+      default: 4,
+      min: 2,
+      max: 6,
+      step: 1,
+      customerValues: [3, 4, 5],
+      labelKey: "param.shelfCount",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Ofis shkafi MODEST",
+      ru: "\u0428\u043A\u0430\u0444 \u043E\u0444\u0438\u0441\u043D\u044B\u0439 MODEST"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "720x1800x350",
+        file: "\u0428\u043A\u0430\u0444 \u043E\u0444\u0438\u0441\u043D\u044B\u0439 MODEST 72x35x180.b3d",
+        widthMm: 720,
+        heightMm: 1800,
+        depthMm: 350,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 720,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 1792, 175],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Krishka"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 720,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 28, 175],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 1748,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [10, 910, 175],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 1748,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [710, 910, 175],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 702,
+            widthMm: 1766,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [360, 910, 19],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "XDF"
+          },
+          {
+            id: "shelf-1",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 311.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 364, 176.25],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-2",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 311.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 700, 176.25],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-3",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 311.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 1061, 176.25],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "shelf-4",
+            role: "shelf",
+            lengthMm: 684,
+            widthMm: 311.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [360, 1426, 176.25],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 337,
+            widthMm: 1742,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [189.5, 910, 342],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 0,
+            hingeSide: "left",
+            hingeMount: "inset"
+          },
+          {
+            id: "door-2",
+            role: "door",
+            lengthMm: 337,
+            widthMm: 1742,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [530.5, 910, 342],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 1,
+            hingeSide: "right",
+            hingeMount: "inset"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 4
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 4
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 5
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 2
+          },
+          {
+            ref: "hinge_samet_master_18",
+            qty: 8
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 8
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 8
+          },
+          {
+            ref: "shelf_pin_kp003",
+            qty: 12
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 5
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 4
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 8
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u0433\u043E\u0440\u0431\u0430\u0442\u044B\u0439 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A #FP001",
+            count: 8
+          },
+          {
+            name: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u043E\u043A #KP003",
+            count: 12
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 2
+          }
+        ],
+        ignored: []
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.25,
+          share: 0.5
+        },
+        {
+          at: 0.75,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      shelfGroup: ["shelf-1", "shelf-2", "shelf-3", "shelf-4"]
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-pedestal-2.v2.json
+var modest_pedestal_2_v2_default = {
+  templateId: "modest-pedestal-2",
+  templateVersion: "2.0.0",
+  productType: "pedestal",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 400,
+      min: 350,
+      max: 600,
+      step: 10,
+      customerValues: [400, 450, 500],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 450,
+      min: 450,
+      max: 450,
+      step: 10,
+      customerValues: [450],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 520,
+      min: 520,
+      max: 520,
+      step: 10,
+      customerValues: [520],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Tumba MODEST 2",
+      ru: "\u0422\u0443\u043C\u0431\u0430 MODEST 2"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "400x520x450",
+        file: "\u0422\u0443\u043C\u0431\u0430 \u043C\u043E\u0431\u0438\u043B\u044C\u043D\u0430\u044F MODEST 2 40\u044545\u044552.b3d",
+        widthMm: 400,
+        heightMm: 520,
+        depthMm: 450,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 400,
+            widthMm: 450,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [200, 512, 225],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "tom"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 400,
+            widthMm: 450,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [200, 28, 225],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "dno"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 468,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [13, 270, 222.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 468,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [387, 270, 222.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 358,
+            widthMm: 468,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [200, 270, 24],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "ekran"
+          },
+          {
+            id: "shelf",
+            role: "shelf",
+            lengthMm: 358,
+            widthMm: 398,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [200, 208.5, 231],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Polka"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 387,
+            widthMm: 304,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [199.5, 190, 438],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 0,
+            hingeSide: "right",
+            hingeMount: "full_overlay"
+          },
+          {
+            id: "s1-drawer-1-front",
+            role: "drawer_front",
+            lengthMm: 387,
+            widthMm: 155,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [199.5, 423.5, 438],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0424\u0430\u0441\u0430\u0434.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-side-left",
+            role: "drawer_side",
+            lengthMm: 120,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [42, 432, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043B\u0435\u0432"
+          },
+          {
+            id: "s1-drawer-1-side-right",
+            role: "drawer_side",
+            lengthMm: 120,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [358, 432, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              right: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "s1-drawer-1-back",
+            role: "drawer_back",
+            lengthMm: 300,
+            widthMm: 105,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_01901_16",
+            position: [200, 439.5, 88],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: "pvc_kashemir_huali_0_4_19",
+                thicknessMm: 0.4
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0417\u0430\u0434.\u043F\u0435\u0440\u0435\u0433.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-bottom",
+            role: "drawer_bottom",
+            lengthMm: 318,
+            widthMm: 359,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [200, 385, 259.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0414\u043D\u043E.\u044F\u0449"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 8
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 8
+          },
+          {
+            ref: "dowel_wood_8x40",
+            qty: 4
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 4
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 2
+          },
+          {
+            ref: "hinge_samet_master_0",
+            qty: 2
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 2
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 8
+          },
+          {
+            ref: "shelf_pin_kp003",
+            qty: 4
+          },
+          {
+            ref: "slide_samet_so_ball",
+            qty: 1
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 4
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 6
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 8
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u043D\u0430\u043A\u043B\u0430\u0434\u043D\u043E\u0439",
+            count: 2
+          },
+          {
+            name: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u043E\u043A #KP003",
+            count: 4
+          },
+          {
+            name: "\u0428\u043A\u0430\u043D\u0442 8x40 #82",
+            count: 2
+          },
+          {
+            name: "\u0428\u043A\u0430\u043D\u0442 8\u044540 #KSH40",
+            count: 2
+          },
+          {
+            name: "\u042D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A #77",
+            count: 2
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 2
+          }
+        ],
+        ignored: [
+          {
+            name: "3x5",
+            count: 12
+          }
+        ],
+        slideLengthsMm: [350]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      y: [],
+      z: []
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-pedestal-3.v2.json
+var modest_pedestal_3_v2_default = {
+  templateId: "modest-pedestal-3",
+  templateVersion: "2.0.0",
+  productType: "pedestal",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 400,
+      min: 350,
+      max: 600,
+      step: 10,
+      customerValues: [400, 450, 500],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 450,
+      min: 450,
+      max: 450,
+      step: 10,
+      customerValues: [450],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 520,
+      min: 520,
+      max: 520,
+      step: 10,
+      customerValues: [520],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "drawers",
+      type: "int",
+      default: 3,
+      min: 2,
+      max: 4,
+      step: 1,
+      customerValues: [2, 3, 4],
+      labelKey: "param.drawerCount",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Tumba MODEST 3",
+      ru: "\u0422\u0443\u043C\u0431\u0430 MODEST 3"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "400x520x450",
+        file: "\u0422\u0443\u043C\u0431\u0430 \u043C\u043E\u0431\u0438\u043B\u044C\u043D\u0430\u044F MODEST 3 40\u044545\u044552.b3d",
+        widthMm: 400,
+        heightMm: 520,
+        depthMm: 450,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 400,
+            widthMm: 450,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 512, 225],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "tom"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 400,
+            widthMm: 450,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 28, 225],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "dno"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 468,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [13, 270, 222.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 468,
+            widthMm: 415,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [387, 270, 222.5],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "bok"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 358,
+            widthMm: 468,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 270, 24],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "ekran"
+          },
+          {
+            id: "s1-drawer-1-front",
+            role: "drawer_front",
+            lengthMm: 386,
+            widthMm: 152.3,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 114.15, 438],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0424\u0430\u0441\u0430\u0434.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-2-front",
+            role: "drawer_front",
+            lengthMm: 386,
+            widthMm: 152.4,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 269.5, 438],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0424\u0430\u0441\u0430\u0434.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-3-front",
+            role: "drawer_front",
+            lengthMm: 386,
+            widthMm: 152.3,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 424.85, 438],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0424\u0430\u0441\u0430\u0434.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-side-left",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [42, 114, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043B\u0435\u0432"
+          },
+          {
+            id: "s1-drawer-1-side-right",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [358, 114, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "s1-drawer-2-side-left",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [42, 269.3, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043B\u0435\u0432"
+          },
+          {
+            id: "s1-drawer-2-side-right",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [358, 269.3, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "s1-drawer-3-side-left",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [42, 424.7, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043B\u0435\u0432"
+          },
+          {
+            id: "s1-drawer-3-side-right",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 350,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [358, 424.7, 255],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "s1-drawer-1-back",
+            role: "drawer_back",
+            lengthMm: 300,
+            widthMm: 85,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 121.5, 88],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0417\u0430\u0434.\u043F\u0435\u0440\u0435\u0433.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-2-back",
+            role: "drawer_back",
+            lengthMm: 300,
+            widthMm: 85,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 276.8, 88],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0417\u0430\u0434.\u043F\u0435\u0440\u0435\u0433.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-3-back",
+            role: "drawer_back",
+            lengthMm: 300,
+            widthMm: 85,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [200, 432.2, 88],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0417\u0430\u0434.\u043F\u0435\u0440\u0435\u0433.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-bottom",
+            role: "drawer_bottom",
+            lengthMm: 318,
+            widthMm: 359,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [200, 77, 259.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0414\u043D\u043E.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-2-bottom",
+            role: "drawer_bottom",
+            lengthMm: 318,
+            widthMm: 359,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [200, 232.3, 259.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0414\u043D\u043E.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-3-bottom",
+            role: "drawer_bottom",
+            lengthMm: 318,
+            widthMm: 359,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [200, 387.7, 259.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0414\u043D\u043E.\u044F\u0449"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 12
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 12
+          },
+          {
+            ref: "dowel_wood_8x40",
+            qty: 12
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 4
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 3
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 12
+          },
+          {
+            ref: "slide_samet_so_ball",
+            qty: 3
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 4
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 12
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 12
+          },
+          {
+            name: "\u0428\u043A\u0430\u043D\u0442 30\u04458",
+            count: 12
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 3
+          }
+        ],
+        ignored: [
+          {
+            name: "3x2,5",
+            count: 36
+          }
+        ],
+        slideLengthsMm: [350]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      y: [],
+      z: [],
+      drawers: {
+        perDrawer: {
+          screw_confirmat_6_2x50: 4,
+          dowel_wood_8x40: 4
+        }
+      }
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-wardrobe.v2.json
+var modest_wardrobe_v2_default = {
+  templateId: "modest-wardrobe",
+  templateVersion: "2.0.0",
+  productType: "wardrobe",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 550,
+      min: 400,
+      max: 600,
+      step: 10,
+      customerValues: [500, 550, 600],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 400,
+      min: 400,
+      max: 600,
+      step: 10,
+      customerValues: [400, 450, 500],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 1800,
+      min: 1200,
+      max: 2200,
+      step: 10,
+      customerValues: [1400, 1800, 2e3],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Garderob MODEST",
+      ru: "\u0428\u043A\u0430\u0444 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u044B\u0439 MODEST"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "550x1800x400",
+        file: "\u0428\u043A\u0430\u0444 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u044B\u0439 MODEST 55x35x180.b3d",
+        widthMm: 550,
+        heightMm: 1800,
+        depthMm: 400,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 550,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 1792, 200],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043A\u0440\u044B\u0448\u043A\u0430"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 550,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 28, 200],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0434\u043D\u043E"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 1748,
+            widthMm: 398,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [10, 910, 199],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0431\u043E\u043A \u043B\u0435\u0432"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 1748,
+            widthMm: 398,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [540, 910, 199],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0431\u043E\u0435 \u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 528,
+            widthMm: 1762,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [276, 909, 19.5],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0425\u0414\u0424"
+          },
+          {
+            id: "shelf-1",
+            role: "shelf",
+            lengthMm: 514,
+            widthMm: 360,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 294, 201],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043F\u043E\u043B\u043A\u0430"
+          },
+          {
+            id: "shelf-2",
+            role: "shelf",
+            lengthMm: 514,
+            widthMm: 360,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 1526, 201],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043F\u043E\u0434\u0448\u043B\u044F\u043F\u043D\u0438\u043A"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 508,
+            widthMm: 1742,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 910, 390],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u0432\u043E\u0440\u043A\u0430 \u043B\u0435\u0432\u0430\u044F",
+            sectionIndex: 0,
+            hingeSide: "left",
+            hingeMount: "inset"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 8
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 8
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 4
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 1
+          },
+          {
+            ref: "hanger_pullout_350",
+            qty: 1
+          },
+          {
+            ref: "hinge_samet_master_18",
+            qty: 4
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 4
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 8
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 4
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 8
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 8
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u0433\u043E\u0440\u0431\u0430\u0442\u0430\u044F \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C #FP001",
+            count: 4
+          },
+          {
+            name: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C #FR014",
+            count: 1
+          }
+        ],
+        ignored: [],
+        notes: [
+          "Founder 2026-12-01: the wardrobe gets '\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u044B\u0439 350 \u043C\u043C.' (FSH001) under its hat shelf, as in the combined cabinet."
+        ]
+      },
+      {
+        id: "550x1400x400",
+        file: "\u0428\u043A\u0430\u0444 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u044B\u0439 MODEST \u043C\u0430\u043B\u044B\u0439 55\u044535\u0445140.b3d",
+        widthMm: 550,
+        heightMm: 1400,
+        depthMm: 400,
+        panels: [
+          {
+            id: "top",
+            role: "top",
+            lengthMm: 550,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 1392, 200],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043A\u0440\u044B\u0448\u043A\u0430"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 550,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 28, 200],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0434\u043D\u043E"
+          },
+          {
+            id: "side-left",
+            role: "side",
+            lengthMm: 1348,
+            widthMm: 398,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [10, 710, 199],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0431\u043E\u043A\u043E\u0432\u0438\u043D\u0430"
+          },
+          {
+            id: "side-right",
+            role: "side",
+            lengthMm: 1348,
+            widthMm: 398,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [540, 710, 199],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0431\u043E\u043A\u043E\u0432\u0438\u043D\u0430"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 528,
+            widthMm: 1362,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [275, 709, 19.5],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0441\u0442\u0435\u043D\u043A\u0430 \u0437\u0430\u0434\u043D\u044F\u044F"
+          },
+          {
+            id: "shelf",
+            role: "shelf",
+            lengthMm: 514,
+            widthMm: 360,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 294, 201],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043F\u043E\u043B\u043A\u0430"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 511,
+            widthMm: 1345,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [275, 710, 390],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u0432\u043E\u0440\u043A\u0430 \u043B\u0435\u0432\u0430\u044F",
+            sectionIndex: 0,
+            hingeSide: "left",
+            hingeMount: "inset"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 8
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 8
+          },
+          {
+            ref: "foot_bingo_20",
+            qty: 4
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 1
+          },
+          {
+            ref: "hinge_samet_master_18",
+            qty: 3
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 3
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 4
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C. #FN004",
+            count: 4
+          },
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 8
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 4
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u0433\u043E\u0440\u0431\u0430\u0442\u0430\u044F \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C #FP001",
+            count: 3
+          },
+          {
+            name: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C #FR014",
+            count: 1
+          }
+        ],
+        ignored: []
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      y: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ]
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-workdesk-1.v2.json
+var modest_workdesk_1_v2_default = {
+  templateId: "modest-workdesk-1",
+  templateVersion: "2.0.0",
+  productType: "desk",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1200,
+      min: 1e3,
+      max: 2e3,
+      step: 10,
+      customerValues: [1200, 1400, 1600],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 600,
+      min: 500,
+      max: 800,
+      step: 10,
+      customerValues: [500, 600, 700],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 750,
+      max: 750,
+      step: 10,
+      customerValues: [750],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Ish stoli MODEST 1",
+      ru: "\u0421\u0442\u043E\u043B \u0440\u0430\u0431\u043E\u0447\u0438\u0439 MODEST 1"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "1200x750x600",
+        file: "\u0421\u0442\u043E\u043B \u0420\u0430\u0431\u043E\u0447\u0438\u0439 MODEST 1 120x60x75.b3d",
+        widthMm: 1200,
+        heightMm: 750,
+        depthMm: 600,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1200,
+            widthMm: 600,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [600, 742, 300],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 368,
+            widthMm: 334,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 442, 408],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "side",
+            role: "side",
+            lengthMm: 300,
+            widthMm: 334,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [417, 584, 408],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [33, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [1167, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 1118,
+            widthMm: 300,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [600, 584, 233],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "carga"
+          },
+          {
+            id: "shelf",
+            role: "shelf",
+            lengthMm: 368,
+            widthMm: 334,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 592, 408],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "s1-drawer-1-front",
+            role: "drawer_front",
+            lengthMm: 396,
+            widthMm: 162.5,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 517.25, 583],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0424\u0430\u0441\u0430\u0434.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-side-left",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 300,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [62, 512, 425],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043B\u0435\u0432"
+          },
+          {
+            id: "s1-drawer-1-side-right",
+            role: "drawer_side",
+            lengthMm: 100,
+            widthMm: 300,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [388, 512, 425],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "s1-drawer-1-back",
+            role: "drawer_back",
+            lengthMm: 310,
+            widthMm: 85,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 519.5, 283],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0417\u0430\u0434.\u043F\u0435\u0440\u0435\u0433.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-bottom",
+            role: "drawer_bottom",
+            lengthMm: 328,
+            widthMm: 307,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [225, 475, 430.5],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0414\u043D\u043E.\u044F\u0449"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 26
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 26
+          },
+          {
+            ref: "dowel_wood_8x40",
+            qty: 4
+          },
+          {
+            ref: "glide_white_5",
+            qty: 4
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 1
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 2
+          },
+          {
+            ref: "slide_samet_so_ball",
+            qty: 1
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 26
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 2
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 4
+          },
+          {
+            name: "\u0428\u043A\u0430\u043D\u0442 30\u04458",
+            count: 4
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 1
+          }
+        ],
+        ignored: [
+          {
+            name: "3x2,5",
+            count: 10
+          }
+        ],
+        slideLengthsMm: [300]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.66,
+          share: 1
+        }
+      ],
+      y: [],
+      z: [
+        {
+          at: 0.2,
+          share: 1
+        }
+      ]
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/modest-workdesk-2.v2.json
+var modest_workdesk_2_v2_default = {
+  templateId: "modest-workdesk-2",
+  templateVersion: "2.0.0",
+  productType: "desk",
+  generator: "bazis-param-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1200,
+      min: 1e3,
+      max: 2e3,
+      step: 10,
+      customerValues: [1200, 1400, 1600],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 600,
+      min: 500,
+      max: 800,
+      step: 10,
+      customerValues: [500, 600, 700],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 750,
+      max: 750,
+      step: 10,
+      customerValues: [750],
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_kashemir_5981_16",
+      options: [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"]
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "bazis-param",
+      unconfirmed: true,
+      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges."
+    }
+  ],
+  bazis: {
+    family: "MODEST",
+    names: {
+      uz: "Ish stoli MODEST 2",
+      ru: "\u0421\u0442\u043E\u043B \u0440\u0430\u0431\u043E\u0447\u0438\u0439 MODEST 2"
+    },
+    source: "docs/production/bazis/MODEST",
+    sizes: [
+      {
+        id: "1200x750x600",
+        file: "\u0421\u0442\u043E\u043B \u0420\u0430\u0431\u043E\u0447\u0438\u0439 MODEST 2 120x60x75.b3d",
+        widthMm: 1200,
+        heightMm: 750,
+        depthMm: 600,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1200,
+            widthMm: 600,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [600, 742, 300],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430"
+          },
+          {
+            id: "bottom",
+            role: "bottom",
+            lengthMm: 368,
+            widthMm: 434,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 13, 358],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "side",
+            role: "side",
+            lengthMm: 729,
+            widthMm: 434,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [417, 369.5, 358],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoyka"
+          },
+          {
+            id: "leg-left",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [33, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "leg-right",
+            role: "leg",
+            lengthMm: 729,
+            widthMm: 550,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [1167, 369.5, 300],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u043D\u043E\u0433\u0430"
+          },
+          {
+            id: "back",
+            role: "back",
+            lengthMm: 368,
+            widthMm: 713,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 377.5, 149],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Shit"
+          },
+          {
+            id: "modesty",
+            role: "modesty",
+            lengthMm: 734,
+            widthMm: 300,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [792, 584, 151],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Shit"
+          },
+          {
+            id: "shelf-1",
+            role: "shelf",
+            lengthMm: 368,
+            widthMm: 414,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 236, 364],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Peregorodka"
+          },
+          {
+            id: "shelf-2",
+            role: "shelf",
+            lengthMm: 368,
+            widthMm: 418,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 592, 366],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Dno"
+          },
+          {
+            id: "door-1",
+            role: "door",
+            lengthMm: 397,
+            widthMm: 441,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225.5, 227.5, 583],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "fasad",
+            sectionIndex: 0,
+            hingeSide: "left",
+            hingeMount: "full_overlay"
+          },
+          {
+            id: "s1-drawer-1-front",
+            role: "drawer_front",
+            lengthMm: 396,
+            widthMm: 146,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 525, 583],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0424\u0430\u0441\u0430\u0434.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-side-left",
+            role: "drawer_side",
+            lengthMm: 95,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [62, 525.5, 375],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043B\u0435\u0432"
+          },
+          {
+            id: "s1-drawer-1-side-right",
+            role: "drawer_side",
+            lengthMm: 95,
+            widthMm: 400,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [388, 525.5, 375],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0411\u043E\u043A.\u044F\u0449.\u043F\u0440\u0430\u0432"
+          },
+          {
+            id: "s1-drawer-1-back",
+            role: "drawer_back",
+            lengthMm: 310,
+            widthMm: 80,
+            thicknessMm: 16,
+            material: "ldsp_kashemir_5981_16",
+            position: [225, 533, 183],
+            rotation: [90, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: "pvc_kashemir_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "\u0417\u0430\u0434.\u043F\u0435\u0440\u0435\u0433.\u044F\u0449"
+          },
+          {
+            id: "s1-drawer-1-bottom",
+            role: "drawer_bottom",
+            lengthMm: 328,
+            widthMm: 407.9,
+            thicknessMm: 3,
+            material: "hdf_white_3",
+            position: [225, 491, 380.05],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "\u0414\u043D\u043E.\u044F\u0449"
+          }
+        ],
+        hardware: [
+          {
+            ref: "conn_samet_samfix_bolt",
+            qty: 27
+          },
+          {
+            ref: "conn_samet_samfix_cam",
+            qty: 27
+          },
+          {
+            ref: "dowel_wood_8x40",
+            qty: 4
+          },
+          {
+            ref: "glide_white_5",
+            qty: 6
+          },
+          {
+            ref: "handle_rim_160",
+            qty: 2
+          },
+          {
+            ref: "hinge_samet_master_0",
+            qty: 2
+          },
+          {
+            ref: "plate_samet_5",
+            qty: 2
+          },
+          {
+            ref: "screw_confirmat_6_2x50",
+            qty: 4
+          },
+          {
+            ref: "shelf_pin_kp003",
+            qty: 4
+          },
+          {
+            ref: "slide_samet_so_ball",
+            qty: 1
+          }
+        ],
+        bazisHardware: [
+          {
+            name: "\u0411\u043E\u043B\u0442 \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u043E\u0439 \u0441\u0442\u044F\u0436\u043A\u0438 #102-02-03",
+            count: 27
+          },
+          {
+            name: "\u0415\u0432\u0440\u043E\u0432\u0438\u043D\u0442 6\u044550(\u0448\u0430\u043F\u043A\u043E\u0439) #KE00122334",
+            count: 4
+          },
+          {
+            name: "\u041F\u0435\u0442\u043B\u044F \u043D\u0430\u043A\u043B\u0430\u0434\u043D\u043E\u0439",
+            count: 2
+          },
+          {
+            name: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439",
+            count: 6
+          },
+          {
+            name: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u043E\u043A #KP003",
+            count: 4
+          },
+          {
+            name: "\u0428\u043A\u0430\u043D\u0442 30\u04458",
+            count: 4
+          },
+          {
+            name: "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C",
+            count: 2
+          }
+        ],
+        ignored: [
+          {
+            name: "3x2,5",
+            count: 10
+          }
+        ],
+        slideLengthsMm: [300]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.66,
+          share: 1
+        }
+      ],
+      y: [],
+      z: [
+        {
+          at: 0.2,
+          share: 1
+        }
+      ]
+    }
+  }
+};
+
 // ../../packages/engine/src/families.ts
 var t = (json2) => json2;
-var BAZIS_ARCHIVE = Object.fromEntries(
-  [
-    modest_desk_v1_default,
-    modest_workdesk_1_v1_default,
-    modest_workdesk_2_v1_default,
-    modest_pedestal_3_v1_default,
-    modest_pedestal_2_v1_default,
-    modest_wardrobe_v1_default,
-    modest_office_v1_default,
-    modest_office_open_v1_default,
-    modest_combined_v1_default
-  ].map(t).map((x) => [x.templateId, { [x.templateVersion]: x }])
-);
+var BAZIS_ARCHIVE = [
+  modest_desk_v1_default,
+  modest_workdesk_1_v1_default,
+  modest_workdesk_2_v1_default,
+  modest_pedestal_3_v1_default,
+  modest_pedestal_2_v1_default,
+  modest_wardrobe_v1_default,
+  modest_office_v1_default,
+  modest_office_open_v1_default,
+  modest_combined_v1_default,
+  // founder 2026-12-01: more sizes, shelves / drawers and decors (tools/bazis/make_param.py)
+  modest_desk_v2_default,
+  modest_workdesk_1_v2_default,
+  modest_workdesk_2_v2_default,
+  modest_pedestal_3_v2_default,
+  modest_pedestal_2_v2_default,
+  modest_wardrobe_v2_default,
+  modest_office_v2_default,
+  modest_office_open_v2_default,
+  modest_combined_v2_default
+].map(t).reduce((all, x) => {
+  (all[x.templateId] ??= {})[x.templateVersion] = x;
+  return all;
+}, {});
 var FAMILY_MODELS = [
   "modest-desk",
   "modest-workdesk-1",
@@ -80602,9 +87988,12 @@ var FAMILY_MODELS = [
   const versions = BAZIS_ARCHIVE[id];
   return versions[Object.keys(versions).sort().at(-1)];
 });
-var FAMILY_BOARDS = new Set(
-  FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material)))
-);
+var FAMILY_BOARDS = /* @__PURE__ */ new Set([
+  ...FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material))),
+  ...FAMILY_MODELS.flatMap(
+    (m) => (m.parameters.find((p) => p.key === "decor")?.options ?? []).map(String)
+  )
+]);
 
 // ../../packages/engine/src/regenerate.ts
 var TEMPLATE_ARCHIVE = {
@@ -80629,7 +88018,8 @@ var CATALOG_ARCHIVE = {
   [materialsV0.catalogVersion]: materialsV0,
   [materialsV1.catalogVersion]: materialsV1,
   [materialsV1_1.catalogVersion]: materialsV1_1,
-  [materialsV1_2.catalogVersion]: materialsV1_2
+  [materialsV1_2.catalogVersion]: materialsV1_2,
+  [materialsV1_3.catalogVersion]: materialsV1_3
 };
 var PRODUCT_ARCHIVE = {
   wardrobe: TEMPLATE_ARCHIVE,

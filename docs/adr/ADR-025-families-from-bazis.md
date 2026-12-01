@@ -99,3 +99,21 @@ model's variants differ only in size, the customer picks one of those sizes. Hin
   view opens the doors and pulls the drawers out with the mechanisms highlighted (the file's hinges per
   door), and "Yopilishini ko'rish" plays how one closes. The review adds a "Mexanizmlar" row. The plain
   desk (no door, no drawer) keeps three steps.
+
+## Update (2026-12-01): more sizes, shelves, drawers and decors (bazis-param-v1, templates 2.0.0)
+
+Founder: MODEST is sold in more than the drawn sizes - three widths / heights, standard depths, the
+office's shelves (3 / 4 / 5), pedestal 3's drawers (2 / 3 / 4), the desks' widths × depths - and in
+five decors (Kashemir, white shagreen, Дуб Сонома 16 mm (catalog 1.3.0), anthracite, walnut). The
+construction stays Dafna's: `tools/bazis/make_param.py` writes templates 2.0.0 from the 1.0.0 imports
+and `families/modest.param.json`; generator `bazis-param-v1` takes the nearest drawn size as the
+prototype and stretches it at the template's planes (a board crossing a plane grows, one past it
+moves, a thickness never changes), spreads a shelf group evenly, shares the drawn drawer zone
+evenly, counts hinges per door by height (the rule the files follow), a slide pair per drawer, a
+handle per front. A drawn size with its drawn counts is exactly its file (tested). Each size /
+count is an integer: `min..max` is what the construction allows (one door ≤ 60 cm, the hanger from
+40 cm deep, a work desk's pedestal from 50 cm deep), `customerValues` what is sold. The decor
+replaces every 16 mm LDSP part and its bands; "Kashemir" keeps each model's drawn board. 1.0.0
+stays archived (v1 applications regenerate; their `size` / `kashemir` params also map onto 2.0.0).
+The ranges and sample cut lists wait for the technologist (`unconfirmed`). Next: the manager's
+lists per collection (decors, hardware, sizes) on the admin page.

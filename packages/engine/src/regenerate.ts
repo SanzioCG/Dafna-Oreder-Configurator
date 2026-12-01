@@ -32,9 +32,11 @@ import {
   materialsV1,
   materialsV1_1,
   materialsV1_2,
+  materialsV1_3,
 } from './catalog.js';
 // D-8: the pedestal and desk generators register themselves on import (ADR-025: and Bazis models)
 import './bazisModel.js';
+import './bazisParam.js';
 import './desk.js';
 import './pedestal.js';
 import { BAZIS_ARCHIVE } from './families.js';
@@ -71,6 +73,7 @@ export const CATALOG_ARCHIVE: Readonly<Record<string, MaterialCatalog>> = {
   [materialsV1.catalogVersion]: materialsV1,
   [materialsV1_1.catalogVersion]: materialsV1_1,
   [materialsV1_2.catalogVersion]: materialsV1_2,
+  [materialsV1_3.catalogVersion]: materialsV1_3,
 };
 
 /**
@@ -139,6 +142,8 @@ const GENERATORS: Readonly<Record<string, Generator>> = {
   'desk-v1': generate,
   // ADR-025
   'bazis-model-v1': generate,
+  // founder 2026-12-01: the collection models' sizes, shelves, drawers and decors
+  'bazis-param-v1': generate,
 };
 
 /**

@@ -25,7 +25,10 @@ import modestWardrobe from './fixtures/applications/modest-wardrobe.1.0.0.550x18
 import modestPedestal3 from './fixtures/applications/modest-pedestal-3.1.0.0.default.json' with { type: 'json' };
 import modestDesk from './fixtures/applications/modest-desk.1.0.0.800x750x465.json' with { type: 'json' };
 
-const model = (id: string) => FAMILY_MODELS.find((m) => m.templateId === id)!;
+// founder 2026-12-01: the site's models are 2.0.0 (bazis-param-v1, test/bazisParam.test.ts); these
+// tests keep checking the Bazis import itself, the archived 1.0.0 (bazis-model-v1)
+const V1_MODELS = FAMILY_MODELS.map((m) => BAZIS_ARCHIVE[m.templateId]!['1.0.0']!);
+const model = (id: string) => V1_MODELS.find((m) => m.templateId === id)!;
 const gen = (t: Template, size: string) => generate(t, { ...defaultParams(t), size });
 
 /** the box a panel fills, in product mm */
@@ -82,8 +85,8 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'modest-office-open',
       'modest-combined',
     ]);
-    expect(FAMILY_MODELS.flatMap((m) => m.bazis!.sizes).length).toBe(15);
-    for (const m of FAMILY_MODELS) {
+    expect(V1_MODELS.flatMap((m) => m.bazis!.sizes).length).toBe(15);
+    for (const m of V1_MODELS) {
       expect(m.bazis!.family).toBe('MODEST');
       expect(m.generator).toBe('bazis-model-v1');
       expect(PRODUCT_ARCHIVE[m.templateId]?.[m.templateVersion]).toBe(m);
@@ -114,7 +117,7 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
 
   it('boards as in the files: Kronospan #5981 for 12 sizes, UFA #01901 for the desk 80 / mini 80 and pedestal 2', () => {
     const ufa: string[] = [];
-    for (const m of FAMILY_MODELS)
+    for (const m of V1_MODELS)
       for (const s of m.bazis!.sizes)
         if (s.panels.some((p) => p.material === 'ldsp_kashemir_01901_16'))
           ufa.push(`${m.templateId} ${s.id}`);
@@ -123,10 +126,15 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'modest-desk 800x750x465',
       'modest-pedestal-2 400x520x450',
     ]);
+    // founder 2026-12-01: and the decors the 2.0.0 models are offered in
     expect([...FAMILY_BOARDS].sort()).toEqual([
+      'egger_h3710_st12_16',
+      'egger_u963_st9_16',
       'hdf_white_3',
       'ldsp_kashemir_01901_16',
       'ldsp_kashemir_5981_16',
+      'ldsp_oak_sonoma_16',
+      'ldsp_white_16',
     ]);
   });
 
@@ -136,7 +144,7 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'pvc_kashemir_huali_1_19',
       'pvc_kashemir_huali_0_4_19',
     ]);
-    for (const m of FAMILY_MODELS)
+    for (const m of V1_MODELS)
       for (const s of m.bazis!.sizes) {
         const r = gen(m, s.id);
         expect(r.dimensions).toMatchObject({
@@ -200,7 +208,7 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
   });
 
   it('drawers: every front has its two sides, back and bottom', () => {
-    for (const m of FAMILY_MODELS)
+    for (const m of V1_MODELS)
       for (const s of m.bazis!.sizes) {
         const r = gen(m, s.id);
         for (const f of r.panels.filter((p) => p.role === 'drawer_front')) {
@@ -259,7 +267,7 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
   });
 
   it('every size prices with nothing missing in the demo list', () => {
-    for (const m of FAMILY_MODELS)
+    for (const m of V1_MODELS)
       for (const s of m.bazis!.sizes) {
         const r = gen(m, s.id);
         const price = computePrice(

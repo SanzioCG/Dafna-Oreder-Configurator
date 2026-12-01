@@ -162,12 +162,18 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
       'Ofis shkafi MODEST, ochiq tepa',
       'Kombinatsiyalangan shkaf MODEST',
     ]);
-    // two heights of the wardrobe; one size for the others
+    // founder 2026-12-01: each model's widths, and how many sizes it is sold in
     expect([...document.querySelectorAll('.model-width')].map((e) => e.textContent)).toEqual([
-      '140–180 sm',
-      '72 × 35 × 180 sm',
-      '72 × 35 × 140 sm',
-      '80 × 40 × 180 sm',
+      '50–60 sm',
+      '60–80 sm',
+      '60–80 sm',
+      '80–100 sm',
+    ]);
+    expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
+      "27 ta o'lcham",
+      "27 ta o'lcham",
+      "9 ta o'lcham",
+      "27 ta o'lcham",
     ]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
@@ -195,14 +201,23 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
   });
 });
 
-describe('step 1 "Joy": the sizes Dafna drew, a row per dimension', () => {
-  it('the wardrobe: Kenglik 55, Chuqurlik 40, Balandlik 140 / 180; a chip changes the model', () => {
+describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-12-01)', () => {
+  it('the wardrobe: Kenglik 50 / 55 / 60, Chuqurlik 40 / 45 / 50, Balandlik 140 / 180 / 200', () => {
     renderApp();
-    expect(chips('param.width')).toEqual([['55 sm', 'true']]);
-    expect(chips('param.depth')).toEqual([['40 sm', 'true']]);
+    expect(chips('param.width')).toEqual([
+      ['50 sm', 'false'],
+      ['55 sm', 'true'],
+      ['60 sm', 'false'],
+    ]);
+    expect(chips('param.depth')).toEqual([
+      ['40 sm', 'true'],
+      ['45 sm', 'false'],
+      ['50 sm', 'false'],
+    ]);
     expect(chips('param.height')).toEqual([
       ['140 sm', 'false'],
       ['180 sm', 'true'],
+      ['200 sm', 'false'],
     ]);
     // the rows in this order: width, depth, height
     expect(
@@ -213,53 +228,99 @@ describe('step 1 "Joy": the sizes Dafna drew, a row per dimension', () => {
     pickSmall();
     expect(stub().dataset.height).toBe('1400');
     expect(screen.getByTestId('summary').textContent).toContain(SMALL);
+    // a chip changes that dimension only
+    pick('param.width', '60 sm');
+    pick('param.depth', '50 sm');
+    expect([stub().dataset.width, stub().dataset.depth, stub().dataset.height]).toEqual([
+      '600',
+      '500',
+      '1400',
+    ]);
   });
 
-  it('the desk: 4 widths, 46,5 or 60 deep; 46,5 exists at 80 and 100 only', () => {
+  it('the desk: 5 widths, 4 depths (46,5 as Dafna draws it), 75 high', () => {
     renderApp('modest-desk', 'desk');
-    expect(chips('param.width')).toEqual([
-      ['80 sm', 'false'],
-      ['100 sm', 'false'],
-      ['120 sm', 'true'],
-      ['140 sm', 'false'],
+    expect(chips('param.width').map(([v]) => v)).toEqual([
+      '80 sm',
+      '100 sm',
+      '120 sm',
+      '140 sm',
+      '160 sm',
     ]);
     expect(chips('param.depth')).toEqual([
       ['46,5 sm', 'false'],
+      ['50 sm', 'false'],
       ['60 sm', 'true'],
+      ['70 sm', 'false'],
     ]);
     expect(chips('param.height')).toEqual([['75 sm', 'true']]);
-    // from 120 × 60, the 46,5 deep desk closest in width is 100 wide
+    pick('param.width', '160 sm');
     pick('param.depth', '46,5 sm');
-    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1000', '465']);
-    pick('param.width', '80 sm');
-    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['800', '465']);
-    // 140 is drawn 60 deep only
-    pick('param.width', '140 sm');
-    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1400', '600']);
+    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1600', '465']);
   });
 
-  it('a pedestal: one chip in each row', () => {
+  it('a pedestal: 3 widths and its drawers 2 / 3 / 4; the office its shelves 3 / 4 / 5', () => {
     renderApp('modest-pedestal-3', 'pedestal');
     expect([chips('param.width'), chips('param.depth'), chips('param.height')]).toEqual([
-      [['40 sm', 'true']],
+      [
+        ['40 sm', 'true'],
+        ['45 sm', 'false'],
+        ['50 sm', 'false'],
+      ],
       [['45 sm', 'true']],
       [['52 sm', 'true']],
+    ]);
+    const counts = (labelKey: 'param.drawerCount' | 'param.shelfCount') =>
+      within(screen.getByRole('radiogroup', { name: uz[labelKey] }))
+        .getAllByRole('radio')
+        .map((c) => [c.textContent, c.getAttribute('aria-checked')]);
+    expect(counts('param.drawerCount')).toEqual([
+      ['2', 'false'],
+      ['3', 'true'],
+      ['4', 'false'],
+    ]);
+    fireEvent.click(
+      within(screen.getByRole('radiogroup', { name: uz['param.drawerCount'] })).getByRole('radio', {
+        name: '4',
+      }),
+    );
+    expect(counts('param.drawerCount')[2]).toEqual(['4', 'true']);
+    cleanup();
+    renderApp('modest-office');
+    expect(counts('param.shelfCount')).toEqual([
+      ['3', 'false'],
+      ['4', 'true'],
+      ['5', 'false'],
     ]);
   });
 });
 
-describe('step 2 "Rang": the collection\'s decor', () => {
-  it('Kashemir, chosen; no door colour toggle', () => {
+describe('step 2 "Rang": the collection\'s decors (founder 2026-12-01)', () => {
+  it('five decors, Kashemir chosen; no door colour toggle; a swatch recolours the boards', () => {
     renderApp();
     fireEvent.click(tab(uz['step.color']));
     const card = document.querySelector('[data-card="color"]') as HTMLElement;
-    expect(card.textContent).toContain('MODEST kolleksiyasining rangi');
-    const swatches = card.querySelectorAll('[data-material]');
-    expect([...swatches].map((s) => s.getAttribute('data-material'))).toEqual([
+    expect(card.textContent).toContain(uz['step.color.hint.bazis'].replace('{name}', 'MODEST'));
+    const swatches = () => [...card.querySelectorAll('[data-material]')];
+    expect(
+      swatches()
+        .map((s) => s.getAttribute('data-material'))
+        .sort(),
+    ).toEqual([
+      'egger_h3710_st12_16',
+      'egger_u963_st9_16',
       'ldsp_kashemir_5981_16',
+      'ldsp_oak_sonoma_16',
+      'ldsp_white_16',
     ]);
     expect(card.textContent).toContain('Kashemir');
     expect(screen.queryByRole('switch', { name: uz['c.doorsOther'] })).toBeNull();
+    fireEvent.click(
+      swatches().find((s) => s.getAttribute('data-material') === 'ldsp_oak_sonoma_16')!,
+    );
+    expect(screen.getByTestId('summary').textContent).toBeTruthy();
+    fireEvent.click(tab(uz['step.review']));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
   });
 });
 
@@ -379,7 +440,7 @@ describe('staff engineering controls', () => {
     expect(within(settings()).getByText(uz['staff.issues'])).toBeTruthy();
     fireEvent.click(tab(uz['step.color']));
     collect(); // the open state is kept between steps
-    expect([...seen].sort()).toEqual(['decor', 'size']);
+    expect([...seen].sort()).toEqual(['decor', 'depth', 'height', 'width']);
   });
 });
 

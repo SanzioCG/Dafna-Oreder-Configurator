@@ -2,6 +2,7 @@ import materialsV0Json from '../catalog/materials.v0.json' with { type: 'json' }
 import materialsV1Json from '../catalog/materials.v1.json' with { type: 'json' };
 import materialsV11Json from '../catalog/materials.v1_1.json' with { type: 'json' };
 import materialsV12Json from '../catalog/materials.v1_2.json' with { type: 'json' };
+import materialsV13Json from '../catalog/materials.v1_3.json' with { type: 'json' };
 import type { Material, MaterialCatalog, Template } from './types.js';
 
 /** Material catalog 0.1.0: placeholder decors (templates up to 0.5.0). Archived, never edited. */
@@ -27,11 +28,18 @@ export const materialsV1_1: MaterialCatalog = materialsV11Json as MaterialCatalo
  */
 export const materialsV1_2: MaterialCatalog = materialsV12Json as MaterialCatalog;
 
+/**
+ * Material catalog 1.3.0 (founder 2026-12-01) = every 1.2.0 entry unchanged + Дуб Сонома 16 mm,
+ * one of the decors a collection model is offered in. Used by the parametric Bazis models
+ * (bazis-param-v1).
+ */
+export const materialsV1_3: MaterialCatalog = materialsV13Json as MaterialCatalog;
+
 /** The wardrobe's current catalog (wardrobe 0.6.0 / 0.7.0). */
 export const currentCatalog: MaterialCatalog = materialsV1;
 
 /** Every material known to any current product (the UI looks decors up here). */
-export const allMaterials: MaterialCatalog = materialsV1_2;
+export const allMaterials: MaterialCatalog = materialsV1_3;
 
 const before = (a: string, b: string) => {
   const x = a.split('.').map(Number);
@@ -46,7 +54,8 @@ const before = (a: string, b: string) => {
  * pedestal / desk 0.1.0 -> 1.1.0; ADR-025 Bazis models -> 1.2.0.
  */
 export function catalogForTemplate(template: Template): MaterialCatalog {
-  if (template.bazis) return materialsV1_2;
+  // founder 2026-12-01: the parametric collection models offer more decors (catalog 1.3.0)
+  if (template.bazis) return template.bazis.param ? materialsV1_3 : materialsV1_2;
   if (template.templateId === 'wardrobe') {
     if (before(template.templateVersion, '0.6.0')) return materialsV0;
     // D-26: from 0.13.0 the wardrobe stands on feet (metal_black, catalog 1.1.0 = 1.0.0 + more)

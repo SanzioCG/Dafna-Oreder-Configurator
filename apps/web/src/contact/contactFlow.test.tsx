@@ -139,7 +139,8 @@ describe('D-5 contact screen', () => {
     expect(body.lang).toBe('uz');
     expect(String(body.idempotencyKey).length).toBeGreaterThanOrEqual(16);
     expect(body.product).toBe('modest-wardrobe');
-    expect((body.params as Record<string, unknown>).size).toBe('550x1800x400');
+    // founder 2026-12-01: each dimension a parameter of its own
+    expect(body.params).toMatchObject({ width: 550, depth: 400, height: 1800 });
     expect(body.website).toBeUndefined(); // honeypot stays empty
     expect(JSON.stringify(body)).not.toMatch(/TOKEN|private_key|SHEET/i);
     expect(flow()).toBe('submitted');

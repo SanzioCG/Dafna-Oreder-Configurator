@@ -7,6 +7,15 @@ import modestPedestal3V1Json from '../templates/bazis/modest-pedestal-3.v1.json'
 import modestWardrobeV1Json from '../templates/bazis/modest-wardrobe.v1.json' with { type: 'json' };
 import modestWorkdesk1V1Json from '../templates/bazis/modest-workdesk-1.v1.json' with { type: 'json' };
 import modestWorkdesk2V1Json from '../templates/bazis/modest-workdesk-2.v1.json' with { type: 'json' };
+import modestCombinedV2Json from '../templates/bazis/modest-combined.v2.json' with { type: 'json' };
+import modestDeskV2Json from '../templates/bazis/modest-desk.v2.json' with { type: 'json' };
+import modestOfficeOpenV2Json from '../templates/bazis/modest-office-open.v2.json' with { type: 'json' };
+import modestOfficeV2Json from '../templates/bazis/modest-office.v2.json' with { type: 'json' };
+import modestPedestal2V2Json from '../templates/bazis/modest-pedestal-2.v2.json' with { type: 'json' };
+import modestPedestal3V2Json from '../templates/bazis/modest-pedestal-3.v2.json' with { type: 'json' };
+import modestWardrobeV2Json from '../templates/bazis/modest-wardrobe.v2.json' with { type: 'json' };
+import modestWorkdesk1V2Json from '../templates/bazis/modest-workdesk-1.v2.json' with { type: 'json' };
+import modestWorkdesk2V2Json from '../templates/bazis/modest-workdesk-2.v2.json' with { type: 'json' };
 import { PRODUCT_TEMPLATES } from './template.js';
 import type { Template } from './types.js';
 
@@ -17,22 +26,32 @@ const t = (json: unknown) => json as Template;
  * like the other templates: a file is never edited, a change is a new version
  * (tools/bazis/import_family.py writes it).
  */
-export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Template>>>> =
-  Object.fromEntries(
-    [
-      modestDeskV1Json,
-      modestWorkdesk1V1Json,
-      modestWorkdesk2V1Json,
-      modestPedestal3V1Json,
-      modestPedestal2V1Json,
-      modestWardrobeV1Json,
-      modestOfficeV1Json,
-      modestOfficeOpenV1Json,
-      modestCombinedV1Json,
-    ]
-      .map(t)
-      .map((x) => [x.templateId, { [x.templateVersion]: x }]),
-  );
+export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Template>>>> = [
+  modestDeskV1Json,
+  modestWorkdesk1V1Json,
+  modestWorkdesk2V1Json,
+  modestPedestal3V1Json,
+  modestPedestal2V1Json,
+  modestWardrobeV1Json,
+  modestOfficeV1Json,
+  modestOfficeOpenV1Json,
+  modestCombinedV1Json,
+  // founder 2026-12-01: more sizes, shelves / drawers and decors (tools/bazis/make_param.py)
+  modestDeskV2Json,
+  modestWorkdesk1V2Json,
+  modestWorkdesk2V2Json,
+  modestPedestal3V2Json,
+  modestPedestal2V2Json,
+  modestWardrobeV2Json,
+  modestOfficeV2Json,
+  modestOfficeOpenV2Json,
+  modestCombinedV2Json,
+]
+  .map(t)
+  .reduce<Record<string, Record<string, Template>>>((all, x) => {
+    (all[x.templateId] ??= {})[x.templateVersion] = x;
+    return all;
+  }, {});
 
 /**
  * ADR-025: the current models of Dafna's families, in the order the site shows them (a family
@@ -61,7 +80,13 @@ export function currentTemplate(id: string): Template | undefined {
   return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
 }
 
-/** ADR-025: every board a family model is made of (the manager page links them to 1C). */
-export const FAMILY_BOARDS: ReadonlySet<string> = new Set(
-  FAMILY_MODELS.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.panels.map((p) => p.material))),
-);
+/**
+ * ADR-025: every board a family model is made of or offered in (the manager page links them to
+ * 1C): the drawn boards and, founder 2026-12-01, the decors of the parametric models.
+ */
+export const FAMILY_BOARDS: ReadonlySet<string> = new Set([
+  ...FAMILY_MODELS.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.panels.map((p) => p.material))),
+  ...FAMILY_MODELS.flatMap((m) =>
+    (m.parameters.find((p) => p.key === 'decor')?.options ?? []).map(String),
+  ),
+]);

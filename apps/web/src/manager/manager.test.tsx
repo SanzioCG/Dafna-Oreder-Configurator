@@ -225,7 +225,11 @@ describe('D-19 manager price page', () => {
     await openCatalog();
     expect(screen.getByTestId('mgr-updated').textContent).toContain('hali saqlanmagan');
     // D-35: the demo decors are gone; the built-in back panel (HDF) stays; a row opens its card
-    expect(screen.queryByTestId('mgr-material-row-ldsp_white_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-material-row-egger_u727_st9_16')).toBeNull();
+    // founder 2026-12-01: a collection's decors are its boards (to link to 1C)
+    expect(screen.getByTestId('mgr-material-row-ldsp_white_16').textContent).toContain(
+      'Белый шагрень',
+    );
     fireEvent.click(screen.getByTestId('mgr-material-row-hdf_white_3'));
     const card = screen.getByTestId('mgr-material-card');
     expect(card.textContent).toContain('Asosiy katalog');

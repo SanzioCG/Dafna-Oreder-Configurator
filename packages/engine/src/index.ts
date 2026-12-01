@@ -23,6 +23,7 @@ export {
   currentCatalog,
   materialsV1_1,
   materialsV1_2,
+  materialsV1_3,
   getMaterial,
   materialsV0,
   materialsV1,
@@ -90,6 +91,7 @@ export {
 export { PEDESTAL_GENERATOR } from './pedestal.js';
 export { DESK_GENERATOR } from './desk.js';
 export { BAZIS_GENERATOR, bazisSize } from './bazisModel.js';
+export { BAZIS_PARAM_GENERATOR, KASHEMIR_BOARD, collectionDecors } from './bazisParam.js';
 export { BAZIS_ARCHIVE, FAMILY_BOARDS, FAMILY_MODELS, currentTemplate } from './families.js';
 export { registerGenerator, generatorFor, type ProductGenerator } from './registry.js';
 export {

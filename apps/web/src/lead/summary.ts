@@ -63,7 +63,7 @@ export function summarizeResult(
     return m ? t(m.decorName) : (id ?? '');
   };
   const code = (id: string | undefined) => (id && getMaterial(allMaterials, id)?.code) || null;
-  if (template.bazis) return bazisSummary(result, template, lang, t, decor, code);
+  if (template.bazis) return bazisSummary(result, template, lang, t, decor, code, params);
   const { params: p } = resolveParams(template, params);
   const w = Number(p.width);
   const h = Number(p.height);
@@ -134,8 +134,22 @@ function bazisSummary(
   t: (key: string, values?: Record<string, string | number>) => string,
   decor: (id: string | undefined) => string,
   code: (id: string | undefined) => string | null,
+  params: Params,
 ): LeadSummary {
   const dims = result.dimensions;
+  // founder 2026-12-01: the shelves' / drawers' count where the model has that choice
+  const counts = (
+    [
+      ['shelves', 'param.shelfCount'],
+      ['drawers', 'param.drawerCount'],
+    ] as const
+  )
+    .map(([key, label]) => {
+      const def = template.parameters.find((p) => p.key === key);
+      return def ? `${t(label)}: ${String(params[key] ?? def.default)}` : null;
+    })
+    .filter((x): x is string => x !== null)
+    .join(' · ');
   const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
   const board = mainBoard(result);
   const name = template.bazis!.names[lang] ?? template.bazis!.names.uz ?? template.templateId;
@@ -152,7 +166,7 @@ function bazisSummary(
     corpusCode: code(board),
     doorCode: null,
     colorsLine: `${t('param.decor')}: ${decor(board)}`,
-    sections: '',
+    sections: counts,
     doors: '',
   };
 }

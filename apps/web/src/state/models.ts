@@ -26,6 +26,32 @@ export function templateFor(id: string): Template {
 export const modelsOf = (product: ProductId): Template[] =>
   FAMILY_MODELS.filter((m) => m.productType === product);
 
+/**
+ * the values a collection model offers for one parameter (numbers), [] when it has none: an
+ * integer's customer values (founder 2026-12-01: the range is the construction's, the list what
+ * is sold), an enum's options
+ */
+export function optionsOf(t: Template, key: string): number[] {
+  const def = t.parameters.find((p) => p.key === key);
+  return (def?.customerValues ?? def?.options ?? []).map(Number).sort((a, b) => a - b);
+}
+
+/**
+ * Founder 2026-12-01: a collection model's widths / depths / heights (its size options), and how
+ * many size combinations it has
+ */
+export function sizeOptions(t: Template): { width: number[]; depth: number[]; height: number[] } {
+  return {
+    width: optionsOf(t, 'width'),
+    depth: optionsOf(t, 'depth'),
+    height: optionsOf(t, 'height'),
+  };
+}
+export function sizeCount(t: Template): number {
+  const s = sizeOptions(t);
+  return s.width.length * s.depth.length * s.height.length;
+}
+
 /** "Garderob MODEST" (a collection model) or "Shkaf" (a parametric product) */
 export function modelName(t: Template, lang: Lang): string {
   return t.bazis

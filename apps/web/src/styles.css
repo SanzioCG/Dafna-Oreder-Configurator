@@ -1153,14 +1153,9 @@ p {
   pointer-events: none;
 }
 
-/* D-7 standard sizes: 8 widths in 4 columns, height / depth as two big choices */
-[data-step='size'] [data-param='width'] .chips {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-[data-step='size'] [data-param='height'] .chips,
-[data-step='size'] [data-param='depth'] .chips {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* founder 2026-12-01: a size row's values in one line (up to 4; five as 3 + 2) */
+[data-step='size'] .chips {
+  grid-template-columns: repeat(var(--chips, 3), minmax(0, 1fr));
 }
 
 .chip-hint {

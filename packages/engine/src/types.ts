@@ -91,6 +91,27 @@ export interface BazisSize {
   notes?: string[];
 }
 
+/**
+ * Founder 2026-12-01: where a collection model stretches along one axis - a plane at `at` (share
+ * of the drawn size along that axis) takes `share` of the change. A board crossing the plane
+ * grows, a board past it moves; a board's thickness never changes.
+ */
+export interface StretchPlane {
+  at: number;
+  share: number;
+}
+
+/** Founder 2026-12-01: how a collection model's other sizes are computed from its drawn ones. */
+export interface BazisParamSpec {
+  x: StretchPlane[];
+  y: StretchPlane[];
+  z: StretchPlane[];
+  /** shelves spread evenly between the bottom and the top (their count may be a choice) */
+  shelfGroup?: string[];
+  /** the drawers' count is a choice: the fronts share the drawn front zone evenly */
+  drawers?: { perDrawer: Record<string, number> };
+}
+
 /** ADR-025: a family's model: a fixed construction, its sizes as Dafna drew them. */
 export interface BazisModel {
   family: string;
@@ -98,6 +119,8 @@ export interface BazisModel {
   /** the folder of the Bazis files */
   source: string;
   sizes: BazisSize[];
+  /** founder 2026-12-01 (bazis-param-v1): the drawn sizes are prototypes of computed ones */
+  param?: BazisParamSpec;
 }
 
 export type MaterialKind = 'ldsp' | 'hdf' | 'mdf' | 'metal';

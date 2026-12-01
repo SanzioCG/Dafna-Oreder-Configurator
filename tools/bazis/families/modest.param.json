@@ -1,0 +1,98 @@
+{
+  "note": "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges.",
+  "family": "MODEST",
+  "dir": "packages/engine/templates/bazis",
+  "fromVersion": "v1",
+  "templateVersion": "2.0.0",
+  "generator": "bazis-param-v1",
+  "decors": [
+    "ldsp_kashemir_5981_16",
+    "ldsp_white_16",
+    "ldsp_oak_sonoma_16",
+    "egger_u963_st9_16",
+    "egger_h3710_st12_16"
+  ],
+  "models": {
+    "modest-desk": {
+      "width": { "values": [800, 1000, 1200, 1400, 1600], "range": [600, 2000] },
+      "depth": { "values": [465, 500, 600, 700], "range": [400, 800] },
+      "x": [{ "at": 0.5, "share": 1 }],
+      "y": [],
+      "z": [{ "at": 0.2, "share": 1 }]
+    },
+    "modest-workdesk-1": {
+      "width": { "values": [1200, 1400, 1600], "range": [1000, 2000] },
+      "depth": { "values": [500, 600, 700], "range": [500, 800] },
+      "x": [{ "at": 0.66, "share": 1 }],
+      "y": [],
+      "z": [{ "at": 0.2, "share": 1 }]
+    },
+    "modest-workdesk-2": {
+      "width": { "values": [1200, 1400, 1600], "range": [1000, 2000] },
+      "depth": { "values": [500, 600, 700], "range": [500, 800] },
+      "x": [{ "at": 0.66, "share": 1 }],
+      "y": [],
+      "z": [{ "at": 0.2, "share": 1 }]
+    },
+    "modest-pedestal-3": {
+      "width": { "values": [400, 450, 500], "range": [350, 600] },
+      "x": [{ "at": 0.5, "share": 1 }],
+      "y": [],
+      "z": [],
+      "drawers": {
+        "values": [2, 3, 4],
+        "range": [2, 4],
+        "perDrawer": { "screw_confirmat_6_2x50": 4, "dowel_wood_8x40": 4 }
+      }
+    },
+    "modest-pedestal-2": {
+      "width": { "values": [400, 450, 500], "range": [350, 600] },
+      "x": [{ "at": 0.5, "share": 1 }],
+      "y": [],
+      "z": []
+    },
+    "modest-wardrobe": {
+      "width": { "values": [500, 550, 600], "range": [400, 600] },
+      "height": { "values": [1400, 1800, 2000], "range": [1200, 2200] },
+      "depth": { "values": [400, 450, 500], "range": [400, 600] },
+      "x": [{ "at": 0.5, "share": 1 }],
+      "y": [{ "at": 0.5, "share": 1 }],
+      "z": [{ "at": 0.5, "share": 1 }]
+    },
+    "modest-office": {
+      "width": { "values": [600, 720, 800], "range": [500, 900] },
+      "height": { "values": [1400, 1800, 2000], "range": [1200, 2200] },
+      "depth": { "values": [350, 400, 450], "range": [300, 600] },
+      "x": [
+        { "at": 0.25, "share": 0.5 },
+        { "at": 0.75, "share": 0.5 }
+      ],
+      "y": [{ "at": 0.5, "share": 1 }],
+      "z": [{ "at": 0.5, "share": 1 }],
+      "shelfGroup": ["shelf-1", "shelf-2", "shelf-3", "shelf-4"],
+      "shelves": { "values": [3, 4, 5], "range": [2, 6] }
+    },
+    "modest-office-open": {
+      "width": { "values": [600, 720, 800], "range": [500, 900] },
+      "depth": { "values": [350, 400, 450], "range": [300, 600] },
+      "x": [
+        { "at": 0.25, "share": 0.5 },
+        { "at": 0.75, "share": 0.5 }
+      ],
+      "y": [],
+      "z": [{ "at": 0.5, "share": 1 }]
+    },
+    "modest-combined": {
+      "width": { "values": [800, 900, 1000], "range": [700, 1000] },
+      "height": { "values": [1600, 1800, 2000], "range": [1400, 2200] },
+      "depth": { "values": [400, 450, 500], "range": [400, 600] },
+      "x": [
+        { "at": 0.3325, "share": 0.5 },
+        { "at": 0.82, "share": 0.5 }
+      ],
+      "y": [{ "at": 0.5, "share": 1 }],
+      "z": [{ "at": 0.5, "share": 1 }],
+      "shelfGroup": ["shelf-3", "shelf-4", "shelf-5", "shelf-6"]
+    }
+  }
+}
