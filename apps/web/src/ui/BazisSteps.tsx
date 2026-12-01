@@ -4,49 +4,73 @@ import { mainBoard } from '../lead/summary';
 import type { Mode } from '../mode';
 import { kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
-import { toDisplay, unitSystemFor } from '../viewer/dimensions';
+import { cmText, unitSystemFor } from '../viewer/dimensions';
 import { MaterialSwatch } from './MaterialSwatch';
 
+/** founder 2026-12-01: the rows in this order - width, depth, height */
+const DIMS = [
+  ['widthMm', 'width', 'param.width'],
+  ['depthMm', 'depth', 'param.depth'],
+  ['heightMm', 'height', 'param.height'],
+] as const;
+type DimKey = (typeof DIMS)[number][0];
+
+/** "46,5 sm" (Dafna's mini desk is 46.5 deep), "120 sm"; staff in mm */
+const chipValue = (mm: number, units: 'cm' | 'mm') => (units === 'mm' ? String(mm) : cmText(mm));
+
 /**
- * ADR-025 step 1 "Joy" of a collection model: one of the sizes Dafna drew, as chips
- * "120 × 75 × 60 sm" (founder: the construction never changes; a model's variants that differ
- * only in size are its sizes). One size = one chip.
+ * ADR-025 step 1 "Joy" of a collection model: the sizes Dafna drew, one row of chips per
+ * dimension - Kenglik, Chuqurlik, Balandlik (founder: "hammasi alohida qatorda", as the old size
+ * step). A chip picks the drawn size with that value that keeps the other dimensions closest
+ * (the mini desk is 46,5 deep only at 80 and 100 wide: choosing 46,5 from 120 gives 100). The
+ * construction never changes; a dimension with one value shows that one chip.
  */
 export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurator }) {
   const { t } = useI18n();
   const units = unitSystemFor(mode);
   const unit = t(units === 'cm' ? 'unit.cm' : 'unit.mm');
   const sizes = config.template.bazis!.sizes;
-  const current = String(config.params.size ?? getParamDef(config.template, 'size')?.default);
-  const label = t('summary.size');
+  const id = String(config.params.size ?? getParamDef(config.template, 'size')?.default);
+  const current = sizes.find((s) => s.id === id) ?? sizes[0]!;
+  const pick = (key: DimKey, value: number) => {
+    const away = (s: (typeof sizes)[number]) =>
+      DIMS.reduce((d, [k]) => d + (k === key ? 0 : Math.abs(s[k] - current[k])), 0);
+    const best = sizes.filter((s) => s[key] === value).sort((a, b) => away(a) - away(b))[0];
+    if (best) config.setParam('size', best.id);
+  };
   return (
     <section className="card step-card" data-step="size" data-card="size">
       <div className="card-head">
         <h2>{t(`step.size.title.${kindOf(config.template)}`)}</h2>
         <p className="muted">{t('step.size.hint.bazis')}</p>
       </div>
-      <div className="param" data-param="size">
-        <span className="param-label">{label}</span>
-        <div className="chips" role="radiogroup" aria-label={label} data-testid="bazis-sizes">
-          {sizes.map((s) => {
-            const selected = s.id === current;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                data-value={s.id}
-                className={selected ? 'segment chip active size-chip' : 'segment chip size-chip'}
-                onClick={() => config.setParam('size', s.id)}
-              >
-                {[s.widthMm, s.depthMm, s.heightMm].map((v) => toDisplay(v, units)).join(' × ')}{' '}
-                {unit}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {DIMS.map(([key, param, labelKey]) => {
+        const values = [...new Set(sizes.map((s) => s[key]))].sort((a, b) => a - b);
+        const label = t(labelKey);
+        return (
+          <div className="param" data-param={param} key={key}>
+            <span className="param-label">{label}</span>
+            <div className="chips" role="radiogroup" aria-label={label}>
+              {values.map((v) => {
+                const selected = current[key] === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    data-value={v}
+                    className={selected ? 'segment chip active' : 'segment chip'}
+                    onClick={() => pick(key, v)}
+                  >
+                    {`${chipValue(v, units)} ${unit}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </section>
   );
 }

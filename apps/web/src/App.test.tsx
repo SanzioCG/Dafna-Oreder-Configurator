@@ -105,9 +105,17 @@ function renderStaff(model = 'modest-wardrobe', product = 'wardrobe') {
   return renderApp(model, product);
 }
 
-const sizes = () => screen.getByTestId('bazis-sizes');
-const pickSize = (label: string) =>
-  fireEvent.click(within(sizes()).getByRole('radio', { name: label }));
+/** founder 2026-12-01: one row of chips per dimension - Kenglik, Chuqurlik, Balandlik */
+const row = (labelKey: 'param.width' | 'param.depth' | 'param.height') =>
+  screen.getByRole('radiogroup', { name: uz[labelKey] });
+const chips = (labelKey: 'param.width' | 'param.depth' | 'param.height') =>
+  within(row(labelKey))
+    .getAllByRole('radio')
+    .map((c) => [c.textContent, c.getAttribute('aria-checked')]);
+const pick = (labelKey: 'param.width' | 'param.depth' | 'param.height', label: string) =>
+  fireEvent.click(within(row(labelKey)).getByRole('radio', { name: label }));
+/** the 140 high wardrobe */
+const pickSmall = () => pick('param.height', '140 sm');
 const SMALL = '55 × 40 × 140 sm';
 
 // ---------------------------------------------------------------------------------------------
@@ -129,7 +137,8 @@ describe('shell', () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: ru['lang.ru'] }));
     expect(screen.getByRole('heading', { name: ru['step.size.title.wardrobe'] })).toBeTruthy();
-    expect(screen.getByRole('radiogroup', { name: ru['summary.size'] })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: ru['param.width'] })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: ru['param.depth'] })).toBeTruthy();
   });
 });
 
@@ -184,45 +193,56 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
   });
 });
 
-describe('step 1 "Joy": the sizes Dafna drew', () => {
-  it('the wardrobe: 180 and 140 high; a chip changes the model', () => {
+describe('step 1 "Joy": the sizes Dafna drew, a row per dimension', () => {
+  it('the wardrobe: Kenglik 55, Chuqurlik 40, Balandlik 140 / 180; a chip changes the model', () => {
     renderApp();
-    const chips = within(sizes()).getAllByRole('radio');
-    expect(chips.map((c) => [c.textContent, c.getAttribute('aria-checked')])).toEqual([
-      ['55 × 40 × 180 sm', 'true'],
-      [SMALL, 'false'],
+    expect(chips('param.width')).toEqual([['55 sm', 'true']]);
+    expect(chips('param.depth')).toEqual([['40 sm', 'true']]);
+    expect(chips('param.height')).toEqual([
+      ['140 sm', 'false'],
+      ['180 sm', 'true'],
     ]);
-    pickSize(SMALL);
+    // the rows in this order: width, depth, height
+    expect(
+      [...document.querySelectorAll('[data-card="size"] [data-param]')].map((e) =>
+        e.getAttribute('data-param'),
+      ),
+    ).toEqual(['width', 'depth', 'height']);
+    pickSmall();
     expect(stub().dataset.height).toBe('1400');
     expect(screen.getByTestId('summary').textContent).toContain(SMALL);
   });
 
-  it('the desk: six sizes, 120 × 60 × 75 first chosen', () => {
+  it('the desk: 4 widths, 46,5 or 60 deep; 46,5 exists at 80 and 100 only', () => {
     renderApp('modest-desk', 'desk');
-    expect(
-      within(sizes())
-        .getAllByRole('radio')
-        .map((c) => c.textContent),
-    ).toEqual([
-      '80 × 60 × 75 sm',
-      '100 × 60 × 75 sm',
-      '120 × 60 × 75 sm',
-      '140 × 60 × 75 sm',
-      '80 × 47 × 75 sm',
-      '100 × 47 × 75 sm',
+    expect(chips('param.width')).toEqual([
+      ['80 sm', 'false'],
+      ['100 sm', 'false'],
+      ['120 sm', 'true'],
+      ['140 sm', 'false'],
     ]);
-    expect(
-      within(sizes()).getByRole('radio', { name: '120 × 60 × 75 sm' }).getAttribute('aria-checked'),
-    ).toBe('true');
+    expect(chips('param.depth')).toEqual([
+      ['46,5 sm', 'false'],
+      ['60 sm', 'true'],
+    ]);
+    expect(chips('param.height')).toEqual([['75 sm', 'true']]);
+    // from 120 × 60, the 46,5 deep desk closest in width is 100 wide
+    pick('param.depth', '46,5 sm');
+    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1000', '465']);
+    pick('param.width', '80 sm');
+    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['800', '465']);
+    // 140 is drawn 60 deep only
+    pick('param.width', '140 sm');
+    expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1400', '600']);
   });
 
-  it('a pedestal: its one size as one chip', () => {
+  it('a pedestal: one chip in each row', () => {
     renderApp('modest-pedestal-3', 'pedestal');
-    expect(
-      within(sizes())
-        .getAllByRole('radio')
-        .map((c) => c.textContent),
-    ).toEqual(['40 × 45 × 52 sm']);
+    expect([chips('param.width'), chips('param.depth'), chips('param.height')]).toEqual([
+      [['40 sm', 'true']],
+      [['45 sm', 'true']],
+      [['52 sm', 'true']],
+    ]);
   });
 });
 
@@ -284,7 +304,7 @@ describe('global customer actions', () => {
     window.addEventListener('dafna:consultant-request', on);
     try {
       renderApp();
-      pickSize(SMALL);
+      pickSmall();
       fireEvent.click(screen.getByRole('button', { name: uz['consultant.call'] }));
       expect(events).toHaveLength(1);
       const dialog = screen.getByRole('dialog', { name: uz['consultant.call'] });
@@ -307,7 +327,7 @@ describe('theme', () => {
   it('customer: Dark by default; Light / Dark switch available, configuration kept', () => {
     renderApp();
     expect(document.documentElement.dataset.theme).toBe('dark');
-    pickSize(SMALL);
+    pickSmall();
     fireEvent.click(screen.getByRole('button', { name: uz['theme.dark'] }));
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(stub().dataset.height).toBe('1400');
@@ -317,7 +337,7 @@ describe('theme', () => {
   it('staff switch keeps the configuration; logo swaps', () => {
     renderStaff();
     const logo = () => screen.getByAltText(uz['app.brand']).getAttribute('src') ?? '';
-    pickSize('550 × 400 × 1400 mm');
+    pick('param.height', '1400 mm');
     expect(logo()).toMatch(/dafna-logo-white\.svg$/);
     fireEvent.click(screen.getByRole('button', { name: uz['theme.dark'] }));
     expect(document.documentElement.dataset.theme).toBe('light');
@@ -380,7 +400,7 @@ describe('presentation and flow', () => {
 
   it('the review pill opens the presentation; edit returns to the last step (Rang) with nothing lost', () => {
     renderApp();
-    pickSize(SMALL);
+    pickSmall();
     fireEvent.click(tab(uz['step.review']));
     expect(flow()).toBe('presentation');
     fireEvent.click(skip() as HTMLElement);
@@ -399,7 +419,7 @@ describe('presentation and flow', () => {
     expect(stub().dataset.reveal).toBe('none');
     fireEvent.click(screen.getByRole('button', { name: uz['present.edit'] }));
     fireEvent.click(tab(uz['step.size']));
-    pickSize(SMALL);
+    pickSmall();
     fireEvent.click(tab(uz['step.review']));
     expect(stub().dataset.reveal).toBe('short');
   });

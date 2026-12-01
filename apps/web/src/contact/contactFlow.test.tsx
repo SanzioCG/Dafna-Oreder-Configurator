@@ -57,7 +57,9 @@ const next = () => fireEvent.click(screen.getByTestId('kb-next'));
 /** ADR-025: a collection model's drawn size (Garderob MODEST: 180 or 140 high) */
 const pickSmall = () =>
   fireEvent.click(
-    within(screen.getByTestId('bazis-sizes')).getByRole('radio', { name: '55 × 40 × 140 sm' }),
+    within(screen.getByRole('radiogroup', { name: uz['param.height'] })).getByRole('radio', {
+      name: '140 sm',
+    }),
   );
 const pickModel = (product: string, model: string) => {
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement); // D-24

@@ -84041,7 +84041,7 @@ var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
 // src/lead/summary.ts
-var cm = (mm) => Math.round(mm / 10);
+var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
 function summarizeResult(params, result, lang, template = wardrobeTemplate) {
   const t4 = (key, values) => translate(lang, key, values);
   const label = (key, value) => {

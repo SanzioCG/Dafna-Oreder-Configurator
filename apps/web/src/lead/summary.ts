@@ -42,7 +42,9 @@ export interface LeadSummary {
   doors: string;
 }
 
-const cm = (mm: number) => Math.round(mm / 10);
+/** whole centimetres, or a half one as Dafna writes it (MODEST's mini desk: "46,5") */
+const cm = (mm: number) =>
+  Math.abs(mm % 10) === 5 ? String(mm / 10).replace('.', ',') : String(Math.round(mm / 10));
 
 export function summarizeResult(
   params: Params,

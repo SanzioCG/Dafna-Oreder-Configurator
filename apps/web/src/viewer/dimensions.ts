@@ -52,11 +52,18 @@ export function fromDisplay(value: number, units: UnitSystem): number {
 
 /**
  * Formats an engine length (mm). cm: whole centimetres (toDisplay rounding), e.g.
- * 1360 -> "136 sm", 656 -> "66 sm"; mm: as is (half millimetres with a decimal comma).
+ * 1360 -> "136 sm", 656 -> "66 sm" - except a length of exactly half a centimetre, which Dafna
+ * writes so (MODEST's mini desk: 465 -> "46,5 sm"); mm: as is (half millimetres with a decimal
+ * comma).
  */
 export function formatLength(mm: number, units: UnitSystem, unitLabel: string): string {
   if (units === 'mm') return `${Math.round(mm * 2) / 2} ${unitLabel}`.replace('.', ',');
-  return `${toDisplay(mm, 'cm')} ${unitLabel}`;
+  return `${cmText(mm)} ${unitLabel}`;
+}
+
+/** "47" for 470 mm, "46,5" for exactly 465 mm, "66" for 656 mm */
+export function cmText(mm: number): string {
+  return Math.abs(mm % 10) === 5 ? String(mm / 10).replace('.', ',') : String(toDisplay(mm, 'cm'));
 }
 
 /** Overall size as one string, e.g. "136 × 190 × 60 sm". */

@@ -19,7 +19,9 @@ describe('formatting', () => {
     expect(unitSystemFor('staff')).toBe('mm');
     expect(formatLength(1360, 'cm', 'sm')).toBe('136 sm');
     expect(formatLength(656, 'cm', 'sm')).toBe('66 sm'); // whole cm, half up
-    expect(formatLength(645, 'cm', 'см')).toBe('65 см');
+    // exactly half a centimetre is written so, as Dafna does (MODEST's mini desk is 46,5 deep)
+    expect(formatLength(645, 'cm', 'см')).toBe('64,5 см');
+    expect(formatLength(465, 'cm', 'sm')).toBe('46,5 sm');
     expect(formatLength(644, 'cm', 'см')).toBe('64 см');
     expect(formatLength(1360, 'mm', 'mm')).toBe('1360 mm');
     expect(formatLength(337.5, 'mm', 'mm')).toBe('337,5 mm');
