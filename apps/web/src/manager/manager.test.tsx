@@ -667,3 +667,71 @@ describe('D-19 kiosk price request', () => {
     expect(await fetchQuote(input(), undefined, down)).toBeNull();
   });
 });
+
+describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware and sizes', () => {
+  it('MODEST: a decor taken out and one added, the hinge replaced, a width added; saved', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    fireEvent.click(await screen.findByTestId('mgr-tab-collections'));
+    const decors = screen.getByTestId('mgr-col-decors');
+    // the models' own five decors, Kashemir first
+    expect(
+      [...decors.querySelectorAll('[data-testid^="mgr-col-decor-"]')]
+        .map((e) => e.getAttribute('data-testid'))
+        .filter((id) => !/pick|add|reset/.test(id ?? '')),
+    ).toEqual([
+      'mgr-col-decor-ldsp_kashemir_5981_16',
+      'mgr-col-decor-ldsp_white_16',
+      'mgr-col-decor-ldsp_oak_sonoma_16',
+      'mgr-col-decor-egger_u963_st9_16',
+      'mgr-col-decor-egger_h3710_st12_16',
+    ]);
+    // only 16 mm boards can be added (no 22 mm table top)
+    const pick = screen.getByTestId('mgr-col-decor-pick') as HTMLSelectElement;
+    const offered = [...pick.options].map((o) => o.value);
+    expect(offered).toContain('egger_u727_st9_16');
+    expect(offered).not.toContain('ldsp_oak_sonoma_light_22');
+    expect(offered).not.toContain('ldsp_white_16');
+    fireEvent.change(pick, { target: { value: 'egger_u727_st9_16' } });
+    fireEvent.click(screen.getByTestId('mgr-col-decor-add'));
+    fireEvent.click(
+      within(screen.getByTestId('mgr-col-decor-egger_h3710_st12_16')).getByRole('button'),
+    );
+    // the hinges: Samet Master 18 mm -> 8 mm; feet and handles stay as drawn
+    fireEvent.change(screen.getByTestId('mgr-col-hw-pick-hinge_samet_master_18'), {
+      target: { value: 'hinge_samet_master_8' },
+    });
+    expect(screen.queryByTestId('mgr-col-hw-pick-foot_bingo_20')).toBeNull();
+    expect(screen.getByTestId('mgr-col-hw-foot_bingo_20')).toBeTruthy();
+    // the office: 90 cm wide added (its range is 50-90 cm); 95 cm is refused
+    const input = screen.getByTestId('mgr-col-size-input-modest-office-width');
+    fireEvent.change(input, { target: { value: '950' } });
+    expect(
+      (screen.getByTestId('mgr-col-size-add-modest-office-width') as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.change(input, { target: { value: '900' } });
+    fireEvent.click(screen.getByTestId('mgr-col-size-add-modest-office-width'));
+    expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('900');
+    fireEvent.click(screen.getByTestId('mgr-save'));
+    await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
+    const put = api.calls.find((c) => c.method === 'PUT')!.body as { catalog: CatalogExtension };
+    expect(put.catalog.collections).toEqual({
+      MODEST: {
+        decors: [
+          'ldsp_kashemir_5981_16',
+          'ldsp_white_16',
+          'ldsp_oak_sonoma_16',
+          'egger_u963_st9_16',
+          'egger_u727_st9_16',
+        ],
+        hardware: { hinge_samet_master_18: 'hinge_samet_master_8' },
+        sizes: { 'modest-office': { width: [600, 720, 800, 900] } },
+      },
+    });
+  });
+});

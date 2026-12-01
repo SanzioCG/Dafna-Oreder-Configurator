@@ -344,13 +344,4 @@ function generateParam(
   };
 }
 
-/**
- * The decors a collection model is offered in: its template's list (the manager's list per
- * collection comes on top, see extension.ts). Unknown ids are left out.
- */
-export function collectionDecors(template: Template, catalog: MaterialCatalog): string[] {
-  const def = template.parameters.find((p) => p.key === 'decor');
-  return (def?.options ?? []).map(String).filter((id) => getMaterial(catalog, id));
-}
-
 registerGenerator(BAZIS_PARAM_GENERATOR, { validate: validateParam, generate: generateParam });

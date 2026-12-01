@@ -20,6 +20,7 @@ import {
   Database,
   Home,
   Layers,
+  LayoutGrid,
   Lock,
   LogOut,
   Moon,
@@ -34,6 +35,7 @@ import {
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
 import './admin.css';
+import { CollectionsSection } from './CollectionsSection';
 import { HardwareSection } from './HardwareSection';
 import { HomeSection } from './HomeSection';
 import { OrdersSection } from './OrdersSection';
@@ -67,7 +69,15 @@ export type { CatalogDraft } from './model';
  * An internal page for Dafna's office: Uzbek only.
  */
 type Section =
-  'home' | 'orders' | 'erp' | 'materials' | 'hardware' | 'services' | 'profit' | 'staff';
+  | 'home'
+  | 'orders'
+  | 'collections'
+  | 'erp'
+  | 'materials'
+  | 'hardware'
+  | 'services'
+  | 'profit'
+  | 'staff';
 /** D-47: the sections without the catalogue's "Saqlash" / "1C narxlarini olish" */
 const OWN_SAVE: Section[] = ['home', 'orders', 'staff'];
 interface NavItem {
@@ -91,6 +101,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Katalog',
     items: [
+      // founder 2026-12-01: a collection's decors, hardware and sizes on the site
+      { id: 'collections', label: 'Kolleksiyalar', icon: LayoutGrid, roles: OFFICE },
       { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
@@ -191,7 +203,12 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   /** the stored catalog becomes the engine's (labels, preview) and the editable draft */
   const takeCatalog = (c: CatalogExtension) => {
     applyCatalogExtension(c);
-    setDraftState({ materials: c.materials, hardware: c.hardware, textures: c.textures ?? {} });
+    setDraftState({
+      materials: c.materials,
+      hardware: c.hardware,
+      textures: c.textures ?? {},
+      collections: c.collections ?? {},
+    });
   };
 
   /** the price list and catalog of a signed-in staff member */
@@ -557,6 +574,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 setDraft={setDraft}
                 uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
               />
+            )}
+            {section === 'collections' && list && (
+              <CollectionsSection list={list} draft={draft} setDraft={setDraft} />
             )}
             {section === 'services' && list && <ServicesSection list={list} edit={edit} />}
             {section === 'profit' && list && <ProfitSection list={list} edit={edit} />}

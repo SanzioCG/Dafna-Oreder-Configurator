@@ -86,7 +86,9 @@ function Configurator({
   const playMechanism = (kind: MechanismKind, brand: string) =>
     setMechDemo((d) => ({ kind, brand, seq: (d?.seq ?? 0) + 1 }));
   // ADR-025: a collection model's mechanisms are its own (the Bazis file: Samet), not a choice
-  const modelMech = config.template.bazis ? modelMechanisms(config.view.result) : null;
+  const modelMech = config.template.bazis
+    ? modelMechanisms(config.view.result, config.template)
+    : null;
   const doorCount = config.view.result.panels.filter((p) => p.role === 'door').length;
   const fileHinges = modelMech?.filter((m) => m.kind === 'hinge').reduce((n, m) => n + m.qty, 0);
   const mechanismView = {

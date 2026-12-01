@@ -78,7 +78,7 @@ export function ReviewPanel({
   // ADR-025: a collection model - the model, its size, its decor (founder 2026-12-01: and its
   // own mechanisms, "Samet Master 18 mm — 4 ta · Camet SO Class — 1 juft")
   const mechs = bazis
-    ? modelMechanisms(view.result)
+    ? modelMechanisms(view.result, template)
         .map((m) => `${m.name} — ${t(`hw.bazis.count.${m.kind}`, { count: m.qty })}`)
         .join(' · ')
     : '';

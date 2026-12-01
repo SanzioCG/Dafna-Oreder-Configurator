@@ -1,6 +1,7 @@
 import hardwareV1Json from '../catalog/hardware.v1.json' with { type: 'json' };
 import priceListDemoJson from '../catalog/pricelist.demo.json' with { type: 'json' };
 import { allMaterials, getMaterial } from './catalog.js';
+import { collectionHardware } from './collections.js';
 import { DEFAULT_SHEET, nestBoards, type SheetSize } from './nesting.js';
 import type { GenerateResult, MaterialCatalog, Panel, Params, Template } from './types.js';
 
@@ -215,7 +216,8 @@ export function computeBom(
     // D-28: connectors, screws, dowels and shelf pins (use "production") are the office's list
     // only - not in the BOM or the price, as for every other product (GenerateResult.hardware
     // still lists them)
-    for (const h of result.hardware)
+    // founder 2026-12-01: with the collection's replacements (the manager page's choice)
+    for (const h of collectionHardware(template, result.hardware))
       if (hw.items.find((i) => i.id === h.ref)?.use !== 'production') addHw(h.ref, h.qty);
   } else {
     ruleHardware(template, params, result, hw, addHw, hardware);

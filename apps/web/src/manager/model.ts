@@ -1,6 +1,7 @@
 import {
   allMaterials,
   getMaterial,
+  type CollectionSettings,
   type CustomHardware,
   type CustomMaterial,
   type MaterialTexture,
@@ -133,6 +134,8 @@ export interface CatalogDraft {
   hardware: HardwareDraft[];
   /** D-21: material id -> decor photo */
   textures?: Record<string, MaterialTexture>;
+  /** founder 2026-12-01: a collection's decors, hardware and sizes ("Kolleksiyalar") */
+  collections?: Record<string, CollectionSettings>;
 }
 
 /** D-21: uploads a decor photo for a material, returns its URL or an error code */

@@ -1699,3 +1699,139 @@
   font-size: 13px;
   text-decoration: none;
 }
+
+/* ---------- founder 2026-12-01: "Kolleksiyalar" ---------- */
+
+.mgr-section > .mgr-card + .mgr-card {
+  margin-top: 16px;
+}
+.mgr-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mgr-col-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mgr-col-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+.mgr-col-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.mgr-col-list li + li {
+  border-top: 1px solid var(--adm-border);
+}
+.mgr-col-swatch {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--adm-border-strong);
+}
+.mgr-col-name {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.mgr-col-name small,
+.mgr-col-label small {
+  color: var(--adm-text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-col-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mgr-col-add select {
+  min-width: 260px;
+}
+.mgr-col-add input {
+  width: 96px;
+}
+.mgr-col-add input[aria-invalid='true'] {
+  border-color: var(--adm-danger);
+}
+.mgr-col-models {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+}
+.mgr-col-model {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface-2);
+}
+.mgr-col-model h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mgr-col-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+}
+.mgr-col-row .mgr-col-add {
+  grid-column: 2;
+}
+.mgr-col-label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+.mgr-col-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mgr-col-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: 999px;
+  background: var(--adm-surface);
+  font-variant-numeric: tabular-nums;
+}
+.mgr-col-chip:not(:has(button)) {
+  padding-right: 10px;
+}
+.mgr-col-chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--adm-text-2);
+  cursor: pointer;
+}
+.mgr-col-chip button:hover {
+  background: var(--adm-danger-soft);
+  color: var(--adm-danger);
+}

@@ -1,9 +1,11 @@
 import {
   brandItem,
+  collectionHardware,
   hardwareV1,
   type GenerateResult,
   type HardwareCatalog,
   type Panel,
+  type Template,
 } from '@dafna/engine';
 import { Euler, Vector3 } from 'three';
 
@@ -53,10 +55,13 @@ export interface ModelMechanism {
  */
 export function modelMechanisms(
   result: GenerateResult,
+  template?: Template,
   hw: HardwareCatalog = hardwareV1,
 ): ModelMechanism[] {
   const out: ModelMechanism[] = [];
-  for (const { ref, qty } of result.hardware ?? []) {
+  // founder 2026-12-01: with the collection's replacements (the manager page's choice)
+  const own = result.hardware ?? [];
+  for (const { ref, qty } of template ? collectionHardware(template, own) : own) {
     const item = hw.items.find((i) => i.id === ref);
     const kind = item?.kind;
     if (!item || (kind !== 'hinge' && kind !== 'slide') || qty <= 0) continue;

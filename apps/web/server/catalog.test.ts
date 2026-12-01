@@ -290,3 +290,51 @@ describe('D-33 the customer text and photo of an added mechanism', () => {
     ).toBe(false);
   });
 });
+
+describe("founder 2026-12-01: a collection's lists in the catalogue", () => {
+  const good = {
+    MODEST: {
+      decors: ['ldsp_kashemir_5981_16', 'egger_u727_st9_16'],
+      sizes: { 'modest-office': { width: [600, 900] }, 'modest-pedestal-3': { drawers: [2, 3] } },
+      hardware: { hinge_samet_master_18: 'hinge_samet_master_8' },
+    },
+  };
+
+  it('kept as checked, written to the "Katalog" tab and read back the same', () => {
+    const r = mergeCatalog(EMPTY_EXTENSION, { collections: good });
+    expect(r.ok && r.ext.collections).toEqual(good);
+    const ext = r.ok ? r.ext : EMPTY_EXTENSION;
+    expect(rowsToCatalog(catalogToRows(ext)).collections).toEqual(good);
+    // a save without collections keeps the stored ones
+    const again = mergeCatalog(ext, { materials: [] });
+    expect(again.ok && again.ext.collections).toEqual(good);
+  });
+
+  it('refused: an unknown collection, a 22 mm decor, a size beyond the range, a hinge as a slide', () => {
+    const bad = (collections: unknown) => mergeCatalog(EMPTY_EXTENSION, { collections });
+    expect(bad({ LESTER: { decors: ['ldsp_white_16'] } })).toEqual({
+      ok: false,
+      field: 'collections.LESTER',
+    });
+    expect(bad({ MODEST: { decors: ['ldsp_oak_sonoma_light_22'] } })).toEqual({
+      ok: false,
+      field: 'collections.MODEST.decors',
+    });
+    expect(bad({ MODEST: { sizes: { 'modest-office': { width: [600, 950] } } } })).toEqual({
+      ok: false,
+      field: 'collections.MODEST.sizes.modest-office.width',
+    });
+    expect(bad({ MODEST: { sizes: { 'modest-office': { drawers: [2] } } } })).toEqual({
+      ok: false,
+      field: 'collections.MODEST.sizes.modest-office.drawers',
+    });
+    expect(bad({ MODEST: { hardware: { hinge_samet_master_18: 'slide_samet_so_soft' } } })).toEqual(
+      { ok: false, field: 'collections.MODEST.hardware.hinge_samet_master_18' },
+    );
+    // feet are not swapped (only what the "Mexanizmlar" step shows)
+    expect(bad({ MODEST: { hardware: { foot_bingo_20: 'glide_white_5' } } })).toEqual({
+      ok: false,
+      field: 'collections.MODEST.hardware.foot_bingo_20',
+    });
+  });
+});

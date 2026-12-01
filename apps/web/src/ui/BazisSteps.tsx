@@ -93,7 +93,7 @@ export function BazisMechanismStep({
   onDemo?: (kind: MechanismKind, brand: string) => void;
 }) {
   const { t } = useI18n();
-  const mechs = modelMechanisms(config.view.result);
+  const mechs = modelMechanisms(config.view.result, config.template);
   return (
     <section
       className="card step-card hardware-card"

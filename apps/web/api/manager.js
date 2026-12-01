@@ -25348,11 +25348,11 @@ var require_fontkit_umd = __commonJS({
         this.corkedRequestsFree = new CorkedRequest(this);
       }
       WritableState.prototype.getBuffer = function writableStateGetBuffer() {
-        var current2 = this.bufferedRequest;
+        var current3 = this.bufferedRequest;
         var out = [];
-        while (current2) {
-          out.push(current2);
-          current2 = current2.next;
+        while (current3) {
+          out.push(current3);
+          current3 = current3.next;
         }
         return out;
       };
@@ -75401,6 +75401,12 @@ var pricelist_demo_default = {
   usdRate: 12900
 };
 
+// ../../packages/engine/src/collections.ts
+var current = {};
+function setCollections(c) {
+  current = c ?? {};
+}
+
 // ../../packages/engine/src/bom.ts
 var hardwareV1 = hardware_v1_default;
 var priceListDemo = pricelist_demo_default;
@@ -88186,9 +88192,17 @@ var BRAND_PARAM = {
   slide: "slideBrand"
 };
 var cloneBrands = (b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, { ...v }]));
-var current = EMPTY_EXTENSION;
+var current2 = EMPTY_EXTENSION;
 var materialById = /* @__PURE__ */ new Map();
 var baseOptions = /* @__PURE__ */ new WeakMap();
+var baseValues = /* @__PURE__ */ new WeakMap();
+var isDecorBoard = (m) => m !== void 0 && m.kind === "ldsp" && m.thicknessMm === 16;
+function sizesWithin(def, values) {
+  const ok = values.filter(
+    (v) => Number.isInteger(v) && (def.min === void 0 || v >= def.min) && (def.max === void 0 || v <= def.max)
+  );
+  return [...new Set(ok)].sort((a, b) => a - b);
+}
 var base = null;
 function toMaterial(m) {
   return {
@@ -88206,7 +88220,7 @@ function toMaterial(m) {
   };
 }
 function applyCatalogExtension(ext) {
-  current = ext;
+  current2 = ext;
   materialById.clear();
   for (const m of ext.materials) materialById.set(m.id, toMaterial(m));
   setMaterialFallback((id) => materialById.get(id));
@@ -88226,6 +88240,29 @@ function applyCatalogExtension(ext) {
         ...own,
         ...extra.filter((x) => !own.includes(x))
       ];
+    }
+  }
+  setCollections(ext.collections);
+  for (const model of FAMILY_MODELS) {
+    const mine = ext.collections?.[model.bazis.family];
+    for (const def of model.parameters) {
+      if (def.key === "decor" && def.options) {
+        if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
+        const own = baseOptions.get(def);
+        const extra = [
+          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m))).map((m) => m.id),
+          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id)))
+        ];
+        def.options = [
+          ...own,
+          ...[...new Set(extra)].filter((x) => !own.includes(x))
+        ];
+      }
+      if (def.type === "int" && def.customerValues) {
+        if (!baseValues.has(def)) baseValues.set(def, def.customerValues.slice());
+        const values = mine?.sizes?.[model.templateId]?.[def.key];
+        def.customerValues = values ? sizesWithin(def, values) : baseValues.get(def).slice();
+      }
     }
   }
   hardwareV1.items.length = 0;
@@ -89421,11 +89458,85 @@ function mergeCatalog(saved, incoming, options = {}) {
       };
     }
   }
+  let collections = saved.collections ?? {};
+  if (inc.collections !== void 0) {
+    const c = collectionsOf(inc.collections, materials);
+    if (!c.ok) return { ok: false, field: c.field };
+    collections = c.collections;
+  }
   return {
     ok: true,
-    ext: { materials, hardware, textures: { ...textures, ...newTextures } },
+    ext: {
+      materials,
+      hardware,
+      textures: { ...textures, ...newTextures },
+      ...Object.keys(collections).length > 0 ? { collections } : {}
+    },
     links
   };
+}
+var SWAPPABLE = ["hinge", "slide"];
+function collectionsOf(raw, materials) {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw))
+    return { ok: false, field: "collections" };
+  const out = {};
+  const board = (id) => {
+    if (typeof id !== "string") return false;
+    const added = materials.find((m) => m.id === id);
+    return isDecorBoard(added ? toMaterial(added) : getMaterial(allMaterials, id));
+  };
+  const item = (id) => hardwareV1.items.find((i) => i.id === id);
+  for (const [family, value] of Object.entries(raw)) {
+    const models = FAMILY_MODELS.filter((m) => m.bazis.family === family);
+    const x = value;
+    const field = `collections.${family}`;
+    if (models.length === 0 || typeof x !== "object" || x === null) return { ok: false, field };
+    const c = {};
+    if (x.decors !== void 0) {
+      if (!Array.isArray(x.decors) || x.decors.length === 0 || x.decors.length > 40)
+        return { ok: false, field: `${field}.decors` };
+      if (!x.decors.every(board)) return { ok: false, field: `${field}.decors` };
+      c.decors = [...new Set(x.decors)];
+    }
+    if (x.sizes !== void 0) {
+      if (typeof x.sizes !== "object" || x.sizes === null)
+        return { ok: false, field: `${field}.sizes` };
+      c.sizes = {};
+      for (const [modelId, keys] of Object.entries(x.sizes)) {
+        const model = models.find((m) => m.templateId === modelId);
+        if (!model || typeof keys !== "object" || keys === null)
+          return { ok: false, field: `${field}.sizes.${modelId}` };
+        const own = {};
+        for (const [key, values] of Object.entries(keys)) {
+          const def = model.parameters.find((p) => p.key === key && p.type === "int");
+          const f = `${field}.sizes.${modelId}.${key}`;
+          if (!def?.customerValues || !Array.isArray(values)) return { ok: false, field: f };
+          const kept = sizesWithin(def, values);
+          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > 12)
+            return { ok: false, field: f };
+          own[key] = kept;
+        }
+        c.sizes[modelId] = own;
+      }
+    }
+    if (x.hardware !== void 0) {
+      if (typeof x.hardware !== "object" || x.hardware === null)
+        return { ok: false, field: `${field}.hardware` };
+      const used = new Set(
+        models.flatMap((m) => m.bazis.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))
+      );
+      c.hardware = {};
+      for (const [from, to] of Object.entries(x.hardware)) {
+        const a = item(from);
+        const b = typeof to === "string" ? item(to) : void 0;
+        if (!used.has(from) || !a || !b || a.kind !== b.kind || !SWAPPABLE.includes(a.kind) || b.use === "production")
+          return { ok: false, field: `${field}.hardware.${from}` };
+        if (from !== to) c.hardware[from] = to;
+      }
+    }
+    out[family] = c;
+  }
+  return { ok: true, collections: out };
 }
 var CATALOG_TAB = "Katalog";
 var CATALOG_HEADER = [
@@ -89492,6 +89603,25 @@ function catalogToRows(ext) {
       "",
       t2.widthMm,
       t2.heightMm
+    ]),
+    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
+    // "furnitura:<item>")
+    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
+      ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...Object.entries(c.sizes ?? {}).flatMap(
+        ([model, keys]) => Object.entries(keys).map(([key, v]) => [
+          "kolleksiya",
+          family,
+          `olcham:${model}:${key}`,
+          v.join(",")
+        ])
+      ),
+      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
+        "kolleksiya",
+        family,
+        `furnitura:${from}`,
+        to
+      ])
     ])
   ];
 }
@@ -89499,6 +89629,7 @@ function rowsToCatalog(rows) {
   const materials = [];
   const hardware = [];
   const textures = {};
+  const collections = {};
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -89530,6 +89661,14 @@ function rowsToCatalog(rows) {
         moistureResistant: c(12) === "ha",
         note: c(13) || void 0
       });
+    } else if (type === "kolleksiya" && id && name && code) {
+      const c2 = collections[id] ??= {};
+      const list = code.split(",").map((x) => x.trim()).filter(Boolean);
+      if (name === "ranglar") c2.decors = list;
+      else if (name.startsWith("olcham:")) {
+        const [, model, key] = name.split(":");
+        if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
+      } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -89552,7 +89691,12 @@ function rowsToCatalog(rows) {
       });
     }
   }
-  return { materials, hardware, textures };
+  return {
+    materials,
+    hardware,
+    textures,
+    ...Object.keys(collections).length > 0 ? { collections } : {}
+  };
 }
 var GoogleSheetsCatalogStore = class {
   tab;

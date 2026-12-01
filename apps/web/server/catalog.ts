@@ -1,8 +1,14 @@
 import {
   EMPTY_EXTENSION,
+  FAMILY_MODELS,
   allMaterials,
   applyCatalogExtension,
   getMaterial,
+  hardwareV1,
+  isDecorBoard,
+  sizesWithin,
+  toMaterial,
+  type CollectionSettings,
   type MaterialTexture,
   type CatalogExtension,
   type CustomHardware,
@@ -126,7 +132,12 @@ export function mergeCatalog(
   incoming: unknown,
   options: { allowDataUrls?: boolean } = {},
 ): MergeResult {
-  const inc = (incoming ?? {}) as { materials?: unknown; hardware?: unknown; textures?: unknown };
+  const inc = (incoming ?? {}) as {
+    materials?: unknown;
+    hardware?: unknown;
+    textures?: unknown;
+    collections?: unknown;
+  };
   if (!Array.isArray(inc.materials ?? []) || !Array.isArray(inc.hardware ?? []))
     return { ok: false, field: 'catalog' };
   const rawM = (inc.materials ?? []) as Partial<CustomMaterial>[];
@@ -264,11 +275,105 @@ export function mergeCatalog(
       };
     }
   }
+  // founder 2026-12-01: a collection's assortment is visual only: the incoming one replaces it
+  let collections = saved.collections ?? {};
+  if (inc.collections !== undefined) {
+    const c = collectionsOf(inc.collections, materials);
+    if (!c.ok) return { ok: false, field: c.field };
+    collections = c.collections;
+  }
   return {
     ok: true,
-    ext: { materials, hardware, textures: { ...textures, ...newTextures } },
+    ext: {
+      materials,
+      hardware,
+      textures: { ...textures, ...newTextures },
+      ...(Object.keys(collections).length > 0 ? { collections } : {}),
+    },
     links,
   };
+}
+
+/** the hardware kinds a collection may replace (the "Mexanizmlar" step shows them) */
+const SWAPPABLE = ['hinge', 'slide'];
+
+/**
+ * Founder 2026-12-01: checks the manager's collection lists - a known collection; its decors are
+ * boards that fit (16 mm LDSP, built-in or added); its sizes belong to its models' size / count
+ * parameters and lie within their ranges; a hardware item its models use is replaced by one of
+ * the same kind
+ */
+export function collectionsOf(
+  raw: unknown,
+  materials: CustomMaterial[],
+): { ok: true; collections: Record<string, CollectionSettings> } | { ok: false; field: string } {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
+    return { ok: false, field: 'collections' };
+  const out: Record<string, CollectionSettings> = {};
+  const board = (id: unknown) => {
+    if (typeof id !== 'string') return false;
+    const added = materials.find((m) => m.id === id);
+    return isDecorBoard(added ? toMaterial(added) : getMaterial(allMaterials, id));
+  };
+  const item = (id: string) => hardwareV1.items.find((i) => i.id === id);
+  for (const [family, value] of Object.entries(raw)) {
+    const models = FAMILY_MODELS.filter((m) => m.bazis!.family === family);
+    const x = value as Partial<Record<keyof CollectionSettings, unknown>> | null;
+    const field = `collections.${family}`;
+    if (models.length === 0 || typeof x !== 'object' || x === null) return { ok: false, field };
+    const c: CollectionSettings = {};
+    if (x.decors !== undefined) {
+      if (!Array.isArray(x.decors) || x.decors.length === 0 || x.decors.length > 40)
+        return { ok: false, field: `${field}.decors` };
+      if (!x.decors.every(board)) return { ok: false, field: `${field}.decors` };
+      c.decors = [...new Set(x.decors as string[])];
+    }
+    if (x.sizes !== undefined) {
+      if (typeof x.sizes !== 'object' || x.sizes === null)
+        return { ok: false, field: `${field}.sizes` };
+      c.sizes = {};
+      for (const [modelId, keys] of Object.entries(x.sizes)) {
+        const model = models.find((m) => m.templateId === modelId);
+        if (!model || typeof keys !== 'object' || keys === null)
+          return { ok: false, field: `${field}.sizes.${modelId}` };
+        const own: Record<string, number[]> = {};
+        for (const [key, values] of Object.entries(keys as Record<string, unknown>)) {
+          const def = model.parameters.find((p) => p.key === key && p.type === 'int');
+          const f = `${field}.sizes.${modelId}.${key}`;
+          if (!def?.customerValues || !Array.isArray(values)) return { ok: false, field: f };
+          const kept = sizesWithin(def, values as number[]);
+          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > 12)
+            return { ok: false, field: f };
+          own[key] = kept;
+        }
+        c.sizes[modelId] = own;
+      }
+    }
+    if (x.hardware !== undefined) {
+      if (typeof x.hardware !== 'object' || x.hardware === null)
+        return { ok: false, field: `${field}.hardware` };
+      const used = new Set(
+        models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref))),
+      );
+      c.hardware = {};
+      for (const [from, to] of Object.entries(x.hardware as Record<string, unknown>)) {
+        const a = item(from);
+        const b = typeof to === 'string' ? item(to) : undefined;
+        if (
+          !used.has(from) ||
+          !a ||
+          !b ||
+          a.kind !== b.kind ||
+          !SWAPPABLE.includes(a.kind) ||
+          b.use === 'production'
+        )
+          return { ok: false, field: `${field}.hardware.${from}` };
+        if (from !== to) c.hardware[from] = to as string;
+      }
+    }
+    out[family] = c;
+  }
+  return { ok: true, collections: out };
 }
 
 /* ---------- the "Katalog" tab ---------- */
@@ -340,6 +445,25 @@ export function catalogToRows(ext: CatalogExtension): (string | number)[][] {
       t.widthMm,
       t.heightMm,
     ]),
+    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
+    // "furnitura:<item>")
+    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
+      ...(c.decors ? [['kolleksiya', family, 'ranglar', c.decors.join(',')]] : []),
+      ...Object.entries(c.sizes ?? {}).flatMap(([model, keys]) =>
+        Object.entries(keys).map(([key, v]) => [
+          'kolleksiya',
+          family,
+          `olcham:${model}:${key}`,
+          v.join(','),
+        ]),
+      ),
+      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
+        'kolleksiya',
+        family,
+        `furnitura:${from}`,
+        to,
+      ]),
+    ]),
   ];
 }
 
@@ -347,6 +471,7 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
   const materials: CustomMaterial[] = [];
   const hardware: CustomHardware[] = [];
   const textures: Record<string, MaterialTexture> = {};
+  const collections: Record<string, CollectionSettings> = {};
   const s = (v: unknown) => String(v ?? '').trim();
   for (const r of rows.slice(1)) {
     const c = (i: number) => s(r[i]);
@@ -378,6 +503,17 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
         moistureResistant: c(12) === 'ha',
         note: c(13) || undefined,
       });
+    } else if (type === 'kolleksiya' && id && name && code) {
+      const c = (collections[id] ??= {});
+      const list = code
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean);
+      if (name === 'ranglar') c.decors = list;
+      else if (name.startsWith('olcham:')) {
+        const [, model, key] = name.split(':');
+        if (model && key) ((c.sizes ??= {})[model] ??= {})[key] = list.map(Number);
+      } else if (name.startsWith('furnitura:')) (c.hardware ??= {})[name.slice(10)] = code;
     } else if (type === 'tekstura' && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -400,7 +536,12 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
       });
     }
   }
-  return { materials, hardware, textures };
+  return {
+    materials,
+    hardware,
+    textures,
+    ...(Object.keys(collections).length > 0 ? { collections } : {}),
+  };
 }
 
 export class GoogleSheetsCatalogStore implements CatalogStore {

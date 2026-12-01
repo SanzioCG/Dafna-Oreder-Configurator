@@ -117,3 +117,17 @@ replaces every 16 mm LDSP part and its bands; "Kashemir" keeps each model's draw
 stays archived (v1 applications regenerate; their `size` / `kashemir` params also map onto 2.0.0).
 The ranges and sample cut lists wait for the technologist (`unconfirmed`). Next: the manager's
 lists per collection (decors, hardware, sizes) on the admin page.
+
+## Update (2026-12-01): a collection's assortment on the manager page ("Kolleksiyalar")
+
+Founder: the office chooses per collection what the site sells - its decors (16 mm LDSP only:
+built-in or taken from 1C), the hinges / slides it is made with (another item of the same kind:
+Samet Master 0 / 8 / 18, Camet SO / Soft / Smart / Slidea, Hettich, Strax) and each model's sizes
+and counts within its template's range. Kept in the catalog extension (`collections`, rows
+"kolleksiya" in the "Katalog" tab; `collectionsOf` checks them), applied by
+`applyCatalogExtension`: the decor offered list (`collectionDecors`; every added 16 mm board stays a
+valid decor), the size parameters' `customerValues` (what customer applications are checked
+against), and `collectionHardware` - the BOM, the price and the "Mexanizmlar" step use the
+replacement; the generated parts never change. Like prices, a replacement applies to whatever is
+priced next; an application keeps its own record. Demo for now (the founder's presentation); the
+decors and hardware get their 1C articles on the same page.

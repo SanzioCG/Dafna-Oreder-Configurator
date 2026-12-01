@@ -1,7 +1,17 @@
 import { hardwareV1 } from './bom.js';
-import { setMaterialFallback } from './catalog.js';
+import { allMaterials, getMaterial, setMaterialFallback } from './catalog.js';
+import { setCollections, type CollectionSettings } from './collections.js';
+import { FAMILY_MODELS } from './families.js';
 import { PRODUCT_TEMPLATES } from './template.js';
-import type { Material, MaterialKind, ParamDef, ParamValue, Params, Template } from './types.js';
+import type {
+  Material,
+  MaterialCatalog,
+  MaterialKind,
+  ParamDef,
+  ParamValue,
+  Params,
+  Template,
+} from './types.js';
 
 /**
  * D-20: the catalog extension — materials and hardware the manager adds on the admin page, on
@@ -80,6 +90,8 @@ export interface CatalogExtension {
   hardware: CustomHardware[];
   /** D-21: material id -> its decor photo */
   textures?: Record<string, MaterialTexture>;
+  /** founder 2026-12-01: collection name ("MODEST") -> its assortment (collections.ts) */
+  collections?: Record<string, CollectionSettings>;
 }
 
 export const EMPTY_EXTENSION: CatalogExtension = { materials: [], hardware: [], textures: {} };
@@ -108,6 +120,44 @@ let current: CatalogExtension = EMPTY_EXTENSION;
 const materialById = new Map<string, Material>();
 /** the options each template parameter had before any extension (to re-apply idempotently) */
 const baseOptions = new WeakMap<object, readonly ParamValue[]>();
+/** founder 2026-12-01: the customer values each size parameter had before any extension */
+const baseValues = new WeakMap<object, readonly number[]>();
+
+/** a collection model's decor replaces its 16 mm LDSP: only such a board can be one */
+export const isDecorBoard = (m: Material | undefined): m is Material =>
+  m !== undefined && m.kind === 'ldsp' && m.thicknessMm === 16;
+
+/** a size list kept to integers within the parameter's range, sorted, without repeats */
+export function sizesWithin(def: ParamDef, values: readonly number[]): number[] {
+  const ok = values.filter(
+    (v) =>
+      Number.isInteger(v) &&
+      (def.min === undefined || v >= def.min) &&
+      (def.max === undefined || v <= def.max),
+  );
+  return [...new Set(ok)].sort((a, b) => a - b);
+}
+
+/**
+ * Founder 2026-12-01: the decors a collection model is offered in - the manager's list for its
+ * collection, else the model's own (the template's) - boards that exist and fit only.
+ */
+export function collectionDecors(template: Template, catalog: MaterialCatalog): string[] {
+  if (!template.bazis) return [];
+  const list = current.collections?.[template.bazis.family]?.decors ?? ownDecors(template);
+  return list.filter((id) => isDecorBoard(getMaterial(catalog, id)));
+}
+
+/** a collection model's own decors (its template's list, whatever the manager's list) */
+export function ownDecors(template: Template): string[] {
+  const def = template.parameters.find((p) => p.key === 'decor');
+  return def ? (baseOptions.get(def) ?? def.options ?? []).map(String) : [];
+}
+
+/** a size parameter's own customer values (its template's, whatever the manager's list) */
+export function ownValues(def: ParamDef): number[] {
+  return [...(baseValues.get(def) ?? def.customerValues ?? [])];
+}
 /** the hardware catalog before any extension (captured on the first apply) */
 let base: { items: typeof hardwareV1.items; brands: typeof hardwareV1.brands } | null = null;
 
@@ -155,6 +205,33 @@ export function applyCatalogExtension(ext: CatalogExtension): void {
         ...own,
         ...extra.filter((x) => !own.includes(x)),
       ];
+    }
+  }
+
+  // founder 2026-12-01: the collection models' decors and sizes (the manager's lists)
+  setCollections(ext.collections);
+  for (const model of FAMILY_MODELS) {
+    const mine = ext.collections?.[model.bazis!.family];
+    for (const def of model.parameters) {
+      if (def.key === 'decor' && def.options) {
+        if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
+        const own = baseOptions.get(def)!;
+        // every added 16 mm board stays valid (an application keeps its decor once taken out of
+        // the list); the list itself is what collectionDecors() offers
+        const extra = [
+          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m))).map((m) => m.id),
+          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id))),
+        ];
+        (def as { options: ParamValue[] }).options = [
+          ...own,
+          ...[...new Set(extra)].filter((x) => !own.includes(x)),
+        ];
+      }
+      if (def.type === 'int' && def.customerValues) {
+        if (!baseValues.has(def)) baseValues.set(def, def.customerValues.slice());
+        const values = mine?.sizes?.[model.templateId]?.[def.key];
+        def.customerValues = values ? sizesWithin(def, values) : baseValues.get(def)!.slice();
+      }
     }
   }
 

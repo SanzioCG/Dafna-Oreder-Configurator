@@ -12,7 +12,7 @@ import { slideBars } from './Wardrobe3D';
 describe("founder 2026-12-01: a collection model's own mechanisms", () => {
   const of = (id: string) => {
     const template = currentTemplate(id)!;
-    return modelMechanisms(generate(template, defaultParams(template)));
+    return modelMechanisms(generate(template, defaultParams(template)), template);
   };
 
   it('the Bazis file: Samet hinges (pieces) and slides (pairs), with the 3D brand key', () => {

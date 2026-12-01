@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   BAZIS_ARCHIVE,
+  EMPTY_EXTENSION,
   FAMILY_MODELS,
+  allMaterials,
+  applyCatalogExtension,
+  collectionDecors,
+  computeBom,
   defaultParams,
   generate,
   hingeCount,
@@ -207,5 +212,50 @@ describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and 
   it('a board of another thickness is no decor', () => {
     const r = gen(v2('modest-desk'), { decor: 'ldsp_oak_sonoma_light_22' });
     expect(r.issues.some((i) => i.severity === 'error')).toBe(true);
+  });
+});
+
+describe("founder 2026-12-01: a collection's assortment from the manager page", () => {
+  const office = () => v2('modest-office');
+  const width = () => office().parameters.find((p) => p.key === 'width')!;
+  afterEach(() => applyCatalogExtension(EMPTY_EXTENSION));
+
+  it('its decors, its sizes (within the range) and its hinges / slides replace the models own', () => {
+    expect(collectionDecors(office(), allMaterials)).toEqual([
+      'ldsp_kashemir_5981_16',
+      'ldsp_white_16',
+      'ldsp_oak_sonoma_16',
+      'egger_u963_st9_16',
+      'egger_h3710_st12_16',
+    ]);
+    applyCatalogExtension({
+      ...EMPTY_EXTENSION,
+      collections: {
+        MODEST: {
+          // a 22 mm board is no decor of a 16 mm construction: left out
+          decors: ['egger_u727_st9_16', 'ldsp_white_16', 'ldsp_oak_sonoma_light_22'],
+          sizes: { 'modest-office': { width: [900, 655, 600, 950, 655] } },
+          hardware: { hinge_samet_master_18: 'hinge_samet_master_8' },
+        },
+      },
+    });
+    expect(collectionDecors(office(), allMaterials)).toEqual([
+      'egger_u727_st9_16',
+      'ldsp_white_16',
+    ]);
+    // a decor of the list generates; 950 is beyond the office's 900
+    const r = gen(office(), { decor: 'egger_u727_st9_16', width: 655 });
+    expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
+    expect(width().customerValues).toEqual([600, 655, 900]);
+    const bom = computeBom(office(), defaultParams(office()), r);
+    const refs = bom.filter((l) => l.kind === 'hardware').map((l) => l.ref);
+    expect(refs).toContain('hinge_samet_master_8');
+    expect(refs).not.toContain('hinge_samet_master_18');
+    // the generated parts never change: the replacement is the collection's assortment
+    expect(qty(r, 'hinge_samet_master_18')).toBe(8);
+    // no list: the models' own again
+    applyCatalogExtension(EMPTY_EXTENSION);
+    expect(width().customerValues).toEqual([600, 720, 800]);
+    expect(collectionDecors(office(), allMaterials)).toHaveLength(5);
   });
 });
