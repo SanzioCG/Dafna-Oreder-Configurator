@@ -678,6 +678,19 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     );
     await login('aziz-pass-1');
     fireEvent.click(await screen.findByTestId('mgr-tab-collections'));
+    // folders (founder: "folderdek, › bilan"): everything closed until opened
+    expect(screen.getByTestId('mgr-tree-MODEST').textContent).toContain('9 ta model · 5 ta rang');
+    expect(screen.queryByTestId('mgr-tree-MODEST-decors')).toBeNull();
+    fireEvent.click(screen.getByTestId('mgr-tree-MODEST'));
+    expect(screen.getByTestId('mgr-tree-MODEST').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.queryByTestId('mgr-col-decors')).toBeNull();
+    for (const id of ['decors', 'hardware', 'sizes', 'sizes-modest-office'])
+      fireEvent.click(screen.getByTestId(`mgr-tree-MODEST-${id}`));
+    expect(screen.getByTestId('mgr-tree-MODEST-sizes-modest-office').textContent).toContain(
+      "27 ta o'lcham",
+    );
+    // a closed model keeps its rows hidden
+    expect(screen.queryByTestId('mgr-col-model-modest-desk')).toBeNull();
     const decors = screen.getByTestId('mgr-col-decors');
     // the models' own five decors, Kashemir first
     expect(
@@ -717,6 +730,13 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.change(input, { target: { value: '900' } });
     fireEvent.click(screen.getByTestId('mgr-col-size-add-modest-office-width'));
     expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('900');
+    // the folders say what changed
+    expect(screen.getByTestId('mgr-tree-MODEST-sizes-modest-office').textContent).toContain(
+      "36 ta o'lcham · o'zgartirilgan",
+    );
+    expect(screen.getByTestId('mgr-tree-MODEST-hardware').textContent).toContain(
+      '1 ta almashtirilgan',
+    );
     fireEvent.click(screen.getByTestId('mgr-save'));
     await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
     const put = api.calls.find((c) => c.method === 'PUT')!.body as { catalog: CatalogExtension };

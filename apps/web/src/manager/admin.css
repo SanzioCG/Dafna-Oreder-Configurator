@@ -1851,3 +1851,78 @@
   width: 120px;
   flex: none;
 }
+
+/* founder 2026-12-01: "Kolleksiyalar" as folders - "›" opens one, its content below */
+.mgr-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mgr-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--adm-radius);
+  background: transparent;
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mgr-tree-row:hover {
+  background: var(--adm-surface-2);
+}
+.mgr-tree-row:focus-visible {
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
+.mgr-tree-chev {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--adm-text-2);
+  transition: transform 0.15s ease;
+}
+.mgr-tree-row[aria-expanded='true'] .mgr-tree-chev {
+  transform: rotate(90deg);
+}
+.mgr-tree-row .mgr-icon {
+  color: var(--adm-accent);
+}
+.mgr-tree-label {
+  font-weight: 600;
+}
+.mgr-tree-meta {
+  margin-left: auto;
+  color: var(--adm-text-3);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.mgr-tree-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 0 8px 15px;
+  padding: 6px 0 6px 16px;
+  border-left: 1px solid var(--adm-border);
+}
+.mgr-tree-body > .mgr-sub {
+  margin: 0;
+}
+.mgr-col-table {
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+.mgr-tree-body .mgr-col-model {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
