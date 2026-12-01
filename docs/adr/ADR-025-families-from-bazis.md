@@ -1,0 +1,53 @@
+# ADR-025: Furniture families from Dafna's Bazis models (MODEST first, Lester off)
+
+- Status: accepted (2026-12-01; founder: "modellarni Bazisdan olamiz doim" - models always come from Bazis)
+- Builds on: ADR-011 (reproducible applications), ADR-014 (products), ADR-020 (Bazis construction),
+  ADR-022 (Samet hardware), ADR-016 / D-60 (prices, joint raskroy)
+- Analysis: [docs/production/bazis/MODEST/ANALIZ.md](../production/bazis/MODEST/ANALIZ.md)
+
+## Context
+
+Dafna sells furniture by **family**. The first family on the site was "Lester", built from parametric
+templates (any width / height within limits). The founder (2026-12-01): a new family **MODEST** came
+(15 Bazis files, Kashemir LDSP); Lester is not needed now; families are added one after another; choosing
+a product ("Tumba") shows the pedestals of every family. A model's construction never changes: when a
+model's variants differ only in size, the customer picks one of those sizes. Hinges and mechanisms are Samet.
+
+## Decision
+
+1. **A family is a set of fixed models read from Dafna's Bazis files.** Each model is a construction; its sizes
+   are the variants Dafna drew (no sizes in between). Every size keeps the file's parts exactly: board, cut size,
+   position, edge bands per edge, hardware. One versioned template per model (ADR-011 freeze: a stored
+   application regenerates exactly).
+2. **A new generator, `bazis-model`,** returns the same result as the other generators (panels with edges and
+   grain, sections, dimensions), so the price and joint raskroy (D-60), the BOM, the 3D view, the PDFs and the
+   order flow work unchanged. The template also lists the model's hardware explicitly (the BOM takes it from
+   there instead of the Lester rules): hinges by mount → Samet Master 18 mm (inset) / 0 mm (overlay) + plate,
+   ball slides by length → Camet SO Class, `Бинго 2 см.` feet, glides, handles, shelf pins, the wardrobe rail,
+   connectors.
+3. **Boards as in the files:** `ЛДСП Кроношпан 4,57 Кашемир 16мм` (#5981) for 12 sizes, `ЛДСП Кашемир 4.57 кв. УФА`
+   (#01901) for 3, HDF #05679 backs and drawer bottoms; their 1C articles carry the prices. Дуб сонома waits for the
+   technologist's own files.
+4. **Changes the founder decided on top of the files:** the wardrobe gets `Вешалка гардеробный 350 мм.` (FSH001)
+   under its hat shelf. Everything else is as drawn (feet without castors, handles, gaps).
+5. **Customer flow:** product → the models of every family (the family's name on the card) → size (the model's
+   sizes as chips) → colour (the model's board; one option until Сонома) → review. No interior or mechanism step:
+   the construction is fixed.
+6. **Lester off:** its ready models and "Noldan boshlash" leave the site and the kiosk. Old applications still
+   open and regenerate with the archived templates; nothing is deleted.
+7. **The Bazis reader becomes a repo tool** (a family folder of `.b3d` → model data + an analysis), so the next
+   family is data work, not engine work.
+
+## Batches
+
+| Batch | Content                                                                                                                                                                             |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-1   | Engine: `bazis-model` generator, the 9 MODEST models (15 sizes), explicit hardware in the BOM, the boards and hardware in the catalogue, tests (parts and areas equal to the files) |
+| M-2   | Site and kiosk: models of every family per product, size chips, colour, review, 3D (doors / drawers open), PDFs                                                                     |
+| M-3   | Lester off (ready models, "Noldan boshlash"), the manager page's Lester-only parts, docs                                                                                            |
+| then  | 1C data refreshed automatically every day (founder, 2026-12-01)                                                                                                                     |
+
+## Open
+
+- The assembly PDF's steps are written per Lester product; MODEST needs its own steps (or a generic order).
+- Questions 3, 6–10 of the analysis stay "as in the file" until the technologist answers.
