@@ -26,10 +26,18 @@ import deskV2Json from '../templates/desk.v2.json' with { type: 'json' };
 import deskV3Json from '../templates/desk.v3.json' with { type: 'json' };
 import deskV4Json from '../templates/desk.v4.json' with { type: 'json' };
 import deskV5Json from '../templates/desk.v5.json' with { type: 'json' };
-import { catalogForTemplate, materialsV0, materialsV1, materialsV1_1 } from './catalog.js';
-// D-8: the pedestal and desk generators register themselves on import
+import {
+  catalogForTemplate,
+  materialsV0,
+  materialsV1,
+  materialsV1_1,
+  materialsV1_2,
+} from './catalog.js';
+// D-8: the pedestal and desk generators register themselves on import (ADR-025: and Bazis models)
+import './bazisModel.js';
 import './desk.js';
 import './pedestal.js';
+import { BAZIS_ARCHIVE } from './families.js';
 import { toOrderDraft } from './order.js';
 import type { GenerateResult, MaterialCatalog, OrderDraft, Template } from './types.js';
 import { generate } from './wardrobe.js';
@@ -62,6 +70,7 @@ export const CATALOG_ARCHIVE: Readonly<Record<string, MaterialCatalog>> = {
   [materialsV0.catalogVersion]: materialsV0,
   [materialsV1.catalogVersion]: materialsV1,
   [materialsV1_1.catalogVersion]: materialsV1_1,
+  [materialsV1_2.catalogVersion]: materialsV1_2,
 };
 
 /**
@@ -86,6 +95,8 @@ export const PRODUCT_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Te
     '0.4.0': deskV4Json as Template,
     '0.5.0': deskV5Json as Template,
   },
+  // ADR-025: the family models read from Dafna's Bazis files
+  ...BAZIS_ARCHIVE,
 };
 
 /**
@@ -126,6 +137,8 @@ const GENERATORS: Readonly<Record<string, Generator>> = {
   // D-8 (generate() dispatches to the registered generator)
   'pedestal-v1': generate,
   'desk-v1': generate,
+  // ADR-025
+  'bazis-model-v1': generate,
 };
 
 /**

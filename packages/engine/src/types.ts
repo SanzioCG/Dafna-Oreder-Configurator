@@ -60,6 +60,44 @@ export interface Template {
   parameters: ParamDef[];
   constants: Record<string, TemplateConstant>;
   constructionRules: ConstructionRule[];
+  /** ADR-025: a model of a family, read from Dafna's Bazis files (generator bazis-model-v1) */
+  bazis?: BazisModel;
+}
+
+/** ADR-025: one hardware line of a Bazis model: a catalogue item and how many. */
+export interface BazisHardware {
+  ref: string;
+  qty: number;
+}
+
+/** ADR-025: one size of a Bazis model: the file's parts exactly (tools/bazis/import_family.py). */
+export interface BazisSize {
+  /** "W x H x D" in mm, e.g. "1200x750x600" (the `size` parameter's option) */
+  id: string;
+  /** the Bazis file it was read from */
+  file: string;
+  widthMm: number;
+  heightMm: number;
+  depthMm: number;
+  panels: Panel[];
+  /** catalogue items (hinges, slides, feet, handles, connectors, …) */
+  hardware: BazisHardware[];
+  /** the Bazis items behind `hardware`, as named in the file (each place counted once) */
+  bazisHardware: { name: string; count: number }[];
+  /** Bazis items not counted (screws that come with the slides) */
+  ignored: { name: string; count: number }[];
+  slideLengthsMm?: number[];
+  /** changes on top of the file (the founder's decisions) */
+  notes?: string[];
+}
+
+/** ADR-025: a family's model: a fixed construction, its sizes as Dafna drew them. */
+export interface BazisModel {
+  family: string;
+  names: Record<string, string>;
+  /** the folder of the Bazis files */
+  source: string;
+  sizes: BazisSize[];
 }
 
 export type MaterialKind = 'ldsp' | 'hdf' | 'mdf' | 'metal';
@@ -261,6 +299,8 @@ export interface Panel {
   grainDirection: GrainDirection;
   /** machining operations — always empty in D-1b (typed placeholder) */
   operations: Operation[];
+  /** ADR-025: the part's name in Dafna's Bazis file (Bazis models only) */
+  label?: string;
 }
 
 export interface Section {
@@ -307,6 +347,11 @@ export interface GenerateResult {
   issues: Issue[];
   /** null when params have errors */
   dimensions: Dimensions | null;
+  /**
+   * ADR-025: the product's hardware as listed in its Bazis file (Bazis models only); the BOM
+   * takes it as it is instead of counting hinges / slides by rule
+   */
+  hardware?: BazisHardware[];
 }
 
 export interface OrderDraftMaterials {

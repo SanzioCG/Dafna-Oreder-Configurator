@@ -195,6 +195,45 @@ export function computeBom(
     }
   }
 
+  if (result.hardware) {
+    // ADR-025: a Bazis model lists its hardware (as in Dafna's file); nothing is counted by rule
+    for (const h of result.hardware) addHw(h.ref, h.qty);
+  } else {
+    ruleHardware(template, params, result, hw, addHw, hardware);
+  }
+
+  const unitOf = (id: string): BomLine['unit'] => hw.items.find((i) => i.id === id)?.unit ?? 'pcs';
+  return [
+    ...[...boards].map(([ref, qty]) => ({
+      kind: 'board' as const,
+      ref,
+      qty: r3(qty),
+      unit: 'm2' as const,
+    })),
+    ...[...edges].map(([ref, qty]) => ({
+      kind: 'edge' as const,
+      ref,
+      qty: r3(qty),
+      unit: 'm' as const,
+    })),
+    ...[...hardware].map(([ref, qty]) => ({
+      kind: 'hardware' as const,
+      ref,
+      qty,
+      unit: unitOf(ref),
+    })),
+  ];
+}
+
+/** Hinges, slides, rails, castors and the lift frame counted by rule (every product before ADR-025). */
+function ruleHardware(
+  template: Template,
+  params: Params,
+  result: GenerateResult,
+  hw: HardwareCatalog,
+  addHw: (id: string | undefined, n: number) => void,
+  hardware: Map<string, number>,
+): void {
   const brand = (kind: string, key: string) =>
     hw.brands[kind]?.[String(params[key] ?? 'strax')] ?? hw.brands[kind]?.strax;
   // doors: hinges per leaf (a leaf's height is its panel width: front-plane boards)
@@ -222,28 +261,6 @@ export function computeBom(
   }
   addHw('castor_standard', result.panels.filter((p) => p.id.startsWith('castor-')).length);
   if (template.templateId === 'desk' && params.legs === 'metal_lift') addHw('lift_frame_2leg', 1);
-
-  const unitOf = (id: string): BomLine['unit'] => hw.items.find((i) => i.id === id)?.unit ?? 'pcs';
-  return [
-    ...[...boards].map(([ref, qty]) => ({
-      kind: 'board' as const,
-      ref,
-      qty: r3(qty),
-      unit: 'm2' as const,
-    })),
-    ...[...edges].map(([ref, qty]) => ({
-      kind: 'edge' as const,
-      ref,
-      qty: r3(qty),
-      unit: 'm' as const,
-    })),
-    ...[...hardware].map(([ref, qty]) => ({
-      kind: 'hardware' as const,
-      ref,
-      qty,
-      unit: unitOf(ref),
-    })),
-  ];
 }
 
 export interface PricedLine extends BomLine {

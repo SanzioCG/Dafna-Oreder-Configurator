@@ -9,3 +9,5 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+# tools/bazis (ADR-025) is Python
+__pycache__/

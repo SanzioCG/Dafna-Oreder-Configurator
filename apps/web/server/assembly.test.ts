@@ -269,6 +269,13 @@ describe('D-64 the hardware pictograms (Figma "Piktogrammalar")', () => {
     expect(pictogramOf('conn_mesan_dowel_m6')).toBe('wall_plug');
     expect(pictogramOf('hinge_samet_master_18')).toBe('hinge');
     expect(pictogramOf('slide_samet_smart')).toBe('slide');
+    // ADR-025: the MODEST items take the designer's other icons
+    expect(pictogramOf('foot_bingo_20')).toBe('foot');
+    expect(pictogramOf('glide_white_5')).toBe('foot');
+    expect(pictogramOf('handle_rim_160')).toBe('handle');
+    expect(pictogramOf('shelf_pin_kp003')).toBe('shelf_pin');
+    expect(pictogramOf('dowel_wood_8x40')).toBe('dowel');
+    expect(pictogramOf('hanger_pullout_350')).toBe('rail');
   });
 
   it("each product's hardware list gets an icon for every item", () => {

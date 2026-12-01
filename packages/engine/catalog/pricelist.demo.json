@@ -51,7 +51,13 @@
     "conn_mesan_dowel_m6": 300,
     "screw_confirmat_6_2x50": 35500,
     "screw_4x16": 49000,
-    "screw_3_5x30": 30700
+    "screw_3_5x30": 30700,
+    "foot_bingo_20": 3000,
+    "glide_white_5": 1000,
+    "handle_rim_160": 15000,
+    "hanger_pullout_350": 60000,
+    "shelf_pin_kp003": 300,
+    "dowel_wood_8x40": 200
   },
   "laborPerM2": 35000,
   "wasteFactor": 1.15,

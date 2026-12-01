@@ -500,6 +500,78 @@
       "use": "production",
       "costUsd": 2.38,
       "note": "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      "id": "foot_bingo_20",
+      "kind": "foot",
+      "brand": "",
+      "nameKey": "Бинго 2 см (FN004)",
+      "model": "Бинго 2 см (FN004)",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      "id": "glide_white_5",
+      "kind": "foot",
+      "brand": "",
+      "nameKey": "Подпятник белый 5 мм",
+      "model": "Подпятник белый 5 мм",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      "id": "handle_rim_160",
+      "kind": "handle",
+      "brand": "",
+      "nameKey": "Ручка рим 160 мм (FR014)",
+      "model": "Ручка рим 160 мм (FR014)",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it \"ручка рим\" (12, 13: \"Ручка рим 160мм\" FR014); one handle until the office says otherwise."
+    },
+    {
+      "id": "hanger_pullout_350",
+      "kind": "hanger",
+      "brand": "",
+      "nameKey": "Вешалка гардеробная 350 мм (FSH001)",
+      "model": "Вешалка гардеробная 350 мм (FSH001)",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      "id": "shelf_pin_kp003",
+      "kind": "shelf_pin",
+      "brand": "",
+      "nameKey": "Полкодержатель (KP003)",
+      "model": "Полкодержатель (KP003)",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "production",
+      "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      "id": "dowel_wood_8x40",
+      "kind": "dowel",
+      "brand": "",
+      "nameKey": "Шкант 8×40",
+      "model": "Шкант 8×40",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "production",
+      "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
     }
   ],
   "brands": {

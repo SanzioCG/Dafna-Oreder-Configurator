@@ -280,7 +280,21 @@ describe('D-8 reproducibility per product', () => {
   }
 
   it('the archive holds every product; unknown product / version fails typed', () => {
-    expect(Object.keys(PRODUCT_ARCHIVE)).toEqual(['wardrobe', 'pedestal', 'desk']);
+    // ADR-025: + the family models read from Dafna's Bazis files
+    expect(Object.keys(PRODUCT_ARCHIVE)).toEqual([
+      'wardrobe',
+      'pedestal',
+      'desk',
+      'modest-desk',
+      'modest-workdesk-1',
+      'modest-workdesk-2',
+      'modest-pedestal-3',
+      'modest-pedestal-2',
+      'modest-wardrobe',
+      'modest-office',
+      'modest-office-open',
+      'modest-combined',
+    ]);
     expect(regenerateApplication({}, '0.1.0', { templateId: 'sofa' })).toMatchObject({
       ok: false,
       code: 'UNKNOWN_TEMPLATE_VERSION',

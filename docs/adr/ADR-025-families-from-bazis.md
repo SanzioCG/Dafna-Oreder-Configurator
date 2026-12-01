@@ -51,3 +51,21 @@ model's variants differ only in size, the customer picks one of those sizes. Hin
 
 - The assembly PDF's steps are written per Lester product; MODEST needs its own steps (or a generic order).
 - Questions 3, 6–10 of the analysis stay "as in the file" until the technologist answers.
+- The small wardrobe (550 × 1400) has no hat shelf and no hanger in its file; the founder's hanger was
+  decided for the 1800 one only.
+
+## M-1 (2026-12-01): the engine
+
+- `tools/bazis/` (Python, run by hand) reads a family's files and writes one template per model to
+  `packages/engine/templates/bazis/` (`modest-desk`, `modest-workdesk-1`, `modest-workdesk-2`,
+  `modest-pedestal-3`, `modest-pedestal-2`, `modest-wardrobe`, `modest-office`, `modest-office-open`,
+  `modest-combined`, version 1.0.0). A template holds every size's panels (engine format + the Bazis name as
+  `label`) and hardware; its parameters are `size` (the drawn sizes) and `decor` (one option, `kashemir`).
+- Generator `bazis-model-v1` returns the chosen size's panels as they are, its dimensions, and the hardware
+  list (`GenerateResult.hardware`); `computeBom` takes that list instead of the hinge / slide rules. The
+  connectors Bazis lists (eccentric bolts → Samet SamFix cam + bolt, euro screws → confirmat, wooden dowels)
+  are counted too; the slide screws are not.
+- Material catalog 1.2.0 = 1.1.0 + `ldsp_kashemir_5981_16` and `ldsp_kashemir_01901_16`; the manager page
+  lists them (with the HDF) so the office links each to its 1C article. Hardware catalogue: + `foot_bingo_20`,
+  `glide_white_5`, `handle_rim_160`, `hanger_pullout_350`, `shelf_pin_kp003`, `dowel_wood_8x40` (demo prices).
+- Archive: `PRODUCT_ARCHIVE` holds the models by templateId; three application fixtures freeze the generator.

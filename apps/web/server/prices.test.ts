@@ -336,3 +336,46 @@ describe('D-19 "Narxlar" sheet tab', () => {
     expect(loads).toBe(2);
   });
 });
+
+describe("ADR-025 /api/quote: a family model read from Dafna's Bazis files", () => {
+  const modest = (size: string) => ({
+    templateId: 'modest-wardrobe',
+    templateVersion: '1.0.0',
+    params: { size, decor: 'kashemir' },
+  });
+
+  it('each drawn size has its price; the taller wardrobe costs more', async () => {
+    const { quote } = setup();
+    const big = (await (
+      await handleQuote(quoteReq(modest('550x1800x400')), quote)
+    ).json()) as QuoteBody;
+    const small = (await (
+      await handleQuote(quoteReq(modest('550x1400x400')), quote)
+    ).json()) as QuoteBody;
+    expect(small.total).toBeGreaterThan(0);
+    expect(big.total).toBeGreaterThan(small.total);
+    expect(big.breakdown).toBeUndefined();
+  });
+
+  it("the office's breakdown has the file's hardware: 4 Samet hinges and plates, the hanger, 4 feet", async () => {
+    const { quote } = setup();
+    const res = await handleQuote(
+      quoteReq(modest('550x1800x400'), { 'x-test-staff': '9137' }),
+      quote,
+    );
+    const body = (await res.json()) as {
+      breakdown: { lines: { kind: string; ref: string; qty: number }[]; missing: string[] };
+    };
+    const hw = Object.fromEntries(
+      body.breakdown.lines.filter((l) => l.kind === 'hardware').map((l) => [l.ref, l.qty]),
+    );
+    expect(hw).toMatchObject({
+      hinge_samet_master_18: 4,
+      plate_samet_5: 4,
+      hanger_pullout_350: 1,
+      foot_bingo_20: 4,
+      handle_rim_160: 1,
+    });
+    expect(body.breakdown.missing).toEqual([]);
+  });
+});

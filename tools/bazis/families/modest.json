@@ -1,0 +1,116 @@
+{
+  "family": "MODEST",
+  "source": "docs/production/bazis/MODEST",
+  "out": "packages/engine/templates/bazis",
+  "templateVersion": "1.0.0",
+  "materials": {
+    "5981": "ldsp_kashemir_5981_16",
+    "01901": "ldsp_kashemir_01901_16",
+    "05679": "hdf_white_3"
+  },
+  "bands": {
+    "Кромка ПВХ Кашемир 19/1мм": "pvc_kashemir_1_19",
+    "Кромка ПВХ Кашемир 19/1 (Huali Central Asia)": "pvc_kashemir_huali_1_19",
+    "Кромка ПВХ Кашемир 19/04 (Huali Central Asia)": "pvc_kashemir_huali_0_4_19"
+  },
+  "hardware": [
+    {
+      "match": "Петля горбат",
+      "refs": { "hinge_samet_master_18": 1, "plate_samet_5": 1 },
+      "hinge": "inset"
+    },
+    {
+      "match": "Петля накладн",
+      "refs": { "hinge_samet_master_0": 1, "plate_samet_5": 1 },
+      "hinge": "full_overlay"
+    },
+    { "match": "Бинго 2 см", "refs": { "foot_bingo_20": 1 } },
+    { "match": "Подпятник", "refs": { "glide_white_5": 1 } },
+    { "match": "ручка рим", "refs": { "handle_rim_160": 1 } },
+    { "match": "Полкодержатель", "refs": { "shelf_pin_kp003": 1 } },
+    { "match": "Вешалка гардеробн", "refs": { "hanger_pullout_350": 1 } },
+    { "match": "Евровинт", "refs": { "screw_confirmat_6_2x50": 1 } },
+    {
+      "match": "Болт эксцентриковой стяжки",
+      "refs": { "conn_samet_samfix_cam": 1, "conn_samet_samfix_bolt": 1 }
+    },
+    { "match": "Эксцентрик", "refs": { "conn_samet_samfix_cam": 1, "conn_samet_samfix_bolt": 1 } },
+    { "match": "Шкант", "refs": { "dowel_wood_8x40": 1 } }
+  ],
+  "slide": "slide_samet_so_ball",
+  "ignore": ["3x2,5", "3x5", "Шуруп 3x16", "Саморез", "саморез"],
+  "models": [
+    {
+      "templateId": "modest-desk",
+      "productType": "desk",
+      "names": { "uz": "Stol MODEST", "ru": "Стол MODEST" },
+      "sizes": [
+        "Стол MODEST 80х60х75.b3d",
+        "Стол MODEST 100x60x75.b3d",
+        "Стол MODEST 120x60x75.b3d",
+        "Стол MODEST 140x60x75.b3d",
+        "Стол MODEST mini 80х46.5х75.b3d",
+        "Стол MODEST mini 100х46.5х75.b3d"
+      ],
+      "default": "Стол MODEST 120x60x75.b3d"
+    },
+    {
+      "templateId": "modest-workdesk-1",
+      "productType": "desk",
+      "names": { "uz": "Ish stoli MODEST 1", "ru": "Стол рабочий MODEST 1" },
+      "sizes": ["Стол Рабочий MODEST 1 120x60x75.b3d"]
+    },
+    {
+      "templateId": "modest-workdesk-2",
+      "productType": "desk",
+      "names": { "uz": "Ish stoli MODEST 2", "ru": "Стол рабочий MODEST 2" },
+      "sizes": ["Стол Рабочий MODEST 2 120x60x75.b3d"]
+    },
+    {
+      "templateId": "modest-pedestal-3",
+      "productType": "pedestal",
+      "names": { "uz": "Tumba MODEST 3", "ru": "Тумба MODEST 3" },
+      "sizes": ["Тумба мобильная MODEST 3 40х45х52.b3d"]
+    },
+    {
+      "templateId": "modest-pedestal-2",
+      "productType": "pedestal",
+      "names": { "uz": "Tumba MODEST 2", "ru": "Тумба MODEST 2" },
+      "sizes": ["Тумба мобильная MODEST 2 40х45х52.b3d"]
+    },
+    {
+      "templateId": "modest-wardrobe",
+      "productType": "wardrobe",
+      "names": { "uz": "Garderob MODEST", "ru": "Шкаф гардеробный MODEST" },
+      "sizes": [
+        "Шкаф гардеробный MODEST 55x35x180.b3d",
+        "Шкаф гардеробный MODEST малый 55х35х140.b3d"
+      ]
+    },
+    {
+      "templateId": "modest-office",
+      "productType": "wardrobe",
+      "names": { "uz": "Ofis shkafi MODEST", "ru": "Шкаф офисный MODEST" },
+      "sizes": ["Шкаф офисный MODEST 72x35x180.b3d"]
+    },
+    {
+      "templateId": "modest-office-open",
+      "productType": "wardrobe",
+      "names": { "uz": "Ofis shkafi MODEST, ochiq tepa", "ru": "Шкаф офисный MODEST малый" },
+      "sizes": ["Шкаф офисный MODEST малый 72х35х140.b3d"]
+    },
+    {
+      "templateId": "modest-combined",
+      "productType": "wardrobe",
+      "names": { "uz": "Kombinatsiyalangan shkaf MODEST", "ru": "Шкаф комбинированный MODEST" },
+      "sizes": ["Шкаф Комбинированый MODEST 80x40x180.b3d"]
+    }
+  ],
+  "additions": [
+    {
+      "file": "Шкаф гардеробный MODEST 55x35x180.b3d",
+      "hardware": { "hanger_pullout_350": 1 },
+      "note": "Founder 2026-12-01: the wardrobe gets 'Вешалка гардеробный 350 мм.' (FSH001) under its hat shelf, as in the combined cabinet."
+    }
+  ]
+}

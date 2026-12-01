@@ -499,6 +499,8 @@ export const ru: Messages = {
     'Рабочая поверхность {widthMm} × {depthMm} мм: по ГОСТ 13025.3-85 не менее 800 × 500 мм.',
   'decor.white22': 'Белый 22 мм',
   'decor.oakSonomaLight': 'Дуб сонома светлый',
+  // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
+  'decor.kashemir': 'Кашемир',
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',

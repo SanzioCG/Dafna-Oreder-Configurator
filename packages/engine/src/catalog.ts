@@ -1,6 +1,7 @@
 import materialsV0Json from '../catalog/materials.v0.json' with { type: 'json' };
 import materialsV1Json from '../catalog/materials.v1.json' with { type: 'json' };
 import materialsV11Json from '../catalog/materials.v1_1.json' with { type: 'json' };
+import materialsV12Json from '../catalog/materials.v1_2.json' with { type: 'json' };
 import type { Material, MaterialCatalog, Template } from './types.js';
 
 /** Material catalog 0.1.0: placeholder decors (templates up to 0.5.0). Archived, never edited. */
@@ -20,11 +21,17 @@ export const materialsV1: MaterialCatalog = materialsV1Json as MaterialCatalog;
  */
 export const materialsV1_1: MaterialCatalog = materialsV11Json as MaterialCatalog;
 
+/**
+ * Material catalog 1.2.0 (ADR-025) = every 1.1.0 entry unchanged + the boards of Dafna's Bazis
+ * families (MODEST: Kashemir from Kronospan #5981 and from UFA #01901). Used by the Bazis models.
+ */
+export const materialsV1_2: MaterialCatalog = materialsV12Json as MaterialCatalog;
+
 /** The wardrobe's current catalog (wardrobe 0.6.0 / 0.7.0). */
 export const currentCatalog: MaterialCatalog = materialsV1;
 
 /** Every material known to any current product (the UI looks decors up here). */
-export const allMaterials: MaterialCatalog = materialsV1_1;
+export const allMaterials: MaterialCatalog = materialsV1_2;
 
 const before = (a: string, b: string) => {
   const x = a.split('.').map(Number);
@@ -36,9 +43,10 @@ const before = (a: string, b: string) => {
 /**
  * The catalog a template was released with (its material ids live there). Archived: never edit
  * an entry, add one for every new template. Wardrobe: <0.6.0 -> 0.1.0, >=0.6.0 -> 1.0.0;
- * pedestal / desk 0.1.0 -> 1.1.0.
+ * pedestal / desk 0.1.0 -> 1.1.0; ADR-025 Bazis models -> 1.2.0.
  */
 export function catalogForTemplate(template: Template): MaterialCatalog {
+  if (template.bazis) return materialsV1_2;
   if (template.templateId === 'wardrobe') {
     if (before(template.templateVersion, '0.6.0')) return materialsV0;
     // D-26: from 0.13.0 the wardrobe stands on feet (metal_black, catalog 1.1.0 = 1.0.0 + more)

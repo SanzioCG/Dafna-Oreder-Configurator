@@ -306,7 +306,9 @@ export function pictogramOf(ref: string): Pictogram | null {
       return 'slide';
     case 'castor':
       return 'castor';
+    // ADR-025: the wardrobe's pull-out hanger (FSH001) is drawn as the rail
     case 'rail':
+    case 'hanger':
       return 'rail';
     case 'rail_holder':
       return 'rail_holder';
@@ -315,6 +317,15 @@ export function pictogramOf(ref: string): Pictogram | null {
     case 'connector':
       // a plastic wall plug; the rest are the eccentric connector systems (SamFix, JetFix)
       return ref.includes('dowel') ? 'wall_plug' : 'minifix';
+    // ADR-025: the MODEST items (feet, glides, handles, shelf pins, wooden dowels)
+    case 'foot':
+      return 'foot';
+    case 'handle':
+      return 'handle';
+    case 'shelf_pin':
+      return 'shelf_pin';
+    case 'dowel':
+      return 'dowel';
     default:
       return null;
   }

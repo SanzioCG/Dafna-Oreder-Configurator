@@ -1,0 +1,178 @@
+{
+  "templateId": "modest-desk",
+  "templateVersion": "1.0.0",
+  "params": {
+    "size": "800x750x465",
+    "decor": "kashemir"
+  },
+  "expected": {
+    "schemaVersion": "dafna-order/0.3-draft",
+    "productType": "desk",
+    "templateVersion": "1.0.0",
+    "catalogVersion": "1.2.0",
+    "params": {
+      "size": "800x750x465",
+      "decor": "kashemir"
+    },
+    "materials": {
+      "corpus": {
+        "id": "ldsp_kashemir_01901_16",
+        "kind": "ldsp",
+        "decorName": "decor.kashemir",
+        "code": "Кашемир 4.57 кв. УФА #01901",
+        "thicknessMm": 16,
+        "colorHex": "#bdb4aa",
+        "group": "plain",
+        "textureUrl": null,
+        "customerVisible": true,
+        "unconfirmed": true,
+        "note": "ADR-025 (2026-12-01): a MODEST board, as named in Dafna's Bazis files (docs/production/bazis/MODEST). Colour taken from the Bazis renders; no texture yet. The office links it to its 1C article on the manager page."
+      },
+      "doors": null,
+      "back": null
+    },
+    "doors": [],
+    "interior": [],
+    "dimensions": {
+      "widthMm": 800,
+      "heightMm": 750,
+      "depthMm": 465,
+      "carcassHeightMm": 745,
+      "carcassDepthMm": 465,
+      "backThicknessMm": 0,
+      "doorThicknessMm": 0,
+      "doorGapFrontMm": 0,
+      "plinthHeightMm": 0
+    },
+    "panels": [
+      {
+        "id": "worktop",
+        "role": "worktop",
+        "lengthMm": 800,
+        "widthMm": 465,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_01901_16",
+        "position": [400, 742, 232.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "столешница"
+      },
+      {
+        "id": "leg-left",
+        "role": "leg",
+        "lengthMm": 729,
+        "widthMm": 415,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_01901_16",
+        "position": [33, 369.5, 232.5],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_kashemir_huali_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "нога"
+      },
+      {
+        "id": "leg-right",
+        "role": "leg",
+        "lengthMm": 729,
+        "widthMm": 415,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_01901_16",
+        "position": [767, 369.5, 232.5],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_kashemir_huali_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_kashemir_huali_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "нога"
+      },
+      {
+        "id": "modesty",
+        "role": "modesty",
+        "lengthMm": 718,
+        "widthMm": 350,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_01901_16",
+        "position": [400, 559, 117],
+        "rotation": [90, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_kashemir_huali_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "царга"
+      }
+    ],
+    "rails": [],
+    "sections": [],
+    "issues": [],
+    "generatedAt": "1970-01-01T00:00:00.000Z"
+  }
+}

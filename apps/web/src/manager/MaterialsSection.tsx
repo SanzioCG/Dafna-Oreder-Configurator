@@ -1,4 +1,10 @@
-import { allMaterials, type Material, type MaterialTexture, type PriceList } from '@dafna/engine';
+import {
+  FAMILY_BOARDS,
+  allMaterials,
+  type Material,
+  type MaterialTexture,
+  type PriceList,
+} from '@dafna/engine';
 import { X } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
@@ -43,13 +49,20 @@ interface Row {
 }
 
 const usageOf = (m: Material) =>
-  m.kind === 'hdf' ? 'Orqa devor, tortma tagi' : m.kind === 'mdf' ? 'Fasad' : 'Korpus / fasad';
+  m.kind === 'hdf'
+    ? 'Orqa devor, tortma tagi'
+    : FAMILY_BOARDS.has(m.id)
+      ? 'Oila modellari (Bazis)'
+      : m.kind === 'mdf'
+        ? 'Fasad'
+        : 'Korpus / fasad';
 
 function rows(draft: CatalogDraft): Row[] {
   // D-35: of the built-in boards only the back panel (HDF) stays; the demo decors are gone -
-  // the boards come from 1C ("1C katalogi")
+  // the boards come from 1C ("1C katalogi"). ADR-025: + the boards of the family models (MODEST
+  // Kashemir), so the office links each to its 1C article
   const builtIn: Row[] = allMaterials.materials
-    .filter((m) => m.kind === 'hdf')
+    .filter((m) => m.kind === 'hdf' || FAMILY_BOARDS.has(m.id))
     .map((m) => ({
       key: m.id,
       id: m.id,

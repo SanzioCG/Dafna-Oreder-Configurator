@@ -6,9 +6,36 @@ import {
   type GenerateResult,
   type MaterialCatalog,
   type OrderDraft,
+  type OrderDraftMaterials,
+  type Panel,
   type Template,
 } from './types.js';
 import { SAME_AS_CORPUS } from './wardrobe.js';
+
+/**
+ * ADR-025: a Bazis model's materials from its boards: the corpus = the board with the most area
+ * (fronts and the back aside), the doors = the fronts' board, the back = the back's board.
+ */
+function bazisMaterials(result: GenerateResult, catalog: MaterialCatalog): OrderDraftMaterials {
+  const FRONTS = new Set(['door', 'drawer_front']);
+  const largest = (panels: Panel[]) => {
+    const area = new Map<string, number>();
+    for (const p of panels)
+      area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
+    const id = [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return id === undefined ? null : (getMaterial(catalog, id) ?? null);
+  };
+  const boards = result.panels.filter((p) => p.role !== 'frame');
+  return {
+    corpus: largest(
+      boards.filter(
+        (p) => !FRONTS.has(p.role) && p.role !== 'back' && !p.role.startsWith('drawer_'),
+      ),
+    ),
+    doors: largest(boards.filter((p) => FRONTS.has(p.role))),
+    back: largest(boards.filter((p) => p.role === 'back')),
+  };
+}
 
 export interface OrderDraftOptions {
   template?: Template;
@@ -42,13 +69,15 @@ export function toOrderDraft(
     templateVersion: template.templateVersion,
     catalogVersion: catalog.catalogVersion,
     params: resolved,
-    materials: {
-      corpus: getMaterial(catalog, resolved.corpusMaterial) ?? null,
-      doors: hasDoors ? (getMaterial(catalog, doorMaterialId) ?? null) : null,
-      back: hasBack
-        ? (getMaterial(catalog, getStringConstant(template, 'backMaterial')) ?? null)
-        : null,
-    },
+    materials: template.bazis
+      ? bazisMaterials(result, catalog)
+      : {
+          corpus: getMaterial(catalog, resolved.corpusMaterial) ?? null,
+          doors: hasDoors ? (getMaterial(catalog, doorMaterialId) ?? null) : null,
+          back: hasBack
+            ? (getMaterial(catalog, getStringConstant(template, 'backMaterial')) ?? null)
+            : null,
+        },
     doors: result.sections.map((s) => ({
       sectionIndex: s.index,
       type: s.doorType,
