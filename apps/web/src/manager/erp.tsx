@@ -1,7 +1,7 @@
 import { hardwareV1, type PriceList } from '@dafna/engine';
 import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
-import { EDGE_BAND_KEY, defaultSheet } from './model';
+import { EDGE_BAND_KEY, defaultSheet, sheetFromName } from './model';
 
 /**
  * D-30: Dafna's 1C on the manager page. Dafna takes only part of 1C (laminate, chipboard, some
@@ -353,7 +353,12 @@ export function applyErpPrices(
     if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
     else if (hardwareIds.has(id)) next.hardware[id] = som;
     else {
-      const sheet = next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) };
+      // founder 2026-12-01: the sheet size comes from 1C too - from the item's name ("4.57 кв",
+      // "5,796", "2800*2070"); a name that states none keeps the size the board has
+      const sheet = {
+        ...(next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) }),
+        ...sheetFromName(p.name),
+      };
       const price = PER_M2.test(p.unit)
         ? Math.round((som * sheet.lengthMm * sheet.widthMm) / 1e6)
         : som;

@@ -16,6 +16,7 @@ import {
   NEW_HARDWARE,
   NEW_MATERIAL,
   money,
+  sheetFromName,
   type CatalogDraft,
   type HardwareDraft,
   type MaterialDraft,
@@ -95,15 +96,7 @@ export function guessFromName(name: string): {
     ? 'wood'
     : 'plain';
   // the sheet size from the 1C name: "5,0325" m² = 2750 × 1830, "5,796" = 2800 × 2070, …
-  const sheet = /5[.,]796|2800\s*[*x×]\s*2070|2[.,]8\s*[*x×]\s*2[.,]07/i.test(name)
-    ? { lengthMm: 2800, widthMm: 2070 }
-    : /5[.,]0325|2750\s*[*x×]\s*1830/i.test(name)
-      ? { lengthMm: 2750, widthMm: 1830 }
-      : /4[.,]575|2500\s*[*x×]\s*1830/i.test(name)
-        ? { lengthMm: 2500, widthMm: 1830 }
-        : /2[.,]8\s*[*x×]\s*1[.,]22|2800\s*[*x×]\s*1220/i.test(name)
-          ? { lengthMm: 2800, widthMm: 1220 }
-          : { lengthMm: 2800, widthMm: 2070 };
+  const sheet = sheetFromName(name) ?? { lengthMm: 2800, widthMm: 2070 };
   return { kind, thicknessMm, brand, softClose, group, sheet };
 }
 

@@ -71,6 +71,37 @@ export const EDGE_BAND_KEY = 'edge_band';
 
 export const money = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
+type Sheet = { lengthMm: number; widthMm: number };
+
+/** a sheet's area in a 1C name (m², as Dafna writes it) -> its size */
+const SHEET_AREAS: [RegExp, Sheet][] = [
+  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
+  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
+  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
+  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
+  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
+  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }],
+];
+
+/**
+ * A board's sheet size from its 1C name, as Dafna writes it there: the size ("2800*2070",
+ * "2,8×2,07") or the sheet's area in m² ("5,796", "4.57 кв"); null when the name states none.
+ */
+export function sheetFromName(name: string): Sheet | null {
+  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
+  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
+  const size = mm
+    ? [Number(mm[1]), Number(mm[2])]
+    : m
+      ? [Number(`${m[1]}.${m[2]}`) * 1000, Number(`${m[3]}.${m[4]}`) * 1000]
+      : null;
+  if (size && size.every((v) => v >= 500 && v <= 4000))
+    return { lengthMm: Math.max(size[0]!, size[1]!), widthMm: Math.min(size[0]!, size[1]!) };
+  for (const [re, sheet] of SHEET_AREAS)
+    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
+  return null;
+}
+
 /** the sheet size GibLab assumes (server/giblab.ts sheetSize): EGGER and HDF/MDF 2800 × 2070,
  * other chipboard 2750 × 1830 — the manager corrects it per board */
 export const defaultSheet = (id: string) => {
