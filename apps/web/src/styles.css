@@ -3666,18 +3666,20 @@ p {
     border-radius: var(--radius-pill);
     padding: var(--space-3) var(--space-5);
   }
+  /* D-67: the two buttons under "Tasdiqlash" share a row while both labels fit, else each takes
+     its own row (on a 1024 px screen "Savatga qo'shish va yana tanlash" ran over its neighbour) */
   .review-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: auto;
   }
   .review-actions .btn {
-    width: 100%;
-    min-width: 0;
+    flex: 1 1 0;
+    min-width: max-content;
   }
   .review-actions .btn-success {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
 }
 
