@@ -23,7 +23,8 @@ describe('formatting', () => {
     expect(formatLength(644, 'cm', 'см')).toBe('64 см');
     expect(formatLength(1360, 'mm', 'mm')).toBe('1360 mm');
     expect(formatLength(337.5, 'mm', 'mm')).toBe('337,5 mm');
-    expect(formatSize(1360, 1900, 600, 'cm', 'sm')).toBe('136 × 190 × 60 sm');
+    // founder 2026-12-01: written width × depth × height
+    expect(formatSize(1360, 1900, 600, 'cm', 'sm')).toBe('136 × 60 × 190 sm');
   });
 });
 

@@ -119,7 +119,7 @@ export function SizeStep({ mode, config }: { mode: Mode; config: Configurator })
                 aria-checked
                 className="segment chip active size-chip"
               >
-                {(['width', 'height', 'depth'] as const)
+                {(['width', 'depth', 'height'] as const)
                   .map((k) => toDisplay(Number(config.params[k]), units))
                   .join(' × ')}{' '}
                 {unit}

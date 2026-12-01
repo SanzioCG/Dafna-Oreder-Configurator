@@ -68,7 +68,8 @@ export function formatSize(
   unitLabel: string,
 ): string {
   const n = (mm: number) => formatLength(mm, units, '').trim();
-  return `${n(w)} × ${n(h)} × ${n(d)} ${unitLabel}`;
+  // founder 2026-12-01: written as Dafna writes it - width × depth × height
+  return `${n(w)} × ${n(d)} × ${n(h)} ${unitLabel}`;
 }
 
 export interface DimVisibility {

@@ -12,7 +12,8 @@ export const COLUMNS: { key: keyof LeadRecord; header: string }[] = [
   { key: 'firstName', header: 'Ism' },
   { key: 'lastName', header: 'Familiya' },
   { key: 'phone', header: 'Telefon' },
-  { key: 'sizeMm', header: "O'lcham W×H×D mm" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: 'sizeMm', header: "O'lcham E×Ch×B mm" },
   { key: 'corpus', header: 'Korpus' },
   { key: 'door', header: 'Eshik' },
   { key: 'sections', header: 'Qismlar + ichki' },

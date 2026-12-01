@@ -105,6 +105,7 @@ export {
   sheetCounts,
   sheetSizeOf,
   type BomLine,
+  type ErpSync,
   type HardwareCatalog,
   type HardwareItem,
   type PriceList,

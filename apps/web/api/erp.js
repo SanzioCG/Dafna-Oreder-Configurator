@@ -450,11 +450,11 @@ var require_strings = __commonJS({
     exports.toCodePoint = function(character) {
       return character.codePointAt(0);
     };
-    exports.toHexStringOfMinLength = function(num, minLength) {
-      return exports.padStart(num.toString(16), minLength, "0").toUpperCase();
+    exports.toHexStringOfMinLength = function(num2, minLength) {
+      return exports.padStart(num2.toString(16), minLength, "0").toUpperCase();
     };
-    exports.toHexString = function(num) {
-      return exports.toHexStringOfMinLength(num, 2);
+    exports.toHexString = function(num2) {
+      return exports.toHexStringOfMinLength(num2, 2);
     };
     exports.charFromCode = function(code) {
       return String.fromCharCode(code);
@@ -884,25 +884,25 @@ var require_numbers = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.bytesFor = exports.sizeInBytes = exports.numberToString = void 0;
-    exports.numberToString = function(num) {
-      var numStr = String(num);
-      if (Math.abs(num) < 1) {
-        var e = parseInt(num.toString().split("e-")[1]);
+    exports.numberToString = function(num2) {
+      var numStr = String(num2);
+      if (Math.abs(num2) < 1) {
+        var e = parseInt(num2.toString().split("e-")[1]);
         if (e) {
-          var negative = num < 0;
+          var negative = num2 < 0;
           if (negative)
-            num *= -1;
-          num *= Math.pow(10, e - 1);
-          numStr = "0." + new Array(e).join("0") + num.toString().substring(2);
+            num2 *= -1;
+          num2 *= Math.pow(10, e - 1);
+          numStr = "0." + new Array(e).join("0") + num2.toString().substring(2);
           if (negative)
             numStr = "-" + numStr;
         }
       } else {
-        var e = parseInt(num.toString().split("+")[1]);
+        var e = parseInt(num2.toString().split("+")[1]);
         if (e > 20) {
           e -= 20;
-          num /= Math.pow(10, e);
-          numStr = num.toString() + new Array(e + 1).join("0");
+          num2 /= Math.pow(10, e);
+          numStr = num2.toString() + new Array(e + 1).join("0");
         }
       }
       return numStr;
@@ -16257,11 +16257,11 @@ var require_objects2 = __commonJS({
     exports.asPDFName = function(name) {
       return name instanceof core_1.PDFName ? name : core_1.PDFName.of(name);
     };
-    exports.asPDFNumber = function(num) {
-      return num instanceof core_1.PDFNumber ? num : core_1.PDFNumber.of(num);
+    exports.asPDFNumber = function(num2) {
+      return num2 instanceof core_1.PDFNumber ? num2 : core_1.PDFNumber.of(num2);
     };
-    exports.asNumber = function(num) {
-      return num instanceof core_1.PDFNumber ? num.asNumber() : num;
+    exports.asNumber = function(num2) {
+      return num2 instanceof core_1.PDFNumber ? num2.asNumber() : num2;
     };
   }
 });
@@ -22094,8 +22094,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64(num) {
-        return lookup[num >> 18 & 63] + lookup[num >> 12 & 63] + lookup[num >> 6 & 63] + lookup[num & 63];
+      function tripletToBase64(num2) {
+        return lookup[num2 >> 18 & 63] + lookup[num2 >> 12 & 63] + lookup[num2 >> 6 & 63] + lookup[num2 & 63];
       }
       function encodeChunk(uint8, start, end) {
         var tmp;
@@ -42465,12 +42465,12 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs = new Uint16Array(16);
-      function tinf_build_tree(t3, lengths2, off2, num) {
+      function tinf_build_tree(t3, lengths2, off2, num2) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
           t3.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           t3.table[lengths2[off2 + i2]]++;
         }
         t3.table[0] = 0;
@@ -42478,7 +42478,7 @@ var require_fontkit_umd = __commonJS({
           offs[i2] = sum;
           sum += t3.table[i2];
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           if (lengths2[off2 + i2]) t3.trans[offs[lengths2[off2 + i2]]++] = i2;
         }
       }
@@ -42491,15 +42491,15 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits(d, num, base) {
-        if (!num) return base;
+      function tinf_read_bits(d, num2, base) {
+        if (!num2) return base;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num;
-        d.tag >>>= num;
-        d.bitcount -= num;
+        var val = d.tag & 65535 >>> 16 - num2;
+        d.tag >>>= num2;
+        d.bitcount -= num2;
         return val + base;
       }
       function tinf_decode_symbol(d, t3) {
@@ -42522,7 +42522,7 @@ var require_fontkit_umd = __commonJS({
       }
       function tinf_decode_trees(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num, length;
+        var i2, num2, length;
         hlit = tinf_read_bits(d, 5, 257);
         hdist = tinf_read_bits(d, 5, 1);
         hclen = tinf_read_bits(d, 4, 4);
@@ -42534,27 +42534,27 @@ var require_fontkit_umd = __commonJS({
           lengths[clcidx[i2]] = clen;
         }
         tinf_build_tree(code_tree, lengths, 0, 19);
-        for (num = 0; num < hlit + hdist; ) {
+        for (num2 = 0; num2 < hlit + hdist; ) {
           var sym = tinf_decode_symbol(d, code_tree);
           switch (sym) {
             case 16:
-              var prev = lengths[num - 1];
+              var prev = lengths[num2 - 1];
               for (length = tinf_read_bits(d, 2, 3); length; --length) {
-                lengths[num++] = prev;
+                lengths[num2++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits(d, 3, 3); length; --length) {
-                lengths[num++] = 0;
+                lengths[num2++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits(d, 7, 11); length; --length) {
-                lengths[num++] = 0;
+                lengths[num2++] = 0;
               }
               break;
             default:
-              lengths[num++] = sym;
+              lengths[num2++] = sym;
               break;
           }
         }
@@ -46935,26 +46935,26 @@ var require_fontkit_umd = __commonJS({
       };
       var getNumericValue = function getNumericValue2(codePoint) {
         var val = trie.get(codePoint);
-        var num = val & NUMBER_MASK;
-        if (num === 0) {
+        var num2 = val & NUMBER_MASK;
+        if (num2 === 0) {
           return null;
-        } else if (num <= 50) {
-          return num - 1;
-        } else if (num < 480) {
-          var numerator = (num >> 4) - 12;
-          var denominator = (num & 15) + 1;
+        } else if (num2 <= 50) {
+          return num2 - 1;
+        } else if (num2 < 480) {
+          var numerator = (num2 >> 4) - 12;
+          var denominator = (num2 & 15) + 1;
           return numerator / denominator;
-        } else if (num < 768) {
-          val = (num >> 5) - 14;
-          var exp = (num & 31) + 2;
+        } else if (num2 < 768) {
+          val = (num2 >> 5) - 14;
+          var exp = (num2 & 31) + 2;
           while (exp > 0) {
             val *= 10;
             exp--;
           }
           return val;
         } else {
-          val = (num >> 2) - 191;
-          var _exp = (num & 3) + 1;
+          val = (num2 >> 2) - 191;
+          var _exp = (num2 & 3) + 1;
           while (_exp > 0) {
             val *= 60;
             _exp--;
@@ -54904,12 +54904,12 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs$1 = new Uint16Array(16);
-      function tinf_build_tree$1(t3, lengths2, off2, num) {
+      function tinf_build_tree$1(t3, lengths2, off2, num2) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
           t3.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           t3.table[lengths2[off2 + i2]]++;
         }
         t3.table[0] = 0;
@@ -54917,7 +54917,7 @@ var require_fontkit_umd = __commonJS({
           offs$1[i2] = sum;
           sum += t3.table[i2];
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           if (lengths2[off2 + i2]) t3.trans[offs$1[lengths2[off2 + i2]]++] = i2;
         }
       }
@@ -54930,15 +54930,15 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits$1(d, num, base) {
-        if (!num) return base;
+      function tinf_read_bits$1(d, num2, base) {
+        if (!num2) return base;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num;
-        d.tag >>>= num;
-        d.bitcount -= num;
+        var val = d.tag & 65535 >>> 16 - num2;
+        d.tag >>>= num2;
+        d.bitcount -= num2;
         return val + base;
       }
       function tinf_decode_symbol$1(d, t3) {
@@ -54961,7 +54961,7 @@ var require_fontkit_umd = __commonJS({
       }
       function tinf_decode_trees$1(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num, length;
+        var i2, num2, length;
         hlit = tinf_read_bits$1(d, 5, 257);
         hdist = tinf_read_bits$1(d, 5, 1);
         hclen = tinf_read_bits$1(d, 4, 4);
@@ -54973,27 +54973,27 @@ var require_fontkit_umd = __commonJS({
           lengths$1[clcidx$1[i2]] = clen;
         }
         tinf_build_tree$1(code_tree$1, lengths$1, 0, 19);
-        for (num = 0; num < hlit + hdist; ) {
+        for (num2 = 0; num2 < hlit + hdist; ) {
           var sym = tinf_decode_symbol$1(d, code_tree$1);
           switch (sym) {
             case 16:
-              var prev = lengths$1[num - 1];
+              var prev = lengths$1[num2 - 1];
               for (length = tinf_read_bits$1(d, 2, 3); length; --length) {
-                lengths$1[num++] = prev;
+                lengths$1[num2++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits$1(d, 3, 3); length; --length) {
-                lengths$1[num++] = 0;
+                lengths$1[num2++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits$1(d, 7, 11); length; --length) {
-                lengths$1[num++] = 0;
+                lengths$1[num2++] = 0;
               }
               break;
             default:
-              lengths$1[num++] = sym;
+              lengths$1[num2++] = sym;
               break;
           }
         }
@@ -55268,8 +55268,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64$1(num) {
-        return lookup$1[num >> 18 & 63] + lookup$1[num >> 12 & 63] + lookup$1[num >> 6 & 63] + lookup$1[num & 63];
+      function tripletToBase64$1(num2) {
+        return lookup$1[num2 >> 18 & 63] + lookup$1[num2 >> 12 & 63] + lookup$1[num2 >> 6 & 63] + lookup$1[num2 & 63];
       }
       function encodeChunk$1(uint8, start, end) {
         var tmp;
@@ -61480,6 +61480,7 @@ var materialsV0 = materials_v0_default;
 var materialsV1 = materials_v1_default;
 var materialsV1_1 = materials_v1_1_default;
 var materialsV1_2 = materials_v1_2_default;
+var allMaterials = materialsV1_2;
 var materialFallback = null;
 function getMaterial(catalog, id) {
   if (typeof id !== "string") return void 0;
@@ -80701,8 +80702,1225 @@ var TEMPLATE_CATALOG = {
   "0.16.0": materialsV1_1.catalogVersion
 };
 
+// ../../packages/engine/catalog/hardware.v1.json
+var hardware_v1_default = {
+  hardwareVersion: "1.2.1",
+  items: [
+    {
+      id: "slide_strax_ball",
+      kind: "slide",
+      brand: "Strax",
+      nameKey: "hw.slide_strax_ball",
+      softClose: false,
+      unit: "pair",
+      unconfirmed: true,
+      note: "Ball-bearing drawer slides (pair). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy",
+      slideMount: "side"
+    },
+    {
+      id: "slide_hettich_quadro",
+      kind: "slide",
+      brand: "Hettich",
+      nameKey: "hw.slide_hettich_quadro",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: true,
+      note: "Concealed soft-close drawer runners (pair). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy",
+      slideMount: "under"
+    },
+    {
+      id: "hinge_strax",
+      kind: "hinge",
+      brand: "Strax",
+      nameKey: "hw.hinge_strax",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Cup hinge 35 mm. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy"
+    },
+    {
+      id: "hinge_hettich_sensys",
+      kind: "hinge",
+      brand: "Hettich",
+      nameKey: "hw.hinge_hettich_sensys",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Cup hinge with integrated soft close. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy"
+    },
+    {
+      id: "castor_standard",
+      kind: "castor",
+      brand: "Standard",
+      nameKey: "hw.castor_standard",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Office pedestal castor. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "lift_frame_2leg",
+      kind: "lift_frame",
+      brand: "Standard",
+      nameKey: "hw.lift_frame_2leg",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Electric 2-leg sit-stand desk frame. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "rail_oval_25",
+      kind: "rail",
+      brand: "Standard",
+      nameKey: "hw.rail_oval_25",
+      softClose: false,
+      unit: "m",
+      unconfirmed: true,
+      note: "Wardrobe hanging rail (per metre). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "rail_holder",
+      kind: "rail_holder",
+      brand: "Standard",
+      nameKey: "hw.rail_holder",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Rail end holder (2 per rail). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "hinge_samet_master_0",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 0 mm",
+      model: "Master 0 mm",
+      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 0MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 0MM 48AX NI",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.944,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Full overlay (door on an outer side panel)."
+    },
+    {
+      id: "hinge_samet_master_18",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 18 mm",
+      model: "Master 18 mm",
+      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 18MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 18MM 48AX NI",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.943,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Inset (vkladnoy) door."
+    },
+    {
+      id: "hinge_samet_master_8",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 8 mm",
+      model: "Master 8 mm",
+      erpName: "",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Half overlay (door on a partition). NOT in the stock report - Dafna to confirm which hinge it uses; priced as the 0 mm hinge meanwhile."
+    },
+    {
+      id: "plate_samet_5",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka 5 mm",
+      model: "Montaj planka 5 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER/IMPRO/INVO 3D 5\u043C\u043C/5MM ADJUSTABLE MOUNTING PLATE",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.16,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). One per hinge (which plate per hinge: Dafna to confirm)."
+    },
+    {
+      id: "plate_samet_7",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka 7 mm",
+      model: "Montaj planka 7 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C/7MM ADJUSTABLE MOUNTING PLATE",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.18,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "plate_samet_euro_5",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka EURO 5 mm",
+      model: "Montaj planka EURO 5 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 5 \u043C\u043C 6,3x14/5MM ADJUSTABLE MOUNTING PLATE EURO",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.223,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "plate_samet_euro_7",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka EURO 7 mm",
+      model: "Montaj planka EURO 7 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C 6,3x14/7MM ADJUSTABLE MOUNTING PLATE EURO",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.244,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "slide_samet_so_ball",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet SO Class",
+      model: "SO Class",
+      erpName: "\u0428\u0430\u0440\u0438\u043A. \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED 46-300\u2026450",
+      softClose: false,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 4.45,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "side"
+    },
+    {
+      id: "slide_samet_so_soft",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet SO Class Soft Close",
+      model: "SO Class Soft Close",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED SOFT CLOSE 46-300\u2026450",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 6.56,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing with soft close, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "side"
+    },
+    {
+      id: "slide_samet_smart",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Smart Slide",
+      model: "Smart Slide",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u0432\u044B\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F Smart Slide \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 350/400\u043C\u043C/SMSLD FULL OILB FULL EXTENSION SY",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 11.288,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, full extension, soft close, 350 / 400 mm; with the SmartLock left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "slide_samet_slidea",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Slidea",
+      model: "Slidea",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F LOCK FIX (18 \u043C\u043C) Slidea 450 \u043C\u043C/SLIDEA 450 MM SINGLE EXTENSION SOFT CLOSE LOCK-FIX 18MM",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 4.663,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, single extension, soft close, 435 / 450 mm; with the LOCK FIX left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "slide_samet_slidea_pin",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Slidea Pin Fix 435",
+      model: "Slidea Pin Fix 435",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F PIN FIX (18 \u043C\u043C) Slidea 435 \u043C\u043C/SLIDEA 435 MM SINGLE EXTENSION SOFT CLOSE PIN-FIX 18MM",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 4.765,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "smartlock_left",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet SmartLock chap",
+      model: "SmartLock chap",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043B\u0435\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, LEFT (120)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.47,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "smartlock_right",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet SmartLock o'ng",
+      model: "SmartLock o'ng",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043F\u0440\u0430\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, RIGHT (120)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.47,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "slidea_lock_left",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet Lock Fix chap",
+      model: "Lock Fix chap",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043B\u0435\u0432\u0430\u044F/SLIDEA LOCK L",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.355,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "slidea_lock_right",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet Lock Fix o'ng",
+      model: "Lock Fix o'ng",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043F\u0440\u0430\u0432\u0430\u044F/SLIDEA LOCK R",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.355,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "sliding_samet_smt75_roller",
+      kind: "sliding",
+      brand: "Samet",
+      nameKey: "Samet SMT 75 T mexanizm (1 eshik)",
+      model: "SMT 75 T mexanizm (1 eshik)",
+      erpName: "SMT 75 T \u0420\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C/75 KG ADJUSTABLE SLIDING DOOR SYSTEM SINGLE ROLLER",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 3.81,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "sliding_samet_rail_3m",
+      kind: "sliding",
+      brand: "Samet",
+      nameKey: "Samet Alyumin profil 3 m (75 kg)",
+      model: "Alyumin profil 3 m (75 kg)",
+      erpName: "75 \u043A\u0433 - \u041D\u0438\u0436\u043D\u0438\u0439 \u0445\u043E\u0434\u043E\u0432\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0438\u0437 \u0430\u043B\u044E\u043C\u0438\u043D\u0438\u044F 10-12 3 M/75 KG ALU SINGLE LOWER/UPPER RAIL 10-12\xB5 3M",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.1,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_jetfix_34",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet JetFix 34 mm \xD88",
+      model: "JetFix 34 mm \xD88",
+      erpName: "JetFix, \u0434\u044E\u0431\u0435\u043B\u044C+\u043C\u0443\u0444\u0442\u0430 \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \xD88X11, \u0434\u043B\u0438\u043D\u043E\u0439 34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0446\u0438\u043D\u043A/Jetfix 34 mm \xD88 X11 + Bolt",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.042,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_bolt_zinc",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix bolt M6x34 (sink)",
+      model: "SamFix bolt M6x34 (sink)",
+      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0426\u0438\u043D\u043A/Sam-Fix Bolt M6X34 mm Milled ZINC",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.034,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_bolt",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix bolt M6x34",
+      model: "SamFix bolt M6x34",
+      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C,/Sam-Fix Bolt M6X34 mm Milled Not Plated",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.026,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_sleeve_10",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix plastik mufta \xD810x10",
+      model: "SamFix plastik mufta \xD810x10",
+      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD810x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X10X10 PLS. CH",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.012,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_sleeve_8",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix plastik mufta \xD88x10",
+      model: "SamFix plastik mufta \xD88x10",
+      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD88x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X 8 X 10 PLS. CH",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.011,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_cam",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix ekssentrik \xD815x12",
+      model: "SamFix ekssentrik \xD815x12",
+      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, /SAM-FIX CAM DIA 15 x 12",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.057,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_cam_zinc",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix ekssentrik \xD815x12 (sink)",
+      model: "SamFix ekssentrik \xD815x12 (sink)",
+      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, \u0446\u0438\u043D\u043A/SAM-FIX CAM DIA 15 x 12 ZINC",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.064,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_mesan_dowel_m6",
+      kind: "connector",
+      brand: "Mesan",
+      nameKey: "Mesan Plastik dyubel M6 10x10",
+      model: "Plastik dyubel M6 10x10",
+      erpName: "\u0414\u044E\u0431\u0435\u043B\u044C \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u044B\u0439 \u041C6 10x10\u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.02,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "screw_confirmat_6_2x50",
+      kind: "screw",
+      brand: "",
+      nameKey: "Konfirmat 6,2x50",
+      model: "Konfirmat 6,2x50",
+      erpName: "\u0412\u0438\u043D\u0442 \u043A\u043E\u043D\u0444\u0438\u0440\u043C\u0430\u0442 6,2x50\u043C\u043C \u0446\u0438\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.753,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "screw_4x16",
+      kind: "screw",
+      brand: "",
+      nameKey: "Mebel samorezi 4x16",
+      model: "Mebel samorezi 4x16",
+      erpName: "\u0421\u0430\u043C\u043E\u0440\u0435\u0437 \u043C\u0435\u0431\u0435\u043B\u044C\u043D\u044B\u0439 4x16\u043C\u043C \u0446\u044B\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 3.795,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "screw_3_5x30",
+      kind: "screw",
+      brand: "",
+      nameKey: "Shurup 3,5x30",
+      model: "Shurup 3,5x30",
+      erpName: "\u0428\u0443\u0440\u0443\u043F\u044B \u0434\u043B\u044F \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F 3,5x30\u043C\u043C \u0424\u043E\u0441\u0444\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.38,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "foot_bingo_20",
+      kind: "foot",
+      brand: "",
+      nameKey: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
+      model: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "glide_white_5",
+      kind: "foot",
+      brand: "",
+      nameKey: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
+      model: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "handle_rim_160",
+      kind: "handle",
+      brand: "",
+      nameKey: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
+      model: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: `ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C" (12, 13: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C" FR014); one handle until the office says otherwise.`
+    },
+    {
+      id: "hanger_pullout_350",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "shelf_pin_kp003",
+      kind: "shelf_pin",
+      brand: "",
+      nameKey: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
+      model: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "production",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "dowel_wood_8x40",
+      kind: "dowel",
+      brand: "",
+      nameKey: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
+      model: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "production",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    }
+  ],
+  brands: {
+    slide: {
+      strax: "slide_strax_ball",
+      hettich: "slide_hettich_quadro",
+      samet_ball: "slide_samet_so_ball",
+      samet_soft: "slide_samet_so_soft",
+      samet_smart: "slide_samet_smart",
+      samet_slidea: "slide_samet_slidea"
+    },
+    hinge: {
+      strax: "hinge_strax",
+      hettich: "hinge_hettich_sensys",
+      samet: "hinge_samet_master_0"
+    }
+  },
+  hingeRule: [
+    {
+      maxDoorHeightMm: 900,
+      count: 2
+    },
+    {
+      maxDoorHeightMm: 1600,
+      count: 3
+    },
+    {
+      maxDoorHeightMm: 2e3,
+      count: 4
+    },
+    {
+      maxDoorHeightMm: 2600,
+      count: 5
+    }
+  ],
+  hingeRuleNote: "Hinges per leaf by height (fitting makers' usual table: <=900: 2, <=1600: 3, <=2000: 4, <=2600: 5). D-15: the count is the larger of the height rule and the weight rule.",
+  hingeWeightRule: [
+    {
+      maxDoorWeightKg: 6,
+      count: 2
+    },
+    {
+      maxDoorWeightKg: 12,
+      count: 3
+    },
+    {
+      maxDoorWeightKg: 17,
+      count: 4
+    },
+    {
+      maxDoorWeightKg: 22,
+      count: 5
+    }
+  ],
+  hingeWeightRuleNote: "D-15: hinges by door weight (handles included). Blum: 4-6 kg -> 2 hinges, 6-12 kg -> 3 (blum.com 'Number of hinges'); 17 / 22 kg steps follow the usual maker diagrams; Hettich Sensys: max. 22 kg door weight per hinge family table. A guide only - Dafna to confirm.",
+  hingeExtraAboveWidthMm: 600,
+  hingeExtraNote: "Blum: the weight values apply to doors up to 600 mm wide; wider (up to 650 mm) need one more hinge.",
+  boardDensityKgM3: {
+    ldsp: 680,
+    mdf: 760,
+    hdf: 850,
+    metal: 7850
+  },
+  boardDensityNote: "Assumed board densities for the door weight (chipboard ~650-700, MDF ~750-800 kg/m3); unconfirmed until Dafna's supplier data.",
+  hingeByMount: {
+    samet: {
+      full_overlay: "hinge_samet_master_0",
+      half_overlay: "hinge_samet_master_8",
+      inset: "hinge_samet_master_18"
+    }
+  },
+  hingePlate: {
+    samet: "plate_samet_5"
+  },
+  slideExtras: {
+    samet_smart: ["smartlock_left", "smartlock_right"],
+    samet_slidea: ["slidea_lock_left", "slidea_lock_right"]
+  },
+  hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
+};
+
+// ../../packages/engine/catalog/pricelist.demo.json
+var pricelist_demo_default = {
+  priceListVersion: "demo-2026-11",
+  currency: "UZS",
+  demo: true,
+  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm.",
+  boardPerM2: {
+    ldsp: 95e3,
+    mdf: 21e4,
+    hdf: 3e4
+  },
+  boardPerM2ByThickness: {
+    "22": 14e4,
+    "25": 155e3
+  },
+  boardPerM2ById: {},
+  edgePerM: 3500,
+  hardware: {
+    slide_strax_ball: 45e3,
+    slide_hettich_quadro: 18e4,
+    hinge_strax: 12e3,
+    hinge_hettich_sensys: 55e3,
+    castor_standard: 2e4,
+    lift_frame_2leg: 24e5,
+    rail_oval_25: 3e4,
+    rail_holder: 8e3,
+    hinge_samet_master_0: 12200,
+    hinge_samet_master_18: 12200,
+    hinge_samet_master_8: 12200,
+    plate_samet_5: 2100,
+    plate_samet_7: 2300,
+    plate_samet_euro_5: 2900,
+    plate_samet_euro_7: 3100,
+    slide_samet_so_ball: 57400,
+    slide_samet_so_soft: 84600,
+    slide_samet_smart: 145600,
+    slide_samet_slidea: 60200,
+    slide_samet_slidea_pin: 61500,
+    smartlock_left: 6100,
+    smartlock_right: 6100,
+    slidea_lock_left: 4600,
+    slidea_lock_right: 4600,
+    sliding_samet_smt75_roller: 49100,
+    sliding_samet_rail_3m: 27100,
+    conn_samet_jetfix_34: 500,
+    conn_samet_samfix_bolt_zinc: 400,
+    conn_samet_samfix_bolt: 300,
+    conn_samet_samfix_sleeve_10: 200,
+    conn_samet_samfix_sleeve_8: 100,
+    conn_samet_samfix_cam: 700,
+    conn_samet_samfix_cam_zinc: 800,
+    conn_mesan_dowel_m6: 300,
+    screw_confirmat_6_2x50: 35500,
+    screw_4x16: 49e3,
+    screw_3_5x30: 30700,
+    foot_bingo_20: 3e3,
+    glide_white_5: 1e3,
+    handle_rim_160: 15e3,
+    hanger_pullout_350: 6e4,
+    shelf_pin_kp003: 300,
+    dowel_wood_8x40: 200
+  },
+  laborPerM2: 35e3,
+  wasteFactor: 1.15,
+  markupPct: 25,
+  roundTo: 1e3,
+  usdRate: 12900
+};
+
+// ../../packages/engine/src/bom.ts
+var hardwareV1 = hardware_v1_default;
+var priceListDemo = pricelist_demo_default;
+
 // server/assemblyPdf.ts
 var import_pdf_lib2 = __toESM(require_cjs(), 1);
+
+// src/i18n/uz.ts
+var uz = {
+  "app.brand": "Dafna",
+  "app.title": "Shkaf konfiguratori",
+  "lang.label": "Til",
+  "lang.uz": "O'zbekcha",
+  "lang.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "theme.dark": "Tungi rejim",
+  "mode.staff": "Xodim rejimi",
+  "step.size": "Joy",
+  "step.color": "Rang",
+  "step.interior": "Ichki",
+  "step.doors": "Eshiklar",
+  "step.hardware": "Mexanizmlar",
+  "step.review": "Ko'rib chiqish",
+  "step.comingSoon": "Tez orada",
+  "start.title": "Shkafingizni tanlang",
+  "start.hint": "Tayyor modeldan boshlang \u2014 keyin o'lcham, rang va ichini o'zgartirasiz.",
+  "start.choose": "Tanlash",
+  "start.scratch": "Noldan boshlash",
+  "model.compact": "Ixcham",
+  "model.classic": "Klassik",
+  "model.wide": "Keng",
+  "model.large": "Katta",
+  "step.size.title": "Shkaf qayerga turadi?",
+  "step.size.hint": "Devor kengligini o'lchang",
+  "step.color.title": "Rangni tanlang",
+  "step.color.hint": "Shkaf va eshiklar uchun rang tanlang.",
+  "step.interior.title": "Ichida nima saqlaysiz?",
+  "step.interior.hint": "Qismni tanlang (yoki modelda bosing), so'ng nima saqlashingizni tanlang.",
+  "step.doors.title": "Eshiklarni tanlang",
+  "step.doors.hint": "Eshik turi barcha bo'limlar uchun. Ichini ko'rish uchun eshiklarni oching.",
+  "present.title": "Ajoyib tanlov!",
+  "present.subtitle": "Siz o'z shkafingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.subtitle.pedestal": "Siz o'z tumbangiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.subtitle.desk": "Siz o'z stolingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.skip": "O'tkazib yuborish",
+  "present.corpus": "Korpus",
+  "present.door": "Eshik",
+  "present.edit": "Konfiguratsiyani tahrirlash",
+  "present.confirm": "Konfiguratsiyani tasdiqlash",
+  "summary.title": "Sizning shkafingiz",
+  "summary.size": "O'lcham",
+  "summary.sectionsRow": "Bo'limlar",
+  "summary.sectionsValue": "{count} ta: {list}",
+  "summary.change": "o'zgartirish",
+  "contact.title": "Aloqa ma'lumotlari",
+  "contact.subtitle": "Menejerimiz siz bilan bog'lanib, buyurtmani tasdiqlaydi.",
+  "contact.firstName": "Ism",
+  "contact.lastName": "Familiya",
+  "contact.optional": "ixtiyoriy",
+  "contact.phone": "Telefon raqami",
+  "contact.consent": "Shaxsiy ma'lumotlarimni qayta ishlashga roziman",
+  "contact.consentMore": "Batafsil",
+  "contact.consentTitle": "Shaxsiy ma'lumotlarni qayta ishlash",
+  "contact.consentText": "Ismingiz va telefon raqamingiz faqat shu arizani ko'rib chiqish va siz bilan bog'lanish uchun Dafna tomonidan ishlatiladi. (Matn yuristimiz tomonidan tasdiqlanadi.)",
+  "contact.close": "Yopish",
+  "contact.submit": "Arizani yuborish",
+  "contact.submitting": "Yuborilmoqda\u2026",
+  "contact.back": "Konfiguratsiyaga qaytish",
+  "contact.retry": "Qayta urinish",
+  "contact.err.firstName.required": "Ismingizni kiriting",
+  "contact.err.firstName.invalid": "Ismda faqat harflar bo'lsin",
+  "contact.err.lastName.invalid": "Familiyada faqat harflar bo'lsin",
+  "contact.err.phone.required": "Telefon raqamini kiriting",
+  "contact.err.phone.invalid": "Raqam 9 ta raqamdan iborat bo'lsin: 90 123 45 67",
+  "contact.err.consent.required": "Rozilikni belgilang",
+  "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
+  "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
+  "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
+  "kb.next": "Keyingi",
+  "kb.backspace": "O'chirish",
+  "kb.space": "Bo'sh joy",
+  "kb.toCyrillic": "\u0410\u0411\u0412",
+  "kb.toLatin": "ABC",
+  "kb.label": "Ekran klaviaturasi",
+  "submitted.title": "Arizangiz yuborildi!",
+  "submitted.id": "Ariza raqami",
+  "submitted.text": "Menejerimiz siz bilan bog'lanadi va buyurtmani tasdiqlaydi.",
+  "submitted.finish": "Yakunlash",
+  "submitted.qr": "Yig'ish ko'rsatmasi",
+  "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
+  "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  "site.contact": "Bog'lanish",
+  "site.contactTitle": "Biz bilan bog'laning",
+  "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
+  "site.call": "Qo'ng'iroq qilish",
+  "site.telegram": "Telegram'da yozish",
+  "nav.nextLabel": "Keyingi: {label}",
+  "submitted.openPdf": "Yig'ish ko'rsatmasini ochish (PDF)",
+  "submitted.newProject": "Yangi loyiha boshlash",
+  "nav.back": "Orqaga",
+  "nav.readyReview": "Tayyor \u2014 ko'rib chiqish",
+  "consultant.call": "Konsultant chaqirish",
+  "consultant.message": "Yaqin atrofdagi Dafna xodimiga murojaat qiling yoki qo'ng'iroq qiling: {phone}",
+  "consultant.close": "Yopish",
+  "nav.next": "Keyingi",
+  "nav.nextSoon": "Keyingi bosqichlar tez orada",
+  "param.width": "Kenglik",
+  "param.height": "Balandlik",
+  "param.depth": "Chuqurlik",
+  "param.sections": "Bo'limlar soni",
+  "param.corpusMaterial": "Korpus rangi",
+  "param.doorMaterial": "Eshik rangi",
+  "param.backPanel": "Orqa devor",
+  "param.base": "Asos",
+  "param.plinthHeight": "Tsokol balandligi",
+  "param.plinthRecess": "Tsokol chuqurlashuvi",
+  "param.doors": "Eshiklar",
+  "param.doorSection": "{n}-bo'lim eshigi",
+  "param.interior": "{n}-bo'lim ichki to'ldirishi",
+  "option.sections.auto": "Avto",
+  "option.backPanel.none": "Yo'q",
+  "option.backPanel.hdf_overlay": "HDF (ustidan)",
+  "option.base.plinth": "Tsokol bilan",
+  "option.base.feet": "Oyoqchada",
+  "option.base.none": "Tsokolsiz",
+  "param.carcasses": "Korpuslar soni",
+  "option.carcasses.auto": "Avto (160 sm dan 2 ta)",
+  "option.carcasses.1": "1 ta korpus",
+  "option.carcasses.2": "2 ta korpus",
+  "option.doorMount.overlay": "Ustiga (nakladnoy)",
+  "option.doorMount.inset": "Ichiga (vkladnoy)",
+  "option.doors.none": "Eshiksiz",
+  "option.doors.all_single": "Bir tabaqali",
+  "option.doors.auto": "Avto",
+  "option.doorSection.preset": "Umumiy",
+  "option.doorSection.none": "Yo'q",
+  "option.doorSection.single_left": "Chap ilmoq",
+  "option.doorSection.single_right": "O'ng ilmoq",
+  "option.doorSection.double": "Ikki tabaqali",
+  "option.interior.auto": "Avto",
+  "option.interior.empty": "Bo'sh",
+  "option.interior.shelves": "Javonlar",
+  "option.interior.rail": "Shtanga",
+  "option.interior.rail_shelf": "Shtanga + javon",
+  "option.interior.drawers_shelves": "Tortmalar + javonlar",
+  "option.interior.rail_drawers": "Shtanga + tortmalar",
+  "option.interior.long_hang": "Uzun kiyimlar",
+  "option.interior.short_hang": "Kalta kiyimlar + javonlar",
+  "option.interior.short_hang_drawers": "Kalta kiyimlar + tortmalar",
+  "option.interior.books_lower": "Pastda eshik + kitob/hujjat javonlari",
+  "creason.DRAWER_TOO_HIGH": "Tortma juda baland bo'lib qoladi",
+  "c.depthHang": "kiyim ilish uchun",
+  "c.depthShallow": "tor joy: javon va tortmalar",
+  "interior.sections": "Bo'lim",
+  "interior.section": "{n}-bo'lim",
+  "interior.applyAll": "Barcha bo'limlarga qo'llash",
+  "interior.skipped": "{sections}-bo'limga qo'llanmadi: {reason}",
+  "interior.details": "{n}-bo'lim tafsilotlari",
+  "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
+  "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
+  "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
+  "decor.white": "Oq",
+  "decor.lightGrey": "Och kulrang",
+  "decor.beige": "Bej",
+  "decor.oakLight": "Och eman",
+  "decor.anthracite": "Antratsit",
+  // decor names are Dafna catalog names: NOT translated (same as ru)
+  "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
+  "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
+  "decor.whitePremium": "\u0411\u0435\u043B\u044B\u0439 \u043F\u0440\u0435\u043C\u0438\u0443\u043C",
+  "decor.alabasterWhite": "\u0410\u043B\u0435\u0431\u0430\u0441\u0442\u0440 \u0431\u0435\u043B\u044B\u0439",
+  "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
+  "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
+  "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",
+  "decor.anthraciteGrey": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442 \u0441\u0435\u0440\u044B\u0439",
+  "decor.smokyBlue": "\u0421\u0438\u043D\u0438\u0439 \u0434\u044B\u043C\u0447\u0430\u0442\u044B\u0439",
+  "decor.stoneGreen": "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.redBrown": "\u041A\u0440\u0430\u0441\u043D\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439",
+  "decor.red": "\u041A\u0440\u0430\u0441\u043D\u044B\u0439",
+  "decor.mapleChampagne": "\u041A\u043B\u0451\u043D \u0441\u0430\u0445\u0430\u0440\u043D\u044B\u0439 \u0448\u0430\u043C\u043F\u0430\u043D\u044C",
+  "decor.hickoryNatural": "\u0413\u0438\u043A\u043E\u0440\u0438 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakWotan": "\u0414\u0443\u0431 \u0412\u043E\u0442\u0430\u043D",
+  "decor.walnutCarini": "\u041E\u0440\u0435\u0445 \u041A\u0430\u0440\u0438\u043D\u0438",
+  "decor.oakDavosTruffle": "\u0414\u0443\u0431 \u0414\u0430\u0432\u043E\u0441 \u0442\u0440\u044E\u0444\u0435\u043B\u044C",
+  "decor.oakHantonDark": "\u0414\u0443\u0431 \u0425\u0430\u043D\u0442\u043E\u043D \u0442\u0451\u043C\u043D\u044B\u0439",
+  "decor.oakThermo": "\u0414\u0443\u0431 \u0422\u0435\u0440\u043C\u043E",
+  "decor.oakCasellaLight": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakCasellaNatural": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakShermanCognac": "\u0414\u0443\u0431 \u0428\u0435\u0440\u043C\u0430\u043D \u043A\u043E\u043D\u044C\u044F\u043A",
+  "decor.oakGladstoneTobacco": "\u0414\u0443\u0431 \u0413\u043B\u0430\u0434\u0441\u0442\u043E\u0443\u043D \u0442\u0430\u0431\u0430\u043A",
+  "color.group.plain": "Bir xil ranglar",
+  "color.group.wood": "Yog'och",
+  "color.doorOnly": "faqat eshik",
+  "color.sameAsCorpus": "Korpus bilan bir xil",
+  "reason.DOOR_TOO_WIDE": "Eshik tabaqasi juda keng",
+  "reason.RAIL_DEPTH_SHORT": "Shtanga uchun chuqurlik yetarli emas",
+  "reason.RAIL_HEIGHT_SHORT": "Kiyim osish uchun balandlik yetarli emas",
+  "reason.DRAWER_SECTION_TOO_WIDE": "Tortma uchun bo'lim juda keng",
+  "reason.SHELF_SPAN": "Javon uchun juda keng",
+  "reason.default": "Bu o'lchamda mumkin emas",
+  "toast.autoReset": "{param}: \xAB{from}\xBB \u2192 \xAB{to}\xBB. Sabab: {reason}.",
+  "toast.dismiss": "Yopish",
+  "control.decrease": "Kamaytirish",
+  "control.outOfRange": "{label} {min}\u2013{max} {unit} oralig'ida bo'lishi kerak. {typed} qabul qilinmadi, {applied} {unit} qo'yildi.",
+  "control.increase": "Oshirish",
+  "unit.mm": "mm",
+  "unit.cm": "sm",
+  "summary.overall": "Umumiy o'lcham",
+  "summary.sections": "{count} ta bo'lim",
+  "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  "viewer.reframe": "Markazlash",
+  "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
+  "viewer.doorsOpen": "Eshiklarni ochish",
+  "viewer.doorsClose": "Eshiklarni yopish",
+  "idle.title": "Hali shu yerdamisiz?",
+  "idle.text": "{s} soniyadan so'ng konfiguratsiya o'chiriladi va bosh ekranga qaytamiz.",
+  "idle.stay": "Davom etish",
+  "pin.title": "Xodim kirishi",
+  "pin.ok": "Kirish",
+  "pin.cancel": "Bekor qilish",
+  "pin.login": "Login",
+  "pin.password": "Parol",
+  "pin.error.wrong_login": "Login yoki parol noto'g'ri",
+  "pin.error.must_change": "Avval /manager sahifasida o'z parolingizni qo'ying",
+  "pin.error.rate_limited": "Ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
+  "pin.error.network": "Server bilan aloqa yo'q. Qayta urinib ko'ring.",
+  "staff.exit": "Xodim rejimidan chiqish",
+  "staff.exitShort": "Chiqish",
+  "staff.badge": "Tasdiqlanmagan",
+  "staff.issues": "Xatolar va ogohlantirishlar",
+  "staff.noIssues": "Muammo yo'q",
+  "staff.download": "Buyurtma qoralamasini yuklab olish (JSON)",
+  "staff.settings": "Xodim sozlamalari",
+  "staff.assumptions": "Tasdiqlanmagan konstruktiv qiymatlar",
+  "staff.kind.param": "parametr",
+  "staff.kind.constant": "konstanta",
+  "staff.kind.rule": "qoida",
+  "staff.kind.material": "material",
+  "staff.depth": "Orqa {back} + korpus {carcass} + tirqish {gap} + eshik {door} = {depth} mm",
+  "staff.panels": "Detallar ({count})",
+  "staff.panel.size": "U \xD7 E \xD7 Q, mm",
+  "staff.panel.id": "ID",
+  "staff.panel.material": "Material",
+  "staff.onlyStaff": "faqat xodim",
+  "nav.steps": "Bosqichlar",
+  "severity.error": "Xato",
+  "severity.warning": "Ogohlantirish",
+  "issue.INVALID_TYPE": `{param}: noto'g'ri qiymat "{value}"`,
+  "issue.OUT_OF_RANGE": "{param}: {min}\u2013{max} oralig'ida bo'lishi kerak (kiritildi: {value})",
+  "issue.INVALID_OPTION": '{param}: "{value}" mumkin emas ({options})',
+  "issue.GEOMETRY_INVALID": "Ichki o'lcham noldan kichik \u2014 konstruksiya mumkin emas",
+  "issue.UNSUPPORTED_TEMPLATE": "Shablon qo'llab-quvvatlanmaydi: {generator}",
+  "issue.UNKNOWN_PARAM": "Noma'lum parametr: {key}",
+  "issue.SHELF_SPAN": "{sectionNumber}-bo'lim ichki kengligi {innerWidthMm} mm \u2014 {maxMm} mm dan katta (javon egilishi mumkin)",
+  "issue.DOOR_TOO_WIDE": "{sectionNumber}-bo'lim: eshik tabaqasi {leafWidthMm} mm \u2014 {maxMm} mm dan keng",
+  "issue.DOOR_TOO_HEIGHT": "Eshik balandligi {doorHeightMm} mm \u2014 {maxMm} mm dan baland (qiyshayish xavfi)",
+  "issue.MATERIAL_UNKNOWN": "Noma'lum material: {material}",
+  "issue.RAIL_DEPTH_SHORT": "{sectionNumber}-bo'lim: ichki chuqurlik {innerDepthMm} mm \u2014 shtanga uchun kamida {minMm} mm kerak",
+  "issue.RAIL_HEIGHT_SHORT": "{sectionNumber}-bo'lim: osish balandligi {clearHangingHeightMm} mm \u2014 kamida {minMm} mm kerak",
+  "issue.DRAWER_SECTION_TOO_WIDE": "{sectionNumber}-bo'lim: tortma oldi {frontWidthMm} mm \u2014 {maxMm} mm dan keng",
+  "issue.MIGRATION_DOORS_CHANGED": "{sectionNumber}-bo'lim eshigi yangi qoida bo'yicha o'zgardi: {from} \u2192 {to}",
+  "issue.MIGRATION_CONSTRUCTION_CHANGED": "Tsokol konstruksiyasi yangilandi (shablon {from} \u2192 {to}): yon devorlar polgacha, tsokol taxtalari yon devorlar orasida.",
+  "issue.MIGRATION_SIZE_LOWERED": "{from} mm o'lcham endi ishlab chiqarilmaydi: {to} mm ga o'zgartirildi",
+  "issue.MIGRATION_THICKNESS_UNAVAILABLE": "Katalogda {panelThickness} mm plita yo'q",
+  "issue.UNSUPPORTED_SCHEMA": "Qo'llab-quvvatlanmaydigan buyurtma sxemasi: {schemaVersion}",
+  "c.widthChips": "Tez tanlash",
+  "c.details": "Batafsil",
+  "c.base": "Pastki yopiq taglik",
+  "c.doorsOther": "Eshiklar boshqa rangda",
+  "c.noMaterials": "Ranglar hali qo'shilmagan \u2014 konsultantga murojaat qiling",
+  "c.withDoors": "Eshikli shkaf",
+  "c.part": "Qism",
+  "c.partN": "{n}-qism",
+  "c.parts": "{count} ta qism",
+  "c.partFill": "{n}-qismning ichi",
+  "c.applyAll": "Barcha qismlarga qo'llash",
+  "c.skipped": "{sections}-qismga qo'llanmadi: {reason}",
+  "c.recommended": "Tavsiya",
+  "c.now": "Hozir: {name}",
+  "c.opt.auto": "Tavsiya etilgan",
+  "c.opt.rail": "Ilib qo'yiladigan kiyim",
+  "c.opt.shelves": "Buklangan kiyim",
+  "c.opt.rail_shelf": "Ilish + javon",
+  "c.opt.drawers_shelves": "Mayda narsalar",
+  "c.opt.rail_drawers": "Ilish + tortmalar",
+  "c.opt.empty": "Bo'sh",
+  "c.hint.rail": "Ko'ylak, kostyum, palto",
+  "c.hint.shelves": "Futbolka, sviter, choyshab",
+  "c.hint.rail_shelf": "Ilingan kiyim va ustida javon",
+  "c.hint.drawers_shelves": "Ichki kiyim, aksessuarlar",
+  "c.hint.rail_drawers": "Ilingan kiyim va pastda tortmalar",
+  "c.opt.long_hang": "Uzun kiyimlar",
+  "c.opt.short_hang": "Kalta kiyimlar",
+  "c.opt.short_hang_drawers": "Kalta kiyim + tortma",
+  "c.opt.books_lower": "Kitob va hujjatlar",
+  "c.hint.books_lower": "Pastda eshikli yopiq joy, tepada ochiq javonlar (A4 papka sig'adi)",
+  "param.lowerDoorHeight": "Pastki eshik balandligi",
+  "param.doorMount": "Eshik turi",
+  "c.opt.doorMount.overlay": "Ustiga",
+  "c.opt.doorMount.inset": "Ichiga",
+  "c.hint.doorMount.overlay": "Eshik shkafning old tomonini to'liq yopadi, chetlari ko'rinmaydi",
+  "c.hint.doorMount.inset": "Eshik shkaf ichiga kiradi, atrofida ingichka ramka ko'rinadi",
+  "c.mount.side": "Yon devor",
+  "c.mount.door": "Eshik",
+  "c.mount.topView": "Tepadan ko'rinish",
+  "c.hint.long_hang": "Palto, plash, uzun ko'ylak",
+  "c.hint.short_hang": "Ko'ylak, pidjak; pastda javonlar",
+  "c.hint.short_hang_drawers": "Ilinadigan kiyim, pastda tortmalar",
+  "c.hint.empty": "O'zingiz to'ldirasiz",
+  "c.param.doors": "Eshiklar",
+  "c.param.sections": "Qismlar soni",
+  "creason.SHELF_SPAN": "Bu kenglikda javon egilib qoladi",
+  "creason.RAIL_DEPTH_SHORT": "Bu chuqurlikda kiyim ilgichi sig'maydi",
+  "creason.RAIL_HEIGHT_SHORT": "Bu balandlikda uzun kiyim sig'maydi",
+  "creason.DRAWER_SECTION_TOO_WIDE": "Bu kenglikda tortmalar juda keng bo'lib qoladi",
+  "creason.DOOR_TOO_WIDE": "Bu kenglikda eshik juda keng bo'lib qoladi",
+  "creason.default": "Bu o'lchamda mumkin emas",
+  // D-9: hardware + price
+  "hw.softClose": "yumshoq yopiladi",
+  "hw.title": "Mexanizmlar",
+  "hw.change": "Boshqasini tanlash",
+  "hw.close": "Yopish",
+  "hw.brands": "Brendlar",
+  "hw.all": "Hammasi",
+  "hw.selected": "Tanlangan",
+  "hw.softCloseTag": "Yumshoq yopiladi",
+  "hw.pick.hingeBrand": "Eshik petlyasini tanlang",
+  "hw.pick.slideBrand": "Tortma yo'naltiruvchisini tanlang",
+  "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
+  "hw.demo.hinge": "Yopilishini ko'rish",
+  "hw.demo.slide": "Yopilishini ko'rish",
+  "hw.legend.hinge": "Petlyalar: {brand} \u2014 {count} ta",
+  "hw.legend.slide": "Yo'naltiruvchilar: {brand} \u2014 {count} juft",
+  "hw.model.hinge.strax": "Strax",
+  "hw.model.hinge.hettich": "Hettich Sensys",
+  "hw.model.slide.strax": "Strax",
+  "hw.model.slide.hettich": "Hettich Quadro",
+  "hw.hint": "Petlya va tortma mexanizmlarining brendini tanlang.",
+  "hw.brand.strax": "Strax",
+  "hw.brand.hettich": "Hettich",
+  "hw.hint.hingeBrand.strax": "Standart petlyalar",
+  "hw.hint.hingeBrand.hettich": "Yumshoq yopiladi (Sensys)",
+  "hw.hint.slideBrand.strax": "Sharikli yo'naltiruvchilar, standart",
+  "hw.hint.slideBrand.hettich": "Yashirin, yumshoq yopiladi (Quadro)",
+  "hw.model.hinge.samet": "Samet Master",
+  "hw.model.slide.samet_ball": "Camet SO Class",
+  "hw.model.slide.samet_soft": "Camet SO Class Soft Close",
+  "hw.model.slide.samet_smart": "Camet Smart Slide",
+  "hw.model.slide.samet_slidea": "Camet Slidea",
+  "hw.brand.samet": "Samet",
+  "hw.brand.samet_ball": "Camet",
+  "hw.brand.samet_soft": "Camet",
+  "hw.brand.samet_smart": "Camet",
+  "hw.brand.samet_slidea": "Camet",
+  "hw.hint.hingeBrand.samet": "Master, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_ball": "SO Class, sharikli, yon tomonda",
+  "hw.hint.slideBrand.samet_soft": "SO Class, sharikli, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_smart": "Smart Slide: yashirin, to'liq chiqadi, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_slidea": "Slidea: yashirin, yumshoq yopiladi",
+  "issue.MIGRATION_HARDWARE_CHANGED": "Mexanizm endi sotilmaydi: {from} o'rniga {to} qo'yildi",
+  "param.hingeBrand": "Eshik petlyalari",
+  "param.slideBrand": "Tortma yo'naltiruvchilari",
+  "price.total": "Narx",
+  "price.currency": "so'm",
+  "price.demo": "sinov narxi",
+  "price.breakdown": "Narx hisobi",
+  "price.labor": "Ish haqi",
+  "price.markup": "Foyda",
+  "price.assembly": "Yig'ish",
+  "price.missing": "Narxi yo'q",
+  // D-8: office pedestal + desk
+  "c.heightSit": "o'tirib ishlash",
+  "c.heightStand": "turib ishlash",
+  "step.size.title.wardrobe": "Shkaf qayerga turadi?",
+  "step.size.hint.wardrobe": "Devor kengligini o'lchang",
+  "step.size.title.pedestal": "Tumba o'lchami",
+  "step.size.hint.pedestal": "Stol ostiga sig'adigan standart o'lchamlar",
+  "step.size.title.desk": "Stol o'lchami",
+  "step.size.hint.desk": "Balandligi 75 sm: standart ish stoli (EN 527-1)",
+  "product.wardrobe": "Shkaf",
+  "product.pedestal": "Ofis tumbasi",
+  "product.desk": "Stol",
+  // D-25: cart (several products in one order)
+  "cart.button": "Savat",
+  "cart.title": "Savat",
+  "cart.close": "Yopish",
+  "cart.edit": "O'zgartirish",
+  "cart.remove": "O'chirish",
+  "cart.qty": "Soni",
+  "cart.less": "Kamaytirish",
+  "cart.more": "Ko'paytirish",
+  "cart.total": "Jami",
+  "cart.saving": "Birga kesilgani uchun arzonroq",
+  "cart.orderTotal": "Butun buyurtma",
+  "cart.boards": "Raskroy (butun buyurtma)",
+  "cart.staff": "Xodim",
+  "cart.boardLine": "{name}: {sheets} list (alohida {apart}) \xB7 {pct}%",
+  "cart.order": "Buyurtma berish",
+  "cart.orderAll": "Hammasini buyurtma qilish",
+  "cart.addMore": "Savatga qo'shish va yana tanlash",
+  "cart.note": "Savatda yana {count} ta mahsulot bor \u2014 hammasi bitta buyurtmada yuboriladi.",
+  "submitted.orderId": "Buyurtma raqami",
+  "submitted.qrEach": "Har bir mahsulotning yig'ish yo'riqnomasi \u2014 o'z QR kodida.",
+  "start.product": "Mahsulot",
+  "start.whatTitle": "Nima buyurtma qilmoqchisiz?",
+  "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
+  // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
+  "start.staffLogin": "Staff",
+  "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
+  "start.productHint.desk": "Ish va yozuv stoli",
+  "start.models": "{count} ta tayyor model",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
+  "start.collection": "{name} kolleksiyasi",
+  "start.sizes": "{count} ta o'lcham",
+  "step.size.hint.bazis": "Dafna chiqaradigan o'lchamlardan birini tanlang",
+  "step.color.hint.bazis": "{name} kolleksiyasining rangi",
+  "summary.model": "Model",
+  "param.decor": "Rang",
+  "start.products": "Mahsulotlar",
+  "start.title.wardrobe": "Shkafingizni tanlang",
+  "start.title.pedestal": "Tumbani tanlang",
+  "start.title.desk": "Stolni tanlang",
+  "model.pedDrawers": "3 tortmali",
+  "model.pedFile": "Papka bilan",
+  "model.pedDoor": "Eshikli",
+  "model.deskLdsp": "Klassik",
+  "model.deskLift": "Ko'tarma mexanizmli",
+  "step.interior.pedestal": "Tortmalar",
+  "step.interior.desk": "Oyoqlar",
+  "step.interior.title.pedestal": "Ichida nima bo'ladi?",
+  "step.interior.hint.pedestal": "Tortmalar yoki eshik + javon. A4 papka uchun 45 sm kenglik kerak.",
+  "step.interior.title.desk": "Qanday oyoqlar?",
+  "step.interior.hint.desk": "LDSP karkasli stol yoki ko'tarma mexanizmli stol.",
+  "step.color.title.wardrobe": "Rangni tanlang",
+  "step.color.hint.wardrobe": "Shkaf va eshiklar uchun rang tanlang.",
+  "step.color.title.pedestal": "Rangni tanlang",
+  "step.color.hint.pedestal": "Tumba va old panellar uchun rang tanlang.",
+  "step.color.title.desk": "Rangni tanlang",
+  "step.color.hint.desk": "Stoleshnitsa va oyoqlar uchun rang tanlang.",
+  "c.opt.layout.drawers3": "3 ta tortma",
+  "c.hint.layout.drawers3": "Kanselyariya, mayda narsalar",
+  "c.opt.layout.drawers2_file": "2 tortma + papka",
+  "c.hint.layout.drawers2_file": "Pastda A4 osma papkalar",
+  "c.opt.layout.door_shelf": "Eshik + javon",
+  "c.hint.layout.door_shelf": "Kitob, papka, sumka",
+  "c.opt.legs.ldsp": "LDSP karkasli",
+  "c.hint.legs.ldsp": "Yon devorlar va orqa panel, metall yo'q",
+  "c.opt.legs.metal_lift": "Ko'tarma mexanizmli",
+  "c.hint.legs.metal_lift": "Elektr karkas: 75 sm o'tirib \u2194 110 sm turib",
+  "option.layout.drawers3": "3 ta tortma",
+  "option.layout.drawers2_file": "2 tortma + A4 papka",
+  "option.layout.door_shelf": "Eshik + javon",
+  "option.pedestalBase.castors": "G'ildirakli",
+  "option.pedestalBase.plinth": "Plintusda",
+  "option.legs.ldsp": "LDSP karkas",
+  "option.legs.metal_lift": "Ko'tarma mexanizmli karkas",
+  "param.layout": "Ichki tuzilish",
+  "param.pedestalBase": "Asos",
+  "param.frontMaterial": "Old panellar",
+  "param.legs": "Oyoqlar",
+  "param.topMaterial": "Stoleshnitsa",
+  "param.legMaterial": "Oyoq rangi",
+  "param.frameColor": "Karkas rangi",
+  "c.castors": "G'ildirakli (joyidan suriladi)",
+  "c.baseLabel": "Asos",
+  "c.baseCastors": "G'ildirakli",
+  "c.basePlinth": "Plintusda",
+  "c.frontsOther": "Old panellar boshqa rangda",
+  "present.front": "Old panel",
+  "present.top": "Stoleshnitsa",
+  "present.legs": "Oyoq",
+  "creason.FILE_DRAWER_TOO_SMALL": "Bu kenglikda A4 papka sig'maydi: 45 sm tanlang",
+  "creason.PEDESTAL_TOO_HIGH": "Stol ostiga sig'maydi",
+  "creason.DESK_HEIGHT_NOT_ERGONOMIC": "Faqat ko'tariladigan karkasda",
+  "creason.DESK_TOO_SMALL": "Stol juda kichik",
+  "issue.FILE_DRAWER_TOO_SMALL": "A4 papka tortmasi kichik: quti {boxWidthMm} \xD7 {boxHeightMm} mm, kerak \u2265 {minWidthMm} \xD7 {minHeightMm} mm.",
+  "issue.PEDESTAL_TOO_HIGH": "Tumba balandligi {heightMm} mm stol ostiga sig'maydi (\u2264 {maxMm} mm).",
+  "issue.DESK_HEIGHT_NOT_ERGONOMIC": "Stol balandligi {heightMm} mm: EN 527-1 bo'yicha {minMm}\u2013{maxMm} mm (yoki ko'tariladigan karkas).",
+  "issue.DESK_TOO_SMALL": "Ish yuzasi {widthMm} \xD7 {depthMm} mm: GOST 13025.3-85 bo'yicha kamida 800 \xD7 500 mm.",
+  "decor.white22": "\u0411\u0435\u043B\u044B\u0439 22 \u043C\u043C",
+  "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
+  "decor.kashemir": "Kashemir",
+  "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"
+};
 
 // server/pdfKit.ts
 var import_fontkit = __toESM(require_fontkit_umd(), 1);
@@ -80751,7 +81969,8 @@ var COLUMNS = [
   { key: "firstName", header: "Ism" },
   { key: "lastName", header: "Familiya" },
   { key: "phone", header: "Telefon" },
-  { key: "sizeMm", header: "O'lcham W\xD7H\xD7D mm" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
   { key: "corpus", header: "Korpus" },
   { key: "door", header: "Eshik" },
   { key: "sections", header: "Qismlar + ichki" },
@@ -80918,6 +82137,163 @@ function serviceAccountJwt(sa, nowSec) {
 }
 
 // server/priceSheet.ts
+var PRICE_TAB = "Narxlar";
+var PRICE_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi",
+  "Narx (so'm)",
+  "Varaq uzunligi (mm) / hisob turi",
+  "Varaq eni (mm) / mahsulotlar",
+  "ERP kodi"
+];
+var boardName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const decor = uz[m.decorName] ?? m.decorName;
+  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+};
+function priceListToRows(list, updatedAt) {
+  const rows = [PRICE_HEADER];
+  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
+  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
+  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
+  rows.push([
+    "chiqindi_foiz",
+    "",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
+    Math.round((list.wasteFactor - 1) * 100),
+    "",
+    "",
+    ""
+  ]);
+  rows.push([
+    "plita_hisobi",
+    "",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
+    list.boardBilling ?? "area",
+    "",
+    "",
+    ""
+  ]);
+  const erp = (id) => list.erpCodes?.[id] ?? "";
+  for (const [type, v] of Object.entries(list.assembly ?? {}))
+    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
+  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+  for (const [id, v] of Object.entries(list.hardware))
+    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
+  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+      rows.push(["erp_kod", id, id, "", "", "", code]);
+  for (const sv of list.services ?? [])
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
+    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      ""
+    ]);
+  }
+  return rows;
+}
+var num = (x) => {
+  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n3) ? n3 : NaN;
+};
+function rowsToPriceList(rows) {
+  let updatedAt = "";
+  const list = {
+    ...priceListDemo,
+    demo: false,
+    boardSheets: {},
+    assembly: {},
+    hardware: { ...priceListDemo.hardware },
+    services: [],
+    erpCodes: {},
+    erpKindGroups: {}
+  };
+  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode] = r;
+    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    const v = num(value);
+    const id = String(code ?? "");
+    switch (type) {
+      case "yangilangan":
+        updatedAt = String(value ?? "");
+        break;
+      case "foyda_foiz":
+        if (v >= 0) list.markupPct = v;
+        break;
+      case "ish_haqi_m2":
+        if (v >= 0) list.laborPerM2 = v;
+        break;
+      case "kromka_m":
+        if (v >= 0) list.edgePerM = v;
+        break;
+      case "chiqindi_foiz":
+        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
+        break;
+      case "plita_hisobi":
+        if (value === "area" || value === "sheets") list.boardBilling = value;
+        break;
+      case "yigish":
+        if (id && v >= 0) list.assembly[id] = v;
+        break;
+      case "list":
+        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
+          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
+        break;
+      case "furnitura":
+        if (id && v >= 0) list.hardware[id] = v;
+        break;
+      case "erp_tur": {
+        const g = String(value ?? "").trim();
+        if (id && (g === "material" || g === "hardware" || g === "other"))
+          list.erpKindGroups[id] = g;
+        break;
+      }
+      case "xizmat": {
+        const basis = BASES.find((b) => b === len);
+        if (id && v >= 0 && basis)
+          list.services.push({
+            id,
+            name: String(name ?? id),
+            basis,
+            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+            price: v
+          });
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...id === "xato" ? { failed: true } : {}
+          };
+        break;
+      }
+    }
+  }
+  if (!updatedAt) return null;
+  list.priceListVersion = `live-${updatedAt}`;
+  return { list, updatedAt };
+}
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API = "https://sheets.googleapis.com/v4/spreadsheets";
 var SheetTab = class {
@@ -81033,6 +82409,20 @@ var SheetTab = class {
       this.formatChecked = true;
     } catch {
     }
+  }
+};
+var GoogleSheetsPriceStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, PRICE_TAB, {
+      widths: [110, 170, 280, 120, 100, 160, 140]
+    });
+  }
+  async load() {
+    return rowsToPriceList(await this.tab.read());
+  }
+  async save(list, updatedAt) {
+    await this.tab.write(priceListToRows(list, updatedAt));
   }
 };
 
@@ -81193,6 +82583,158 @@ async function workingUser(req, deps) {
 }
 
 // server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t2 = this.now();
+    if (this.cached && t2 - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t2
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
+function parsePriceList(raw, version) {
+  if (typeof raw !== "object" || raw === null) return { ok: false, field: "list" };
+  const v = raw;
+  const money = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x < 1e10;
+  const record = (x, field) => {
+    if (x === void 0) return {};
+    if (typeof x !== "object" || x === null) return field;
+    const out = {};
+    for (const [k, n3] of Object.entries(x)) {
+      if (!money(n3)) return `${field}.${k}`;
+      out[k] = Math.round(n3);
+    }
+    return out;
+  };
+  const sheets = {};
+  if (v.boardSheets !== void 0) {
+    if (typeof v.boardSheets !== "object" || v.boardSheets === null)
+      return { ok: false, field: "boardSheets" };
+    for (const [id, s] of Object.entries(v.boardSheets)) {
+      const x = s;
+      const size = (n3) => typeof n3 === "number" && n3 >= 500 && n3 <= 6e3;
+      if (!x || !money(x.price) || !size(x.lengthMm) || !size(x.widthMm))
+        return { ok: false, field: `boardSheets.${id}` };
+      sheets[id] = {
+        price: Math.round(x.price),
+        lengthMm: Math.round(x.lengthMm),
+        widthMm: Math.round(x.widthMm)
+      };
+    }
+  }
+  const hardware = record(v.hardware, "hardware");
+  if (typeof hardware === "string") return { ok: false, field: hardware };
+  const assembly = record(v.assembly, "assembly");
+  if (typeof assembly === "string") return { ok: false, field: assembly };
+  const services = [];
+  if (v.services !== void 0) {
+    if (!Array.isArray(v.services) || v.services.length > 100)
+      return { ok: false, field: "services" };
+    for (const [i, raw2] of v.services.entries()) {
+      const x = raw2;
+      const name = typeof x?.name === "string" ? x.name.trim().slice(0, 80) : "";
+      const okBasis = ["m2", "edge_m", "product", "pct", "manual_m"].includes(String(x?.basis));
+      const products = Array.isArray(x?.products) ? x.products.filter((p) => typeof p === "string" && /^[a-z]+$/.test(p)) : [];
+      if (!x || !name || !okBasis || !money(x.price) || x.basis === "pct" && x.price > 100)
+        return { ok: false, field: `services.${i}` };
+      const id = typeof x.id === "string" && /^s_[a-z0-9_]{1,20}$/.test(x.id) ? x.id : `s_${i + 1}`;
+      services.push({ id, name, basis: x.basis, products, price: Math.round(x.price) });
+    }
+    const seen = /* @__PURE__ */ new Set();
+    for (const sv of services) {
+      let n3 = 1;
+      while (seen.has(sv.id)) sv.id = `s_${n3++}`;
+      seen.add(sv.id);
+    }
+  }
+  const erpCodes = {};
+  if (v.erpCodes !== void 0) {
+    if (typeof v.erpCodes !== "object" || v.erpCodes === null)
+      return { ok: false, field: "erpCodes" };
+    for (const [id, code] of Object.entries(v.erpCodes)) {
+      if (typeof code !== "string" || code.length > 60)
+        return { ok: false, field: `erpCodes.${id}` };
+      if (code.trim()) erpCodes[id] = code.trim();
+    }
+  }
+  const erpKindGroups = {};
+  if (v.erpKindGroups !== void 0) {
+    if (typeof v.erpKindGroups !== "object" || v.erpKindGroups === null)
+      return { ok: false, field: "erpKindGroups" };
+    const entries = Object.entries(v.erpKindGroups);
+    if (entries.length > 300) return { ok: false, field: "erpKindGroups" };
+    for (const [key, g] of entries) {
+      if (!/^[0-9a-f-]{36}$/i.test(key) || !["material", "hardware", "other"].includes(String(g)))
+        return { ok: false, field: `erpKindGroups.${key}` };
+      erpKindGroups[key] = g;
+    }
+  }
+  for (const k of ["edgePerM", "laborPerM2"])
+    if (!money(v[k])) return { ok: false, field: k };
+  const markup = v.markupPct;
+  if (typeof markup !== "number" || !(markup >= 0 && markup <= 300))
+    return { ok: false, field: "markupPct" };
+  if (v.boardBilling !== void 0 && v.boardBilling !== "area" && v.boardBilling !== "sheets")
+    return { ok: false, field: "boardBilling" };
+  const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
+  if (typeof waste !== "number" || !(waste >= 1 && waste <= 2))
+    return { ok: false, field: "wasteFactor" };
+  const erpSync = parseErpSync(v.erpSync);
+  return {
+    ok: true,
+    list: {
+      ...priceListDemo,
+      priceListVersion: version,
+      demo: false,
+      boardSheets: sheets,
+      hardware: { ...priceListDemo.hardware, ...hardware },
+      assembly,
+      services,
+      erpCodes,
+      erpKindGroups,
+      edgePerM: Math.round(v.edgePerM),
+      laborPerM2: Math.round(v.laborPerM2),
+      markupPct: markup,
+      wasteFactor: Math.round(waste * 1e3) / 1e3,
+      // D-56: always the whole sheets of the raskroy
+      boardBilling: "sheets",
+      ...erpSync ? { erpSync } : {}
+    }
+  };
+}
+function parseErpSync(raw) {
+  if (typeof raw !== "object" || raw === null) return void 0;
+  const x = raw;
+  const ids = (a) => Array.isArray(a) ? a.filter((s) => typeof s === "string" && s.length <= 60).slice(0, 200) : [];
+  if (typeof x.at !== "string" || x.at.length > 20) return void 0;
+  if (typeof x.updated !== "number" || !(x.updated >= 0)) return void 0;
+  return {
+    at: x.at,
+    updated: Math.round(x.updated),
+    notFound: ids(x.notFound),
+    noPrice: ids(x.noPrice),
+    currency: ids(x.currency),
+    ...x.failed === true ? { failed: true } : {}
+  };
+}
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
@@ -81232,6 +82774,15 @@ var RateLimiter = class {
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
 var KIOSK_LIMIT = { limit: 10, windowMs: 10 * 60 * 1e3 };
+function priceStoreFromEnv(env) {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
+  return new GoogleSheetsPriceStore({ sheetId: env.GOOGLE_SHEET_ID, account });
+}
+function pricesFromEnv(env) {
+  const store = priceStoreFromEnv(env);
+  return { store, prices: new CachedPrices(store) };
+}
 var authSingleton = null;
 function authFromEnv(env) {
   if (authSingleton) return authSingleton;
@@ -81686,6 +83237,114 @@ async function handleErp(req, deps) {
   }
 }
 
+// src/manager/model.ts
+var EDGE_BAND_KEY = "edge_band";
+var SHEET_AREAS = [
+  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
+  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
+  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
+  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
+  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
+  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
+];
+function sheetFromName(name) {
+  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
+  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
+  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
+  if (size && size.every((v) => v >= 500 && v <= 4e3))
+    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
+  for (const [re, sheet] of SHEET_AREAS)
+    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
+  return null;
+}
+var defaultSheet = (id) => {
+  const m = getMaterial(allMaterials, id);
+  return m && m.kind === "ldsp" && !m.code ? { lengthMm: 2750, widthMm: 1830 } : { lengthMm: 2800, widthMm: 2070 };
+};
+
+// src/manager/erpApply.ts
+var SOM = /сум|sum|so'?m|uzs/i;
+var USD = /usd|доллар|dollar|\$/i;
+var PER_M2 = /м2|м²|m2|m²|кв/i;
+function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
+  const out = { list, updated: [], notFound: [], noPrice: [], currency: [] };
+  let next = { ...list, hardware: { ...list.hardware } };
+  for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
+    if (!article) continue;
+    const p = prices[article];
+    if (!p) {
+      out.notFound.push(id);
+      continue;
+    }
+    if (p.price === null || p.price <= 0) {
+      out.noPrice.push(id);
+      continue;
+    }
+    let som = null;
+    if (p.currency && SOM.test(p.currency)) som = p.price;
+    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    if (som === null) {
+      out.currency.push(id);
+      continue;
+    }
+    som = Math.round(som);
+    if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+    else if (hardwareIds.has(id)) next.hardware[id] = som;
+    else {
+      const sheet = {
+        ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
+        ...sheetFromName(p.name)
+      };
+      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+      next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    out.updated.push(id);
+  }
+  out.list = next;
+  return out;
+}
+
+// server/erpRefresh.ts
+async function refreshErpPrices(deps) {
+  const saved = await deps.store.load();
+  if (!saved) return { status: "nothing_to_do", reason: "no_list" };
+  const articles = [...new Set(Object.values(saved.list.erpCodes ?? {}).filter(Boolean))];
+  if (articles.length === 0) return { status: "nothing_to_do", reason: "nothing_linked" };
+  const at = tashkentMinute(deps.now());
+  let prices;
+  try {
+    prices = await (deps.prices ?? erpPrices)(deps.erp, articles);
+  } catch {
+    const sync2 = {
+      at,
+      updated: 0,
+      notFound: [],
+      noPrice: [],
+      currency: [],
+      failed: true
+    };
+    await save(deps, { ...saved.list, erpSync: sync2 }, saved.updatedAt);
+    return { status: "erp_unavailable", sync: sync2, changed: false };
+  }
+  const applied = applyErpPrices(saved.list, prices);
+  const sync = {
+    at,
+    updated: applied.updated.length,
+    notFound: applied.notFound,
+    noPrice: applied.noPrice,
+    currency: applied.currency
+  };
+  const pricesOf2 = (l) => JSON.stringify({ ...l, erpSync: void 0, priceListVersion: void 0 });
+  const changed = pricesOf2(applied.list) !== pricesOf2(saved.list);
+  await save(deps, { ...applied.list, erpSync: sync }, changed ? at : saved.updatedAt);
+  return { status: "refreshed", sync, changed };
+}
+async function save(deps, list, updatedAt) {
+  const parsed = parsePriceList(list, `live-${updatedAt}`);
+  if (!parsed.ok) throw new Error(`erp_refresh_invalid_${parsed.field}`);
+  await deps.store.save(parsed.list, updatedAt);
+}
+
 // server/entries/erp.ts
 var limiter = new RateLimiter(60, 10 * 60 * 1e3);
 async function POST(request) {
@@ -81697,6 +83356,35 @@ async function POST(request) {
     putPicture: blobPutter(blobTokenFrom(process.env))
   });
 }
+async function GET(request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return new Response("unauthorized", { status: 401 });
+  }
+  const erp = erpFromEnv(process.env);
+  if (!erp || !process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !process.env.GOOGLE_SHEET_ID) {
+    return new Response("misconfigured", { status: 503 });
+  }
+  try {
+    const report = await refreshErpPrices({
+      erp,
+      store: pricesFromEnv(process.env).store,
+      now: () => /* @__PURE__ */ new Date()
+    });
+    console.log(
+      JSON.stringify({
+        event: "erp_refresh",
+        status: report.status,
+        ..."sync" in report ? { updated: report.sync.updated, changed: report.changed } : { reason: report.reason }
+      })
+    );
+    return Response.json(report);
+  } catch (e) {
+    console.error(JSON.stringify({ event: "erp_refresh_failed", message: e.message }));
+    return new Response("refresh failed", { status: 500 });
+  }
+}
 export {
+  GET,
   POST
 };

@@ -7,6 +7,7 @@ import {
   priceListDemo,
   priceOrder,
   sheetCounts,
+  type ErpSync,
   type OrderItemInput,
   type Params,
   type PriceList,
@@ -330,6 +331,8 @@ export function parsePriceList(
   const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
   if (typeof waste !== 'number' || !(waste >= 1 && waste <= 2))
     return { ok: false, field: 'wasteFactor' };
+  // the daily 1C refresh's last report rides along (the manager's save keeps it)
+  const erpSync = parseErpSync(v.erpSync);
   return {
     ok: true,
     list: {
@@ -348,7 +351,28 @@ export function parsePriceList(
       wasteFactor: Math.round(waste * 1000) / 1000,
       // D-56: always the whole sheets of the raskroy
       boardBilling: 'sheets',
+      ...(erpSync ? { erpSync } : {}),
     },
+  };
+}
+
+/** a well-formed 1C refresh report, else undefined (never fails the list) */
+function parseErpSync(raw: unknown): ErpSync | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const x = raw as Partial<ErpSync>;
+  const ids = (a: unknown) =>
+    Array.isArray(a)
+      ? a.filter((s): s is string => typeof s === 'string' && s.length <= 60).slice(0, 200)
+      : [];
+  if (typeof x.at !== 'string' || x.at.length > 20) return undefined;
+  if (typeof x.updated !== 'number' || !(x.updated >= 0)) return undefined;
+  return {
+    at: x.at,
+    updated: Math.round(x.updated),
+    notFound: ids(x.notFound),
+    noPrice: ids(x.noPrice),
+    currency: ids(x.currency),
+    ...(x.failed === true ? { failed: true } : {}),
   };
 }
 

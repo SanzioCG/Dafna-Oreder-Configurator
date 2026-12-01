@@ -57,7 +57,7 @@ const next = () => fireEvent.click(screen.getByTestId('kb-next'));
 /** ADR-025: a collection model's drawn size (Garderob MODEST: 180 or 140 high) */
 const pickSmall = () =>
   fireEvent.click(
-    within(screen.getByTestId('bazis-sizes')).getByRole('radio', { name: '55 × 140 × 40 sm' }),
+    within(screen.getByTestId('bazis-sizes')).getByRole('radio', { name: '55 × 40 × 140 sm' }),
   );
 const pickModel = (product: string, model: string) => {
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement); // D-24
@@ -145,7 +145,7 @@ describe('D-5 contact screen', () => {
     expect(screen.getByText(uz['submitted.title'])).toBeTruthy();
     expect(screen.getByText(uz['submitted.text'])).toBeTruthy();
     expect(screen.getByTestId('submitted-summary').textContent).toBe(
-      '55 × 180 × 40 sm · Rang: Kashemir',
+      '55 × 40 × 180 sm · Rang: Kashemir',
     );
   });
 

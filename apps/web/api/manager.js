@@ -82052,7 +82052,8 @@ var COLUMNS = [
   { key: "firstName", header: "Ism" },
   { key: "lastName", header: "Familiya" },
   { key: "phone", header: "Telefon" },
-  { key: "sizeMm", header: "O'lcham W\xD7H\xD7D mm" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
   { key: "corpus", header: "Korpus" },
   { key: "door", header: "Eshik" },
   { key: "sections", header: "Qismlar + ichki" },
@@ -82273,6 +82274,18 @@ function priceListToRows(list, updatedAt) {
     rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      ""
+    ]);
+  }
   return rows;
 }
 var num = (x) => {
@@ -82342,6 +82355,20 @@ function rowsToPriceList(rows) {
             products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
             price: v
           });
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...id === "xato" ? { failed: true } : {}
+          };
         break;
       }
     }
@@ -83081,6 +83108,7 @@ function parsePriceList(raw, version) {
   const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
   if (typeof waste !== "number" || !(waste >= 1 && waste <= 2))
     return { ok: false, field: "wasteFactor" };
+  const erpSync = parseErpSync(v.erpSync);
   return {
     ok: true,
     list: {
@@ -83098,8 +83126,24 @@ function parsePriceList(raw, version) {
       markupPct: markup,
       wasteFactor: Math.round(waste * 1e3) / 1e3,
       // D-56: always the whole sheets of the raskroy
-      boardBilling: "sheets"
+      boardBilling: "sheets",
+      ...erpSync ? { erpSync } : {}
     }
+  };
+}
+function parseErpSync(raw) {
+  if (typeof raw !== "object" || raw === null) return void 0;
+  const x = raw;
+  const ids = (a) => Array.isArray(a) ? a.filter((s) => typeof s === "string" && s.length <= 60).slice(0, 200) : [];
+  if (typeof x.at !== "string" || x.at.length > 20) return void 0;
+  if (typeof x.updated !== "number" || !(x.updated >= 0)) return void 0;
+  return {
+    at: x.at,
+    updated: Math.round(x.updated),
+    notFound: ids(x.notFound),
+    noPrice: ids(x.noPrice),
+    currency: ids(x.currency),
+    ...x.failed === true ? { failed: true } : {}
   };
 }
 var TEXTURE_TYPES = ["image/jpeg", "image/png", "image/webp"];

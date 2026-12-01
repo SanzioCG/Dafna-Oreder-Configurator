@@ -79,7 +79,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     // ADR-025: a collection model - the model, its size, its decor
     expect(specs).toEqual([
       [uz['summary.model'], 'Garderob MODEST'],
-      [uz['summary.size'], '55 × 180 × 40 sm'],
+      [uz['summary.size'], '55 × 40 × 180 sm'],
       [uz['param.decor'], 'Kashemir'],
     ]);
     // "Tahrirlash" goes back to the configurator; no panel there

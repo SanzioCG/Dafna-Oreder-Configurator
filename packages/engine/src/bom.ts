@@ -118,6 +118,21 @@ export interface PriceList {
   boardBilling?: 'area' | 'sheets';
   markupPct: number;
   roundTo: number;
+  /** founder 2026-12-01: the last automatic refresh from 1C (daily); absent = never ran */
+  erpSync?: ErpSync;
+}
+
+/** What the daily 1C refresh did: when (Tashkent time) and per item id what it found. */
+export interface ErpSync {
+  at: string;
+  /** prices taken from 1C */
+  updated: number;
+  /** ids whose 1C article was not found, had no price, or a currency not in so'm */
+  notFound: string[];
+  noPrice: string[];
+  currency: string[];
+  /** 1C did not answer: nothing changed */
+  failed?: boolean;
 }
 
 export const hardwareV1 = hardwareV1Json as HardwareCatalog;

@@ -40,7 +40,7 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
                 className={selected ? 'segment chip active size-chip' : 'segment chip size-chip'}
                 onClick={() => config.setParam('size', s.id)}
               >
-                {[s.widthMm, s.heightMm, s.depthMm].map((v) => toDisplay(v, units)).join(' × ')}{' '}
+                {[s.widthMm, s.depthMm, s.heightMm].map((v) => toDisplay(v, units)).join(' × ')}{' '}
                 {unit}
               </button>
             );

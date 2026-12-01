@@ -83643,7 +83643,8 @@ var COLUMNS = [
   { key: "firstName", header: "Ism" },
   { key: "lastName", header: "Familiya" },
   { key: "phone", header: "Telefon" },
-  { key: "sizeMm", header: "O'lcham W\xD7H\xD7D mm" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
   { key: "corpus", header: "Korpus" },
   { key: "door", header: "Eshik" },
   { key: "sections", header: "Qismlar + ichki" },
@@ -83864,6 +83865,18 @@ function priceListToRows(list, updatedAt) {
     rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      ""
+    ]);
+  }
   return rows;
 }
 var num = (x) => {
@@ -83933,6 +83946,20 @@ function rowsToPriceList(rows) {
             products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
             price: v
           });
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...id === "xato" ? { failed: true } : {}
+          };
         break;
       }
     }

@@ -80719,7 +80719,8 @@ var COLUMNS = [
   { key: "firstName", header: "Ism" },
   { key: "lastName", header: "Familiya" },
   { key: "phone", header: "Telefon" },
-  { key: "sizeMm", header: "O'lcham W\xD7H\xD7D mm" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
   { key: "corpus", header: "Korpus" },
   { key: "door", header: "Eshik" },
   { key: "sections", header: "Qismlar + ichki" },

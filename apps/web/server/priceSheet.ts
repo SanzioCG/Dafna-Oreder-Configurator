@@ -79,6 +79,19 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
   // D-32: the group of a 1C kind (material / hardware / other) in the value column
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(['erp_tur', key, '1C turi guruhi', g, '', '', '']);
+  // the daily 1C refresh: when, how many prices, the ids it could not price
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      '1c_avto',
+      s.failed ? 'xato' : '',
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [s.notFound.join(','), s.noPrice.join(','), s.currency.join(',')].join(';'),
+      '',
+    ]);
+  }
   return rows;
 }
 
@@ -154,6 +167,20 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
               .filter(Boolean),
             price: v,
           });
+        break;
+      }
+      case '1c_avto': {
+        const ids = (s: string | undefined) => (s ? s.split(',').filter(Boolean) : []);
+        const [notFound, noPrice, currency] = String(wid ?? '').split(';');
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...(id === 'xato' ? { failed: true } : {}),
+          };
         break;
       }
     }

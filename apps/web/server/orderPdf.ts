@@ -230,7 +230,7 @@ export async function buildOrderPdf({
   const info: [string, string][] = [
     ['Mijoz', name || '—'],
     ['Telefon', lead.phone],
-    ["O'lcham (E × B × Ch)", `${summary.sizeMm} mm`],
+    ["O'lcham (E × Ch × B)", `${summary.sizeMm} mm`],
     [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : '')],
     ...(summary.door
       ? ([[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : '')]] as [

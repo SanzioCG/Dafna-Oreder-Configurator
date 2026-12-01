@@ -103,7 +103,7 @@ describe('sheet row mapping', () => {
       'Ism',
       'Familiya',
       'Telefon',
-      "O'lcham W×H×D mm",
+      "O'lcham E×Ch×B mm",
       'Korpus',
       'Eshik',
       'Qismlar + ichki',
@@ -154,7 +154,7 @@ describe('sheet row mapping', () => {
     expect(row[3]).toBe('Aziz');
     expect(row[4]).toBe("G'ulomov");
     expect(row[5]).toBe('+998901234567');
-    expect(row[6]).toBe('1500 × 2100 × 600');
+    expect(row[6]).toBe('1500 × 600 × 2100');
     expect(row[7]).toBe('Белый шагрень');
     expect(row[11]).toBe('chilonzor-1');
     expect(row[14]).toBe(''); // manager note starts empty
@@ -258,7 +258,7 @@ describe('POST /api/submit', () => {
       'Stol',
       'desk',
       '0.5.0',
-      '1500 × 750 × 700',
+      '1500 × 700 × 750',
     ]);
     expect(d.corpus).toContain('(EGGER H3133 ST12)');
     expect(d.door).toBe('Металл чёрный');

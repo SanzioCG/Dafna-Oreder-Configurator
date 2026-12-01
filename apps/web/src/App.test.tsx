@@ -86,7 +86,7 @@ const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 
 /**
  * Renders the app and picks a collection model (ADR-025 M-2: a product's screen lists its
- * collections' models; default Garderob MODEST, sizes 55 × 180 × 40 / 55 × 140 × 40 sm).
+ * collections' models; default Garderob MODEST, sizes 55 × 40 × 180 / 55 × 40 × 140 sm).
  */
 function renderApp(model = 'modest-wardrobe', product = 'wardrobe') {
   const r = render(<App />);
@@ -108,7 +108,7 @@ function renderStaff(model = 'modest-wardrobe', product = 'wardrobe') {
 const sizes = () => screen.getByTestId('bazis-sizes');
 const pickSize = (label: string) =>
   fireEvent.click(within(sizes()).getByRole('radio', { name: label }));
-const SMALL = '55 × 140 × 40 sm';
+const SMALL = '55 × 40 × 140 sm';
 
 // ---------------------------------------------------------------------------------------------
 
@@ -154,9 +154,9 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     // two heights of the wardrobe; one size for the others
     expect([...document.querySelectorAll('.model-width')].map((e) => e.textContent)).toEqual([
       '140–180 sm',
-      '72 × 180 × 35 sm',
-      '72 × 140 × 35 sm',
-      '80 × 180 × 40 sm',
+      '72 × 35 × 180 sm',
+      '72 × 35 × 140 sm',
+      '80 × 40 × 180 sm',
     ]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
@@ -189,7 +189,7 @@ describe('step 1 "Joy": the sizes Dafna drew', () => {
     renderApp();
     const chips = within(sizes()).getAllByRole('radio');
     expect(chips.map((c) => [c.textContent, c.getAttribute('aria-checked')])).toEqual([
-      ['55 × 180 × 40 sm', 'true'],
+      ['55 × 40 × 180 sm', 'true'],
       [SMALL, 'false'],
     ]);
     pickSize(SMALL);
@@ -197,22 +197,22 @@ describe('step 1 "Joy": the sizes Dafna drew', () => {
     expect(screen.getByTestId('summary').textContent).toContain(SMALL);
   });
 
-  it('the desk: six sizes, 120 × 75 × 60 first chosen', () => {
+  it('the desk: six sizes, 120 × 60 × 75 first chosen', () => {
     renderApp('modest-desk', 'desk');
     expect(
       within(sizes())
         .getAllByRole('radio')
         .map((c) => c.textContent),
     ).toEqual([
-      '80 × 75 × 60 sm',
-      '100 × 75 × 60 sm',
-      '120 × 75 × 60 sm',
-      '140 × 75 × 60 sm',
-      '80 × 75 × 47 sm',
-      '100 × 75 × 47 sm',
+      '80 × 60 × 75 sm',
+      '100 × 60 × 75 sm',
+      '120 × 60 × 75 sm',
+      '140 × 60 × 75 sm',
+      '80 × 47 × 75 sm',
+      '100 × 47 × 75 sm',
     ]);
     expect(
-      within(sizes()).getByRole('radio', { name: '120 × 75 × 60 sm' }).getAttribute('aria-checked'),
+      within(sizes()).getByRole('radio', { name: '120 × 60 × 75 sm' }).getAttribute('aria-checked'),
     ).toBe('true');
   });
 
@@ -222,7 +222,7 @@ describe('step 1 "Joy": the sizes Dafna drew', () => {
       within(sizes())
         .getAllByRole('radio')
         .map((c) => c.textContent),
-    ).toEqual(['40 × 52 × 45 sm']);
+    ).toEqual(['40 × 45 × 52 sm']);
   });
 });
 
@@ -255,11 +255,11 @@ describe('units', () => {
   it('customer overlay in whole sm, staff in mm', () => {
     renderApp();
     expect(document.querySelector('[data-dim="width"]')?.textContent).toBe('55 sm');
-    expect(screen.getByTestId('summary').textContent).toContain('55 × 180 × 40 sm');
+    expect(screen.getByTestId('summary').textContent).toContain('55 × 40 × 180 sm');
     cleanup();
     renderStaff();
     expect(document.querySelector('[data-dim="width"]')?.textContent).toBe('550 mm');
-    expect(screen.getByTestId('summary').textContent).toContain('550 × 1800 × 400 mm');
+    expect(screen.getByTestId('summary').textContent).toContain('550 × 400 × 1800 mm');
   });
 });
 
@@ -317,7 +317,7 @@ describe('theme', () => {
   it('staff switch keeps the configuration; logo swaps', () => {
     renderStaff();
     const logo = () => screen.getByAltText(uz['app.brand']).getAttribute('src') ?? '';
-    pickSize('550 × 1400 × 400 mm');
+    pickSize('550 × 400 × 1400 mm');
     expect(logo()).toMatch(/dafna-logo-white\.svg$/);
     fireEvent.click(screen.getByRole('button', { name: uz['theme.dark'] }));
     expect(document.documentElement.dataset.theme).toBe('light');
@@ -432,7 +432,7 @@ describe('presentation — designer final (D-4)', () => {
     expect(head.textContent).toContain(uz['present.subtitle']);
     // D-5: overall size (sm) next to the decor
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '55 × 180 × 40 sm · Rang: Kashemir',
+      '55 × 40 × 180 sm · Rang: Kashemir',
     );
   });
 
@@ -441,7 +441,7 @@ describe('presentation — designer final (D-4)', () => {
     fireEvent.click(tab(uz['step.review']));
     expect(screen.getByTestId('present-title').textContent).toContain(uz['present.subtitle.desk']);
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '120 × 75 × 60 sm · Rang: Kashemir',
+      '120 × 60 × 75 sm · Rang: Kashemir',
     );
   });
 
@@ -463,7 +463,7 @@ describe('presentation — designer final (D-4)', () => {
     renderStaff();
     fireEvent.click(tab(uz['step.review']));
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '550 × 1800 × 400 mm · Rang: Kashemir',
+      '550 × 400 × 1800 mm · Rang: Kashemir',
     );
   });
 });

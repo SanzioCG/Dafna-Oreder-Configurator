@@ -113,7 +113,7 @@ export function StartScreen({
     const d = (mm: number) => toDisplay(mm, units);
     if (sizes.length === 1) {
       const s = sizes[0]!;
-      return `${d(s.widthMm)} × ${d(s.heightMm)} × ${d(s.depthMm)} ${unit}`;
+      return `${d(s.widthMm)} × ${d(s.depthMm)} × ${d(s.heightMm)} ${unit}`;
     }
     const pick = sizes.every((s) => s.widthMm === sizes[0]!.widthMm) ? 'heightMm' : 'widthMm';
     const values = sizes.map((s) => s[pick]);

@@ -2,6 +2,7 @@ import {
   EMPTY_EXTENSION,
   applyCatalogExtension,
   type CatalogExtension,
+  type ErpSync,
   type PriceList,
 } from '@dafna/engine';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -347,6 +348,16 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     );
   }
 
+  const erpSyncLine = (s: ErpSync) =>
+    s.failed
+      ? `1C avtomatik (${s.at}): 1C javob bermadi, narxlar o'zgarmadi`
+      : [
+          `1C avtomatik (${s.at}): ${s.updated} ta narx`,
+          ...(s.notFound.length ? [`${s.notFound.length} ta artikul topilmadi`] : []),
+          ...(s.noPrice.length ? [`${s.noPrice.length} tasining narxi yo'q`] : []),
+          ...(s.currency.length ? [`${s.currency.length} tasi so'mda emas`] : []),
+        ].join(' · ');
+
   const status = dirty
     ? "Saqlanmagan o'zgarishlar bor"
     : !list || list.demo || !updatedAt
@@ -431,6 +442,12 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 <p className={dirty ? 'mgr-status dirty' : 'mgr-status'} data-testid="mgr-updated">
                   {status}
                 </p>
+                {/* founder 2026-12-01: the daily automatic 1C refresh and what it could not price */}
+                {list.erpSync && (
+                  <p className="mgr-status" data-testid="mgr-erp-sync">
+                    {erpSyncLine(list.erpSync)}
+                  </p>
+                )}
                 {!OWN_SAVE.includes(section) && (
                   <Button
                     variant="secondary"

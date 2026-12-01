@@ -61,15 +61,15 @@ describe('decor names are never translated', () => {
 describe('lead summary', () => {
   it('default wardrobe: sizes, decors, sections and doors in uz / ru', () => {
     const uz = summarizeParams(defaultParams(wardrobeTemplate), 'uz');
-    expect(uz.sizeMm).toBe('1500 × 2100 × 600');
-    expect(uz.sizeCm).toBe('150 × 210 × 60 sm');
+    expect(uz.sizeMm).toBe('1500 × 600 × 2100');
+    expect(uz.sizeCm).toBe('150 × 60 × 210 sm');
     // decor names are catalog names, the same in uz and ru (never translated)
     expect(uz.corpus).toBe('Белый шагрень');
     expect(uz.door).toBe('Белый шагрень');
     expect(uz.sections).toMatch(/^2 ta qism: 1\) .+; 2\) .+$/);
     expect(uz.doors).toMatch(/^1\) .+; 2\) .+$/);
     const ru = summarizeParams(defaultParams(wardrobeTemplate), 'ru');
-    expect(ru.sizeCm).toBe('150 × 210 × 60 см');
+    expect(ru.sizeCm).toBe('150 × 60 × 210 см');
   });
   it('no doors -> door null', () => {
     const s = summarizeParams({ ...defaultParams(wardrobeTemplate), doors: 'none' }, 'uz');

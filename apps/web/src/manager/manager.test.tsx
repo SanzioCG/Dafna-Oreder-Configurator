@@ -45,11 +45,11 @@ const PEOPLE = [
   { login: 'dilnoza', name: 'Dilnoza', role: 'operator' },
   { login: 'aziz', name: 'Aziz', role: 'manager' },
 ];
-function fakeManagerApi() {
+function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = null) {
   const calls: Call[] = [];
   let signedIn = false;
   let me = STAFF.aziz!.user;
-  let saved: { list: unknown; updatedAt: string } | null = null;
+  let saved: { list: unknown; updatedAt: string } | null = initial;
   // the server's append-only merge, simplified: new entries get ids
   let catalog: CatalogExtension = EMPTY_EXTENSION;
   // D-47: two applications, one today (Tashkent) and one older
@@ -275,6 +275,43 @@ describe('D-19 manager price page', () => {
       lengthMm: 2500,
       widthMm: 1830,
     });
+  });
+
+  it("founder 2026-12-01: the daily 1C refresh's report on top of the page", async () => {
+    const sync = {
+      at: '2026-12-02 06:00',
+      updated: 12,
+      notFound: ['handle_rim_160'],
+      noPrice: [],
+      currency: [],
+    };
+    const api = fakeManagerApi({
+      list: { ...priceListDemo, demo: false, erpSync: sync },
+      updatedAt: '2026-12-02 06:00',
+    });
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    await openCatalog();
+    expect(screen.getByTestId('mgr-erp-sync').textContent).toBe(
+      '1C avtomatik (2026-12-02 06:00): 12 ta narx · 1 ta artikul topilmadi',
+    );
+    cleanup();
+    const down = fakeManagerApi({
+      list: { ...priceListDemo, demo: false, erpSync: { ...sync, updated: 0, failed: true } },
+      updatedAt: '2026-12-01 10:00',
+    });
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={down.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    await openCatalog();
+    expect(screen.getByTestId('mgr-erp-sync').textContent).toContain('1C javob bermadi');
   });
 
   it('labour and assembly are services; the profit % and services change the price', async () => {

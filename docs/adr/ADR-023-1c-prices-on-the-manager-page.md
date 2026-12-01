@@ -160,3 +160,16 @@ sheet size and thickness automatically.
     connectors and screws are no longer listed.
   - "+ Yangi material (1C dan)" opens "1C katalogi"; "Qo'lda qo'shish" stays for boards 1C
     does not have.
+
+## Update (2026-12-01): the prices refresh by themselves every day (founder)
+
+- A Vercel Cron (`apps/web/vercel.json`, 01:00 UTC = 06:00 Tashkent) calls `GET /api/erp` with the
+  `CRON_SECRET` bearer (the same secret as the Telegram retry). It does what "1C narxlarini olish" +
+  "Saqlash" do: every item linked to a 1C article takes its current 1C price (`src/manager/erpApply.ts`,
+  shared with the page); a board also takes its sheet size from its 1C name ("4.57 кв" = 2500 × 1830,
+  "5,796" = 2800 × 2070, "2800х2070").
+- The list is saved with a report (`erpSync`: when, how many prices, the ids not found / without a price /
+  not in so'm), kept in the "Narxlar" tab (row `1c_avto`) and shown on top of the manager page. A changed
+  list gets the refresh's time as its version; an unchanged one keeps the manager's.
+- 1C is only read. 1C not answering: the prices stay, the report says "1C javob bermadi". Nothing linked
+  or no list saved yet: nothing happens. The log keeps counts only, never 1C's answer.

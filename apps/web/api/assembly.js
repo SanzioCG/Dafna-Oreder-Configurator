@@ -84802,7 +84802,7 @@ async function buildAssemblyPdf(input) {
   const productName = template.bazis ? template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId : translate(lang, `product.${template.templateId}`);
   const cm = (mm) => String(Math.round(Number(mm) / 10));
   const dims = template.bazis ? result.dimensions : null;
-  const size = dims ? `${cm(dims.widthMm)} \xD7 ${cm(dims.heightMm)} \xD7 ${cm(dims.depthMm)} ${T("sm")}` : `${cm(params.width)} \xD7 ${cm(params.height)} \xD7 ${cm(params.depth)} ${T("sm")}`;
+  const size = dims ? `${cm(dims.widthMm)} \xD7 ${cm(dims.depthMm)} \xD7 ${cm(dims.heightMm)} ${T("sm")}` : `${cm(params.width)} \xD7 ${cm(params.depth)} \xD7 ${cm(params.height)} ${T("sm")}`;
   const steps = assemblySteps(template, params, result);
   const stepOf = /* @__PURE__ */ new Map();
   steps.forEach((s, i) => s.panels.forEach((p, k) => stepOf.set(p.id, i * 1e3 + k)));
@@ -85249,7 +85249,8 @@ var COLUMNS = [
   { key: "firstName", header: "Ism" },
   { key: "lastName", header: "Familiya" },
   { key: "phone", header: "Telefon" },
-  { key: "sizeMm", header: "O'lcham W\xD7H\xD7D mm" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
   { key: "corpus", header: "Korpus" },
   { key: "door", header: "Eshik" },
   { key: "sections", header: "Qismlar + ichki" },
