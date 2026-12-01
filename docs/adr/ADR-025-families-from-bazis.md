@@ -32,7 +32,9 @@ model's variants differ only in size, the customer picks one of those sizes. Hin
    under its hat shelf. Everything else is as drawn (feet without castors, handles, gaps).
 5. **Customer flow:** product → the models of every family (the family's name on the card) → size (the model's
    sizes as chips) → colour (the model's board; one option until Сонома) → review. No interior or mechanism step:
-   the construction is fixed.
+   the construction is fixed. Founder (2026-12-01): a product's screen lists **collections, not types** — no
+   "3 tortmali" / "Eshikli" / "Noldan boshlash"; "Tumba" shows the pedestals of every collection (MODEST's now, a
+   next family's — Lester's, say — as it arrives from Bazis), and so do "Shkaf" and "Stol".
 6. **Lester off:** its ready models and "Noldan boshlash" leave the site and the kiosk. Old applications still
    open and regenerate with the archived templates; nothing is deleted.
 7. **The Bazis reader becomes a repo tool** (a family folder of `.b3d` → model data + an analysis), so the next
