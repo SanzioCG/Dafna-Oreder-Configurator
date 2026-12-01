@@ -3441,16 +3441,12 @@ p {
   }
 }
 
-/* D-55: the staff sign-in, quiet under the product cards (the website only, never a kiosk) */
+/* D-55: the staff sign-in under the product cards (the website only, never a kiosk); founder
+   2026-12-01: a button in the app's style (--paper pill), not bare text */
 .start-staff {
   align-self: center;
   margin-top: var(--space-2);
-  color: var(--text-2);
-  font-size: var(--fs-sm);
   text-decoration: none;
-}
-.start-staff:hover {
-  color: var(--ink);
 }
 
 /* D-58: the website's review on a phone (Figma "Mobile / 6 Ko'rib chiqish"): once the doors

@@ -98,7 +98,7 @@ export function StartScreen({
           })}
         </div>
         {site && (
-          <a className="start-staff" href="/manager" data-testid="start-staff">
+          <a className="btn btn-secondary start-staff" href="/manager" data-testid="start-staff">
             {t('start.staffLogin')}
           </a>
         )}
