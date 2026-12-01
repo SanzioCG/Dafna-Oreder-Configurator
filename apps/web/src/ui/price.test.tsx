@@ -49,12 +49,12 @@ describe('D-9 price', () => {
     const tag = screen.getByTestId('price');
     expect(tag.textContent).toContain(uz['price.demo']);
     expect(priceNumber()).toBeGreaterThan(0);
-    // a collection model has no mechanism step: its hinges are the file's
+    // a collection model's mechanism step only shows its hinges (the file's), nothing to choose
     expect(
       within(screen.getByRole('navigation'))
         .getAllByRole('button')
         .map((b) => b.textContent?.replace(/^\d/, '')),
-    ).toEqual([uz['step.size'], uz['step.color'], uz['step.review']]);
+    ).toEqual([uz['step.size'], uz['step.color'], uz['step.hardware'], uz['step.review']]);
     fireEvent.click(screen.getByRole('button', { name: uz['staff.settings'] }));
     const breakdown = screen.getByTestId('price-breakdown').textContent ?? '';
     // 4 inset Samet hinges, a plate each, 4 Bingo feet, the hanger (founder's), the handle

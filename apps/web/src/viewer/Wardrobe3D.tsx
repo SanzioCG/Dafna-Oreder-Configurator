@@ -239,12 +239,23 @@ function Halo({ radius, position }: { radius: number; position?: [number, number
 /**
  * Cup hinges of one leaf (pivot-local: x = 0 is the hinge edge, z = 0 the front face): a 35 mm
  * cup drilled 22.5 mm from the edge plus the arm going back into the carcass; Hettich (soft
- * close) also shows its damper. Count by leaf height (the same rule as the bill of materials).
+ * close) also shows its damper. Count by leaf height (the same rule as the bill of materials);
+ * ADR-025: a collection model's count comes from its Bazis file.
  */
-function DoorHinges({ panel, sign, brand }: { panel: Panel; sign: number; brand: string }) {
+function DoorHinges({
+  panel,
+  sign,
+  brand,
+  count,
+}: {
+  panel: Panel;
+  sign: number;
+  brand: string;
+  count?: number;
+}) {
   const h = panel.widthMm;
   const t = panel.thicknessMm;
-  const offsets = hingeOffsets(h, hingesForDoor(panel));
+  const offsets = hingeOffsets(h, count ?? hingesForDoor(panel));
   return (
     <>
       {offsets.map((o) => {
@@ -494,6 +505,7 @@ export function Wardrobe3D({
                 panel={p}
                 sign={p.hingeSide === 'right' ? 1 : -1}
                 brand={mech?.hingeBrand ?? 'strax'}
+                count={mech?.hingesPerDoor ?? undefined}
               />
             )}
           </DoorLeaf>

@@ -121,13 +121,15 @@ const SMALL = '55 × 40 × 140 sm';
 // ---------------------------------------------------------------------------------------------
 
 describe('shell', () => {
-  it("Uzbek, step pills of a collection model: Joy, Rang, Ko'rib chiqish", () => {
+  it("Uzbek, step pills of a collection model: Joy, Rang, Mexanizmlar, Ko'rib chiqish", () => {
     renderApp();
     expect(screen.getByText(uz['app.title'])).toBeTruthy();
     const pills = within(screen.getByRole('navigation')).getAllByRole('button');
+    // founder 2026-12-01: a model with a door shows its own mechanisms before the review
     expect(pills.map((p) => p.textContent?.replace(/^\d/, ''))).toEqual([
       uz['step.size'],
       uz['step.color'],
+      uz['step.hardware'],
       uz['step.review'],
     ]);
     for (const p of pills) expect(p.hasAttribute('disabled')).toBe(false);

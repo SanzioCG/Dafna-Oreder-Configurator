@@ -4,6 +4,7 @@ import { summarizeResult } from '../lead/summary';
 import { isBazis, kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
+import { modelMechanisms } from '../viewer/mechanisms';
 import { Button } from './Button';
 import { StepNavigation } from './StepNavigation';
 
@@ -74,12 +75,19 @@ export function ReviewPanel({
       : product === 'pedestal'
         ? t('param.layout')
         : t('summary.sectionsRow');
-  // ADR-025: a collection model - the model, its size, its decor
+  // ADR-025: a collection model - the model, its size, its decor (founder 2026-12-01: and its
+  // own mechanisms, "Samet Master 18 mm — 4 ta · Camet SO Class — 1 juft")
+  const mechs = bazis
+    ? modelMechanisms(view.result)
+        .map((m) => `${m.name} — ${t(`hw.bazis.count.${m.kind}`, { count: m.qty })}`)
+        .join(' · ')
+    : '';
   const rows: [string, string][] = bazis
     ? [
         [t('summary.model'), summary.productName],
         [t('summary.size'), summary.sizeCm],
         [t('param.decor'), summary.corpus],
+        ...(mechs ? ([[t('summary.mechanisms'), mechs]] as [string, string][]) : []),
       ]
     : [
         [t('summary.size'), summary.sizeCm],

@@ -24,7 +24,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
 import { ReviewPanel, presentSubtitleKey } from './ui/ReviewPanel';
 import type { CaptureFn } from './viewer/renderCapture';
-import type { MechanismDemo, MechanismKind } from './viewer/mechanisms';
+import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
 import { useCatalogExtension } from './state/catalogSource';
 import { STAFF_EXIT_EVENT, STAFF_REQUEST_EVENT, exitStaff } from './state/staffAccess';
@@ -85,6 +85,20 @@ function Configurator({
   const [mechDemo, setMechDemo] = useState<MechanismDemo | null>(null);
   const playMechanism = (kind: MechanismKind, brand: string) =>
     setMechDemo((d) => ({ kind, brand, seq: (d?.seq ?? 0) + 1 }));
+  // ADR-025: a collection model's mechanisms are its own (the Bazis file: Samet), not a choice
+  const modelMech = config.template.bazis ? modelMechanisms(config.view.result) : null;
+  const doorCount = config.view.result.panels.filter((p) => p.role === 'door').length;
+  const fileHinges = modelMech?.filter((m) => m.kind === 'hinge').reduce((n, m) => n + m.qty, 0);
+  const mechanismView = {
+    hingeBrand: modelMech
+      ? (modelMech.find((m) => m.kind === 'hinge')?.brand ?? 'strax')
+      : String(config.params.hingeBrand ?? 'strax'),
+    slideBrand: modelMech
+      ? (modelMech.find((m) => m.kind === 'slide')?.brand ?? 'strax')
+      : String(config.params.slideBrand ?? 'strax'),
+    demo: mechDemo,
+    hingesPerDoor: fileHinges && doorCount > 0 ? Math.round(fileHinges / doorCount) : null,
+  };
 
   // ---- customer flow (state machine, see state/flow.ts) ----
   const [flow, setFlow] = useState<FlowState>('configurator');
@@ -228,11 +242,7 @@ function Configurator({
           captureRef={captureRef}
           summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
           presentSubtitle={t(presentSubtitleKey(kindOf(config.template)))}
-          mechanism={{
-            hingeBrand: String(config.params.hingeBrand ?? 'strax'),
-            slideBrand: String(config.params.slideBrand ?? 'strax'),
-            demo: mechDemo,
-          }}
+          mechanism={mechanismView}
           presentationContent={
             flow === 'ready_to_confirm' ? (
               <div className="present-actions" data-testid="present-actions">

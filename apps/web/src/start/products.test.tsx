@@ -70,11 +70,16 @@ describe('ADR-025 M-2 start screen: Shkaf / Ofis tumbasi / Stol, then every coll
 });
 
 describe('MODEST pedestals', () => {
-  it("Tumba MODEST 3: three drawers, on feet (no castors); steps Joy / Rang / Ko'rib chiqish", () => {
+  it("Tumba MODEST 3: three drawers, on feet (no castors); steps Joy / Rang / Mexanizmlar / Ko'rib chiqish", () => {
     render(<App />);
     pickProduct('pedestal');
     pickModel('Tumba MODEST 3');
-    expect(pills()).toEqual([uz['step.size'], uz['step.color'], uz['step.review']]);
+    expect(pills()).toEqual([
+      uz['step.size'],
+      uz['step.color'],
+      uz['step.hardware'],
+      uz['step.review'],
+    ]);
     expect([stub().dataset.width, stub().dataset.height]).toEqual(['400', '520']);
     expect(roles().filter((r) => r === 'drawer_front')).toHaveLength(1); // roles are a set
     expect(roles()).not.toContain('frame');
@@ -87,6 +92,30 @@ describe('MODEST pedestals', () => {
     pickModel('Tumba MODEST 2');
     for (const r of ['drawer_front', 'door', 'shelf']) expect(roles()).toContain(r);
   });
+
+  it("founder 2026-12-01: 'Mexanizmlar' shows the model's own Samet hinges and slides, nothing to choose", () => {
+    render(<App />);
+    pickProduct('pedestal');
+    pickModel('Tumba MODEST 2');
+    fireEvent.click(
+      within(screen.getByRole('navigation')).getByRole('button', {
+        name: new RegExp(uz['step.hardware']),
+      }),
+    );
+    const card = screen.getByTestId('hardware');
+    expect(within(card).getByTestId('mech-hinge').textContent).toContain('Samet Master 0 mm');
+    expect(within(card).getByTestId('mech-hinge').textContent).toContain('2 ta');
+    expect(within(card).getByTestId('mech-hinge').textContent).toContain(uz['hw.softClose']);
+    expect(within(card).getByTestId('mech-slide').textContent).toContain('Camet SO Class');
+    expect(within(card).getByTestId('mech-slide').textContent).toContain('1 juft');
+    // a brand to show, never a brand to pick
+    expect(within(card).queryByTestId('hw-open-hingeBrand')).toBeNull();
+    expect(
+      within(card)
+        .getAllByRole('button')
+        .map((b) => b.dataset.testid),
+    ).toEqual(['demo-hinge', 'demo-slide']);
+  });
 });
 
 describe('MODEST desks', () => {
@@ -95,6 +124,8 @@ describe('MODEST desks', () => {
     pickProduct('desk');
     pickModel('Stol MODEST');
     expect(roles()).toEqual(['leg', 'modesty', 'worktop']);
+    // no door, no drawer: no mechanism step
+    expect(pills()).toEqual([uz['step.size'], uz['step.color'], uz['step.review']]);
     fireEvent.click(screen.getByRole('button', { name: uz['nav.back'] }));
     pickProduct('desk');
     pickModel('Ish stoli MODEST 2');

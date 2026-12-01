@@ -356,6 +356,14 @@ export const uz = {
   'hw.pick.slideBrand': "Tortma yo'naltiruvchisini tanlang",
   'hw.hint3d':
     "Sariq rangda — tanlangan mexanizmlar. Brendni bosing yoki «Yopilishini ko'rish» — 3D'da qanday yopilishini ko'rasiz.",
+  // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
+  'hw.hint.bazis':
+    "Bu modelning mexanizmlari — zavod chizmasidagidek. 3D'da sariq rangda; «Yopilishini ko'rish» — qanday yopilishini ko'rasiz.",
+  'hw.bazis.hinge': 'Eshik petlyalari',
+  'hw.bazis.slide': "Tortma yo'naltiruvchilari",
+  'hw.bazis.count.hinge': '{count} ta',
+  'hw.bazis.count.slide': '{count} juft',
+  'summary.mechanisms': 'Mexanizmlar',
   'hw.demo.hinge': "Yopilishini ko'rish",
   'hw.demo.slide': "Yopilishini ko'rish",
   'hw.legend.hinge': 'Petlyalar: {brand} — {count} ta',

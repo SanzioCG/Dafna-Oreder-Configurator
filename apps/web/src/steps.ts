@@ -71,9 +71,17 @@ export function hardwareParams(template: Template, result: GenerateResult) {
 
 /** ADR-025: a collection model - its size, its decor, the review (the construction is fixed) */
 export const BAZIS_STEPS: StepDef[] = [SIZE, COLOR, REVIEW];
+/**
+ * Founder 2026-12-01: a collection model with doors or drawers also shows its mechanisms (its own
+ * Samet hinges / slides from the Bazis file, nothing to choose) before the review.
+ */
+export const BAZIS_STEPS_WITH_HARDWARE: StepDef[] = [SIZE, COLOR, HARDWARE_STEP, REVIEW];
 
 export function stepsFor(template: Template, result: GenerateResult): StepDef[] {
-  if (template.bazis) return BAZIS_STEPS;
+  if (template.bazis)
+    return result.panels.some((p) => p.role === 'door' || p.role === 'drawer_front')
+      ? BAZIS_STEPS_WITH_HARDWARE
+      : BAZIS_STEPS;
   return hardwareParams(template, result).length > 0 ? WITH_HARDWARE : STEPS;
 }
 

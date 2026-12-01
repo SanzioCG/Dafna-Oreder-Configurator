@@ -351,6 +351,14 @@ export const ru: Messages = {
   'hw.pick.slideBrand': 'Выберите направляющие для ящиков',
   'hw.hint3d':
     'Жёлтым — выбранные механизмы. Нажмите бренд или «Показать закрывание» — увидите в 3D, как закрывается.',
+  // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
+  'hw.hint.bazis':
+    'Механизмы этой модели — как в заводском чертеже. В 3D они жёлтые; «Показать закрывание» — как закрывается.',
+  'hw.bazis.hinge': 'Петли дверей',
+  'hw.bazis.slide': 'Направляющие ящиков',
+  'hw.bazis.count.hinge': '{count} шт.',
+  'hw.bazis.count.slide': '{count} пар',
+  'summary.mechanisms': 'Механизмы',
   'hw.demo.hinge': 'Показать закрывание',
   'hw.demo.slide': 'Показать закрывание',
   'hw.legend.hinge': 'Петли: {brand} — {count} шт.',

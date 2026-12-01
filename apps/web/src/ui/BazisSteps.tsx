@@ -5,7 +5,9 @@ import type { Mode } from '../mode';
 import { kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { cmText, unitSystemFor } from '../viewer/dimensions';
+import { modelMechanisms, type MechanismKind } from '../viewer/mechanisms';
 import { MaterialSwatch } from './MaterialSwatch';
+import { MechPhoto } from './MechPhoto';
 
 /** founder 2026-12-01: the rows in this order - width, depth, height */
 const DIMS = [
@@ -71,6 +73,65 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
           </div>
         );
       })}
+    </section>
+  );
+}
+
+/**
+ * Founder 2026-12-01: "Mexanizmlar" of a collection model - its own hinges and slides as the
+ * Bazis file has them (Samet), with their count; nothing to choose. The 3D view opens the doors
+ * and pulls the drawers out with the mechanisms highlighted; "Yopilishini ko'rish" plays how one
+ * closes (soft close or not, from the catalogue).
+ */
+export function BazisMechanismStep({
+  config,
+  onDemo,
+}: {
+  config: Configurator;
+  onDemo?: (kind: MechanismKind, brand: string) => void;
+}) {
+  const { t } = useI18n();
+  const mechs = modelMechanisms(config.view.result);
+  return (
+    <section
+      className="card step-card hardware-card"
+      data-step="hardware"
+      data-card="hardware"
+      data-testid="hardware"
+    >
+      <div className="card-head">
+        <h2>{t('hw.title')}</h2>
+        <p className="muted">{t('hw.hint.bazis')}</p>
+      </div>
+      {mechs.map((m) => (
+        <div className="param" key={m.ref} data-testid={`mech-${m.kind}`}>
+          <div className="hw-head">
+            <span className="param-label">{t(`hw.bazis.${m.kind}`)}</span>
+            {onDemo && (
+              <button
+                type="button"
+                className="btn btn-secondary hw-demo"
+                data-testid={`demo-${m.kind}`}
+                onClick={() => onDemo(m.kind, m.brand)}
+              >
+                ▶ {t(`hw.demo.${m.kind}`)}
+              </button>
+            )}
+          </div>
+          <div className="option-row active hw-current">
+            <MechPhoto kind={m.kind} brand={m.brand} alt={m.name} />
+            <span className="option-text">
+              <span className="option-title">{m.name}</span>
+              <span className="option-hint">
+                {[
+                  t(`hw.bazis.count.${m.kind}`, { count: m.qty }),
+                  ...(m.softClose ? [t('hw.softClose')] : []),
+                ].join(' · ')}
+              </span>
+            </span>
+          </div>
+        </div>
+      ))}
     </section>
   );
 }

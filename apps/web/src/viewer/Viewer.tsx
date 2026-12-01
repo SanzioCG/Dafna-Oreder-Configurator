@@ -60,7 +60,13 @@ interface ViewerProps {
   /** the line under "Ajoyib tanlov!" for this product (the wardrobe's when absent) */
   presentSubtitle?: string;
   /** D-10: chosen mechanism brands and the closing demo to play ("Ko'rish") */
-  mechanism?: { hingeBrand: string; slideBrand: string; demo: MechanismDemo | null };
+  mechanism?: {
+    hingeBrand: string;
+    slideBrand: string;
+    demo: MechanismDemo | null;
+    /** ADR-025: a collection model's hinges per leaf (its Bazis file) */
+    hingesPerDoor?: number | null;
+  };
 }
 
 interface RevealUi {
@@ -176,12 +182,19 @@ export function Viewer({
       hingeBrand: mechanism?.hingeBrand ?? 'strax',
       slideBrand: mechanism?.slideBrand ?? 'strax',
       demo: mechanism?.demo ?? null,
+      hingesPerDoor: mechanism?.hingesPerDoor ?? null,
     }),
-    [hardwareStep, mechanism?.hingeBrand, mechanism?.slideBrand, mechanism?.demo],
+    [
+      hardwareStep,
+      mechanism?.hingeBrand,
+      mechanism?.slideBrand,
+      mechanism?.demo,
+      mechanism?.hingesPerDoor,
+    ],
   );
   const hingeTotal = view.result.panels
     .filter((p) => p.role === 'door')
-    .reduce((n, d) => n + hingesForDoor(d), 0);
+    .reduce((n, d) => n + (mech.hingesPerDoor ?? hingesForDoor(d)), 0);
   const slidePairs = view.result.panels.filter((p) => p.role === 'drawer_front').length;
 
   // World space is metres with the product centred on the origin, standing on the floor (y=0).

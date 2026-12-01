@@ -1,4 +1,10 @@
-import { brandItem, type Panel } from '@dafna/engine';
+import {
+  brandItem,
+  hardwareV1,
+  type GenerateResult,
+  type HardwareCatalog,
+  type Panel,
+} from '@dafna/engine';
 import { Euler, Vector3 } from 'three';
 
 /**
@@ -22,6 +28,49 @@ export interface MechanismView {
   hingeBrand: string;
   slideBrand: string;
   demo: MechanismDemo | null;
+  /** ADR-025: a collection model's hinges per door leaf from its Bazis file (else the rule) */
+  hingesPerDoor?: number | null;
+}
+
+/** ADR-025: one mechanism of a collection model, as its Bazis file has it */
+export interface ModelMechanism {
+  kind: MechanismKind;
+  /** the hardware catalogue item ("hinge_samet_master_18") */
+  ref: string;
+  /** hinges in pieces, slides in pairs (as the bill of materials counts them) */
+  qty: number;
+  /** "Samet Master 18 mm", "Camet SO Class" (brand names are never translated) */
+  name: string;
+  softClose: boolean;
+  /** the brand key the 3D view and the closing demo use ("samet", "samet_ball") */
+  brand: string;
+}
+
+/**
+ * Founder 2026-12-01: a collection model's "Mexanizmlar" shows its own hinges and slides (Samet,
+ * from the Bazis file; nothing to choose). The brand key is the catalogue's for that item, else
+ * the key of the same brand with the same closing (Samet Master 18 mm closes as Master 0 mm).
+ */
+export function modelMechanisms(
+  result: GenerateResult,
+  hw: HardwareCatalog = hardwareV1,
+): ModelMechanism[] {
+  const out: ModelMechanism[] = [];
+  for (const { ref, qty } of result.hardware ?? []) {
+    const item = hw.items.find((i) => i.id === ref);
+    const kind = item?.kind;
+    if (!item || (kind !== 'hinge' && kind !== 'slide') || qty <= 0) continue;
+    const keys = Object.entries(hw.brands[kind] ?? {});
+    const same = (id: string) => {
+      const other = hw.items.find((i) => i.id === id);
+      return other?.brand === item.brand && other.softClose === item.softClose;
+    };
+    const brand =
+      keys.find(([, id]) => id === ref)?.[0] ?? keys.find(([, id]) => same(id))?.[0] ?? 'strax';
+    const name = item.brand && item.model ? `${item.brand} ${item.model}` : item.nameKey;
+    out.push({ kind, ref, qty, name, softClose: item.softClose === true, brand });
+  }
+  return out;
 }
 
 /** Highlight colour of the mechanism glyphs (the legend dot uses the same). */

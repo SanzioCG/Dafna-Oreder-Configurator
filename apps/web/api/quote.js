@@ -83434,6 +83434,13 @@ var uz = {
   "hw.pick.hingeBrand": "Eshik petlyasini tanlang",
   "hw.pick.slideBrand": "Tortma yo'naltiruvchisini tanlang",
   "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
+  // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
+  "hw.hint.bazis": "Bu modelning mexanizmlari \u2014 zavod chizmasidagidek. 3D'da sariq rangda; \xABYopilishini ko'rish\xBB \u2014 qanday yopilishini ko'rasiz.",
+  "hw.bazis.hinge": "Eshik petlyalari",
+  "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.count.hinge": "{count} ta",
+  "hw.bazis.count.slide": "{count} juft",
+  "summary.mechanisms": "Mexanizmlar",
   "hw.demo.hinge": "Yopilishini ko'rish",
   "hw.demo.slide": "Yopilishini ko'rish",
   "hw.legend.hinge": "Petlyalar: {brand} \u2014 {count} ta",

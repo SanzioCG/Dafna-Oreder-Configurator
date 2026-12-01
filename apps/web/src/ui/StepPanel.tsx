@@ -9,7 +9,7 @@ import { neighbourStep, stepsFor } from '../steps';
 import { StartScreen } from '../start/StartScreen';
 import { useTheme } from '../theme/ThemeProvider';
 import { formatSize, unitSystemFor } from '../viewer/dimensions';
-import { BazisColorStep, BazisSizeStep } from './BazisSteps';
+import { BazisColorStep, BazisMechanismStep, BazisSizeStep } from './BazisSteps';
 import { Button, IconButton } from './Button';
 import { ColorStep } from './ColorStep';
 import { ConsultantButton } from './ConsultantButton';
@@ -279,7 +279,13 @@ export function StepPanel({
             />
           )}
           {/* D-9: its own step (only the mechanisms the configuration has) */}
-          {step === 'hardware' && <HardwareBlock config={config} onDemo={onMechanismDemo} />}
+          {step === 'hardware' && !bazis && (
+            <HardwareBlock config={config} onDemo={onMechanismDemo} />
+          )}
+          {/* founder 2026-12-01: a collection model's own mechanisms, shown (nothing to choose) */}
+          {step === 'hardware' && bazis && (
+            <BazisMechanismStep config={config} onDemo={onMechanismDemo} />
+          )}
         </div>
         {staff && (
           <StaffSettings open={staffOpen} onToggle={() => setStaffOpen((o) => !o)}>

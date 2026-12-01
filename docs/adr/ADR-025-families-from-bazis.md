@@ -88,3 +88,14 @@ model's variants differ only in size, the customer picks one of those sizes. Hin
   desk's pedestal parts between its legs and its top) work by the product id (`currentTemplate`).
 - The parametric Lester configurator is no longer reachable; its templates and code stay for the
   applications made with them (they still open and regenerate). Removing the code is M-3.
+
+## Update (2026-12-01): sizes as rows, the mechanisms shown
+
+- "Joy" is one row of chips per dimension (Kenglik, Chuqurlik, Balandlik, as the old size step); a chip
+  picks the drawn size with that value that keeps the other dimensions closest. Sizes read
+  width × depth × height; exactly half a centimetre is written so ("46,5 sm").
+- A model with doors or drawers has a fourth step before the review, "Mexanizmlar": its own hinges and
+  slides from the Bazis file (Samet Master, Camet SO Class) with their count, nothing to choose. The 3D
+  view opens the doors and pulls the drawers out with the mechanisms highlighted (the file's hinges per
+  door), and "Yopilishini ko'rish" plays how one closes. The review adds a "Mexanizmlar" row. The plain
+  desk (no door, no drawer) keeps three steps.

@@ -1,7 +1,48 @@
-import { defaultParams, generate, pedestalTemplate, wardrobeTemplate } from '@dafna/engine';
+import {
+  currentTemplate,
+  defaultParams,
+  generate,
+  pedestalTemplate,
+  wardrobeTemplate,
+} from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
-import { demoProgress, drawerGroups, hingeOffsets, panelBox } from './mechanisms';
+import { demoProgress, drawerGroups, hingeOffsets, modelMechanisms, panelBox } from './mechanisms';
 import { slideBars } from './Wardrobe3D';
+
+describe("founder 2026-12-01: a collection model's own mechanisms", () => {
+  const of = (id: string) => {
+    const template = currentTemplate(id)!;
+    return modelMechanisms(generate(template, defaultParams(template)));
+  };
+
+  it('the Bazis file: Samet hinges (pieces) and slides (pairs), with the 3D brand key', () => {
+    expect(of('modest-pedestal-2')).toEqual([
+      {
+        kind: 'hinge',
+        ref: 'hinge_samet_master_0',
+        qty: 2,
+        name: 'Samet Master 0 mm',
+        softClose: true,
+        brand: 'samet',
+      },
+      {
+        kind: 'slide',
+        ref: 'slide_samet_so_ball',
+        qty: 1,
+        name: 'Camet SO Class',
+        softClose: false,
+        brand: 'samet_ball',
+      },
+    ]);
+    // Master 18 mm has no brand key of its own: it closes as Samet's Master 0 mm
+    expect(of('modest-office').map((m) => [m.ref, m.qty, m.brand])).toEqual([
+      ['hinge_samet_master_18', 8, 'samet'],
+    ]);
+    expect(of('modest-pedestal-3').map((m) => [m.kind, m.qty])).toEqual([['slide', 3]]);
+    // feet, handles, connectors are no mechanisms; the plain desk has none
+    expect(of('modest-desk')).toEqual([]);
+  });
+});
 
 describe('D-10 mechanisms in 3D', () => {
   it('hinges: 100 mm from each end, the rest evenly', () => {
