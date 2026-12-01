@@ -17,10 +17,9 @@ import { ConsultantModal } from './ui/ConsultantModal';
 import { nextFlow, type FlowEvent, type FlowState } from './state/flow';
 import { useConfigurator } from './state/useConfigurator';
 import { TemplateContext } from './state/templateContext';
-import { modelParams } from './state/presets';
+import { isBazis, kindOf, modelName, templateFor } from './state/models';
 import { priceVisible, usePrice } from './ui/PriceTag';
 import { useOrderQuote, type OrderLine } from './state/priceSource';
-import { PRODUCT_TEMPLATES } from '@dafna/engine';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
 import { ReviewPanel, presentSubtitleKey } from './ui/ReviewPanel';
@@ -71,8 +70,9 @@ function Configurator({
   const [checkoutFrom, setCheckoutFrom] = useState<'review' | 'cart'>('review');
   const price = usePrice(config);
   // shared by the sheet and the 3D view: the interior step opens the doors and selects sections
-  // customers start on the ready-made models screen (step 0); staff go straight to step 1
-  const [step, setStep] = useState(mode === 'customer' ? 'start' : 'size');
+  // everyone starts on the products / models screen (step 0); ADR-025 M-2: staff too - there is no
+  // configuration "from scratch" any more, a model is always one of a collection's
+  const [step, setStep] = useState('start');
   const [section, setSection] = useState(0);
   // every explicit selection (tab or 3D tap) bumps this: the smart camera frames the selection
   const [selectionSeq, setSelectionSeq] = useState(0);
@@ -122,7 +122,7 @@ function Configurator({
   };
 
   /** back to the configurator at `target`; params and the section selection are kept */
-  const edit = (target: string = EDIT_STEP) => {
+  const edit = (target: string = isBazis(config.template) ? 'color' : EDIT_STEP) => {
     if (!dispatch('edit')) return;
     setPresentation(null);
     setStep(target);
@@ -227,7 +227,7 @@ function Configurator({
           onRevealEvents={onRevealEvents}
           captureRef={captureRef}
           summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
-          presentSubtitle={t(presentSubtitleKey(config.product))}
+          presentSubtitle={t(presentSubtitleKey(kindOf(config.template)))}
           mechanism={{
             hingeBrand: String(config.params.hingeBrand ?? 'strax'),
             slideBrand: String(config.params.slideBrand ?? 'strax'),
@@ -314,12 +314,8 @@ function Configurator({
           onSelectSection={selectSection}
           onCallConsultant={callConsultant}
           onMechanismDemo={playMechanism}
-          onPickModel={(m) => {
-            config.switchProduct(m.product, modelParams(m));
-            setStep('size');
-          }}
-          onScratch={(product) => {
-            config.switchProduct(product);
+          onPickModel={(templateId) => {
+            config.switchProduct(templateId);
             setStep('size');
           }}
           cartCount={cartPieces}
@@ -381,11 +377,12 @@ function Configurator({
               const items =
                 ids.length > 1
                   ? sent.map((it, i) => {
-                      const s = summarizeParams(it.params, lang, PRODUCT_TEMPLATES[it.product]);
+                      const template = templateFor(it.product);
+                      const s = summarizeParams(it.params, lang, template);
                       const path = order?.assemblyPaths?.[i];
                       return {
                         id: ids[i] ?? id,
-                        name: t(`product.${it.product}`),
+                        name: modelName(template, lang),
                         line: `${s.sizeCm} · ${s.colorsLine}`,
                         quantity: it.quantity ?? 1,
                         ...(path ? { assemblyPath: path } : {}),

@@ -20,10 +20,12 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-const startWardrobe = () => {
-  fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
-  fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
+/** a collection model of a product (ADR-025 M-2: no configuration from scratch) */
+const start = (product: string, model: string) => {
+  fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement);
+  fireEvent.click(screen.getByRole('button', { name: `${model}: ${uz['start.choose']}` }));
 };
+const startWardrobe = () => start('wardrobe', 'Garderob MODEST');
 
 describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
   it('a kiosk is opened once with ?kiosk=1 and remembered; ?kiosk=0 forgets it', () => {
@@ -55,7 +57,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
   it('the website: the phone step line and "Tayyor — ko\'rib chiqish"', () => {
     render(<App />);
     startWardrobe();
-    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 5 · ${uz['step.size']}`);
+    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 3 · ${uz['step.size']}`);
     expect(screen.getByTestId('step-progress').textContent).toContain(uz['step.color']);
     expect(screen.getByTestId('to-review').textContent).toBe(uz['nav.readyReview']);
   });
@@ -69,18 +71,17 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const panel = screen.getByTestId('review-panel');
     expect(panel.textContent).toContain(uz['present.title']);
-    expect(panel.textContent).toContain('5 / 5');
+    expect(panel.textContent).toContain('3 / 3');
     const specs = [...screen.getByTestId('review-specs').querySelectorAll('div')].map((d) => [
       d.querySelector('dt')!.textContent,
       d.querySelector('dd')!.textContent,
     ]);
-    expect(specs.map(([k]) => k)).toEqual([
-      uz['summary.size'],
-      uz['present.corpus'],
-      uz['present.door'],
-      uz['summary.sectionsRow'],
+    // ADR-025: a collection model - the model, its size, its decor
+    expect(specs).toEqual([
+      [uz['summary.model'], 'Garderob MODEST'],
+      [uz['summary.size'], '55 × 180 × 40 sm'],
+      [uz['param.decor'], 'Kashemir'],
     ]);
-    expect(specs[0]![1]).toMatch(/^\d+ × \d+ × \d+ sm$/);
     // "Tahrirlash" goes back to the configurator; no panel there
     fireEvent.click(screen.getByTestId('review-edit'));
     expect(screen.queryByTestId('review-panel')).toBeNull();
@@ -89,8 +90,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
   it('the review names the product on screen and never one row twice (the desk in Russian)', async () => {
     const { ru } = await import('./i18n/ru');
     render(<App />);
-    fireEvent.click(document.querySelector('[data-product="desk"]') as HTMLElement);
-    fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
+    start('desk', 'Stol MODEST');
     fireEvent.click(screen.getByTestId('to-review'));
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const panel = screen.getByTestId('review-panel');
@@ -98,7 +98,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(screen.getByTestId('present-title').textContent).toContain(uz['present.subtitle.desk']);
     const labels = () =>
       [...screen.getByTestId('review-specs').querySelectorAll('dt')].map((d) => d.textContent);
-    expect(labels()).toContain(uz['param.legMaterial']);
+    expect(labels()).toEqual([uz['summary.model'], uz['summary.size'], uz['param.decor']]);
     fireEvent.click(screen.getByRole('button', { name: /RU|Рус/ }));
     expect(new Set(labels()).size).toBe(labels().length);
     expect(panel.querySelector('.review-sub')!.textContent).toBe(ru['present.subtitle.desk']);
@@ -113,14 +113,12 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect([...pills].map((p) => p.className.replace('step-tab', '').trim())).toEqual([
       'done',
       'done',
-      'done',
-      'done',
       'active',
     ]);
     fireEvent.click(pills[0]!);
     expect(screen.queryByTestId('review-panel')).toBeNull();
     expect(document.querySelector('.app')?.getAttribute('data-flow')).toBe('configurator');
-    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 5 · ${uz['step.size']}`);
+    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 3 · ${uz['step.size']}`);
   });
 
   it('D-61: on the website the cart is in the header ("Savat 1"), not in the panel', () => {

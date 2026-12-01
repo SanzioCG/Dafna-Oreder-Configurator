@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {
+  FAMILY_MODELS,
   PRODUCT_TEMPLATES,
   computeBom,
   defaultParams,
@@ -318,5 +319,53 @@ describe('D-12 assembly link', () => {
     expect((await get('/api/assembly?id=DFN-261113-AB12&t=nope')).status).toBe(404);
     expect((await get(assemblyPath('DFN-261113-ZZ99', secret))).status).toBe(404);
     expect((await get('/api/assembly?id=../../etc&t=x')).status).toBe(404);
+  });
+});
+
+describe('ADR-025 M-2: the assembly instructions of a collection model', () => {
+  const modest = (id: string, size: string) => {
+    const tpl = FAMILY_MODELS.find((m) => m.templateId === id)!;
+    const p = { ...defaultParams(tpl), size };
+    return { tpl, p, r: generate(tpl, p) };
+  };
+
+  it('every part of every MODEST size lands in a step (no "Qolgan detallar")', () => {
+    for (const tpl of FAMILY_MODELS)
+      for (const s of tpl.bazis!.sizes) {
+        const { p, r } = modest(tpl.templateId, s.id);
+        const steps = assemblySteps(tpl, p, r);
+        expect(
+          steps.map((x) => x.key),
+          `${tpl.templateId} ${s.id}`,
+        ).not.toContain('rest');
+        expect(steps.flatMap((x) => x.panels).length).toBe(r.panels.length);
+      }
+  });
+
+  it("the hinges are the file's: Samet Master 18 mm on the inset doors, 0 mm on the pedestal's", () => {
+    const office = modest('modest-office', '720x1800x350');
+    expect(doorHinges(office.p, office.r).map((d) => [d.hinge, d.count, d.side])).toEqual([
+      ['hinge_samet_master_18', 4, 'left'],
+      ['hinge_samet_master_18', 4, 'right'],
+    ]);
+    const ped = modest('modest-pedestal-2', '400x520x450');
+    expect(doorHinges(ped.p, ped.r).map((d) => [d.hinge, d.plate, d.count, d.side])).toEqual([
+      ['hinge_samet_master_0', 'plate_samet_5', 2, 'right'],
+    ]);
+  });
+
+  it('the feet go with the base, the hanger with the shelves, the handles with the fronts', () => {
+    const w = modest('modest-wardrobe', '550x1800x400');
+    const byStep = Object.fromEntries(
+      assemblySteps(w.tpl, w.p, w.r).map((s) => [s.key, s.hardware]),
+    );
+    expect(byStep.base).toEqual(['foot_bingo_20']);
+    expect(byStep.shelves).toEqual(['hanger_pullout_350']);
+    expect(byStep.doors).toEqual(['hinge_samet_master_18', 'plate_samet_5', 'handle_rim_160']);
+    const desk = modest('modest-workdesk-2', '1200x750x600');
+    const deskSteps = assemblySteps(desk.tpl, desk.p, desk.r);
+    expect(deskSteps[0]).toMatchObject({ key: 'legs', hardware: ['glide_white_5'] });
+    expect(deskSteps.at(-1)?.key).toBe('worktop');
+    expect(hardwareLabel('handle_rim_160', 'ru')).toBe('Ручка «Рим» 160 мм');
   });
 });

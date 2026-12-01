@@ -4,10 +4,12 @@ import { ru } from '../i18n/ru';
 import { uz } from '../i18n/uz';
 import type { SceneProps } from '../viewer/Scene';
 
-// WebGL is not available in jsdom: a stub scene that exposes the configured width.
+// WebGL is not available in jsdom: a stub scene that exposes the configured size.
 vi.mock('../viewer/Scene', () => ({
   MM: 0.001,
-  Scene: ({ view }: SceneProps) => <div data-testid="viewer-stub" data-width={view.widthMm} />,
+  Scene: ({ view }: SceneProps) => (
+    <div data-testid="viewer-stub" data-width={view.widthMm} data-height={view.heightMm} />
+  ),
 }));
 
 const { App } = await import('../App');
@@ -52,18 +54,19 @@ const typeKeys = (text: string) => [...text].forEach((ch) => key(ch));
 const field = (id: string) => document.getElementById(`contact-${id}`) as HTMLInputElement;
 const submitBtn = () => screen.getByTestId('contact-submit') as HTMLButtonElement;
 const next = () => fireEvent.click(screen.getByTestId('kb-next'));
-/** D-7: customers choose a standard width */
-const pickWidth = (label: string) =>
+/** ADR-025: a collection model's drawn size (Garderob MODEST: 180 or 140 high) */
+const pickSmall = () =>
   fireEvent.click(
-    within(screen.getByRole('radiogroup', { name: uz['param.width'] })).getByRole('radio', {
-      name: label,
-    }),
+    within(screen.getByTestId('bazis-sizes')).getByRole('radio', { name: '55 × 140 × 40 sm' }),
   );
+const pickModel = (product: string, model: string) => {
+  fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement); // D-24
+  fireEvent.click(screen.getByRole('button', { name: `${model}: ${uz['start.choose']}` }));
+};
 
 function start() {
   render(<App />);
-  fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement); // D-24
-  fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
+  pickModel('wardrobe', 'Garderob MODEST');
 }
 
 function toContact(dict: Record<string, string> = uz) {
@@ -133,7 +136,8 @@ describe('D-5 contact screen', () => {
     });
     expect(body.lang).toBe('uz');
     expect(String(body.idempotencyKey).length).toBeGreaterThanOrEqual(16);
-    expect((body.params as Record<string, unknown>).width).toBe(1500);
+    expect(body.product).toBe('modest-wardrobe');
+    expect((body.params as Record<string, unknown>).size).toBe('550x1800x400');
     expect(body.website).toBeUndefined(); // honeypot stays empty
     expect(JSON.stringify(body)).not.toMatch(/TOKEN|private_key|SHEET/i);
     expect(flow()).toBe('submitted');
@@ -141,7 +145,7 @@ describe('D-5 contact screen', () => {
     expect(screen.getByText(uz['submitted.title'])).toBeTruthy();
     expect(screen.getByText(uz['submitted.text'])).toBeTruthy();
     expect(screen.getByTestId('submitted-summary').textContent).toBe(
-      '150 × 210 × 60 sm · Korpus: Белый шагрень · Eshik: Белый шагрень',
+      '55 × 180 × 40 sm · Rang: Kashemir',
     );
   });
 
@@ -188,12 +192,12 @@ describe('D-5 contact screen', () => {
 
   it('"Konfiguratsiyaga qaytish": back to the presentation, nothing lost', () => {
     start();
-    pickWidth('180 sm');
+    pickSmall();
     toContact();
     fireEvent.click(screen.getByTestId('contact-back'));
     expect(flow()).toBe('ready_to_confirm');
     fireEvent.click(screen.getByRole('button', { name: uz['present.edit'] }));
-    expect(stub().dataset.width).toBe('1800');
+    expect(stub().dataset.height).toBe('1400');
   });
 });
 
@@ -203,7 +207,7 @@ describe('D-5 session reset', () => {
     start();
     fireEvent.click(screen.getByTestId('theme-toggle')); // customer picks Light
     expect(document.documentElement.dataset.theme).toBe('light');
-    pickWidth('180 sm');
+    pickSmall();
     toContact();
     fillValid();
     await act(async () => fireEvent.click(submitBtn()));
@@ -212,9 +216,8 @@ describe('D-5 session reset', () => {
     expect(document.documentElement.dataset.theme).toBe('dark'); // kiosk default
     expect(window.localStorage.getItem('dafna.theme')).toBeNull();
     expect(screen.queryByTestId('contact-screen')).toBeNull();
-    fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement); // D-24
-    fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
-    expect(stub().dataset.width).toBe('1500');
+    pickModel('wardrobe', 'Garderob MODEST');
+    expect(stub().dataset.height).toBe('1800');
   });
 
   it('the 45 s countdown also resets the session, language back to uz', async () => {
@@ -241,10 +244,7 @@ describe('D-25 several products in one order (cart)', () => {
     fireEvent.click(tab(uz['step.review']));
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
   };
-  const pickDesk = () => {
-    fireEvent.click(document.querySelector('[data-product="desk"]') as HTMLElement);
-    fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
-  };
+  const pickDesk = () => pickModel('desk', 'Stol MODEST');
 
   it('a wardrobe into the cart, then a desk: one contact form sends both as one order', async () => {
     const multi = () =>
@@ -275,8 +275,8 @@ describe('D-25 several products in one order (cart)', () => {
     await act(async () => fireEvent.click(submitBtn()));
     const body = sent[0]!.body as { items: { product: string; quantity: number }[] };
     expect(body.items.map((i) => [i.product, i.quantity])).toEqual([
-      ['wardrobe', 1],
-      ['desk', 1],
+      ['modest-wardrobe', 1],
+      ['modest-desk', 1],
     ]);
     expect('params' in body).toBe(false);
     expect(screen.getByTestId('submitted-id').textContent).toBe('DFN-261105-AAAA');
@@ -314,18 +314,18 @@ describe('D-25 several products in one order (cart)', () => {
     fillValid();
     await act(async () => fireEvent.click(submitBtn()));
     const body = sent[0]!.body as { items: { product: string; quantity: number }[] };
-    expect(body.items.map((i) => [i.product, i.quantity])).toEqual([['wardrobe', 3]]);
+    expect(body.items.map((i) => [i.product, i.quantity])).toEqual([['modest-wardrobe', 3]]);
   });
 
   it('"O\'zgartirish" puts the product back into the configurator; removing the last closes', () => {
     start();
-    pickWidth('180 sm');
+    pickSmall();
     toPresentation();
     fireEvent.click(screen.getByTestId('cart-add'));
     pickDesk();
     fireEvent.click(screen.getByTestId('cart-button'));
     fireEvent.click(screen.getByRole('button', { name: uz['cart.edit'] }));
-    expect(stub().dataset.width).toBe('1800');
+    expect(stub().dataset.height).toBe('1400');
     expect(screen.queryByTestId('cart-button')).toBeNull();
   });
 });

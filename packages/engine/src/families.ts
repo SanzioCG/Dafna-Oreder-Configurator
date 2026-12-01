@@ -7,6 +7,7 @@ import modestPedestal3V1Json from '../templates/bazis/modest-pedestal-3.v1.json'
 import modestWardrobeV1Json from '../templates/bazis/modest-wardrobe.v1.json' with { type: 'json' };
 import modestWorkdesk1V1Json from '../templates/bazis/modest-workdesk-1.v1.json' with { type: 'json' };
 import modestWorkdesk2V1Json from '../templates/bazis/modest-workdesk-2.v1.json' with { type: 'json' };
+import { PRODUCT_TEMPLATES } from './template.js';
 import type { Template } from './types.js';
 
 const t = (json: unknown) => json as Template;
@@ -51,6 +52,14 @@ export const FAMILY_MODELS: readonly Template[] = [
   const versions = BAZIS_ARCHIVE[id]!;
   return versions[Object.keys(versions).sort().at(-1)!]!;
 });
+
+/**
+ * The current template of a product id: a family model ('modest-desk', …) or one of the
+ * parametric products ('wardrobe' | 'pedestal' | 'desk', archived since ADR-025 M-2).
+ */
+export function currentTemplate(id: string): Template | undefined {
+  return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
+}
 
 /** ADR-025: every board a family model is made of (the manager page links them to 1C). */
 export const FAMILY_BOARDS: ReadonlySet<string> = new Set(

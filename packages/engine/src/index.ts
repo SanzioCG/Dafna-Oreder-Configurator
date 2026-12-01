@@ -90,7 +90,7 @@ export {
 export { PEDESTAL_GENERATOR } from './pedestal.js';
 export { DESK_GENERATOR } from './desk.js';
 export { BAZIS_GENERATOR, bazisSize } from './bazisModel.js';
-export { BAZIS_ARCHIVE, FAMILY_BOARDS, FAMILY_MODELS } from './families.js';
+export { BAZIS_ARCHIVE, FAMILY_BOARDS, FAMILY_MODELS, currentTemplate } from './families.js';
 export { registerGenerator, generatorFor, type ProductGenerator } from './registry.js';
 export {
   boardPrice,

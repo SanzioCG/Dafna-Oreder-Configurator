@@ -69,7 +69,11 @@ export function hardwareParams(template: Template, result: GenerateResult) {
   );
 }
 
+/** ADR-025: a collection model - its size, its decor, the review (the construction is fixed) */
+export const BAZIS_STEPS: StepDef[] = [SIZE, COLOR, REVIEW];
+
 export function stepsFor(template: Template, result: GenerateResult): StepDef[] {
+  if (template.bazis) return BAZIS_STEPS;
   return hardwareParams(template, result).length > 0 ? WITH_HARDWARE : STEPS;
 }
 

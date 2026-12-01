@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { summarizeResult } from '../lead/summary';
+import { isBazis, kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
 import { Button } from './Button';
@@ -55,6 +56,7 @@ export function ReviewPanel({
   );
   const steps = stepsFor(template, view.result);
   const product = template.templateId;
+  const bazis = isBazis(template);
   // the two decors are named per product (as in the summary line)
   const [mainLabel, secondLabel] =
     product === 'desk'
@@ -72,12 +74,19 @@ export function ReviewPanel({
       : product === 'pedestal'
         ? t('param.layout')
         : t('summary.sectionsRow');
-  const rows: [string, string][] = [
-    [t('summary.size'), summary.sizeCm],
-    [mainLabel, summary.corpus],
-    ...(summary.door ? ([[secondLabel, summary.door]] as [string, string][]) : []),
-    ...(summary.sections ? ([[sectionsLabel, summary.sections]] as [string, string][]) : []),
-  ];
+  // ADR-025: a collection model - the model, its size, its decor
+  const rows: [string, string][] = bazis
+    ? [
+        [t('summary.model'), summary.productName],
+        [t('summary.size'), summary.sizeCm],
+        [t('param.decor'), summary.corpus],
+      ]
+    : [
+        [t('summary.size'), summary.sizeCm],
+        [mainLabel, summary.corpus],
+        ...(summary.door ? ([[secondLabel, summary.door]] as [string, string][]) : []),
+        ...(summary.sections ? ([[sectionsLabel, summary.sections]] as [string, string][]) : []),
+      ];
 
   return (
     <section className="review-panel" data-testid="review-panel">
@@ -99,7 +108,7 @@ export function ReviewPanel({
       </div>
       <div className="review-card">
         <h1 className="review-title">{t('present.title')}</h1>
-        <p className="review-sub">{t(presentSubtitleKey(product))}</p>
+        <p className="review-sub">{t(presentSubtitleKey(kindOf(template)))}</p>
         {price !== null && (
           <div className="review-price" data-testid="review-price">
             <span>{t('price.total')}</span>

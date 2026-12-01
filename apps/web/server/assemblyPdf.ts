@@ -265,10 +265,19 @@ const SPECIAL_HW: Record<Lang, Dict> = {
   uz: {
     sliding_samet_rail_3m: 'Alyumin profil Samet 3 m (75 kg)',
     sliding_samet_smt75_roller: 'Kupe mexanizmi Samet SMT 75 T (1 eshik uchun)',
+    // ADR-025: the MODEST items
+    foot_bingo_20: 'Tayanch oyoqcha Bingo 20 mm',
+    glide_white_5: 'Podpyatnik (oyoq tagligi)',
+    handle_rim_160: 'Dastak «Rim» 160 mm',
+    hanger_pullout_350: 'Tortma kiyim ilgichi 350 mm',
   },
   ru: {
     sliding_samet_rail_3m: 'Алюминиевый профиль Samet 3 м (75 кг)',
     sliding_samet_smt75_roller: 'Механизм купе Samet SMT 75 T (на 1 дверь)',
+    foot_bingo_20: 'Опора Bingo 20 мм',
+    glide_white_5: 'Подпятник',
+    handle_rim_160: 'Ручка «Рим» 160 мм',
+    hanger_pullout_350: 'Выдвижная вешалка 350 мм',
   },
 };
 
@@ -462,15 +471,41 @@ const PLANS: Record<string, [string, (p: Panel) => boolean, string?][]> = {
     ['modesty', (p) => p.role === 'modesty'],
     ['worktop', (p) => p.role === 'worktop'],
   ],
+  // ADR-025: a collection's desk may carry a pedestal or a hanging drawer unit (MODEST work desks)
+  bazisDesk: [
+    ['legs', (p) => p.role === 'leg' || p.role === 'frame'],
+    ['base', (p) => p.role === 'bottom'],
+    ['sides', (p) => p.role === 'side' || p.role === 'partition'],
+    ['back', (p) => p.role === 'back', 'backTip'],
+    ['shelves', (p) => p.role === 'shelf'],
+    ['drawers', isDrawer],
+    ['doors', (p) => p.role === 'door', 'doorsTip'],
+    ['modesty', (p) => p.role === 'modesty'],
+    ['worktop', (p) => p.role === 'worktop'],
+  ],
 };
 
-/** the hardware kinds each step brings (every BOM item lands in exactly one step) */
+/**
+ * the plan of a product. ADR-025: a collection's desk has its own; its cabinets and pedestals
+ * are built like the wardrobe (base, sides, top, back, shelves, drawers, doors - a MODEST
+ * pedestal has a shelf behind its door and no castors)
+ */
+const planOf = (template: Template) =>
+  (template.bazis
+    ? PLANS[template.productType === 'desk' ? 'bazisDesk' : 'wardrobe']
+    : PLANS[template.templateId]) ?? PLANS.wardrobe!;
+
+/**
+ * the hardware kinds each step brings (every BOM item lands in exactly one step); ADR-025: the
+ * feet under the base or the legs, the hanger with the shelves, the handles with the fronts
+ */
 const STEP_KINDS: Record<string, string[]> = {
-  shelves: ['rail', 'rail_holder'],
+  base: ['foot'],
+  shelves: ['rail', 'rail_holder', 'hanger'],
   castors: ['castor'],
-  drawersIn: ['slide', 'slide_lock'],
-  doors: ['hinge', 'hinge_plate', 'sliding'],
-  legs: ['lift_frame'],
+  drawersIn: ['slide', 'slide_lock', 'handle'],
+  doors: ['hinge', 'hinge_plate', 'sliding', 'handle'],
+  legs: ['lift_frame', 'foot'],
 };
 
 export function assemblySteps(
@@ -478,19 +513,23 @@ export function assemblySteps(
   params: Params,
   result: GenerateResult,
 ): AssemblyStep[] {
-  const plan = PLANS[template.templateId] ?? PLANS.wardrobe!;
+  const plan = planOf(template);
   const left = new Set(result.panels.map((p) => p.id));
   const steps: AssemblyStep[] = [];
   const bomHw = computeBom(template, params, result)
     .filter((b) => b.kind === 'hardware')
     .map((b) => b.ref);
   const kindOf = (ref: string) => hardwareV1.items.find((i) => i.id === ref)?.kind ?? '';
-  // in the order of the kinds (all hinges, then their plates…)
+  // in the order of the kinds (all hinges, then their plates…); an item a step before took
+  // stays there (the handles go with the drawers, or with the doors when there are none)
+  const given = new Set<string>();
   const hwFor = (key: string) => {
     const kinds = STEP_KINDS[key] ?? [];
-    return bomHw
-      .filter((ref) => kinds.includes(kindOf(ref)))
+    const out = bomHw
+      .filter((ref) => kinds.includes(kindOf(ref)) && !given.has(ref))
       .sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b)));
+    for (const ref of out) given.add(ref);
+    return out;
   };
   const take = (pred: (p: Panel) => boolean) => {
     const out = result.panels.filter((p) => left.has(p.id) && pred(p));
@@ -562,20 +601,30 @@ export interface DoorHinges {
 }
 
 export function doorHinges(params: Params, result: GenerateResult): DoorHinges[] {
-  const key = String(params.hingeBrand ?? 'strax');
+  // ADR-025: a collection model's hinges are its Bazis file's (Samet, by the leaf's mounting)
+  const listed = result.hardware;
+  const key = listed ? 'samet' : String(params.hingeBrand ?? 'strax');
   const byMount = hardwareV1.hingeByMount?.[key];
   const plain = hardwareV1.brands.hinge?.[key] ?? hardwareV1.brands.hinge?.strax ?? '';
-  return result.panels
+  const doors = result.panels
     .filter((p) => p.role === 'door')
-    .sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1])
-    .map((d) => ({
-      panel: d,
-      // as computeBom: the model follows the leaf's mounting
-      hinge: byMount ? (byMount[d.hingeMount ?? 'full_overlay'] ?? byMount.full_overlay!) : plain,
-      plate: hardwareV1.hingePlate?.[key],
-      count: hingesForDoor(d),
-      side: d.hingeSide,
-    }));
+    .sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1]);
+  const hingeOf = (d: Panel) =>
+    byMount ? (byMount[d.hingeMount ?? 'full_overlay'] ?? byMount.full_overlay!) : plain;
+  // the file's count of a hinge model, shared by the leaves that take it
+  const fromFile = (d: Panel) => {
+    const total = listed?.find((h) => h.ref === hingeOf(d))?.qty;
+    const leaves = doors.filter((x) => hingeOf(x) === hingeOf(d)).length;
+    return total !== undefined && leaves > 0 ? Math.round(total / leaves) : undefined;
+  };
+  return doors.map((d) => ({
+    panel: d,
+    // as computeBom: the model follows the leaf's mounting
+    hinge: hingeOf(d),
+    plate: hardwareV1.hingePlate?.[key],
+    count: fromFile(d) ?? hingesForDoor(d),
+    side: d.hingeSide,
+  }));
 }
 
 // ---------- line drawing ----------
@@ -839,9 +888,15 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   const right = Writer.W - M;
   const CW = right - M;
   const bottomY = M + 14;
-  const productName = translate(lang, `product.${template.templateId}`);
+  // ADR-025: a collection model by its name ("Garderob MODEST") and its drawn size
+  const productName = template.bazis
+    ? (template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId)
+    : translate(lang, `product.${template.templateId}`);
   const cm = (mm: unknown) => String(Math.round(Number(mm) / 10));
-  const size = `${cm(params.width)} × ${cm(params.height)} × ${cm(params.depth)} ${T('sm')}`;
+  const dims = template.bazis ? result.dimensions : null;
+  const size = dims
+    ? `${cm(dims.widthMm)} × ${cm(dims.heightMm)} × ${cm(dims.depthMm)} ${T('sm')}`
+    : `${cm(params.width)} × ${cm(params.height)} × ${cm(params.depth)} ${T('sm')}`;
 
   const steps = assemblySteps(template, params, result);
   // letters in the order the steps use the parts (A goes in first)

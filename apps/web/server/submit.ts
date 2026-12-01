@@ -1,6 +1,6 @@
 import {
   ORDER_SCHEMA_VERSION,
-  PRODUCT_TEMPLATES,
+  currentTemplate,
   generate,
   resolveParams,
   type Template,
@@ -103,7 +103,8 @@ function readItems(b: Record<string, unknown>, bad: string[]): OrderItem[] {
   raw.slice(0, MAX_ORDER_ITEMS).forEach((r, i) => {
     const field = (name: string) => (multi ? `items.${i}.${name}` : name);
     const it = isObject(r) ? r : {};
-    const template = PRODUCT_TEMPLATES[typeof it.product === 'string' ? it.product : ''];
+    // ADR-025: a collection model ('modest-desk', …) or a parametric product of an older kiosk
+    const template = currentTemplate(typeof it.product === 'string' ? it.product : '');
     if (!template) bad.push(field('product'));
     if (!isObject(it.params) || JSON.stringify(it.params).length > MAX_PARAMS_CHARS) {
       bad.push(field('params'));

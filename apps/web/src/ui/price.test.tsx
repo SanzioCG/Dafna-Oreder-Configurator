@@ -20,12 +20,16 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-const tab = (label: string) =>
-  within(screen.getByRole('navigation')).getByRole('button', { name: new RegExp(label) });
 /** the price the tag runs to (the shown number animates towards it) */
 const priceNumber = () => Number(screen.getByTestId('price').dataset.total);
 
-describe('D-9 price and mechanisms', () => {
+/** picks a collection model (ADR-025 M-2: no configuration from scratch) */
+const pickWardrobe = () => {
+  fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement); // D-24
+  fireEvent.click(screen.getByRole('button', { name: `Garderob MODEST: ${uz['start.choose']}` }));
+};
+
+describe('D-9 price', () => {
   it('D-18: customers see the DEMO price, marked; VITE_HIDE_DEMO_PRICE=1 hides it', () => {
     const demo = { demo: true } as PriceResult;
     // showDemo = false: a deployment built with VITE_HIDE_DEMO_PRICE=1
@@ -34,73 +38,35 @@ describe('D-9 price and mechanisms', () => {
     expect(priceVisible('staff', demo, false)).toBe(true);
     expect(priceVisible('customer', demo, true)).toBe(true);
     render(<App />); // no VITE_HIDE_DEMO_PRICE: the demo price is shown
-    fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement); // D-24
-    fireEvent.click(screen.getByRole('button', { name: uz['start.scratch'] }));
+    pickWardrobe();
     expect(screen.getByTestId('price').textContent).toContain(uz['price.demo']);
   });
 
-  it('"Mexanizmlar" is its own step: Keyingi from the fill lands on it, then review', () => {
+  it("staff: the demo price, marked; the breakdown has the Bazis file's hardware (ADR-025)", () => {
     window.history.replaceState(null, '', '/?mode=staff');
     render(<App />);
-    fireEvent.click(tab(uz['step.interior']));
-    expect(screen.queryByTestId('hardware')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(uz['nav.next']) }));
-    expect(screen.getByTestId('hardware')).toBeTruthy();
-    expect(
-      within(screen.getByRole('navigation'))
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(expect.arrayContaining([expect.stringContaining(uz['step.hardware'])]));
-  });
-
-  it('D-27: door mount as two picture cards with a plain hint; tapping one selects it', () => {
-    window.history.replaceState(null, '', '/?mode=staff');
-    render(<App />);
-    fireEvent.click(tab(uz['step.interior']));
-    const cards = within(screen.getByTestId('door-mount')).getAllByRole('radio');
-    expect(cards.map((c) => c.dataset.mount)).toEqual(['overlay', 'inset']);
-    expect(cards.every((c) => c.querySelector('svg.mount-icon'))).toBe(true);
-    const inset = cards[1] as HTMLElement;
-    expect(inset.getAttribute('aria-checked')).toBe('true');
-    expect(inset.textContent).toContain(uz['c.hint.doorMount.inset']);
-    fireEvent.click(cards[0] as HTMLElement);
-    expect(
-      within(screen.getByTestId('door-mount'))
-        .getAllByRole('radio')[0]!
-        .getAttribute('aria-checked'),
-    ).toBe('true');
-  });
-
-  it('staff see the demo price, marked; D-28 Samet hinges from the stock report; breakdown', () => {
-    window.history.replaceState(null, '', '/?mode=staff');
-    render(<App />);
+    pickWardrobe();
     const tag = screen.getByTestId('price');
     expect(tag.textContent).toContain(uz['price.demo']);
     expect(priceNumber()).toBeGreaterThan(0);
-    fireEvent.click(tab(uz['step.hardware']));
-    // the default wardrobe has doors but no drawers: only the hinge choice is offered
-    expect(screen.queryByTestId('hw-open-slideBrand')).toBeNull();
-    // D-23: the chosen hinge opens the large menu, models grouped by brand
-    fireEvent.click(screen.getByTestId('hw-open-hingeBrand'));
-    const sheet = screen.getByRole('dialog', { name: uz['hw.pick.hingeBrand'] });
+    // a collection model has no mechanism step: its hinges are the file's
     expect(
-      within(sheet)
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => h.textContent),
-    ).toEqual(['Samet']);
-    // D-10b: every model carries a picture of its mechanism
-    expect(within(sheet).getByTestId('mech-photo-hinge-samet')).toBeTruthy();
-    fireEvent.click(within(sheet).getByRole('radio', { name: /Samet/ }));
-    expect(screen.queryByTestId('hw-sheet')).toBeNull();
-    // D-10: the 3D legend names the chosen hinge and counts them like the bill of materials
-    const legend = screen.getByTestId('mech-legend').textContent ?? '';
-    expect(legend).toContain('Samet Master');
-    expect(legend).toMatch(/\d+ ta/);
-    expect(screen.getByTestId('demo-hingeBrand')).toBeTruthy();
+      within(screen.getByRole('navigation'))
+        .getAllByRole('button')
+        .map((b) => b.textContent?.replace(/^\d/, '')),
+    ).toEqual([uz['step.size'], uz['step.color'], uz['step.review']]);
     fireEvent.click(screen.getByRole('button', { name: uz['staff.settings'] }));
-    // inset doors (default): the 18 mm Master hinge and a plate per hinge
     const breakdown = screen.getByTestId('price-breakdown').textContent ?? '';
-    expect(breakdown).toContain('hinge_samet_master_18');
-    expect(breakdown).toContain('plate_samet_5');
+    // 4 inset Samet hinges, a plate each, 4 Bingo feet, the hanger (founder's), the handle
+    for (const ref of [
+      'hinge_samet_master_18',
+      'plate_samet_5',
+      'foot_bingo_20',
+      'hanger_pullout_350',
+      'handle_rim_160',
+    ])
+      expect(breakdown, ref).toContain(ref);
+    // D-28: connectors stay out of the price
+    expect(breakdown).not.toContain('screw_confirmat_6_2x50');
   });
 });

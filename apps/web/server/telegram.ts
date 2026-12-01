@@ -11,8 +11,11 @@ export function telegramText(lead: LeadRecord): string {
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
   const [w, h, d] = lead.sizeMm.split(' × ').map((x) => Math.round(Number(x) / 10));
   const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} × ${h} × ${d} sm` : '';
-  const [main, second] =
-    lead.templateId === 'desk'
+  // ADR-025: a collection model ('modest-desk', …) has one decor: its board
+  const collection = !['', 'wardrobe', 'pedestal', 'desk'].includes(lead.templateId);
+  const [main, second] = collection
+    ? ['Rang', '']
+    : lead.templateId === 'desk'
       ? ['Stoleshnitsa', 'Oyoq']
       : lead.templateId === 'pedestal'
         ? ['Korpus', 'Old panel']
@@ -31,7 +34,7 @@ export function telegramText(lead: LeadRecord): string {
     `📞 ${escapeHtml(lead.phone)}`,
     `📐 ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
     `🎨 ${escapeHtml(colors)}`,
-    `🗄 ${escapeHtml(lead.sections)}`,
+    ...(lead.sections ? [`🗄 ${escapeHtml(lead.sections)}`] : []),
     ...(lead.doors
       ? [`🚪 ${lead.templateId === 'pedestal' ? 'Asos' : 'Eshiklar'}: ${escapeHtml(lead.doors)}`]
       : []),

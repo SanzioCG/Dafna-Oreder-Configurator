@@ -1,5 +1,4 @@
 import {
-  PRODUCT_TEMPLATES,
   catalogForTemplate,
   computeBom,
   computePrice,
@@ -10,6 +9,7 @@ import {
   type Template,
 } from '@dafna/engine';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { templateFor } from './models';
 
 /**
  * D-19: the price comes from the server (POST /api/quote): the price list (costs, profit %) never
@@ -157,7 +157,7 @@ export interface OrderQuote {
 
 const orderBody = (lines: OrderLine[]) =>
   lines.map((l) => {
-    const t = PRODUCT_TEMPLATES[l.product]!;
+    const t = templateFor(l.product);
     return {
       templateId: t.templateId,
       templateVersion: t.templateVersion,
@@ -170,7 +170,7 @@ const orderBody = (lines: OrderLine[]) =>
 export function localOrderQuote(lines: OrderLine[]): OrderQuote {
   const o = priceOrder(
     lines.map((l) => ({
-      template: PRODUCT_TEMPLATES[l.product]!,
+      template: templateFor(l.product),
       params: l.params,
       quantity: l.quantity,
     })),
@@ -216,12 +216,7 @@ export function useOrderQuote(lines: OrderLine[]): OrderQuote | null {
   const key = useMemo(
     () =>
       JSON.stringify(
-        lines.map((l) => [
-          l.product,
-          PRODUCT_TEMPLATES[l.product]?.templateVersion,
-          l.params,
-          l.quantity,
-        ]),
+        lines.map((l) => [l.product, templateFor(l.product).templateVersion, l.params, l.quantity]),
       ),
     [lines],
   );

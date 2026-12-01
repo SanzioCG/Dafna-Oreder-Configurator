@@ -74,3 +74,17 @@ model's variants differ only in size, the customer picks one of those sizes. Hin
   lists them (with the HDF) so the office links each to its 1C article. Hardware catalogue: + `foot_bingo_20`,
   `glide_white_5`, `handle_rim_160`, `hanger_pullout_350`, `shelf_pin_kp003`, `dowel_wood_8x40` (demo prices).
 - Archive: `PRODUCT_ARCHIVE` holds the models by templateId; three application fixtures freeze the generator.
+
+## M-2 (2026-12-01): the site and the kiosk
+
+- Start screen: the three products, then the product's models of every collection under a heading per
+  collection ("MODEST kolleksiyasi"): thumbnail, name, sizes ("80–140 sm · 6 ta o'lcham"), "Tanlash". No
+  types, no "Noldan boshlash", for customers and staff alike (staff now start on this screen too; "Orqaga" on
+  step 1 goes back to it).
+- A collection model has three steps: "Joy" (its drawn sizes as chips), "Rang" (the board's swatch: Kashemir)
+  and the review (Model / O'lcham / Rang). The cart, the joint raskroy (D-60), the submission, Telegram, the
+  office PDF (each part with its Bazis name) and the assembly PDF (the model's name and size, the file's
+  Samet hinges per door, feet with the base, the hanger with the shelves, handles with the fronts; a work
+  desk's pedestal parts between its legs and its top) work by the product id (`currentTemplate`).
+- The parametric Lester configurator is no longer reachable; its templates and code stay for the
+  applications made with them (they still open and regenerate). Removing the code is M-3.

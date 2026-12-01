@@ -61,6 +61,7 @@ export function summarizeResult(
     return m ? t(m.decorName) : (id ?? '');
   };
   const code = (id: string | undefined) => (id && getMaterial(allMaterials, id)?.code) || null;
+  if (template.bazis) return bazisSummary(result, template, lang, t, decor, code);
   const { params: p } = resolveParams(template, params);
   const w = Number(p.width);
   const h = Number(p.height);
@@ -116,6 +117,50 @@ export function summarizeResult(
     sections,
     doors,
   };
+}
+
+/**
+ * ADR-025: a collection model - its name ("Garderob MODEST"), its drawn size and its decor
+ * (the board's: "Kashemir", with the board's code for the office); no sections / doors lines
+ * (the construction is the model's).
+ */
+function bazisSummary(
+  result: GenerateResult,
+  template: Template,
+  lang: Lang,
+  t: (key: string, values?: Record<string, string | number>) => string,
+  decor: (id: string | undefined) => string,
+  code: (id: string | undefined) => string | null,
+): LeadSummary {
+  const dims = result.dimensions;
+  const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
+  const board = mainBoard(result);
+  const name = template.bazis!.names[lang] ?? template.bazis!.names.uz ?? template.templateId;
+  return {
+    product: template.templateId,
+    productName: name,
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    sizeMm: `${w} × ${h} × ${d}`,
+    sizeCm: `${cm(w)} × ${cm(h)} × ${cm(d)} ${t('unit.cm')}`,
+    corpus: decor(board),
+    door: null,
+    corpusCode: code(board),
+    doorCode: null,
+    colorsLine: `${t('param.decor')}: ${decor(board)}`,
+    sections: '',
+    doors: '',
+  };
+}
+
+/** ADR-025: a collection model's board - the one with the most area (the HDF back aside) */
+export function mainBoard(result: GenerateResult): string | undefined {
+  const area = new Map<string, number>();
+  for (const p of result.panels)
+    if (p.role !== 'back' && p.role !== 'drawer_bottom' && p.role !== 'frame')
+      area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
+  return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
 export function summarizeParams(

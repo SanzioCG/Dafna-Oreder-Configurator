@@ -1,12 +1,10 @@
 import {
-  PRODUCT_TEMPLATES,
   allMaterials,
   defaultParams,
   generate,
   getParamDef,
   kioskParams,
   validate,
-  wardrobeTemplate,
   type GenerateResult,
   type ParamValue,
   type Params,
@@ -15,9 +13,10 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Mode } from '../mode';
 import { isCustomerBlocking } from './blocking';
+import { DEFAULT_MODEL, templateFor } from './models';
 
-/** the default product (the configurator starts with a wardrobe) */
-export const TEMPLATE = wardrobeTemplate;
+/** the default product (ADR-025 M-2: the configurator starts with a collection's wardrobe) */
+export const TEMPLATE = templateFor(DEFAULT_MODEL);
 /**
  * Material lookup for the UI (names, colours): catalog 1.1.0 is a superset of every current
  * product's catalog. Engine calls use the catalog of their template (catalogForTemplate).
@@ -51,12 +50,14 @@ export interface Configurator {
   dismissNotice: () => void;
 }
 
-function toView(result: GenerateResult, p: Params): ViewGeometry {
+function toView(result: GenerateResult, p: Params, template?: Template): ViewGeometry {
+  // ADR-025: a collection model's size is its drawn size (no width / height / depth params)
+  const dims = template?.bazis ? result.dimensions : null;
   return {
     result,
-    widthMm: Number(p.width),
-    heightMm: Number(p.height),
-    depthMm: Number(p.depth),
+    widthMm: dims ? dims.widthMm : Number(p.width),
+    heightMm: dims ? dims.heightMm : Number(p.height),
+    depthMm: dims ? dims.depthMm : Number(p.depth),
   };
 }
 
@@ -192,7 +193,7 @@ export function useConfigurator(mode: Mode = 'customer'): Configurator {
   const lastValid = useRef<ViewGeometry | null>(null);
 
   const switchProduct = useCallback((product: string, initial?: Params) => {
-    const next = PRODUCT_TEMPLATES[product] ?? TEMPLATE;
+    const next = templateFor(product);
     const p = initial ?? defaultParams(next);
     templateRef.current = next;
     paramsRef.current = p;
@@ -209,8 +210,8 @@ export function useConfigurator(mode: Mode = 'customer'): Configurator {
     () =>
       hasErrors
         ? (lastValid.current ??
-          toView(generate(template, defaultParams(template)), defaultParams(template)))
-        : toView(result, params),
+          toView(generate(template, defaultParams(template)), defaultParams(template), template))
+        : toView(result, params, template),
     [hasErrors, result, params, template],
   );
   useEffect(() => {

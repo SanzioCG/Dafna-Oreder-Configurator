@@ -1,8 +1,9 @@
-import { PRODUCT_TEMPLATES, allMaterials, getMaterial } from '@dafna/engine';
+import { allMaterials, getMaterial } from '@dafna/engine';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { summarizeParams } from '../lead/summary';
 import type { Mode } from '../mode';
+import { modelName, templateFor } from '../state/models';
 import { ModelThumbnail } from '../start/ModelThumbnail';
 import { Button } from '../ui/Button';
 import { CloseIcon } from '../ui/icons';
@@ -99,7 +100,7 @@ export function CartSheet({
         <ul className="cart-list">
           {cart.map((c, i) => {
             const each = pieceTotal(c, i);
-            const template = PRODUCT_TEMPLATES[c.product]!;
+            const template = templateFor(c.product);
             const s = summarizeParams(c.params, lang, template);
             return (
               <li key={c.uid} className="cart-item" data-testid="cart-item">
@@ -111,7 +112,7 @@ export function CartSheet({
                   </span>
                 )}
                 <div className="cart-info">
-                  <strong className="cart-name">{t(`product.${c.product}`)}</strong>
+                  <strong className="cart-name">{modelName(template, lang)}</strong>
                   <span className="cart-line">
                     {s.sizeCm} · {s.colorsLine}
                   </span>

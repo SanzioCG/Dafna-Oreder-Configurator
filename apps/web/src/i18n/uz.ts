@@ -436,9 +436,18 @@ export const uz = {
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   'start.staffLogin': 'Staff',
   'start.productHint.wardrobe': 'Kiyim, javon va tortmalar uchun',
-  'start.productHint.pedestal': "Stol ostiga, g'ildirakli tortmalar",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  'start.productHint.pedestal': 'Stol ostiga, tortmali va eshikli',
   'start.productHint.desk': 'Ish va yozuv stoli',
   'start.models': '{count} ta tayyor model',
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  'start.hint.collections': "Kolleksiyadan modelni tanlang — keyin o'lchami va rangini tanlaysiz.",
+  'start.collection': '{name} kolleksiyasi',
+  'start.sizes': "{count} ta o'lcham",
+  'step.size.hint.bazis': "Dafna chiqaradigan o'lchamlardan birini tanlang",
+  'step.color.hint.bazis': '{name} kolleksiyasining rangi',
+  'summary.model': 'Model',
+  'param.decor': 'Rang',
   'start.products': 'Mahsulotlar',
   'start.title.wardrobe': 'Shkafingizni tanlang',
   'start.title.pedestal': 'Tumbani tanlang',

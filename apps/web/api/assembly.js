@@ -81897,6 +81897,9 @@ var FAMILY_MODELS = [
   const versions = BAZIS_ARCHIVE[id];
   return versions[Object.keys(versions).sort().at(-1)];
 });
+function currentTemplate(id) {
+  return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
+}
 var FAMILY_BOARDS = new Set(
   FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material)))
 );
@@ -83170,9 +83173,18 @@ var ru = {
   "start.whatHint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u0435 \u2014 \u0437\u0430\u0442\u0435\u043C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438.",
   "start.staffLogin": "Staff",
   "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B, \u043F\u043E\u043B\u043E\u043A \u0438 \u044F\u0449\u0438\u043A\u043E\u0432",
-  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u044F\u0449\u0438\u043A\u0438 \u043D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u0441 \u044F\u0449\u0438\u043A\u0430\u043C\u0438 \u0438 \u0434\u0432\u0435\u0440\u0446\u0435\u0439",
   "start.productHint.desk": "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0438 \u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B",
   "start.models": "\u0413\u043E\u0442\u043E\u0432\u044B\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439: {count}",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
+  "start.collection": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F {name}",
+  "start.sizes": "\u0420\u0430\u0437\u043C\u0435\u0440\u043E\u0432: {count}",
+  "step.size.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0438\u0437 \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442 Dafna",
+  "step.color.hint.bazis": "\u0426\u0432\u0435\u0442 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 {name}",
+  "summary.model": "\u041C\u043E\u0434\u0435\u043B\u044C",
+  "param.decor": "\u0426\u0432\u0435\u0442",
   "start.products": "\u0418\u0437\u0434\u0435\u043B\u0438\u044F",
   // D-25: cart (several products in one order)
   "cart.button": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
@@ -83671,9 +83683,18 @@ var uz = {
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   "start.staffLogin": "Staff",
   "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
-  "start.productHint.pedestal": "Stol ostiga, g'ildirakli tortmalar",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
   "start.productHint.desk": "Ish va yozuv stoli",
   "start.models": "{count} ta tayyor model",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
+  "start.collection": "{name} kolleksiyasi",
+  "start.sizes": "{count} ta o'lcham",
+  "step.size.hint.bazis": "Dafna chiqaradigan o'lchamlardan birini tanlang",
+  "step.color.hint.bazis": "{name} kolleksiyasining rangi",
+  "summary.model": "Model",
+  "param.decor": "Rang",
   "start.products": "Mahsulotlar",
   "start.title.wardrobe": "Shkafingizni tanlang",
   "start.title.pedestal": "Tumbani tanlang",
@@ -84326,11 +84347,20 @@ var KIND = {
 var SPECIAL_HW = {
   uz: {
     sliding_samet_rail_3m: "Alyumin profil Samet 3 m (75 kg)",
-    sliding_samet_smt75_roller: "Kupe mexanizmi Samet SMT 75 T (1 eshik uchun)"
+    sliding_samet_smt75_roller: "Kupe mexanizmi Samet SMT 75 T (1 eshik uchun)",
+    // ADR-025: the MODEST items
+    foot_bingo_20: "Tayanch oyoqcha Bingo 20 mm",
+    glide_white_5: "Podpyatnik (oyoq tagligi)",
+    handle_rim_160: "Dastak \xABRim\xBB 160 mm",
+    hanger_pullout_350: "Tortma kiyim ilgichi 350 mm"
   },
   ru: {
     sliding_samet_rail_3m: "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0435\u0432\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C Samet 3 \u043C (75 \u043A\u0433)",
-    sliding_samet_smt75_roller: "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043A\u0443\u043F\u0435 Samet SMT 75 T (\u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C)"
+    sliding_samet_smt75_roller: "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043A\u0443\u043F\u0435 Samet SMT 75 T (\u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C)",
+    foot_bingo_20: "\u041E\u043F\u043E\u0440\u0430 Bingo 20 \u043C\u043C",
+    glide_white_5: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A",
+    handle_rim_160: "\u0420\u0443\u0447\u043A\u0430 \xAB\u0420\u0438\u043C\xBB 160 \u043C\u043C",
+    hanger_pullout_350: "\u0412\u044B\u0434\u0432\u0438\u0436\u043D\u0430\u044F \u0432\u0435\u0448\u0430\u043B\u043A\u0430 350 \u043C\u043C"
   }
 };
 var MODEL_WORDS = [
@@ -84455,24 +84485,41 @@ var PLANS = {
     ["legs", (p) => p.role === "leg" || p.role === "frame"],
     ["modesty", (p) => p.role === "modesty"],
     ["worktop", (p) => p.role === "worktop"]
+  ],
+  // ADR-025: a collection's desk may carry a pedestal or a hanging drawer unit (MODEST work desks)
+  bazisDesk: [
+    ["legs", (p) => p.role === "leg" || p.role === "frame"],
+    ["base", (p) => p.role === "bottom"],
+    ["sides", (p) => p.role === "side" || p.role === "partition"],
+    ["back", (p) => p.role === "back", "backTip"],
+    ["shelves", (p) => p.role === "shelf"],
+    ["drawers", isDrawer],
+    ["doors", (p) => p.role === "door", "doorsTip"],
+    ["modesty", (p) => p.role === "modesty"],
+    ["worktop", (p) => p.role === "worktop"]
   ]
 };
+var planOf = (template) => (template.bazis ? PLANS[template.productType === "desk" ? "bazisDesk" : "wardrobe"] : PLANS[template.templateId]) ?? PLANS.wardrobe;
 var STEP_KINDS = {
-  shelves: ["rail", "rail_holder"],
+  base: ["foot"],
+  shelves: ["rail", "rail_holder", "hanger"],
   castors: ["castor"],
-  drawersIn: ["slide", "slide_lock"],
-  doors: ["hinge", "hinge_plate", "sliding"],
-  legs: ["lift_frame"]
+  drawersIn: ["slide", "slide_lock", "handle"],
+  doors: ["hinge", "hinge_plate", "sliding", "handle"],
+  legs: ["lift_frame", "foot"]
 };
 function assemblySteps(template, params, result) {
-  const plan = PLANS[template.templateId] ?? PLANS.wardrobe;
+  const plan = planOf(template);
   const left = new Set(result.panels.map((p) => p.id));
   const steps = [];
   const bomHw = computeBom(template, params, result).filter((b) => b.kind === "hardware").map((b) => b.ref);
   const kindOf = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind ?? "";
+  const given = /* @__PURE__ */ new Set();
   const hwFor = (key) => {
     const kinds = STEP_KINDS[key] ?? [];
-    return bomHw.filter((ref) => kinds.includes(kindOf(ref))).sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b)));
+    const out = bomHw.filter((ref) => kinds.includes(kindOf(ref)) && !given.has(ref)).sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b)));
+    for (const ref of out) given.add(ref);
+    return out;
   };
   const take = (pred) => {
     const out = result.panels.filter((p) => left.has(p.id) && pred(p));
@@ -84528,15 +84575,23 @@ function assemblySteps(template, params, result) {
   return steps;
 }
 function doorHinges(params, result) {
-  const key = String(params.hingeBrand ?? "strax");
+  const listed = result.hardware;
+  const key = listed ? "samet" : String(params.hingeBrand ?? "strax");
   const byMount = hardwareV1.hingeByMount?.[key];
   const plain = hardwareV1.brands.hinge?.[key] ?? hardwareV1.brands.hinge?.strax ?? "";
-  return result.panels.filter((p) => p.role === "door").sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1]).map((d) => ({
+  const doors = result.panels.filter((p) => p.role === "door").sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1]);
+  const hingeOf = (d) => byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : plain;
+  const fromFile = (d) => {
+    const total = listed?.find((h) => h.ref === hingeOf(d))?.qty;
+    const leaves = doors.filter((x) => hingeOf(x) === hingeOf(d)).length;
+    return total !== void 0 && leaves > 0 ? Math.round(total / leaves) : void 0;
+  };
+  return doors.map((d) => ({
     panel: d,
     // as computeBom: the model follows the leaf's mounting
-    hinge: byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : plain,
+    hinge: hingeOf(d),
     plate: hardwareV1.hingePlate?.[key],
-    count: hingesForDoor(d),
+    count: fromFile(d) ?? hingesForDoor(d),
     side: d.hingeSide
   }));
 }
@@ -84744,9 +84799,10 @@ async function buildAssemblyPdf(input) {
   const right = Writer.W - M;
   const CW = right - M;
   const bottomY = M + 14;
-  const productName = translate(lang, `product.${template.templateId}`);
+  const productName = template.bazis ? template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId : translate(lang, `product.${template.templateId}`);
   const cm = (mm) => String(Math.round(Number(mm) / 10));
-  const size = `${cm(params.width)} \xD7 ${cm(params.height)} \xD7 ${cm(params.depth)} ${T("sm")}`;
+  const dims = template.bazis ? result.dimensions : null;
+  const size = dims ? `${cm(dims.widthMm)} \xD7 ${cm(dims.heightMm)} \xD7 ${cm(dims.depthMm)} ${T("sm")}` : `${cm(params.width)} \xD7 ${cm(params.height)} \xD7 ${cm(params.depth)} ${T("sm")}`;
   const steps = assemblySteps(template, params, result);
   const stepOf = /* @__PURE__ */ new Map();
   steps.forEach((s, i) => s.panels.forEach((p, k) => stepOf.set(p.id, i * 1e3 + k)));
@@ -85119,7 +85175,7 @@ async function buildAssemblyPdf(input) {
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 function orderPdfInput(lead) {
-  const template = PRODUCT_TEMPLATES[lead.templateId || "wardrobe"];
+  const template = currentTemplate(lead.templateId || "wardrobe");
   if (!template) return null;
   let raw;
   try {

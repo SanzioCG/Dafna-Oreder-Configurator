@@ -408,9 +408,18 @@ export const ru: Messages = {
   'start.whatHint': 'Выберите изделие — затем появятся готовые модели.',
   'start.staffLogin': 'Staff',
   'start.productHint.wardrobe': 'Для одежды, полок и ящиков',
-  'start.productHint.pedestal': 'Под стол, ящики на колёсах',
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  'start.productHint.pedestal': 'Под стол, с ящиками и дверцей',
   'start.productHint.desk': 'Рабочий и письменный стол',
   'start.models': 'Готовых моделей: {count}',
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  'start.hint.collections': 'Выберите модель коллекции — затем её размер и цвет.',
+  'start.collection': 'Коллекция {name}',
+  'start.sizes': 'Размеров: {count}',
+  'step.size.hint.bazis': 'Выберите один из размеров, которые выпускает Dafna',
+  'step.color.hint.bazis': 'Цвет коллекции {name}',
+  'summary.model': 'Модель',
+  'param.decor': 'Цвет',
   'start.products': 'Изделия',
   // D-25: cart (several products in one order)
   'cart.button': 'Корзина',

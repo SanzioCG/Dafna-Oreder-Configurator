@@ -81894,6 +81894,9 @@ var FAMILY_MODELS = [
   const versions = BAZIS_ARCHIVE[id];
   return versions[Object.keys(versions).sort().at(-1)];
 });
+function currentTemplate(id) {
+  return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
+}
 var FAMILY_BOARDS = new Set(
   FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material)))
 );
@@ -83255,9 +83258,18 @@ var ru = {
   "start.whatHint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u0435 \u2014 \u0437\u0430\u0442\u0435\u043C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438.",
   "start.staffLogin": "Staff",
   "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B, \u043F\u043E\u043B\u043E\u043A \u0438 \u044F\u0449\u0438\u043A\u043E\u0432",
-  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u044F\u0449\u0438\u043A\u0438 \u043D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u0441 \u044F\u0449\u0438\u043A\u0430\u043C\u0438 \u0438 \u0434\u0432\u0435\u0440\u0446\u0435\u0439",
   "start.productHint.desk": "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0438 \u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B",
   "start.models": "\u0413\u043E\u0442\u043E\u0432\u044B\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439: {count}",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
+  "start.collection": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F {name}",
+  "start.sizes": "\u0420\u0430\u0437\u043C\u0435\u0440\u043E\u0432: {count}",
+  "step.size.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0438\u0437 \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u0432, \u043A\u043E\u0442\u043E\u0440\u044B\u0435 \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442 Dafna",
+  "step.color.hint.bazis": "\u0426\u0432\u0435\u0442 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 {name}",
+  "summary.model": "\u041C\u043E\u0434\u0435\u043B\u044C",
+  "param.decor": "\u0426\u0432\u0435\u0442",
   "start.products": "\u0418\u0437\u0434\u0435\u043B\u0438\u044F",
   // D-25: cart (several products in one order)
   "cart.button": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
@@ -83756,9 +83768,18 @@ var uz = {
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   "start.staffLogin": "Staff",
   "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
-  "start.productHint.pedestal": "Stol ostiga, g'ildirakli tortmalar",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
   "start.productHint.desk": "Ish va yozuv stoli",
   "start.models": "{count} ta tayyor model",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
+  "start.collection": "{name} kolleksiyasi",
+  "start.sizes": "{count} ta o'lcham",
+  "step.size.hint.bazis": "Dafna chiqaradigan o'lchamlardan birini tanlang",
+  "step.color.hint.bazis": "{name} kolleksiyasining rangi",
+  "summary.model": "Model",
+  "param.decor": "Rang",
   "start.products": "Mahsulotlar",
   "start.title.wardrobe": "Shkafingizni tanlang",
   "start.title.pedestal": "Tumbani tanlang",
@@ -84033,6 +84054,7 @@ function summarizeResult(params, result, lang, template = wardrobeTemplate) {
     return m ? t4(m.decorName) : id ?? "";
   };
   const code = (id) => id && getMaterial(allMaterials, id)?.code || null;
+  if (template.bazis) return bazisSummary(result, template, lang, t4, decor, code);
   const { params: p } = resolveParams(template, params);
   const w = Number(p.width);
   const h = Number(p.height);
@@ -84086,6 +84108,35 @@ function summarizeResult(params, result, lang, template = wardrobeTemplate) {
     doors
   };
 }
+function bazisSummary(result, template, lang, t4, decor, code) {
+  const dims = result.dimensions;
+  const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
+  const board = mainBoard(result);
+  const name = template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId;
+  return {
+    product: template.templateId,
+    productName: name,
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    sizeMm: `${w} \xD7 ${h} \xD7 ${d}`,
+    sizeCm: `${cm(w)} \xD7 ${cm(h)} \xD7 ${cm(d)} ${t4("unit.cm")}`,
+    corpus: decor(board),
+    door: null,
+    corpusCode: code(board),
+    doorCode: null,
+    colorsLine: `${t4("param.decor")}: ${decor(board)}`,
+    sections: "",
+    doors: ""
+  };
+}
+function mainBoard(result) {
+  const area = /* @__PURE__ */ new Map();
+  for (const p of result.panels)
+    if (p.role !== "back" && p.role !== "drawer_bottom" && p.role !== "frame")
+      area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
+  return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
 
 // server/orderPdf.ts
 var t2 = (key, values) => translate("uz", key, values);
@@ -84138,7 +84189,16 @@ function cutList(result) {
     if (p.role === "frame") continue;
     const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
     const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
-    const key = [p.role, p.lengthMm, p.widthMm, p.thicknessMm, p.material, edgeLength, edgeWidth].map(String).join("|");
+    const key = [
+      p.role,
+      p.label ?? "",
+      p.lengthMm,
+      p.widthMm,
+      p.thicknessMm,
+      p.material,
+      edgeLength,
+      edgeWidth
+    ].map(String).join("|");
     const row = rows.get(key);
     if (row) {
       row.count += 1;
@@ -84146,7 +84206,7 @@ function cutList(result) {
     } else
       rows.set(key, {
         role: p.role,
-        name: ROLE_NAMES[p.role] ?? p.role,
+        name: p.label ? `${ROLE_NAMES[p.role] ?? p.role} \u2014 ${p.label}` : ROLE_NAMES[p.role] ?? p.role,
         lengthMm: p.lengthMm,
         widthMm: p.widthMm,
         thicknessMm: p.thicknessMm,
@@ -84162,7 +84222,7 @@ function cutList(result) {
   );
 }
 function orderPdfInput(lead) {
-  const template = PRODUCT_TEMPLATES[lead.templateId || "wardrobe"];
+  const template = currentTemplate(lead.templateId || "wardrobe");
   if (!template) return null;
   let raw;
   try {
@@ -84212,7 +84272,7 @@ async function buildOrderPdf({
     );
     return lines.length > 0 ? lines.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
   };
-  const [mainLabel, secondLabel] = template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const [mainLabel, secondLabel] = template.bazis ? ["Plita (rang)", ""] : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const info = [
     ["Mijoz", name || "\u2014"],
     ["Telefon", lead.phone],
@@ -85776,7 +85836,8 @@ function telegramText(lead) {
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const [w, h, d] = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
   const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} \xD7 ${h} \xD7 ${d} sm` : "";
-  const [main, second] = lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
+  const [main, second] = collection ? ["Rang", ""] : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
   return [
     `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
@@ -85787,7 +85848,7 @@ function telegramText(lead) {
     `\u{1F4DE} ${escapeHtml(lead.phone)}`,
     `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
     `\u{1F3A8} ${escapeHtml(colors)}`,
-    `\u{1F5C4} ${escapeHtml(lead.sections)}`,
+    ...lead.sections ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
     ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : [],
     `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`

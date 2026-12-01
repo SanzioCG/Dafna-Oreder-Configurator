@@ -3,13 +3,13 @@ import { exitStaff, requestStaff, useLongPress } from '../state/staffAccess';
 import { useEffect, useRef, useState } from 'react';
 import { LANGS, useI18n } from '../i18n/I18n';
 import type { Mode } from '../mode';
-import type { ReadyModel } from '../state/presets';
+import { isBazis, type ProductId } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
-import type { ProductId } from '../state/presets';
 import { neighbourStep, stepsFor } from '../steps';
 import { StartScreen } from '../start/StartScreen';
 import { useTheme } from '../theme/ThemeProvider';
 import { formatSize, unitSystemFor } from '../viewer/dimensions';
+import { BazisColorStep, BazisSizeStep } from './BazisSteps';
 import { Button, IconButton } from './Button';
 import { ColorStep } from './ColorStep';
 import { ConsultantButton } from './ConsultantButton';
@@ -65,9 +65,8 @@ interface StepPanelProps {
   /** D-25: number of pieces in the cart (0 = no cart button) and opening the cart */
   cartCount?: number;
   onOpenCart?: () => void;
-  /** start screen: a ready-made model was picked / "Noldan boshlash" */
-  onPickModel?: (model: ReadyModel) => void;
-  onScratch?: (product: ProductId) => void;
+  /** start screen: a collection model was picked (ADR-025 M-2: no "Noldan boshlash") */
+  onPickModel?: (templateId: string) => void;
   /** D-10: play a mechanism's closing demo in 3D */
   onMechanismDemo?: (kind: 'hinge' | 'slide', brand: string) => void;
   /** D-43: the website (site header above; phone step progress; "Tayyor — ko'rib chiqish") */
@@ -92,7 +91,6 @@ export function StepPanel({
   hidden = false,
   onCallConsultant,
   onPickModel,
-  onScratch,
   onMechanismDemo,
   cartCount = 0,
   onOpenCart,
@@ -103,6 +101,7 @@ export function StepPanel({
   const { theme, toggleTheme, logoUrl } = useTheme();
   const logoHold = useLongPress(requestStaff);
   const staff = mode === 'staff';
+  const bazis = isBazis(config.template);
   // D-9: "Mexanizmlar" is its own step when the configuration has hinges or slides
   const steps = stepsFor(config.template, config.view.result);
   const prev = neighbourStep(step, -1, steps);
@@ -246,8 +245,7 @@ export function StepPanel({
         <div className="panel-body">
           <StartScreen
             mode={mode}
-            onPick={(m) => onPickModel?.(m)}
-            onScratch={(p) => onScratch?.(p)}
+            onPick={(id) => onPickModel?.(id)}
             onProductChange={onStartProduct}
             site={site}
           />
@@ -264,8 +262,11 @@ export function StepPanel({
           )}
         </p>
         <div className="controls">
-          {step === 'size' && <SizeStep mode={mode} config={config} />}
-          {step === 'color' && <ColorStep mode={mode} config={config} />}
+          {/* ADR-025: a collection model has its drawn sizes and its decor only */}
+          {step === 'size' && bazis && <BazisSizeStep mode={mode} config={config} />}
+          {step === 'color' && bazis && <BazisColorStep config={config} />}
+          {step === 'size' && !bazis && <SizeStep mode={mode} config={config} />}
+          {step === 'color' && !bazis && <ColorStep mode={mode} config={config} />}
           {step === 'interior' && config.product !== 'wardrobe' && (
             <OptionsStep mode={mode} config={config} />
           )}
@@ -316,9 +317,8 @@ export function StepPanel({
         <Button
           variant="secondary"
           className="btn-back"
-          disabled={!prev && staff}
           icon={<ArrowLeftIcon />}
-          onClick={() => (prev ? setStep(prev.key) : !staff && setStep('start'))}
+          onClick={() => setStep(prev ? prev.key : 'start')}
         >
           {t('nav.back')}
         </Button>
