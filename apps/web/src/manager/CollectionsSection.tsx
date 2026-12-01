@@ -87,7 +87,16 @@ export function CollectionsSection({
   // ---- hardware ----
   const used = [
     ...new Set(models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))),
-  ].filter((ref) => itemOf(ref)?.use !== 'production');
+  ]
+    .filter((ref) => itemOf(ref)?.use !== 'production')
+    // what may be replaced first (hinges, slides), then the rest by kind
+    .sort((a, b) => {
+      const rank = (ref: string) => {
+        const k = itemOf(ref)!.kind;
+        return SWAPPABLE.includes(k) ? SWAPPABLE.indexOf(k) : 2;
+      };
+      return rank(a) - rank(b) || itemOf(a)!.kind.localeCompare(itemOf(b)!.kind);
+    });
   const swap = settings.hardware ?? {};
   const price = (id: string) => list.hardware[id];
 
@@ -143,7 +152,14 @@ export function CollectionsSection({
                 <span className="mgr-col-swatch" style={{ background: m?.colorHex ?? '#ccc' }} />
                 <span className="mgr-col-name">
                   <strong>{m ? decorName(m) : id}</strong>
-                  <small>{m?.code ?? id}</small>
+                  <small>
+                    {[
+                      m?.code,
+                      list.erpCodes?.[id] ? `1C: ${list.erpCodes[id]}` : "1C bilan bog'lanmagan",
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
                 </span>
                 <button
                   type="button"
@@ -241,7 +257,9 @@ export function CollectionsSection({
                       <span className="mgr-sub">faylidagidek</span>
                     )}
                   </td>
-                  <td>{price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}</td>
+                  <td className="mgr-col-price">
+                    {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
+                  </td>
                 </tr>
               );
             })}

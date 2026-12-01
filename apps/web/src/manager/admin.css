@@ -1835,3 +1835,19 @@
   background: var(--adm-danger-soft);
   color: var(--adm-danger);
 }
+/* the hardware card is a table card (no padding): its head and note get the card's padding */
+.mgr-table-wrap > .mgr-col-head,
+.mgr-table-wrap > .mgr-sub {
+  padding: 0 16px;
+}
+.mgr-table-wrap > .mgr-col-head {
+  padding-top: 16px;
+}
+.mgr-col-price {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mgr-col-model .mgr-col-add input {
+  width: 120px;
+  flex: none;
+}
