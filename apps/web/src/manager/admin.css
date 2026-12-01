@@ -1852,112 +1852,139 @@
   flex: none;
 }
 
-/* founder 2026-12-01: "Kolleksiyalar" as folders - "›" opens one, its content below */
-.mgr-folders {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.mgr-folder-row {
+/* founder 2026-12-01: "Kolleksiyalar" as folders to enter (one level on the screen, its path on
+   top: Kolleksiyalar > MODEST > O'lchamlar > Ofis shkafi) */
+.mgr-path {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
-  padding: 6px 8px;
-  border: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 32px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--adm-border);
+}
+.mgr-path-back {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  border: 1px solid var(--adm-border-strong);
   border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  cursor: pointer;
+}
+.mgr-path-back:hover {
+  background: var(--adm-surface-2);
+}
+.mgr-path-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mgr-path-part button {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--adm-radius-sm);
   background: transparent;
+  color: var(--adm-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.mgr-path-part button:hover {
+  background: var(--adm-accent-soft);
+}
+.mgr-path-part strong {
+  padding: 2px 4px;
+  font-weight: 600;
+}
+.mgr-path-sep {
+  color: var(--adm-text-3);
+}
+.mgr-path-back:focus-visible,
+.mgr-path-part button:focus-visible,
+.mgr-folder-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
+.mgr-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.mgr-folder-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  background: var(--adm-surface);
   color: var(--adm-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.mgr-folder-row:hover {
+.mgr-folder-tile:hover {
+  border-color: var(--adm-border-strong);
   background: var(--adm-surface-2);
 }
-.mgr-folder-row:focus-visible {
-  outline: none;
-  box-shadow: var(--adm-ring);
-}
-.mgr-folder-chev {
-  width: 16px;
-  height: 16px;
+.mgr-folder-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   flex: none;
-  color: var(--adm-text-2);
-  transition: transform 0.15s ease;
-}
-.mgr-folder-row[aria-expanded='true'] .mgr-folder-chev {
-  transform: rotate(90deg);
-}
-.mgr-folder-row .mgr-icon {
+  border-radius: var(--adm-radius);
+  background: var(--adm-accent-soft);
   color: var(--adm-accent);
 }
-.mgr-folder-label {
-  font-weight: 600;
+.mgr-folder-icon .mgr-icon {
+  width: 20px;
+  height: 20px;
 }
-.mgr-folder-meta {
-  margin-left: auto;
+.mgr-folder-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.mgr-folder-text small {
   color: var(--adm-text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-folder-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
 }
-.mgr-folder-body {
+.mgr-folder-go {
+  color: var(--adm-text-3);
+}
+.mgr-col-view {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 2px 0 8px 15px;
-  padding: 6px 0 6px 16px;
-  border-left: 1px solid var(--adm-border);
 }
-.mgr-folder-body > .mgr-sub {
+.mgr-col-view > .mgr-sub {
   margin: 0;
 }
 .mgr-col-table {
   border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius);
 }
-.mgr-folder-body .mgr-col-model {
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-/* founder: "bunchalik hierarchy emas" - a lighter look: no guide line, a small indent, the
-   models of the sizes folder one after another */
-.mgr-folder-body {
-  margin: 0 0 8px;
-  padding: 4px 0 4px 32px;
-  border-left: 0;
-}
-.mgr-folder-body .mgr-folders {
-  margin-left: -24px;
-}
-.mgr-folder-body .mgr-col-model {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 0 4px;
-  border-top: 1px solid var(--adm-border);
-}
-.mgr-col-model-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-.mgr-col-model-head .mgr-icon {
-  color: var(--adm-text-3);
-}
 .mgr-col-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 /* the "add a size" field at the end of its row of chips (one line per size) */
 .mgr-col-chips .mgr-col-add {

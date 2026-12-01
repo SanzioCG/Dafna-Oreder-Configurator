@@ -678,21 +678,18 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     );
     await login('aziz-pass-1');
     fireEvent.click(await screen.findByTestId('mgr-tab-collections'));
-    // folders (founder: "folderdek, › bilan"): everything closed until opened
-    expect(screen.getByTestId('mgr-tree-MODEST').textContent).toContain('9 ta model · 5 ta rang');
-    expect(screen.queryByTestId('mgr-tree-MODEST-decors')).toBeNull();
-    fireEvent.click(screen.getByTestId('mgr-tree-MODEST'));
-    expect(screen.getByTestId('mgr-tree-MODEST').getAttribute('aria-expanded')).toBe('true');
+    // folders to enter (founder: "folder uslubida kirgan yaxshi"), one level on the screen
+    const path = () => screen.getByRole('navigation', { name: "Papka yo'li" }).textContent;
+    const folder = (id: string) => screen.getByTestId(`mgr-folder-${id}`);
+    expect(folder('MODEST').textContent).toContain('9 ta model · 5 ta rang');
+    expect(screen.queryByTestId('mgr-folder-MODEST-decors')).toBeNull();
+    fireEvent.click(folder('MODEST'));
+    expect(path()).toBe('KolleksiyalarMODEST');
     expect(screen.queryByTestId('mgr-col-decors')).toBeNull();
-    for (const id of ['decors', 'hardware', 'sizes'])
-      fireEvent.click(screen.getByTestId(`mgr-tree-MODEST-${id}`));
-    // the sizes folder lists every model at once (no folder per model)
-    expect(screen.getByTestId('mgr-col-count-modest-office').textContent).toContain(
-      "27 ta o'lcham",
-    );
-    expect(screen.getByTestId('mgr-col-model-modest-desk')).toBeTruthy();
+    // Materiallar: the models' own five decors, Kashemir first
+    fireEvent.click(folder('MODEST-decors'));
+    expect(path()).toBe('KolleksiyalarMODESTMateriallar (ranglar)');
     const decors = screen.getByTestId('mgr-col-decors');
-    // the models' own five decors, Kashemir first
     expect(
       [...decors.querySelectorAll('[data-testid^="mgr-col-decor-"]')]
         .map((e) => e.getAttribute('data-testid'))
@@ -715,12 +712,23 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.click(
       within(screen.getByTestId('mgr-col-decor-egger_h3710_st12_16')).getByRole('button'),
     );
-    // the hinges: Samet Master 18 mm -> 8 mm; feet and handles stay as drawn
+    // back one level (the arrow), into Furnitura: Samet Master 18 mm -> 8 mm; feet stay as drawn
+    fireEvent.click(screen.getByTestId('mgr-path-back'));
+    expect(folder('MODEST-decors').textContent).toContain("o'zgartirilgan");
+    fireEvent.click(folder('MODEST-hardware'));
     fireEvent.change(screen.getByTestId('mgr-col-hw-pick-hinge_samet_master_18'), {
       target: { value: 'hinge_samet_master_8' },
     });
     expect(screen.queryByTestId('mgr-col-hw-pick-foot_bingo_20')).toBeNull();
     expect(screen.getByTestId('mgr-col-hw-foot_bingo_20')).toBeTruthy();
+    // the path's "MODEST", then O'lchamlar: a folder per model
+    fireEvent.click(screen.getByTestId('mgr-path-1'));
+    expect(folder('MODEST-hardware').textContent).toContain('1 ta almashtirilgan');
+    fireEvent.click(folder('MODEST-sizes'));
+    expect(folder('MODEST-sizes-modest-office').textContent).toContain("27 ta o'lcham");
+    expect(screen.queryByTestId('mgr-col-model-modest-office')).toBeNull();
+    fireEvent.click(folder('MODEST-sizes-modest-office'));
+    expect(path()).toBe("KolleksiyalarMODESTO'lchamlarOfis shkafi MODEST");
     // the office: 90 cm wide added (its range is 50-90 cm); 95 cm is refused
     const input = screen.getByTestId('mgr-col-size-input-modest-office-width');
     fireEvent.change(input, { target: { value: '950' } });
@@ -730,14 +738,14 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.change(input, { target: { value: '900' } });
     fireEvent.click(screen.getByTestId('mgr-col-size-add-modest-office-width'));
     expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('900');
-    // the folders say what changed
     expect(screen.getByTestId('mgr-col-count-modest-office').textContent).toContain(
-      "36 ta o'lcham · o'zgartirilgan",
+      "36 ta o'lcham",
     );
-    expect(screen.getByTestId('mgr-tree-MODEST-sizes').textContent).toContain("o'zgartirilgan");
-    expect(screen.getByTestId('mgr-tree-MODEST-hardware').textContent).toContain(
-      '1 ta almashtirilgan',
-    );
+    fireEvent.click(screen.getByTestId('mgr-path-back'));
+    expect(folder('MODEST-sizes-modest-office').textContent).toContain("o'zgartirilgan");
+    // the first crumb goes back to the collections
+    fireEvent.click(screen.getByTestId('mgr-path-0'));
+    expect(folder('MODEST').textContent).toContain("o'zgartirilgan");
     fireEvent.click(screen.getByTestId('mgr-save'));
     await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
     const put = api.calls.find((c) => c.method === 'PUT')!.body as { catalog: CatalogExtension };
