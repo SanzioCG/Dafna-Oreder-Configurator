@@ -114,6 +114,43 @@
   font-size: 12px;
   line-height: 16px;
 }
+.mgr-brand .mgr-theme {
+  margin-left: auto;
+}
+
+/* founder 2026-12-01: light / dark, a two-part switch (the sign-in card, the sidebar) */
+.mgr-theme {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface-2);
+}
+.mgr-theme button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--adm-radius-sm);
+  background: transparent;
+  color: var(--adm-text-2);
+  cursor: pointer;
+}
+.mgr-theme button:hover {
+  color: var(--adm-text);
+}
+.mgr-theme button.active {
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  box-shadow: 0 0 0 1px var(--adm-border-strong);
+}
+.mgr-theme button:focus-visible {
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
 .mgr-side nav {
   display: flex;
   flex-direction: column;
@@ -866,6 +903,12 @@
   height: 32px;
   width: auto;
   align-self: flex-start;
+}
+.mgr-login-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 /* D-39: the password forms inside the sign-in card */
 .mgr-login-card form {

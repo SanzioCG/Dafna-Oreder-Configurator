@@ -10,7 +10,7 @@ import {
 } from '@dafna/engine';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fetchQuote } from '../state/priceSource';
-import { ThemeProvider } from '../theme/ThemeProvider';
+import { THEME_STORAGE_KEY, ThemeProvider } from '../theme/ThemeProvider';
 import { ManagerPage } from './ManagerPage';
 import { ORDER_STATUSES, tashkentDay, type OrderRow } from './ordersApi';
 import { LEAD_STATUSES } from '../../server/types';
@@ -189,6 +189,29 @@ describe('D-19 manager price page', () => {
     await login('wrong-pass');
     expect((await screen.findByRole('alert')).textContent).toContain("Login yoki parol noto'g'ri");
     expect(screen.queryByTestId('mgr-save')).toBeNull();
+  });
+
+  it('founder 2026-12-01: light / dark on the sign-in card and in the sidebar, kept on the device', async () => {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider fallback="light">
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    // light by default, as the website
+    expect(document.documentElement.dataset.theme).toBe('light');
+    fireEvent.click(await screen.findByTestId('mgr-theme-dark'));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(screen.getByTestId('mgr-theme-dark').getAttribute('aria-pressed')).toBe('true');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    await login('aziz-pass-1');
+    await screen.findByTestId('mgr-user');
+    expect(screen.getByTestId('mgr-theme').closest('.mgr-brand')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('mgr-theme-light'));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
   });
 
   it('materials: the back panel (HDF) and added boards only; a sheet price and 1C code are saved', async () => {

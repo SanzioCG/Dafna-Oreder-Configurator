@@ -22,9 +22,11 @@ import {
   Layers,
   Lock,
   LogOut,
+  Moon,
   Percent,
   RefreshCw,
   Scissors,
+  Sun,
   Users,
   Wrench,
   type LucideIcon,
@@ -121,6 +123,37 @@ const initials = (name: string) =>
 
 const errorText = (o: Extract<ManagerOutcome, { ok: false }>) =>
   (ERRORS[o.code] ?? ERRORS.network!) + fieldText(o.field);
+
+const THEMES = [
+  { theme: 'light', label: "Yorug'", Icon: Sun },
+  { theme: 'dark', label: "Qorong'i", Icon: Moon },
+] as const;
+
+/**
+ * Founder 2026-12-01: the staff panel has light and dark too - a two-part switch on the sign-in
+ * card and by the logo in the sidebar; the choice is kept on the device (the site's own key).
+ */
+function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <div className="mgr-theme" role="group" aria-label="Mavzu" data-testid="mgr-theme">
+      {THEMES.map(({ theme: th, label, Icon }) => (
+        <button
+          key={th}
+          type="button"
+          className={theme === th ? 'active' : undefined}
+          aria-pressed={theme === th}
+          aria-label={label}
+          title={label}
+          onClick={() => setTheme(th)}
+          data-testid={`mgr-theme-${th}`}
+        >
+          <Icon className="mgr-icon" aria-hidden />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const { logoUrl } = useTheme();
@@ -300,7 +333,10 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     return (
       <main className="mgr-page mgr-login">
         <form className="mgr-card mgr-login-card" onSubmit={login}>
-          <img className="mgr-login-logo" src={logoUrl} alt="Dafna" draggable={false} />
+          <div className="mgr-login-top">
+            <img className="mgr-login-logo" src={logoUrl} alt="Dafna" draggable={false} />
+            <ThemeSwitch />
+          </div>
           <h1>Xodimlar uchun kirish</h1>
           <p className="mgr-note">Buyurtmalar, materiallar va narxlar</p>
           <label className="mgr-field">
@@ -371,6 +407,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
           <div className="mgr-brand">
             <img src={logoUrl} alt="Dafna" draggable={false} />
             <span>Admin</span>
+            <ThemeSwitch />
           </div>
           <nav aria-label="Bo'limlar">
             {NAV.map((g) => ({
