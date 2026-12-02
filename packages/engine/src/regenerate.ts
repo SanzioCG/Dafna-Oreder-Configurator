@@ -144,6 +144,8 @@ const GENERATORS: Readonly<Record<string, Generator>> = {
   'bazis-model-v1': generate,
   // founder 2026-12-01: the collection models' sizes, shelves, drawers and decors
   'bazis-param-v1': generate,
+  // founder 2026-12-02: the same, every joint exact (no 0.1 mm rounding)
+  'bazis-param-v2': generate,
 };
 
 /**

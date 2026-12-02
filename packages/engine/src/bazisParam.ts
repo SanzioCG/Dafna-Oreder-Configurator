@@ -15,7 +15,7 @@ import type {
   Template,
 } from './types.js';
 
-export const BAZIS_PARAM_GENERATOR = 'bazis-param-v1';
+export const BAZIS_PARAM_GENERATOR = 'bazis-param-v2';
 
 /** the board a collection model is drawn in; "Kashemir" keeps each model's own drawn board */
 export const KASHEMIR_BOARD = 'ldsp_kashemir_5981_16';
@@ -44,7 +44,16 @@ function fieldsOf(p: Panel): [Field, Field, Field] | null {
   return null;
 }
 
-const r1 = (v: number) => Math.round(v * 10) / 10;
+/**
+ * Founder 2026-12-02: "the construction exactly the same whatever the size". bazis-param-v1
+ * (templates 2.0.0) rounded every place and size to 0.1 mm, so a joint drawn on a 0.05 mm place
+ * could come out 0.1 mm off; bazis-param-v2 (templates 3.0.0) keeps them exact (only float noise
+ * is rounded off). v1 stays as it was for the applications made with it (ADR-011).
+ */
+let scale = 1000;
+/** v2: a shelf group keeps each shelf's own construction (keepKinds) */
+let exact = true;
+const r1 = (v: number) => Math.round(v * scale) / scale;
 
 function extent(p: Panel, axis: number): [number, number] {
   const f = fieldsOf(p);
@@ -167,6 +176,33 @@ function validateParam(params: unknown, template: Template, catalog: MaterialCat
   return issues;
 }
 
+/**
+ * Founder 2026-12-02 (bazis-param-v2): a shelf group keeps each shelf's own construction. Dafna's
+ * office has one fixed shelf (screwed, banded at the front only: the 2nd from the bottom) and
+ * removable ones (on pins, banded all round): the fixed one keeps its place in the order and its
+ * id; the count changes the removable ones only (copies of a drawn removable shelf).
+ */
+function keepKinds(group: Panel[], count: number, freeId: () => string): Panel[] {
+  const sorted = [...group].sort((a, b) => a.position[1]! - b.position[1]!);
+  const kind = (p: Panel) => JSON.stringify([p.edges, p.label, p.lengthMm, p.widthMm]);
+  const tally = new Map<string, number>();
+  for (const p of sorted) tally.set(kind(p), (tally.get(kind(p)) ?? 0) + 1);
+  // the kind most of them are: the removable shelf; any other is fixed
+  const removable = [...tally].sort((a, b) => b[1] - a[1])[0]![0];
+  const fixed = sorted.map((p, i) => ({ p, i })).filter(({ p }) => kind(p) !== removable);
+  const spare = sorted.filter((p) => kind(p) === removable);
+  const out: (Panel | undefined)[] = Array.from({ length: Math.max(count, fixed.length) });
+  for (const { p, i } of fixed) out[Math.min(i, out.length - 1)] = copy(p);
+  let k = 0;
+  return out.map((p) => {
+    if (p) return p;
+    const s = copy(spare[Math.min(k, spare.length - 1)]!);
+    s.id = spare[k]?.id ?? freeId();
+    k++;
+    return s;
+  });
+}
+
 /** the shelf group spread evenly between the bottom's top face and the top's lower face */
 function layoutShelves(panels: Panel[], ids: string[], count: number): Panel[] {
   const group = panels.filter((p) => ids.includes(p.id));
@@ -185,12 +221,14 @@ function layoutShelves(panels: Panel[], ids: string[], count: number): Panel[] {
     taken.add(`shelf-${next}`);
     return `shelf-${next}`;
   };
-  const made = Array.from({ length: count }, (_, i) => {
-    const s = copy(tmpl);
-    s.id = ids[i] ?? freeId();
-    s.position[1] = r1(y0 + (i + 1) * gap + i * t + t / 2);
-    return s;
-  });
+  const made = exact
+    ? keepKinds(group, count, freeId)
+    : Array.from({ length: count }, (_, i) => {
+        const s = copy(tmpl);
+        s.id = ids[i] ?? freeId();
+        return s;
+      });
+  made.forEach((s, i) => (s.position[1] = r1(y0 + (i + 1) * gap + i * t + t / 2)));
   const at = panels.indexOf(tmpl);
   const rest = panels.filter((p) => !ids.includes(p.id));
   rest.splice(Math.min(at, rest.length), 0, ...made);
@@ -344,4 +382,19 @@ function generateParam(
   };
 }
 
-registerGenerator(BAZIS_PARAM_GENERATOR, { validate: validateParam, generate: generateParam });
+/** the generator with its rounding (see `scale`) */
+const withScale =
+  (s: number) =>
+  (template: Template, params: unknown, catalog: MaterialCatalog): GenerateResult => {
+    const was = [scale, exact] as const;
+    scale = s;
+    exact = s !== 10;
+    try {
+      return generateParam(template, params, catalog);
+    } finally {
+      [scale, exact] = was;
+    }
+  };
+
+registerGenerator('bazis-param-v1', { validate: validateParam, generate: withScale(10) });
+registerGenerator(BAZIS_PARAM_GENERATOR, { validate: validateParam, generate: withScale(1000) });

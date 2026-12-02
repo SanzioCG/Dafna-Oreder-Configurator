@@ -1,0 +1,571 @@
+{
+  "templateId": "modest-pedestal-2",
+  "templateVersion": "3.0.0",
+  "productType": "pedestal",
+  "generator": "bazis-param-v2",
+  "units": "mm",
+  "parameters": [
+    {
+      "key": "width",
+      "type": "int",
+      "default": 400,
+      "min": 350,
+      "max": 600,
+      "step": 10,
+      "customerValues": [400, 450, 500],
+      "unit": "mm",
+      "labelKey": "param.width",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "depth",
+      "type": "int",
+      "default": 450,
+      "min": 450,
+      "max": 450,
+      "step": 10,
+      "customerValues": [450],
+      "unit": "mm",
+      "labelKey": "param.depth",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "height",
+      "type": "int",
+      "default": 520,
+      "min": 520,
+      "max": 520,
+      "step": 10,
+      "customerValues": [520],
+      "unit": "mm",
+      "labelKey": "param.height",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "decor",
+      "type": "enum",
+      "default": "ldsp_kashemir_5981_16",
+      "options": [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      "labelKey": "param.decor",
+      "uiStep": "color",
+      "customerVisible": true,
+      "unconfirmed": false,
+      "control": "swatch",
+      "materialKinds": ["ldsp"]
+    }
+  ],
+  "constants": {},
+  "constructionRules": [
+    {
+      "id": "bazis-param",
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm)."
+    }
+  ],
+  "bazis": {
+    "family": "MODEST",
+    "names": {
+      "uz": "Tumba MODEST 2",
+      "ru": "Тумба MODEST 2"
+    },
+    "source": "docs/production/bazis/MODEST",
+    "sizes": [
+      {
+        "id": "400x520x450",
+        "file": "Тумба мобильная MODEST 2 40х45х52.b3d",
+        "widthMm": 400,
+        "heightMm": 520,
+        "depthMm": 450,
+        "panels": [
+          {
+            "id": "top",
+            "role": "top",
+            "lengthMm": 400,
+            "widthMm": 450,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [200, 512, 225],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "tom"
+          },
+          {
+            "id": "bottom",
+            "role": "bottom",
+            "lengthMm": 400,
+            "widthMm": 450,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [200, 28, 225],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "dno"
+          },
+          {
+            "id": "side-left",
+            "role": "side",
+            "lengthMm": 468,
+            "widthMm": 415,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [13, 270, 222.5],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "bok"
+          },
+          {
+            "id": "side-right",
+            "role": "side",
+            "lengthMm": 468,
+            "widthMm": 415,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [387, 270, 222.5],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "bok"
+          },
+          {
+            "id": "back",
+            "role": "back",
+            "lengthMm": 358,
+            "widthMm": 468,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [200, 270, 24],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "ekran"
+          },
+          {
+            "id": "shelf",
+            "role": "shelf",
+            "lengthMm": 358,
+            "widthMm": 398,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [200, 208.5, 231],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "Polka"
+          },
+          {
+            "id": "door-1",
+            "role": "door",
+            "lengthMm": 387,
+            "widthMm": 304,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [199.5, 190, 438],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "fasad",
+            "sectionIndex": 0,
+            "hingeSide": "right",
+            "hingeMount": "full_overlay"
+          },
+          {
+            "id": "s1-drawer-1-front",
+            "role": "drawer_front",
+            "lengthMm": 387,
+            "widthMm": 155,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [199.5, 423.5, 438],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "Фасад.ящ"
+          },
+          {
+            "id": "s1-drawer-1-side-left",
+            "role": "drawer_side",
+            "lengthMm": 120,
+            "widthMm": 350,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [42, 432, 255],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "Бок.ящ.лев"
+          },
+          {
+            "id": "s1-drawer-1-side-right",
+            "role": "drawer_side",
+            "lengthMm": 120,
+            "widthMm": 350,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [358, 432, 255],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "Бок.ящ.прав"
+          },
+          {
+            "id": "s1-drawer-1-back",
+            "role": "drawer_back",
+            "lengthMm": 300,
+            "widthMm": 105,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [200, 439.5, 88],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "Зад.перег.ящ"
+          },
+          {
+            "id": "s1-drawer-1-bottom",
+            "role": "drawer_bottom",
+            "lengthMm": 318,
+            "widthMm": 359,
+            "thicknessMm": 3,
+            "material": "hdf_white_3",
+            "position": [200, 385, 259.5],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": null,
+            "operations": [],
+            "label": "Дно.ящ"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 8
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 8
+          },
+          {
+            "ref": "dowel_wood_8x40",
+            "qty": 4
+          },
+          {
+            "ref": "foot_bingo_20",
+            "qty": 4
+          },
+          {
+            "ref": "handle_rim_160",
+            "qty": 2
+          },
+          {
+            "ref": "hinge_samet_master_0",
+            "qty": 2
+          },
+          {
+            "ref": "plate_samet_5",
+            "qty": 2
+          },
+          {
+            "ref": "screw_confirmat_6_2x50",
+            "qty": 8
+          },
+          {
+            "ref": "shelf_pin_kp003",
+            "qty": 4
+          },
+          {
+            "ref": "slide_samet_so_ball",
+            "qty": 1
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Бинго 2 см. #FN004",
+            "count": 4
+          },
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 6
+          },
+          {
+            "name": "Евровинт 6х50(шапкой) #KE00122334",
+            "count": 8
+          },
+          {
+            "name": "Петля накладной",
+            "count": 2
+          },
+          {
+            "name": "Полкодержатель ок #KP003",
+            "count": 4
+          },
+          {
+            "name": "Шкант 8x40 #82",
+            "count": 2
+          },
+          {
+            "name": "Шкант 8х40 #KSH40",
+            "count": 2
+          },
+          {
+            "name": "Эксцентрик #77",
+            "count": 2
+          },
+          {
+            "name": "ручка рим",
+            "count": 2
+          }
+        ],
+        "ignored": [
+          {
+            "name": "3x5",
+            "count": 12
+          }
+        ],
+        "slideLengthsMm": [350]
+      }
+    ],
+    "param": {
+      "x": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "y": [],
+      "z": []
+    }
+  }
+}

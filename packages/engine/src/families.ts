@@ -16,6 +16,15 @@ import modestPedestal3V2Json from '../templates/bazis/modest-pedestal-3.v2.json'
 import modestWardrobeV2Json from '../templates/bazis/modest-wardrobe.v2.json' with { type: 'json' };
 import modestWorkdesk1V2Json from '../templates/bazis/modest-workdesk-1.v2.json' with { type: 'json' };
 import modestWorkdesk2V2Json from '../templates/bazis/modest-workdesk-2.v2.json' with { type: 'json' };
+import modestCombinedV3Json from '../templates/bazis/modest-combined.v3.json' with { type: 'json' };
+import modestDeskV3Json from '../templates/bazis/modest-desk.v3.json' with { type: 'json' };
+import modestOfficeOpenV3Json from '../templates/bazis/modest-office-open.v3.json' with { type: 'json' };
+import modestOfficeV3Json from '../templates/bazis/modest-office.v3.json' with { type: 'json' };
+import modestPedestal2V3Json from '../templates/bazis/modest-pedestal-2.v3.json' with { type: 'json' };
+import modestPedestal3V3Json from '../templates/bazis/modest-pedestal-3.v3.json' with { type: 'json' };
+import modestWardrobeV3Json from '../templates/bazis/modest-wardrobe.v3.json' with { type: 'json' };
+import modestWorkdesk1V3Json from '../templates/bazis/modest-workdesk-1.v3.json' with { type: 'json' };
+import modestWorkdesk2V3Json from '../templates/bazis/modest-workdesk-2.v3.json' with { type: 'json' };
 import { PRODUCT_TEMPLATES } from './template.js';
 import type { Template } from './types.js';
 
@@ -46,6 +55,16 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   modestOfficeV2Json,
   modestOfficeOpenV2Json,
   modestCombinedV2Json,
+  // founder 2026-12-02: the same, every joint exact (bazis-param-v2)
+  modestDeskV3Json,
+  modestWorkdesk1V3Json,
+  modestWorkdesk2V3Json,
+  modestPedestal3V3Json,
+  modestPedestal2V3Json,
+  modestWardrobeV3Json,
+  modestOfficeV3Json,
+  modestOfficeOpenV3Json,
+  modestCombinedV3Json,
 ]
   .map(t)
   .reduce<Record<string, Record<string, Template>>>((all, x) => {

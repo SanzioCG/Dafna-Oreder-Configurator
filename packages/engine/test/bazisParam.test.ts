@@ -46,12 +46,13 @@ function sane(r: GenerateResult) {
 }
 
 describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and decors', () => {
-  it('nine models, each the current version 2.0.0 of its v1 Bazis import', () => {
+  it('nine models, each the current version 3.0.0 of its v1 Bazis import (2.0.0 archived)', () => {
     expect(FAMILY_MODELS).toHaveLength(9);
     for (const m of FAMILY_MODELS) {
-      expect(m.templateVersion).toBe('2.0.0');
-      expect(m.generator).toBe('bazis-param-v1');
+      expect(m.templateVersion).toBe('3.0.0');
+      expect(m.generator).toBe('bazis-param-v2');
       expect(BAZIS_ARCHIVE[m.templateId]!['1.0.0']).toBeTruthy();
+      expect(BAZIS_ARCHIVE[m.templateId]!['2.0.0']!.generator).toBe('bazis-param-v1');
     }
   });
 
@@ -257,5 +258,156 @@ describe("founder 2026-12-01: a collection's assortment from the manager page", 
     applyCatalogExtension(EMPTY_EXTENSION);
     expect(width().customerValues).toEqual([600, 720, 800]);
     expect(collectionDecors(office(), allMaterials)).toHaveLength(5);
+  });
+});
+
+describe('founder 2026-12-02: a size changes, the construction stays exactly the drawn one', () => {
+  /** the drawn size a wanted one is computed from (the generator's rule) */
+  const drawnFor = (m: Template, w: number, h: number, d: number) =>
+    [...m.bazis!.sizes].sort(
+      (a, b) =>
+        Math.abs(a.widthMm - w) +
+        Math.abs(a.heightMm - h) +
+        Math.abs(a.depthMm - d) -
+        (Math.abs(b.widthMm - w) + Math.abs(b.heightMm - h) + Math.abs(b.depthMm - d)),
+    )[0]!;
+
+  /**
+   * every joint, gap, overlap and setback between two boards facing each other (up to 30 mm:
+   * a door's gap, two doors' gap, a back's groove, a shelf's setback, a drawer's slide gap)
+   */
+  function joints(panels: Panel[]) {
+    const out = new Map<string, number>();
+    const boxes = panels.map((p) => [p.id, box(p)] as const);
+    for (const [a, A] of boxes)
+      for (const [b, B] of boxes) {
+        if (a >= b) continue;
+        for (let axis = 0; axis < 3; axis++) {
+          const others = [0, 1, 2].filter((i) => i !== axis);
+          const facing = others.every(
+            (i) => Math.min(A.max[i]!, B.max[i]!) - Math.max(A.min[i]!, B.min[i]!) > 0.5,
+          );
+          if (!facing) continue;
+          const gap = Math.max(B.min[axis]! - A.max[axis]!, A.min[axis]! - B.max[axis]!);
+          if (Math.abs(gap) <= 30) out.set(`${a}|${b}|${axis}`, Math.round(gap * 10) / 10);
+        }
+      }
+    return out;
+  }
+
+  it('every variant: the same boards (thickness, turn, board, edge bands, name) and the same joints', () => {
+    let checked = 0;
+    for (const m of FAMILY_MODELS) {
+      const values = (k: string) => {
+        const def = m.parameters.find((p) => p.key === k);
+        return def ? [...new Set([...def.customerValues!, def.min!, def.max!])] : [undefined];
+      };
+      for (const width of values('width'))
+        for (const height of values('height'))
+          for (const depth of values('depth')) {
+            const s = drawnFor(m, width ?? 0, height ?? 0, depth ?? 0);
+            const drawn = gen(m, { width: s.widthMm, height: s.heightMm, depth: s.depthMm });
+            const r = gen(m, { width, height, depth } as Params);
+            const what = `${m.templateId} ${width}x${height}x${depth} from ${s.id}`;
+            const by = new Map(r.panels.map((p) => [p.id, p]));
+            for (const p of drawn.panels) {
+              const q = by.get(p.id);
+              // a shelf group spread over another height keeps its count (only its places move)
+              expect(q, `${what}: ${p.id}`).toBeTruthy();
+              expect(
+                [q!.thicknessMm, q!.rotation, q!.material, q!.label, q!.edges, q!.grainDirection],
+                `${what}: ${p.id}`,
+              ).toEqual([
+                p.thicknessMm,
+                p.rotation,
+                p.material,
+                p.label,
+                p.edges,
+                p.grainDirection,
+              ]);
+            }
+            expect(r.panels.length, what).toBe(drawn.panels.length);
+            // the joints: a shelf spread evenly moves along the height only (its side joints stay)
+            const spread = new Set(m.bazis!.param?.shelfGroup ?? []);
+            const was = joints(drawn.panels);
+            const now = joints(r.panels);
+            for (const [key, gap] of was) {
+              const [a, b, axis] = key.split('|');
+              if (axis === '1' && (spread.has(a!) || spread.has(b!))) continue;
+              expect(now.get(key), `${what}: ${key}`).toBe(gap);
+            }
+            // the same hardware items (their count follows the size: hinges by a door's height)
+            expect(
+              r.hardware!.map((h) => h.ref),
+              what,
+            ).toEqual(drawn.hardware!.map((h) => h.ref));
+            checked++;
+          }
+    }
+    expect(checked).toBeGreaterThan(150);
+  });
+
+  it('more or fewer shelves: the fixed shelf stays (2nd, front band), the removable ones are copies', () => {
+    const office = v2('modest-office');
+    const drawn = gen(office, {});
+    const removable = drawn.panels.find((p) => p.id === 'shelf-1')!;
+    const fixed = drawn.panels.find((p) => p.id === 'shelf-2')!;
+    // Dafna's office: shelf 2 is screwed (banded at the front only), the others sit on pins
+    expect(Object.values(fixed.edges).filter((e) => e.bandId)).toHaveLength(1);
+    expect(Object.values(removable.edges).filter((e) => e.bandId)).toHaveLength(4);
+    const same = (s: Panel, like: Panel) =>
+      expect([
+        s.lengthMm,
+        s.widthMm,
+        s.thicknessMm,
+        s.edges,
+        s.label,
+        box(s).min[0],
+        box(s).max[0],
+        box(s).min[2],
+        box(s).max[2],
+      ]).toEqual([
+        like.lengthMm,
+        like.widthMm,
+        like.thicknessMm,
+        like.edges,
+        like.label,
+        box(like).min[0],
+        box(like).max[0],
+        box(like).min[2],
+        box(like).max[2],
+      ]);
+    for (const n of [3, 5]) {
+      const r = gen(office, { shelves: n, height: 2000 });
+      const shelves = r.panels
+        .filter((p) => p.role === 'shelf')
+        .sort((a, b) => a.position[1]! - b.position[1]!);
+      expect(shelves).toHaveLength(n);
+      expect(shelves[1]!.id).toBe('shelf-2');
+      shelves.forEach((s, i) => same(s, i === 1 ? fixed : removable));
+      // 4 pins a removable shelf, the fixed one's confirmats as drawn
+      expect(qty(r, 'shelf_pin_kp003')).toBe(4 * (n - 1));
+      expect(qty(r, 'screw_confirmat_6_2x50')).toBe(qty(drawn, 'screw_confirmat_6_2x50'));
+    }
+    const ped = v2('modest-pedestal-3');
+    const three = gen(ped, {});
+    const four = gen(ped, { drawers: 4 });
+    const fronts = (r: GenerateResult) =>
+      r.panels
+        .filter((p) => p.role === 'drawer_front')
+        .sort((a, b) => a.position[1]! - b.position[1]!);
+    // the gap between fronts, the front's overhang and the box's slide gap: as drawn
+    const gaps = (r: GenerateResult) =>
+      fronts(r)
+        .slice(1)
+        .map((f, i) => Math.round((box(f).min[1]! - box(fronts(r)[i]!).max[1]!) * 10) / 10);
+    expect(new Set(gaps(four))).toEqual(new Set(gaps(three)));
+    const side = (r: GenerateResult, n: number) =>
+      r.panels.find((p) => p.id === `s1-drawer-${n}-side-left`)!;
+    expect([box(side(four, 4)).min[0], box(side(four, 4)).min[2], side(four, 4).widthMm]).toEqual([
+      box(side(three, 1)).min[0],
+      box(side(three, 1)).min[2],
+      side(three, 1).widthMm,
+    ]);
   });
 });

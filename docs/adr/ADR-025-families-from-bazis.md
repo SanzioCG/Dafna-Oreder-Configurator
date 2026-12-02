@@ -131,3 +131,17 @@ against), and `collectionHardware` - the BOM, the price and the "Mexanizmlar" st
 replacement; the generated parts never change. Like prices, a replacement applies to whatever is
 priced next; an application keeps its own record. Demo for now (the founder's presentation); the
 decors and hardware get their 1C articles on the same page.
+
+## Update (2026-12-02): the construction stays exactly the drawn one (bazis-param-v2, templates 3.0.0)
+
+Founder: "o'lchamlar mayli, lekin konstruksiya aynan bir xil bo'lishi kerak". A test now holds it for
+every model and every offered size and range end: the same boards (thickness, turn, board, edge
+bands, Bazis name), the same hardware items, and every joint, gap, overlap and setback up to 30 mm
+between two facing boards (a door's and two doors' gaps, the back's groove, a shelf's setback, a
+drawer's slide gap) exactly as drawn; only the spans through a stretch plane grow. Two findings,
+fixed in generator `bazis-param-v2`: places were rounded to 0.1 mm, so a joint drawn on a 0.05 mm
+place came out 0.1 mm off (now exact); and the office's shelves were all copies of the first one,
+losing Dafna's fixed shelf (the 2nd, screwed, banded at the front only) - now a shelf group keeps
+each shelf's own construction, the fixed one keeps its place, the count changes the removable ones
+(4 pins each). `bazis-param-v1` / templates 2.0.0 stay as they were (archived) for any application
+made with them.
