@@ -52,9 +52,15 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
   let saved: { list: unknown; updatedAt: string } | null = initial;
   // the server's append-only merge, simplified: new entries get ids
   let catalog: CatalogExtension = EMPTY_EXTENSION;
-  // D-47: two applications, one today (Tashkent) and one older
+  // founder 2026-12-03: "Ishlab chiqarishga berildi" sends to the workshop (or fails, when down)
+  let workshopDown = false;
+  // D-47: two applications, one today (Tashkent) and one older (no price: before 2026-12-03)
   const orders: OrderRow[] = [
-    order('DFN-251125-AAAA', `${tashkentDay()} 10:15:00`, 3, { firstName: 'Malika' }),
+    order('DFN-251125-AAAA', `${tashkentDay()} 10:15:00`, 3, {
+      firstName: 'Malika',
+      price: 1_438_000,
+      priceList: 'live-2026-12-01 14:03',
+    }),
     order('DFN-251101-BBBB', '2026-11-01 09:00:00', 2, {
       product: 'Stol',
       status: 'Tasdiqlandi',
@@ -91,10 +97,17 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
         const o = orders.find((x) => x.ref === Number(b!.ref) && x.id === b!.id);
         if (!o)
           return new Response(JSON.stringify({ error: { code: 'row_moved' } }), { status: 409 });
+        const toWorkshop = b!.status === 'Ishlab chiqarishga berildi' && o.status !== b!.status;
+        if (toWorkshop && workshopDown)
+          return new Response(JSON.stringify({ error: { code: 'workshop_failed' } }), {
+            status: 502,
+          });
         Object.assign(o, b!.status ? { status: b!.status } : {}, { manager: me.name });
         if (b!.managerNote !== undefined) o.managerNote = b!.managerNote;
         if (b!.assignee !== undefined) o.assignee = b!.assignee;
-        return new Response(JSON.stringify({ order: o }));
+        return new Response(
+          JSON.stringify({ order: o, ...(toWorkshop ? { workshop: 'sent' } : {}) }),
+        );
       }
       // D-54: an operator gets only their own applications
       if (me.role === 'operator')
@@ -134,7 +147,13 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
       JSON.stringify({ ...(saved ?? { list: priceListDemo, updatedAt: null }), catalog }),
     );
   }) as unknown as typeof fetch;
-  return { calls, impl };
+  return {
+    calls,
+    impl,
+    setWorkshopDown: (down: boolean) => {
+      workshopDown = down;
+    },
+  };
 }
 
 const order = (
@@ -160,6 +179,8 @@ const order = (
   managerNote: '',
   manager: '',
   assignee: '',
+  price: null,
+  priceList: '',
   orderId: id,
   orderItem: '1/1',
   quantity: 1,
@@ -556,6 +577,64 @@ describe('D-47 "Bosh sahifa" and "Buyurtmalar"', () => {
     fireEvent.change(screen.getByTestId('orders-source'), { target: { value: 'kiosk' } });
     expect(screen.queryByTestId('orders-row-DFN-251125-AAAA')).toBeNull();
     expect(screen.getByTestId('orders-range').textContent).toContain('1–1 / 1');
+  });
+});
+
+describe('founder 2026-12-03: the price the customer saw and the hand-off to the workshop', () => {
+  const openOrders = async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    fireEvent.click(await screen.findByTestId('mgr-tab-orders'));
+    await screen.findByTestId('orders-row-DFN-251101-BBBB');
+    return api;
+  };
+  const toProduction = () =>
+    fireEvent.change(screen.getByTestId('order-status'), {
+      target: { value: 'Ishlab chiqarishga berildi' },
+    });
+
+  it('the list and the drawer show the price ("—" for an application from before)', async () => {
+    await openOrders();
+    expect(screen.getByTestId('orders-price-DFN-251125-AAAA').textContent).toBe('1 438 000');
+    expect(screen.getByTestId('orders-price-DFN-251101-BBBB').textContent).toBe('—');
+    fireEvent.click(screen.getByTestId('orders-row-DFN-251125-AAAA'));
+    expect(screen.getByTestId('order-drawer').textContent).toContain("Narx1 438 000 so'm");
+  });
+
+  it('"Ishlab chiqarishga berildi" says the files go to the workshop, then that they went', async () => {
+    const api = await openOrders();
+    fireEvent.click(screen.getByTestId('orders-row-DFN-251101-BBBB'));
+    expect(screen.queryByTestId('order-workshop-hint')).toBeNull();
+    toProduction();
+    expect(screen.getByTestId('order-workshop-hint').textContent).toContain('sexga');
+    expect(screen.getByTestId('order-save').textContent).toBe('Sexga topshirish');
+    fireEvent.click(screen.getByTestId('order-save'));
+    await screen.findByText('Sexga yuborildi: PDF va GibLab');
+    expect(screen.queryByTestId('order-workshop-hint')).toBeNull();
+    expect(screen.getByTestId('orders-row-DFN-251101-BBBB').textContent).toContain(
+      'Ishlab chiqarishga berildi',
+    );
+    const post = api.calls.find((c) => c.url === '/api/orders' && c.method === 'POST')!;
+    expect(post.body).toEqual({
+      ref: 2,
+      id: 'DFN-251101-BBBB',
+      status: 'Ishlab chiqarishga berildi',
+    });
+  });
+
+  it('a failed send: the reason is shown and the status stays', async () => {
+    const api = await openOrders();
+    api.setWorkshopDown(true);
+    fireEvent.click(screen.getByTestId('orders-row-DFN-251101-BBBB'));
+    toProduction();
+    fireEvent.click(screen.getByTestId('order-save'));
+    expect((await screen.findByRole('alert')).textContent).toContain("Sexga yuborib bo'lmadi");
+    expect(screen.getByTestId('orders-row-DFN-251101-BBBB').textContent).toContain('Tasdiqlandi');
   });
 });
 

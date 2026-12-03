@@ -5,6 +5,7 @@ import {
   type Notifier,
   type StoredLead,
   type TelegramState,
+  type WorkshopSender,
 } from './types';
 
 /** In-memory LeadStore: tests and local development (no Google account needed). */
@@ -56,8 +57,10 @@ export class MemoryLeadStore implements LeadStore {
 }
 
 /** Notifier fake: records deliveries; `failing` makes every call throw. */
-export class FakeNotifier implements Notifier {
+export class FakeNotifier implements Notifier, WorkshopSender {
   readonly sent: { lead: LeadRecord; png?: Uint8Array }[] = [];
+  /** founder 2026-12-03: what was given to the workshop, and by whom */
+  readonly workshop: { lead: LeadRecord; by: string }[] = [];
   failing = false;
   calls = 0;
 
@@ -65,5 +68,11 @@ export class FakeNotifier implements Notifier {
     this.calls += 1;
     if (this.failing) throw new Error('fake notifier: failure');
     this.sent.push({ lead, png });
+  }
+
+  async sendToWorkshop(lead: LeadRecord, by: string) {
+    this.calls += 1;
+    if (this.failing) throw new Error('fake notifier: failure');
+    this.workshop.push({ lead, by });
   }
 }

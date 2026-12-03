@@ -2,7 +2,10 @@ import {
   ORDER_SCHEMA_VERSION,
   currentTemplate,
   generate,
+  priceOrder,
   resolveParams,
+  type Params,
+  type PriceList,
   type Template,
 } from '@dafna/engine';
 import {
@@ -44,6 +47,11 @@ export interface SubmitDeps {
   linkSecret?: string;
   /** error codes only — never contact data or secrets */
   log?: (event: string, detail?: Record<string, unknown>) => void;
+  /**
+   * founder 2026-12-03: the price list of /api/quote (CachedPrices), so the application keeps the
+   * price the customer saw; absent or failing = the application is saved without a price
+   */
+  prices?: { get(): Promise<{ list: PriceList }> };
 }
 
 const json = (status: number, body: unknown) =>
@@ -128,6 +136,30 @@ function readItems(b: Record<string, unknown>, bad: string[]): OrderItem[] {
     }
   });
   return out;
+}
+
+/**
+ * founder 2026-12-03: the order's price as the customer saw it on the review step (/api/quote of
+ * the whole order: every piece nested together): per product, its pieces together. A missing or
+ * unreadable price list never stops an application: it is saved without a price (null).
+ */
+async function priceOfOrder(
+  items: { template: Template; params: Params; quantity: number }[],
+  deps: Pick<SubmitDeps, 'prices'>,
+  log: NonNullable<SubmitDeps['log']>,
+): Promise<{ lines: number[]; priceList: string } | null> {
+  if (!deps.prices) return null;
+  try {
+    const { list } = await deps.prices.get();
+    const order = priceOrder(items, list);
+    return {
+      lines: order.items.map((p, i) => p.total * items[i]!.quantity),
+      priceList: order.priceListVersion,
+    };
+  } catch (e) {
+    log('price_failed', { message: (e as Error).message });
+    return null;
+  }
 }
 
 /**
@@ -238,6 +270,16 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
 
   const now = deps.now();
   const multi = items.length > 1;
+  // the whole order, also when a resend stores only its missing products (same numbers)
+  const priced = await priceOfOrder(
+    items.map((it, i) => ({
+      template: it.template,
+      params: checked[i]!.resolved.params as Params,
+      quantity: it.quantity,
+    })),
+    deps,
+    log,
+  );
   const ids: (string | null)[] = [...known];
   const saved: { lead: LeadRecord; ref: number; render?: Uint8Array }[] = [];
   let storeFailed = false;
@@ -283,6 +325,8 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
         orderId: multi ? orderId : '',
         orderItem: multi ? `${i + 1}/${items.length}` : '',
         quantity,
+        price: priced?.lines[i] ?? null,
+        priceList: priced?.priceList ?? '',
       };
       const stored = await deps.store.append(lead);
       ids[i] = id;

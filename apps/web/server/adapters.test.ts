@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { HEADERS, LAST_COLUMN, columnLetter, leadToRow } from './columns';
+import { HEADERS, LAST_COLUMN, columnLetter, leadToRow, rowToLead } from './columns';
 import { SHEET_FORMAT_VERSION } from './sheetFormat';
 import { GoogleSheetsStore, parseServiceAccount, SHEET_TITLE } from './sheets';
-import { TelegramNotifier, telegramText } from './telegram';
+import { TelegramNotifier, telegramText, workshopText } from './telegram';
 import { LEAD_STATUSES, type LeadRecord } from './types';
 
 const LEAD: LeadRecord = {
@@ -36,6 +36,8 @@ const LEAD: LeadRecord = {
   quantity: 1,
   manager: '',
   assignee: '',
+  price: null,
+  priceList: '',
 };
 
 /** the parts of a Sheets batchUpdate request the tests look at */
@@ -155,31 +157,107 @@ describe('Telegram notifier', () => {
     await expect(broken.notify(LEAD)).resolves.toBeUndefined();
   });
 
-  it('D-16: the GibLab file follows the PDF as a .project document; a failure never fails it', async () => {
+  it('founder 2026-12-03: a new application never carries the GibLab file (only summary + PDF)', async () => {
     const f = fakeFetch(() => ({ json: { ok: true } }));
+    const giblab = async () => new TextEncoder().encode('<?xml version="1.0"?><project />');
     const n = new TelegramNotifier({
       token: 'T',
       chatId: '1',
       fetch: f.impl,
       orderPdf: async () => new Uint8Array([0x25]),
-      giblab: async () => new TextEncoder().encode('<?xml version="1.0"?><project />'),
+      giblab,
     });
     await n.notify(LEAD);
+    expect(f.calls.map((c) => c.url.split('/').pop())).toEqual(['sendMessage', 'sendDocument']);
+    const doc = (f.calls[1]!.body as FormData).get('document') as File;
+    expect(doc.name).toBe('Dafna-DFN-261105-K7QM.pdf');
+  });
+
+  it('founder 2026-12-03: given to production -> message, PDF and GibLab in the workshop chat', async () => {
+    const f = fakeFetch(() => ({ json: { ok: true } }));
+    const n = new TelegramNotifier({
+      token: 'T',
+      chatId: '-100sales',
+      workshopChatId: '-100workshop',
+      fetch: f.impl,
+      orderPdf: async () => new Uint8Array([0x25]),
+      giblab: async () => new TextEncoder().encode('<?xml version="1.0"?><project />'),
+    });
+    await n.sendToWorkshop({ ...LEAD, managerNote: 'Eni 10 sm kengroq' }, 'Malika');
     expect(f.calls.map((c) => c.url.split('/').pop())).toEqual([
       'sendMessage',
       'sendDocument',
       'sendDocument',
     ]);
-    const doc = (f.calls[2]!.body as FormData).get('document') as File;
-    expect(doc.name).toBe('Dafna-DFN-261105-K7QM.project');
+    const message = f.calls[0]!.body as { chat_id: string; text: string };
+    expect(message.chat_id).toBe('-100workshop');
+    expect(message.text).toContain('Ishlab chiqarishga: DFN-261105-K7QM');
+    expect(message.text).toContain('Eni 10 sm kengroq');
+    expect(message.text).toContain('Topshirdi: Malika');
+    const files = [1, 2].map((i) => f.calls[i]!.body as FormData);
+    expect(files.map((d) => d.get('chat_id'))).toEqual(['-100workshop', '-100workshop']);
+    expect(files.map((d) => (d.get('document') as File).name)).toEqual([
+      'Dafna-DFN-261105-K7QM.pdf',
+      'Dafna-DFN-261105-K7QM.project',
+    ]);
 
-    const broken = new TelegramNotifier({
+    // no workshop chat set: the sales chat gets it
+    const sales = fakeFetch(() => ({ json: { ok: true } }));
+    await new TelegramNotifier({
+      token: 'T',
+      chatId: '-100sales',
+      fetch: sales.impl,
+    }).sendToWorkshop(LEAD, 'Malika');
+    expect((sales.calls[0]!.body as { chat_id: string }).chat_id).toBe('-100sales');
+  });
+
+  it('founder 2026-12-03: the workshop send fails loudly; a file that cannot be built is named', async () => {
+    const down = fakeFetch((c) =>
+      c.url.endsWith('sendDocument')
+        ? { status: 502, json: { ok: false } }
+        : { json: { ok: true } },
+    );
+    const n = new TelegramNotifier({
+      token: 'T0KEN',
+      chatId: '1',
+      fetch: down.impl,
+      orderPdf: async () => new Uint8Array([0x25]),
+    });
+    const err = await n.sendToWorkshop(LEAD, 'Malika').catch((e: Error) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).not.toContain('T0KEN');
+
+    const f = fakeFetch(() => ({ json: { ok: true } }));
+    await new TelegramNotifier({
       token: 'T',
       chatId: '1',
-      fetch: fakeFetch(() => ({ json: { ok: true } })).impl,
+      fetch: f.impl,
+      orderPdf: async () => new Uint8Array([0x25]),
       giblab: () => Promise.reject(new Error('engine')),
+    }).sendToWorkshop(LEAD, 'Malika');
+    expect(f.calls.map((c) => c.url.split('/').pop())).toEqual(['sendMessage', 'sendDocument']);
+    expect((f.calls[0]!.body as { text: string }).text).toContain('GibLab fayli yaratilmadi');
+  });
+
+  it("founder 2026-12-03: the workshop's message has no customer name, phone or price", () => {
+    const text = workshopText({ ...LEAD, price: 1_438_000, priceList: 'live-1' }, 'Malika', {
+      pdf: false,
+      giblab: false,
     });
-    await expect(broken.notify(LEAD)).resolves.toBeUndefined();
+    expect(text).not.toContain('Aziz');
+    expect(text).not.toContain('+998');
+    expect(text).not.toContain('438');
+    expect(text).toContain('136 × 190 × 60 sm');
+    expect(text).not.toContain('yaratilmadi');
+  });
+
+  it('founder 2026-12-03: the sales message shows the price the customer saw', () => {
+    expect(telegramText(LEAD)).not.toContain('Narx');
+    expect(
+      telegramText({ ...LEAD, price: 1_438_000, priceList: 'live-2026-12-01 14:03' }),
+    ).toContain("💰 Narx: <b>1 438 000 so'm</b>");
+    const two = telegramText({ ...LEAD, price: 1_438_000, priceList: 'demo-2026-11', quantity: 2 });
+    expect(two).toContain("💰 Narx: <b>1 438 000 so'm</b> (2 × 719 000) · sinov narxi");
   });
 
   it('forceFail (preview-only failure simulation) never calls Telegram', async () => {
@@ -411,7 +489,29 @@ describe('Google Sheets store', () => {
       { range: `${SHEET_TITLE}!AB3`, values: [['aziz']] },
     ]);
     // D-8: + Mahsulot, templateId; D-25: + Buyurtma, Buyurtmada, Soni; D-47: + Menejer; D-54: + Mas'ul
-    expect(LAST_COLUMN).toBe('AB');
+    // founder 2026-12-03: + Narx, so'm (AC), Narxlar (AD)
+    expect(LAST_COLUMN).toBe('AD');
+  });
+
+  it("founder 2026-12-03: the price is a number in the sheet and reads back however it's shown", () => {
+    const row = leadToRow({ ...LEAD, price: 1_438_000, priceList: 'live-2026-12-01 14:03' });
+    expect(row[HEADERS.indexOf("Narx, so'm")]).toBe(1_438_000);
+    expect(row[HEADERS.indexOf('Narxlar')]).toBe('live-2026-12-01 14:03');
+    // before that day (an empty cell) and anything typed by hand: no price
+    expect(leadToRow(LEAD)[HEADERS.indexOf("Narx, so'm")]).toBe('');
+    const read = (cell: unknown) => {
+      const r = [...row];
+      r[HEADERS.indexOf("Narx, so'm")] = cell as never;
+      return rowToLead(r).price;
+    };
+    expect(read(1438000)).toBe(1_438_000);
+    expect(read('1438000')).toBe(1_438_000);
+    expect(read('1,438,000')).toBe(1_438_000);
+    expect(read('1 438 000')).toBe(1_438_000);
+    expect(read('')).toBeNull();
+    expect(read(undefined)).toBeNull();
+    expect(read('kelishilgan')).toBeNull();
+    expect(rowToLead(row).priceList).toBe('live-2026-12-01 14:03');
   });
 
   it('D-47: column letters past Z; a 26-column tab is widened before the header is read', async () => {
@@ -439,13 +539,13 @@ describe('Google Sheets store', () => {
       JSON.stringify(c.body ?? '').includes('appendDimension'),
     );
     const header = f.calls.findIndex((c) =>
-      c.url.includes(encodeURIComponent(`${SHEET_TITLE}!A1:AB1`)),
+      c.url.includes(encodeURIComponent(`${SHEET_TITLE}!A1:AD1`)),
     );
     expect(widen).toBeGreaterThan(-1);
     expect(widen).toBeLessThan(header);
     expect(
       (f.calls[widen]!.body as { requests: { appendDimension: unknown }[] }).requests[0]!
         .appendDimension,
-    ).toEqual({ sheetId: 7, dimension: 'COLUMNS', length: 2 });
+    ).toEqual({ sheetId: 7, dimension: 'COLUMNS', length: 4 });
   });
 });

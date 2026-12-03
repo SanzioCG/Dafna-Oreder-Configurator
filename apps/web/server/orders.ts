@@ -1,7 +1,13 @@
 import { assemblyPath } from './assemblyLink';
 import type { AuthOf } from './prices';
 import { isOperator, type Assignee } from './staffAuth';
-import { LEAD_STATUSES, type LeadStore, type StoredLead } from './types';
+import {
+  LEAD_STATUSES,
+  PRODUCTION_STATUS,
+  type LeadStore,
+  type StoredLead,
+  type WorkshopSender,
+} from './types';
 
 /**
  * D-47 "Buyurtmalar" on the manager page: the applications of the Google Sheet "Arizalar" for
@@ -9,7 +15,12 @@ import { LEAD_STATUSES, type LeadStore, type StoredLead } from './types';
  * name of who changed them. The sheet stays the store: the page reads it, nothing is copied.
  *
  *   GET  /api/orders                                   -> {orders, sheetUrl, people}
- *   POST /api/orders {ref, id, status?, managerNote?, assignee?}  -> {order}
+ *   POST /api/orders {ref, id, status?, managerNote?, assignee?}  -> {order, workshop?}
+ *
+ * founder 2026-12-03: the status "Ishlab chiqarishga berildi" sends the application's order PDF
+ * and GibLab file to the workshop's Telegram chat first ({workshop: 'sent'}); a failed send
+ * answers 502 workshop_failed and changes nothing. A status chosen in the sheet by hand sends
+ * nothing (the manager page is the way to production).
  *
  * D-54: the admin and managers see every application and give it to someone ("Mas'ul": an
  * operator or a manager, by login; `people` = who can take one). An operator sees only the
@@ -24,6 +35,13 @@ export interface OrdersDeps {
   linkSecret?: string;
   /** D-54: active managers and operators (an application is given to one of them) */
   people?: () => Promise<Assignee[]>;
+  /**
+   * founder 2026-12-03: the workshop's chat; "Ishlab chiqarishga berildi" sends it the
+   * application's files (absent = dev without Telegram: the status changes, nothing is sent)
+   */
+  workshop?: WorkshopSender;
+  /** error codes only — never contact data or secrets */
+  log?: (event: string, detail?: Record<string, unknown>) => void;
 }
 
 /** what the page shows of an application (no params JSON, no technical columns) */
@@ -49,6 +67,10 @@ export interface OrderRow {
   orderId: string;
   orderItem: string;
   quantity: number;
+  /** founder 2026-12-03: what the customer saw (so'm, the pieces together); null = unknown */
+  price: number | null;
+  /** the price list behind it ("demo-…" = test prices) */
+  priceList: string;
   /** the customer's assembly instructions PDF (signed link), when the key is known */
   pdfPath?: string;
 }
@@ -74,6 +96,8 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   orderId: r.orderId,
   orderItem: r.orderItem,
   quantity: r.quantity,
+  price: r.price ?? null,
+  priceList: r.priceList ?? '',
   ...(linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {}),
 });
 
@@ -137,17 +161,31 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   const row = (await deps.store.listAll()).find((r) => r.ref === ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: 'row_moved' } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
+  const updated: StoredLead = {
+    ...row,
+    ...(status !== undefined ? { status } : {}),
+    ...(managerNote !== undefined ? { managerNote } : {}),
+    ...(assignee !== undefined ? { assignee } : {}),
+    manager: user.name,
+  };
+  // founder 2026-12-03: given to production -> the workshop gets the files now (not before: the
+  // order may still change on the phone). Sent first: if it fails the status stays as it was, so
+  // the office sees it and chooses the status again.
+  let workshop: 'sent' | 'off' | undefined;
+  if (status === PRODUCTION_STATUS && row.status !== PRODUCTION_STATUS) {
+    if (deps.workshop) {
+      try {
+        await deps.workshop.sendToWorkshop(updated, user.name);
+        workshop = 'sent';
+      } catch (e) {
+        deps.log?.('workshop_failed', { id: row.id, message: (e as Error).message });
+        return json(502, { error: { code: 'workshop_failed' } });
+      }
+    } else workshop = 'off';
+  }
   await deps.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
   return json(200, {
-    order: toOrderRow(
-      {
-        ...row,
-        ...(status !== undefined ? { status } : {}),
-        ...(managerNote !== undefined ? { managerNote } : {}),
-        ...(assignee !== undefined ? { assignee } : {}),
-        manager: user.name,
-      },
-      deps.linkSecret,
-    ),
+    order: toOrderRow(updated, deps.linkSecret),
+    ...(workshop ? { workshop } : {}),
   });
 }

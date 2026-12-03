@@ -39,6 +39,9 @@ export const COLUMNS: { key: keyof LeadRecord; header: string }[] = [
   { key: 'manager', header: 'Menejer' },
   // D-54: who the application is given to (an operator's login; appended)
   { key: 'assignee', header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: 'price', header: "Narx, so'm" },
+  { key: 'priceList', header: 'Narxlar' },
 ];
 
 export const HEADERS = COLUMNS.map((c) => c.header);
@@ -86,5 +89,18 @@ export function rowToLead(row: unknown[]): LeadRecord {
     telegram,
     telegramAttempts: Number.isFinite(attempts) ? attempts : 0,
     quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1,
+    price: readPrice(out.price),
   };
+}
+
+/**
+ * The price cell as the sheet shows it ("1438000", "1 438 000" or "1,438,000" with the column's
+ * number format); rows before the price column (empty) or text typed by hand: null.
+ */
+function readPrice(cell: unknown): number | null {
+  const s = String(cell ?? '').trim();
+  // \s takes the sheet's thin / no-break spaces (U+00A0, U+202F) too
+  if (!/^\d[\d\s,.]*$/.test(s)) return null;
+  const n = Number(s.replace(/\D/g, ''));
+  return Number.isSafeInteger(n) ? n : null;
 }

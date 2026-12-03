@@ -43,8 +43,23 @@ export interface OrderRow {
   orderId: string;
   orderItem: string;
   quantity: number;
+  /** founder 2026-12-03: the price the customer saw (so'm, the pieces together); null = unknown */
+  price: number | null;
+  /** the price list behind it ("demo-…" = test prices) */
+  priceList: string;
   /** the customer's assembly instructions PDF */
   pdfPath?: string;
+}
+
+/** the status that sends the application's files to the workshop (server PRODUCTION_STATUS) */
+export const PRODUCTION_STATUS = 'Ishlab chiqarishga berildi';
+
+/** "1 438 000 so'm", "2 × 719 000 = 1 438 000 so'm"; null: no price kept ("—") */
+export function orderPrice(o: Pick<OrderRow, 'price' | 'priceList' | 'quantity'>): string | null {
+  if (o.price === null || o.price === undefined) return null;
+  const som = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const pieces = o.quantity > 1 ? `${o.quantity} × ${som(o.price / o.quantity)} = ` : '';
+  return `${pieces}${som(o.price)} so'm${o.priceList.startsWith('demo') ? ' (sinov narxi)' : ''}`;
 }
 
 export type OrdersOutcome<T> = { ok: true; value: T } | { ok: false; code: string };
@@ -101,14 +116,26 @@ export const listOrders = (fetchImpl?: typeof fetch) =>
     fetchImpl,
   );
 
+/**
+ * founder 2026-12-03: what happened to the workshop on this save: 'sent' (the files are in the
+ * workshop's chat), 'off' (no Telegram: dev), undefined (not given to production now)
+ */
+export type WorkshopOutcome = 'sent' | 'off' | undefined;
+
 export const updateOrder = (
   row: Pick<OrderRow, 'ref' | 'id'>,
   patch: { status?: string; managerNote?: string; assignee?: string },
   fetchImpl?: typeof fetch,
 ) =>
-  call<OrderRow>(
+  call<{ order: OrderRow; workshop: WorkshopOutcome }>(
     { method: 'POST', body: { ref: row.ref, id: row.id, ...patch } },
-    (d) => d.order as OrderRow | undefined,
+    (d) =>
+      d.order
+        ? {
+            order: d.order as OrderRow,
+            workshop: d.workshop === 'sent' || d.workshop === 'off' ? d.workshop : undefined,
+          }
+        : undefined,
     fetchImpl,
   );
 
@@ -121,6 +148,8 @@ export const ORDER_ERRORS: Record<string, string> = {
   not_yours: 'Bu ariza endi sizda emas (menejer boshqa xodimga bergan): sahifani yangilang',
   invalid_assignee: 'Bu xodim topilmadi yoki bloklangan: sahifani yangilang',
   server_misconfigured: 'Google Sheet ulanmagan (Vercel sozlamalari)',
+  workshop_failed:
+    "Sexga yuborib bo'lmadi (Telegram): holat o'zgarmadi. Birozdan keyin qaytadan saqlang",
   network: "Server bilan bog'lanib bo'lmadi. Qaytadan urinib ko'ring",
 };
 export const orderError = (code: string) => ORDER_ERRORS[code] ?? ORDER_ERRORS.network!;

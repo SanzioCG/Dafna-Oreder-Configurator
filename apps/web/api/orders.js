@@ -77,15 +77,15 @@ function __extends(d, b) {
   d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
 }
 function __rest(s, e) {
-  var t2 = {};
+  var t4 = {};
   for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-    t2[p] = s[p];
+    t4[p] = s[p];
   if (s != null && typeof Object.getOwnPropertySymbols === "function")
     for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
       if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-        t2[p[i]] = s[p[i]];
+        t4[p[i]] = s[p[i]];
     }
-  return t2;
+  return t4;
 }
 function __decorate(decorators, target, key, desc) {
   var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -130,9 +130,9 @@ function __awaiter(thisArg, _arguments, P, generator) {
 }
 function __generator(thisArg, body) {
   var _ = { label: 0, sent: function() {
-    if (t2[0] & 1) throw t2[1];
-    return t2[1];
-  }, trys: [], ops: [] }, f, y, t2, g;
+    if (t4[0] & 1) throw t4[1];
+    return t4[1];
+  }, trys: [], ops: [] }, f, y, t4, g;
   return g = { next: verb(0), "throw": verb(1), "return": verb(2) }, typeof Symbol === "function" && (g[Symbol.iterator] = function() {
     return this;
   }), g;
@@ -144,12 +144,12 @@ function __generator(thisArg, body) {
   function step(op) {
     if (f) throw new TypeError("Generator is already executing.");
     while (_) try {
-      if (f = 1, y && (t2 = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t2 = y["return"]) && t2.call(y), 0) : y.next) && !(t2 = t2.call(y, op[1])).done) return t2;
-      if (y = 0, t2) op = [op[0] & 2, t2.value];
+      if (f = 1, y && (t4 = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t4 = y["return"]) && t4.call(y), 0) : y.next) && !(t4 = t4.call(y, op[1])).done) return t4;
+      if (y = 0, t4) op = [op[0] & 2, t4.value];
       switch (op[0]) {
         case 0:
         case 1:
-          t2 = op;
+          t4 = op;
           break;
         case 4:
           _.label++;
@@ -164,25 +164,25 @@ function __generator(thisArg, body) {
           _.trys.pop();
           continue;
         default:
-          if (!(t2 = _.trys, t2 = t2.length > 0 && t2[t2.length - 1]) && (op[0] === 6 || op[0] === 2)) {
+          if (!(t4 = _.trys, t4 = t4.length > 0 && t4[t4.length - 1]) && (op[0] === 6 || op[0] === 2)) {
             _ = 0;
             continue;
           }
-          if (op[0] === 3 && (!t2 || op[1] > t2[0] && op[1] < t2[3])) {
+          if (op[0] === 3 && (!t4 || op[1] > t4[0] && op[1] < t4[3])) {
             _.label = op[1];
             break;
           }
-          if (op[0] === 6 && _.label < t2[1]) {
-            _.label = t2[1];
-            t2 = op;
+          if (op[0] === 6 && _.label < t4[1]) {
+            _.label = t4[1];
+            t4 = op;
             break;
           }
-          if (t2 && _.label < t2[2]) {
-            _.label = t2[2];
+          if (t4 && _.label < t4[2]) {
+            _.label = t4[2];
             _.ops.push(op);
             break;
           }
-          if (t2[2]) _.ops.pop();
+          if (t4[2]) _.ops.pop();
           _.trys.pop();
           continue;
       }
@@ -191,7 +191,7 @@ function __generator(thisArg, body) {
       op = [6, e];
       y = 0;
     } finally {
-      f = t2 = 0;
+      f = t4 = 0;
     }
     if (op[0] & 5) throw op[1];
     return { value: op[0] ? op[1] : void 0, done: true };
@@ -357,12 +357,12 @@ var init_tslib_es6 = __esm({
       return extendStatics(d, b);
     };
     __assign = function() {
-      __assign = Object.assign || function __assign2(t2) {
+      __assign = Object.assign || function __assign2(t4) {
         for (var s, i = 1, n3 = arguments.length; i < n3; i++) {
           s = arguments[i];
-          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t2[p] = s[p];
+          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t4[p] = s[p];
         }
-        return t2;
+        return t4;
       };
       return __assign.apply(this, arguments);
     };
@@ -450,11 +450,11 @@ var require_strings = __commonJS({
     exports.toCodePoint = function(character) {
       return character.codePointAt(0);
     };
-    exports.toHexStringOfMinLength = function(num, minLength) {
-      return exports.padStart(num.toString(16), minLength, "0").toUpperCase();
+    exports.toHexStringOfMinLength = function(num2, minLength) {
+      return exports.padStart(num2.toString(16), minLength, "0").toUpperCase();
     };
-    exports.toHexString = function(num) {
-      return exports.toHexStringOfMinLength(num, 2);
+    exports.toHexString = function(num2) {
+      return exports.toHexStringOfMinLength(num2, 2);
     };
     exports.charFromCode = function(code) {
       return String.fromCharCode(code);
@@ -884,25 +884,25 @@ var require_numbers = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.bytesFor = exports.sizeInBytes = exports.numberToString = void 0;
-    exports.numberToString = function(num) {
-      var numStr = String(num);
-      if (Math.abs(num) < 1) {
-        var e = parseInt(num.toString().split("e-")[1]);
+    exports.numberToString = function(num2) {
+      var numStr = String(num2);
+      if (Math.abs(num2) < 1) {
+        var e = parseInt(num2.toString().split("e-")[1]);
         if (e) {
-          var negative = num < 0;
+          var negative = num2 < 0;
           if (negative)
-            num *= -1;
-          num *= Math.pow(10, e - 1);
-          numStr = "0." + new Array(e).join("0") + num.toString().substring(2);
+            num2 *= -1;
+          num2 *= Math.pow(10, e - 1);
+          numStr = "0." + new Array(e).join("0") + num2.toString().substring(2);
           if (negative)
             numStr = "-" + numStr;
         }
       } else {
-        var e = parseInt(num.toString().split("+")[1]);
+        var e = parseInt(num2.toString().split("+")[1]);
         if (e > 20) {
           e -= 20;
-          num /= Math.pow(10, e);
-          numStr = num.toString() + new Array(e + 1).join("0");
+          num2 /= Math.pow(10, e);
+          numStr = num2.toString() + new Array(e + 1).join("0");
         }
       }
       return numStr;
@@ -1150,7 +1150,7 @@ var require_trees = __commonJS({
       var stree = desc.stat_desc.static_tree;
       var has_stree = desc.stat_desc.has_stree;
       var extra = desc.stat_desc.extra_bits;
-      var base = desc.stat_desc.extra_base;
+      var base2 = desc.stat_desc.extra_base;
       var max_length = desc.stat_desc.max_length;
       var h;
       var n3, m;
@@ -1175,8 +1175,8 @@ var require_trees = __commonJS({
         }
         s.bl_count[bits]++;
         xbits = 0;
-        if (n3 >= base) {
-          xbits = extra[n3 - base];
+        if (n3 >= base2) {
+          xbits = extra[n3 - base2];
         }
         f = tree[n3 * 2];
         s.opt_len += f * (bits + xbits);
@@ -1704,10 +1704,10 @@ var require_crc32 = __commonJS({
     }
     var crcTable = makeTable();
     function crc32(crc, buf, len, pos) {
-      var t2 = crcTable, end = pos + len;
+      var t4 = crcTable, end = pos + len;
       crc ^= -1;
       for (var i = pos; i < end; i++) {
-        crc = crc >>> 8 ^ t2[(crc ^ buf[i]) & 255];
+        crc = crc >>> 8 ^ t4[(crc ^ buf[i]) & 255];
       }
       return crc ^ -1;
     }
@@ -3510,7 +3510,7 @@ var require_inftrees = __commonJS({
       var low;
       var mask;
       var next;
-      var base = null;
+      var base2 = null;
       var base_index = 0;
       var end;
       var count = new utils.Buf16(MAXBITS + 1);
@@ -3568,16 +3568,16 @@ var require_inftrees = __commonJS({
         }
       }
       if (type === CODES) {
-        base = extra = work;
+        base2 = extra = work;
         end = 19;
       } else if (type === LENS) {
-        base = lbase;
+        base2 = lbase;
         base_index -= 257;
         extra = lext;
         extra_index -= 257;
         end = 256;
       } else {
-        base = dbase;
+        base2 = dbase;
         extra = dext;
         end = -1;
       }
@@ -3600,7 +3600,7 @@ var require_inftrees = __commonJS({
           here_val = work[sym];
         } else if (work[sym] > end) {
           here_op = extra[extra_index + work[sym]];
-          here_val = base[base_index + work[sym]];
+          here_val = base2[base_index + work[sym]];
         } else {
           here_op = 32 + 64;
           here_val = 0;
@@ -5849,9 +5849,9 @@ var require_errors2 = __commonJS({
         tslib_1.__extends(UnexpectedObjectTypeError2, _super);
         function UnexpectedObjectTypeError2(expected, actual) {
           var _this = this;
-          var name = function(t2) {
+          var name = function(t4) {
             var _a, _b;
-            return (_a = t2 === null || t2 === void 0 ? void 0 : t2.name) !== null && _a !== void 0 ? _a : (_b = t2 === null || t2 === void 0 ? void 0 : t2.constructor) === null || _b === void 0 ? void 0 : _b.name;
+            return (_a = t4 === null || t4 === void 0 ? void 0 : t4.name) !== null && _a !== void 0 ? _a : (_b = t4 === null || t4 === void 0 ? void 0 : t4.constructor) === null || _b === void 0 ? void 0 : _b.name;
           };
           var expectedTypes = Array.isArray(expected) ? expected.map(name) : [name(expected)];
           var msg = "Expected instance of " + expectedTypes.join(" or ") + ", " + ("but got instance of " + (actual ? name(actual) : actual));
@@ -6524,10 +6524,10 @@ var require_PDFArray = __commonJS({
         };
         PDFArray2.prototype.scalePDFNumbers = function(x, y) {
           for (var idx = 0, len = this.size(); idx < len; idx++) {
-            var el = this.lookup(idx);
-            if (el instanceof PDFNumber_1.default) {
+            var el2 = this.lookup(idx);
+            if (el2 instanceof PDFNumber_1.default) {
               var factor = idx % 2 === 0 ? x : y;
-              this.set(idx, PDFNumber_1.default.of(el.asNumber() * factor));
+              this.set(idx, PDFNumber_1.default.of(el2.asNumber() * factor));
             }
           }
         };
@@ -11055,9 +11055,9 @@ var require_UPNG = __commonJS({
         while (vecDot(nimg, i0, e) <= eMq) i0 += 4;
         while (vecDot(nimg, i1, e) > eMq) i1 -= 4;
         if (i0 >= i1) break;
-        var t2 = nimg32[i0 >> 2];
+        var t4 = nimg32[i0 >> 2];
         nimg32[i0 >> 2] = nimg32[i1 >> 2];
-        nimg32[i1 >> 2] = t2;
+        nimg32[i1 >> 2] = t4;
         i0 += 4;
         i1 -= 4;
       }
@@ -11628,13 +11628,13 @@ var require_Ascii85Stream = __commonJS({
               }
               this.eof = true;
             }
-            var t2 = 0;
+            var t4 = 0;
             for (i = 0; i < 5; ++i) {
-              t2 = t2 * 85 + (input[i] - 33);
+              t4 = t4 * 85 + (input[i] - 33);
             }
             for (i = 3; i >= 0; --i) {
-              buffer[bufferLength + i] = t2 & 255;
-              t2 >>= 8;
+              buffer[bufferLength + i] = t4 & 255;
+              t4 >>= 8;
             }
           }
         };
@@ -12576,10 +12576,10 @@ var require_FlateStream = __commonJS({
             for (var val = 0; val < n3; ++val) {
               if (lengths[val] === len) {
                 var code2 = 0;
-                var t2 = code;
+                var t4 = code;
                 for (i = 0; i < len; ++i) {
-                  code2 = code2 << 1 | t2 & 1;
-                  t2 >>= 1;
+                  code2 = code2 << 1 | t4 & 1;
+                  t4 >>= 1;
                 }
                 for (i = code2; i < size; i += skip) {
                   codes[i] = len << 16 | val;
@@ -16257,11 +16257,11 @@ var require_objects2 = __commonJS({
     exports.asPDFName = function(name) {
       return name instanceof core_1.PDFName ? name : core_1.PDFName.of(name);
     };
-    exports.asPDFNumber = function(num) {
-      return num instanceof core_1.PDFNumber ? num : core_1.PDFNumber.of(num);
+    exports.asPDFNumber = function(num2) {
+      return num2 instanceof core_1.PDFNumber ? num2 : core_1.PDFNumber.of(num2);
     };
-    exports.asNumber = function(num) {
-      return num instanceof core_1.PDFNumber ? num.asNumber() : num;
+    exports.asNumber = function(num2) {
+      return num2 instanceof core_1.PDFNumber ? num2.asNumber() : num2;
     };
   }
 });
@@ -16983,13 +16983,13 @@ var require_svgPath = __commonJS({
       var a10 = sinTh * rx;
       var a11 = cosTh * ry;
       var thHalf = 0.5 * (th1 - th0);
-      var t2 = 8 / 3 * Math.sin(thHalf * 0.5) * Math.sin(thHalf * 0.5) / Math.sin(thHalf);
-      var x1 = cx1 + Math.cos(th0) - t2 * Math.sin(th0);
-      var y1 = cy1 + Math.sin(th0) + t2 * Math.cos(th0);
+      var t4 = 8 / 3 * Math.sin(thHalf * 0.5) * Math.sin(thHalf * 0.5) / Math.sin(thHalf);
+      var x1 = cx1 + Math.cos(th0) - t4 * Math.sin(th0);
+      var y1 = cy1 + Math.sin(th0) + t4 * Math.cos(th0);
       var x3 = cx1 + Math.cos(th1);
       var y3 = cy1 + Math.sin(th1);
-      var x2 = x3 + t2 * Math.sin(th1);
-      var y2 = y3 - t2 * Math.cos(th1);
+      var x2 = x3 + t4 * Math.sin(th1);
+      var y2 = y3 - t4 * Math.cos(th1);
       var result = [
         a00 * x1 + a01 * y1,
         a10 * x1 + a11 * y1,
@@ -17950,7 +17950,7 @@ var require_appearances = __commonJS({
       var borderWidth = (_a = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _a !== void 0 ? _a : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _d = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _d.width, height = _d.height;
-      var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+      var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
       var black = colors_1.rgb(0, 0, 0);
       var borderColor = (_b = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBorderColor())) !== null && _b !== void 0 ? _b : black;
       var normalBackgroundColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBackgroundColor());
@@ -17973,12 +17973,12 @@ var require_appearances = __commonJS({
       };
       return {
         normal: {
-          on: tslib_1.__spreadArrays(rotate, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: true }))),
-          off: tslib_1.__spreadArrays(rotate, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: false })))
+          on: tslib_1.__spreadArrays(rotate2, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: true }))),
+          off: tslib_1.__spreadArrays(rotate2, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: false })))
         },
         down: {
-          on: tslib_1.__spreadArrays(rotate, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: true }))),
-          off: tslib_1.__spreadArrays(rotate, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: false })))
+          on: tslib_1.__spreadArrays(rotate2, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: true }))),
+          off: tslib_1.__spreadArrays(rotate2, operations_1.drawCheckBox(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: false })))
         }
       };
     };
@@ -17992,7 +17992,7 @@ var require_appearances = __commonJS({
       var borderWidth = (_a = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _a !== void 0 ? _a : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _d = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _d.width, height = _d.height;
-      var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+      var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
       var black = colors_1.rgb(0, 0, 0);
       var borderColor = (_b = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBorderColor())) !== null && _b !== void 0 ? _b : black;
       var normalBackgroundColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBackgroundColor());
@@ -18014,12 +18014,12 @@ var require_appearances = __commonJS({
       };
       return {
         normal: {
-          on: tslib_1.__spreadArrays(rotate, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: true }))),
-          off: tslib_1.__spreadArrays(rotate, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: false })))
+          on: tslib_1.__spreadArrays(rotate2, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: true }))),
+          off: tslib_1.__spreadArrays(rotate2, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, filled: false })))
         },
         down: {
-          on: tslib_1.__spreadArrays(rotate, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: true }))),
-          off: tslib_1.__spreadArrays(rotate, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: false })))
+          on: tslib_1.__spreadArrays(rotate2, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: true }))),
+          off: tslib_1.__spreadArrays(rotate2, operations_1.drawRadioButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, filled: false })))
         }
       };
     };
@@ -18038,7 +18038,7 @@ var require_appearances = __commonJS({
       var borderWidth = (_d = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _d !== void 0 ? _d : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _f = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _f.width, height = _f.height;
-      var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+      var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
       var black = colors_1.rgb(0, 0, 0);
       var borderColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBorderColor());
       var normalBackgroundColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBackgroundColor());
@@ -18080,8 +18080,8 @@ var require_appearances = __commonJS({
         fontSize
       };
       return {
-        normal: tslib_1.__spreadArrays(rotate, operations_1.drawButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, textLines: [normalLayout.line] }))),
-        down: tslib_1.__spreadArrays(rotate, operations_1.drawButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, textLines: [downLayout.line] })))
+        normal: tslib_1.__spreadArrays(rotate2, operations_1.drawButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: normalBackgroundColor, textLines: [normalLayout.line] }))),
+        down: tslib_1.__spreadArrays(rotate2, operations_1.drawButton(tslib_1.__assign(tslib_1.__assign({}, options), { color: downBackgroundColor, textLines: [downLayout.line] })))
       };
     };
     exports.defaultTextFieldAppearanceProvider = function(textField, widget, font) {
@@ -18097,7 +18097,7 @@ var require_appearances = __commonJS({
       var borderWidth = (_b = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b !== void 0 ? _b : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _e = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _e.width, height = _e.height;
-      var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+      var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
       var black = colors_1.rgb(0, 0, 0);
       var borderColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBorderColor());
       var normalBackgroundColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBackgroundColor());
@@ -18158,7 +18158,7 @@ var require_appearances = __commonJS({
         textLines,
         padding
       };
-      return tslib_1.__spreadArrays(rotate, operations_1.drawTextField(options));
+      return tslib_1.__spreadArrays(rotate2, operations_1.drawTextField(options));
     };
     exports.defaultDropdownAppearanceProvider = function(dropdown, widget, font) {
       var _a, _b, _c;
@@ -18173,7 +18173,7 @@ var require_appearances = __commonJS({
       var borderWidth = (_b = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b !== void 0 ? _b : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _d = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _d.width, height = _d.height;
-      var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+      var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
       var black = colors_1.rgb(0, 0, 0);
       var borderColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBorderColor());
       var normalBackgroundColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBackgroundColor());
@@ -18210,7 +18210,7 @@ var require_appearances = __commonJS({
         textLines: [line],
         padding
       };
-      return tslib_1.__spreadArrays(rotate, operations_1.drawTextField(options));
+      return tslib_1.__spreadArrays(rotate2, operations_1.drawTextField(options));
     };
     exports.defaultOptionListAppearanceProvider = function(optionList, widget, font) {
       var _a, _b;
@@ -18224,7 +18224,7 @@ var require_appearances = __commonJS({
       var borderWidth = (_a = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _a !== void 0 ? _a : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _c = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _c.width, height = _c.height;
-      var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+      var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
       var black = colors_1.rgb(0, 0, 0);
       var borderColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBorderColor());
       var normalBackgroundColor = colors_1.componentsToColor(ap === null || ap === void 0 ? void 0 : ap.getBackgroundColor());
@@ -18264,7 +18264,7 @@ var require_appearances = __commonJS({
       } else {
         updateDefaultAppearance(optionList.acroField, textColor, font, fontSize);
       }
-      return tslib_1.__spreadArrays(rotate, operations_1.drawOptionList({
+      return tslib_1.__spreadArrays(rotate2, operations_1.drawOptionList({
         x: 0 + borderWidth / 2,
         y: 0 + borderWidth / 2,
         width: width - borderWidth,
@@ -18713,7 +18713,7 @@ var require_PDFField = __commonJS({
           var bs = widget.getBorderStyle();
           var borderWidth = (_b = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b !== void 0 ? _b : 0;
           var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
-          var rotate = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
+          var rotate2 = operations_1.rotateInPlace(tslib_1.__assign(tslib_1.__assign({}, rectangle), { rotation }));
           var adj = rotations_1.adjustDimsForRotation(rectangle, rotation);
           var imageDims = image.scaleToFit(adj.width - borderWidth * 2, adj.height - borderWidth * 2);
           var options = {
@@ -18734,7 +18734,7 @@ var require_PDFField = __commonJS({
             options.y = adj.height - borderWidth - imageDims.height;
           }
           var imageName = this.doc.context.addRandomSuffix("Image", 10);
-          var appearance = tslib_1.__spreadArrays(rotate, operations_1.drawImage(imageName, options));
+          var appearance = tslib_1.__spreadArrays(rotate2, operations_1.drawImage(imageName, options));
           var Resources = { XObject: (_a = {}, _a[imageName] = image.ref, _a) };
           var stream = context.formXObject(appearance, {
             Resources,
@@ -21394,8 +21394,8 @@ var require_PDFPage = __commonJS({
           var _h = this.setOrEmbedFont(options.font), oldFont = _h.oldFont, newFont = _h.newFont, newFontKey = _h.newFontKey;
           var fontSize = options.size || this.fontSize;
           var wordBreaks = options.wordBreaks || this.doc.defaultWordBreaks;
-          var textWidth = function(t2) {
-            return newFont.widthOfTextAtSize(t2, fontSize);
+          var textWidth = function(t4) {
+            return newFont.widthOfTextAtSize(t4, fontSize);
           };
           var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
           var encodedLines = new Array(lines.length);
@@ -22094,8 +22094,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64(num) {
-        return lookup[num >> 18 & 63] + lookup[num >> 12 & 63] + lookup[num >> 6 & 63] + lookup[num & 63];
+      function tripletToBase64(num2) {
+        return lookup[num2 >> 18 & 63] + lookup[num2 >> 12 & 63] + lookup[num2 >> 6 & 63] + lookup[num2 & 63];
       }
       function encodeChunk(uint8, start, end) {
         var tmp;
@@ -24272,26 +24272,26 @@ var require_fontkit_umd = __commonJS({
             return formatError(value);
           }
         }
-        var base = "", array = false, braces = ["{", "}"];
+        var base2 = "", array = false, braces = ["{", "}"];
         if (isArray(value)) {
           array = true;
           braces = ["[", "]"];
         }
         if (isFunction(value)) {
           var n3 = value.name ? ": " + value.name : "";
-          base = " [Function" + n3 + "]";
+          base2 = " [Function" + n3 + "]";
         }
         if (isRegExp(value)) {
-          base = " " + RegExp.prototype.toString.call(value);
+          base2 = " " + RegExp.prototype.toString.call(value);
         }
         if (isDate(value)) {
-          base = " " + Date.prototype.toUTCString.call(value);
+          base2 = " " + Date.prototype.toUTCString.call(value);
         }
         if (isError(value)) {
-          base = " " + formatError(value);
+          base2 = " " + formatError(value);
         }
         if (keys2.length === 0 && (!array || value.length == 0)) {
-          return braces[0] + base + braces[1];
+          return braces[0] + base2 + braces[1];
         }
         if (recurseTimes < 0) {
           if (isRegExp(value)) {
@@ -24310,7 +24310,7 @@ var require_fontkit_umd = __commonJS({
           });
         }
         ctx.seen.pop();
-        return reduceToSingleString(output, base, braces);
+        return reduceToSingleString(output, base2, braces);
       }
       function formatPrimitive(ctx, value) {
         if (isUndefined(value)) return ctx.stylize("undefined", "undefined");
@@ -24397,15 +24397,15 @@ var require_fontkit_umd = __commonJS({
         }
         return name + ": " + str;
       }
-      function reduceToSingleString(output, base, braces) {
+      function reduceToSingleString(output, base2, braces) {
         var length = output.reduce(function(prev, cur) {
           if (cur.indexOf("\n") >= 0) ;
           return prev + cur.replace(/\u001b\[\d\d?m/g, "").length + 1;
         }, 0);
         if (length > 60) {
-          return braces[0] + (base === "" ? "" : base + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
+          return braces[0] + (base2 === "" ? "" : base2 + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
         }
-        return braces[0] + base + " " + output.join(", ") + " " + braces[1];
+        return braces[0] + base2 + " " + output.join(", ") + " " + braces[1];
       }
       function isArray(ar) {
         return Array.isArray(ar);
@@ -25348,11 +25348,11 @@ var require_fontkit_umd = __commonJS({
         this.corkedRequestsFree = new CorkedRequest(this);
       }
       WritableState.prototype.getBuffer = function writableStateGetBuffer() {
-        var current = this.bufferedRequest;
+        var current3 = this.bufferedRequest;
         var out = [];
-        while (current) {
-          out.push(current);
-          current = current.next;
+        while (current3) {
+          out.push(current3);
+          current3 = current3.next;
         }
         return out;
       };
@@ -37577,8 +37577,8 @@ var require_fontkit_umd = __commonJS({
           length: restructure.uint16,
           language: restructure.uint16,
           subHeaderKeys: new restructure.Array(restructure.uint16, 256),
-          subHeaderCount: function subHeaderCount(t3) {
-            return Math.max.apply(Math, t3.subHeaderKeys);
+          subHeaderCount: function subHeaderCount(t5) {
+            return Math.max.apply(Math, t5.subHeaderKeys);
           },
           subHeaders: new restructure.LazyArray(SubHeader, "subHeaderCount"),
           glyphIndexArray: new restructure.LazyArray(restructure.uint16, "subHeaderCount")
@@ -37590,8 +37590,8 @@ var require_fontkit_umd = __commonJS({
           language: restructure.uint16,
           // Language code
           segCountX2: restructure.uint16,
-          segCount: function segCount(t3) {
-            return t3.segCountX2 >> 1;
+          segCount: function segCount(t5) {
+            return t5.segCountX2 >> 1;
           },
           searchRange: restructure.uint16,
           entrySelector: restructure.uint16,
@@ -37602,8 +37602,8 @@ var require_fontkit_umd = __commonJS({
           startCode: new restructure.LazyArray(restructure.uint16, "segCount"),
           idDelta: new restructure.LazyArray(restructure.int16, "segCount"),
           idRangeOffset: new restructure.LazyArray(restructure.uint16, "segCount"),
-          glyphIndexArray: new restructure.LazyArray(restructure.uint16, function(t3) {
-            return (t3.length - t3._currentOffset) / 2;
+          glyphIndexArray: new restructure.LazyArray(restructure.uint16, function(t5) {
+            return (t5.length - t5._currentOffset) / 2;
           })
         },
         6: {
@@ -37732,11 +37732,11 @@ var require_fontkit_umd = __commonJS({
         bearing: restructure.int16
       });
       var hmtx = new restructure.Struct({
-        metrics: new restructure.LazyArray(HmtxEntry, function(t3) {
-          return t3.parent.hhea.numberOfMetrics;
+        metrics: new restructure.LazyArray(HmtxEntry, function(t5) {
+          return t5.parent.hhea.numberOfMetrics;
         }),
-        bearings: new restructure.LazyArray(restructure.int16, function(t3) {
-          return t3.parent.maxp.numGlyphs - t3.parent.hhea.numberOfMetrics;
+        bearings: new restructure.LazyArray(restructure.int16, function(t5) {
+          return t5.parent.maxp.numGlyphs - t5.parent.hhea.numberOfMetrics;
         })
       });
       var maxp = new restructure.Struct({
@@ -38196,8 +38196,8 @@ var require_fontkit_umd = __commonJS({
         languageID: restructure.uint16,
         nameID: restructure.uint16,
         length: restructure.uint16,
-        string: new restructure.Pointer(restructure.uint16, new restructure.String("length", function(t3) {
-          return getEncoding(t3.platformID, t3.encodingID, t3.languageID);
+        string: new restructure.Pointer(restructure.uint16, new restructure.String("length", function(t5) {
+          return getEncoding(t5.platformID, t5.encodingID, t5.languageID);
         }), {
           type: "parent",
           relativeTo: "parent.stringOffset",
@@ -38449,8 +38449,8 @@ var require_fontkit_umd = __commonJS({
         3: {},
         // version 3 has no additional fields
         4: {
-          map: new restructure.Array(restructure.uint32, function(t3) {
-            return t3.parent.maxp.numGlyphs;
+          map: new restructure.Array(restructure.uint32, function(t5) {
+            return t5.parent.maxp.numGlyphs;
           })
         }
       });
@@ -39834,8 +39834,8 @@ var require_fontkit_umd = __commonJS({
           flags: LookupFlags,
           subTableCount: restructure.uint16,
           subTables: new restructure.Array(new restructure.Pointer(restructure.uint16, SubTable), "subTableCount"),
-          markFilteringSet: new restructure.Optional(restructure.uint16, function(t3) {
-            return t3.flags.flags.useMarkFilteringSet;
+          markFilteringSet: new restructure.Optional(restructure.uint16, function(t5) {
+            return t5.flags.flags.useMarkFilteringSet;
           })
         });
         return new restructure.LazyArray(new restructure.Pointer(restructure.uint16, Lookup), restructure.uint16);
@@ -39887,8 +39887,8 @@ var require_fontkit_umd = __commonJS({
       var Rule = new restructure.Struct({
         glyphCount: restructure.uint16,
         lookupCount: restructure.uint16,
-        input: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.glyphCount - 1;
+        input: new restructure.Array(restructure.uint16, function(t5) {
+          return t5.glyphCount - 1;
         }),
         lookupRecords: new restructure.Array(LookupRecord, "lookupCount")
       });
@@ -39896,8 +39896,8 @@ var require_fontkit_umd = __commonJS({
       var ClassRule = new restructure.Struct({
         glyphCount: restructure.uint16,
         lookupCount: restructure.uint16,
-        classes: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.glyphCount - 1;
+        classes: new restructure.Array(restructure.uint16, function(t5) {
+          return t5.glyphCount - 1;
         }),
         lookupRecords: new restructure.Array(LookupRecord, "lookupCount")
       });
@@ -39927,8 +39927,8 @@ var require_fontkit_umd = __commonJS({
         backtrackGlyphCount: restructure.uint16,
         backtrack: new restructure.Array(restructure.uint16, "backtrackGlyphCount"),
         inputGlyphCount: restructure.uint16,
-        input: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.inputGlyphCount - 1;
+        input: new restructure.Array(restructure.uint16, function(t5) {
+          return t5.inputGlyphCount - 1;
         }),
         lookaheadGlyphCount: restructure.uint16,
         lookahead: new restructure.Array(restructure.uint16, "lookaheadGlyphCount"),
@@ -39977,14 +39977,14 @@ var require_fontkit_umd = __commonJS({
         variationRegions: new restructure.Array(new restructure.Array(RegionAxisCoordinates, "axisCount"), "regionCount")
       });
       var DeltaSet = new restructure.Struct({
-        shortDeltas: new restructure.Array(restructure.int16, function(t3) {
-          return t3.parent.shortDeltaCount;
+        shortDeltas: new restructure.Array(restructure.int16, function(t5) {
+          return t5.parent.shortDeltaCount;
         }),
-        regionDeltas: new restructure.Array(restructure.int8, function(t3) {
-          return t3.parent.regionIndexCount - t3.parent.shortDeltaCount;
+        regionDeltas: new restructure.Array(restructure.int8, function(t5) {
+          return t5.parent.regionIndexCount - t5.parent.shortDeltaCount;
         }),
-        deltas: function deltas(t3) {
-          return t3.shortDeltas.concat(t3.regionDeltas);
+        deltas: function deltas(t5) {
+          return t5.shortDeltas.concat(t5.regionDeltas);
         }
       });
       var ItemVariationData = new restructure.Struct({
@@ -40118,18 +40118,18 @@ var require_fontkit_umd = __commonJS({
       })(restructure.Array);
       var CFFCustomCharset = new restructure.VersionedStruct(restructure.uint8, {
         0: {
-          glyphs: new restructure.Array(restructure.uint16, function(t3) {
-            return t3.parent.CharStrings.length - 1;
+          glyphs: new restructure.Array(restructure.uint16, function(t5) {
+            return t5.parent.CharStrings.length - 1;
           })
         },
         1: {
-          ranges: new RangeArray(Range1, function(t3) {
-            return t3.parent.CharStrings.length - 1;
+          ranges: new RangeArray(Range1, function(t5) {
+            return t5.parent.CharStrings.length - 1;
           })
         },
         2: {
-          ranges: new RangeArray(Range2, function(t3) {
-            return t3.parent.CharStrings.length - 1;
+          ranges: new RangeArray(Range2, function(t5) {
+            return t5.parent.CharStrings.length - 1;
           })
         }
       });
@@ -40146,8 +40146,8 @@ var require_fontkit_umd = __commonJS({
       });
       var FDSelect = new restructure.VersionedStruct(restructure.uint8, {
         0: {
-          fds: new restructure.Array(restructure.uint8, function(t3) {
-            return t3.parent.CharStrings.length;
+          fds: new restructure.Array(restructure.uint8, function(t5) {
+            return t5.parent.CharStrings.length;
           })
         },
         3: {
@@ -40493,8 +40493,8 @@ var require_fontkit_umd = __commonJS({
           imageDataOffset: restructure.uint32
         },
         1: {
-          offsetArray: new restructure.Array(restructure.uint32, function(t3) {
-            return t3.parent.lastGlyphIndex - t3.parent.firstGlyphIndex + 1;
+          offsetArray: new restructure.Array(restructure.uint32, function(t5) {
+            return t5.parent.lastGlyphIndex - t5.parent.firstGlyphIndex + 1;
           })
         },
         2: {
@@ -40502,14 +40502,14 @@ var require_fontkit_umd = __commonJS({
           bigMetrics: BigMetrics
         },
         3: {
-          offsetArray: new restructure.Array(restructure.uint16, function(t3) {
-            return t3.parent.lastGlyphIndex - t3.parent.firstGlyphIndex + 1;
+          offsetArray: new restructure.Array(restructure.uint16, function(t5) {
+            return t5.parent.lastGlyphIndex - t5.parent.firstGlyphIndex + 1;
           })
         },
         4: {
           numGlyphs: restructure.uint32,
-          glyphArray: new restructure.Array(CodeOffsetPair, function(t3) {
-            return t3.numGlyphs + 1;
+          glyphArray: new restructure.Array(CodeOffsetPair, function(t5) {
+            return t5.numGlyphs + 1;
           })
         },
         5: {
@@ -40549,8 +40549,8 @@ var require_fontkit_umd = __commonJS({
       var ImageTable = new restructure.Struct({
         ppem: restructure.uint16,
         resolution: restructure.uint16,
-        imageOffsets: new restructure.Array(new restructure.Pointer(restructure.uint32, "void"), function(t3) {
-          return t3.parent.parent.maxp.numGlyphs + 1;
+        imageOffsets: new restructure.Array(new restructure.Pointer(restructure.uint32, "void"), function(t5) {
+          return t5.parent.parent.maxp.numGlyphs + 1;
         })
       });
       var sbix = new restructure.Struct({
@@ -40850,12 +40850,12 @@ var require_fontkit_umd = __commonJS({
         })
       });
       var MarkArray = new restructure.Array(MarkRecord, restructure.uint16);
-      var BaseRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t3) {
-        return t3.parent.classCount;
+      var BaseRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t5) {
+        return t5.parent.classCount;
       });
       var BaseArray = new restructure.Array(BaseRecord, restructure.uint16);
-      var ComponentRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t3) {
-        return t3.parent.parent.classCount;
+      var ComponentRecord = new restructure.Array(new restructure.Pointer(restructure.uint16, Anchor), function(t5) {
+        return t5.parent.parent.classCount;
       });
       var LigatureAttach = new restructure.Array(ComponentRecord, restructure.uint16);
       var LigatureArray = new restructure.Array(new restructure.Pointer(restructure.uint16, LigatureAttach), restructure.uint16);
@@ -40960,8 +40960,8 @@ var require_fontkit_umd = __commonJS({
       var Ligature = new restructure.Struct({
         glyph: restructure.uint16,
         compCount: restructure.uint16,
-        components: new restructure.Array(restructure.uint16, function(t3) {
-          return t3.compCount - 1;
+        components: new restructure.Array(restructure.uint16, function(t5) {
+          return t5.compCount - 1;
         })
       });
       var LigatureSet = new restructure.Array(new restructure.Pointer(restructure.uint16, Ligature), restructure.uint16);
@@ -41093,14 +41093,14 @@ var require_fontkit_umd = __commonJS({
         return VariableSizeNumber2;
       })();
       var MapDataEntry = new restructure.Struct({
-        entry: new VariableSizeNumber(function(t3) {
-          return ((t3.parent.entryFormat & 48) >> 4) + 1;
+        entry: new VariableSizeNumber(function(t5) {
+          return ((t5.parent.entryFormat & 48) >> 4) + 1;
         }),
-        outerIndex: function outerIndex(t3) {
-          return t3.entry >> (t3.parent.entryFormat & 15) + 1;
+        outerIndex: function outerIndex(t5) {
+          return t5.entry >> (t5.parent.entryFormat & 15) + 1;
         },
-        innerIndex: function innerIndex(t3) {
-          return t3.entry & (1 << (t3.parent.entryFormat & 15) + 1) - 1;
+        innerIndex: function innerIndex(t5) {
+          return t5.entry & (1 << (t5.parent.entryFormat & 15) + 1) - 1;
         }
       });
       var DeltaSetIndexMap = new restructure.Struct({
@@ -41159,8 +41159,8 @@ var require_fontkit_umd = __commonJS({
       var DeviceRecord = new restructure.Struct({
         pixelSize: restructure.uint8,
         maximumWidth: restructure.uint8,
-        widths: new restructure.Array(restructure.uint8, function(t3) {
-          return t3.parent.parent.maxp.numGlyphs;
+        widths: new restructure.Array(restructure.uint8, function(t5) {
+          return t5.parent.parent.maxp.numGlyphs;
         })
       });
       var hdmx = new restructure.Struct({
@@ -41178,16 +41178,16 @@ var require_fontkit_umd = __commonJS({
         firstGlyph: restructure.uint16,
         nGlyphs: restructure.uint16,
         offsets: new restructure.Array(restructure.uint16, "nGlyphs"),
-        max: function max(t3) {
-          return t3.offsets.length && Math.max.apply(Math, t3.offsets);
+        max: function max(t5) {
+          return t5.offsets.length && Math.max.apply(Math, t5.offsets);
         }
       });
       var Kern2Array = new restructure.Struct({
-        off: function off2(t3) {
-          return t3._startOffset - t3.parent.parent._startOffset;
+        off: function off2(t5) {
+          return t5._startOffset - t5.parent.parent._startOffset;
         },
-        len: function len2(t3) {
-          return ((t3.parent.leftTable.max - t3.off) / t3.parent.rowWidth + 1) * (t3.parent.rowWidth / 2);
+        len: function len2(t5) {
+          return ((t5.parent.leftTable.max - t5.off) / t5.parent.rowWidth + 1) * (t5.parent.rowWidth / 2);
         },
         values: new restructure.LazyArray(restructure.int16, "len")
       });
@@ -41220,8 +41220,8 @@ var require_fontkit_umd = __commonJS({
           kernValue: new restructure.Array(restructure.int16, "kernValueCount"),
           leftClass: new restructure.Array(restructure.uint8, "glyphCount"),
           rightClass: new restructure.Array(restructure.uint8, "glyphCount"),
-          kernIndex: new restructure.Array(restructure.uint8, function(t3) {
-            return t3.leftClassCount * t3.rightClassCount;
+          kernIndex: new restructure.Array(restructure.uint8, function(t5) {
+            return t5.leftClassCount * t5.rightClassCount;
           })
         }
       });
@@ -41245,8 +41245,8 @@ var require_fontkit_umd = __commonJS({
             // If set to 1 the value in this table replaces the accumulated value
           ]),
           subtable: KernSubtable,
-          padding: new restructure.Reserved(restructure.uint8, function(t3) {
-            return t3.length - t3._currentOffset;
+          padding: new restructure.Reserved(restructure.uint8, function(t5) {
+            return t5.length - t5._currentOffset;
           })
         },
         1: {
@@ -41268,8 +41268,8 @@ var require_fontkit_umd = __commonJS({
           format: restructure.uint8,
           tupleIndex: restructure.uint16,
           subtable: KernSubtable,
-          padding: new restructure.Reserved(restructure.uint8, function(t3) {
-            return t3.length - t3._currentOffset;
+          padding: new restructure.Reserved(restructure.uint8, function(t5) {
+            return t5.length - t5._currentOffset;
           })
         }
       });
@@ -41385,11 +41385,11 @@ var require_fontkit_umd = __commonJS({
         // The top sidebearing of the glyph
       });
       var vmtx = new restructure.Struct({
-        metrics: new restructure.LazyArray(VmtxEntry, function(t3) {
-          return t3.parent.vhea.numberOfMetrics;
+        metrics: new restructure.LazyArray(VmtxEntry, function(t5) {
+          return t5.parent.vhea.numberOfMetrics;
         }),
-        bearings: new restructure.LazyArray(restructure.int16, function(t3) {
-          return t3.parent.maxp.numGlyphs - t3.parent.vhea.numberOfMetrics;
+        bearings: new restructure.LazyArray(restructure.int16, function(t5) {
+          return t5.parent.maxp.numGlyphs - t5.parent.vhea.numberOfMetrics;
         })
       });
       var shortFrac = new restructure.Fixed(16, "BE", 14);
@@ -41484,8 +41484,8 @@ var require_fontkit_umd = __commonJS({
         var LookupSegmentArray = new restructure.Struct({
           lastGlyph: restructure.uint16,
           firstGlyph: restructure.uint16,
-          values: new restructure.Pointer(restructure.uint16, new restructure.Array(ValueType, function(t3) {
-            return t3.lastGlyph - t3.firstGlyph + 1;
+          values: new restructure.Pointer(restructure.uint16, new restructure.Array(ValueType, function(t5) {
+            return t5.lastGlyph - t5.firstGlyph + 1;
           }), {
             type: "parent"
           })
@@ -41501,20 +41501,20 @@ var require_fontkit_umd = __commonJS({
           },
           2: {
             binarySearchHeader: BinarySearchHeader,
-            segments: new restructure.Array(LookupSegmentSingle, function(t3) {
-              return t3.binarySearchHeader.nUnits;
+            segments: new restructure.Array(LookupSegmentSingle, function(t5) {
+              return t5.binarySearchHeader.nUnits;
             })
           },
           4: {
             binarySearchHeader: BinarySearchHeader,
-            segments: new restructure.Array(LookupSegmentArray, function(t3) {
-              return t3.binarySearchHeader.nUnits;
+            segments: new restructure.Array(LookupSegmentArray, function(t5) {
+              return t5.binarySearchHeader.nUnits;
             })
           },
           6: {
             binarySearchHeader: BinarySearchHeader,
-            segments: new restructure.Array(LookupSingle, function(t3) {
-              return t3.binarySearchHeader.nUnits;
+            segments: new restructure.Array(LookupSingle, function(t5) {
+              return t5.binarySearchHeader.nUnits;
             })
           },
           8: {
@@ -41536,8 +41536,8 @@ var require_fontkit_umd = __commonJS({
           flags: restructure.uint16
         }, entryData);
         var Entry = new restructure.Struct(entry);
-        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint16, function(t3) {
-          return t3.nClasses;
+        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint16, function(t5) {
+          return t5.nClasses;
         }));
         var StateHeader = new restructure.Struct({
           nClasses: restructure.uint32,
@@ -41565,14 +41565,14 @@ var require_fontkit_umd = __commonJS({
         var entry = Object.assign({
           newStateOffset: restructure.uint16,
           // convert offset to stateArray index
-          newState: function newState(t3) {
-            return (t3.newStateOffset - (t3.parent.stateArray.base - t3.parent._startOffset)) / t3.parent.nClasses;
+          newState: function newState(t5) {
+            return (t5.newStateOffset - (t5.parent.stateArray.base - t5.parent._startOffset)) / t5.parent.nClasses;
           },
           flags: restructure.uint16
         }, entryData);
         var Entry = new restructure.Struct(entry);
-        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint8, function(t3) {
-          return t3.nClasses;
+        var StateArray = new UnboundedArray(new restructure.Array(restructure.uint8, function(t5) {
+          return t5.nClasses;
         }));
         var StateHeader1 = new restructure.Struct({
           nClasses: restructure.uint16,
@@ -41613,8 +41613,8 @@ var require_fontkit_umd = __commonJS({
       var Setting = new restructure.Struct({
         setting: restructure.uint16,
         nameIndex: restructure.int16,
-        name: function name(t3) {
-          return t3.parent.parent.parent.name.records.fontFeatures[t3.nameIndex];
+        name: function name(t5) {
+          return t5.parent.parent.parent.name.records.fontFeatures[t5.nameIndex];
         }
       });
       var FeatureName = new restructure.Struct({
@@ -41626,8 +41626,8 @@ var require_fontkit_umd = __commonJS({
         featureFlags: new restructure.Bitfield(restructure.uint8, [null, null, null, null, null, null, "hasDefault", "exclusive"]),
         defaultSetting: restructure.uint8,
         nameIndex: restructure.int16,
-        name: function name(t3) {
-          return t3.parent.parent.name.records.fontFeatures[t3.nameIndex];
+        name: function name(t5) {
+          return t5.parent.parent.name.records.fontFeatures[t5.nameIndex];
         }
       });
       var feat = new restructure.Struct({
@@ -41644,21 +41644,21 @@ var require_fontkit_umd = __commonJS({
         maxValue: restructure.fixed32,
         flags: restructure.uint16,
         nameID: restructure.uint16,
-        name: function name(t3) {
-          return t3.parent.parent.name.records.fontFeatures[t3.nameID];
+        name: function name(t5) {
+          return t5.parent.parent.name.records.fontFeatures[t5.nameID];
         }
       });
       var Instance = new restructure.Struct({
         nameID: restructure.uint16,
-        name: function name(t3) {
-          return t3.parent.parent.name.records.fontFeatures[t3.nameID];
+        name: function name(t5) {
+          return t5.parent.parent.name.records.fontFeatures[t5.nameID];
         },
         flags: restructure.uint16,
-        coord: new restructure.Array(restructure.fixed32, function(t3) {
-          return t3.parent.axisCount;
+        coord: new restructure.Array(restructure.fixed32, function(t5) {
+          return t5.parent.axisCount;
         }),
-        postscriptNameID: new restructure.Optional(restructure.uint16, function(t3) {
-          return t3.parent.instanceSize - t3._currentOffset > 0;
+        postscriptNameID: new restructure.Optional(restructure.uint16, function(t5) {
+          return t5.parent.instanceSize - t5._currentOffset > 0;
         })
       });
       var fvar = new restructure.Struct({
@@ -41693,8 +41693,8 @@ var require_fontkit_umd = __commonJS({
         offsets: new restructure.Array(new restructure.Pointer(Offset, "void", {
           relativeTo: "offsetToData",
           allowNull: false
-        }), function(t3) {
-          return t3.glyphCount + 1;
+        }), function(t5) {
+          return t5.glyphCount + 1;
         })
       });
       var ClassTable$1 = new restructure.Struct({
@@ -41751,8 +41751,8 @@ var require_fontkit_umd = __commonJS({
         actionType: restructure.uint16,
         actionLength: restructure.uint32,
         actionData: ActionData,
-        padding: new restructure.Reserved(restructure.uint8, function(t3) {
-          return t3.actionLength - t3._currentOffset;
+        padding: new restructure.Reserved(restructure.uint8, function(t5) {
+          return t5.actionLength - t5._currentOffset;
         })
       });
       var PostcompensationAction = new restructure.Array(Action, restructure.uint32);
@@ -41825,8 +41825,8 @@ var require_fontkit_umd = __commonJS({
         type: restructure.uint8,
         subFeatureFlags: restructure.uint32,
         table: SubtableData,
-        padding: new restructure.Reserved(restructure.uint8, function(t3) {
-          return t3.length - t3._currentOffset;
+        padding: new restructure.Reserved(restructure.uint8, function(t5) {
+          return t5.length - t5._currentOffset;
         })
       });
       var FeatureEntry = new restructure.Struct({
@@ -42423,7 +42423,7 @@ var require_fontkit_umd = __commonJS({
       var clcidx = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
       var code_tree = new Tree();
       var lengths = new Uint8Array(288 + 32);
-      function tinf_build_bits_base(bits2, base, delta, first) {
+      function tinf_build_bits_base(bits2, base2, delta, first) {
         var i2, sum;
         for (i2 = 0; i2 < delta; ++i2) {
           bits2[i2] = 0;
@@ -42432,7 +42432,7 @@ var require_fontkit_umd = __commonJS({
           bits2[i2 + delta] = i2 / delta | 0;
         }
         for (sum = first, i2 = 0; i2 < 30; ++i2) {
-          base[i2] = sum;
+          base2[i2] = sum;
           sum += 1 << bits2[i2];
         }
       }
@@ -42465,21 +42465,21 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs = new Uint16Array(16);
-      function tinf_build_tree(t3, lengths2, off2, num) {
+      function tinf_build_tree(t5, lengths2, off2, num2) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
-          t3.table[i2] = 0;
+          t5.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num; ++i2) {
-          t3.table[lengths2[off2 + i2]]++;
+        for (i2 = 0; i2 < num2; ++i2) {
+          t5.table[lengths2[off2 + i2]]++;
         }
-        t3.table[0] = 0;
+        t5.table[0] = 0;
         for (sum = 0, i2 = 0; i2 < 16; ++i2) {
           offs[i2] = sum;
-          sum += t3.table[i2];
+          sum += t5.table[i2];
         }
-        for (i2 = 0; i2 < num; ++i2) {
-          if (lengths2[off2 + i2]) t3.trans[offs[lengths2[off2 + i2]]++] = i2;
+        for (i2 = 0; i2 < num2; ++i2) {
+          if (lengths2[off2 + i2]) t5.trans[offs[lengths2[off2 + i2]]++] = i2;
         }
       }
       function tinf_getbit(d) {
@@ -42491,18 +42491,18 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits(d, num, base) {
-        if (!num) return base;
+      function tinf_read_bits(d, num2, base2) {
+        if (!num2) return base2;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num;
-        d.tag >>>= num;
-        d.bitcount -= num;
-        return val + base;
+        var val = d.tag & 65535 >>> 16 - num2;
+        d.tag >>>= num2;
+        d.bitcount -= num2;
+        return val + base2;
       }
-      function tinf_decode_symbol(d, t3) {
+      function tinf_decode_symbol(d, t5) {
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -42513,16 +42513,16 @@ var require_fontkit_umd = __commonJS({
           cur = 2 * cur + (tag2 & 1);
           tag2 >>>= 1;
           ++len2;
-          sum += t3.table[len2];
-          cur -= t3.table[len2];
+          sum += t5.table[len2];
+          cur -= t5.table[len2];
         } while (cur >= 0);
         d.tag = tag2;
         d.bitcount -= len2;
-        return t3.trans[sum + cur];
+        return t5.trans[sum + cur];
       }
       function tinf_decode_trees(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num, length;
+        var i2, num2, length;
         hlit = tinf_read_bits(d, 5, 257);
         hdist = tinf_read_bits(d, 5, 1);
         hclen = tinf_read_bits(d, 4, 4);
@@ -42534,27 +42534,27 @@ var require_fontkit_umd = __commonJS({
           lengths[clcidx[i2]] = clen;
         }
         tinf_build_tree(code_tree, lengths, 0, 19);
-        for (num = 0; num < hlit + hdist; ) {
+        for (num2 = 0; num2 < hlit + hdist; ) {
           var sym = tinf_decode_symbol(d, code_tree);
           switch (sym) {
             case 16:
-              var prev = lengths[num - 1];
+              var prev = lengths[num2 - 1];
               for (length = tinf_read_bits(d, 2, 3); length; --length) {
-                lengths[num++] = prev;
+                lengths[num2++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits(d, 3, 3); length; --length) {
-                lengths[num++] = 0;
+                lengths[num2++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits(d, 7, 11); length; --length) {
-                lengths[num++] = 0;
+                lengths[num2++] = 0;
               }
               break;
             default:
-              lengths[num++] = sym;
+              lengths[num2++] = sym;
               break;
           }
         }
@@ -42916,7 +42916,7 @@ var require_fontkit_umd = __commonJS({
         var stree = desc.stat_desc.static_tree;
         var has_stree = desc.stat_desc.has_stree;
         var extra = desc.stat_desc.extra_bits;
-        var base = desc.stat_desc.extra_base;
+        var base2 = desc.stat_desc.extra_base;
         var max_length = desc.stat_desc.max_length;
         var h;
         var n3, m;
@@ -42941,8 +42941,8 @@ var require_fontkit_umd = __commonJS({
           }
           s.bl_count[bits2]++;
           xbits = 0;
-          if (n3 >= base) {
-            xbits = extra[n3 - base];
+          if (n3 >= base2) {
+            xbits = extra[n3 - base2];
           }
           f = tree[n3 * 2];
           s.opt_len += f * (bits2 + xbits);
@@ -43467,10 +43467,10 @@ var require_fontkit_umd = __commonJS({
       }
       var crcTable = makeTable();
       function crc32(crc, buf, len2, pos) {
-        var t3 = crcTable, end = pos + len2;
+        var t5 = crcTable, end = pos + len2;
         crc ^= -1;
         for (var i2 = pos; i2 < end; i2++) {
-          crc = crc >>> 8 ^ t3[(crc ^ buf[i2]) & 255];
+          crc = crc >>> 8 ^ t5[(crc ^ buf[i2]) & 255];
         }
         return crc ^ -1;
       }
@@ -45224,7 +45224,7 @@ var require_fontkit_umd = __commonJS({
         var low;
         var mask;
         var next;
-        var base = null;
+        var base2 = null;
         var base_index = 0;
         var end;
         var count = new common.Buf16(MAXBITS + 1);
@@ -45282,16 +45282,16 @@ var require_fontkit_umd = __commonJS({
           }
         }
         if (type === CODES) {
-          base = extra = work;
+          base2 = extra = work;
           end = 19;
         } else if (type === LENS) {
-          base = lbase;
+          base2 = lbase;
           base_index -= 257;
           extra = lext;
           extra_index -= 257;
           end = 256;
         } else {
-          base = dbase;
+          base2 = dbase;
           extra = dext;
           end = -1;
         }
@@ -45314,7 +45314,7 @@ var require_fontkit_umd = __commonJS({
             here_val = work[sym];
           } else if (work[sym] > end) {
             here_op = extra[extra_index + work[sym]];
-            here_val = base[base_index + work[sym]];
+            here_val = base2[base_index + work[sym]];
           } else {
             here_op = 32 + 64;
             here_val = 0;
@@ -46935,26 +46935,26 @@ var require_fontkit_umd = __commonJS({
       };
       var getNumericValue = function getNumericValue2(codePoint) {
         var val = trie.get(codePoint);
-        var num = val & NUMBER_MASK;
-        if (num === 0) {
+        var num2 = val & NUMBER_MASK;
+        if (num2 === 0) {
           return null;
-        } else if (num <= 50) {
-          return num - 1;
-        } else if (num < 480) {
-          var numerator = (num >> 4) - 12;
-          var denominator = (num & 15) + 1;
+        } else if (num2 <= 50) {
+          return num2 - 1;
+        } else if (num2 < 480) {
+          var numerator = (num2 >> 4) - 12;
+          var denominator = (num2 & 15) + 1;
           return numerator / denominator;
-        } else if (num < 768) {
-          val = (num >> 5) - 14;
-          var exp = (num & 31) + 2;
+        } else if (num2 < 768) {
+          val = (num2 >> 5) - 14;
+          var exp = (num2 & 31) + 2;
           while (exp > 0) {
             val *= 10;
             exp--;
           }
           return val;
         } else {
-          val = (num >> 2) - 191;
-          var _exp = (num & 3) + 1;
+          val = (num2 >> 2) - 191;
+          var _exp = (num2 & 3) + 1;
           while (_exp > 0) {
             val *= 60;
             _exp--;
@@ -47035,10 +47035,10 @@ var require_fontkit_umd = __commonJS({
           return positions;
         };
         _proto.positionCluster = function positionCluster(glyphs, positions, clusterStart, clusterEnd) {
-          var base = glyphs[clusterStart];
-          var baseBox = base.cbox.copy();
-          if (base.codePoints.length > 1) {
-            baseBox.minX += (base.codePoints.length - 1) * baseBox.width / base.codePoints.length;
+          var base2 = glyphs[clusterStart];
+          var baseBox = base2.cbox.copy();
+          if (base2.codePoints.length > 1) {
+            baseBox.minX += (base2.codePoints.length - 1) * baseBox.width / base2.codePoints.length;
           }
           var xOffset = -positions[clusterStart].xAdvance;
           var yOffset = 0;
@@ -47447,8 +47447,8 @@ var require_fontkit_umd = __commonJS({
         var tag = UNICODE_SCRIPTS[script];
         if (Array.isArray(tag)) {
           for (var _iterator = _createForOfIteratorHelperLoose$6(tag), _step; !(_step = _iterator()).done; ) {
-            var t2 = _step.value;
-            OPENTYPE_SCRIPTS[t2] = script;
+            var t4 = _step.value;
+            OPENTYPE_SCRIPTS[t4] = script;
           }
         } else {
           OPENTYPE_SCRIPTS[tag] = script;
@@ -49888,11 +49888,11 @@ var require_fontkit_umd = __commonJS({
         var glyph2 = glyphs[i2];
         var code2 = glyph2.codePoints[0];
         var s = code2 - HANGUL_BASE;
-        var t3 = T_BASE + s % T_COUNT;
+        var t5 = T_BASE + s % T_COUNT;
         s = s / T_COUNT | 0;
         var l = L_BASE + s / V_COUNT | 0;
         var v2 = V_BASE + s % V_COUNT;
-        if (!font.hasGlyphForCodePoint(l) || !font.hasGlyphForCodePoint(v2) || t3 !== T_BASE && !font.hasGlyphForCodePoint(t3)) {
+        if (!font.hasGlyphForCodePoint(l) || !font.hasGlyphForCodePoint(v2) || t5 !== T_BASE && !font.hasGlyphForCodePoint(t5)) {
           return i2;
         }
         var ljmo = getGlyph(font, l, glyph2.features);
@@ -49900,8 +49900,8 @@ var require_fontkit_umd = __commonJS({
         var vjmo = getGlyph(font, v2, glyph2.features);
         vjmo.features.vjmo = true;
         var insert = [ljmo, vjmo];
-        if (t3 > T_BASE) {
-          var tjmo = getGlyph(font, t3, glyph2.features);
+        if (t5 > T_BASE) {
+          var tjmo = getGlyph(font, t5, glyph2.features);
           tjmo.features.tjmo = true;
           insert.push(tjmo);
         }
@@ -49933,9 +49933,9 @@ var require_fontkit_umd = __commonJS({
             lv = HANGUL_BASE + ((l - L_BASE) * V_COUNT + (v2 - V_BASE)) * T_COUNT;
           }
         }
-        var t3 = tjmo && tjmo.codePoints[0] || T_BASE;
-        if (lv != null && (t3 === T_BASE || isCombiningT(t3))) {
-          var s = lv + (t3 - T_BASE);
+        var t5 = tjmo && tjmo.codePoints[0] || T_BASE;
+        if (lv != null && (t5 === T_BASE || isCombiningT(t5))) {
+          var s = lv + (t5 - T_BASE);
           if (font.hasGlyphForCodePoint(s)) {
             var del = prevType === V ? 3 : 2;
             glyphs.splice(i2 - del + 1, del, getGlyph(font, s, glyph2.features));
@@ -50450,7 +50450,7 @@ var require_fontkit_umd = __commonJS({
             glyphs.splice(_i3++, 0, g);
             end++;
           }
-          var base = end;
+          var base2 = end;
           var limit = start;
           var hasReph = false;
           if (indicConfig.rephPos !== POSITIONS.Ra_To_Become_Reph && features2.rphf && start + 3 <= end && (indicConfig.rephMode === "Implicit" && !isJoiner(glyphs[start + 2]) || indicConfig.rephMode === "Explicit" && glyphs[start + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
@@ -50460,7 +50460,7 @@ var require_fontkit_umd = __commonJS({
               while (limit < end && isJoiner(glyphs[limit])) {
                 limit++;
               }
-              base = start;
+              base2 = start;
               hasReph = true;
             }
           } else if (indicConfig.rephMode === "Log_Repha" && glyphs[start].shaperInfo.category === CATEGORIES.Repha) {
@@ -50468,7 +50468,7 @@ var require_fontkit_umd = __commonJS({
             while (limit < end && isJoiner(glyphs[limit])) {
               limit++;
             }
-            base = start;
+            base2 = start;
             hasReph = true;
           }
           switch (indicConfig.basePos) {
@@ -50479,13 +50479,13 @@ var require_fontkit_umd = __commonJS({
                 var _info = glyphs[--_i4].shaperInfo;
                 if (isConsonant(glyphs[_i4])) {
                   if (_info.position !== POSITIONS.Below_C && (_info.position !== POSITIONS.Post_C || seenBelow)) {
-                    base = _i4;
+                    base2 = _i4;
                     break;
                   }
                   if (_info.position === POSITIONS.Below_C) {
                     seenBelow = true;
                   }
-                  base = _i4;
+                  base2 = _i4;
                 } else if (start < _i4 && _info.category === CATEGORIES.ZWJ && glyphs[_i4 - 1].shaperInfo.category === CATEGORIES.H) {
                   break;
                 }
@@ -50493,25 +50493,25 @@ var require_fontkit_umd = __commonJS({
               break;
             }
             case "First": {
-              base = start;
-              for (var _i5 = base + 1; _i5 < end; _i5++) {
+              base2 = start;
+              for (var _i5 = base2 + 1; _i5 < end; _i5++) {
                 if (isConsonant(glyphs[_i5])) {
                   glyphs[_i5].shaperInfo.position = POSITIONS.Below_C;
                 }
               }
             }
           }
-          if (hasReph && base === start && limit - base <= 2) {
+          if (hasReph && base2 === start && limit - base2 <= 2) {
             hasReph = false;
           }
-          for (var _i6 = start; _i6 < base; _i6++) {
+          for (var _i6 = start; _i6 < base2; _i6++) {
             var _info2 = glyphs[_i6].shaperInfo;
             _info2.position = Math.min(POSITIONS.Pre_C, _info2.position);
           }
-          if (base < end) {
-            glyphs[base].shaperInfo.position = POSITIONS.Base_C;
+          if (base2 < end) {
+            glyphs[base2].shaperInfo.position = POSITIONS.Base_C;
           }
-          for (var _i7 = base + 1; _i7 < end; _i7++) {
+          for (var _i7 = base2 + 1; _i7 < end; _i7++) {
             if (glyphs[_i7].shaperInfo.category === CATEGORIES.M) {
               for (var j = _i7 + 1; j < end; j++) {
                 if (isConsonant(glyphs[j])) {
@@ -50527,7 +50527,7 @@ var require_fontkit_umd = __commonJS({
           }
           if (plan.isOldSpec) {
             var disallowDoubleHalants = plan.unicodeScript !== "Malayalam";
-            for (var _i8 = base + 1; _i8 < end; _i8++) {
+            for (var _i8 = base2 + 1; _i8 < end; _i8++) {
               if (glyphs[_i8].shaperInfo.category === CATEGORIES.H) {
                 var _j = void 0;
                 for (_j = end - 1; _j > _i8; _j--) {
@@ -50536,9 +50536,9 @@ var require_fontkit_umd = __commonJS({
                   }
                 }
                 if (glyphs[_j].shaperInfo.category !== CATEGORIES.H && _j > _i8) {
-                  var t3 = glyphs[_i8];
+                  var t5 = glyphs[_i8];
                   glyphs.splice.apply(glyphs, [_i8, 0].concat(glyphs.splice(_i8 + 1, _j - _i8)));
-                  glyphs[_j] = t3;
+                  glyphs[_j] = t5;
                 }
                 break;
               }
@@ -50561,8 +50561,8 @@ var require_fontkit_umd = __commonJS({
               lastPos = _info3.position;
             }
           }
-          var last = base;
-          for (var _i10 = base + 1; _i10 < end; _i10++) {
+          var last = base2;
+          for (var _i10 = base2 + 1; _i10 < end; _i10++) {
             if (isConsonant(glyphs[_i10])) {
               for (var _j3 = last + 1; _j3 < _i10; _j3++) {
                 if (glyphs[_j3].shaperInfo.position < POSITIONS.SMVD) {
@@ -50581,7 +50581,7 @@ var require_fontkit_umd = __commonJS({
           glyphs.splice.apply(glyphs, [start, arr.length].concat(arr));
           for (var _i11 = start; _i11 < end; _i11++) {
             if (glyphs[_i11].shaperInfo.position === POSITIONS.Base_C) {
-              base = _i11;
+              base2 = _i11;
               break;
             }
           }
@@ -50589,28 +50589,28 @@ var require_fontkit_umd = __commonJS({
             glyphs[_i12].features.rphf = true;
           }
           var blwf = !plan.isOldSpec && indicConfig.blwfMode === "Pre_And_Post";
-          for (var _i13 = start; _i13 < base; _i13++) {
+          for (var _i13 = start; _i13 < base2; _i13++) {
             glyphs[_i13].features.half = true;
             if (blwf) {
               glyphs[_i13].features.blwf = true;
             }
           }
-          for (var _i14 = base + 1; _i14 < end; _i14++) {
+          for (var _i14 = base2 + 1; _i14 < end; _i14++) {
             glyphs[_i14].features.abvf = true;
             glyphs[_i14].features.pstf = true;
             glyphs[_i14].features.blwf = true;
           }
           if (plan.isOldSpec && plan.unicodeScript === "Devanagari") {
-            for (var _i15 = start; _i15 + 1 < base; _i15++) {
-              if (glyphs[_i15].shaperInfo.category === CATEGORIES.Ra && glyphs[_i15 + 1].shaperInfo.category === CATEGORIES.H && (_i15 + 1 === base || glyphs[_i15 + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
+            for (var _i15 = start; _i15 + 1 < base2; _i15++) {
+              if (glyphs[_i15].shaperInfo.category === CATEGORIES.Ra && glyphs[_i15 + 1].shaperInfo.category === CATEGORIES.H && (_i15 + 1 === base2 || glyphs[_i15 + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
                 glyphs[_i15].features.blwf = true;
                 glyphs[_i15 + 1].features.blwf = true;
               }
             }
           }
           var prefLen = 2;
-          if (features2.pref && base + prefLen < end) {
-            for (var _i16 = base + 1; _i16 + prefLen - 1 < end; _i16++) {
+          if (features2.pref && base2 + prefLen < end) {
+            for (var _i16 = base2 + 1; _i16 + prefLen - 1 < end; _i16++) {
               var _g2 = [glyphs[_i16].copy(), glyphs[_i16 + 1].copy()];
               if (wouldSubstitute(_g2, "pref")) {
                 for (var _j4 = 0; _j4 < prefLen; _j4++) {
@@ -50644,18 +50644,18 @@ var require_fontkit_umd = __commonJS({
         var features2 = font._layoutEngine.engine.GSUBProcessor.features;
         for (var start = 0, end = nextSyllable(glyphs, 0); start < glyphs.length; start = end, end = nextSyllable(glyphs, start)) {
           var tryPref = !!features2.pref;
-          var base = start;
-          for (; base < end; base++) {
-            if (glyphs[base].shaperInfo.position >= POSITIONS.Base_C) {
-              if (tryPref && base + 1 < end) {
-                for (var i2 = base + 1; i2 < end; i2++) {
+          var base2 = start;
+          for (; base2 < end; base2++) {
+            if (glyphs[base2].shaperInfo.position >= POSITIONS.Base_C) {
+              if (tryPref && base2 + 1 < end) {
+                for (var i2 = base2 + 1; i2 < end; i2++) {
                   if (glyphs[i2].features.pref) {
                     if (!(glyphs[i2].substituted && glyphs[i2].isLigated && !glyphs[i2].isMultiplied)) {
-                      base = i2;
-                      while (base < end && isHalantOrCoeng(glyphs[base])) {
-                        base++;
+                      base2 = i2;
+                      while (base2 < end && isHalantOrCoeng(glyphs[base2])) {
+                        base2++;
                       }
-                      glyphs[base].shaperInfo.position = POSITIONS.BASE_C;
+                      glyphs[base2].shaperInfo.position = POSITIONS.BASE_C;
                       tryPref = false;
                     }
                     break;
@@ -50663,7 +50663,7 @@ var require_fontkit_umd = __commonJS({
                 }
               }
               if (plan.unicodeScript === "Malayalam") {
-                for (var _i18 = base + 1; _i18 < end; _i18++) {
+                for (var _i18 = base2 + 1; _i18 < end; _i18++) {
                   while (_i18 < end && isJoiner(glyphs[_i18])) {
                     _i18++;
                   }
@@ -50675,27 +50675,27 @@ var require_fontkit_umd = __commonJS({
                     _i18++;
                   }
                   if (_i18 < end && isConsonant(glyphs[_i18]) && glyphs[_i18].shaperInfo.position === POSITIONS.Below_C) {
-                    base = _i18;
-                    glyphs[base].shaperInfo.position = POSITIONS.Base_C;
+                    base2 = _i18;
+                    glyphs[base2].shaperInfo.position = POSITIONS.Base_C;
                   }
                 }
               }
-              if (start < base && glyphs[base].shaperInfo.position > POSITIONS.Base_C) {
-                base--;
+              if (start < base2 && glyphs[base2].shaperInfo.position > POSITIONS.Base_C) {
+                base2--;
               }
               break;
             }
           }
-          if (base === end && start < base && glyphs[base - 1].shaperInfo.category === CATEGORIES.ZWJ) {
-            base--;
+          if (base2 === end && start < base2 && glyphs[base2 - 1].shaperInfo.category === CATEGORIES.ZWJ) {
+            base2--;
           }
-          if (base < end) {
-            while (start < base && glyphs[base].shaperInfo.category & (CATEGORIES.N | HALANT_OR_COENG_FLAGS)) {
-              base--;
+          if (base2 < end) {
+            while (start < base2 && glyphs[base2].shaperInfo.category & (CATEGORIES.N | HALANT_OR_COENG_FLAGS)) {
+              base2--;
             }
           }
-          if (start + 1 < end && start < base) {
-            var newPos = base === end ? base - 2 : base - 1;
+          if (start + 1 < end && start < base2) {
+            var newPos = base2 === end ? base2 - 2 : base2 - 1;
             if (plan.unicodeScript !== "Malayalam" && plan.unicodeScript !== "Tamil") {
               while (newPos > start && !(glyphs[newPos].shaperInfo.category & (CATEGORIES.M | HALANT_OR_COENG_FLAGS))) {
                 newPos--;
@@ -50712,8 +50712,8 @@ var require_fontkit_umd = __commonJS({
               for (var _i19 = newPos; _i19 > start; _i19--) {
                 if (glyphs[_i19 - 1].shaperInfo.position === POSITIONS.Pre_M) {
                   var oldPos = _i19 - 1;
-                  if (oldPos < base && base <= newPos) {
-                    base--;
+                  if (oldPos < base2 && base2 <= newPos) {
+                    base2--;
                   }
                   var tmp = glyphs[oldPos];
                   glyphs.splice.apply(glyphs, [oldPos, 0].concat(glyphs.splice(oldPos + 1, newPos - oldPos)));
@@ -50729,24 +50729,24 @@ var require_fontkit_umd = __commonJS({
             var found = false;
             if (rephPos !== POSITIONS.After_Post) {
               newRephPos = start + 1;
-              while (newRephPos < base && !isHalantOrCoeng(glyphs[newRephPos])) {
+              while (newRephPos < base2 && !isHalantOrCoeng(glyphs[newRephPos])) {
                 newRephPos++;
               }
-              if (newRephPos < base && isHalantOrCoeng(glyphs[newRephPos])) {
-                if (newRephPos + 1 < base && isJoiner(glyphs[newRephPos + 1])) {
+              if (newRephPos < base2 && isHalantOrCoeng(glyphs[newRephPos])) {
+                if (newRephPos + 1 < base2 && isJoiner(glyphs[newRephPos + 1])) {
                   newRephPos++;
                 }
                 found = true;
               }
               if (!found && rephPos === POSITIONS.After_Main) {
-                newRephPos = base;
+                newRephPos = base2;
                 while (newRephPos + 1 < end && glyphs[newRephPos + 1].shaperInfo.position <= POSITIONS.After_Main) {
                   newRephPos++;
                 }
                 found = newRephPos < end;
               }
               if (!found && rephPos === POSITIONS.After_Sub) {
-                newRephPos = base;
+                newRephPos = base2;
                 while (newRephPos + 1 < end && !(glyphs[newRephPos + 1].shaperInfo.position & (POSITIONS.Post_C | POSITIONS.After_Post | POSITIONS.SMVD))) {
                   newRephPos++;
                 }
@@ -50755,11 +50755,11 @@ var require_fontkit_umd = __commonJS({
             }
             if (!found) {
               newRephPos = start + 1;
-              while (newRephPos < base && !isHalantOrCoeng(glyphs[newRephPos])) {
+              while (newRephPos < base2 && !isHalantOrCoeng(glyphs[newRephPos])) {
                 newRephPos++;
               }
-              if (newRephPos < base && isHalantOrCoeng(glyphs[newRephPos])) {
-                if (newRephPos + 1 < base && isJoiner(glyphs[newRephPos + 1])) {
+              if (newRephPos < base2 && isHalantOrCoeng(glyphs[newRephPos])) {
+                if (newRephPos + 1 < base2 && isJoiner(glyphs[newRephPos + 1])) {
                   newRephPos++;
                 }
                 found = true;
@@ -50771,7 +50771,7 @@ var require_fontkit_umd = __commonJS({
                 newRephPos--;
               }
               if (isHalantOrCoeng(glyphs[newRephPos])) {
-                for (var _i20 = base + 1; _i20 < newRephPos; _i20++) {
+                for (var _i20 = base2 + 1; _i20 < newRephPos; _i20++) {
                   if (glyphs[_i20].shaperInfo.category === CATEGORIES.M) {
                     newRephPos--;
                   }
@@ -50781,22 +50781,22 @@ var require_fontkit_umd = __commonJS({
             var reph = glyphs[start];
             glyphs.splice.apply(glyphs, [start, 0].concat(glyphs.splice(start + 1, newRephPos - start)));
             glyphs[newRephPos] = reph;
-            if (start < base && base <= newRephPos) {
-              base--;
+            if (start < base2 && base2 <= newRephPos) {
+              base2--;
             }
           }
-          if (tryPref && base + 1 < end) {
-            for (var _i21 = base + 1; _i21 < end; _i21++) {
+          if (tryPref && base2 + 1 < end) {
+            for (var _i21 = base2 + 1; _i21 < end; _i21++) {
               if (glyphs[_i21].features.pref) {
                 if (glyphs[_i21].isLigated && !glyphs[_i21].isMultiplied) {
-                  var _newPos = base;
+                  var _newPos = base2;
                   if (plan.unicodeScript !== "Malayalam" && plan.unicodeScript !== "Tamil") {
                     while (_newPos > start && !(glyphs[_newPos - 1].shaperInfo.category & (CATEGORIES.M | HALANT_OR_COENG_FLAGS))) {
                       _newPos--;
                     }
                     if (_newPos > start && glyphs[_newPos - 1].shaperInfo.category === CATEGORIES.M) {
                       var _oldPos2 = _i21;
-                      for (var j = base + 1; j < _oldPos2; j++) {
+                      for (var j = base2 + 1; j < _oldPos2; j++) {
                         if (glyphs[j].shaperInfo.category === CATEGORIES.M) {
                           _newPos--;
                           break;
@@ -50813,8 +50813,8 @@ var require_fontkit_umd = __commonJS({
                   var _tmp = glyphs[_oldPos];
                   glyphs.splice.apply(glyphs, [_newPos + 1, 0].concat(glyphs.splice(_newPos, _oldPos - _newPos)));
                   glyphs[_newPos] = _tmp;
-                  if (_newPos <= base && base < _oldPos) {
-                    base++;
+                  if (_newPos <= base2 && base2 < _oldPos) {
+                    base2++;
                   }
                 }
                 break;
@@ -52036,7 +52036,7 @@ var require_fontkit_umd = __commonJS({
         _proto.translate = function translate2(x, y) {
           return this.transform(1, 0, 0, 1, x, y);
         };
-        _proto.rotate = function rotate(angle) {
+        _proto.rotate = function rotate2(angle) {
           var cos = Math.cos(angle);
           var sin = Math.sin(angle);
           return this.transform(cos, sin, -sin, cos, 0, 0);
@@ -52075,8 +52075,8 @@ var require_fontkit_umd = __commonJS({
             }
             var bbox = new BBox();
             var cx = 0, cy = 0;
-            var f = function f2(t4) {
-              return Math.pow(1 - t4, 3) * p0[i2] + 3 * Math.pow(1 - t4, 2) * t4 * p1[i2] + 3 * (1 - t4) * Math.pow(t4, 2) * p2[i2] + Math.pow(t4, 3) * p3[i2];
+            var f = function f2(t6) {
+              return Math.pow(1 - t6, 3) * p0[i2] + 3 * Math.pow(1 - t6, 2) * t6 * p1[i2] + 3 * (1 - t6) * Math.pow(t6, 2) * p2[i2] + Math.pow(t6, 3) * p3[i2];
             };
             for (var _iterator3 = _createForOfIteratorHelperLoose$l(this.commands), _step3; !(_step3 = _iterator3()).done; ) {
               var c = _step3.value;
@@ -52112,12 +52112,12 @@ var require_fontkit_umd = __commonJS({
                       if (b === 0) {
                         continue;
                       }
-                      var t3 = -c / b;
-                      if (0 < t3 && t3 < 1) {
+                      var t5 = -c / b;
+                      if (0 < t5 && t5 < 1) {
                         if (i2 === 0) {
-                          bbox.addPoint(f(t3), bbox.maxY);
+                          bbox.addPoint(f(t5), bbox.maxY);
                         } else if (i2 === 1) {
-                          bbox.addPoint(bbox.maxX, f(t3));
+                          bbox.addPoint(bbox.maxX, f(t5));
                         }
                       }
                       continue;
@@ -52853,13 +52853,13 @@ var require_fontkit_umd = __commonJS({
                     var numBlends = stack.pop();
                     var numOperands = numBlends * blendVector.length;
                     var delta = stack.length - numOperands;
-                    var base = delta - numBlends;
+                    var base2 = delta - numBlends;
                     for (var i2 = 0; i2 < numBlends; i2++) {
-                      var sum = stack[base + i2];
+                      var sum = stack[base2 + i2];
                       for (var j = 0; j < blendVector.length; j++) {
                         sum += blendVector[j] * stack[delta++];
                       }
-                      stack[base + i2] = sum;
+                      stack[base2 + i2] = sum;
                     }
                     while (numOperands--) {
                       stack.pop();
@@ -53083,20 +53083,20 @@ var require_fontkit_umd = __commonJS({
                         var _j = stack.pop();
                         if (_j >= 0) {
                           while (_j > 0) {
-                            var t3 = stack[n3 - 1];
+                            var t5 = stack[n3 - 1];
                             for (var _i2 = n3 - 2; _i2 >= 0; _i2--) {
                               stack[_i2 + 1] = stack[_i2];
                             }
-                            stack[0] = t3;
+                            stack[0] = t5;
                             _j--;
                           }
                         } else {
                           while (_j < 0) {
-                            var t3 = stack[0];
+                            var t5 = stack[0];
                             for (var _i22 = 0; _i22 <= n3; _i22++) {
                               stack[_i22] = stack[_i22 + 1];
                             }
-                            stack[n3 - 1] = t3;
+                            stack[n3 - 1] = t5;
                             _j++;
                           }
                         }
@@ -53205,8 +53205,8 @@ var require_fontkit_umd = __commonJS({
         originX: restructure.uint16,
         originY: restructure.uint16,
         type: new restructure.String(4),
-        data: new restructure.Buffer(function(t3) {
-          return t3.parent.buflen - t3._currentOffset;
+        data: new restructure.Buffer(function(t5) {
+          return t5.parent.buflen - t5._currentOffset;
         })
       });
       var SBIXGlyph = /* @__PURE__ */ (function(_TTFGlyph) {
@@ -54862,7 +54862,7 @@ var require_fontkit_umd = __commonJS({
       var clcidx$1 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
       var code_tree$1 = new Tree$1();
       var lengths$1 = new Uint8Array(288 + 32);
-      function tinf_build_bits_base$1(bits2, base, delta, first) {
+      function tinf_build_bits_base$1(bits2, base2, delta, first) {
         var i2, sum;
         for (i2 = 0; i2 < delta; ++i2) {
           bits2[i2] = 0;
@@ -54871,7 +54871,7 @@ var require_fontkit_umd = __commonJS({
           bits2[i2 + delta] = i2 / delta | 0;
         }
         for (sum = first, i2 = 0; i2 < 30; ++i2) {
-          base[i2] = sum;
+          base2[i2] = sum;
           sum += 1 << bits2[i2];
         }
       }
@@ -54904,21 +54904,21 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs$1 = new Uint16Array(16);
-      function tinf_build_tree$1(t3, lengths2, off2, num) {
+      function tinf_build_tree$1(t5, lengths2, off2, num2) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
-          t3.table[i2] = 0;
+          t5.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num; ++i2) {
-          t3.table[lengths2[off2 + i2]]++;
+        for (i2 = 0; i2 < num2; ++i2) {
+          t5.table[lengths2[off2 + i2]]++;
         }
-        t3.table[0] = 0;
+        t5.table[0] = 0;
         for (sum = 0, i2 = 0; i2 < 16; ++i2) {
           offs$1[i2] = sum;
-          sum += t3.table[i2];
+          sum += t5.table[i2];
         }
-        for (i2 = 0; i2 < num; ++i2) {
-          if (lengths2[off2 + i2]) t3.trans[offs$1[lengths2[off2 + i2]]++] = i2;
+        for (i2 = 0; i2 < num2; ++i2) {
+          if (lengths2[off2 + i2]) t5.trans[offs$1[lengths2[off2 + i2]]++] = i2;
         }
       }
       function tinf_getbit$1(d) {
@@ -54930,18 +54930,18 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits$1(d, num, base) {
-        if (!num) return base;
+      function tinf_read_bits$1(d, num2, base2) {
+        if (!num2) return base2;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num;
-        d.tag >>>= num;
-        d.bitcount -= num;
-        return val + base;
+        var val = d.tag & 65535 >>> 16 - num2;
+        d.tag >>>= num2;
+        d.bitcount -= num2;
+        return val + base2;
       }
-      function tinf_decode_symbol$1(d, t3) {
+      function tinf_decode_symbol$1(d, t5) {
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -54952,16 +54952,16 @@ var require_fontkit_umd = __commonJS({
           cur = 2 * cur + (tag2 & 1);
           tag2 >>>= 1;
           ++len2;
-          sum += t3.table[len2];
-          cur -= t3.table[len2];
+          sum += t5.table[len2];
+          cur -= t5.table[len2];
         } while (cur >= 0);
         d.tag = tag2;
         d.bitcount -= len2;
-        return t3.trans[sum + cur];
+        return t5.trans[sum + cur];
       }
       function tinf_decode_trees$1(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num, length;
+        var i2, num2, length;
         hlit = tinf_read_bits$1(d, 5, 257);
         hdist = tinf_read_bits$1(d, 5, 1);
         hclen = tinf_read_bits$1(d, 4, 4);
@@ -54973,27 +54973,27 @@ var require_fontkit_umd = __commonJS({
           lengths$1[clcidx$1[i2]] = clen;
         }
         tinf_build_tree$1(code_tree$1, lengths$1, 0, 19);
-        for (num = 0; num < hlit + hdist; ) {
+        for (num2 = 0; num2 < hlit + hdist; ) {
           var sym = tinf_decode_symbol$1(d, code_tree$1);
           switch (sym) {
             case 16:
-              var prev = lengths$1[num - 1];
+              var prev = lengths$1[num2 - 1];
               for (length = tinf_read_bits$1(d, 2, 3); length; --length) {
-                lengths$1[num++] = prev;
+                lengths$1[num2++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits$1(d, 3, 3); length; --length) {
-                lengths$1[num++] = 0;
+                lengths$1[num2++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits$1(d, 7, 11); length; --length) {
-                lengths$1[num++] = 0;
+                lengths$1[num2++] = 0;
               }
               break;
             default:
-              lengths$1[num++] = sym;
+              lengths$1[num2++] = sym;
               break;
           }
         }
@@ -55268,8 +55268,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64$1(num) {
-        return lookup$1[num >> 18 & 63] + lookup$1[num >> 12 & 63] + lookup$1[num >> 6 & 63] + lookup$1[num & 63];
+      function tripletToBase64$1(num2) {
+        return lookup$1[num2 >> 18 & 63] + lookup$1[num2 >> 12 & 63] + lookup$1[num2 >> 6 & 63] + lookup$1[num2 & 63];
       }
       function encodeChunk$1(uint8, start, end) {
         var tmp;
@@ -57316,8 +57316,8 @@ var require_fontkit_umd = __commonJS({
       var transformDictionaryWord = function transformDictionaryWord2(dst, idx, word, len2, transform2) {
         var prefix2 = kTransforms[transform2].prefix;
         var suffix = kTransforms[transform2].suffix;
-        var t3 = kTransforms[transform2].transform;
-        var skip = t3 < kOmitFirst1 ? 0 : t3 - (kOmitFirst1 - 1);
+        var t5 = kTransforms[transform2].transform;
+        var skip = t5 < kOmitFirst1 ? 0 : t5 - (kOmitFirst1 - 1);
         var i2 = 0;
         var start_idx = idx;
         var uppercase;
@@ -57330,16 +57330,16 @@ var require_fontkit_umd = __commonJS({
         }
         word += skip;
         len2 -= skip;
-        if (t3 <= kOmitLast9) {
-          len2 -= t3;
+        if (t5 <= kOmitLast9) {
+          len2 -= t5;
         }
         for (i2 = 0; i2 < len2; i2++) {
           dst[idx++] = dictionary.dictionary[word + i2];
         }
         uppercase = idx - len2;
-        if (t3 === kUppercaseFirst) {
+        if (t5 === kUppercaseFirst) {
           ToUpperCase(dst, uppercase);
-        } else if (t3 === kUppercaseAll) {
+        } else if (t5 === kUppercaseAll) {
           while (len2 > 0) {
             var step = ToUpperCase(dst, uppercase);
             uppercase += step;
@@ -58124,22 +58124,22 @@ var require_fontkit_umd = __commonJS({
       var knownTags = ["cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post", "cvt ", "fpgm", "glyf", "loca", "prep", "CFF ", "VORG", "EBDT", "EBLC", "gasp", "hdmx", "kern", "LTSH", "PCLT", "VDMX", "vhea", "vmtx", "BASE", "GDEF", "GPOS", "GSUB", "EBSC", "JSTF", "MATH", "CBDT", "CBLC", "COLR", "CPAL", "SVG ", "sbix", "acnt", "avar", "bdat", "bloc", "bsln", "cvar", "fdsc", "feat", "fmtx", "fvar", "gvar", "hsty", "just", "lcar", "mort", "morx", "opbd", "prop", "trak", "Zapf", "Silf", "Glat", "Gloc", "Feat", "Sill"];
       var WOFF2DirectoryEntry = new restructure.Struct({
         flags: restructure.uint8,
-        customTag: new restructure.Optional(new restructure.String(4), function(t3) {
-          return (t3.flags & 63) === 63;
+        customTag: new restructure.Optional(new restructure.String(4), function(t5) {
+          return (t5.flags & 63) === 63;
         }),
-        tag: function tag2(t3) {
-          return t3.customTag || knownTags[t3.flags & 63];
+        tag: function tag2(t5) {
+          return t5.customTag || knownTags[t5.flags & 63];
         },
         // || (() => { throw new Error(`Bad tag: ${flags & 0x3f}`); })(); },
         length: Base128,
-        transformVersion: function transformVersion(t3) {
-          return t3.flags >>> 6 & 3;
+        transformVersion: function transformVersion(t5) {
+          return t5.flags >>> 6 & 3;
         },
-        transformed: function transformed(t3) {
-          return t3.tag === "glyf" || t3.tag === "loca" ? t3.transformVersion === 0 : t3.transformVersion !== 0;
+        transformed: function transformed(t5) {
+          return t5.tag === "glyf" || t5.tag === "loca" ? t5.transformVersion === 0 : t5.transformVersion !== 0;
         },
-        transformLength: new restructure.Optional(Base128, function(t3) {
-          return t3.transformed;
+        transformLength: new restructure.Optional(Base128, function(t5) {
+          return t5.transformed;
         })
       });
       var WOFF2Directory = new restructure.Struct({
@@ -58497,16 +58497,16 @@ var require_fontkit_umd = __commonJS({
       var Type = new restructure.Struct({
         name: new restructure.String(4),
         maxTypeIndex: restructure.uint16,
-        refList: new restructure.Pointer(restructure.uint16, new restructure.Array(Ref, function(t3) {
-          return t3.maxTypeIndex + 1;
+        refList: new restructure.Pointer(restructure.uint16, new restructure.Array(Ref, function(t5) {
+          return t5.maxTypeIndex + 1;
         }), {
           type: "parent"
         })
       });
       var TypeList = new restructure.Struct({
         length: restructure.uint16,
-        types: new restructure.Array(Type, function(t3) {
-          return t3.length + 1;
+        types: new restructure.Array(Type, function(t5) {
+          return t5.length + 1;
         })
       });
       var DFontMap = new restructure.Struct({
@@ -60146,6 +60146,17 @@ var desk_v5_default = {
 };
 
 // ../../packages/engine/src/template.ts
+var wardrobeTemplate = wardrobe_v15_default;
+var pedestalTemplate = pedestal_v7_default;
+var deskTemplate = desk_v5_default;
+var PRODUCT_TEMPLATES = {
+  wardrobe: wardrobeTemplate,
+  pedestal: pedestalTemplate,
+  desk: deskTemplate
+};
+function getParamDef(template, key) {
+  return template.parameters.find((p) => p.key === key);
+}
 function getNumberConstant(template, name) {
   const c = template.constants[name];
   if (!c || typeof c.value !== "number") {
@@ -61902,7 +61913,26 @@ var materialsV1 = materials_v1_default;
 var materialsV1_1 = materials_v1_1_default;
 var materialsV1_2 = materials_v1_2_default;
 var materialsV1_3 = materials_v1_3_default;
+var currentCatalog = materialsV1;
+var allMaterials = materialsV1_3;
+var before = (a, b) => {
+  const x = a.split(".").map(Number);
+  const y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) < (y[i] ?? 0);
+  return false;
+};
+function catalogForTemplate(template) {
+  if (template.bazis) return template.bazis.param ? materialsV1_3 : materialsV1_2;
+  if (template.templateId === "wardrobe") {
+    if (before(template.templateVersion, "0.6.0")) return materialsV0;
+    return before(template.templateVersion, "0.13.0") ? materialsV1 : materialsV1_1;
+  }
+  return materialsV1_1;
+}
 var materialFallback = null;
+function setMaterialFallback(fn) {
+  materialFallback = fn;
+}
 function getMaterial(catalog, id) {
   if (typeof id !== "string") return void 0;
   return catalog.materials.find((m) => m.id === id) ?? materialFallback?.(id);
@@ -62037,6 +62067,1271 @@ var half = (v) => Math.round(v * 2) / 2;
 var REGISTRY = /* @__PURE__ */ new Map();
 function registerGenerator(id, generator) {
   REGISTRY.set(id, generator);
+}
+function generatorFor(id) {
+  return REGISTRY.get(id);
+}
+
+// ../../packages/engine/src/doors.ts
+function doorKindForLeaf(singleLeafWidthMm, maxSingleLeafWidthMm) {
+  return singleLeafWidthMm <= maxSingleLeafWidthMm ? "single" : "double";
+}
+function hingeSideFor(index, count) {
+  return index > (count - 1) / 2 ? "right" : "left";
+}
+function hingeMountFor(sectionIndex, side, count, splitAfter = null) {
+  const outer = side === "left" && sectionIndex === 0 || side === "right" && sectionIndex === count - 1 || // D-15: a carcass side at the split
+  splitAfter !== null && side === "right" && sectionIndex === splitAfter || splitAfter !== null && side === "left" && sectionIndex === splitAfter + 1;
+  return outer ? "full_overlay" : "half_overlay";
+}
+function roundLeaves(nominal, total, step) {
+  const floored = nominal.map((w) => Math.floor(w / step + 1e-9) * step);
+  let remainder = Math.round((total - floored.reduce((a, b) => a + b, 0)) / step);
+  const order = nominal.map((w, i) => ({ i, loss: w - floored[i] })).sort((x, y) => y.loss - x.loss || x.i - y.i);
+  const out = [...floored];
+  for (let k = 0; remainder > 0; k = (k + 1) % order.length, remainder--) {
+    const idx = order[k].i;
+    out[idx] = out[idx] + step;
+  }
+  for (let k = order.length - 1; remainder < 0; k = (k - 1 + order.length) % order.length) {
+    const idx = order[k].i;
+    out[idx] = out[idx] - step;
+    remainder++;
+  }
+  return out;
+}
+function planInsetDoors(input) {
+  const { t: t4, innerWidths, gapEdge: g } = input;
+  const n3 = innerWidths.length;
+  const splitAfter = input.splitAfter ?? null;
+  const source = [];
+  const singleLeafWidths = innerWidths.map((inner) => inner - 2 * g);
+  const types = innerWidths.map((_, i) => {
+    const o = input.overrides[i];
+    if (o && o !== "preset") {
+      source.push(`doorSection${i + 1}`);
+      return o;
+    }
+    source.push(null);
+    if (input.preset === "none") return "none";
+    const kind = input.preset === "all_single" ? "single" : doorKindForLeaf(singleLeafWidths[i], input.maxSingleLeafWidth);
+    if (kind === "double") return "double";
+    return hingeSideFor(i, n3) === "left" ? "single_left" : "single_right";
+  });
+  if (input.spanPartitions) {
+    return { types, source, leaves: spanInsetLeaves(input, types), singleLeafWidths };
+  }
+  const leaves = [];
+  let xStart = input.x0 ?? t4;
+  innerWidths.forEach((inner, i) => {
+    const type = types[i];
+    const num2 = i + 1;
+    const x0 = xStart + g;
+    if (type === "double") {
+      const total = inner - 3 * g;
+      const [a, b] = roundLeaves([total / 2, total / 2], total, input.rounding);
+      leaves.push(
+        {
+          id: `door-${num2}-left`,
+          sectionIndex: i,
+          hingeSide: "left",
+          hingeMount: "inset",
+          xStartMm: x0,
+          widthMm: a
+        },
+        {
+          id: `door-${num2}-right`,
+          sectionIndex: i,
+          hingeSide: "right",
+          hingeMount: "inset",
+          xStartMm: x0 + a + g,
+          widthMm: b
+        }
+      );
+    } else if (type !== "none") {
+      leaves.push({
+        id: `door-${num2}`,
+        sectionIndex: i,
+        hingeSide: type === "single_left" ? "left" : "right",
+        hingeMount: "inset",
+        xStartMm: x0,
+        widthMm: inner - 2 * g
+      });
+    }
+    xStart += inner + (i === splitAfter ? input.splitGap ?? 2 * t4 : t4);
+  });
+  return { types, source, leaves, singleLeafWidths };
+}
+function partitionHidden(i, types, lowerOnly, splitAfter) {
+  const full = (k) => (types[k] ?? "none") !== "none" && !lowerOnly[k];
+  return i !== splitAfter && full(i) && full(i + 1);
+}
+function spanInsetLeaves(input, types) {
+  const { t: t4, innerWidths, gapEdge: g } = input;
+  const n3 = innerWidths.length;
+  const splitAfter = input.splitAfter ?? null;
+  const lowerOnly = input.lowerOnly ?? [];
+  const hidden = (i) => partitionHidden(i, types, lowerOnly, splitAfter);
+  const x0 = [];
+  let xs = input.x0 ?? t4;
+  innerWidths.forEach((inner, i) => {
+    x0.push(xs);
+    xs += inner + (i === splitAfter ? input.splitGap ?? 2 * t4 : t4);
+  });
+  const left = (i) => i > 0 && hidden(i - 1) ? x0[i] - t4 / 2 : x0[i];
+  const right = (i) => hidden(i) ? x0[i] + innerWidths[i] + t4 / 2 : x0[i] + innerWidths[i];
+  const leaves = [];
+  for (let i = 0; i < n3; ) {
+    if (types[i] === "none") {
+      i++;
+      continue;
+    }
+    let j = i + 1;
+    while (j < n3 && hidden(j - 1)) j++;
+    const meta = [];
+    for (let k = i; k < j; k++) {
+      const share = right(k) - left(k);
+      const num2 = k + 1;
+      if (types[k] === "double") {
+        meta.push({
+          sectionIndex: k,
+          hingeSide: "left",
+          id: `door-${num2}-left`,
+          nominal: share / 2
+        });
+        meta.push({
+          sectionIndex: k,
+          hingeSide: "right",
+          id: `door-${num2}-right`,
+          nominal: share / 2
+        });
+      } else {
+        meta.push({
+          sectionIndex: k,
+          hingeSide: types[k] === "single_left" ? "left" : "right",
+          id: `door-${num2}`,
+          nominal: share
+        });
+      }
+    }
+    const startX = left(i) + g;
+    const total = right(j - 1) - g - startX - (meta.length - 1) * g;
+    const widths = roundLeaves(
+      meta.map((m) => m.nominal - g),
+      total,
+      input.rounding
+    );
+    let x = startX;
+    meta.forEach((m, k) => {
+      const w = widths[k];
+      const atRunEnd = m.hingeSide === "left" && k === 0 || m.hingeSide === "right" && k === meta.length - 1;
+      leaves.push({
+        id: m.id,
+        sectionIndex: m.sectionIndex,
+        hingeSide: m.hingeSide,
+        hingeMount: atRunEnd ? "inset" : "half_overlay",
+        xStartMm: x,
+        widthMm: w
+      });
+      x += w + g;
+    });
+    i = j;
+  }
+  return leaves;
+}
+function planDoors(input) {
+  const { widthMm: W, t: t4, innerWidths, gapEdge, gapBetween } = input;
+  const n3 = innerWidths.length;
+  const splitAfter = input.splitAfter ?? null;
+  const bt = (i) => i === splitAfter ? input.splitGap ?? 2 * t4 : t4;
+  const left = [];
+  const right = [];
+  let xStart = input.x0 ?? t4;
+  innerWidths.forEach((inner, i) => {
+    left.push(i === 0 ? 0 : xStart - bt(i - 1) / 2);
+    right.push(i === n3 - 1 ? W : xStart + inner + bt(i) / 2);
+    xStart += inner + bt(i);
+  });
+  const source = [];
+  const fixed = [];
+  innerWidths.forEach((_, i) => {
+    const o = input.overrides[i];
+    if (o && o !== "preset") {
+      fixed.push(o);
+      source.push(`doorSection${i + 1}`);
+    } else {
+      fixed.push(null);
+      source.push(null);
+    }
+  });
+  const hasDoor = fixed.map((f) => f ? f !== "none" : input.preset !== "none");
+  const gapL = (i) => i === 0 || !hasDoor[i - 1] ? gapEdge : gapBetween / 2;
+  const gapR = (i) => i === n3 - 1 || !hasDoor[i + 1] ? gapEdge : gapBetween / 2;
+  const singleLeafWidths = innerWidths.map(
+    (_, i) => right[i] - gapR(i) - (left[i] + gapL(i))
+  );
+  const types = innerWidths.map((_, i) => {
+    const f = fixed[i];
+    if (f) return f;
+    if (!hasDoor[i]) return "none";
+    const kind = input.preset === "all_single" ? "single" : doorKindForLeaf(singleLeafWidths[i], input.maxSingleLeafWidth);
+    if (kind === "double") return "double";
+    return hingeSideFor(i, n3) === "left" ? "single_left" : "single_right";
+  });
+  const leaves = [];
+  for (let i = 0; i < n3; ) {
+    if (types[i] === "none") {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < n3 && types[j] !== "none") j++;
+    const startX = left[i] + gapL(i);
+    const endX = right[j - 1] - gapR(j - 1);
+    const meta = [];
+    for (let k = i; k < j; k++) {
+      const w = singleLeafWidths[k];
+      const num2 = k + 1;
+      if (types[k] === "double") {
+        const half3 = (w - gapBetween) / 2;
+        meta.push({ sectionIndex: k, hingeSide: "left", id: `door-${num2}-left`, nominal: half3 });
+        meta.push({ sectionIndex: k, hingeSide: "right", id: `door-${num2}-right`, nominal: half3 });
+      } else {
+        meta.push({
+          sectionIndex: k,
+          hingeSide: types[k] === "single_left" ? "left" : "right",
+          id: `door-${num2}`,
+          nominal: w
+        });
+      }
+    }
+    const total = endX - startX - (meta.length - 1) * gapBetween;
+    const widths = roundLeaves(
+      meta.map((m) => m.nominal),
+      total,
+      input.rounding
+    );
+    let x = startX;
+    meta.forEach((m, k) => {
+      const w = widths[k];
+      leaves.push({
+        id: m.id,
+        sectionIndex: m.sectionIndex,
+        hingeSide: m.hingeSide,
+        hingeMount: hingeMountFor(m.sectionIndex, m.hingeSide, n3, splitAfter),
+        xStartMm: x,
+        widthMm: w
+      });
+      x += w + gapBetween;
+    });
+    i = j;
+  }
+  return { types, source, leaves, singleLeafWidths };
+}
+
+// ../../packages/engine/src/interior.ts
+var INTERIOR_PRESETS = [
+  "empty",
+  "shelves",
+  "rail",
+  "rail_shelf",
+  "drawers_shelves",
+  "rail_drawers",
+  "long_hang",
+  "short_hang",
+  "short_hang_drawers",
+  "books_lower"
+];
+function defaultPresetFor(doorType, c) {
+  if (doorType === "double") return c?.autoPresetDouble ?? "rail_shelf";
+  return c?.autoPresetSingle ?? "shelves";
+}
+var half2 = (v) => Math.round(v * 2) / 2;
+function evenShelfBottoms(yFrom, yTo, t4, pitch) {
+  const available = yTo - yFrom;
+  if (available <= 0) return [];
+  const c = Math.max(1, Math.round(available / pitch));
+  const k = c - 1;
+  const h = (available - k * t4) / c;
+  return Array.from({ length: k }, (_, i) => half2(yFrom + (i + 1) * h + i * t4));
+}
+function slideLength(depthAvailable, c) {
+  const fit = Math.floor(depthAvailable / c.drawerSlideStepMm) * c.drawerSlideStepMm;
+  return Math.max(c.drawerSlideMinMm, Math.min(c.drawerSlideMaxMm, fit));
+}
+function planInterior(box, preset, c) {
+  if (preset === "books_lower") {
+    return c.books ? planBooksLower(box, c, c.books) : planInterior(box, "shelves", c);
+  }
+  if (preset === "long_hang" || preset === "short_hang" || preset === "short_hang_drawers") {
+    return c.ergonomics ? planErgonomic(box, preset, c, c.ergonomics) : planInterior(box, "shelves", c);
+  }
+  const { t: t4, yBottom, yTop } = box;
+  const n3 = box.index + 1;
+  const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
+  const shelves = [];
+  const rails = [];
+  const drawers = [];
+  const addShelf = (yMm, kind, id) => shelves.push({ id, yMm, kind, lengthMm: box.innerW, depthMm: shelfDepth });
+  const hasDrawers = preset === "drawers_shelves" || preset === "rail_drawers";
+  const hasRail = preset === "rail" || preset === "rail_shelf" || preset === "rail_drawers";
+  const hasTopShelf = preset === "rail_shelf" || preset === "rail_drawers";
+  let floorY = yBottom;
+  if (hasDrawers) {
+    const boxW = box.innerW - 2 * c.drawerSlideClearanceMm;
+    const depth = slideLength(
+      box.innerDepth - c.drawerFrontSetbackMm - t4 - c.drawerBackClearanceMm,
+      c
+    );
+    for (let i = 0; i < c.drawerCount; i++) {
+      drawers.push({
+        id: `s${n3}-drawer-${i + 1}`,
+        frontYMm: yBottom + c.drawerGapMm + i * (c.drawerFrontHeightMm + c.drawerGapMm),
+        frontHeightMm: c.drawerFrontHeightMm,
+        frontWidthMm: boxW,
+        boxWidthMm: boxW,
+        boxDepthMm: depth,
+        boxHeightMm: c.drawerFrontHeightMm - c.drawerBoxHeightReductionMm
+      });
+    }
+    const zone = c.drawerGapMm + c.drawerCount * (c.drawerFrontHeightMm + c.drawerGapMm);
+    addShelf(yBottom + zone, "fixed", `s${n3}-shelf-fixed`);
+    floorY = yBottom + zone + t4;
+  }
+  let ceilingY = yTop;
+  if (hasTopShelf) {
+    const shelfBottom = yTop - c.railTopShelfDropMm - t4;
+    addShelf(shelfBottom, "top", `s${n3}-shelf-top`);
+    ceilingY = shelfBottom;
+  }
+  let clearHangingHeightMm = null;
+  if (hasRail) {
+    const axisY = ceilingY - c.railAxisDropMm;
+    rails.push({
+      id: `s${n3}-rail`,
+      axisYMm: axisY,
+      lengthMm: box.innerW,
+      diameterMm: c.railDiameterMm,
+      zMm: box.zBack + box.innerDepth / 2
+    });
+    clearHangingHeightMm = axisY - floorY;
+  }
+  if (preset === "shelves" || preset === "drawers_shelves") {
+    evenShelfBottoms(floorY, ceilingY, t4, c.shelfPitchTargetMm).forEach(
+      (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
+    );
+  }
+  shelves.sort((a, b) => a.yMm - b.yMm);
+  const warnings = [];
+  if (hasRail && box.innerDepth < c.railMinDepthMm) warnings.push("RAIL_DEPTH_SHORT");
+  if (hasRail && (clearHangingHeightMm ?? 0) < c.railMinHangingHeightMm) {
+    warnings.push("RAIL_HEIGHT_SHORT");
+  }
+  if (hasDrawers && (drawers[0]?.frontWidthMm ?? 0) > c.drawerMaxFrontWidthMm) {
+    warnings.push("DRAWER_SECTION_TOO_WIDE");
+  }
+  return { preset, shelves, rails, drawers, clearHangingHeightMm, warnings };
+}
+function drawerStack(box, c, n3) {
+  const { t: t4, yBottom } = box;
+  const boxW = box.innerW - 2 * c.drawerSlideClearanceMm;
+  const depth = slideLength(
+    box.innerDepth - c.drawerFrontSetbackMm - t4 - c.drawerBackClearanceMm,
+    c
+  );
+  const drawers = [];
+  for (let i = 0; i < c.drawerCount; i++) {
+    drawers.push({
+      id: `s${n3}-drawer-${i + 1}`,
+      frontYMm: yBottom + c.drawerGapMm + i * (c.drawerFrontHeightMm + c.drawerGapMm),
+      frontHeightMm: c.drawerFrontHeightMm,
+      frontWidthMm: boxW,
+      boxWidthMm: boxW,
+      boxDepthMm: depth,
+      boxHeightMm: c.drawerFrontHeightMm - c.drawerBoxHeightReductionMm
+    });
+  }
+  const zone = c.drawerGapMm + c.drawerCount * (c.drawerFrontHeightMm + c.drawerGapMm);
+  return { drawers, shelfY: yBottom + zone, floorY: yBottom + zone + t4 };
+}
+function planErgonomic(box, preset, c, e) {
+  const { t: t4, yBottom, yTop } = box;
+  const n3 = box.index + 1;
+  const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
+  const shelves = [];
+  const rails = [];
+  let drawers = [];
+  const addShelf = (yMm, kind, id) => shelves.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
+  let floorY = yBottom;
+  if (preset === "short_hang_drawers") {
+    const stack = drawerStack(box, c, n3);
+    drawers = stack.drawers;
+    addShelf(stack.shelfY, "fixed", `s${n3}-shelf-fixed`);
+    floorY = stack.floorY;
+  }
+  const railTop = Math.min(e.railTopMaxMm, yTop - e.railTopToShelfMm);
+  rails.push({
+    id: `s${n3}-rail`,
+    axisYMm: half2(railTop - c.railDiameterMm / 2),
+    lengthMm: box.innerW,
+    diameterMm: c.railDiameterMm,
+    zMm: box.zBack + box.innerDepth / 2
+  });
+  const dividerY = railTop + e.railTopToShelfMm;
+  if (yTop - (dividerY + t4) >= e.minShelfGapMm) {
+    addShelf(dividerY, "top", `s${n3}-shelf-top`);
+    evenShelfBottoms(dividerY + t4, yTop, t4, c.shelfPitchTargetMm).forEach(
+      (y, i) => addShelf(y, "removable", `s${n3}-shelf-antresol-${i + 1}`)
+    );
+  }
+  let clear = railTop - floorY;
+  if (preset === "short_hang") {
+    const shelfTop = railTop - e.shortHangClearMm;
+    if (shelfTop - t4 - floorY >= e.minShelfGapMm) {
+      addShelf(shelfTop - t4, "fixed", `s${n3}-shelf-fixed`);
+      evenShelfBottoms(floorY, shelfTop - t4, t4, c.shelfPitchTargetMm).forEach(
+        (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
+      );
+      clear = railTop - shelfTop;
+    }
+  }
+  shelves.sort((a, b) => a.yMm - b.yMm);
+  const warnings = [];
+  if (box.innerDepth < c.railMinDepthMm) warnings.push("RAIL_DEPTH_SHORT");
+  const minClear = preset === "long_hang" ? e.longHangMinMm : e.shortHangMinMm;
+  if (clear < minClear) warnings.push("RAIL_HEIGHT_SHORT");
+  const top = drawers.at(-1);
+  if (top && top.frontYMm + top.frontHeightMm > e.drawerTopMaxMm) warnings.push("DRAWER_TOO_HIGH");
+  if ((drawers[0]?.frontWidthMm ?? 0) > c.drawerMaxFrontWidthMm) {
+    warnings.push("DRAWER_SECTION_TOO_WIDE");
+  }
+  return { preset, shelves, rails, drawers, clearHangingHeightMm: clear, warnings };
+}
+function bookShelfBottoms(yFrom, yTo, t4, gapMin, gapMax) {
+  const available = yTo - yFrom;
+  if (available <= 0) return [];
+  let c = Math.max(1, Math.floor((available + t4) / (gapMin + t4)));
+  const gap = (n3) => (available - (n3 - 1) * t4) / n3;
+  if (gap(c) > gapMax && gap(c + 1) >= BOOK_GAP_GOST_MIN_MM) c += 1;
+  const h = gap(c);
+  return Array.from({ length: c - 1 }, (_, i) => half2(yFrom + (i + 1) * h + i * t4));
+}
+var BOOK_GAP_GOST_MIN_MM = 180;
+function planBooksLower(box, c, b) {
+  const { t: t4, yBottom, yTop } = box;
+  const n3 = box.index + 1;
+  const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
+  const shelves = [];
+  const addShelf = (yMm, kind, id) => shelves.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
+  const gapEdge = c.doorGapEdgeMm ?? 1.5;
+  const doorBottom = (c.insetDoors ? yBottom : yBottom - t4) + gapEdge;
+  const doorTop = doorBottom + (c.lowerDoorHeightMm ?? 800);
+  const dividerTop = doorTop + gapEdge;
+  const warnings = [];
+  if (dividerTop - t4 - yBottom < BOOK_GAP_GOST_MIN_MM || yTop - dividerTop < BOOK_GAP_GOST_MIN_MM) {
+    warnings.push("LOWER_DOOR_HEIGHT");
+  } else {
+    addShelf(dividerTop - t4, "fixed", `s${n3}-shelf-fixed`);
+    evenShelfBottoms(yBottom, dividerTop - t4, t4, c.shelfPitchTargetMm).forEach(
+      (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
+    );
+    bookShelfBottoms(dividerTop, yTop, t4, b.gapMinMm, b.gapMaxMm).forEach(
+      (y, i) => addShelf(y, "removable", `s${n3}-shelf-book-${i + 1}`)
+    );
+  }
+  shelves.sort((a, z) => a.yMm - z.yMm);
+  return {
+    preset: "books_lower",
+    shelves,
+    rails: [],
+    drawers: [],
+    clearHangingHeightMm: null,
+    warnings
+  };
+}
+function resolveInterior(box, choice, doorType, c) {
+  if (choice !== "auto" && INTERIOR_PRESETS.includes(choice)) {
+    return { ...planInterior(box, choice, c), source: "chosen" };
+  }
+  const preferred = planInterior(box, defaultPresetFor(doorType, c), c);
+  if (preferred.warnings.length === 0) return { ...preferred, source: "auto" };
+  return { ...planInterior(box, "shelves", c), source: "auto" };
+}
+
+// ../../packages/engine/src/wardrobe.ts
+var WARDROBE_GENERATOR = "wardrobe-carcass-v4";
+var FOOT_MATERIAL = "metal_black";
+var ROT_HORIZONTAL = [0, 0, 0];
+var ROT_VERTICAL_YZ = [0, 0, 90];
+var ROT_VERTICAL_XY = [90, 0, 0];
+var SAME_AS_CORPUS = "same_as_corpus";
+function sideInset(template) {
+  if (!template.constructionRules.some((r) => r.id === "lester-side-inset"))
+    return { endMm: 0, frontMm: 0 };
+  return {
+    endMm: getNumberConstant(template, "sideInsetMm"),
+    frontMm: getNumberConstant(template, "sideFrontShortMm")
+  };
+}
+function distributeEvenly(total, n3) {
+  const base2 = Math.floor(total / n3);
+  const remainder = total - base2 * n3;
+  return Array.from({ length: n3 }, (_, i) => i < remainder ? base2 + 1 : base2);
+}
+function carcassSplit(template, params, widthMm) {
+  if (template.constants.splitCarcassFromWidthMm === void 0) return false;
+  const choice = String(params.carcasses ?? "auto");
+  if (choice === "1") return false;
+  if (choice === "2") return true;
+  return widthMm >= getNumberConstant(template, "splitCarcassFromWidthMm");
+}
+function innerTotal(widthMm, t4, n3) {
+  return widthMm - (n3 + 1) * t4;
+}
+function maxSectionInnerWidth(widthMm, t4, n3) {
+  return Math.ceil(innerTotal(widthMm, t4, n3) / n3);
+}
+function autoSectionCount(template, widthMm, t4, acceptable = () => true) {
+  const maxSpan = getNumberConstant(template, "maxShelfSpanMm");
+  const counts = (getParamDef(template, "sections")?.options ?? []).filter((o) => typeof o === "number").sort((a, b) => a - b);
+  for (const n3 of counts) {
+    if (maxSectionInnerWidth(widthMm, t4, n3) <= maxSpan && acceptable(n3)) return n3;
+  }
+  return counts[counts.length - 1] ?? 1;
+}
+function doorPlanFor(template, params, widthMm, t4, innerWidths, splitAfter = null) {
+  const inset = params.doorMount === "inset";
+  const gap = getNumberConstant(template, inset ? "insetDoorGapMm" : "doorGapEdgeMm");
+  const e = sideInset(template).endMm;
+  return (inset ? planInsetDoors : planDoors)({
+    widthMm,
+    t: t4,
+    innerWidths,
+    splitAfter,
+    x0: e + t4,
+    splitGap: 2 * t4 + 2 * e,
+    preset: String(params.doors),
+    overrides: innerWidths.map((_, i) => {
+      const o = params[`doorSection${i + 1}`];
+      return typeof o === "string" ? o : void 0;
+    }),
+    gapEdge: gap,
+    gapBetween: inset ? gap : getNumberConstant(template, "doorGapBetweenMm"),
+    maxSingleLeafWidth: getNumberConstant(template, "maxSingleLeafWidthMm"),
+    rounding: getNumberConstant(template, "doorLeafRoundingMm"),
+    // D-27 (template 0.14.0+): inset leaves span the partitions between doored sections
+    spanPartitions: inset && spansPartitions(template),
+    lowerOnly: lowerOnlyFor(params, innerWidths.length)
+  });
+}
+function spansPartitions(template) {
+  return template.constructionRules.some((r) => r.id === "inset-doors-hide-partitions");
+}
+function lowerOnlyFor(params, count) {
+  return Array.from({ length: count }, (_, i) => params[`interior${i + 1}`] === "books_lower");
+}
+function doorPlanValid(plan, maxLeaf) {
+  return plan.leaves.every((l) => plan.types[l.sectionIndex] === "double" || l.widthMm <= maxLeaf);
+}
+function interiorConstants(template) {
+  const n3 = (name) => getNumberConstant(template, name);
+  return {
+    shelfPitchTargetMm: n3("shelfPitchTargetMm"),
+    shelfFrontSetbackMm: n3("shelfFrontSetbackMm"),
+    railTopShelfDropMm: n3("railTopShelfDropMm"),
+    railAxisDropMm: n3("railAxisDropMm"),
+    railDiameterMm: n3("railDiameterMm"),
+    drawerFrontHeightMm: n3("drawerFrontHeightMm"),
+    drawerCount: n3("drawerCountPerSection"),
+    drawerGapMm: n3("drawerGapMm"),
+    drawerFrontSetbackMm: n3("drawerFrontSetbackMm"),
+    drawerSlideClearanceMm: n3("drawerSlideClearanceMm"),
+    drawerBoxHeightReductionMm: n3("drawerBoxHeightReductionMm"),
+    drawerBackClearanceMm: n3("drawerBackClearanceMm"),
+    drawerSlideMinMm: n3("drawerSlideMinMm"),
+    drawerSlideMaxMm: n3("drawerSlideMaxMm"),
+    drawerSlideStepMm: n3("drawerSlideStepMm"),
+    railMinDepthMm: n3("railMinDepthMm"),
+    railMinHangingHeightMm: n3("railMinHangingHeightMm"),
+    drawerMaxFrontWidthMm: n3("drawerMaxFrontWidthMm"),
+    ...ergonomicConstants(template)
+  };
+}
+function ergonomicConstants(template) {
+  const has = (name) => template.constants[name] !== void 0;
+  const out = {};
+  if (has("railTopMaxMm")) {
+    const n3 = (name) => getNumberConstant(template, name);
+    out.ergonomics = {
+      railTopMaxMm: n3("railTopMaxMm"),
+      railTopToShelfMm: n3("railTopToShelfMm"),
+      longHangMinMm: n3("longHangMinMm"),
+      shortHangMinMm: n3("shortHangMinMm"),
+      shortHangClearMm: n3("shortHangClearMm"),
+      drawerTopMaxMm: n3("drawerTopMaxMm"),
+      minShelfGapMm: n3("minShelfGapMm")
+    };
+  }
+  if (has("bookGapMinMm")) {
+    const n3 = (name) => getNumberConstant(template, name);
+    out.books = { gapMinMm: n3("bookGapMinMm"), gapMaxMm: n3("bookGapMaxMm") };
+  }
+  if (has("autoPresetDouble")) {
+    out.autoPresetDouble = getStringConstant(template, "autoPresetDouble");
+  }
+  if (has("autoPresetSingle")) {
+    out.autoPresetSingle = getStringConstant(template, "autoPresetSingle");
+  }
+  return out;
+}
+function computeLayout(template, params, catalog = currentCatalog) {
+  const corpusMaterial = requireMaterial(catalog, params.corpusMaterial);
+  const doorMaterial = requireMaterial(
+    catalog,
+    params.doorMaterial === SAME_AS_CORPUS ? params.corpusMaterial : params.doorMaterial
+  );
+  const backMaterial = requireMaterial(catalog, getStringConstant(template, "backMaterial"));
+  const widthMm = Number(params.width);
+  const heightMm = Number(params.height);
+  const depthMm = Number(params.depth);
+  const t4 = corpusMaterial.thicknessMm;
+  const hasPlinth = params.base === "plinth";
+  const feetHeightMm = params.base === "feet" ? getNumberConstant(template, "feetHeightMm") : 0;
+  const plinthHeightMm = hasPlinth ? Number(params.plinthHeight) : feetHeightMm;
+  const lester = template.constructionRules.some((r) => r.id === "lester-carcass");
+  const plinthRecessMm = hasPlinth ? Number(params.plinthRecess) : 0;
+  const hasBack = params.backPanel === "hdf_overlay";
+  const backThicknessMm = hasBack ? backMaterial.thicknessMm : 0;
+  const backGrooveMm = lester && hasBack ? getNumberConstant(template, "backGrooveFromRearMm") : 0;
+  const backStackMm = backGrooveMm > 0 ? 0 : backThicknessMm;
+  const interiorBackZMm = backGrooveMm > 0 ? backGrooveMm + backThicknessMm : backThicknessMm;
+  const maxSingleLeafWidthMm = getNumberConstant(template, "maxSingleLeafWidthMm");
+  const splitWanted = carcassSplit(template, params, widthMm);
+  const splitFor = (n3) => splitWanted && n3 >= 2 ? Math.ceil(n3 / 2) - 1 : null;
+  const { endMm: sideE, frontMm: sideF } = sideInset(template);
+  const innerFor = (n3) => distributeEvenly(
+    innerTotal(widthMm - 2 * sideE, t4, n3) - (splitFor(n3) !== null ? t4 + 2 * sideE : 0),
+    n3
+  );
+  const sectionCount = params.sections === "auto" ? autoSectionCount(
+    template,
+    widthMm - 2 * sideE,
+    t4,
+    (n3) => params.doors === "none" || doorPlanValid(
+      doorPlanFor(template, params, widthMm, t4, innerFor(n3), splitFor(n3)),
+      maxSingleLeafWidthMm
+    )
+  ) : Number(params.sections);
+  const sectionInnerWidthsMm = innerFor(sectionCount);
+  const splitAfter = splitFor(sectionCount);
+  const doors = doorPlanFor(template, params, widthMm, t4, sectionInnerWidthsMm, splitAfter);
+  const hasDoors = doors.types.some((d) => d !== "none");
+  const insetDoors = hasDoors && params.doorMount === "inset";
+  const doorThicknessMm = hasDoors ? doorMaterial.thicknessMm : 0;
+  const doorGapFrontMm = hasDoors && !insetDoors ? getNumberConstant(template, "doorGapFrontMm") : 0;
+  const doorGapEdgeMm = getNumberConstant(
+    template,
+    insetDoors ? "insetDoorGapMm" : "doorGapEdgeMm"
+  );
+  const doorGapBetweenMm = insetDoors ? doorGapEdgeMm : getNumberConstant(template, "doorGapBetweenMm");
+  const carcassHeightMm = heightMm - plinthHeightMm;
+  const carcassDepthMm = depthMm - backStackMm - (insetDoors ? 0 : doorThicknessMm) - doorGapFrontMm;
+  const shelfSetbackFor = (index) => {
+    if (template.constants.openShelfSetbackMm === void 0) return {};
+    if ((doors.types[index] ?? "none") === "none")
+      return { shelfSetbackMm: getNumberConstant(template, "openShelfSetbackMm") };
+    if (insetDoors) return { shelfSetbackMm: getNumberConstant(template, "insetShelfSetbackMm") };
+    return {};
+  };
+  const doorDepthIn = (index) => insetDoors && (doors.types[index] ?? "none") !== "none" ? doorThicknessMm : 0;
+  const ic = {
+    ...interiorConstants(template),
+    lowerDoorHeightMm: Number(params.lowerDoorHeight ?? 800),
+    doorGapEdgeMm,
+    ...insetDoors ? { insetDoors: true } : {}
+  };
+  let xs = sideE + t4;
+  const interior = sectionInnerWidthsMm.map((innerW, index) => {
+    const box = {
+      index,
+      xStart: xs,
+      innerW,
+      yBottom: plinthHeightMm + t4,
+      yTop: heightMm - t4,
+      zBack: interiorBackZMm,
+      innerDepth: carcassDepthMm - (interiorBackZMm - backStackMm) - doorDepthIn(index) - sideF,
+      t: t4,
+      ...shelfSetbackFor(index)
+    };
+    xs += innerW + (index === splitAfter ? 2 * t4 + 2 * sideE : t4);
+    const choice = params[`interior${index + 1}`];
+    return resolveInterior(
+      box,
+      typeof choice === "string" ? choice : "auto",
+      doors.types[index] ?? "none",
+      ic
+    );
+  });
+  return {
+    widthMm,
+    heightMm,
+    depthMm,
+    corpusMaterial,
+    doorMaterial,
+    backMaterial,
+    panelThicknessMm: t4,
+    hasPlinth,
+    plinthHeightMm,
+    plinthRecessMm,
+    hasBack,
+    backThicknessMm,
+    hasDoors,
+    doorThicknessMm,
+    doorGapFrontMm,
+    doorGapEdgeMm,
+    doorGapBetweenMm,
+    carcassHeightMm,
+    carcassDepthMm,
+    carcassBackZMm: backStackMm,
+    carcassFrontZMm: backStackMm + carcassDepthMm,
+    sectionCount,
+    sectionInnerWidthsMm,
+    splitAfter,
+    doorTypes: doors.types,
+    doorTypeSource: doors.source,
+    doorLeaves: doors.leaves,
+    doorHeightMm: carcassHeightMm - 2 * doorGapEdgeMm - (insetDoors ? 2 * t4 : 0),
+    insetDoors,
+    // D-27: partitions standing behind inset doors (index = the section left of the partition)
+    hiddenPartitions: sectionInnerWidthsMm.map(
+      (_, i) => insetDoors && spansPartitions(template) && i < sectionCount - 1 && partitionHidden(i, doors.types, lowerOnlyFor(params, sectionCount), splitAfter)
+    ),
+    partitionBehindDoorMm: template.constants.insetPartitionBehindDoorMm !== void 0 ? getNumberConstant(template, "insetPartitionBehindDoorMm") : 0,
+    topOverSides: template.constructionRules.some((r) => r.id === "top-over-sides"),
+    lester,
+    bottomFull: lester && !hasPlinth,
+    feetHeightMm,
+    feetInsetMm: feetHeightMm > 0 ? getNumberConstant(template, "feetInsetMm") : 0,
+    backGrooveMm,
+    backGrooveDepthMm: backGrooveMm > 0 ? getNumberConstant(template, "backGrooveDepthMm") : 0,
+    interiorBackZMm,
+    sideInsetMm: sideE,
+    sideFrontShortMm: sideF,
+    interiorFrontZMm: backStackMm + carcassDepthMm - sideF,
+    thinBand: template.constants.edgeBandThinId !== void 0 ? {
+      bandId: getStringConstant(template, "edgeBandThinId"),
+      thicknessMm: getNumberConstant(template, "edgeBandThinMm")
+    } : null,
+    lowerDoorHeightMm: ic.lowerDoorHeightMm,
+    maxShelfSpanMm: getNumberConstant(template, "maxShelfSpanMm"),
+    maxSingleLeafWidthMm,
+    maxDoorHeightMm: getNumberConstant(template, "maxDoorHeightMm"),
+    interior,
+    drawerFrontSetbackMm: ic.drawerFrontSetbackMm,
+    interiorMin: {
+      railDepth: ic.railMinDepthMm,
+      railHeight: ic.railMinHangingHeightMm,
+      drawerWidth: ic.drawerMaxFrontWidthMm
+    },
+    edgeBand: {
+      bandId: getStringConstant(template, "edgeBandId"),
+      thicknessMm: getNumberConstant(template, "edgeBandThicknessMm")
+    }
+  };
+}
+function requireMaterial(catalog, id) {
+  const m = getMaterial(catalog, id);
+  if (!m) throw new Error(`Unknown material "${String(id)}"`);
+  return m;
+}
+function materialIssues(template, params, catalog) {
+  const issues = [];
+  for (const def of template.parameters) {
+    if (!def.materialKinds) continue;
+    const value = params[def.key];
+    if (value === SAME_AS_CORPUS) continue;
+    const m = getMaterial(catalog, value);
+    if (!m || !def.materialKinds.includes(m.kind)) {
+      issues.push(issue("MATERIAL_UNKNOWN", "error", def.key, { material: String(value) }));
+    }
+  }
+  const back = getStringConstant(template, "backMaterial");
+  if (!getMaterial(catalog, back)) {
+    issues.push(issue("MATERIAL_UNKNOWN", "error", void 0, { material: back }));
+  }
+  return issues;
+}
+function layoutIssues(layout) {
+  const issues = [];
+  const innerHeight = layout.carcassHeightMm - 2 * layout.panelThicknessMm;
+  const minWidth = Math.min(...layout.sectionInnerWidthsMm);
+  if (minWidth <= 0 || innerHeight <= 0 || layout.carcassDepthMm <= 0) {
+    issues.push(
+      issue("GEOMETRY_INVALID", "error", void 0, {
+        minSectionInnerWidthMm: minWidth,
+        innerHeightMm: innerHeight,
+        carcassDepthMm: layout.carcassDepthMm
+      })
+    );
+    return issues;
+  }
+  layout.sectionInnerWidthsMm.forEach((w, index) => {
+    if (w > layout.maxShelfSpanMm) {
+      issues.push(
+        issue("SHELF_SPAN", "warning", "sections", {
+          sectionIndex: index,
+          sectionNumber: index + 1,
+          innerWidthMm: w,
+          maxMm: layout.maxShelfSpanMm
+        })
+      );
+    }
+  });
+  for (const leaf of layout.doorLeaves) {
+    const index = leaf.sectionIndex;
+    if (layout.doorTypes[index] === "double" || leaf.widthMm <= layout.maxSingleLeafWidthMm)
+      continue;
+    issues.push(
+      issue("DOOR_TOO_WIDE", "error", layout.doorTypeSource[index] ?? "doors", {
+        sectionIndex: index,
+        sectionNumber: index + 1,
+        leafWidthMm: leaf.widthMm,
+        maxMm: layout.maxSingleLeafWidthMm
+      })
+    );
+  }
+  layout.interior.forEach((plan, index) => {
+    for (const code of plan.warnings) {
+      const s = layout.sectionInnerWidthsMm;
+      const values = {
+        sectionIndex: index,
+        sectionNumber: index + 1,
+        preset: plan.preset
+      };
+      if (code === "RAIL_DEPTH_SHORT") {
+        values.innerDepthMm = layout.carcassDepthMm - layout.sideFrontShortMm - (layout.insetDoors && layout.doorTypes[index] !== "none" ? layout.doorThicknessMm : 0);
+        values.minMm = layout.interiorMin.railDepth;
+      } else if (code === "RAIL_HEIGHT_SHORT") {
+        values.clearHangingHeightMm = plan.clearHangingHeightMm ?? 0;
+        values.minMm = layout.interiorMin.railHeight;
+      } else if (code === "DRAWER_SECTION_TOO_WIDE") {
+        values.frontWidthMm = plan.drawers[0]?.frontWidthMm ?? s[index] ?? 0;
+        values.maxMm = layout.interiorMin.drawerWidth;
+      }
+      issues.push(issue(code, "warning", `interior${index + 1}`, values));
+    }
+  });
+  if (layout.hasDoors && layout.doorHeightMm > layout.maxDoorHeightMm) {
+    issues.push(
+      issue("DOOR_TOO_HEIGHT", "warning", "height", {
+        doorHeightMm: layout.doorHeightMm,
+        maxMm: layout.maxDoorHeightMm
+      })
+    );
+  }
+  return issues;
+}
+function checkTemplate(template) {
+  if (template.generator !== WARDROBE_GENERATOR) {
+    return issue("UNSUPPORTED_TEMPLATE", "error", void 0, {
+      generator: template.generator
+    });
+  }
+  return null;
+}
+function validate(params, template = wardrobeTemplate, catalogIn) {
+  const catalog = catalogIn ?? catalogForTemplate(template);
+  const other = template.generator !== WARDROBE_GENERATOR ? generatorFor(template.generator) : void 0;
+  if (other) return other.validate(params, template, catalog);
+  const templateIssue = checkTemplate(template);
+  if (templateIssue) return [templateIssue];
+  const resolved = resolveParams(template, params);
+  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
+  const matIssues = materialIssues(template, resolved.params, catalog);
+  if (matIssues.length > 0) return [...resolved.issues, ...matIssues];
+  return [...resolved.issues, ...layoutIssues(computeLayout(template, resolved.params, catalog))];
+}
+function buildSections(layout) {
+  const t4 = layout.panelThicknessMm;
+  const sections = [];
+  let x = layout.sideInsetMm + t4;
+  layout.sectionInnerWidthsMm.forEach((w, index) => {
+    sections.push({
+      index,
+      innerWidthMm: w,
+      innerHeightMm: layout.carcassHeightMm - 2 * t4,
+      innerDepthMm: layout.carcassDepthMm - layout.sideFrontShortMm,
+      xStartMm: x,
+      doorType: layout.doorTypes[index] ?? "none",
+      preset: layout.interior[index]?.preset ?? "empty",
+      presetSource: layout.interior[index]?.source ?? "auto",
+      shelves: layout.interior[index]?.shelves ?? [],
+      rails: layout.interior[index]?.rails ?? [],
+      drawers: layout.interior[index]?.drawers ?? [],
+      clearHangingHeightMm: layout.interior[index]?.clearHangingHeightMm ?? null
+    });
+    x += w + (index === layout.splitAfter ? 2 * t4 + 2 * layout.sideInsetMm : t4);
+  });
+  return sections;
+}
+function buildPanels(layout, sections) {
+  return [...buildCarcassAndDoors(layout, sections), ...buildInterior(layout, sections)].map(
+    (p) => withProductionFields(p, layout)
+  );
+}
+function buildCarcassAndDoors(layout, sections) {
+  const t4 = layout.panelThicknessMm;
+  const W = layout.widthMm;
+  const H = layout.heightMm;
+  const ph = layout.plinthHeightMm;
+  const Hc = layout.carcassHeightMm;
+  const Dc = layout.carcassDepthMm;
+  const zC = layout.carcassBackZMm;
+  const zMid = zC + Dc / 2;
+  const corpus = layout.corpusMaterial.id;
+  const e = layout.sideInsetMm;
+  const f = layout.sideFrontShortMm;
+  const split = layout.splitAfter;
+  const splitSection = split === null ? null : sections[split];
+  const xSplit = splitSection ? splitSection.xStartMm + splitSection.innerWidthMm + t4 : null;
+  const carcasses = xSplit === null ? [[0, W]] : [
+    [0, xSplit + e],
+    [xSplit + e, W]
+  ];
+  const suffix = (i) => carcasses.length > 1 ? `-${i + 1}` : "";
+  const sideY0 = layout.bottomFull ? ph + t4 : 0;
+  const sideH = (layout.topOverSides ? H - t4 : H) - sideY0;
+  const side = (id, x) => ({
+    id,
+    role: "side",
+    lengthMm: sideH,
+    widthMm: Dc - f,
+    thicknessMm: t4,
+    material: corpus,
+    position: [x, sideY0 + sideH / 2, zC + (Dc - f) / 2],
+    rotation: ROT_VERTICAL_YZ
+  });
+  const panels = [side("side-left", e + t4 / 2), side("side-right", W - e - t4 / 2)];
+  if (xSplit !== null) {
+    panels.push(
+      side("side-split-left", xSplit - t4 / 2),
+      side("side-split-right", xSplit + 2 * e + t4 / 2)
+    );
+  }
+  carcasses.forEach(([x0, x1], i) => {
+    panels.push(
+      {
+        id: `bottom${suffix(i)}`,
+        role: "bottom",
+        lengthMm: x1 - x0 - (layout.bottomFull ? 0 : 2 * t4 + 2 * e),
+        widthMm: Dc,
+        thicknessMm: t4,
+        material: corpus,
+        position: [(x0 + x1) / 2, ph + t4 / 2, zMid],
+        rotation: ROT_HORIZONTAL
+      },
+      {
+        id: `top${suffix(i)}`,
+        role: "top",
+        lengthMm: x1 - x0 - (layout.topOverSides ? 0 : 2 * t4 + 2 * e),
+        widthMm: Dc,
+        thicknessMm: t4,
+        material: corpus,
+        position: [(x0 + x1) / 2, H - t4 / 2, zMid],
+        rotation: ROT_HORIZONTAL
+      }
+    );
+  });
+  for (const s of sections.slice(0, -1)) {
+    if (s.index === split) continue;
+    const pz0 = layout.backGrooveMm > 0 ? layout.interiorBackZMm : zC;
+    const behind = layout.hiddenPartitions[s.index] ? layout.doorThicknessMm + layout.partitionBehindDoorMm : 0;
+    const pDepth = Dc - f - (pz0 - zC) - behind;
+    panels.push({
+      id: `partition-${s.index + 1}`,
+      role: "partition",
+      lengthMm: Hc - 2 * t4,
+      widthMm: pDepth,
+      thicknessMm: t4,
+      material: corpus,
+      position: [s.xStartMm + s.innerWidthMm + t4 / 2, ph + Hc / 2, pz0 + pDepth / 2],
+      rotation: ROT_VERTICAL_YZ
+    });
+  }
+  if (layout.hasBack) {
+    const tb = layout.backThicknessMm;
+    const g = layout.backGrooveMm;
+    const into = g > 0 ? 2 * layout.backGrooveDepthMm : 0;
+    carcasses.forEach(([x0, x1], i) => {
+      panels.push({
+        id: `back${suffix(i)}`,
+        role: "back",
+        lengthMm: g > 0 ? x1 - x0 - 2 * t4 - 2 * e + into : x1 - x0,
+        widthMm: g > 0 ? Hc - 2 * t4 + into : Hc,
+        thicknessMm: tb,
+        material: layout.backMaterial.id,
+        position: [(x0 + x1) / 2, ph + Hc / 2, g + tb / 2],
+        rotation: ROT_VERTICAL_XY
+      });
+    });
+  }
+  if (layout.feetHeightMm > 0) {
+    const f2 = layout.feetHeightMm;
+    const inset = layout.feetInsetMm;
+    carcasses.forEach(([x0, x1], i) => {
+      [x0 + inset, x1 - inset].forEach(
+        (x, a) => [zC + inset, zC + Dc - inset].forEach(
+          (z, b) => panels.push(
+            metalBox(
+              `foot${suffix(i)}-${a * 2 + b + 1}`,
+              FOOT_MATERIAL,
+              [24, f2, 24],
+              [x, f2 / 2, z]
+            )
+          )
+        )
+      );
+    });
+  }
+  if (layout.hasPlinth) {
+    carcasses.forEach(([x0, x1], i) => {
+      panels.push(
+        {
+          id: `plinth-front${suffix(i)}`,
+          role: "plinth",
+          lengthMm: x1 - x0 - 2 * t4 - 2 * e,
+          widthMm: ph,
+          thicknessMm: t4,
+          material: corpus,
+          position: [
+            (x0 + x1) / 2,
+            ph / 2,
+            layout.carcassFrontZMm - f - layout.plinthRecessMm - t4 / 2
+          ],
+          rotation: ROT_VERTICAL_XY
+        },
+        {
+          id: `plinth-back${suffix(i)}`,
+          role: "plinth",
+          lengthMm: x1 - x0 - 2 * t4 - 2 * e,
+          widthMm: ph,
+          thicknessMm: t4,
+          material: corpus,
+          position: [(x0 + x1) / 2, ph / 2, zC + t4 / 2],
+          rotation: ROT_VERTICAL_XY
+        }
+      );
+    });
+  }
+  const td = layout.doorThicknessMm;
+  for (const leaf of layout.doorLeaves) {
+    const lower = layout.interior[leaf.sectionIndex]?.preset === "books_lower";
+    const leafH = lower ? layout.lowerDoorHeightMm : layout.doorHeightMm;
+    const bottomY = ph + (layout.insetDoors ? t4 : 0) + layout.doorGapEdgeMm;
+    const leafY = lower ? bottomY + leafH / 2 : ph + Hc / 2;
+    const frontZ = layout.insetDoors ? layout.interiorFrontZMm : layout.depthMm;
+    panels.push({
+      id: leaf.id,
+      role: "door",
+      lengthMm: leaf.widthMm,
+      widthMm: leafH,
+      thicknessMm: td,
+      material: layout.doorMaterial.id,
+      position: [leaf.xStartMm + leaf.widthMm / 2, leafY, frontZ - td / 2],
+      rotation: ROT_VERTICAL_XY,
+      sectionIndex: leaf.sectionIndex,
+      hingeSide: leaf.hingeSide,
+      hingeMount: leaf.hingeMount
+    });
+  }
+  return panels;
+}
+function buildInterior(layout, sections) {
+  const t4 = layout.panelThicknessMm;
+  const zBack = layout.interiorBackZMm;
+  const zFront = layout.interiorFrontZMm;
+  const corpus = layout.corpusMaterial.id;
+  const hdf = layout.backMaterial;
+  const out = [];
+  for (const s of sections) {
+    const plan = layout.interior[s.index];
+    if (!plan) continue;
+    const xMid = s.xStartMm + s.innerWidthMm / 2;
+    const doorIn = layout.insetDoors && s.doorType !== "none" ? layout.doorThicknessMm : 0;
+    for (const d of plan.drawers) {
+      const frontFaceZ = zFront - doorIn - layoutDrawerSetback(layout);
+      const boxBackZ = frontFaceZ - t4 - d.boxDepthMm;
+      const boxBottomY = d.frontYMm + (d.frontHeightMm - d.boxHeightMm) / 2;
+      const boxLeft = xMid - d.boxWidthMm / 2;
+      const extra = { sectionIndex: s.index };
+      out.push(
+        {
+          id: `${d.id}-front`,
+          role: "drawer_front",
+          lengthMm: d.frontWidthMm,
+          widthMm: d.frontHeightMm,
+          thicknessMm: t4,
+          material: corpus,
+          position: [xMid, d.frontYMm + d.frontHeightMm / 2, frontFaceZ - t4 / 2],
+          rotation: ROT_VERTICAL_XY,
+          ...extra
+        },
+        {
+          id: `${d.id}-side-left`,
+          role: "drawer_side",
+          lengthMm: d.boxHeightMm,
+          widthMm: d.boxDepthMm,
+          thicknessMm: t4,
+          material: corpus,
+          position: [boxLeft + t4 / 2, boxBottomY + d.boxHeightMm / 2, boxBackZ + d.boxDepthMm / 2],
+          rotation: ROT_VERTICAL_YZ,
+          ...extra
+        },
+        {
+          id: `${d.id}-side-right`,
+          role: "drawer_side",
+          lengthMm: d.boxHeightMm,
+          widthMm: d.boxDepthMm,
+          thicknessMm: t4,
+          material: corpus,
+          position: [
+            boxLeft + d.boxWidthMm - t4 / 2,
+            boxBottomY + d.boxHeightMm / 2,
+            boxBackZ + d.boxDepthMm / 2
+          ],
+          rotation: ROT_VERTICAL_YZ,
+          ...extra
+        },
+        {
+          id: `${d.id}-back`,
+          role: "drawer_back",
+          lengthMm: d.boxWidthMm - 2 * t4,
+          widthMm: d.boxHeightMm,
+          thicknessMm: t4,
+          material: corpus,
+          position: [xMid, boxBottomY + d.boxHeightMm / 2, boxBackZ + t4 / 2],
+          rotation: ROT_VERTICAL_XY,
+          ...extra
+        },
+        {
+          id: `${d.id}-bottom`,
+          role: "drawer_bottom",
+          lengthMm: d.boxWidthMm,
+          widthMm: d.boxDepthMm,
+          thicknessMm: hdf.thicknessMm,
+          material: hdf.id,
+          position: [xMid, boxBottomY - hdf.thicknessMm / 2, boxBackZ + d.boxDepthMm / 2],
+          rotation: ROT_HORIZONTAL,
+          ...extra
+        }
+      );
+    }
+    for (const sh of plan.shelves) {
+      out.push({
+        id: sh.id,
+        role: "shelf",
+        // D-26: a removable shelf is 1 mm short at each side (Bazis)
+        lengthMm: layout.lester && sh.kind !== "fixed" ? sh.lengthMm - 2 : sh.lengthMm,
+        widthMm: sh.depthMm,
+        thicknessMm: t4,
+        material: corpus,
+        position: [xMid, sh.yMm + t4 / 2, zBack + sh.depthMm / 2],
+        rotation: ROT_HORIZONTAL,
+        sectionIndex: s.index
+      });
+    }
+  }
+  return out;
+}
+function layoutDrawerSetback(layout) {
+  return layout.drawerFrontSetbackMm;
+}
+var NO_BAND2 = { bandId: null, thicknessMm: null };
+function withProductionFields(p, layout) {
+  const band = { bandId: layout.edgeBand.bandId, thicknessMm: layout.edgeBand.thicknessMm };
+  const allBanded = p.role === "door" || p.role === "drawer_front";
+  const frontBanded = allBanded || ["side", "partition", "top", "bottom", "shelf"].includes(p.role);
+  const edges = {
+    front: frontBanded ? { ...band } : { ...NO_BAND2 },
+    back: allBanded ? { ...band } : { ...NO_BAND2 },
+    left: allBanded ? { ...band } : { ...NO_BAND2 },
+    right: allBanded ? { ...band } : { ...NO_BAND2 }
+  };
+  if (layout.topOverSides && p.role === "top") {
+    if (p.id !== "top-2") edges.left = { ...band };
+    if (p.id !== "top-1") edges.right = { ...band };
+  }
+  if (layout.lester && layout.thinBand) lesterBands(p, edges, band, layout);
+  const isHdf = p.material === layout.backMaterial.id && layout.backMaterial.kind === "hdf";
+  return { ...p, edges, grainDirection: isHdf ? null : "length", operations: [] };
+}
+function lesterBands(p, edges, thick, layout) {
+  const thin = { ...layout.thinBand };
+  const none = { ...NO_BAND2 };
+  const set = (f, b, l, r) => {
+    edges.front = { ...f };
+    edges.back = { ...b };
+    edges.left = { ...l };
+    edges.right = { ...r };
+  };
+  if (p.role === "top" || p.role === "bottom" && layout.bottomFull) {
+    const base2 = p.id.replace(/-\d$/, "");
+    const left = p.id === `${base2}-2` ? none : thick;
+    const right = p.id === `${base2}-1` ? none : thick;
+    set(thick, thin, left, right);
+  } else if (p.role === "bottom") set(thick, thin, none, none);
+  else if (p.role === "side") set(thin, thin, none, none);
+  else if (p.role === "partition") set(thin, none, none, none);
+  else if (p.role === "shelf" && p.id.includes("fixed")) set(thin, none, none, none);
+  else if (p.role === "shelf") set(thin, thin, thin, thin);
+}
+function buildRails(layout, sections) {
+  const rails = [];
+  for (const s of sections) {
+    for (const r of layout.interior[s.index]?.rails ?? []) {
+      rails.push({
+        id: r.id,
+        sectionIndex: s.index,
+        lengthMm: r.lengthMm,
+        diameterMm: r.diameterMm,
+        position: [s.xStartMm + s.innerWidthMm / 2, r.axisYMm, r.zMm]
+      });
+    }
+  }
+  return rails;
+}
+function buildDimensions(layout) {
+  return {
+    widthMm: layout.widthMm,
+    heightMm: layout.heightMm,
+    depthMm: layout.depthMm,
+    carcassHeightMm: layout.carcassHeightMm,
+    carcassDepthMm: layout.carcassDepthMm,
+    backThicknessMm: layout.backThicknessMm,
+    // D-22: the depth stack (back + carcass + gap + door); an inset door is not in it
+    doorThicknessMm: layout.insetDoors ? 0 : layout.doorThicknessMm,
+    doorGapFrontMm: layout.doorGapFrontMm,
+    plinthHeightMm: layout.plinthHeightMm
+  };
+}
+function generate(template, params, catalogIn) {
+  const catalog = catalogIn ?? catalogForTemplate(template);
+  const other = template.generator !== WARDROBE_GENERATOR ? generatorFor(template.generator) : void 0;
+  if (other) return other.generate(template, params, catalog);
+  const issues = validate(params, template, catalog);
+  if (issues.some((i) => i.severity === "error")) {
+    return { panels: [], rails: [], sections: [], issues, dimensions: null };
+  }
+  const { params: resolved } = resolveParams(template, params);
+  const layout = computeLayout(template, resolved, catalog);
+  const sections = buildSections(layout);
+  return {
+    panels: buildPanels(layout, sections),
+    rails: buildRails(layout, sections),
+    sections,
+    issues,
+    dimensions: buildDimensions(layout)
+  };
 }
 
 // ../../packages/engine/templates/wardrobe.v0.json
@@ -75291,11 +76586,196 @@ var hardware_v1_default = {
   hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
 };
 
+// ../../packages/engine/src/collections.ts
+var current = {};
+function setCollections(c) {
+  current = c ?? {};
+}
+function collectionOf(template) {
+  return template.bazis ? current[template.bazis.family] : void 0;
+}
+function collectionHardware(template, hardware) {
+  const map = collectionOf(template)?.hardware;
+  if (!map) return hardware;
+  return hardware.map((h) => ({ ...h, ref: map[h.ref] ?? h.ref }));
+}
+
+// ../../packages/engine/src/nesting.ts
+var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
+var DEFAULT_KERF_MM = 4;
+var DEFAULT_TRIM_MM = 10;
+var r3 = (v) => Math.round(v * 1e3) / 1e3;
+function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  const W = sheet.lengthMm - 2 * trimMm + kerfMm;
+  const H = sheet.widthMm - 2 * trimMm + kerfMm;
+  const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
+  const tooLarge = [];
+  const todo = parts.filter((p) => {
+    const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
+    if (!ok) tooLarge.push(p.id);
+    return ok;
+  }).sort(
+    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+  );
+  const sheets = [];
+  for (const p of todo) {
+    const ways = [[p.lengthMm, p.widthMm, false]];
+    if (p.turn && p.lengthMm !== p.widthMm) ways.push([p.widthMm, p.lengthMm, true]);
+    let best = null;
+    for (let s2 = 0; s2 < sheets.length && best === null; s2++) {
+      const free = sheets[s2].free;
+      for (let f2 = 0; f2 < free.length; f2++) {
+        const fr2 = free[f2];
+        for (const [l2, w2, turned2] of ways) {
+          if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
+          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
+        }
+      }
+    }
+    if (best === null) {
+      sheets.push({ free: [{ x: 0, y: 0, w: W, h: H }], placed: [] });
+      const [l2, w2, turned2] = ways.find(([l3, w3]) => l3 + kerfMm <= W && w3 + kerfMm <= H) ?? ways[0];
+      best = { s: sheets.length - 1, f: 0, l: l2, w: w2, turned: turned2, score: 0 };
+    }
+    const { s, f, l, w, turned } = best;
+    const sh = sheets[s];
+    const fr = sh.free[f];
+    sh.placed.push({ id: p.id, x: fr.x, y: fr.y, lengthMm: l, widthMm: w, turned });
+    const cl = l + kerfMm;
+    const cw = w + kerfMm;
+    const right = fr.w - cl;
+    const top = fr.h - cw;
+    const pieces = right < top ? [
+      { x: fr.x + cl, y: fr.y, w: right, h: cw },
+      { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
+    ] : [
+      { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
+      { x: fr.x, y: fr.y + cw, w: cl, h: top }
+    ];
+    sh.free.splice(f, 1, ...pieces.filter((r) => r.w > kerfMm && r.h > kerfMm));
+  }
+  const area = (ps) => ps.reduce((a, p) => a + p.lengthMm * p.widthMm, 0) / 1e6;
+  const sheetM2 = sheet.lengthMm * sheet.widthMm / 1e6;
+  const partsAreaM2 = sheets.reduce((a, s) => a + area(s.placed), 0);
+  const sheetsAreaM2 = sheets.length * sheetM2;
+  return {
+    sheet,
+    sheets: sheets.map((s) => s.placed),
+    tooLarge,
+    partsAreaM2: r3(partsAreaM2),
+    sheetsAreaM2: r3(sheetsAreaM2),
+    utilization: sheetsAreaM2 > 0 ? r3(partsAreaM2 / sheetsAreaM2) : 0,
+    lastSheetUse: sheets.length ? r3(area(sheets.at(-1).placed) / sheetM2) : 0
+  };
+}
+function panelPart(p, catalog = allMaterials) {
+  const m = getMaterial(catalog, p.material);
+  const plain = !p.grainDirection || m?.group === "plain" || m?.kind === "hdf";
+  return p.grainDirection === "width" && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
+}
+function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterials) {
+  const by = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const list = by.get(p.material) ?? [];
+    list.push(panelPart(p, catalog));
+    by.set(p.material, list);
+  }
+  return [...by].map(([material, parts]) => ({
+    material,
+    nest: nestParts(parts, sheetOf(material))
+  }));
+}
+
 // ../../packages/engine/src/bom.ts
 var hardwareV1 = hardware_v1_default;
+var r32 = (v) => Math.round(v * 1e3) / 1e3;
 function hingeCount(heightMm, hw = hardwareV1) {
   const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
   return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
+}
+function doorWeightKg(p, hw = hardwareV1) {
+  const kind = getMaterial(allMaterials, p.material)?.kind ?? "ldsp";
+  const density = hw.boardDensityKgM3?.[kind] ?? 700;
+  return p.lengthMm * p.widthMm * p.thicknessMm * density / 1e9;
+}
+function hingesForDoor(p, hw = hardwareV1) {
+  const byHeight = hingeCount(p.widthMm, hw);
+  const rule = hw.hingeWeightRule;
+  if (!rule || rule.length === 0) return byHeight;
+  const kg = doorWeightKg(p, hw);
+  const byWeight = rule.find((r) => kg <= r.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
+  const extra = hw.hingeExtraAboveWidthMm !== void 0 && p.lengthMm > hw.hingeExtraAboveWidthMm ? 1 : 0;
+  return Math.max(byHeight, byWeight) + extra;
+}
+function computeBom(template, params, result, hw = hardwareV1) {
+  const boards = /* @__PURE__ */ new Map();
+  const edges = /* @__PURE__ */ new Map();
+  const hardware = /* @__PURE__ */ new Map();
+  const addHw = (id, n3) => {
+    if (id && n3 > 0) hardware.set(id, (hardware.get(id) ?? 0) + n3);
+  };
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    boards.set(p.material, (boards.get(p.material) ?? 0) + p.lengthMm * p.widthMm / 1e6);
+    const along = { front: p.lengthMm, back: p.lengthMm, left: p.widthMm, right: p.widthMm };
+    for (const side of ["front", "back", "left", "right"]) {
+      const band = p.edges[side].bandId;
+      if (band) edges.set(band, (edges.get(band) ?? 0) + along[side] / 1e3);
+    }
+  }
+  if (result.hardware) {
+    for (const h of collectionHardware(template, result.hardware))
+      if (hw.items.find((i) => i.id === h.ref)?.use !== "production") addHw(h.ref, h.qty);
+  } else {
+    ruleHardware(template, params, result, hw, addHw, hardware);
+  }
+  const unitOf = (id) => hw.items.find((i) => i.id === id)?.unit ?? "pcs";
+  return [
+    ...[...boards].map(([ref, qty]) => ({
+      kind: "board",
+      ref,
+      qty: r32(qty),
+      unit: "m2"
+    })),
+    ...[...edges].map(([ref, qty]) => ({
+      kind: "edge",
+      ref,
+      qty: r32(qty),
+      unit: "m"
+    })),
+    ...[...hardware].map(([ref, qty]) => ({
+      kind: "hardware",
+      ref,
+      qty,
+      unit: unitOf(ref)
+    }))
+  ];
+}
+function ruleHardware(template, params, result, hw, addHw, hardware) {
+  const brand = (kind, key) => hw.brands[kind]?.[String(params[key] ?? "strax")] ?? hw.brands[kind]?.strax;
+  const hingeKey = String(params.hingeBrand ?? "strax");
+  const byMount = hw.hingeByMount?.[hingeKey];
+  for (const d of result.panels.filter((p) => p.role === "door")) {
+    const n3 = hingesForDoor(d, hw);
+    addHw(
+      byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : brand("hinge", "hingeBrand"),
+      n3
+    );
+    addHw(hw.hingePlate?.[hingeKey], n3);
+  }
+  const drawers = result.panels.filter((p) => p.role === "drawer_front").length;
+  addHw(brand("slide", "slideBrand"), drawers);
+  for (const extra of hw.slideExtras?.[String(params.slideBrand ?? "")] ?? [])
+    addHw(extra, drawers);
+  const railM = result.rails.reduce((m, r) => m + r.lengthMm / 1e3, 0);
+  if (railM > 0) {
+    hardware.set("rail_oval_25", r32(railM));
+    addHw("rail_holder", 2 * result.rails.length);
+  }
+  addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
+  if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
 }
 
 // ../../packages/engine/src/bazisParam.ts
@@ -75355,11 +76835,11 @@ var DRAWER_ID = /^(.+-drawer-)(\d+)(-.+)$/;
 var drawerNo = (p) => Number(DRAWER_ID.exec(p.id)?.[2] ?? 0);
 function wanted(template, params) {
   const sizes = template.bazis.sizes;
-  const num = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
+  const num2 = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
   const first = sizes[0];
-  const w = num("width", first.widthMm);
-  const h = num("height", first.heightMm);
-  const d = num("depth", first.depthMm);
+  const w = num2("width", first.widthMm);
+  const h = num2("height", first.heightMm);
+  const d = num2("depth", first.depthMm);
   const proto = prototypeFor(sizes, w, h, d);
   const group = new Set(template.bazis.param?.shelfGroup ?? []);
   const protoShelves = proto.panels.filter((p) => group.has(p.id)).length;
@@ -75369,8 +76849,8 @@ function wanted(template, params) {
     w,
     h,
     d,
-    shelves: num("shelves", protoShelves),
-    drawers: num("drawers", protoDrawers),
+    shelves: num2("shelves", protoShelves),
+    drawers: num2("drawers", protoDrawers),
     decor: String(params.decor ?? KASHEMIR_BOARD)
   };
 }
@@ -75428,8 +76908,8 @@ function layoutShelves(panels, ids, count) {
   const tmpl = group[0];
   const y0 = extent(bottom, 1)[1];
   const y1 = extent(top, 1)[0];
-  const t2 = tmpl.thicknessMm;
-  const gap = (y1 - y0 - count * t2) / (count + 1);
+  const t4 = tmpl.thicknessMm;
+  const gap = (y1 - y0 - count * t4) / (count + 1);
   const taken = new Set(panels.map((p) => p.id));
   let next = 1;
   const freeId = () => {
@@ -75442,7 +76922,7 @@ function layoutShelves(panels, ids, count) {
     s.id = ids[i] ?? freeId();
     return s;
   });
-  made.forEach((s, i) => s.position[1] = r1(y0 + (i + 1) * gap + i * t2 + t2 / 2));
+  made.forEach((s, i) => s.position[1] = r1(y0 + (i + 1) * gap + i * t4 + t4 / 2));
   const at = panels.indexOf(tmpl);
   const rest = panels.filter((p) => !ids.includes(p.id));
   rest.splice(Math.min(at, rest.length), 0, ...made);
@@ -75462,12 +76942,12 @@ function layoutDrawers(panels, count) {
   const hf = (hi - lo - (count - 1) * gap) / count;
   const made = [];
   for (let i = 0; i < count; i++) {
-    const base = lo + i * (hf + gap);
+    const base2 = lo + i * (hf + gap);
     for (const part2 of proto) {
       const p = copy2(part2);
       p.id = part2.id.replace(DRAWER_ID, `$1${i + 1}$3`);
       const [a, b] = extent(part2, 1);
-      const bottom = base + (a - f0);
+      const bottom = base2 + (a - f0);
       const f = fieldsOf(part2);
       if (f && f[1] !== "thicknessMm") {
         const height = part2.role === "drawer_front" ? hf : hf - (f1 - f0 - (b - a));
@@ -75588,7 +77068,7 @@ var DESK_GENERATOR = "desk-v1";
 function n(template, name) {
   return getNumberConstant(template, name);
 }
-function materialIssues(template, p, catalog) {
+function materialIssues2(template, p, catalog) {
   const issues = [];
   for (const def of template.parameters) {
     if (!def.materialKinds) continue;
@@ -75610,7 +77090,7 @@ function build(template, p, catalog) {
   const corpus = String(p.corpusMaterial);
   const frame = String(p.frameColor);
   const tt = getMaterial(catalog, top)?.thicknessMm ?? 22;
-  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
+  const t4 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
   const band = {
     bandId: getStringConstant(template, "edgeBandId"),
     thicknessMm: n(template, "edgeBandThicknessMm")
@@ -75674,13 +77154,13 @@ function build(template, p, catalog) {
     );
   }
   if (legs === "ldsp" && lester) {
-    panels.push(...lesterLegs(template, W, D, t2, under, corpus));
+    panels.push(...lesterLegs(template, W, D, t4, under, corpus));
   } else if (legs === "ldsp") {
     const inset = n(template, "legDepthInsetMm");
     const legD = D - 2 * inset;
     for (const [id, x] of [
-      ["leg-left", t2 / 2],
-      ["leg-right", W - t2 / 2]
+      ["leg-left", t4 / 2],
+      ["leg-right", W - t4 / 2]
     ]) {
       panels.push(
         part({
@@ -75688,7 +77168,7 @@ function build(template, p, catalog) {
           role: "leg",
           lengthMm: under,
           widthMm: legD,
-          thicknessMm: t2,
+          thicknessMm: t4,
           material: corpus,
           position: [x, under / 2, D / 2],
           rotation: ROT_SIDE,
@@ -75704,11 +77184,11 @@ function build(template, p, catalog) {
       part({
         id: "modesty",
         role: "modesty",
-        lengthMm: W - 2 * t2,
+        lengthMm: W - 2 * t4,
         widthMm: mh,
-        thicknessMm: t2,
+        thicknessMm: t4,
         material: corpus,
-        position: [W / 2, under - mh / 2, mz + t2 / 2],
+        position: [W / 2, under - mh / 2, mz + t4 / 2],
         rotation: ROT_FRONT,
         banding: "front",
         band,
@@ -75760,7 +77240,7 @@ function build(template, p, catalog) {
   };
   return { panels, dimensions, legs, under };
 }
-function lesterLegs(template, W, D, t2, under, corpus) {
+function lesterLegs(template, W, D, t4, under, corpus) {
   const inset = n(template, "legDepthInsetMm");
   const pad = n(template, "footPadMm");
   const thin = {
@@ -75784,9 +77264,9 @@ function lesterLegs(template, W, D, t2, under, corpus) {
           role: "leg",
           lengthMm: legH,
           widthMm: legD,
-          thicknessMm: t2,
+          thicknessMm: t4,
           material: corpus,
-          position: [x02 + dir * (layer * t2 + t2 / 2), pad + legH / 2, D / 2],
+          position: [x02 + dir * (layer * t4 + t4 / 2), pad + legH / 2, D / 2],
           rotation: ROT_SIDE,
           // the thickening layer carries the band over both boards (front and back)
           banding: layer === 1 ? "front" : "none",
@@ -75804,7 +77284,7 @@ function lesterLegs(template, W, D, t2, under, corpus) {
       );
     }
   }
-  const x0 = inset + 2 * t2;
+  const x0 = inset + 2 * t4;
   const width = W - 2 * x0;
   const back = n(template, "modestyBackInsetMm");
   const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
@@ -75820,12 +77300,12 @@ function lesterLegs(template, W, D, t2, under, corpus) {
         role: "modesty",
         lengthMm: width,
         widthMm: h,
-        thicknessMm: t2,
+        thicknessMm: t4,
         material: corpus,
         position: [
           W / 2,
           under - h / 2,
-          front ? D - back - (layers - 1 - i) * t2 - t2 / 2 : back + i * t2 + t2 / 2
+          front ? D - back - (layers - 1 - i) * t4 - t4 / 2 : back + i * t4 + t4 / 2
         ],
         rotation: ROT_FRONT,
         banding: "front",
@@ -75845,7 +77325,7 @@ function wideBand(template) {
 function validateDesk(params, template, catalog) {
   const resolved = resolveParams(template, params);
   if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const mat = materialIssues(template, resolved.params, catalog);
+  const mat = materialIssues2(template, resolved.params, catalog);
   if (mat.length > 0) return [...resolved.issues, ...mat];
   const issues = [...resolved.issues];
   const p = resolved.params;
@@ -75888,7 +77368,7 @@ var SAME = "same_as_corpus";
 function n2(template, name) {
   return getNumberConstant(template, name);
 }
-function materialIssues2(template, p, catalog) {
+function materialIssues3(template, p, catalog) {
   const issues = [];
   for (const def of template.parameters) {
     if (!def.materialKinds) continue;
@@ -75905,21 +77385,21 @@ function layoutOf(template, p, catalog) {
   const corpus = String(p.corpusMaterial);
   const front = p.doorMaterial === SAME ? corpus : String(p.doorMaterial);
   const back = getStringConstant(template, "backMaterial");
-  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
-  const frontT = getMaterial(catalog, front)?.thicknessMm ?? t2;
+  const t4 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
+  const frontT = getMaterial(catalog, front)?.thicknessMm ?? t4;
   const backT = getMaterial(catalog, back)?.thicknessMm ?? 3;
-  const base = p.base === "plinth" ? "plinth" : "castors";
-  const baseH = base === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
+  const base2 = p.base === "plinth" ? "plinth" : "castors";
+  const baseH = base2 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
   const D = Number(p.depth);
   return {
     W: Number(p.width),
     H: Number(p.height),
     D,
-    t: t2,
+    t: t4,
     frontT,
     backT,
     baseH,
-    base,
+    base: base2,
     carcassDepth: D - backT - frontT - n2(template, "frontGapMm"),
     corpus,
     front,
@@ -76214,7 +77694,7 @@ function buildLester(template, L) {
     thicknessMm: n2(template, "edgeBandMidMm")
   };
   const none = { bandId: null, thicknessMm: null };
-  const { W, H, D, t: t2, frontT } = L;
+  const { W, H, D, t: t4, frontT } = L;
   const sideIn = n2(template, "sideInsetMm");
   const sideRear = n2(template, "sideRearInsetMm");
   const backRear = n2(template, "backRearInsetMm");
@@ -76222,11 +77702,11 @@ function buildLester(template, L) {
   const frontFace = D - over;
   const zFront = frontFace - frontT;
   const sideD = zFront - sideRear;
-  const y0 = L.baseH + t2;
-  const y1 = H - t2;
+  const y0 = L.baseH + t4;
+  const y1 = H - t4;
   const sideH = y1 - y0;
-  const innerW = W - 2 * sideIn - 2 * t2;
-  const xIn = sideIn + t2;
+  const innerW = W - 2 * sideIn - 2 * t4;
+  const xIn = sideIn + t4;
   const banded = (b, sides) => {
     const e = { front: { ...none }, back: { ...none }, left: { ...none }, right: { ...none } };
     for (const k of sides) e[k] = { ...b };
@@ -76241,9 +77721,9 @@ function buildLester(template, L) {
         role: "bottom",
         lengthMm: W,
         widthMm: D,
-        thicknessMm: t2,
+        thicknessMm: t4,
         material: L.corpus,
-        position: [W / 2, L.baseH + t2 / 2, D / 2],
+        position: [W / 2, L.baseH + t4 / 2, D / 2],
         rotation: ROT_FLAT
       },
       all4
@@ -76254,9 +77734,9 @@ function buildLester(template, L) {
         role: "top",
         lengthMm: W,
         widthMm: D,
-        thicknessMm: t2,
+        thicknessMm: t4,
         material: L.corpus,
-        position: [W / 2, H - t2 / 2, D / 2],
+        position: [W / 2, H - t4 / 2, D / 2],
         rotation: ROT_FLAT
       },
       all4
@@ -76268,10 +77748,10 @@ function buildLester(template, L) {
           role: "side",
           lengthMm: sideH,
           widthMm: sideD,
-          thicknessMm: t2,
+          thicknessMm: t4,
           material: L.corpus,
           position: [
-            s === "left" ? sideIn + t2 / 2 : W - sideIn - t2 / 2,
+            s === "left" ? sideIn + t4 / 2 : W - sideIn - t4 / 2,
             y0 + sideH / 2,
             sideRear + sideD / 2
           ],
@@ -76286,9 +77766,9 @@ function buildLester(template, L) {
         role: "back",
         lengthMm: innerW,
         widthMm: sideH,
-        thicknessMm: t2,
+        thicknessMm: t4,
         material: L.corpus,
-        position: [W / 2, y0 + sideH / 2, backRear + t2 / 2],
+        position: [W / 2, y0 + sideH / 2, backRear + t4 / 2],
         rotation: ROT_FRONT
       },
       banded(thick, [])
@@ -76296,8 +77776,8 @@ function buildLester(template, L) {
   ];
   if (L.base === "plinth") {
     for (const [id, z] of [
-      ["plinth-front", zFront - 20 - t2 / 2],
-      ["plinth-back", sideRear + t2 / 2]
+      ["plinth-front", zFront - 20 - t4 / 2],
+      ["plinth-back", sideRear + t4 / 2]
     ]) {
       panels.push(
         board(
@@ -76306,7 +77786,7 @@ function buildLester(template, L) {
             role: "plinth",
             lengthMm: innerW,
             widthMm: L.baseH,
-            thicknessMm: t2,
+            thicknessMm: t4,
             material: L.corpus,
             position: [W / 2, L.baseH / 2, z],
             rotation: ROT_FRONT
@@ -76361,10 +77841,10 @@ function buildLester(template, L) {
           id: "s1-shelf-1",
           role: "shelf",
           lengthMm: innerW,
-          widthMm: zFront - 1 - (backRear + t2),
-          thicknessMm: t2,
+          widthMm: zFront - 1 - (backRear + t4),
+          thicknessMm: t4,
           material: L.corpus,
-          position: [W / 2, half((y0 + y1) / 2), (backRear + t2 + zFront - 1) / 2],
+          position: [W / 2, half((y0 + y1) / 2), (backRear + t4 + zFront - 1) / 2],
           rotation: ROT_FLAT
         },
         banded(mid, ["front"])
@@ -76375,7 +77855,7 @@ function buildLester(template, L) {
     const clearance = n2(template, "drawerSlideClearanceMm");
     const boxW = innerW - 2 * clearance;
     const boxH = n2(template, "drawerBoxHeightMm");
-    const len = slide(template, zFront - (backRear + t2) - n2(template, "drawerBackClearanceMm"));
+    const len = slide(template, zFront - (backRear + t4) - n2(template, "drawerBackClearanceMm"));
     const hdf = L.backT;
     const grooved = template.constructionRules.some((r) => r.id === "drawer-bottom-in-grooves");
     const bottom = grooved ? {
@@ -76419,10 +77899,10 @@ function buildLester(template, L) {
               role: "drawer_side",
               lengthMm: boxH,
               widthMm: len,
-              thicknessMm: t2,
+              thicknessMm: t4,
               material: L.corpus,
               position: [
-                s === "left" ? xIn + clearance + t2 / 2 : xIn + clearance + boxW - t2 / 2,
+                s === "left" ? xIn + clearance + t4 / 2 : xIn + clearance + boxW - t4 / 2,
                 by,
                 zBox
               ],
@@ -76435,11 +77915,11 @@ function buildLester(template, L) {
           {
             id: `${id}-back`,
             role: "drawer_back",
-            lengthMm: boxW - 2 * t2,
+            lengthMm: boxW - 2 * t4,
             widthMm: boxH - n2(template, "drawerBackLowerMm"),
-            thicknessMm: t2,
+            thicknessMm: t4,
             material: L.corpus,
-            position: [W / 2, by + n2(template, "drawerBackLowerMm") / 2, zFront - len + t2 / 2],
+            position: [W / 2, by + n2(template, "drawerBackLowerMm") / 2, zFront - len + t4 / 2],
             rotation: ROT_FRONT
           },
           banded(mid, ["front"])
@@ -76448,7 +77928,7 @@ function buildLester(template, L) {
           ...part({
             id: `${id}-bottom`,
             role: "drawer_bottom",
-            lengthMm: boxW - 2 * t2 + 2 * n2(template, "drawerBottomGrooveMm"),
+            lengthMm: boxW - 2 * t4 + 2 * n2(template, "drawerBottomGrooveMm"),
             widthMm: bottom.depthMm,
             thicknessMm: hdf,
             material: L.back,
@@ -76466,7 +77946,7 @@ function buildLester(template, L) {
     index: 0,
     innerWidthMm: innerW,
     innerHeightMm: sideH,
-    innerDepthMm: zFront - (backRear + t2),
+    innerDepthMm: zFront - (backRear + t4),
     xStartMm: xIn,
     doorType: L.layout === "door_shelf" ? "single_left" : "none",
     preset: L.layout === "door_shelf" ? "shelves" : "drawers_shelves",
@@ -76482,7 +77962,7 @@ function buildLester(template, L) {
     depthMm: D,
     carcassHeightMm: sideH,
     carcassDepthMm: sideD,
-    backThicknessMm: t2,
+    backThicknessMm: t4,
     doorThicknessMm: frontT,
     doorGapFrontMm: 0,
     plinthHeightMm: L.baseH
@@ -76492,7 +77972,7 @@ function buildLester(template, L) {
 function validatePedestal(params, template, catalog) {
   const resolved = resolveParams(template, params);
   if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const mat = materialIssues2(template, resolved.params, catalog);
+  const mat = materialIssues3(template, resolved.params, catalog);
   if (mat.length > 0) return [...resolved.issues, ...mat];
   const L = layoutOf(template, resolved.params, catalog);
   const issues = [...resolved.issues];
@@ -94038,6 +95518,9 @@ var FAMILY_MODELS = [
   const versions = BAZIS_ARCHIVE[id];
   return versions[Object.keys(versions).sort().at(-1)];
 });
+function currentTemplate(id) {
+  return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
+}
 var FAMILY_BOARDS = /* @__PURE__ */ new Set([
   ...FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material))),
   ...FAMILY_MODELS.flatMap(
@@ -94112,18 +95595,1269 @@ var TEMPLATE_CATALOG = {
   "0.16.0": materialsV1_1.catalogVersion
 };
 
+// ../../packages/engine/src/extension.ts
+var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
+var PARAM_USAGE = {
+  corpusMaterial: "corpus",
+  doorMaterial: "door",
+  topMaterial: "top"
+};
+var fitsUsage = (m, usage) => m.usage.includes(usage) || usage === "top" && m.usage.includes("corpus");
+var BRAND_PARAM = {
+  hinge: "hingeBrand",
+  slide: "slideBrand"
+};
+var cloneBrands = (b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, { ...v }]));
+var current2 = EMPTY_EXTENSION;
+var materialById = /* @__PURE__ */ new Map();
+var baseOptions = /* @__PURE__ */ new WeakMap();
+var baseValues = /* @__PURE__ */ new WeakMap();
+var isDecorBoard = (m) => m !== void 0 && m.kind === "ldsp" && m.thicknessMm === 16;
+function sizesWithin(def, values) {
+  const ok = values.filter(
+    (v) => Number.isInteger(v) && (def.min === void 0 || v >= def.min) && (def.max === void 0 || v <= def.max)
+  );
+  return [...new Set(ok)].sort((a, b) => a - b);
+}
+var base = null;
+function toMaterial(m) {
+  return {
+    id: m.id,
+    kind: m.kind,
+    decorName: m.name,
+    code: m.code,
+    thicknessMm: m.thicknessMm,
+    colorHex: m.colorHex,
+    group: m.group,
+    textureUrl: null,
+    customerVisible: m.visible,
+    unconfirmed: false,
+    note: m.note ? `D-20 (admin): ${m.note}` : "D-20: added on the admin page"
+  };
+}
+function applyCatalogExtension(ext) {
+  current2 = ext;
+  materialById.clear();
+  for (const m of ext.materials) materialById.set(m.id, toMaterial(m));
+  setMaterialFallback((id) => materialById.get(id));
+  base ??= { items: hardwareV1.items.slice(), brands: cloneBrands(hardwareV1.brands) };
+  for (const template of Object.values(PRODUCT_TEMPLATES)) {
+    for (const def of template.parameters) {
+      if (def.type !== "enum" || !def.options) continue;
+      const usage = PARAM_USAGE[def.key];
+      const kind = Object.keys(BRAND_PARAM).find(
+        (k) => BRAND_PARAM[k] === def.key
+      );
+      if (!usage && !kind) continue;
+      if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
+      const own = baseOptions.get(def);
+      const extra = usage ? ext.materials.filter((m) => fitsUsage(m, usage) && (def.materialKinds ?? []).includes(m.kind)).map((m) => m.id) : ext.hardware.filter((h) => h.kind === kind).map((h) => h.brandKey);
+      def.options = [
+        ...own,
+        ...extra.filter((x) => !own.includes(x))
+      ];
+    }
+  }
+  setCollections(ext.collections);
+  for (const model of FAMILY_MODELS) {
+    const mine = ext.collections?.[model.bazis.family];
+    for (const def of model.parameters) {
+      if (def.key === "decor" && def.options) {
+        if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
+        const own = baseOptions.get(def);
+        const extra = [
+          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m))).map((m) => m.id),
+          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id)))
+        ];
+        def.options = [
+          ...own,
+          ...[...new Set(extra)].filter((x) => !own.includes(x))
+        ];
+      }
+      if (def.type === "int" && def.customerValues) {
+        if (!baseValues.has(def)) baseValues.set(def, def.customerValues.slice());
+        const values = mine?.sizes?.[model.templateId]?.[def.key];
+        def.customerValues = values ? sizesWithin(def, values) : baseValues.get(def).slice();
+      }
+    }
+  }
+  hardwareV1.items.length = 0;
+  hardwareV1.items.push(...base.items);
+  hardwareV1.brands = cloneBrands(base.brands);
+  for (const h of ext.hardware) {
+    hardwareV1.items.push({
+      id: h.id,
+      kind: h.kind,
+      brand: h.brand,
+      nameKey: `${h.brand} ${h.model}`,
+      softClose: h.softClose,
+      unit: h.kind === "slide" ? "pair" : "pcs",
+      unconfirmed: false
+    });
+    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+  }
+}
+
 // server/assemblyPdf.ts
 var import_pdf_lib2 = __toESM(require_cjs(), 1);
+
+// src/i18n/ru.ts
+var ru = {
+  "app.brand": "Dafna",
+  "app.title": "\u041A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0442\u043E\u0440 \u0448\u043A\u0430\u0444\u0430",
+  "lang.label": "\u042F\u0437\u044B\u043A",
+  "lang.uz": "O'zbekcha",
+  "lang.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "theme.dark": "\u0422\u0451\u043C\u043D\u0430\u044F \u0442\u0435\u043C\u0430",
+  "mode.staff": "\u0420\u0435\u0436\u0438\u043C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430",
+  "step.size": "\u041C\u0435\u0441\u0442\u043E",
+  "step.color": "\u0426\u0432\u0435\u0442",
+  "step.interior": "\u0412\u043D\u0443\u0442\u0440\u0438",
+  "step.doors": "\u0414\u0432\u0435\u0440\u0438",
+  "step.hardware": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B",
+  "step.review": "\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440",
+  "step.comingSoon": "\u0421\u043A\u043E\u0440\u043E",
+  "start.title": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0448\u043A\u0430\u0444",
+  "start.hint": "\u041D\u0430\u0447\u043D\u0438\u0442\u0435 \u0441 \u0433\u043E\u0442\u043E\u0432\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438 \u2014 \u043F\u043E\u0442\u043E\u043C \u0438\u0437\u043C\u0435\u043D\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440, \u0446\u0432\u0435\u0442 \u0438 \u043D\u0430\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435.",
+  "start.choose": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C",
+  "start.scratch": "\u041D\u0430\u0447\u0430\u0442\u044C \u0441 \u043D\u0443\u043B\u044F",
+  "model.compact": "\u041A\u043E\u043C\u043F\u0430\u043A\u0442",
+  "model.classic": "\u041A\u043B\u0430\u0441\u0441\u0438\u043A",
+  "model.wide": "\u0428\u0438\u0440\u043E\u043A\u0438\u0439",
+  "model.large": "\u0411\u043E\u043B\u044C\u0448\u043E\u0439",
+  "step.size.title": "\u0413\u0434\u0435 \u0431\u0443\u0434\u0435\u0442 \u0441\u0442\u043E\u044F\u0442\u044C \u0448\u043A\u0430\u0444?",
+  "step.size.hint": "\u0418\u0437\u043C\u0435\u0440\u044C\u0442\u0435 \u0448\u0438\u0440\u0438\u043D\u0443 \u0441\u0442\u0435\u043D\u044B",
+  "step.color.title": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442",
+  "step.color.hint": "\u0426\u0432\u0435\u0442 \u0448\u043A\u0430\u0444\u0430 \u0438 \u0434\u0432\u0435\u0440\u0435\u0439.",
+  "step.interior.title": "\u0427\u0442\u043E \u0431\u0443\u0434\u0435\u0442\u0435 \u0445\u0440\u0430\u043D\u0438\u0442\u044C?",
+  "step.interior.hint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0447\u0430\u0441\u0442\u044C (\u0438\u043B\u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043C\u043E\u0434\u0435\u043B\u044C), \u0437\u0430\u0442\u0435\u043C \u0447\u0442\u043E \u0432 \u043D\u0435\u0439 \u0445\u0440\u0430\u043D\u0438\u0442\u044C.",
+  "step.doors.title": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u0432\u0435\u0440\u0438",
+  "step.doors.hint": "\u0422\u0438\u043F \u0434\u0432\u0435\u0440\u0435\u0439 \u0434\u043B\u044F \u0432\u0441\u0435\u0445 \u0441\u0435\u043A\u0446\u0438\u0439. \u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0434\u0432\u0435\u0440\u0438, \u0447\u0442\u043E\u0431\u044B \u0443\u0432\u0438\u0434\u0435\u0442\u044C \u0441\u0435\u043A\u0446\u0438\u0438.",
+  "present.title": "\u041E\u0442\u043B\u0438\u0447\u043D\u044B\u0439 \u0432\u044B\u0431\u043E\u0440!",
+  "present.subtitle": "\u0412\u044B \u0443\u0441\u043F\u0435\u0448\u043D\u043E \u0441\u043E\u0437\u0434\u0430\u043B\u0438 \u0434\u0438\u0437\u0430\u0439\u043D \u0441\u0432\u043E\u0435\u0433\u043E \u0448\u043A\u0430\u0444\u0430.",
+  "present.subtitle.pedestal": "\u0412\u044B \u0443\u0441\u043F\u0435\u0448\u043D\u043E \u0441\u043E\u0437\u0434\u0430\u043B\u0438 \u0434\u0438\u0437\u0430\u0439\u043D \u0441\u0432\u043E\u0435\u0439 \u0442\u0443\u043C\u0431\u044B.",
+  "present.subtitle.desk": "\u0412\u044B \u0443\u0441\u043F\u0435\u0448\u043D\u043E \u0441\u043E\u0437\u0434\u0430\u043B\u0438 \u0434\u0438\u0437\u0430\u0439\u043D \u0441\u0432\u043E\u0435\u0433\u043E \u0441\u0442\u043E\u043B\u0430.",
+  "present.skip": "\u041F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C",
+  "present.corpus": "\u041A\u043E\u0440\u043F\u0443\u0441",
+  "present.door": "\u0414\u0432\u0435\u0440\u044C",
+  "present.edit": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E",
+  "present.confirm": "\u041F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u044C \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044E",
+  "summary.title": "\u0412\u0430\u0448 \u0448\u043A\u0430\u0444",
+  "summary.size": "\u0420\u0430\u0437\u043C\u0435\u0440",
+  "summary.sectionsRow": "\u0421\u0435\u043A\u0446\u0438\u0438",
+  "summary.sectionsValue": "{count}: {list}",
+  "summary.change": "\u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
+  "nav.readyReview": "\u0413\u043E\u0442\u043E\u0432\u043E \u2014 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440",
+  "consultant.call": "\u041F\u043E\u0437\u0432\u0430\u0442\u044C \u043A\u043E\u043D\u0441\u0443\u043B\u044C\u0442\u0430\u043D\u0442\u0430",
+  "consultant.message": "\u041E\u0431\u0440\u0430\u0442\u0438\u0442\u0435\u0441\u044C \u043A \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0435\u043C\u0443 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0443 Dafna \u0438\u043B\u0438 \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u0435: {phone}",
+  "consultant.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "contact.title": "\u041A\u043E\u043D\u0442\u0430\u043A\u0442\u043D\u044B\u0435 \u0434\u0430\u043D\u043D\u044B\u0435",
+  "contact.subtitle": "\u041D\u0430\u0448 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0441\u0432\u044F\u0436\u0435\u0442\u0441\u044F \u0441 \u0432\u0430\u043C\u0438 \u0438 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442 \u0437\u0430\u043A\u0430\u0437.",
+  "contact.firstName": "\u0418\u043C\u044F",
+  "contact.lastName": "\u0424\u0430\u043C\u0438\u043B\u0438\u044F",
+  "contact.optional": "\u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E",
+  "contact.phone": "\u041D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430",
+  "contact.consent": "\u0421\u043E\u0433\u043B\u0430\u0441\u0435\u043D \u043D\u0430 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0443 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0445 \u0434\u0430\u043D\u043D\u044B\u0445",
+  "contact.consentMore": "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435",
+  "contact.consentTitle": "\u041E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0430 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0445 \u0434\u0430\u043D\u043D\u044B\u0445",
+  "contact.consentText": "\u0412\u0430\u0448\u0435 \u0438\u043C\u044F \u0438 \u043D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u044E\u0442\u0441\u044F Dafna \u0442\u043E\u043B\u044C\u043A\u043E \u0434\u043B\u044F \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u043D\u0438\u044F \u044D\u0442\u043E\u0439 \u0437\u0430\u044F\u0432\u043A\u0438 \u0438 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0432\u0430\u043C\u0438. (\u0422\u0435\u043A\u0441\u0442 \u0431\u0443\u0434\u0435\u0442 \u0443\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D \u044E\u0440\u0438\u0441\u0442\u043E\u043C.)",
+  "contact.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "contact.submit": "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443",
+  "contact.submitting": "\u041E\u0442\u043F\u0440\u0430\u0432\u043A\u0430\u2026",
+  "contact.back": "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043A \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438",
+  "contact.retry": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C",
+  "contact.err.firstName.required": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0438\u043C\u044F",
+  "contact.err.firstName.invalid": "\u0418\u043C\u044F \u043C\u043E\u0436\u0435\u0442 \u0441\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0431\u0443\u043A\u0432\u044B",
+  "contact.err.lastName.invalid": "\u0424\u0430\u043C\u0438\u043B\u0438\u044F \u043C\u043E\u0436\u0435\u0442 \u0441\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E \u0431\u0443\u043A\u0432\u044B",
+  "contact.err.phone.required": "\u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u043D\u043E\u043C\u0435\u0440 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430",
+  "contact.err.phone.invalid": "\u041D\u043E\u043C\u0435\u0440 \u0434\u043E\u043B\u0436\u0435\u043D \u0441\u043E\u0441\u0442\u043E\u044F\u0442\u044C \u0438\u0437 9 \u0446\u0438\u0444\u0440: 90 123 45 67",
+  "contact.err.consent.required": "\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u0435",
+  "contact.fail.network": "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u043E\u043C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "contact.fail.timeout": "\u0421\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "contact.fail.rate_limited": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u043F\u043E\u043F\u044B\u0442\u043E\u043A. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443.",
+  "contact.fail.invalid_configuration": "\u0412 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0435\u0441\u0442\u044C \u043E\u0448\u0438\u0431\u043A\u0430. \u0412\u0435\u0440\u043D\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0435\u0451.",
+  "contact.fail.generic": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438\u043B\u0438 \u043F\u043E\u0437\u043E\u0432\u0438\u0442\u0435 \u043A\u043E\u043D\u0441\u0443\u043B\u044C\u0442\u0430\u043D\u0442\u0430.",
+  "kb.next": "\u0414\u0430\u043B\u0435\u0435",
+  "kb.backspace": "\u0421\u0442\u0435\u0440\u0435\u0442\u044C",
+  "kb.space": "\u041F\u0440\u043E\u0431\u0435\u043B",
+  "kb.toCyrillic": "\u0410\u0411\u0412",
+  "kb.toLatin": "ABC",
+  "kb.label": "\u042D\u043A\u0440\u0430\u043D\u043D\u0430\u044F \u043A\u043B\u0430\u0432\u0438\u0430\u0442\u0443\u0440\u0430",
+  "submitted.title": "\u0412\u0430\u0448\u0430 \u0437\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430!",
+  "submitted.id": "\u041D\u043E\u043C\u0435\u0440 \u0437\u0430\u044F\u0432\u043A\u0438",
+  "submitted.text": "\u041D\u0430\u0448 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0441\u0432\u044F\u0436\u0435\u0442\u0441\u044F \u0441 \u0432\u0430\u043C\u0438 \u0438 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442 \u0437\u0430\u043A\u0430\u0437.",
+  "submitted.qr": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435",
+  "submitted.qrHint": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u2014 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F PDF.",
+  "submitted.finish": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
+  "submitted.countdown": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u0432\u0435\u0440\u043D\u0451\u043C\u0441\u044F \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
+  "site.contact": "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F",
+  "site.contactTitle": "\u0421\u0432\u044F\u0436\u0438\u0442\u0435\u0441\u044C \u0441 \u043D\u0430\u043C\u0438",
+  "site.contactText": "\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u043E\u043C\u043E\u0436\u0435\u0442. \u0412\u0430\u0448\u0430 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.",
+  "site.call": "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C",
+  "site.telegram": "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram",
+  "nav.nextLabel": "\u0414\u0430\u043B\u0435\u0435: {label}",
+  "submitted.openPdf": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 (PDF)",
+  "submitted.newProject": "\u041D\u0430\u0447\u0430\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0435\u043A\u0442",
+  "nav.back": "\u041D\u0430\u0437\u0430\u0434",
+  "nav.next": "\u0414\u0430\u043B\u0435\u0435",
+  "nav.nextSoon": "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0448\u0430\u0433\u0438 \u0441\u043A\u043E\u0440\u043E",
+  "param.width": "\u0428\u0438\u0440\u0438\u043D\u0430",
+  "param.height": "\u0412\u044B\u0441\u043E\u0442\u0430",
+  "param.depth": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430",
+  "param.shelfCount": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u043F\u043E\u043B\u043E\u043A",
+  "param.drawerCount": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u044F\u0449\u0438\u043A\u043E\u0432",
+  "param.sections": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0441\u0435\u043A\u0446\u0438\u0439",
+  "param.corpusMaterial": "\u0426\u0432\u0435\u0442 \u043A\u043E\u0440\u043F\u0443\u0441\u0430",
+  "param.doorMaterial": "\u0426\u0432\u0435\u0442 \u0434\u0432\u0435\u0440\u0435\u0439",
+  "param.backPanel": "\u0417\u0430\u0434\u043D\u044F\u044F \u0441\u0442\u0435\u043D\u043A\u0430",
+  "param.base": "\u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435",
+  "param.plinthHeight": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0446\u043E\u043A\u043E\u043B\u044F",
+  "param.plinthRecess": "\u041E\u0442\u0441\u0442\u0443\u043F \u0446\u043E\u043A\u043E\u043B\u044F",
+  "param.doors": "\u0414\u0432\u0435\u0440\u0438",
+  "param.doorSection": "\u0414\u0432\u0435\u0440\u044C \u0441\u0435\u043A\u0446\u0438\u0438 {n}",
+  "param.interior": "\u041D\u0430\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435 \u0441\u0435\u043A\u0446\u0438\u0438 {n}",
+  "option.sections.auto": "\u0410\u0432\u0442\u043E",
+  "option.backPanel.none": "\u041D\u0435\u0442",
+  "option.backPanel.hdf_overlay": "\u0425\u0414\u0424 (\u043D\u0430\u043A\u043B\u0430\u0434\u043D\u0430\u044F)",
+  "option.base.plinth": "\u0421 \u0446\u043E\u043A\u043E\u043B\u0435\u043C",
+  "option.base.feet": "\u041D\u0430 \u043D\u043E\u0436\u043A\u0430\u0445",
+  "option.base.none": "\u0411\u0435\u0437 \u0446\u043E\u043A\u043E\u043B\u044F",
+  "param.carcasses": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u043A\u043E\u0440\u043F\u0443\u0441\u043E\u0432",
+  "option.carcasses.auto": "\u0410\u0432\u0442\u043E (2 \u0448\u0442. \u043E\u0442 160 \u0441\u043C)",
+  "option.carcasses.1": "1 \u043A\u043E\u0440\u043F\u0443\u0441",
+  "option.carcasses.2": "2 \u043A\u043E\u0440\u043F\u0443\u0441\u0430",
+  "option.doorMount.overlay": "\u041D\u0430\u043A\u043B\u0430\u0434\u043D\u044B\u0435",
+  "option.doorMount.inset": "\u0412\u043A\u043B\u0430\u0434\u043D\u044B\u0435",
+  "option.doors.none": "\u0411\u0435\u0437 \u0434\u0432\u0435\u0440\u0435\u0439",
+  "option.doors.all_single": "\u041E\u0434\u043D\u043E\u0441\u0442\u0432\u043E\u0440\u0447\u0430\u0442\u044B\u0435",
+  "option.doors.auto": "\u0410\u0432\u0442\u043E",
+  "option.doorSection.preset": "\u041A\u0430\u043A \u0443 \u0432\u0441\u0435\u0445",
+  "option.doorSection.none": "\u041D\u0435\u0442",
+  "option.doorSection.single_left": "\u041F\u0435\u0442\u043B\u0438 \u0441\u043B\u0435\u0432\u0430",
+  "option.doorSection.single_right": "\u041F\u0435\u0442\u043B\u0438 \u0441\u043F\u0440\u0430\u0432\u0430",
+  "option.doorSection.double": "\u0414\u0432\u0443\u0441\u0442\u0432\u043E\u0440\u0447\u0430\u0442\u0430\u044F",
+  "option.interior.auto": "\u0410\u0432\u0442\u043E",
+  "option.interior.empty": "\u041F\u0443\u0441\u0442\u043E",
+  "option.interior.shelves": "\u041F\u043E\u043B\u043A\u0438",
+  "option.interior.rail": "\u0428\u0442\u0430\u043D\u0433\u0430",
+  "option.interior.rail_shelf": "\u0428\u0442\u0430\u043D\u0433\u0430 + \u043F\u043E\u043B\u043A\u0430",
+  "option.interior.drawers_shelves": "\u042F\u0449\u0438\u043A\u0438 + \u043F\u043E\u043B\u043A\u0438",
+  "option.interior.rail_drawers": "\u0428\u0442\u0430\u043D\u0433\u0430 + \u044F\u0449\u0438\u043A\u0438",
+  "option.interior.long_hang": "\u0414\u043B\u0438\u043D\u043D\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430",
+  "option.interior.short_hang": "\u041A\u043E\u0440\u043E\u0442\u043A\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430 + \u043F\u043E\u043B\u043A\u0438",
+  "option.interior.short_hang_drawers": "\u041A\u043E\u0440\u043E\u0442\u043A\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430 + \u044F\u0449\u0438\u043A\u0438",
+  "option.interior.books_lower": "\u041D\u0438\u0436\u043D\u0438\u0435 \u0434\u0432\u0435\u0440\u0438 + \u043F\u043E\u043B\u043A\u0438 \u0434\u043B\u044F \u043A\u043D\u0438\u0433 \u0438 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u043E\u0432",
+  "creason.DRAWER_TOO_HIGH": "\u042F\u0449\u0438\u043A \u043E\u043A\u0430\u0436\u0435\u0442\u0441\u044F \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0432\u044B\u0441\u043E\u043A\u043E",
+  "c.depthHang": "\u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B \u043D\u0430 \u0432\u0435\u0448\u0430\u043B\u043A\u0430\u0445",
+  "c.depthShallow": "\u0443\u0437\u043A\u043E\u0435 \u043C\u0435\u0441\u0442\u043E: \u043F\u043E\u043B\u043A\u0438 \u0438 \u044F\u0449\u0438\u043A\u0438",
+  "interior.sections": "\u0421\u0435\u043A\u0446\u0438\u044F",
+  "interior.section": "\u0421\u0435\u043A\u0446\u0438\u044F {n}",
+  "interior.applyAll": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E \u0432\u0441\u0435\u043C \u0441\u0435\u043A\u0446\u0438\u044F\u043C",
+  "interior.skipped": "\u041D\u0435 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E \u043A \u0441\u0435\u043A\u0446\u0438\u044F\u043C {sections}: {reason}",
+  "interior.details": "\u0421\u0435\u043A\u0446\u0438\u044F {n}: \u0434\u0435\u0442\u0430\u043B\u0438",
+  "interior.details.shelves": "\u041F\u043E\u043B\u043A\u0438 ({count}), \u043D\u0438\u0436\u043D\u044F\u044F \u0433\u0440\u0430\u043D\u044C: {positions} \u043C\u043C",
+  "interior.details.rail": "\u041E\u0441\u044C \u0448\u0442\u0430\u043D\u0433\u0438: {y} \u043C\u043C, \u0432\u044B\u0441\u043E\u0442\u0430 \u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B: {h} \u043C\u043C",
+  "interior.details.drawer": "\u042F\u0449\u0438\u043A {y} \u043C\u043C: \u0444\u0430\u0441\u0430\u0434 {fw} \xD7 {fh}, \u043A\u043E\u0440\u043E\u0431 {bw} \xD7 {bh} \xD7 {bd} \u043C\u043C",
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
+  "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
+  "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
+  "decor.whitePremium": "\u0411\u0435\u043B\u044B\u0439 \u043F\u0440\u0435\u043C\u0438\u0443\u043C",
+  "decor.alabasterWhite": "\u0410\u043B\u0435\u0431\u0430\u0441\u0442\u0440 \u0431\u0435\u043B\u044B\u0439",
+  "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
+  "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
+  "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",
+  "decor.anthraciteGrey": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442 \u0441\u0435\u0440\u044B\u0439",
+  "decor.smokyBlue": "\u0421\u0438\u043D\u0438\u0439 \u0434\u044B\u043C\u0447\u0430\u0442\u044B\u0439",
+  "decor.stoneGreen": "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.redBrown": "\u041A\u0440\u0430\u0441\u043D\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439",
+  "decor.red": "\u041A\u0440\u0430\u0441\u043D\u044B\u0439",
+  "decor.mapleChampagne": "\u041A\u043B\u0451\u043D \u0441\u0430\u0445\u0430\u0440\u043D\u044B\u0439 \u0448\u0430\u043C\u043F\u0430\u043D\u044C",
+  "decor.hickoryNatural": "\u0413\u0438\u043A\u043E\u0440\u0438 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakWotan": "\u0414\u0443\u0431 \u0412\u043E\u0442\u0430\u043D",
+  "decor.walnutCarini": "\u041E\u0440\u0435\u0445 \u041A\u0430\u0440\u0438\u043D\u0438",
+  "decor.oakDavosTruffle": "\u0414\u0443\u0431 \u0414\u0430\u0432\u043E\u0441 \u0442\u0440\u044E\u0444\u0435\u043B\u044C",
+  "decor.oakHantonDark": "\u0414\u0443\u0431 \u0425\u0430\u043D\u0442\u043E\u043D \u0442\u0451\u043C\u043D\u044B\u0439",
+  "decor.oakThermo": "\u0414\u0443\u0431 \u0422\u0435\u0440\u043C\u043E",
+  "decor.oakCasellaLight": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakCasellaNatural": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakShermanCognac": "\u0414\u0443\u0431 \u0428\u0435\u0440\u043C\u0430\u043D \u043A\u043E\u043D\u044C\u044F\u043A",
+  "decor.oakGladstoneTobacco": "\u0414\u0443\u0431 \u0413\u043B\u0430\u0434\u0441\u0442\u043E\u0443\u043D \u0442\u0430\u0431\u0430\u043A",
+  "color.group.plain": "\u041E\u0434\u043D\u043E\u0442\u043E\u043D\u043D\u044B\u0435",
+  "color.group.wood": "\u0414\u0435\u0440\u0435\u0432\u043E",
+  "color.doorOnly": "\u0442\u043E\u043B\u044C\u043A\u043E \u0444\u0430\u0441\u0430\u0434",
+  "color.sameAsCorpus": "\u041A\u0430\u043A \u043A\u043E\u0440\u043F\u0443\u0441",
+  "reason.DOOR_TOO_WIDE": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0448\u0438\u0440\u043E\u043A\u0430\u044F \u0441\u0442\u0432\u043E\u0440\u043A\u0430",
+  "reason.RAIL_DEPTH_SHORT": "\u041C\u0430\u043B\u0430 \u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0434\u043B\u044F \u0448\u0442\u0430\u043D\u0433\u0438",
+  "reason.RAIL_HEIGHT_SHORT": "\u041C\u0430\u043B\u0430 \u0432\u044B\u0441\u043E\u0442\u0430 \u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B",
+  "reason.DRAWER_SECTION_TOO_WIDE": "\u0421\u0435\u043A\u0446\u0438\u044F \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0448\u0438\u0440\u043E\u043A\u0430\u044F \u0434\u043B\u044F \u044F\u0449\u0438\u043A\u043E\u0432",
+  "reason.SHELF_SPAN": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0448\u0438\u0440\u043E\u043A\u043E \u0434\u043B\u044F \u043F\u043E\u043B\u043A\u0438",
+  "reason.default": "\u041D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043F\u0440\u0438 \u044D\u0442\u043E\u043C \u0440\u0430\u0437\u043C\u0435\u0440\u0435",
+  "toast.autoReset": "{param}: \xAB{from}\xBB \u2192 \xAB{to}\xBB. \u041F\u0440\u0438\u0447\u0438\u043D\u0430: {reason}.",
+  "toast.dismiss": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "control.decrease": "\u0423\u043C\u0435\u043D\u044C\u0448\u0438\u0442\u044C",
+  "control.outOfRange": "{label}: \u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u043E {min}\u2013{max} {unit}. {typed} \u043D\u0435 \u043F\u0440\u0438\u043D\u044F\u0442\u043E, \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u043E {applied} {unit}.",
+  "control.increase": "\u0423\u0432\u0435\u043B\u0438\u0447\u0438\u0442\u044C",
+  "unit.mm": "\u043C\u043C",
+  "unit.cm": "\u0441\u043C",
+  "summary.overall": "\u0413\u0430\u0431\u0430\u0440\u0438\u0442\u044B",
+  "summary.sections": "\u0421\u0435\u043A\u0446\u0438\u0439: {count}",
+  "viewer.hint": "\u041E\u0434\u0438\u043D \u043F\u0430\u043B\u0435\u0446 \u2014 \u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \xB7 \u0414\u0432\u0430 \u043F\u0430\u043B\u044C\u0446\u0430 \u2014 \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \xB7 \u0414\u0432\u043E\u0439\u043D\u043E\u0435 \u043A\u0430\u0441\u0430\u043D\u0438\u0435 \u2014 \u0446\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "viewer.reframe": "\u0426\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "viewer.invalid": "\u041C\u043E\u0434\u0435\u043B\u044C \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0430 \u2014 \u0438\u0441\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B",
+  "viewer.doorsOpen": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u0432\u0435\u0440\u0438",
+  "viewer.doorsClose": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u0434\u0432\u0435\u0440\u0438",
+  "idle.title": "\u0412\u044B \u0435\u0449\u0451 \u0437\u0434\u0435\u0441\u044C?",
+  "idle.text": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u0431\u0443\u0434\u0435\u0442 \u0443\u0434\u0430\u043B\u0435\u043D\u0430 \u0438 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F \u043D\u0430\u0447\u0430\u043B\u044C\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D.",
+  "idle.stay": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
+  "pin.title": "\u0412\u0445\u043E\u0434 \u0434\u043B\u044F \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430",
+  "pin.ok": "\u0412\u043E\u0439\u0442\u0438",
+  "pin.cancel": "\u041E\u0442\u043C\u0435\u043D\u0430",
+  "pin.login": "\u041B\u043E\u0433\u0438\u043D",
+  "pin.password": "\u041F\u0430\u0440\u043E\u043B\u044C",
+  "pin.error.wrong_login": "\u041D\u0435\u0432\u0435\u0440\u043D\u044B\u0439 \u043B\u043E\u0433\u0438\u043D \u0438\u043B\u0438 \u043F\u0430\u0440\u043E\u043B\u044C",
+  "pin.error.must_change": "\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0437\u0430\u0434\u0430\u0439\u0442\u0435 \u0441\u0432\u043E\u0439 \u043F\u0430\u0440\u043E\u043B\u044C \u043D\u0430 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0435 /manager",
+  "pin.error.rate_limited": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u043F\u043E\u043F\u044B\u0442\u043E\u043A. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0436\u0435.",
+  "pin.error.network": "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043E\u043C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "staff.exit": "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u0440\u0435\u0436\u0438\u043C\u0430 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430",
+  "staff.exitShort": "\u0412\u044B\u0439\u0442\u0438",
+  "staff.badge": "\u041D\u0435 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043D\u043E",
+  "staff.issues": "\u041E\u0448\u0438\u0431\u043A\u0438 \u0438 \u043F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0435\u043D\u0438\u044F",
+  "staff.noIssues": "\u041F\u0440\u043E\u0431\u043B\u0435\u043C \u043D\u0435\u0442",
+  "staff.download": "\u0421\u043A\u0430\u0447\u0430\u0442\u044C \u0447\u0435\u0440\u043D\u043E\u0432\u0438\u043A \u0437\u0430\u043A\u0430\u0437\u0430 (JSON)",
+  "staff.settings": "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430",
+  "staff.assumptions": "\u041D\u0435\u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043D\u043D\u044B\u0435 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0442\u0438\u0432\u043D\u044B\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u044F",
+  "staff.kind.param": "\u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440",
+  "staff.kind.constant": "\u043A\u043E\u043D\u0441\u0442\u0430\u043D\u0442\u0430",
+  "staff.kind.rule": "\u043F\u0440\u0430\u0432\u0438\u043B\u043E",
+  "staff.kind.material": "\u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B",
+  "staff.depth": "\u0417\u0430\u0434\u043D\u044F\u044F {back} + \u043A\u043E\u0440\u043F\u0443\u0441 {carcass} + \u0437\u0430\u0437\u043E\u0440 {gap} + \u0434\u0432\u0435\u0440\u044C {door} = {depth} \u043C\u043C",
+  "staff.panels": "\u0414\u0435\u0442\u0430\u043B\u0438 ({count})",
+  "staff.panel.size": "\u0414 \xD7 \u0428 \xD7 \u0422, \u043C\u043C",
+  "staff.panel.id": "ID",
+  "staff.panel.material": "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B",
+  "staff.onlyStaff": "\u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A",
+  "nav.steps": "\u0428\u0430\u0433\u0438",
+  "severity.error": "\u041E\u0448\u0438\u0431\u043A\u0430",
+  "severity.warning": "\u041F\u0440\u0435\u0434\u0443\u043F\u0440\u0435\u0436\u0434\u0435\u043D\u0438\u0435",
+  "issue.INVALID_TYPE": "{param}: \u043D\u0435\u0432\u0435\u0440\u043D\u043E\u0435 \u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435 \xAB{value}\xBB",
+  "issue.OUT_OF_RANGE": "{param}: \u0434\u043E\u043B\u0436\u043D\u043E \u0431\u044B\u0442\u044C \u0432 \u0434\u0438\u0430\u043F\u0430\u0437\u043E\u043D\u0435 {min}\u2013{max} (\u0432\u0432\u0435\u0434\u0435\u043D\u043E: {value})",
+  "issue.INVALID_OPTION": "{param}: \xAB{value}\xBB \u043D\u0435\u0434\u043E\u043F\u0443\u0441\u0442\u0438\u043C\u043E ({options})",
+  "issue.GEOMETRY_INVALID": "\u0412\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u0438\u0439 \u0440\u0430\u0437\u043C\u0435\u0440 \u043C\u0435\u043D\u044C\u0448\u0435 \u043D\u0443\u043B\u044F \u2014 \u043A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043D\u0435\u0432\u043E\u0437\u043C\u043E\u0436\u043D\u0430",
+  "issue.UNSUPPORTED_TEMPLATE": "\u0428\u0430\u0431\u043B\u043E\u043D \u043D\u0435 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044F: {generator}",
+  "issue.UNKNOWN_PARAM": "\u041D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u044B\u0439 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440: {key}",
+  "issue.SHELF_SPAN": "\u0421\u0435\u043A\u0446\u0438\u044F {sectionNumber}: \u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u044F\u044F \u0448\u0438\u0440\u0438\u043D\u0430 {innerWidthMm} \u043C\u043C \u0431\u043E\u043B\u044C\u0448\u0435 {maxMm} \u043C\u043C (\u0432\u043E\u0437\u043C\u043E\u0436\u0435\u043D \u043F\u0440\u043E\u0433\u0438\u0431 \u043F\u043E\u043B\u043A\u0438)",
+  "issue.DOOR_TOO_WIDE": "\u0421\u0435\u043A\u0446\u0438\u044F {sectionNumber}: \u0441\u0442\u0432\u043E\u0440\u043A\u0430 {leafWidthMm} \u043C\u043C \u0448\u0438\u0440\u0435 {maxMm} \u043C\u043C",
+  "issue.DOOR_TOO_HEIGHT": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0434\u0432\u0435\u0440\u0438 {doorHeightMm} \u043C\u043C \u0431\u043E\u043B\u044C\u0448\u0435 {maxMm} \u043C\u043C (\u0440\u0438\u0441\u043A \u043A\u043E\u0440\u043E\u0431\u043B\u0435\u043D\u0438\u044F)",
+  "issue.MATERIAL_UNKNOWN": "\u041D\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043D\u044B\u0439 \u043C\u0430\u0442\u0435\u0440\u0438\u0430\u043B: {material}",
+  "issue.RAIL_DEPTH_SHORT": "\u0421\u0435\u043A\u0446\u0438\u044F {sectionNumber}: \u0432\u043D\u0443\u0442\u0440\u0435\u043D\u043D\u044F\u044F \u0433\u043B\u0443\u0431\u0438\u043D\u0430 {innerDepthMm} \u043C\u043C \u2014 \u0434\u043B\u044F \u0448\u0442\u0430\u043D\u0433\u0438 \u043D\u0443\u0436\u043D\u043E \u043E\u0442 {minMm} \u043C\u043C",
+  "issue.RAIL_HEIGHT_SHORT": "\u0421\u0435\u043A\u0446\u0438\u044F {sectionNumber}: \u0432\u044B\u0441\u043E\u0442\u0430 \u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B {clearHangingHeightMm} \u043C\u043C \u2014 \u043D\u0443\u0436\u043D\u043E \u043E\u0442 {minMm} \u043C\u043C",
+  "issue.DRAWER_SECTION_TOO_WIDE": "\u0421\u0435\u043A\u0446\u0438\u044F {sectionNumber}: \u0444\u0430\u0441\u0430\u0434 \u044F\u0449\u0438\u043A\u0430 {frontWidthMm} \u043C\u043C \u0448\u0438\u0440\u0435 {maxMm} \u043C\u043C",
+  "issue.MIGRATION_DOORS_CHANGED": "\u0414\u0432\u0435\u0440\u044C \u0441\u0435\u043A\u0446\u0438\u0438 {sectionNumber} \u0438\u0437\u043C\u0435\u043D\u0435\u043D\u0430 \u043F\u043E \u043D\u043E\u0432\u043E\u043C\u0443 \u043F\u0440\u0430\u0432\u0438\u043B\u0443: {from} \u2192 {to}",
+  "issue.MIGRATION_CONSTRUCTION_CHANGED": "\u041A\u043E\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u0446\u043E\u043A\u043E\u043B\u044F \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0430 (\u0448\u0430\u0431\u043B\u043E\u043D {from} \u2192 {to}): \u0431\u043E\u043A\u043E\u0432\u0438\u043D\u044B \u0434\u043E \u043F\u043E\u043B\u0430, \u043F\u043B\u0430\u043D\u043A\u0438 \u0446\u043E\u043A\u043E\u043B\u044F \u043C\u0435\u0436\u0434\u0443 \u0431\u043E\u043A\u043E\u0432\u0438\u043D\u0430\u043C\u0438.",
+  "issue.MIGRATION_SIZE_LOWERED": "\u0420\u0430\u0437\u043C\u0435\u0440 {from} \u043C\u043C \u0431\u043E\u043B\u044C\u0448\u0435 \u043D\u0435 \u0432\u044B\u043F\u0443\u0441\u043A\u0430\u0435\u0442\u0441\u044F: \u0438\u0437\u043C\u0435\u043D\u0451\u043D \u043D\u0430 {to} \u043C\u043C",
+  "issue.MIGRATION_THICKNESS_UNAVAILABLE": "\u0412 \u043A\u0430\u0442\u0430\u043B\u043E\u0433\u0435 \u043D\u0435\u0442 \u043F\u043B\u0438\u0442\u044B {panelThickness} \u043C\u043C",
+  "issue.UNSUPPORTED_SCHEMA": "\u041D\u0435\u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u043C\u0430\u044F \u0441\u0445\u0435\u043C\u0430 \u0437\u0430\u043A\u0430\u0437\u0430: {schemaVersion}",
+  "c.widthChips": "\u0411\u044B\u0441\u0442\u0440\u044B\u0439 \u0432\u044B\u0431\u043E\u0440",
+  "c.details": "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435",
+  "c.base": "\u0417\u0430\u043A\u0440\u044B\u0442\u043E\u0435 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435 \u0441\u043D\u0438\u0437\u0443",
+  "c.doorsOther": "\u0414\u0432\u0435\u0440\u0438 \u0434\u0440\u0443\u0433\u043E\u0433\u043E \u0446\u0432\u0435\u0442\u0430",
+  "c.noMaterials": "\u0426\u0432\u0435\u0442\u0430 \u0435\u0449\u0451 \u043D\u0435 \u0434\u043E\u0431\u0430\u0432\u043B\u0435\u043D\u044B \u2014 \u043E\u0431\u0440\u0430\u0442\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043E\u043D\u0441\u0443\u043B\u044C\u0442\u0430\u043D\u0442\u0443",
+  "c.withDoors": "\u0428\u043A\u0430\u0444 \u0441 \u0434\u0432\u0435\u0440\u044F\u043C\u0438",
+  "c.part": "\u0427\u0430\u0441\u0442\u044C",
+  "c.partN": "\u0427\u0430\u0441\u0442\u044C {n}",
+  "c.parts": "\u0427\u0430\u0441\u0442\u0435\u0439: {count}",
+  "c.partFill": "\u041D\u0430\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435 \u0447\u0430\u0441\u0442\u0438 {n}",
+  "c.applyAll": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E \u0432\u0441\u0435\u043C \u0447\u0430\u0441\u0442\u044F\u043C",
+  "c.skipped": "\u041D\u0435 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E \u043A \u0447\u0430\u0441\u0442\u0438 {sections}: {reason}",
+  "c.recommended": "\u0421\u043E\u0432\u0435\u0442",
+  "c.now": "\u0421\u0435\u0439\u0447\u0430\u0441: {name}",
+  "c.opt.auto": "\u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u043C\u043E\u0435",
+  "c.opt.rail": "\u041E\u0434\u0435\u0436\u0434\u0430 \u043D\u0430 \u043F\u043B\u0435\u0447\u0438\u043A\u0430\u0445",
+  "c.opt.shelves": "\u0421\u043B\u043E\u0436\u0435\u043D\u043D\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430",
+  "c.opt.rail_shelf": "\u041F\u043B\u0435\u0447\u0438\u043A\u0438 + \u043F\u043E\u043B\u043A\u0430",
+  "c.opt.drawers_shelves": "\u041C\u0435\u043B\u043E\u0447\u0438",
+  "c.opt.rail_drawers": "\u041F\u043B\u0435\u0447\u0438\u043A\u0438 + \u044F\u0449\u0438\u043A\u0438",
+  "c.opt.empty": "\u041F\u0443\u0441\u0442\u043E",
+  "c.hint.rail": "\u0420\u0443\u0431\u0430\u0448\u043A\u0438, \u043A\u043E\u0441\u0442\u044E\u043C\u044B, \u043F\u0430\u043B\u044C\u0442\u043E",
+  "c.hint.shelves": "\u0424\u0443\u0442\u0431\u043E\u043B\u043A\u0438, \u0441\u0432\u0438\u0442\u0435\u0440\u0430, \u0431\u0435\u043B\u044C\u0451",
+  "c.hint.rail_shelf": "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0438 \u043F\u043E\u043B\u043A\u0430 \u0441\u0432\u0435\u0440\u0445\u0443",
+  "c.hint.drawers_shelves": "\u0411\u0435\u043B\u044C\u0451, \u0430\u043A\u0441\u0435\u0441\u0441\u0443\u0430\u0440\u044B",
+  "c.hint.rail_drawers": "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0438 \u044F\u0449\u0438\u043A\u0438 \u0441\u043D\u0438\u0437\u0443",
+  "c.opt.long_hang": "\u0414\u043B\u0438\u043D\u043D\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430",
+  "c.opt.short_hang": "\u041A\u043E\u0440\u043E\u0442\u043A\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430",
+  "c.opt.short_hang_drawers": "\u041A\u043E\u0440\u043E\u0442\u043A\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430 + \u044F\u0449\u0438\u043A\u0438",
+  "c.opt.books_lower": "\u041A\u043D\u0438\u0433\u0438 \u0438 \u0434\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B",
+  "c.hint.books_lower": "\u0412\u043D\u0438\u0437\u0443 \u0437\u0430\u043A\u0440\u044B\u0442\u043E\u0435 \u043C\u0435\u0441\u0442\u043E \u0441 \u0434\u0432\u0435\u0440\u044F\u043C\u0438, \u0441\u0432\u0435\u0440\u0445\u0443 \u043E\u0442\u043A\u0440\u044B\u0442\u044B\u0435 \u043F\u043E\u043B\u043A\u0438 (\u043F\u0430\u043F\u043A\u0430 \u04104 \u043F\u043E\u043C\u0435\u0449\u0430\u0435\u0442\u0441\u044F)",
+  "param.lowerDoorHeight": "\u0412\u044B\u0441\u043E\u0442\u0430 \u043D\u0438\u0436\u043D\u0438\u0445 \u0434\u0432\u0435\u0440\u0435\u0439",
+  "param.doorMount": "\u0422\u0438\u043F \u0434\u0432\u0435\u0440\u0435\u0439",
+  "c.opt.doorMount.overlay": "\u041D\u0430\u043A\u043B\u0430\u0434\u043D\u044B\u0435",
+  "c.opt.doorMount.inset": "\u0412\u043A\u043B\u0430\u0434\u043D\u044B\u0435",
+  "c.hint.doorMount.overlay": "\u0414\u0432\u0435\u0440\u0438 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u044E\u0442 \u0432\u0435\u0441\u044C \u0444\u0430\u0441\u0430\u0434 \u0448\u043A\u0430\u0444\u0430, \u0442\u043E\u0440\u0446\u044B \u043D\u0435 \u0432\u0438\u0434\u043D\u044B",
+  "c.hint.doorMount.inset": "\u0414\u0432\u0435\u0440\u0438 \u0432\u043D\u0443\u0442\u0440\u0438 \u043A\u043E\u0440\u043F\u0443\u0441\u0430, \u0432\u043E\u043A\u0440\u0443\u0433 \u0432\u0438\u0434\u043D\u0430 \u0442\u043E\u043D\u043A\u0430\u044F \u0440\u0430\u043C\u043A\u0430",
+  "c.mount.side": "\u0411\u043E\u043A\u043E\u0432\u0438\u043D\u0430",
+  "c.mount.door": "\u0414\u0432\u0435\u0440\u044C",
+  "c.mount.topView": "\u0412\u0438\u0434 \u0441\u0432\u0435\u0440\u0445\u0443",
+  "c.hint.long_hang": "\u041F\u0430\u043B\u044C\u0442\u043E, \u043F\u043B\u0430\u0449\u0438, \u043F\u043B\u0430\u0442\u044C\u044F",
+  "c.hint.short_hang": "\u0420\u0443\u0431\u0430\u0448\u043A\u0438, \u043F\u0438\u0434\u0436\u0430\u043A\u0438; \u0432\u043D\u0438\u0437\u0443 \u043F\u043E\u043B\u043A\u0438",
+  "c.hint.short_hang_drawers": "\u041D\u0430 \u0432\u0435\u0448\u0430\u043B\u043A\u0430\u0445, \u0432\u043D\u0438\u0437\u0443 \u044F\u0449\u0438\u043A\u0438",
+  "c.hint.empty": "\u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u0441\u0430\u043C\u0438",
+  "c.param.doors": "\u0414\u0432\u0435\u0440\u0438",
+  "c.param.sections": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0447\u0430\u0441\u0442\u0435\u0439",
+  "creason.SHELF_SPAN": "\u041F\u0440\u0438 \u0442\u0430\u043A\u043E\u0439 \u0448\u0438\u0440\u0438\u043D\u0435 \u043F\u043E\u043B\u043A\u0430 \u043F\u0440\u043E\u0433\u043D\u0451\u0442\u0441\u044F",
+  "creason.RAIL_DEPTH_SHORT": "\u041F\u0440\u0438 \u0442\u0430\u043A\u043E\u0439 \u0433\u043B\u0443\u0431\u0438\u043D\u0435 \u043F\u043B\u0435\u0447\u0438\u043A\u0438 \u043D\u0435 \u043F\u043E\u043C\u0435\u0441\u0442\u044F\u0442\u0441\u044F",
+  "creason.RAIL_HEIGHT_SHORT": "\u041F\u0440\u0438 \u0442\u0430\u043A\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u0435 \u0434\u043B\u0438\u043D\u043D\u0430\u044F \u043E\u0434\u0435\u0436\u0434\u0430 \u043D\u0435 \u043F\u043E\u043C\u0435\u0441\u0442\u0438\u0442\u0441\u044F",
+  "creason.DRAWER_SECTION_TOO_WIDE": "\u041F\u0440\u0438 \u0442\u0430\u043A\u043E\u0439 \u0448\u0438\u0440\u0438\u043D\u0435 \u044F\u0449\u0438\u043A\u0438 \u0431\u0443\u0434\u0443\u0442 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0448\u0438\u0440\u043E\u043A\u0438\u043C\u0438",
+  "creason.DOOR_TOO_WIDE": "\u041F\u0440\u0438 \u0442\u0430\u043A\u043E\u0439 \u0448\u0438\u0440\u0438\u043D\u0435 \u0434\u0432\u0435\u0440\u044C \u0431\u0443\u0434\u0435\u0442 \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0448\u0438\u0440\u043E\u043A\u043E\u0439",
+  "creason.default": "\u041D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E \u043F\u0440\u0438 \u044D\u0442\u043E\u043C \u0440\u0430\u0437\u043C\u0435\u0440\u0435",
+  // D-9: hardware + price
+  "hw.softClose": "\u043F\u043B\u0430\u0432\u043D\u043E\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435",
+  "hw.title": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B",
+  "hw.change": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0434\u0440\u0443\u0433\u043E\u0439",
+  "hw.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "hw.brands": "\u0411\u0440\u0435\u043D\u0434\u044B",
+  "hw.all": "\u0412\u0441\u0435",
+  "hw.selected": "\u0412\u044B\u0431\u0440\u0430\u043D\u043E",
+  "hw.softCloseTag": "\u041F\u043B\u0430\u0432\u043D\u043E\u0435 \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435",
+  "hw.pick.hingeBrand": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043F\u0435\u0442\u043B\u044E \u0434\u043B\u044F \u0434\u0432\u0435\u0440\u0435\u0439",
+  "hw.pick.slideBrand": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u0434\u043B\u044F \u044F\u0449\u0438\u043A\u043E\u0432",
+  "hw.hint3d": "\u0416\u0451\u043B\u0442\u044B\u043C \u2014 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0431\u0440\u0435\u043D\u0434 \u0438\u043B\u0438 \xAB\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435\xBB \u2014 \u0443\u0432\u0438\u0434\u0438\u0442\u0435 \u0432 3D, \u043A\u0430\u043A \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F.",
+  // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
+  "hw.hint.bazis": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B \u044D\u0442\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438 \u2014 \u043A\u0430\u043A \u0432 \u0437\u0430\u0432\u043E\u0434\u0441\u043A\u043E\u043C \u0447\u0435\u0440\u0442\u0435\u0436\u0435. \u0412 3D \u043E\u043D\u0438 \u0436\u0451\u043B\u0442\u044B\u0435; \xAB\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435\xBB \u2014 \u043A\u0430\u043A \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F.",
+  "hw.bazis.hinge": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
+  "hw.bazis.slide": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u044F\u0449\u0438\u043A\u043E\u0432",
+  "hw.bazis.count.hinge": "{count} \u0448\u0442.",
+  "hw.bazis.count.slide": "{count} \u043F\u0430\u0440",
+  "summary.mechanisms": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B",
+  "hw.demo.hinge": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435",
+  "hw.demo.slide": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435",
+  "hw.legend.hinge": "\u041F\u0435\u0442\u043B\u0438: {brand} \u2014 {count} \u0448\u0442.",
+  "hw.legend.slide": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435: {brand} \u2014 {count} \u043F\u0430\u0440",
+  "hw.model.hinge.strax": "Strax",
+  "hw.model.hinge.hettich": "Hettich Sensys",
+  "hw.model.slide.strax": "Strax",
+  "hw.model.slide.hettich": "Hettich Quadro",
+  "hw.hint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0431\u0440\u0435\u043D\u0434 \u043F\u0435\u0442\u0435\u043B\u044C \u0438 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0445.",
+  "hw.brand.strax": "Strax",
+  "hw.brand.hettich": "Hettich",
+  "hw.hint.hingeBrand.strax": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0435 \u043F\u0435\u0442\u043B\u0438",
+  "hw.hint.hingeBrand.hettich": "\u0421 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C (Sensys)",
+  "hw.hint.slideBrand.strax": "\u0428\u0430\u0440\u0438\u043A\u043E\u0432\u044B\u0435 \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435, \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442",
+  "hw.hint.slideBrand.hettich": "\u0421\u043A\u0440\u044B\u0442\u044B\u0435, \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C (Quadro)",
+  "hw.model.hinge.samet": "Samet Master",
+  "hw.model.slide.samet_ball": "Camet SO Class",
+  "hw.model.slide.samet_soft": "Camet SO Class Soft Close",
+  "hw.model.slide.samet_smart": "Camet Smart Slide",
+  "hw.model.slide.samet_slidea": "Camet Slidea",
+  "hw.brand.samet": "Samet",
+  "hw.brand.samet_ball": "Camet",
+  "hw.brand.samet_soft": "Camet",
+  "hw.brand.samet_smart": "Camet",
+  "hw.brand.samet_slidea": "Camet",
+  "hw.hint.hingeBrand.samet": "Master, \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C",
+  "hw.hint.slideBrand.samet_ball": "SO Class, \u0448\u0430\u0440\u0438\u043A\u043E\u0432\u044B\u0435, \u0431\u043E\u043A\u043E\u0432\u044B\u0435",
+  "hw.hint.slideBrand.samet_soft": "SO Class, \u0448\u0430\u0440\u0438\u043A\u043E\u0432\u044B\u0435, \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C",
+  "hw.hint.slideBrand.samet_smart": "Smart Slide: \u0441\u043A\u0440\u044B\u0442\u044B\u0435, \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u0432\u044B\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F, \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C",
+  "hw.hint.slideBrand.samet_slidea": "Slidea: \u0441\u043A\u0440\u044B\u0442\u044B\u0435, \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C",
+  "issue.MIGRATION_HARDWARE_CHANGED": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u0431\u043E\u043B\u044C\u0448\u0435 \u043D\u0435 \u043F\u0440\u043E\u0434\u0430\u0451\u0442\u0441\u044F: {from} \u0437\u0430\u043C\u0435\u043D\u0451\u043D \u043D\u0430 {to}",
+  "param.hingeBrand": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
+  "param.slideBrand": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u044F\u0449\u0438\u043A\u043E\u0432",
+  "price.total": "\u0426\u0435\u043D\u0430",
+  "price.currency": "\u0441\u0443\u043C",
+  "price.demo": "\u0442\u0435\u0441\u0442\u043E\u0432\u0430\u044F \u0446\u0435\u043D\u0430",
+  "price.breakdown": "\u0420\u0430\u0441\u0447\u0451\u0442 \u0446\u0435\u043D\u044B",
+  "price.labor": "\u0420\u0430\u0431\u043E\u0442\u0430",
+  "price.markup": "\u041F\u0440\u0438\u0431\u044B\u043B\u044C",
+  "price.assembly": "\u0421\u0431\u043E\u0440\u043A\u0430",
+  "price.missing": "\u041D\u0435\u0442 \u0446\u0435\u043D\u044B",
+  // D-8: office pedestal + desk
+  "c.heightSit": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0438\u0434\u044F",
+  "c.heightStand": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0442\u043E\u044F",
+  "step.size.title.wardrobe": "\u0413\u0434\u0435 \u0431\u0443\u0434\u0435\u0442 \u0441\u0442\u043E\u044F\u0442\u044C \u0448\u043A\u0430\u0444?",
+  "step.size.hint.wardrobe": "\u0418\u0437\u043C\u0435\u0440\u044C\u0442\u0435 \u0448\u0438\u0440\u0438\u043D\u0443 \u0441\u0442\u0435\u043D\u044B",
+  "step.size.title.pedestal": "\u0420\u0430\u0437\u043C\u0435\u0440 \u0442\u0443\u043C\u0431\u044B",
+  "step.size.hint.pedestal": "\u0421\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043F\u043E\u0434 \u0441\u0442\u043E\u043B",
+  "step.size.title.desk": "\u0420\u0430\u0437\u043C\u0435\u0440 \u0441\u0442\u043E\u043B\u0430",
+  "step.size.hint.desk": "\u0412\u044B\u0441\u043E\u0442\u0430 75 \u0441\u043C: \u0441\u0442\u0430\u043D\u0434\u0430\u0440\u0442\u043D\u044B\u0439 \u0440\u0430\u0431\u043E\u0447\u0438\u0439 \u0441\u0442\u043E\u043B (EN 527-1)",
+  "product.wardrobe": "\u0428\u043A\u0430\u0444",
+  "product.pedestal": "\u041E\u0444\u0438\u0441\u043D\u0430\u044F \u0442\u0443\u043C\u0431\u0430",
+  "product.desk": "\u0421\u0442\u043E\u043B",
+  "start.whatTitle": "\u0427\u0442\u043E \u0432\u044B \u0445\u043E\u0442\u0438\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u0430\u0442\u044C?",
+  "start.whatHint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u0435 \u2014 \u0437\u0430\u0442\u0435\u043C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438.",
+  "start.staffLogin": "Staff",
+  "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B, \u043F\u043E\u043B\u043E\u043A \u0438 \u044F\u0449\u0438\u043A\u043E\u0432",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u0441 \u044F\u0449\u0438\u043A\u0430\u043C\u0438 \u0438 \u0434\u0432\u0435\u0440\u0446\u0435\u0439",
+  "start.productHint.desk": "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0438 \u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B",
+  "start.models": "\u0413\u043E\u0442\u043E\u0432\u044B\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439: {count}",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
+  "start.collection": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F {name}",
+  "start.sizes": "\u0420\u0430\u0437\u043C\u0435\u0440\u043E\u0432: {count}",
+  "step.size.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440 \u0432 \u043A\u0430\u0436\u0434\u043E\u0439 \u0441\u0442\u0440\u043E\u043A\u0435",
+  "step.color.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0438\u0437 \u0446\u0432\u0435\u0442\u043E\u0432 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 {name}",
+  "summary.model": "\u041C\u043E\u0434\u0435\u043B\u044C",
+  "param.decor": "\u0426\u0432\u0435\u0442",
+  "start.products": "\u0418\u0437\u0434\u0435\u043B\u0438\u044F",
+  // D-25: cart (several products in one order)
+  "cart.button": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
+  "cart.title": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
+  "cart.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
+  "cart.edit": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
+  "cart.remove": "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+  "cart.qty": "\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E",
+  "cart.less": "\u041C\u0435\u043D\u044C\u0448\u0435",
+  "cart.more": "\u0411\u043E\u043B\u044C\u0448\u0435",
+  "cart.total": "\u0418\u0442\u043E\u0433\u043E",
+  "cart.saving": "\u0414\u0435\u0448\u0435\u0432\u043B\u0435 \u043F\u0440\u0438 \u0441\u043E\u0432\u043C\u0435\u0441\u0442\u043D\u043E\u043C \u0440\u0430\u0441\u043A\u0440\u043E\u0435",
+  "cart.orderTotal": "\u0412\u0435\u0441\u044C \u0437\u0430\u043A\u0430\u0437",
+  "cart.boards": "\u0420\u0430\u0441\u043A\u0440\u043E\u0439 (\u0432\u0435\u0441\u044C \u0437\u0430\u043A\u0430\u0437)",
+  "cart.staff": "\u0421\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A",
+  "cart.boardLine": "{name}: \u043B\u0438\u0441\u0442\u043E\u0432 {sheets} (\u043E\u0442\u0434\u0435\u043B\u044C\u043D\u043E {apart}) \xB7 {pct}%",
+  "cart.order": "\u041E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437",
+  "cart.orderAll": "\u0417\u0430\u043A\u0430\u0437\u0430\u0442\u044C \u0432\u0441\u0451",
+  "cart.addMore": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0435\u0449\u0451",
+  "cart.note": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435 \u0435\u0449\u0451 {count} \u2014 \u0432\u0441\u0451 \u0443\u0439\u0434\u0451\u0442 \u043E\u0434\u043D\u0438\u043C \u0437\u0430\u043A\u0430\u0437\u043E\u043C.",
+  "submitted.orderId": "\u041D\u043E\u043C\u0435\u0440 \u0437\u0430\u043A\u0430\u0437\u0430",
+  "submitted.qrEach": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0438\u0437\u0434\u0435\u043B\u0438\u044F \u2014 \u0432 \u0441\u0432\u043E\u0451\u043C QR-\u043A\u043E\u0434\u0435.",
+  "start.product": "\u0418\u0437\u0434\u0435\u043B\u0438\u0435",
+  "start.title.wardrobe": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0448\u043A\u0430\u0444",
+  "start.title.pedestal": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0443\u043C\u0431\u0443",
+  "start.title.desk": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0442\u043E\u043B",
+  "model.pedDrawers": "3 \u044F\u0449\u0438\u043A\u0430",
+  "model.pedFile": "\u0421 \u043F\u0430\u043F\u043A\u0430\u043C\u0438",
+  "model.pedDoor": "\u0421 \u0434\u0432\u0435\u0440\u0446\u0435\u0439",
+  "model.deskLdsp": "\u041A\u043B\u0430\u0441\u0441\u0438\u0447\u0435\u0441\u043A\u0438\u0439",
+  "model.deskLift": "\u0421 \u043F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u043C \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u043E\u043C",
+  "step.interior.pedestal": "\u042F\u0449\u0438\u043A\u0438",
+  "step.interior.desk": "\u041E\u043F\u043E\u0440\u044B",
+  "step.interior.title.pedestal": "\u0427\u0442\u043E \u0432\u043D\u0443\u0442\u0440\u0438?",
+  "step.interior.hint.pedestal": "\u042F\u0449\u0438\u043A\u0438 \u0438\u043B\u0438 \u0434\u0432\u0435\u0440\u0446\u0430 + \u043F\u043E\u043B\u043A\u0430. \u0414\u043B\u044F \u043F\u0430\u043F\u043E\u043A A4 \u043D\u0443\u0436\u043D\u0430 \u0448\u0438\u0440\u0438\u043D\u0430 45 \u0441\u043C.",
+  "step.interior.title.desk": "\u041A\u0430\u043A\u0438\u0435 \u043E\u043F\u043E\u0440\u044B?",
+  "step.interior.hint.desk": "\u0421\u0442\u043E\u043B \u043D\u0430 \u043A\u0430\u0440\u043A\u0430\u0441\u0435 \u0438\u0437 \u041B\u0414\u0421\u041F \u0438\u043B\u0438 \u0441\u0442\u043E\u043B \u0441 \u043F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u043C \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u043E\u043C.",
+  "step.color.title.wardrobe": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442",
+  "step.color.hint.wardrobe": "\u0426\u0432\u0435\u0442 \u0448\u043A\u0430\u0444\u0430 \u0438 \u0434\u0432\u0435\u0440\u0435\u0439.",
+  "step.color.title.pedestal": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442",
+  "step.color.hint.pedestal": "\u0426\u0432\u0435\u0442 \u0442\u0443\u043C\u0431\u044B \u0438 \u0444\u0430\u0441\u0430\u0434\u043E\u0432.",
+  "step.color.title.desk": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0446\u0432\u0435\u0442",
+  "step.color.hint.desk": "\u0426\u0432\u0435\u0442 \u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u044B \u0438 \u043E\u043F\u043E\u0440.",
+  "c.opt.layout.drawers3": "3 \u044F\u0449\u0438\u043A\u0430",
+  "c.hint.layout.drawers3": "\u041A\u0430\u043D\u0446\u0435\u043B\u044F\u0440\u0438\u044F, \u043C\u0435\u043B\u043E\u0447\u0438",
+  "c.opt.layout.drawers2_file": "2 \u044F\u0449\u0438\u043A\u0430 + \u043F\u0430\u043F\u043A\u0438",
+  "c.hint.layout.drawers2_file": "\u0412\u043D\u0438\u0437\u0443 \u043F\u043E\u0434\u0432\u0435\u0441\u043D\u044B\u0435 \u043F\u0430\u043F\u043A\u0438 A4",
+  "c.opt.layout.door_shelf": "\u0414\u0432\u0435\u0440\u0446\u0430 + \u043F\u043E\u043B\u043A\u0430",
+  "c.hint.layout.door_shelf": "\u041A\u043D\u0438\u0433\u0438, \u043F\u0430\u043F\u043A\u0438, \u0441\u0443\u043C\u043A\u0430",
+  "c.opt.legs.ldsp": "\u041A\u0430\u0440\u043A\u0430\u0441 \u0438\u0437 \u041B\u0414\u0421\u041F",
+  "c.hint.legs.ldsp": "\u0411\u043E\u043A\u043E\u0432\u0438\u043D\u044B \u0438 \u0446\u0430\u0440\u0433\u0430, \u0431\u0435\u0437 \u043C\u0435\u0442\u0430\u043B\u043B\u0430",
+  "c.opt.legs.metal_lift": "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C",
+  "c.hint.legs.metal_lift": "\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043A\u0430\u0440\u043A\u0430\u0441: 75 \u0441\u043C \u0441\u0438\u0434\u044F \u2194 110 \u0441\u043C \u0441\u0442\u043E\u044F",
+  "option.layout.drawers3": "3 \u044F\u0449\u0438\u043A\u0430",
+  "option.layout.drawers2_file": "2 \u044F\u0449\u0438\u043A\u0430 + \u043F\u0430\u043F\u043A\u0438 A4",
+  "option.layout.door_shelf": "\u0414\u0432\u0435\u0440\u0446\u0430 + \u043F\u043E\u043B\u043A\u0430",
+  "option.pedestalBase.castors": "\u041D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445",
+  "option.pedestalBase.plinth": "\u041D\u0430 \u0446\u043E\u043A\u043E\u043B\u0435",
+  "option.legs.ldsp": "\u041A\u0430\u0440\u043A\u0430\u0441 \u0438\u0437 \u041B\u0414\u0421\u041F",
+  "option.legs.metal_lift": "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u0439 \u044D\u043B\u0435\u043A\u0442\u0440\u043E\u043A\u0430\u0440\u043A\u0430\u0441",
+  "param.layout": "\u041D\u0430\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435",
+  "param.pedestalBase": "\u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435",
+  "param.frontMaterial": "\u0424\u0430\u0441\u0430\u0434\u044B",
+  "param.legs": "\u041E\u043F\u043E\u0440\u044B",
+  "param.topMaterial": "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
+  "param.legMaterial": "\u0426\u0432\u0435\u0442 \u043E\u043F\u043E\u0440",
+  "param.frameColor": "\u0426\u0432\u0435\u0442 \u043A\u0430\u0440\u043A\u0430\u0441\u0430",
+  "c.castors": "\u041D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445 (\u043F\u0435\u0440\u0435\u0434\u0432\u0438\u0433\u0430\u0435\u0442\u0441\u044F)",
+  "c.baseLabel": "\u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435",
+  "c.baseCastors": "\u041D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445",
+  "c.basePlinth": "\u041D\u0430 \u0446\u043E\u043A\u043E\u043B\u0435",
+  "c.frontsOther": "\u0424\u0430\u0441\u0430\u0434\u044B \u0434\u0440\u0443\u0433\u043E\u0433\u043E \u0446\u0432\u0435\u0442\u0430",
+  "present.front": "\u0424\u0430\u0441\u0430\u0434",
+  "present.top": "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
+  "present.legs": "\u041E\u043F\u043E\u0440\u044B",
+  "creason.FILE_DRAWER_TOO_SMALL": "\u041F\u0440\u0438 \u044D\u0442\u043E\u0439 \u0448\u0438\u0440\u0438\u043D\u0435 \u043F\u0430\u043F\u043A\u0430 A4 \u043D\u0435 \u043F\u043E\u043C\u0435\u0449\u0430\u0435\u0442\u0441\u044F: \u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 45 \u0441\u043C",
+  "creason.PEDESTAL_TOO_HIGH": "\u041D\u0435 \u043F\u043E\u043C\u0435\u0449\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u0434 \u0441\u0442\u043E\u043B",
+  "creason.DESK_HEIGHT_NOT_ERGONOMIC": "\u0422\u043E\u043B\u044C\u043A\u043E \u0441 \u043F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u043C \u043A\u0430\u0440\u043A\u0430\u0441\u043E\u043C",
+  "creason.DESK_TOO_SMALL": "\u0421\u0442\u043E\u043B \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439",
+  "issue.FILE_DRAWER_TOO_SMALL": "\u042F\u0449\u0438\u043A \u0434\u043B\u044F \u043F\u0430\u043F\u043E\u043A A4 \u043C\u0430\u043B: \u043A\u043E\u0440\u043E\u0431 {boxWidthMm} \xD7 {boxHeightMm} \u043C\u043C, \u043D\u0443\u0436\u043D\u043E \u2265 {minWidthMm} \xD7 {minHeightMm} \u043C\u043C.",
+  "issue.PEDESTAL_TOO_HIGH": "\u0422\u0443\u043C\u0431\u0430 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 {heightMm} \u043C\u043C \u043D\u0435 \u043F\u043E\u043C\u0435\u0449\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u0434 \u0441\u0442\u043E\u043B (\u2264 {maxMm} \u043C\u043C).",
+  "issue.DESK_HEIGHT_NOT_ERGONOMIC": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0441\u0442\u043E\u043B\u0430 {heightMm} \u043C\u043C: \u043F\u043E EN 527-1 {minMm}\u2013{maxMm} \u043C\u043C (\u0438\u043B\u0438 \u043F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u0439 \u043A\u0430\u0440\u043A\u0430\u0441).",
+  "issue.DESK_TOO_SMALL": "\u0420\u0430\u0431\u043E\u0447\u0430\u044F \u043F\u043E\u0432\u0435\u0440\u0445\u043D\u043E\u0441\u0442\u044C {widthMm} \xD7 {depthMm} \u043C\u043C: \u043F\u043E \u0413\u041E\u0421\u0422 13025.3-85 \u043D\u0435 \u043C\u0435\u043D\u0435\u0435 800 \xD7 500 \u043C\u043C.",
+  "decor.white22": "\u0411\u0435\u043B\u044B\u0439 22 \u043C\u043C",
+  "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
+  // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
+  "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"
+};
+
+// src/i18n/uz.ts
+var uz = {
+  "app.brand": "Dafna",
+  "app.title": "Shkaf konfiguratori",
+  "lang.label": "Til",
+  "lang.uz": "O'zbekcha",
+  "lang.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "theme.dark": "Tungi rejim",
+  "mode.staff": "Xodim rejimi",
+  "step.size": "Joy",
+  "step.color": "Rang",
+  "step.interior": "Ichki",
+  "step.doors": "Eshiklar",
+  "step.hardware": "Mexanizmlar",
+  "step.review": "Ko'rib chiqish",
+  "step.comingSoon": "Tez orada",
+  "start.title": "Shkafingizni tanlang",
+  "start.hint": "Tayyor modeldan boshlang \u2014 keyin o'lcham, rang va ichini o'zgartirasiz.",
+  "start.choose": "Tanlash",
+  "start.scratch": "Noldan boshlash",
+  "model.compact": "Ixcham",
+  "model.classic": "Klassik",
+  "model.wide": "Keng",
+  "model.large": "Katta",
+  "step.size.title": "Shkaf qayerga turadi?",
+  "step.size.hint": "Devor kengligini o'lchang",
+  "step.color.title": "Rangni tanlang",
+  "step.color.hint": "Shkaf va eshiklar uchun rang tanlang.",
+  "step.interior.title": "Ichida nima saqlaysiz?",
+  "step.interior.hint": "Qismni tanlang (yoki modelda bosing), so'ng nima saqlashingizni tanlang.",
+  "step.doors.title": "Eshiklarni tanlang",
+  "step.doors.hint": "Eshik turi barcha bo'limlar uchun. Ichini ko'rish uchun eshiklarni oching.",
+  "present.title": "Ajoyib tanlov!",
+  "present.subtitle": "Siz o'z shkafingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.subtitle.pedestal": "Siz o'z tumbangiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.subtitle.desk": "Siz o'z stolingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.skip": "O'tkazib yuborish",
+  "present.corpus": "Korpus",
+  "present.door": "Eshik",
+  "present.edit": "Konfiguratsiyani tahrirlash",
+  "present.confirm": "Konfiguratsiyani tasdiqlash",
+  "summary.title": "Sizning shkafingiz",
+  "summary.size": "O'lcham",
+  "summary.sectionsRow": "Bo'limlar",
+  "summary.sectionsValue": "{count} ta: {list}",
+  "summary.change": "o'zgartirish",
+  "contact.title": "Aloqa ma'lumotlari",
+  "contact.subtitle": "Menejerimiz siz bilan bog'lanib, buyurtmani tasdiqlaydi.",
+  "contact.firstName": "Ism",
+  "contact.lastName": "Familiya",
+  "contact.optional": "ixtiyoriy",
+  "contact.phone": "Telefon raqami",
+  "contact.consent": "Shaxsiy ma'lumotlarimni qayta ishlashga roziman",
+  "contact.consentMore": "Batafsil",
+  "contact.consentTitle": "Shaxsiy ma'lumotlarni qayta ishlash",
+  "contact.consentText": "Ismingiz va telefon raqamingiz faqat shu arizani ko'rib chiqish va siz bilan bog'lanish uchun Dafna tomonidan ishlatiladi. (Matn yuristimiz tomonidan tasdiqlanadi.)",
+  "contact.close": "Yopish",
+  "contact.submit": "Arizani yuborish",
+  "contact.submitting": "Yuborilmoqda\u2026",
+  "contact.back": "Konfiguratsiyaga qaytish",
+  "contact.retry": "Qayta urinish",
+  "contact.err.firstName.required": "Ismingizni kiriting",
+  "contact.err.firstName.invalid": "Ismda faqat harflar bo'lsin",
+  "contact.err.lastName.invalid": "Familiyada faqat harflar bo'lsin",
+  "contact.err.phone.required": "Telefon raqamini kiriting",
+  "contact.err.phone.invalid": "Raqam 9 ta raqamdan iborat bo'lsin: 90 123 45 67",
+  "contact.err.consent.required": "Rozilikni belgilang",
+  "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
+  "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
+  "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
+  "kb.next": "Keyingi",
+  "kb.backspace": "O'chirish",
+  "kb.space": "Bo'sh joy",
+  "kb.toCyrillic": "\u0410\u0411\u0412",
+  "kb.toLatin": "ABC",
+  "kb.label": "Ekran klaviaturasi",
+  "submitted.title": "Arizangiz yuborildi!",
+  "submitted.id": "Ariza raqami",
+  "submitted.text": "Menejerimiz siz bilan bog'lanadi va buyurtmani tasdiqlaydi.",
+  "submitted.finish": "Yakunlash",
+  "submitted.qr": "Yig'ish ko'rsatmasi",
+  "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
+  "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  "site.contact": "Bog'lanish",
+  "site.contactTitle": "Biz bilan bog'laning",
+  "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
+  "site.call": "Qo'ng'iroq qilish",
+  "site.telegram": "Telegram'da yozish",
+  "nav.nextLabel": "Keyingi: {label}",
+  "submitted.openPdf": "Yig'ish ko'rsatmasini ochish (PDF)",
+  "submitted.newProject": "Yangi loyiha boshlash",
+  "nav.back": "Orqaga",
+  "nav.readyReview": "Tayyor \u2014 ko'rib chiqish",
+  "consultant.call": "Konsultant chaqirish",
+  "consultant.message": "Yaqin atrofdagi Dafna xodimiga murojaat qiling yoki qo'ng'iroq qiling: {phone}",
+  "consultant.close": "Yopish",
+  "nav.next": "Keyingi",
+  "nav.nextSoon": "Keyingi bosqichlar tez orada",
+  "param.width": "Kenglik",
+  "param.height": "Balandlik",
+  "param.depth": "Chuqurlik",
+  "param.shelfCount": "Polkalar soni",
+  "param.drawerCount": "Tortmalar soni",
+  "param.sections": "Bo'limlar soni",
+  "param.corpusMaterial": "Korpus rangi",
+  "param.doorMaterial": "Eshik rangi",
+  "param.backPanel": "Orqa devor",
+  "param.base": "Asos",
+  "param.plinthHeight": "Tsokol balandligi",
+  "param.plinthRecess": "Tsokol chuqurlashuvi",
+  "param.doors": "Eshiklar",
+  "param.doorSection": "{n}-bo'lim eshigi",
+  "param.interior": "{n}-bo'lim ichki to'ldirishi",
+  "option.sections.auto": "Avto",
+  "option.backPanel.none": "Yo'q",
+  "option.backPanel.hdf_overlay": "HDF (ustidan)",
+  "option.base.plinth": "Tsokol bilan",
+  "option.base.feet": "Oyoqchada",
+  "option.base.none": "Tsokolsiz",
+  "param.carcasses": "Korpuslar soni",
+  "option.carcasses.auto": "Avto (160 sm dan 2 ta)",
+  "option.carcasses.1": "1 ta korpus",
+  "option.carcasses.2": "2 ta korpus",
+  "option.doorMount.overlay": "Ustiga (nakladnoy)",
+  "option.doorMount.inset": "Ichiga (vkladnoy)",
+  "option.doors.none": "Eshiksiz",
+  "option.doors.all_single": "Bir tabaqali",
+  "option.doors.auto": "Avto",
+  "option.doorSection.preset": "Umumiy",
+  "option.doorSection.none": "Yo'q",
+  "option.doorSection.single_left": "Chap ilmoq",
+  "option.doorSection.single_right": "O'ng ilmoq",
+  "option.doorSection.double": "Ikki tabaqali",
+  "option.interior.auto": "Avto",
+  "option.interior.empty": "Bo'sh",
+  "option.interior.shelves": "Javonlar",
+  "option.interior.rail": "Shtanga",
+  "option.interior.rail_shelf": "Shtanga + javon",
+  "option.interior.drawers_shelves": "Tortmalar + javonlar",
+  "option.interior.rail_drawers": "Shtanga + tortmalar",
+  "option.interior.long_hang": "Uzun kiyimlar",
+  "option.interior.short_hang": "Kalta kiyimlar + javonlar",
+  "option.interior.short_hang_drawers": "Kalta kiyimlar + tortmalar",
+  "option.interior.books_lower": "Pastda eshik + kitob/hujjat javonlari",
+  "creason.DRAWER_TOO_HIGH": "Tortma juda baland bo'lib qoladi",
+  "c.depthHang": "kiyim ilish uchun",
+  "c.depthShallow": "tor joy: javon va tortmalar",
+  "interior.sections": "Bo'lim",
+  "interior.section": "{n}-bo'lim",
+  "interior.applyAll": "Barcha bo'limlarga qo'llash",
+  "interior.skipped": "{sections}-bo'limga qo'llanmadi: {reason}",
+  "interior.details": "{n}-bo'lim tafsilotlari",
+  "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
+  "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
+  "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
+  "decor.white": "Oq",
+  "decor.lightGrey": "Och kulrang",
+  "decor.beige": "Bej",
+  "decor.oakLight": "Och eman",
+  "decor.anthracite": "Antratsit",
+  // decor names are Dafna catalog names: NOT translated (same as ru)
+  "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
+  "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
+  "decor.whitePremium": "\u0411\u0435\u043B\u044B\u0439 \u043F\u0440\u0435\u043C\u0438\u0443\u043C",
+  "decor.alabasterWhite": "\u0410\u043B\u0435\u0431\u0430\u0441\u0442\u0440 \u0431\u0435\u043B\u044B\u0439",
+  "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
+  "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
+  "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",
+  "decor.anthraciteGrey": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442 \u0441\u0435\u0440\u044B\u0439",
+  "decor.smokyBlue": "\u0421\u0438\u043D\u0438\u0439 \u0434\u044B\u043C\u0447\u0430\u0442\u044B\u0439",
+  "decor.stoneGreen": "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.redBrown": "\u041A\u0440\u0430\u0441\u043D\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439",
+  "decor.red": "\u041A\u0440\u0430\u0441\u043D\u044B\u0439",
+  "decor.mapleChampagne": "\u041A\u043B\u0451\u043D \u0441\u0430\u0445\u0430\u0440\u043D\u044B\u0439 \u0448\u0430\u043C\u043F\u0430\u043D\u044C",
+  "decor.hickoryNatural": "\u0413\u0438\u043A\u043E\u0440\u0438 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakWotan": "\u0414\u0443\u0431 \u0412\u043E\u0442\u0430\u043D",
+  "decor.walnutCarini": "\u041E\u0440\u0435\u0445 \u041A\u0430\u0440\u0438\u043D\u0438",
+  "decor.oakDavosTruffle": "\u0414\u0443\u0431 \u0414\u0430\u0432\u043E\u0441 \u0442\u0440\u044E\u0444\u0435\u043B\u044C",
+  "decor.oakHantonDark": "\u0414\u0443\u0431 \u0425\u0430\u043D\u0442\u043E\u043D \u0442\u0451\u043C\u043D\u044B\u0439",
+  "decor.oakThermo": "\u0414\u0443\u0431 \u0422\u0435\u0440\u043C\u043E",
+  "decor.oakCasellaLight": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakCasellaNatural": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakShermanCognac": "\u0414\u0443\u0431 \u0428\u0435\u0440\u043C\u0430\u043D \u043A\u043E\u043D\u044C\u044F\u043A",
+  "decor.oakGladstoneTobacco": "\u0414\u0443\u0431 \u0413\u043B\u0430\u0434\u0441\u0442\u043E\u0443\u043D \u0442\u0430\u0431\u0430\u043A",
+  "color.group.plain": "Bir xil ranglar",
+  "color.group.wood": "Yog'och",
+  "color.doorOnly": "faqat eshik",
+  "color.sameAsCorpus": "Korpus bilan bir xil",
+  "reason.DOOR_TOO_WIDE": "Eshik tabaqasi juda keng",
+  "reason.RAIL_DEPTH_SHORT": "Shtanga uchun chuqurlik yetarli emas",
+  "reason.RAIL_HEIGHT_SHORT": "Kiyim osish uchun balandlik yetarli emas",
+  "reason.DRAWER_SECTION_TOO_WIDE": "Tortma uchun bo'lim juda keng",
+  "reason.SHELF_SPAN": "Javon uchun juda keng",
+  "reason.default": "Bu o'lchamda mumkin emas",
+  "toast.autoReset": "{param}: \xAB{from}\xBB \u2192 \xAB{to}\xBB. Sabab: {reason}.",
+  "toast.dismiss": "Yopish",
+  "control.decrease": "Kamaytirish",
+  "control.outOfRange": "{label} {min}\u2013{max} {unit} oralig'ida bo'lishi kerak. {typed} qabul qilinmadi, {applied} {unit} qo'yildi.",
+  "control.increase": "Oshirish",
+  "unit.mm": "mm",
+  "unit.cm": "sm",
+  "summary.overall": "Umumiy o'lcham",
+  "summary.sections": "{count} ta bo'lim",
+  "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  "viewer.reframe": "Markazlash",
+  "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
+  "viewer.doorsOpen": "Eshiklarni ochish",
+  "viewer.doorsClose": "Eshiklarni yopish",
+  "idle.title": "Hali shu yerdamisiz?",
+  "idle.text": "{s} soniyadan so'ng konfiguratsiya o'chiriladi va bosh ekranga qaytamiz.",
+  "idle.stay": "Davom etish",
+  "pin.title": "Xodim kirishi",
+  "pin.ok": "Kirish",
+  "pin.cancel": "Bekor qilish",
+  "pin.login": "Login",
+  "pin.password": "Parol",
+  "pin.error.wrong_login": "Login yoki parol noto'g'ri",
+  "pin.error.must_change": "Avval /manager sahifasida o'z parolingizni qo'ying",
+  "pin.error.rate_limited": "Ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
+  "pin.error.network": "Server bilan aloqa yo'q. Qayta urinib ko'ring.",
+  "staff.exit": "Xodim rejimidan chiqish",
+  "staff.exitShort": "Chiqish",
+  "staff.badge": "Tasdiqlanmagan",
+  "staff.issues": "Xatolar va ogohlantirishlar",
+  "staff.noIssues": "Muammo yo'q",
+  "staff.download": "Buyurtma qoralamasini yuklab olish (JSON)",
+  "staff.settings": "Xodim sozlamalari",
+  "staff.assumptions": "Tasdiqlanmagan konstruktiv qiymatlar",
+  "staff.kind.param": "parametr",
+  "staff.kind.constant": "konstanta",
+  "staff.kind.rule": "qoida",
+  "staff.kind.material": "material",
+  "staff.depth": "Orqa {back} + korpus {carcass} + tirqish {gap} + eshik {door} = {depth} mm",
+  "staff.panels": "Detallar ({count})",
+  "staff.panel.size": "U \xD7 E \xD7 Q, mm",
+  "staff.panel.id": "ID",
+  "staff.panel.material": "Material",
+  "staff.onlyStaff": "faqat xodim",
+  "nav.steps": "Bosqichlar",
+  "severity.error": "Xato",
+  "severity.warning": "Ogohlantirish",
+  "issue.INVALID_TYPE": `{param}: noto'g'ri qiymat "{value}"`,
+  "issue.OUT_OF_RANGE": "{param}: {min}\u2013{max} oralig'ida bo'lishi kerak (kiritildi: {value})",
+  "issue.INVALID_OPTION": '{param}: "{value}" mumkin emas ({options})',
+  "issue.GEOMETRY_INVALID": "Ichki o'lcham noldan kichik \u2014 konstruksiya mumkin emas",
+  "issue.UNSUPPORTED_TEMPLATE": "Shablon qo'llab-quvvatlanmaydi: {generator}",
+  "issue.UNKNOWN_PARAM": "Noma'lum parametr: {key}",
+  "issue.SHELF_SPAN": "{sectionNumber}-bo'lim ichki kengligi {innerWidthMm} mm \u2014 {maxMm} mm dan katta (javon egilishi mumkin)",
+  "issue.DOOR_TOO_WIDE": "{sectionNumber}-bo'lim: eshik tabaqasi {leafWidthMm} mm \u2014 {maxMm} mm dan keng",
+  "issue.DOOR_TOO_HEIGHT": "Eshik balandligi {doorHeightMm} mm \u2014 {maxMm} mm dan baland (qiyshayish xavfi)",
+  "issue.MATERIAL_UNKNOWN": "Noma'lum material: {material}",
+  "issue.RAIL_DEPTH_SHORT": "{sectionNumber}-bo'lim: ichki chuqurlik {innerDepthMm} mm \u2014 shtanga uchun kamida {minMm} mm kerak",
+  "issue.RAIL_HEIGHT_SHORT": "{sectionNumber}-bo'lim: osish balandligi {clearHangingHeightMm} mm \u2014 kamida {minMm} mm kerak",
+  "issue.DRAWER_SECTION_TOO_WIDE": "{sectionNumber}-bo'lim: tortma oldi {frontWidthMm} mm \u2014 {maxMm} mm dan keng",
+  "issue.MIGRATION_DOORS_CHANGED": "{sectionNumber}-bo'lim eshigi yangi qoida bo'yicha o'zgardi: {from} \u2192 {to}",
+  "issue.MIGRATION_CONSTRUCTION_CHANGED": "Tsokol konstruksiyasi yangilandi (shablon {from} \u2192 {to}): yon devorlar polgacha, tsokol taxtalari yon devorlar orasida.",
+  "issue.MIGRATION_SIZE_LOWERED": "{from} mm o'lcham endi ishlab chiqarilmaydi: {to} mm ga o'zgartirildi",
+  "issue.MIGRATION_THICKNESS_UNAVAILABLE": "Katalogda {panelThickness} mm plita yo'q",
+  "issue.UNSUPPORTED_SCHEMA": "Qo'llab-quvvatlanmaydigan buyurtma sxemasi: {schemaVersion}",
+  "c.widthChips": "Tez tanlash",
+  "c.details": "Batafsil",
+  "c.base": "Pastki yopiq taglik",
+  "c.doorsOther": "Eshiklar boshqa rangda",
+  "c.noMaterials": "Ranglar hali qo'shilmagan \u2014 konsultantga murojaat qiling",
+  "c.withDoors": "Eshikli shkaf",
+  "c.part": "Qism",
+  "c.partN": "{n}-qism",
+  "c.parts": "{count} ta qism",
+  "c.partFill": "{n}-qismning ichi",
+  "c.applyAll": "Barcha qismlarga qo'llash",
+  "c.skipped": "{sections}-qismga qo'llanmadi: {reason}",
+  "c.recommended": "Tavsiya",
+  "c.now": "Hozir: {name}",
+  "c.opt.auto": "Tavsiya etilgan",
+  "c.opt.rail": "Ilib qo'yiladigan kiyim",
+  "c.opt.shelves": "Buklangan kiyim",
+  "c.opt.rail_shelf": "Ilish + javon",
+  "c.opt.drawers_shelves": "Mayda narsalar",
+  "c.opt.rail_drawers": "Ilish + tortmalar",
+  "c.opt.empty": "Bo'sh",
+  "c.hint.rail": "Ko'ylak, kostyum, palto",
+  "c.hint.shelves": "Futbolka, sviter, choyshab",
+  "c.hint.rail_shelf": "Ilingan kiyim va ustida javon",
+  "c.hint.drawers_shelves": "Ichki kiyim, aksessuarlar",
+  "c.hint.rail_drawers": "Ilingan kiyim va pastda tortmalar",
+  "c.opt.long_hang": "Uzun kiyimlar",
+  "c.opt.short_hang": "Kalta kiyimlar",
+  "c.opt.short_hang_drawers": "Kalta kiyim + tortma",
+  "c.opt.books_lower": "Kitob va hujjatlar",
+  "c.hint.books_lower": "Pastda eshikli yopiq joy, tepada ochiq javonlar (A4 papka sig'adi)",
+  "param.lowerDoorHeight": "Pastki eshik balandligi",
+  "param.doorMount": "Eshik turi",
+  "c.opt.doorMount.overlay": "Ustiga",
+  "c.opt.doorMount.inset": "Ichiga",
+  "c.hint.doorMount.overlay": "Eshik shkafning old tomonini to'liq yopadi, chetlari ko'rinmaydi",
+  "c.hint.doorMount.inset": "Eshik shkaf ichiga kiradi, atrofida ingichka ramka ko'rinadi",
+  "c.mount.side": "Yon devor",
+  "c.mount.door": "Eshik",
+  "c.mount.topView": "Tepadan ko'rinish",
+  "c.hint.long_hang": "Palto, plash, uzun ko'ylak",
+  "c.hint.short_hang": "Ko'ylak, pidjak; pastda javonlar",
+  "c.hint.short_hang_drawers": "Ilinadigan kiyim, pastda tortmalar",
+  "c.hint.empty": "O'zingiz to'ldirasiz",
+  "c.param.doors": "Eshiklar",
+  "c.param.sections": "Qismlar soni",
+  "creason.SHELF_SPAN": "Bu kenglikda javon egilib qoladi",
+  "creason.RAIL_DEPTH_SHORT": "Bu chuqurlikda kiyim ilgichi sig'maydi",
+  "creason.RAIL_HEIGHT_SHORT": "Bu balandlikda uzun kiyim sig'maydi",
+  "creason.DRAWER_SECTION_TOO_WIDE": "Bu kenglikda tortmalar juda keng bo'lib qoladi",
+  "creason.DOOR_TOO_WIDE": "Bu kenglikda eshik juda keng bo'lib qoladi",
+  "creason.default": "Bu o'lchamda mumkin emas",
+  // D-9: hardware + price
+  "hw.softClose": "yumshoq yopiladi",
+  "hw.title": "Mexanizmlar",
+  "hw.change": "Boshqasini tanlash",
+  "hw.close": "Yopish",
+  "hw.brands": "Brendlar",
+  "hw.all": "Hammasi",
+  "hw.selected": "Tanlangan",
+  "hw.softCloseTag": "Yumshoq yopiladi",
+  "hw.pick.hingeBrand": "Eshik petlyasini tanlang",
+  "hw.pick.slideBrand": "Tortma yo'naltiruvchisini tanlang",
+  "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
+  // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
+  "hw.hint.bazis": "Bu modelning mexanizmlari \u2014 zavod chizmasidagidek. 3D'da sariq rangda; \xABYopilishini ko'rish\xBB \u2014 qanday yopilishini ko'rasiz.",
+  "hw.bazis.hinge": "Eshik petlyalari",
+  "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.count.hinge": "{count} ta",
+  "hw.bazis.count.slide": "{count} juft",
+  "summary.mechanisms": "Mexanizmlar",
+  "hw.demo.hinge": "Yopilishini ko'rish",
+  "hw.demo.slide": "Yopilishini ko'rish",
+  "hw.legend.hinge": "Petlyalar: {brand} \u2014 {count} ta",
+  "hw.legend.slide": "Yo'naltiruvchilar: {brand} \u2014 {count} juft",
+  "hw.model.hinge.strax": "Strax",
+  "hw.model.hinge.hettich": "Hettich Sensys",
+  "hw.model.slide.strax": "Strax",
+  "hw.model.slide.hettich": "Hettich Quadro",
+  "hw.hint": "Petlya va tortma mexanizmlarining brendini tanlang.",
+  "hw.brand.strax": "Strax",
+  "hw.brand.hettich": "Hettich",
+  "hw.hint.hingeBrand.strax": "Standart petlyalar",
+  "hw.hint.hingeBrand.hettich": "Yumshoq yopiladi (Sensys)",
+  "hw.hint.slideBrand.strax": "Sharikli yo'naltiruvchilar, standart",
+  "hw.hint.slideBrand.hettich": "Yashirin, yumshoq yopiladi (Quadro)",
+  "hw.model.hinge.samet": "Samet Master",
+  "hw.model.slide.samet_ball": "Camet SO Class",
+  "hw.model.slide.samet_soft": "Camet SO Class Soft Close",
+  "hw.model.slide.samet_smart": "Camet Smart Slide",
+  "hw.model.slide.samet_slidea": "Camet Slidea",
+  "hw.brand.samet": "Samet",
+  "hw.brand.samet_ball": "Camet",
+  "hw.brand.samet_soft": "Camet",
+  "hw.brand.samet_smart": "Camet",
+  "hw.brand.samet_slidea": "Camet",
+  "hw.hint.hingeBrand.samet": "Master, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_ball": "SO Class, sharikli, yon tomonda",
+  "hw.hint.slideBrand.samet_soft": "SO Class, sharikli, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_smart": "Smart Slide: yashirin, to'liq chiqadi, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_slidea": "Slidea: yashirin, yumshoq yopiladi",
+  "issue.MIGRATION_HARDWARE_CHANGED": "Mexanizm endi sotilmaydi: {from} o'rniga {to} qo'yildi",
+  "param.hingeBrand": "Eshik petlyalari",
+  "param.slideBrand": "Tortma yo'naltiruvchilari",
+  "price.total": "Narx",
+  "price.currency": "so'm",
+  "price.demo": "sinov narxi",
+  "price.breakdown": "Narx hisobi",
+  "price.labor": "Ish haqi",
+  "price.markup": "Foyda",
+  "price.assembly": "Yig'ish",
+  "price.missing": "Narxi yo'q",
+  // D-8: office pedestal + desk
+  "c.heightSit": "o'tirib ishlash",
+  "c.heightStand": "turib ishlash",
+  "step.size.title.wardrobe": "Shkaf qayerga turadi?",
+  "step.size.hint.wardrobe": "Devor kengligini o'lchang",
+  "step.size.title.pedestal": "Tumba o'lchami",
+  "step.size.hint.pedestal": "Stol ostiga sig'adigan standart o'lchamlar",
+  "step.size.title.desk": "Stol o'lchami",
+  "step.size.hint.desk": "Balandligi 75 sm: standart ish stoli (EN 527-1)",
+  "product.wardrobe": "Shkaf",
+  "product.pedestal": "Ofis tumbasi",
+  "product.desk": "Stol",
+  // D-25: cart (several products in one order)
+  "cart.button": "Savat",
+  "cart.title": "Savat",
+  "cart.close": "Yopish",
+  "cart.edit": "O'zgartirish",
+  "cart.remove": "O'chirish",
+  "cart.qty": "Soni",
+  "cart.less": "Kamaytirish",
+  "cart.more": "Ko'paytirish",
+  "cart.total": "Jami",
+  "cart.saving": "Birga kesilgani uchun arzonroq",
+  "cart.orderTotal": "Butun buyurtma",
+  "cart.boards": "Raskroy (butun buyurtma)",
+  "cart.staff": "Xodim",
+  "cart.boardLine": "{name}: {sheets} list (alohida {apart}) \xB7 {pct}%",
+  "cart.order": "Buyurtma berish",
+  "cart.orderAll": "Hammasini buyurtma qilish",
+  "cart.addMore": "Savatga qo'shish va yana tanlash",
+  "cart.note": "Savatda yana {count} ta mahsulot bor \u2014 hammasi bitta buyurtmada yuboriladi.",
+  "submitted.orderId": "Buyurtma raqami",
+  "submitted.qrEach": "Har bir mahsulotning yig'ish yo'riqnomasi \u2014 o'z QR kodida.",
+  "start.product": "Mahsulot",
+  "start.whatTitle": "Nima buyurtma qilmoqchisiz?",
+  "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
+  // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
+  "start.staffLogin": "Staff",
+  "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
+  "start.productHint.desk": "Ish va yozuv stoli",
+  "start.models": "{count} ta tayyor model",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
+  "start.collection": "{name} kolleksiyasi",
+  "start.sizes": "{count} ta o'lcham",
+  "step.size.hint.bazis": "Har qatordan o'lchamni tanlang",
+  "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
+  "summary.model": "Model",
+  "param.decor": "Rang",
+  "start.products": "Mahsulotlar",
+  "start.title.wardrobe": "Shkafingizni tanlang",
+  "start.title.pedestal": "Tumbani tanlang",
+  "start.title.desk": "Stolni tanlang",
+  "model.pedDrawers": "3 tortmali",
+  "model.pedFile": "Papka bilan",
+  "model.pedDoor": "Eshikli",
+  "model.deskLdsp": "Klassik",
+  "model.deskLift": "Ko'tarma mexanizmli",
+  "step.interior.pedestal": "Tortmalar",
+  "step.interior.desk": "Oyoqlar",
+  "step.interior.title.pedestal": "Ichida nima bo'ladi?",
+  "step.interior.hint.pedestal": "Tortmalar yoki eshik + javon. A4 papka uchun 45 sm kenglik kerak.",
+  "step.interior.title.desk": "Qanday oyoqlar?",
+  "step.interior.hint.desk": "LDSP karkasli stol yoki ko'tarma mexanizmli stol.",
+  "step.color.title.wardrobe": "Rangni tanlang",
+  "step.color.hint.wardrobe": "Shkaf va eshiklar uchun rang tanlang.",
+  "step.color.title.pedestal": "Rangni tanlang",
+  "step.color.hint.pedestal": "Tumba va old panellar uchun rang tanlang.",
+  "step.color.title.desk": "Rangni tanlang",
+  "step.color.hint.desk": "Stoleshnitsa va oyoqlar uchun rang tanlang.",
+  "c.opt.layout.drawers3": "3 ta tortma",
+  "c.hint.layout.drawers3": "Kanselyariya, mayda narsalar",
+  "c.opt.layout.drawers2_file": "2 tortma + papka",
+  "c.hint.layout.drawers2_file": "Pastda A4 osma papkalar",
+  "c.opt.layout.door_shelf": "Eshik + javon",
+  "c.hint.layout.door_shelf": "Kitob, papka, sumka",
+  "c.opt.legs.ldsp": "LDSP karkasli",
+  "c.hint.legs.ldsp": "Yon devorlar va orqa panel, metall yo'q",
+  "c.opt.legs.metal_lift": "Ko'tarma mexanizmli",
+  "c.hint.legs.metal_lift": "Elektr karkas: 75 sm o'tirib \u2194 110 sm turib",
+  "option.layout.drawers3": "3 ta tortma",
+  "option.layout.drawers2_file": "2 tortma + A4 papka",
+  "option.layout.door_shelf": "Eshik + javon",
+  "option.pedestalBase.castors": "G'ildirakli",
+  "option.pedestalBase.plinth": "Plintusda",
+  "option.legs.ldsp": "LDSP karkas",
+  "option.legs.metal_lift": "Ko'tarma mexanizmli karkas",
+  "param.layout": "Ichki tuzilish",
+  "param.pedestalBase": "Asos",
+  "param.frontMaterial": "Old panellar",
+  "param.legs": "Oyoqlar",
+  "param.topMaterial": "Stoleshnitsa",
+  "param.legMaterial": "Oyoq rangi",
+  "param.frameColor": "Karkas rangi",
+  "c.castors": "G'ildirakli (joyidan suriladi)",
+  "c.baseLabel": "Asos",
+  "c.baseCastors": "G'ildirakli",
+  "c.basePlinth": "Plintusda",
+  "c.frontsOther": "Old panellar boshqa rangda",
+  "present.front": "Old panel",
+  "present.top": "Stoleshnitsa",
+  "present.legs": "Oyoq",
+  "creason.FILE_DRAWER_TOO_SMALL": "Bu kenglikda A4 papka sig'maydi: 45 sm tanlang",
+  "creason.PEDESTAL_TOO_HIGH": "Stol ostiga sig'maydi",
+  "creason.DESK_HEIGHT_NOT_ERGONOMIC": "Faqat ko'tariladigan karkasda",
+  "creason.DESK_TOO_SMALL": "Stol juda kichik",
+  "issue.FILE_DRAWER_TOO_SMALL": "A4 papka tortmasi kichik: quti {boxWidthMm} \xD7 {boxHeightMm} mm, kerak \u2265 {minWidthMm} \xD7 {minHeightMm} mm.",
+  "issue.PEDESTAL_TOO_HIGH": "Tumba balandligi {heightMm} mm stol ostiga sig'maydi (\u2264 {maxMm} mm).",
+  "issue.DESK_HEIGHT_NOT_ERGONOMIC": "Stol balandligi {heightMm} mm: EN 527-1 bo'yicha {minMm}\u2013{maxMm} mm (yoki ko'tariladigan karkas).",
+  "issue.DESK_TOO_SMALL": "Ish yuzasi {widthMm} \xD7 {depthMm} mm: GOST 13025.3-85 bo'yicha kamida 800 \xD7 500 mm.",
+  "decor.white22": "\u0411\u0435\u043B\u044B\u0439 22 \u043C\u043C",
+  "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
+  // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
+  "decor.kashemir": "Kashemir",
+  "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"
+};
+
+// src/i18n/translate.ts
+var DICTS = { uz, ru };
+function translate(lang, key, values) {
+  const dict = DICTS[lang];
+  const template = dict[key] ?? uz[key] ?? key;
+  if (!values) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name) => {
+    const v = values[name];
+    return v === void 0 ? match : String(v);
+  });
+}
 
 // server/pdfKit.ts
 var import_fontkit = __toESM(require_fontkit_umd(), 1);
 var import_pdf_lib = __toESM(require_cjs(), 1);
+
+// server/pdfFonts.ts
+var INTER_400 = [
+  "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"
+];
+var INTER_700 = [
+  "d09GRgABAAAAAHpYAA8AAAABCZQAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAABWAAAAI8AAADQKTIpVUdQT1MAAAHoAAAZbQAAV/As979mR1NVQgAAG1gAABGDAAAq6hQX4jNPUy8yAAAs3AAAAFcAAABgdG/yzlNUQVQAAC00AAAASgAAAFpX00BdY21hcAAALYAAAAHqAAACtqzmgtBnYXNwAAAvbAAAAAgAAAAIAAAAEGdseWYAAC90AAA7PAAAYjwfmOWOaGVhZAAAarAAAAA0AAAANjJlWqFoaGVhAABq5AAAACAAAAAkFiATgmhtdHgAAGsEAAADGQAACAzZOdlCbG9jYQAAbiAAAAPMAAAECPMUC41tYXhwAABx7AAAABsAAAAgAh4A9m5hbWUAAHIIAAABJAAAAlA0FF+HcG9zdAAAcywAAAcpAAAQUksrMPx42iXGAQbCAACF4fevCswCIFFQRylQZ1tBmTrBNCTADMCqAZAgnaAMgyg9erzPLxQo0n+Zu+/HQisd7FFXe9PdPvS2H30FAYFt07EhoY3o2SEjO2Zip8zsnIWNWdo1G5uQ2C07m5LaPZnNyW1BYUsqtXjyEtTU7oZGLaFA0sAPhbqUnDhzoaYRguoHfCMjtwB42oSVA5hcWRCF6+rNfKO1bds2Y9u2emcVrb09MdaKbdu2bduY7KkTO/9Xf5+uurc6mtdiRCRJckpj8W++nTWvPF3m49pV5f4KtctVkfurlopVl+vFC34dOSIOLxY+9p53T86McFalXO3q8ix9b7VStavIrdWqVKuCLYIT4ZQNEW/IMcuxDejfdnNSLClrNEXySxpOXYp+EspEbeRRuKKkSHBt5Ga5Vi5HNrZedAPsomQxZkRYD8+J7tBPM+PMeDPBTDTb+YlGEnG/ZGgD3y4pJik0DT+Hb8PnCnJdlJIeaobKoSwoDgqG3CBreJu8Gp5HJuHJ8HC4N9webgxXg0tDUvAhyWeSfX4H3if5TX6NX4Za4GehpvhxqBF+kO8DRvhuvoP/F/6dtEQ6BfYbh7L+R6SvfUPUJz6Gqg4q+tKkqM/vc+LdKYSr/fuoN/3L4Fm8Pu4f9Hf7W/31/kr4bpDmE731ie6Q2wO26StqA2qVW+LmuRluEhgDhrkBoJfr4tqRv10v8Ktr7jLc9+5LVx985GpH2V1VV96VJIXxDh04r9MCfH3Xve7ejZ52L7qn3dN4HeMedffrZ5A7kTTf7K51l7sUF6HEHkDtAlvsOrvCLrJzyDS7Dkywo1BDbD/bAwyxnWwb+6dtbZvan1F/gm/t57au/dx/YtNtTVvZf23Loorbgja3zWrftq/a5+2T9mF7r73d3mhv94n2ajF2s79BTGjsXhRjMsIMuD79G53Bfn36N3pV1A+eR+8Oq+A5attUz9vm9Fd0DzoWboTfie5Q++Jw1SgZrhLWq7UP36DmNDcyrNmVwxRGB+a0Au+WZ66PDTA3NNA+8g1qnZo3E+5Sh4rovIYzMPvjkWFu+JIeiA7MHOPOD7gtxm31OK2vHdcGGeaeqxNaqMMMer2am6/Rk8g30HfClyXE1XrSpuMkjJMw93SPLkUuz08sxyn/1PANav6uLgvXwjH0YXYOaMc1QQfGLZj97NyTDR0YG9R3qDntiN8zzN/JloQG8KaEYnScbqHmdCc6sGZ/t2a4hZrTw7y7hXe3HstxuoWaZzrRf6ADM7dAhpnjmsMoze4q7FG3gK/GNs1xNaep7Kehj8xOP3RgzeYmZJg75yPDPPMzp7fqZnM77mpuQcfVPH8IGdaM/cVofhantel6/NPVxVQdp1uoOS2udpejA7MTV4cXtQMXU7N/ABnm3YPYqTmuxtTKlagMEWksPSQuvWSydJOpMlcmyHxZIjNlmRxAOiyZsstYY2WP8SbIXpNiUmS/STOXyAGTYRrJIdPCtJRM0xqI+dX8ZozpCJzpbLrgziAQmSEgwWwxW02iRCLyLOpx1IOou1G3oq4XY+7k/5l6tFWbEfQc+mq1RCe/dczuk987rqaL4LKSIpvsrnOyBawDK87JiWcfmXAORpEhpB/pcYJOF6UN6k/SmjQFP1+AaeTbE3wO6p5BOql5DiqDsqT4WeDpTLKSt88JntzkyWM8THiDlD0n91o+6cnV5FKSdBZeMZkn2Gf22X6nY3YotrXZZNaYZWaB1f8VC0T0W8D+Bk9T25gMgd8WgXOrXSnm8vTXavMX8xvM16jdrswKmtWuDftXqW1xtSzKLIDOtezUo9Mz86JTg7kcHaNb0W/Rbeit9M4jh/XZxbyF7kT/Q3dTh1FqdxWdSvfjtBQ9X21uZj7EaRI7t7BTl/6Jbkwf+J/5eoCRIwzDOP6fvdq2bVthbYa9OKkbXZzUthXVtm3btu023Kfpl+zkMJPbL3eL3xqjV5kBAuQnQB6gAAXJTVEakZcm9KU2A5hGV2YxmzHMZT7jWMQOJpreX2F6/5Dp/dOm9y+a3n9jevzd/87lAw6QDcepCjg4ziUCoe6jAFmABEqZm0OCM8QZ6gzDcc4H3xOgAAlF/hTJQz4gkH88WaBQowI9qE09POk0vvQNl34DaBXJ6AyAbuFD07GgJCJGW7FXFTu1CYNWYkGjiSmtAVA7NSUZddMpktFidXTfX09RHYYu4dJBLQYdBG0AUH0lBn/rutoBaLBGJ/vnQdAiLcXQSAwl6jmAOugNBiWIOrUGWdWzOrhLpoTmaTqApmt68K9X7rUSzBb7gJL03rfGzatGQ/AJaaiT++5uZteZ1pjto4OEQb8xtCWcTlW1UMy0zXu/NTrcnHnRTd3VaAC98TwC97tQ5DWOdOlx8L39FLCfSvpNhOggEedbkbvxh16TIdodT1HRbS123//w3l480ikttq9mXSIZ3bOuDwv6kF4GtQ9PWq0dkewv/SYuqU8Y51FuzjU6eTS12H32jLlGY0EFiYbmRIBN9nWGFLSMeNQIQ5WDT/Ck6ZGcVRqFlwKkNcJ3ypd1K9jWQL9prIMgQjHRYlx6BpriVfVyI6iXhNQgLFqNoS+go3jQZ4/rt2L+3WytABmiZ0SQvhBPAlTk6T8m7AFIkiwI4/j3r+7pqZ61be8Za9u2NVjbNgdr23Zoz3fhONu2Gb59l5Ghixf5kOX6dZesyN/zISKlBGmKKaYOdVSMetRTcRrQQCVoTGOVpBltVYrO9FEl+tFPdRjAANVlKMNUjxGMVAPGMFaNmECemjCdWXqcOSxUc5awSm1Zy2Z1YRtF6s1e9moQ+zmswRzlqEZwnOMaySlOaRRnOKPRXOKyxnCVqxrHHe5oPPd4ShN4k3c0iS/4WjmKNNCPpLH+tVJP960UJyJSWRIkVJUkST1IBhmqRYqUyhMT29Q0aTUhiyzV9yOEZjRTRHNaCFrSUkla0UrQmtaWb0MbQVvaWr4znVWGLnRRZbrRTSXpQQ+re9HL6t70VoqhDNUDDGOYEoxghOoykpGCMYxRkrGMFUxggvUnMlHFmMQkpZnMFGWRTbZlcsixTC55ipnOTGUyiznKYC5zBfOYp4rMZ755LGCB9Rey0PpLWKKIpSwTLGe5kqxghWAlKy2/yiQwibXWX8d6wQY2KMlGNgo2scnym9kizGm72e9gh5Lkk6+aFFCgFIUUqjRFpljCFauY4n7V4AAH9BAHOag6HOKQGnHYdMtxhCOqxjGOqbYbV+AkJ1XOpZtymtNq4NKlXLq6SzfkXd4XfMCHiqz0deP6blzHjUu6cSU3TrhxYzeu4MZVXLeB61agGMVUyX/Xsf+uY/9dx+6NS0dujOtGrlvRdWvQla4q7cZl6E5365u09XvSU6Xdu4x7F6cPfRT7PyP2f0bsv4BG//sFZLp95OqRq5dw9SxXL+bqJVw9y9XTrp4y9VlKMsfsk65ezdWru3o1V6/u6rh35NK4Ma4buSsuWspFIxet7aLFXbS8i5Zy0YSL1nLRpi6a4aL1XLSy/1+buGVVV2zo/9fKrljWFWu6Yl3/v5bjHd4RfM3XQuhhJSWV1eePFepF3dV1a89qt5d862/WSi1WtoZbwdYHCTKJSTOMEfh3Rbayl0Nc4Rq3fRsJroT3uCFxO3yjJIfCQG6EV7gXzvFUOCc4pFaKbPyejd8TnFApYTLdlCQz/EWx8C0dw3e8El5QxIhwlEXhtuA5SQmmh5eYYTEzvGSKCckybzDDYqbFtvAP2y2Kwj+KiCRiSaizH2l1jnOQ3WxkurU9ad3iVxpTl7jZ+WbnsZZIv+uyTupks/Mtfn18u/X2a6dWC1XXZ0T40VOMDnSiNyOYyCTsF0M2OcxlMVsxWfJNs5AiE7lue51kYljLpLCIbGtzwiLBofCVIk7Ynp7xPe0QnmKrTSlDFM6QCPXIsDYV8sm0NrbIsihm0TvcYEQYz0Rrsy222Xq3WxRYv8javeGMkqTDNEZYTAxtbK42wkY3lNJntoYONtfgIBbZtFU23mpTsOxa39NLtqf5ZFubE/KVYER4yrJPWeYpxTZaa6PuTLbMFM92Jz+8SaFt/Y5tOWX7+zPFLDrYmgfbmhbZHFvv2++CXMvk+fbOCPLtuPF+hq3xINkWi2wtW/xMPPUf9+YAJEsShOH/bNs2w3G2bc97Z9vusyZ46kPg7Omz6mw+nG3bvvkW3ZHRFTv9tntrlt+ia1A5FV3MP3M0VZdSvfx/S1+t6S13YkpNvMiVmlRaorbo2lpfaynP/EqZTeU4ow/K7nrFSi5O0qySxLsSczK6hc75psQZ3f8/4/IWGpMzveqLnudIvi6vLEmszKFqCbFdPXiZ1yfkq5Pwo9UrAXXiijrKfJVOnbu18NZvVg5u5FErXyQZpisyJlOxRVJOUeF3q2+kdRnf/fnz81yqW3TpsIxiY5wmI+Zj3za1VAPm4Hyr+aFL72Z/X/H21W4ONZXbNG7NKWkyvjNVY2p1sRw/8zMO8yc0mfmWM5AqyUt1Xw0e0RxZb3+nHPwqH/n1ArlUbYW3+qrcUVOfoa4QTlYXmyuUBRmjGSQSLcln6TPZfLxHU0m5Z5ykBbJHM6VXIokadS2phbJxMEZlWE3d8LikyXg3i3Aswnf5eA2JzbTJilQE7pCoEdmKLt4t7ZdaL7Agt3MjoyRWJLF4y8yczBus0soSka0aJ0ksgpPBgn7khvXt3T8WtY3R1HmUjVmBA9hfImJ/zSxxsYSzCIczrezRbP1/sKskMS3ry2C0DBxHN38nLoiZ7E+teBSzP/tPOOaAy2nNphMQqxB+tPolFHFOZk9vHTa4llckiXF+q8IhzvcPq2BWif2exfVPXJWP5cHPVvqyeH8LJ2i1Wq9dEWfeDIiUBGv9/l3mD1l8osT+sVuBtcr7D4lsvONy8dg9NAPO9m7X4243aLSyVjjCP1E3PS3ySiuljjrnqw/41riGWL3CM9lJzBt9JDQkYr4snvNc1NKawT0kJLKVi1fTfkqvodi+vL/aBM9ZcVp58Enp2RgAz1gPiqMlNmd9jmsZ097D1HL/jq/L+qzC1lLz93z0nCitxTXsYvXVfKbXfeEanKwcrkMH7RM+M6vf4DG/V3i89TjglbBxwCuFe3P16HcD14Y4uOWG4Uh4y856U0m8IYvu2flvGqUsJWl8Fk9an4hbPGsGEUnvOQK2l8zHfzJ4lFckXBW/1axVvQef2Rz8VwZxqZ7aPzut+9aqtuByHmQMB0ucn6/FLRIRv8lnxqx1y0mMYRWJRYjy1vzPpy7xeL5+3iKP9ZuKoyrrKGfwEw1qEud4EewLJKIeK9H89myDBqtIzMkqeWsyeMm7B1bfEFfmTtHbS3zhZ3+Uy19sfuC14EdV5YzME5T2U54HJZ1s79ncnmkoo1OZN7RV6Vhpw/+MYqhpkMENbP4l18uDk3AaMIqULEmT+Z6Mr2T1jLOyv9rNGlba3+L5A9D3xBKLFGYIrt/+8cDTvJVa5gOchCs/OkkkpuXovLXqY52IZ6g3v9J01EmkzuuRqgRtyfqj5uWcV6KZKIAwXbk94EJnEvsH+NyWVcsqXoShEs1XFE5gjCU8W5L3WT0sIzzgmwWL8bs93zvzaETS3rnQH/CqBgQiDT6LyMAV+Y+8pBFIa7WOeFBaYCXWb/7u+Sr2DiJc5o31Mxw94XxdVtIIgmckfufQ3Hc/vuZHGfyiXuDQ4R1fsMzf9fuuUDKn2g71gZyNxKmHIHFNJdXyQf98EApjVI4Z/WvwnjJxB8/2DB1YFIVReJ/YGtu2rX5sT7/GrsbTjlHGtqqkS+rYtlnFOvcGaz/81e1e9z2W4cAIMMYEw6qlHBlTCejChDVTGPengmyd5iQbNGfZrLkYzyquxrOKr5zTlsgFbanxrLLMeFZZYTyrrDKeVdYYzypbjWeVncazyn7jWeWY2qu/esp/7bykaReMT5WLxqfqWb3aTRz4igO+ONs/c4UA5uPEAtYirGOD7o1sQdjKNuaznR3Wye3WvYe9CPu0deznjFVlV3DiKtcQa+ScuMEthNvcxV+/rvt484BHuPOYpyzhGa9YwWveEMBb3uPFBz6xkM98x5Uf/EL4TRAOBGvrCSEMB8KJRIgiGl9iiGUlcSTgS6K2kiRS8CWVNBaTTgZCJlk4kk0uDuSRr7tAc6CQYt0llOFJuSZUUIUL1dTiZlXnSepp0d1KOx500MNyeuljKf0M4sEQIyxiVBPGNAerQI9aBbrFKtBdVoEesP7zkPWfu63x3WUV6CmrQI/JWlnLGlkv6/W5UTayZs41H8DPql+fKbLt6sCKGACj8J+7bskg1911Zt3dnnCoCXfvA2sDLQBphHCA1XgD39sJLWic6tdShAZUv5YuNE4XGtGFztKFdulCe3ShXbrQHl1oly60RxdaNBfNRZXNZXPZn1fNVZXpQrfoQs/RhS5TBlvq0DhlsKURjdOItmhE6zSiDRrRFo1onUa0QiNaogzOUgZbGtFpGtEZGtFpGtEZGtGAMthSisYpgy29aEAZbKlGA8pgSzsapwy2FKQBZbClI+3QkcbpSBfoSIt0pCEdacc8Mc/VpCadox1dpwhdo+u1dL3BHxtaUky3+bU+oAk5DSHkLELSiiuhfiVV1pAqfoZoyeMkhZAUNoY1pwXFtahlZbyQ6+rXDT+HcFI/4uT8KSfDOKnhpIKT5BEnBe/E97J64LU0vZYXMnrttRi0FNGSQ0sMLSNoaaBlBC0Nr+Wtf7/TByVwEvNOPskgJIeQUYRYhJw9IqQPIbsI6UPIGELKCCkhZAwh57BhsLGNjVlsrGCjio0lbKyiYg8VS7TRK7TRXdroLm10FxvuiA2HjSw23BEbDhtZbCxjYwMb89hYwMY8NhawMY+NBWxM0Ux3aaa7NNNdbOxjo4qNDjYcNrLYcNjIYmMGGxE2JrExg40IGz1stOmnW/TTLYQ4hKwhZB0hawhZPyLEISSLEHdEiDsixCEkixB3IOSWHELmEJJFyBZCphCyiJA5hEwjpEpvvYmQHfPFfJOjmQ7MD/NLjnIaLeo/aFKNfhdyD1ByLFEAhm93D2Lbtm3bduYxTmYna8e2bXMV27Zt2076/afO24mTc8/X6a4utaqi2tnqfxfXsfw4qn0d9lXGA1usb1ONS8YRY587dhCR38RClW8y4a+27Y0yhk3tEZxToX9QcU4/oC/WZ+rt9TZaOtElifquRc1tsdWsFl/NZwmluFSUxOobTMd3FyoZZBCRX8bJeCmgvqNCfEVRUkRWyzopp76RSmISVTW7Zpdq6t2orp5mDc1X85Wa6unU0gZqA6W21GcU4X/sIymSITlSICVSITXSIC3SIT0yICMyIRuyIwdyIg/yoiAKoQiKohiKowRKohRKowzKohzKowIqogmaojlaoCVGYCRGYS7mYT4W0KOFWIKlWIYwhCMCK8izEquwGmuwFuuwHhuwEZuwGVuwFdtwGEdwDMdxAmfwHrr4mMvFF/FENyPFgAVW2GBHDMRELMRGHMRFPMSHLm1NhzjA+GpOFSc84DIHS3d4wgveMBjxRM7hPGJw3VVlIZZgKZYhDOGIgB79f7YlLnlFFmIR6YuxhP2lWIblqpxIOCJgivB2iMSiVENZiCVYimUIQzgiEIkoWFS91OMuG+O3ZQ364c6v7kNnccAi/cwJMsisLkNMP1lqrhJNCzHXs3WxNeSROVMemzM5cnB00Zwo78zl6iiZBJMjBKHmei2HOV0rhuIoidJogTZwwR8BCEIv9EZf9McAnMJpnDGni0Yfs7L14Ym5RxYtlhpZetqLuSOHPZM9iZ2wvbPdse0j5Tdh22DbwDbUloSSPw3rM+sOYp07lhLD3dFRhUNFE2st9dMBC6jIZc2ggp8LqEL/NiwvVDxyx4tvwmWcMmYanY02KrLpe/RN1gzaGUZfFfZiWrj6s0UitUYxE2GVwnzhNvW7i7h8x80YN9pKL0aMmUQ1Ne9Xl2VETTXX15I1RF3ZTNSTHbKTUekMc3pDucIM3kLN3e3lPeFkZUd58WB1R0VxqZGtu5q5PNX45qPGN181H/lpA3hi/mruCFQ/lyeUJ+bHm+GPAAQiCF+8MWqdRRh9T8Q2MZIgM7IgKyqhMqqgKqqhOmqgJmqhNuqgLuqhPhqgIRqhMZqhrTlUHPiD/T/xF/7GP/gX7dAeHdARndAZXdAV3XjfnfBAJPcsCrfYv407eIKneIbneIGXeIXX0N09SB49AlFnJ3HCAy50hye84A0fcvvCz6wm/ghAIIIQjBCEoofZU3qiF+JSa5g44QEfc474wo+v1h8BCEQQghGCUBhfPhfqaEtZB25x7jbu4Ame4hme4wVe4hVeg1KmjzjQjTqc8IAfx/4IQCCCEIwQhCKb+750o/dOeMBF293hCS94w4874o8ABCIIwQhBKG7R2m3cwV3cw308wEM8wVM8w3O8wEu8wmvGr5GM3aMwGmNoL73obA1YYIUNdsRATMRCbMRBXMRDfBSG+6q4M054oAfpPdFLrVqayEof1hahvSlaB3Q282td0NXMr74NRl/2O2k+ahWQg6Mv1wRpHO0SnVp8qMVHvWETxQFNe/T/bNSI3D6iMQI05HwkqVHQ1Qy2DDpzSENqu05uRntK9JSYso8+sQJK60xKF3SFi/760LdAcw51ThR7dC7Olv7urEHKHFKGqiOdfJznGcVmrgmTnZwjRWMtyDdthGnkokxPdb0xvsv9bY5UKscQTKSdHdiJC9ydi7iEy7iCq7iG67iBm7hHXt4IeYO3eEcL5dGE1rpy75yqNQctDZX4P2qJFsJoIX90TT8tbagzXcDdErvWgjwuriGEPAM+vdQGcY2DMUKtVwth78sU23f5B/MrZ9z32UfdZ2ZNde9VO/RAvSVsw/4Dt6Z+/QAAAHjabJYFcFzHFkRPz5slvZW+IjNqzczMJMuMIcN+YzjSWuUSBBSRIczMn5mZmTHMzMzM48nzQlWqa+69272a7n0wJQSUsZ7bMDW1q49ifN3OxhwVDEVLFh2VcRoff0wSEIYAS4w4CSx4JZFXPE9y9866Rpp3765vIHdcbk89J52wd+duVtbt2V1HTa6pfi/zG1xjZqOrTAbEaF9H+Rr3NQDKSVJGmgoqqaI7PelNX/ozkAwg722iZRnMEIYzgjGjvjbqksEPDb5hcOvg7GAG/aT6guq26m3V46uT1eMHPufWv9z6hlv73drm1nS30tXjBzzi1m8G/WTAdQMuSK8M7wh/FV6T+shU6Dyl2YQAkcRQxxSlVa4KfU6VOkJV6qbu6qF+6q9qZTRAAzVIgzVMwzVEQzVCI9VTvdRbfdRXozRaYzRW4zReEzRRkzRFUzVN0zVDMzVLszVHkzVX8zQfQ5mMQlCNVrh5ldZTqU3aRE9llaWXTtGp9Fa99tBXTTrIAJf2fCbov/ofkyjNbBTIKqa4EkoqpTKFcn+veuW0RzVaquVaoVotcz6rtU7rtUZrtUlZNalZLTpNp+sMnalWneVc2tSuDnWqS/u0Xwd0UOd7V4OUdtkpcl/LUO3zu7od/c4blNXntU3blfvMnR7VY3pcT+hJPaWn9Yye1XN6Xi/oRQwJXnJANVqJtElbSape9aTVpLMod9nOo6du00P0Ig4sTfwicUOiK3FSYm1iaiIefy3+QPwv8W/FL4ifFt8VXxmfGK+KfRR7JnZL7Gex8bEq+5F9wT5g/2V/Zr9gz7HN9ji73s62g20yeCN4KPhb8IPgmqAtOCFYHUw0b5n7zJ/MN8wFJmc2mtkmY6xL/C/9SNeoVds0VQOV5BXu4098g0sIMKmrUlchfoGxV/gJRhIQ2NZUW6oN8QWnuLlI2ZU6LnUc4iDyHc+LRkQOY1emVudZY6eyDbEJN6WmF/H9qUUsRKmBBTaVTCURo5HveFb0RXRHydciToiXMBgFCkHl6kGKgETsDwXQhezfIL9PPPalw+A4ZL9RpMViBz8Fy5G9oEixsbpDYDyye4v4IHZU7Ch6Irslzwppjc8xswCf4xclOfoehs9xXXEOd789fI624hz2iUPwOY4rzmH/Y//jc6wuybEOl8P+oACf477iHPayw/A5flOSo/lT+BxfKMmRPQSf42BJjhpb43PkSnKsIkBUIVNIbYhrlTaAstpOQjnlCNWmg6R1vs6nhx7Vi/QkINAbesNsRGZ0fs476h7dY6YjU4HxU0H5nX5n+iO9gVyPeIy+ZizSAwT6mp8LygV6DulP0VTgG3Ub0reQbsuz0m+QriDQNoffFPFfQWrFqNZNBfYipBPwPeJA2khMGyOcUaLMxGqmx44SPkOgjMPyErYMozJNLuZ4C2lgnhH/QDyB4QmlgYAYt0X4GXJVvOd5y688bkKuisc8G/AVh3OQq+I/njNcQiNyVfzCM2IXog3xtejzVYgcFOXYj8gSMNxhIXiuAbEcQxVjAYP0X90aaUchx4pKr1i6+AHwIx5iAo+4zFk+cGjBEPcnMP4ETvgTOPQncNqfwD38CdwTQxJDJ/C+QwcfqgedWqAlXKejdTQ36wpdwRf0G/2eL+olvcxXCUjopAKicw6fMK61isAWn9fzxDRdHixGzI1Yq4wc/C8aHnGB0krTG1HlGSEt87UW58xLBZQ6c0ceJc78JkKJM1/zKHHmModS5xW+LvfOjUXIIW7KO2/J4yjE/rzz4ghzEXV557EewxHH5J17O1QhFuedazAEGL0KetPhFYOR++Q4vkAronvJubIU/8R5XrQVKVu9sjxSjitStnhlfKSsLFI2E+BZcwViYl4xqleOABCTMfSne5G2VKsRKW3SZm3R1ui/iNPVhZDqsYBIIrWR1FylOYa11DCbkf5ZTBPX8xi1+9ocMc955jnPCKsH8tP9fgp4iLv4F1V8hy9xDRexnzNo4AS2+f1rmc90xjNchrf0BIE6HHxXi+8tbvLd4QXPt0e92fcWtUe9WS9i1eG/EU15riXPRd/z+3rOTxHnEHEOzcQYScbf/bSe8b/0Xoya9WyU49nI/z68PwlmMpGRDKY/Pan0V+opf03u9tfoSX9V7tKd0e95MMr9UN5RJNXkpjZ16Dbdrkf1WOHO0Oa7v/J6FKOsr5uKvtEVdavbvBIHLOuZTIYKAsAwl6mAgGERs56VETM0YnpTiRjvWbePsgipLVIz9M2fc5JRD/D6Jl+bCnmOGE6y4qaKTEWm/B/lDeUN4R/oKcIvhFeFF4Rd4WlhLjwu3BKuD2vDueHkcGQ4MOweloV8QhA8AAFixAAA7Fyc2m/btm3btm3btm3btm3btnb9nT/xW37Bj/ke3+QrfJ5P8VE+wLt5G2/kNbycF/FcnsGTeRyP5H842xd7ZQ/smp2xQ7bD1tkSm2UTbJj1sU7WwupZFStlBSybpbFEFsP+s18s6Ad9pnf0kp7QfbpFV+kCnaZjdJD20HbaRGtpBS2meTSTptB4GkX/UpVv8kYeyQ05J0dkl2yQZTJHJskI6SddpJU0kGpSRgpJDkknSSSWRJDfBPkTv+B7fIVP8QHexmt4Ec/gcTyEe3EHbsZ1uBKX4HychVNxAo7G/7DzT/SOntAtukDHaA9tohU0j6bQKBpA3agNNaIaVI6KUC7KQMkoDkWiP4jxC77CB3gNz+Ah3IHrcAnOwgk4DPtgJ2yB9bAKlsICmA3TYCKMgf/hLxjgAzyDO3AJTsA+2AKrYAFMgzEwCHpAO2gCtaACFIM8kAlSQSKIBZHgL3AI4VN4FR6FW+FSOBUOhV1hU1gVFoVZYVIYFQaFXqFTaPVDTFlMSUxRwHa9F5MTsG1vxKTFpMQkxSTCxMfEAWCxDkwAhkIYiNY/pYpx+HaRtuEQ7k0g5Jy4rxPrym23vnqloHCwsTCtYlE42FiYdmJRONhYmLZjUTjYWJi2YlE42FiYNmNRONhYmPF8f73/vTzQsZEkSRADQTmRBrz+Yvy07ZVzwTgTaqrqVNSzY8eOHTt2bNmyZcuWLXvssccee+yxYcOGDRs27O+umqo6FfVn931TU1Wnop4dO3bs2LFjy5YtW7Zs2WOPPfbYY48NGzZs2LBhf5/VVNWpqD/b77OaqjoV9ezYsWPHjh1btmzZsmXLHnvssccee2zYsGHDhg37+6ymqk5F/dnz+aupqlNRz44dO3bs2LFly5YtW7bssccee+yxx4YNGzZs2LC/z2qq6tQ/63N8js/xOT7H5/gcn+NzfI7P8Tk+x+f4HJ/jc3yOz/k+q6mqU3nFhg0bNmzYsO9zfI7P8Tk+x+dP/qemqk7lFfs+fzVVdSqvnvX5q6mqU3n1rM9fTVWdyis2bNiwYcPmWZ+/muqrZ33+6n+eywHadhgKomfm27Zt27ad9Nu2bdu2bdu2bdt6zspNtafdtY+StFiFBZiGMRiEHmiHJqiLyiiJ/MiK1EiI6AgrfvJN3sgjuSHn5IjsMnXePJkm42SY9JNu0k6amdq7Kq4L4ZmhxnX7B2XoxpWhhmepLZWhgmepLRVuuPeAL2lfclY7q53VzipnlbPKWnPnu6RdstZkm5zVzipnlbPKWnOtXdK+5Kx2VjurnVXOKmcVlGQKVTNU+VBFQ+UO/l9PHipuqMihyD/8xBe8xys8xQPcxjVcxBkcxyHsxQ5sRsWqLM2CzM60TMyYDI8A/MANXMAJHMAObEBKycR//MJXfMBrPMND3MF1XMJZnMBh7MNObEGP1VmWhZmT6ZmUsRmRgl/4gGe4g0s4gX3YYu6lAeiBDmiBBqiN8pKffvzGN3zEGzzHI9zFDVzGOZzEEezHLmzFBqzJ8izK3MzI5IzLyCT+4BNe4B6u4BQOYBvWYBFmYJyp4jugGRSqojQKIzcyIzUSIzYiI7T4SR/phlemir8tRC/Jz0HswXZswrqszJLMz6xMzYSMzrDwwze8wSPcwDkcwS5swDLMwSSMQD90QSs0QE2UR1HkRkYkR1xEBuWPfJIXck+uyCk5JLtkk6ySRTJLJskoGWS2/tJs/ZYQvfDK1DCDDRtaNrD0LLWlCuZtM72XobZUwXxt//AHB/E4xzYAAyAMBMWWNgLGyKwZJyms7668aNGgRkaKtg4tGtTISNHUoUWDGhkp6jq0aFAjI0WuQ4sGNTJSpDq0aFAjI/16s3oiI32NWgOQLEkUzKzpmW/btm3btm3btm3btr0827a+jb6Mid6+jtmIi4qNqs6Xme9V1Y6qOzhqx/bOqJ0zahsctWV7Z9QuOPrXWWc+wuzZazdGcTLonOhk1ykmdOUDrerQ2R+ni5MNBBntZiA5aGUFFM8CA3Id9wMuDkDfC8RnRW/jUqkyebjvIB6TelpPMTN4mLvt0U/uxvLipfPwJiMOLsc0JhcrjYfVFgGsddof4qTycErC75z8homRwsNIDgvN1XYrnuy/cXMPPhS322xFk3iiH8AgJfoqlkireYAX3PdozWEks7GDPMTDPMKjPMbjPMGTPMtzvMDzPMNTPO1xnQxCc0YC7eA6x48mL2pBbLmn5xP+wycwAJIiFa9zJ+dyIJuzLLMyLu7hC4ThJLZjKaZiKLqjJeqiIgqCrgbEk6PRH6BeOIT7QCEIjtwxS4iiGnvjftDF0JWXgwDoZuk6FC8O6GEKCcHVWnnZwmLjxwNDKITGqokPhlQJj12nXQ2pVCR2LdkyeO3X8wtkTdaCjdq40TML5BiOE0dc50mBvEjG9dzAjdzEzdzCrdzG7dzBPdzL/dzH3dzJXTCw5Av5xpdjQjkmdnkVRAou54r/8V9tEMAeu0GvY8rbyDuhvBPLO6nrhDq5c0L9NwyHaiZlQsVx1omfQcCJx4dBbrGMrTsjJiCmrgDLjaGMMH9MhkBVlPC/8P/m/8b/kT/KP9k/0N/en9pvWfesb6zLwTPS7FZSK+Bb75trP63Q0T77TGo+MjfNeXPU7DYDTXt9J0nIZ/yFH/Fk8DtBS1ZnUTzCD7iOs5iMgdBJPZ7BMApPYRiGOCiJwjF3CHAfhhF4DMNIW2n4EA/FfgDDcNzVPaZ7UhIW/ta1FdTGx5/i/ib0D7F+l0558YuiP8vbm/dH5fpBjO9Vw1fifSmvb+X1jcvrc+GfiS8EH2v8kZhC8IGQ951q33FG0SHnHqUaIqWKUA03leWWKgmT5o5qiJnxdbGvCb0qxhWxVQEuKXrRVdN5IedcyGkhp4QEdK8vK9IjJRLjiOo5rEr2y3Wf6jko7gHlJCwcda3CbjF2uZAd0m8POeMtct2sPJuk2Sj2Wrmsl2adk2e1GISFlc5KLnVlWiTt4pCZ5irHbLHniTdLORaoghnSzHHt7zQxp4b0Gi/9ZCknyXei2BOkHyffsU6Foz3/oyPFHSF0uFjDXHmHKDpY3gnREx3REg1RE5VRFsWd3RmorAPE7aVqekrRQ67d5NpVrv3hY4SN9bP7SBvta/d3bbyP+jD0Vh+hSju71rKjxh1c/yfthLR15tXKGTXXKBEGu+5iVkV516o1U71N5VBP9dZQpTVVdR3pa6veJqo3DI3Vh6OR6r6LhsH6G6iPQH2obte6VpN7VblUkWNl1yuhoqIVXPMpJ6SsCyktpJSQuKhoXxdFfuREZt3xLK5oMc2kqOZQRP75NZNCUhVU9gKqLeiKvIrnca1tLqlzShEPtT17mxLZ5JtVmbJIl1GKDHJKJ11aZcocXK1M6vUqQWrnVZLS2aFkruyJ5ZUkllkmVNYE4scT06eslmoKSOVX7vjOf04JGCTSk5WpkEbPTuZDSZRBeVRCddRCS7RBe3RCFwzCUIzCGEzBdCzEEizHKqzBNuzEHuzFSZzBBVzGDdzG23gPH+JTfIGf8Cv+wj944vo8HgnL5h/DcUMEHLQz2qMy8sIPIHWwEZbiahoZ+BjGSJB3eRfkQz4UaulzmzhqNx9O2M3ici6HgQFAxY/iBJe/AcUzKZAAeNotxbENQFAUQNHreS8UKhPYwRwaotVKTGEIleYbRMQCv9Fb5UM4zUGtlRUDK9UD87d4NnHPWMybjtADA7+6qRoWCFeyhxzSUyaIHIB2dgAF2Q34yxCWAHjaBcGxAUFBFACwvDvQANQmUAIdo2gAAMBshvuJEGoyejIG0vly/8WU93rziBDbx/IQc0lFR18gxUwDIYhR+iNLUixAUACXqAfDAAB42nWMA4BbQRRFz52f2nY7SW3btm3btm3btm3bdpvatu3uPvMABnCA0DjoW3aZaUAOsuAHF5CYtHRiAZ+UVMXNBrPLnDMXHDkuJ4AT3RobwAayoW1EG9V6bCyb3KazOewCt8c91D3cE/Ljp0+fALAkIR1TWPSFUsys/0HBcRz/vyihbHgb+RslmU37H0XAMQD41Brg44eP9z/ehm/13CsHr+y+sutKLriS50raK7mupLqS5kpJb0lvA28hb8HLtc0TBGQDKnGTj6BJmgIAmvC7BtAYfBUdVBZVVzE+aLMyq5pyKKf6qY3qqYzqq4QaqrFaqrVaKZvyYQhOSMIQDg/RiUVckpOC1KQjI9koQSlKU46KVKYhTWhJazorl0ort/qqj7bSjcEMYySjmcJUZjCb5axgNevZxHYOc5RjnOQsF7jJHR7ymNfKo5LKq446pKx8FCrOJ5XSSG3TQA1Rc/XWAO3UYHXQaI3RFi5rhJpot0ZpqFpoozZok7LjB7/4w4WDf4IQivBEICKRSEBCEhFPD8lELnKThxxkVztyUoWqVKM6bXjHGXrTnR70pyf9GMBwxjKO8YxhPgtYyFzes5nd7GEvO9mh9uzCyxWucpGnDOUJxTlkUFXt1R7t1z490QtV+dLX/gyjoqVOAAAAAQAB//8AD3jarbwHQFRH9zd8Z+7dXYqKdNRYlqV3WGDpvUgTCyAgUi0giDQFA4q99xqNLdhLTLPFqCnG2Ess0SSaXsQkRkmzsMN3ZvbuZTUk/+d5vlddd+c3c+fUmTlzZnY5EzSQFPKPFFEcz3XnzDlrTsk5c75cABfKJXIcUporkbUyQKUJUFqreXOluUIVoEbwrrJWB6itVQHOtNbakZZoE2tzqKeYWCOi/CPtYPw6MUJRN2+S927dQlFR773XwaGo96LgH5Q6uPemkfemRUVNQ1HT3kNRy5aR96pIodFXj7ioqOboKDQNWkMbRJ/ipkVNg7ZfbZkWtSUqqhANKIz6KgoKUYXwj+Mw8M/JzsiucgrOguPUSImUvJJHzk7wV66QKxS+SIuWYRPyaq321wnY19Pdo2//fr3dXN1lV594oVyyAyfNWbijvH5y+c55czo6dP0plmIn6JvjFOghNwXVSfhsCT/PPTLA10r4WeTQJX4Gfdcl/htSGeBtEq5FszlOwkdK+DkU3NneaKWEP+aadTgJofqQ8Db0yePkLuj+gT5BdTr9Kd4H/Zlxlkx/1kpz6cUjcxXyxTNlJto03Kydjg+1OxDvFbgkhdyQXdWS1Y/JIi0qJptwOL6m9WRUoDfGbXcdt/yLqE7C10r4GcEJqPPcXI4T2oG6JdeXcwb65ko/GxtrK7lcYd0P03eVo9IvMMDfyUmlDFD7BdKPKtVcnL7t8/EJk9MyVo+s+3Y3OYaM5jSFV6WRBw+jS0Nry/+SXS3ZV5U9c5iFGZ+zuXLS0fKnpZmRRZqPvYeHDRlDtTqXhFC6wE9PUUvjHydziMvv+Fm2SvYD5wjasnfAAf4WDmq/fthW6cWr7OVyaysbG7VfBNYoe/C8xUfk9MFDKOTD5s/3VJiT8ybBmZVRda8VFe+vjRo/PNgUBXQr2faN1QGU1fYbGn4gcd6pqREFsaq6O5teuV2lii0MLz2xJovSJHmMZhDHISojlVAD/vtv1DF17UCqKRVe3Ozj4uKT12dD88b/k53qEZVC/tiaKSSvvm9Mn5buybn/xp27Sj5QGDI4bwhojGmGWdBC9Od25j9gQVkZWNAE5hNOqQQDChbWVlhAorVAGLxS+zs2/wrF7t9P3iExF5adLC55f+kl2dW3yFt3W8mbbyHFmE927rihtwztD+hYi5YppZZhnlIJdEyZl0heOpf/XpuKp2mn4UPUI196TOZroRfWmnFrqxuV3A5U1wV+Bo3pEv+N226AL5Xwhx3EAB8p4ee4o5240S09jjH3Tlc4+kuPkxAqlYS3oeGPk7vg5w803IDubAk/z01GdaJ2RoB2jA21M5e/rh2Ji7SbqWYKH2s/5EQP3wTe5tS1h/ekLhaoCdQoA5TUjHyfj8mpN46AW039dHd5T3KuZ/CQ0oja14uLXm+oWO/mjMkxXLGDfGH1Nhr+E3B/KGnO4QmBmWH9a2+TD+/UDUqKH3H36Ifkx7XUtow2k0olah/mUAkfKeHnUKpeKlmtZHPp71zki+cjP3JJWw+S7cC5T7xwo3a23ntqmT6dRH3eYvpkPSmWSvhDrllPAR0BCjy8Q8/oCLlM1wXZ1Y6Ojlc5Dq9iz7jqniFbKbcdrwO+htpSxB+R7Qz/ifZFpRPxsx3JepvhTAP8DGfK2i8G/IAB/ltHEsNPAd6kmC3h5zv6MbwD8BiqJRE/11HA+i8Eup8a9PNHRzvDG0kIOkV1IeJtHU/YSIrr+FlwApnNmQcEUDtTmweA/FYC1twlfyDfspycUuRFHln99vXwvPLKygrB5umv3/wm2mQJe5rZhAdfCdQgJYJ/CmoZQaHwGBeHxqOJ2ms4nKwl2cADKSP7u5kmLB6G9mkb29/Csz4jWaJVljDO/UV/OKkfFZSGhLehA9IcEAq0ZYw2Hf1sdbr61F0/5kNZbxpRzwp9b/QpCW9DYfre5PehNy/Wm6WNja2NLZPGkjqZfyAdBXIFTLUQUHhhiCesbGFNAhmvt5k5W1mZm1taOZvdR5+Qi7wMI2RqauvtZvYX6Xhq5uZtZ2KCsIwH98zweSk7a8jgzOz1PngfOOoJ3xW7s5wc3dxzdiz00sbgE17zd+Q4OfXtn7l3pVobA/wyvpgcITo58Fa9HJRfCW/Dq/RyyFaAHH2ZHIjJAcuHExgUik40EgLIhnKegW46JDtbWmAsN0JBZC/J8B7s3kcp8HIFsNojZN4wVy8n5/x9Yfg8sLovbXl2QGx4cMkrau0wTrTXCuaZ4TrPRCaoTsLXSvgZ9FeX+FkUKNkXOJbwNnQXJMFsHrgAc5MZ199gdhIXFF5cT/QrIW99ipw6fBiFnvoIhRw+TD76qO7VwsJX62r3Fxbul1bdA2T3b21kzwFkVn1n8yt3qmvubNl8uwZ4YLTY6I4RZ4SXUJ2Ez5bw88iSRiqAvy+7IO8JWnbh1JQ7UKvCma7TOiZB6RpbBSiaLX5IZNPWRsbYhsaIcrxREApXlYW65zG+Wak02GMEcK99jI2zaoB5HwVKrnsV3hTavzKtcjGeP3p15JC9TJpczM8fsypy8D6dTJfx9xoqUKX5ZSrdBDMz7QsaSYa1kgxnUSSq6wI/g7ku8d9QhAE+UsLPoYxO3GilhD/m1neJdyBrA/yWhLc/g1+TcNJ1e4xRRpf9/KXHSQj1GwlvQw8fJ3ch1x/oIdhSYLYEXLSl5n+zpqWlkv8fLCpbiGwu/w9mlY1GGnKWo6MERDkM492CjnilfpR0hkRIihXVvPI6ef/1N1DUJ8IybaoYwtttnv7OmNFvT91+CKV/+z1KPySGTcL50hs7tt0o5XRRnfA10OjG2RhG5SqluTmN61hYNxfH77k/pfnhPvLb7fzJoaEv5n8uuzr925Wrvm4mvfCd6Jo11ZF01mB9MStkiLMDxCxstM9io92Kc31+tEN0a6l0lvNKOiEbDnq1n+bZcT8iJOMm+bax8QGSjXfo5aMf/7Vqz2engL0VKeTBOl9stdA9tLJzIjAVI1gbtgPqrZe1J906IiVS6cQNMJS3wdgIhZP95Ntfb+c3hIVNplI3fEY+uxEkCNp3sJX2Z95UPTo5dWygOAPaMNmHi7LPkGZAoCnhbWgRm8szO+4Jd0EnfkwjTs7KfljPgDOd0mFVUgN/tspOldja9uPBNgLe/Rb5a5WAXOWDZgwdOjkuvGbotuOfLNe2bP9zASafGs2vSasMjqmMmJvf8mLsPEJsKm9tShnt550VrI73s3T1OtUy91xV9dmZucUeg/w0SZ5mSuuBZcvy556tBH4ZX0yOXFGO+aiO4iSE8ivhbaiZyZEC/Hdju3LOMoC5pXmK8D4JJpeEG1rtU3fhBvWMFNBCN6aFkeLT83QrWsdPskx42lqnBRaZsLiUBSlU1l+OkJ/WId+0hSPzF6Yhv/XkJ+v5v2/lT7cPHT43LW3ucH5/e/DW3+cDDdYX47xAnAttUV0X+Bl0q0v8N2RjgC+V8IdclQE+W8LPcz8Z4CMl/Bzy6MSNVkr4Y67GAL8l4Y/+AX/yD3g794sBfl3Cn+rpkhCqUwlvQ2cfJ3ch7x/oLI2MpbxKD5hjkNJSDI4gNkI4VPsnGnYfEin9+vdxc/0BDSEYogffeVvLGyaXt8zDl594cc9kTMaLmnlimKGQcBaj6ygavQAUXRhFw3js2QJS8vrsDo/eJ1Uo7VVrlbnAC4KFk+0hFH7Q1smSh2JPR6tX0SAygWz7aICNQiGXWalOAZ+qvI/LbKG/so/z8B1WsrGysmEliHmeNK9yd3dxWTFXK2cyUJ6Ydqp03oMHo7ou8DO8uQG+VMIfot16malsEt7GYyYzjSQOgsz9ae4FKW075dQoERVUlBREVWNb0gsVb/UK7SU3Uih6hXntQLmkH+5B1lx2VVuZdu9mau3v9gl+gm89Saz2NzMz6+Ffk/hE69uuRUGR2S5WdrZWLjmR5AyVi9FlfE4UvXmiZPVdwE9PsIH5s2Y3xznaW2h0u3O/Hj16dO/r+Dsapf0a+/AtxCchfoCj04D4eHSlPV97RW/7XUw/9eLouonqJHyphD/kJhjgIyX8HHKXcMN+ziIbyYeATwlvQ+cfJ3fR/g90xqCf2RJ+nrvH5AVrCF+BvL1A/wGIRfwquYrufRH1LwBgYa3FeUGx1tZubqNHkV7CeO1rofF2dt7epaXok8N85qB0OzuMtUfajw4d8sILGCG6F2H9Mj6aRflXozqKkxBKT8Lb0HQW+cbB/OooVHDOXDCd8+hMD3meCBygX/wUjhGwEtD9B2Rae2ANnQsDevCwPaFrADoybndRfP3aYUX1Gpf0oJCswO7kl75zTk/J3TM3nXxn0ie3GSeWh3UPjInqpcnw8ki1SVk9YeTUVBcjE3NHB5lPjEoV4uBZPG+ge+7y0Vqzl/3Tva4FFYZONunZzYQ3cgj1cg/tB9wzLuUq4H6GKFUQx/0Nl6PfJnWifST04RWGkhAqKUVFDSjBcn/v42z933um9nTtpChrlfBz3CIDTl6V8N+5Wwa4udT7eVigeIrKn4LWo7g0LrtT72r1s1oXhyRTv7XSxla3FGlkPbDKXjc+e2BLcTlmixRSAkw7UMjRmZrXSoYufrP4pKuhXWozB/l27x65tbjyxNLBWp7vN2BiWkBWhDmysZ11ZX7lwegBvcx7udfN+2lfSqmmIDlxXBiSo8+wRe+KQWmVL9jYpKypLJiX6ZLnHau3nL0y3NRUrUlYfH1ZxvDQmOh+oe7Wo1/KiAjqM6CPrWtQP/SXS4JnfBxYFXUP9IxOGhjuzfQCGmB6XCSOu6scp8flKgk/g6fCO+amdfwivA3jxYZz0unLWcUWdzXVkw3dp8mdn9un4bYRU9Ote5BPkYexddrUgqZLjQ2X7gwq12jGpadVBAVXWEaM8HwLJuYrHvlRkPp/9yjpmP0w66Xi4jVZw1aPGb02A/iZRkIoXeBnqeg1dXTcAJ7/PD/m/xE/xuT6v/Gj3auo+2eGaB5tCHjUWKFClylmuVrmILay53K1sh48rtv9x+zZf+wu2TUjoydpNXYKTHQfPF6jGT/YfWCQkxGy7ZkxY7fNcsTv24/45f6FC7L8PeJ9e2etH12yPruPeqCnOmfhKH9Kk+RTms9niv+NumGmGP2myxT3nlrU+H/xkxEWp0sU59NE8aZuIQP/nb3eFvI4liqm3sN0w7xnhThP5DPvGQLes1CylqQ1WPQg7BYntuetZTftckPTpaaCqYMsTZAH+dTMKn0qSq0I0lSkpZcHasotZyN09F16TpTvgX2eeL3lOSLiYcba0WNWD8taU1z8Uhblh4RQusDPatF70qj3MD7rQZ8vcM4SP10Nc4PxjCfvfTR7VtvWyhPLhujG7aCArPCeqGefOWfJNPSZ3KJPWdqg8S9Y2yxC+I1XkbCCjcjMsJgYGJHqvIWp+K0gr6hEGH56TdWzOXKtbo6824mqGMpWPfD6rvAzKL1L/DduSScua5Xwc9w2HU5CqNwS3oaiHyd30c8fKNqgf3OJy/MldARYcRzfR27H2UHBmg47OAEUNyi2CqYua2t8/x65cepUwbbSxIl9Ai3V/eKChfzv2+fyk7/Pqt+Ubmv0jcwkOjSV2oIkCEvYeAqA/uhIdmR7nwDqFSp7g72POoDuAeT8855SvejKjF4I9wgtHlg709YqtXHE1EuNUy435U9Lt+qOnBf+vi6tPCioHNxGo6kgCYlN6QP7hzqVTbjkmREwqe3t42RaZIHHsad7154ZhfenLh1Vsmpo5qrC4qWDQAOMO6aZV0TNF3KcHpe1Svg57gC8gzdynNDEPJ1DbEIK1DDmrWlmkbGM9sEM5OQWl7MEUgPkWnlBZIkGz9VOhonwYEFI6ujjM7XBeGXpJE0pJ85/TcyDt4kWy6YW69hE6SiWSvhDsorFGdVA9x25A+C7mMXaHohcoX1CPsfr8qfTkIeQ/7SFg35aOA7PZ364S+znJY7iRwGvlptL+PkOS4Z/RXuSqyT8bEckxSkFnCzhsPqx1jMA3W3Q+jdd647fAdfIWiX8XEcG6yUTer9k0MsfDylaTULQCUkmJyoTy2r/xnx3Iq0V8lmthHOo4xLJZzJ34zhL5jcqVQB1q2bkOeqdGeEuqeGgg7Jpm5N/jo4CKrS9qLk3n9Wc8DLLhzDNqcWEN1WhOapEI+Chw2QzOZMlu9r+BdpPemvnodOFZB3lmz3LYsEDYl6aQ3WiTaFPCW9DIcCxaCWDMwlwFP2ZBK3j50CdE3eYPVOOZuLBer0zGgyXaNSAVt5hNA6LWnmgpyG/KEzg3Jg8YngjxTmGfmr4aRqy6War8puXMjk51N7OOejlzLGvjCTXx6YEDfMkXxSlBWT6CvmfRnhGR6SGV8f4xMfm7n5R2wO/XZDnmx2qHYzfH1rkMzJWm0e1wjhgNn5HjDCWcaKnU84kvA1P13MsNAoV0oiy7XpE9RHck+mQKiDXpSEl5P84LvL5EcX6Y559QjenNXaiKoqK43ws1xV+ltup55ZyJeEwLqWVZS1wK2aypZWu64ikbtefs2f/uUsXJQyuCAysGDy4PDCwXIoJlhPt/n1Eu/znnJeLYNHNXl9S9HIOpc/osHF7Urd+/NmJmkvoeZgOeECvAk+LWNbT7/mcZ6BhzlPi0RlB0RlBE8YqMNpobTW+rKaPdSzlt9HCorpsYl/bGB3blmSOSbeApaje2DhwS3mgTVK3Ho150x3cpjMZBnbrNi1vtqPHDEmSYXEkw8TY8xTabazwAJkGdfKuEnmnmt7IdYVDTNEl/pthe1mrhJ/j3pTWPrCMhLeh9MfJXfTzB0qHd4FpDXBRa4H/k95oqvi/090smiX+7xXIm7EkMU+lUawH//PgQrkEyQOlMd7lVobtZCTnFH3TIPSR3LQxwts7fHKXIdDMvU1Rvj5hjTov3kKdGDcaREWSRw909Fc7Jj0fGyU4BPg5JD3j5ei0GC7po32QisWPlpDqNgjzVbrg3/K5sTUNOfeQovzpLPK/ZxDrk3w5d8wgzGehP572/O6D0mW+cVn0ve26eBbwhXp+kNKcRSpM01Kkgp7jR1hIrptACJvXGdaaIWftPYOIluTjTAhiDeLaY+3TDCNa3WzI9xXGszs7VA+6qMvcSZqo7bv1X55vG2hllWofVwlL3MnScTIZ+V1hFFqWoJ0lriR9mUxXxRXjLTY+6kgI7VnC2zra2Pw7CMaHD8jqLu6zHKnrgGjP5qVljAMQ1NZWd2KAw+ZemWWJbG0q87JKEpPeb9ky6eqSWR80WJE/zYuGJo+KTj/bsmna1zZpK0t9Bg2K9vMIMnNRbp5S8XJG0pwR3sFJEf5uIT1dlKsbKrfnAXeMC8b1DdESwA/FSQjlTsLbUD/pxPg3yKe7Uz0xJhlbCmv6JsUCdB8l3S4C9s3nTv1u3bL7S2vHrNzTcHPRyVWjJs2smpgemO5RWVTUICRNf7tkxFuzarf362lyacP0I0V/jsvKGf9zwHD/YZUT8p5+Q2Pjjgf4nKyUs9XFxiwvoLGVUy8NoHEyLFp478feGvOInu5+JZ673ly/ngZj32svBaiNha/Num1bh1O/RyaEzedWJIT2BtJ9qpOOm8Kiv48pFYWjhD8kp5EJ9Y6ONqEJYh4bZitd/lxKnyvpKMeobn8B8qjIjyrWIE/yHe+eMqIHrJD4tHY8rJBlyXju05bWishUoM56Y2vMbd0agzgJNZfQ800gKhsp7UDZno5PKWsvMqC21k8ycpY3ATd11xSFReQHIndnT4+pKxJdLGz6u+RlFbjYWdCRqS1PG+unHpOGV7d/4eb8U7JLWIC9m0rl1kulPd/Jg4ryIK4Vu7iu8DOotEv8N25nJy5rlfBz3DFpdQc9SngbKga9/72fP1AuvCO61guvCvld5MzRO2QUijxm39vYxMSkl/1RFEpKhHztsfET3D083CeMx3EsDtf1wLT6g06roxhKQmi/DJX2azp68v1Az+k5eoYfn00iozJyCIUW9eprZW5h3b/PGGQ1qld/a0tzyz69i1AkOUAuN1k4mAvwx8LBAkQnJRNm5Iwqzp5ZjTaSkuoZOSUl2TNq0ManLei16I1DLeHP0E1RhO36GTfMT1rF3O5drhNXSfhZtLRL/AwezInSUqkkvA2HMWndQDcvgrR99LlyUUaWKe+88OmGSsl+FDfax9nE1NTUya8MRZCdIPeJJl9nU1MTEyefJhyBB7w+PMPOztYuc/jr2tvaj65mZdrCn8ysq5QDRolJcl/n8deZdUmW8IaOvqXG1obm6J81Mpv9G+Idw/KD5UYkj9rbRmFkbNzH4UOwt6P9uE1VYaWk7hvjnj0igsKEIu2xykpHJyenSmr+frmzBpoDbUaF0X6go/0LJ6EqiooenclJuKxVws9xu7mu2p/lVul1S2VguHSHpIv2f6AEg37MJW7Ol1JNNIB++oImTFnWPICly62V1g0YFjJ+uvYR7nMI7zdqO60tMWqjvbD2rPdHIve+HMNJCO2H4VIumMM0Ryu8w86eerFdm63++BmyDIjm9tiKOgP5f/Hmn83Nf775BbkAn3NrNZraXNlV8guqvzh9xsVJ5AJ/hQxGwYWhYSVhuvzTXbCrA+fEcgw0ZGOhg8ILdyYXqB/JaHSnoZZ1NFy/6aWTt3f4eU1eMvPBjk33Z9VenJ1QmfFCT6+s4HhyyeZyQbl9y7q+LyAjcmrwhNCACVlDKzWaSllTppvvNHLwo4Pk9+UIzX24efUvC5wjHcYWRgZtWFgW7tniNtzcYs6Tc4OX5A9fnj10yaEVGRwPJ64a4a78Zc5HjOACaBzmrGQHROZsyaVeB/eyAYDzYDafspNgOgisId/A+AaUNweELck2uGLx+Nm6I+JoV588OB1uHtXYMHNMIzsgjlMnJ7Kz4enlyzwcw+LCg539G5z7a4JjNH3PHjTy1NDz4l495WiBLTssDvI0PnzYyCsYjox9HYzJInPxvFjjpTiI3paZ2dKT5V7mZsgPZci629BDZZvu1Apg3bFgXTdqBWWAmL/UC8OSmBj4BhGkBKa1oRAB00sgfdlYMr0+NixDn8FUdYc/DlL2Mjyu3qmfBv7022saKqYuk0JM9+6RW/QWE5jdZVhbzMu66xOYlrI9aCNeZ2rnThObHnYc4voBp3ViFgdieKS2VtK/LFdJ/6oRyn7wAIWRN74kN5EruUmukfdRJHn/KTkAeZyjOEHr+caEN8hV5AVv+Bq7fwl9npLd5Tzp2PELdHaml+idngmf5La2QMXWhlpSSTNgSpq9zR+WI3TbsNLIuOmHVc0XZ1uRH3uMykwucMdyNI9MVfDJIQKPvu3bG9lu20LS0+5/0LLp28aiA40eecXBFclvfPB+WkFvjPq8EBS0dhPwEQJ3Y0wgMtLQkaCkl1uUCmlDoAtVHMAKKo0aXE0Db+BRDiy154XZdkAhpCUSB4zRujRyUWHstm5MdNmQPrXpZ6uPk9vDnK2vhs7A+HjoGmuXYcjheN2ZoTV9M8ZFj1nnZqzgL290cHa0b+llM36MvY/Vw5jYg3uHFLWoHJwcNxYP23s4PvY3G19V2XjbXpx4K0zxT7fC/raXfvMY+XPJEmRy7BgyXbKY/HE8rzk2tjlvxLSYmGlWB1Fm20O4pHqY7HnYRvYe1DZ8t3XbDw2Tv9+29bsGap2RQPAX3b0F9s0Hmbkj/oVcNiF7URJNwgin2pDdj7RlJdhxPXDVn82BEVhiQtkZZsJqBP7ShHvGjfQNK42NLw0it2f/vH7TzzOjd677Gk+6jX6NKR8bFlvoH1SatPzmxOqPpg9rObvoC9OnlEIJ3NOk92P8WRRneBdECldFmgplBBZJivfmBbyy5elyjNR8bE1CclVUbNPwBQuSKiMDi6KjK2IQ+Qwvblu77ofml5sqVqeuIB1WEz6aHjTMS50XHpEf8K06Jywky9c7I6T5w8qqE3VTdtmZ9shfMXLqR9XUHqOBn+7sxrcZvd2BIB3G0r8acxWyHo0noOajR8nn8m6kGhk/5G+1e/5J/kLGf+KZ2vndmI5Brg00h9WFXOBYjpbg/Dzb0TBRYN+57teFAnLjo8dFptTGxE5Mi220J/cT+Tnaeicjl42Fo/dOTVj42Kr6o+aQHN/YhvT0xrgATx++RzuZG5gwcOaB8jV3Z+v8SLgB+rTn1DrK1JGeu0+jlhRpkKXRnbHifdXXdxZnbPpi/spvFvYg1y3rs4vnxpnYV68YMutyw6JHO5Pr4mLqkjX5ic4xE61SdyO7i8eQy5WK2pON6SPqbqyMzvdt/GzR2nuz2xInp6Y0JLolF2qSJidxutsyQp7O69RsOTVHb+AKrZdgrl0hXDBp7+CeenEczyS4xXzOm4tkY4HtvDQB0g7M0AWeHxqWz5Xx+p2ErMxcPqJ+1Zx7a1b/NHdNXc7y4auIdmdaTVRMbXJybUxkXWpUSXBQSXR0SVDQKKvKEw0jN5aZGfc68mLtwdLSg7UvHullbFa2cWTDicpvNCVRMaNDQ0bHRhUH4Q3+eaFhuX5+uWGhef5M9/dA9/ck3bOVjFrdMLtPl3k6qGluPwI/w2rTym8XmCEvi0k5xXPjQefLh876uH7Rk+3VV3cWZ278YqqmIMElti4laWJcbK1N3UeNg/Mn3lwZla9uAo3/NBen7SZ3Lx4nN6+Mx3+4JxUGDWxISpycAkag/pwHWr0MWv3PcnVrjpFp07XHjpHmZu3x3EmhoZNyc+tDQ+thbsl6qJ9bHpI9B7XV3+599bvq6u9e3fttNbXyG2DlLeJt9gDd3EKv672B5rHpBSWiwL/4S3R+eer4F0RH06H9PuBLjgQLDsoFwOcZVpa103I01N+D/uRIfoeWa6D+dVZWWNHyCCh/zNobaWl5MbTfxOqNY2g5B+qvsnqTp7r296D9PSibsvbBZCI6zn3NKVBRx8qnZoCM7fgFfYDioUX5u5y+LLhzTlBm2eiOd/EPFOd2Av4950wR7qiuht8i9nkTnnDW9clqrrNndpJW/K7cE/qOI7TvIihPZuX4flR7fcV6dyjYQ8DGbmGqzOmyFMAO7a1h4y5GP+y6Mz2Mx++W7m2M8XIZ2X9AnotXTOPe0hczVL6+2dm+vqqMF0lr34xXZu+vUnvIUU+5h1/Va7NahvX7dnTFZ5oyVxc7GzsXtzLNp+VjOUS54Xmg7kpnPFiSxeiLXbOmSYMAllCzsqUnmXLKRw9cREn5ZGf7UFKlexpjvTxrhUl5sY17SOs3Y8s/1ZS5MRquZZrPKkZ/229Yy6zXqvz8EGlDo6v2z34loy9o4RNJKwlKvVaSWTmR2WxnRyLUL2Ray6f1UJ4MZao1Wu6rq8dy1JcT63melfux8ie6eta//vlkWob+oYxi0C/8j/gO2CmbO8hxFMFV/I98oYjMhGde4iyFlcIqeGZiGyeWV7DyJLZL38r9IMzj34Ny/Ze0vJobKqwRMqDc8AUtb0DXhGWY+uVkVp7PxQvbhCIov6ir56yEZcIKKDfSMvQfDPSaodzE+qtHtcJbfDCUp7D6x3iR4MP8fEGOrv1uYaXMDTie2NHGrRGRFQyZ1HGeIVtRkzBPGA5IfceX3FrG5V3g8idAGjq+YMgGPE5YxpcBMpkhlNPPgdNHgLyob8PtFZbJXAFppAij9RFQ7w5IE/S8hPKL5cDvRUCmQJuVgLzMfQ8S/gIcL/yO02VvZcNl33EeXDCXLOZwmMMxf3smvrCk/q9mbm/JMju8Qn/8D+15CKFZTksfO8eu/6ohMSo8XS6DI8ZDk+v35ftmh+c87dHN8WmYv6npl+TD3EElZXtMwyMDC6OGDurV6+7g/n59B8Z6xDj4uiObqmO1ufNCNBq5YuDWwvK9JQWbi+JfLPWMIl/07ptXteDT9J5mpGN0eL8BuM7IMyc0KMPToZsZnhlgpQ61Vw+0j3DzLQrAdM7d3fELpvdDeRZD8EqetwfBQC4q1iUbFGuzcFBJyaD0khJ0i3/SLifW+Smp+fmpKfnsabIcdxMmiU9DusPw6bdtINvYIj5NltOnhRX0SeiBPZ0OtxB6wbynpDE4Ygto16FUDxjShj2jOZ6ZEbF5vkPVPlkannyFZ342Y9ntKQ1jg1McZg8aNWpQenExOmfXvGK4o8eYJP9UN7eh4cuO5xcemDptT7h9fN5AO6KSxMAwlhsEd6Fa5IOaUzIdsKSU1kV2DcyScQAIAPh3z6zwuBG+w/x8MzU8GoBn3Zq59A7wEZIMfIDgwAteBXxkOQEf6rRn+FDF5ifaoTsSHwi02Yo/gDmlJ+jS38JCo5RjiB8sLCAowrthUUW2A0s13mOGktbmmbhgBxqDkhteJq+RA2tmkr/I1WPX0EnoJRZ6GSH2EmhhEeCPMazxFnQRVcQOG+2lGTsQ2aTWxcyaSlpPIG9kNH0NSkVDXm4gh8i67d+Q8I/pLH8IetkEvSh0+X0VhJaH0N3Tp0mrIu67J7O+o23GQJt0sQ1kUlWwlo45fRq1ktbvZE3fPTpG2yyC+XrEf7ta8CMqD89K9HUrtrcvdvNNnHW4cka2k786P1/t75Q9479YLYBD3v+/Wy3GzMh2DPDLz/cLcMyeUXloVqKfT4NsSnHirEP/6WpBoyySoTgpO80lcTlUbgcWyrC9Eg1mmEOBFuRyg+sUcEah1ieH/enOTpBT49sIum1gD8w/f4Dh9ANZ92T6lN/R2LufopzfpnmVbKyKrhtkYtRn46T5742uPDW9eHFf00seXpHJAzJ2te96gzw8MrLgHWR5cOiaJtd03w0nlg2rCNBUDEotD1KXkYypbajg61uoCHELpt8lp49MudUyQpUSnDJy6terV37dnKAZox3pEzRk54wVv+4bWXKMPNy7n/x2ON/OwfyKnVdf/HLMjILCSYFxDekZs2i2ejesYB+wFS6OrXCxUB7ByvGsfAjKm1g5gZXHQDmdlRNZeRGskLr2A/X1vD8rJ9EyvLwVJ+UtWIFgZuY+5zDLsveGuawPjR+VcNSnsoTtMnupeSW81AoVeyGoxG+Gk1vh34Zfcr7gc9HpAnxCrvDfRaeLPgCFk+HIxYfcQhPJQjTxG6T6ln2C17fkzjdkIR6OVEBxbsdd2RrhAefGhTxzHtkTvMxZA+lIw1NJW+rktgqDsz3Jlrxp84Tk8NkL5ittfXz6OK1YsDIoekLzlAlxISuXvOTYxwchH9sBS5fMjkqdMGXS+7W170+q/6Cm5gMrn/4+M5fM9QupQSY10UErlqxwfcHbu5/7miVrAiNrZs+uCfJZuGSueoDPsYlnGqecrqs7PaXxzEQOcS90DOA5uR272YCUiOfIANKOvpLbPTaSP4L6+2QANlG8qb/5gE3Id4o3/6w0XgEy3yB30ddsxVCwnKCStriBupHf2WuTNll+T5uG3+KepSMDOqidDEAC+uor+aPHRmx2gKjGD99hdKyVAbyfNhffefCAQ1D+ReA6awSuneusMTKoMeIe6Wu2IwvekV9B1yJk/+z6jL7PXpGVtSI7Z3lW1nJkof+UAyhHfQ1iKT++ENNYimOxFIerBI4hOZ2IkQ7JFZHtaDfvKLgCMgKQtZQDfgx2ZbrhLMHfth+5kA1IhXbV83VKfns28jgiVkLtOX4M+onVslW4tT9S9hNrgRLU8pvpTh0Vs/xsMTrAUXw74B0ML2R4IfpEwn9leBHDi9ApMc87kX+f+5pF/deemrGal56a6WpQO/cNILSmJ3A0kV+JjnfyOzEAWTbyK3Gk9n3oidbyPzMKpYxCKfZmFOqhn6fiXuUqUEAswuBRPN1tyQzX8KykUaOS4GVZkpRUQl/wNLRVjEDxdB/DcXTXgvex3stl2ax31pfgjmk9w8EqP1CcO4d5mQI7M/yOroY/qeMH27B9DuOH1VjonsG2mOcrsa4XN+A0h1vGuwpRnIzjHBF1V3SPTEDLUSSZhBYsQ7fQLeJCXFieAFr21rXUsJYpaAE0ikDLyQSpIdCAHgUttHNC1YzfanSDyZEC+K8Mr2F4DcWh3x0Qsb8irNKtqMgcWSPzHfxTbQo+iG7+hT4iX5IfepAfyde07UVoe0bXFkFT2lw40y7Dh7TJ/FN0k4Sh/qhXD9QbKUkIjbZOQfS/B6J/Xv9dIASvU/z37X347/Gpp0+Jsr2d9nsYdgVHhAxqL0eaXjXXfY8dB5FmNJ2gGWTqUDT/AZpP6h+Qemh/HHYNb+Kr0kh9s90U0xtSiNsL+4ePhCLWE0LOCIGubBESupN9ZN9RlMH+Qxlvk1fRsHg0jLz6NhSHHSN7UeYx8ioB0/PccdhzvCmsYBFmHx0F5NTpRby88zOljJ4MHD16YMLo0QmJY8YkJkL4daGtTTsQjUqKHzUqPmkU74QYnJg4hurkbdjBHIAdjCmLX/WyWqsCqG7eRs0ETSUzCJnOP8Wr7yGug7vX0aHd9vAh1dM6VCvc4IPZKRRLG4s5W2e1DV3YxdsathuFtGWF8U2D3UOcAmJQq5C+LD+pOcU7wNE/DqPV848VBCU6Og8dDh/Co10dBo0Aze2AXdErMjcM+ySOY7uii4CcYcgkETmFmoQ9wnBA6uncA8hh7iuw27eANACyFJDjsE96ky8DZLLYZi/3OVjkESAvishx2Ce9KXMFpFFE3oZ90gFZd0CaAFkCyDosB0kvAjIFkJUg+03UVyjke1D/R8xH+BJtHT8f9UXoATEDELy8F3+ZoxbklHRmv9zu++OPgMfzXvwW2WvMB5EaqXgVH4/UfyD1j+91f4/3wtO1zeggSYGWW/Ai/qbu++3IUuHs6Kix5dW8xpYuoZbotuX9IoRIR9F9y/cs7hd0dBTct8CL0Aubd02ZsmczeoF8t3nPlCm7NpPvdD79vbBP+IX25Wgpo33JoC9HW5kMspw4zIJ8MZGeFkxCSoufzNGASeQ9FDWRfGn+PSr56PzGjefPoBKy6TT9dIps4gSuCOUKP8t+gP4GcN5ckC629dd9MQTCO7q8G6zuGmcVzcvCUmRFIwCkv+mAdzRc25Kbu+Vaw2Td++T6k7V1H9RPOllXd/JOxogFSOGXoe5tpxpLjuT08/Tsm4tyR2y59uDalhHi27q6D+5/UKd7ZPvBg9jOdVCNi4PVZdTTzd3NgWp/V0erfJesFSIiNfttIf3xmkpij92IUOtiUn2oGqgPVTHNXkZgFpGy9Gs/jC0mHKsZtXt8t+vdxkQFFwbDv6iCbtdMx20fVXNsAlqzmdy7Xl9/Hdls3oxs6Cdyb3PleyuHDl35XqX4ju/WHq3KXl0QPDCoICSYvuWvzZrwjrbmucdYV79ID4rvHOaG8keF99ktUCuQiTeHDQWst/DGK+k2BLTNNzTN3Dh3zqZZjVq/FnS2hT+KAsh5bEdeRqO1d5E/uYD2VFaSLDoL1PJWfIjsNs07/j1ycH42AYpulbQUFrYUF79SWPhKsXu8q2uCm1sC/M9bFbYUsbqSopbCc8g13o3WxtNaoBGEF/ODZPc5FefXSUP8XhFNtjuL3yoC9lViyjsATtwYUVScNTetYH1OeoF7cnxCVo9bthWbihPmVkR9adR/ukPIcN8eMckvxA9Jx4uDqoblVagVRt1f6C34BQW6KAeWaZTx5cnacxNDk7e6xHtkG/cwFYz9vb18gacY4GkP8NSl3M+HqOjPOR+OG/fhnDkny8tPzoke7uGeHR2d7eGRjReP/2D6jJMVFSdnTP9g/JGo6oEDq6KjqpIGVkcBjUR8F/kpQsQMAcyvhvv4wbcqvBPifXwSEvBd3q79Ll8R5+0VH+ftE8shLh0wmdyIWZgaWLxbZQ2fGVfI6eZF4161GbWLb6LY0NA04Thx5+1mRqaumqN9gr6OTRrE0V44TogTvz0JT0obLpiyhhzI2vpNbe03W5FWuKuNevHG3DnXGp94cWz/dk3wgrPBCG6weAdeI96ygo+O4im1hnUlXbJnWrKV9cO6fJDunbehSQ32nWEA5dAAR0w9Wm2pNcsdnjbcKcadPB44LjiiciDKG/Hte29fHfDEMjU9ZYhroheSJ47RRFYmoLh0VeVJM7sYf16wDfK93yvaTyb0Cfcg14atK/NKHBIV7hLsZlbRd0R9TMIoyDOtGLXj3Te2eCanxIa5h7uZl/fJrY6KHxMqCMrCCUHlW7LxBVMLjZcyPNB8jKm5xtshOsCC6mkC34SD5UdYNEH1pAjQ4OBWk5tX5EfaP8STp55qoq2K+CY+Sf4B9wKLT/QpLWuVaNAemJ2z1aBRboG9B4eGJ31xavO+U5Zhk8cOQSv5pu2I6+flaucd4O05ZemialXSkHxNkNFh6LeQr+FLoV9PUdtqUdvi+Zo4RlR/vzeGvhy9vxzdR0MjotKHxJWXh6bEh4alo69Kdowp25xTmd1QO/oNviZmUpq9m4+zi3q2n7OTu6syrSY6ekJiTLbCqFtBSnJ1JIdIFcfxkbpoV4nUUBa4y+2c7KrOH+I6/sJ/8DSGtX02inUWmWPDdOP2Awe3bTvw1vboyMjo6KhI488uXLh95/yFz3ZNm9o8c9bUqfRCOfOo23yYoabR7fPGR3byYaDpVYsOT6Gt6IHIfqDYW/d9yMDnNC2eaA5HDgEe0Z6eQR/snLF0m3JcZQiKWIKs/Aa6+Ph7e9TNmj/WKWfm2AiTbTRmBRk+gR49QIJ/0XEEflbFaOHQ5SPwZSHOwycyJjw72zta7e4Zjz5AWYuG5cwYODyhKP+osbo43rKvn4tr0IogVydPpwEJZSHRlVGxuabG3QoGVcwHDaaCPA9AanZWqQlAanpWCYEWnFXy1qkotqO4+H2F6WtVm7Gn9ubWqqqtKIpcYKeUZR1/4lvwpL2Yf5X4ZtMmPaNUqA02euuHL0w/jaNc/BMSQ2xDrPZ7oydkq62iR35oyvjwwUtNIsdFO7jGBQcnWvbUoJe2X1D6xTQMypiRLFr5Nmion+5uJRvmhqulOAMZ2p0NarRBM7k0Km9zUdbsIcYXTIPtE1KNezUkxo8LfX2FJjFeYx9kj4VEY+XwlmlLTpbEVcfZ9582ISwxpi51xo6XU4I0Kapge3UGlTUYtLRY5xtq8TpPFUoi03AGOYhXGL+yU1vO8YzPL4HP/sCnhmnlX04fn3FRS0N3XV64NsszxT0oJX1eVsaCwWmBrine2WsLNFFxav+4aI1HWKinV0iocWRZtE9mqLFJ97KIyNEhoaMjIsq6mxiFZvpGl0UuD/X2CQvz8Q5FozTuboEB7m5BTI+/gx6TIDbyNPQ1cGKDlJcmUJwh/ehnPU/TM0GF502DHLyj7I16vxgfXx6atjA/sHF8XN7GAkeNPeITgwMT47rF18Xbq0LHJ4cnxU1MyZibjlC/rG2zlp0ahd5wCLX3H5yq0dAYsoZrwAfwO2wHwn4XUW1N3Q7FXLnScuVKw43116+vvwHtKlAC3o/u6fcweL/2BLq3bRvIUs8dw6/j6md3TfU4WHsaB6Mrr7xCfm5p4WgPHW+io/wbbJWj0qlp9k7nORUu8Z4HImPsgnwPpKSjNcNPH42dR76ZGDNvd/XEv+iznvBso+5ZWzqnYmc1043CU62xi4k64BXnkpY2qG733KiJqN+82KMfZU/8q4H9OsNDtAEJf9tZW4QOHhwaMniwWXpIaHp6aEg6nWHJh2gNd0CfmShMeLASkAekJ/2OKV6M/5B9jhVoPf1FLUAG4zXotuwqIC+LSCJeg/ezNhtEJAWe+oQhG0UkFdo8YE9tEpEyvAjfYshmioi0brOntohIMDy1mLV5xaDNl6xNi4QsgKe+BGSriNTwPfAB2RBAtolIBX8b7xeaAdkuIvX8UPy6TAHIDn0bnIiOyhMA2SkinoA0MmQXRahWcRHawNdRraKutIqLJLVSvaJRaA2fYahXQJhe6Uwv/wDWFGedFuF9HR7N9vsbBIhqxBYzu2yxiV+pyxRAobfsc6jZKLVo17UQ3OFdxh3t+EExBk6LzWE+8OUiuVgxlpOmAv0kII58cMv/q16G1Ah1jFuenLq8FP5PWV4W6+sdH6NWC6PKlqekrhhbvkwC/fyefsjWSt40d032oNzVufAP3nIO52oGBY4s8B+kyW13MKjKWZNzeEQgVOUHDAocsZEusTQbI/xMv6+m/6Ya9wqUY1j5LC0jE+ER/1DeB8oPWX2s8Dtfzup/Y+WdMszny82hfJ6Vt8jc8beyViifY+USYQ+eJ38Vyr+z8s8kH4/lPKD8J2gRSfTFbNdu+rUP4WfdL/0giRseCpBJRhMuIZuFYjXS05Jmj2+1x2WtJ05wSOLKVrdDZAus7j4N23TJ5XiJd2qo2q6/Em/jq/N8kkPUve378y24Tob7u/YPdG9eAG9+3lMXUp5nkBB0vqOS3Tvn2E3ccx2H5S2yIhqPyRCyVcjF30qgP5agtNf/4JitLb9Z644/2X4vYHm8qYlCEdTgyze0z/NtCDJSePpqxjq2JuEb+Ma21sA6fyMFwiZmv5qZIqx0ds90usvp6BgflRX+Z3RubG/tpCNf9rjqOTrXt/4LnQNWdbISzkhHB0HviG/RuuBb20mceet9W3QsFd/CN7eS2F9JnPgEcFbCdRc5o+EAu7QnPtYhr3m0PS1dkfN4KdE92nE3Lf0ugWcRB9q7JWrPWSP+zJyc/eqEn/6325ydNUjgt7c6jtX4elKJ/Nrn8Q1+DUFyubFJwrLAe9vxJ0nb7jplujvZY2QKAplgpDDyrwts3aZ1F6kYP2C6+3cqij6GVB5XyZd1Umndjm/8A5WtWg9GBTS3R9ScM4K+kQaZX9uBjt+3Mb9HYnfgm6nb0LFf0fGtWlexPcjO9AZcQXuNM/xHhcXbSft2ISY97ekxPq8DxEvdSu6mp93t6HwS5OniSUWvHeTxUkVOetqj7fKaDiBp+CSz1V140ocL+JsXPasJ9IyaDN1rgnYE3r7tSKd7CWM6lXRkG96uHbHtSKcSn67vdL0jdngb3rbtiOR6ehXCc9o8bd62w5J2JZ88LHLdPfD/LdeKff/G9aOM/99cY+6cZCVLnZ1sFZR5aidHhS3YjFrr6S2yXTdKBDdqr0cT0tJlj9LTwG5kq26wUNulpaWnp+n6BE38S58m+dvJoxX6PhVV4D23/nBNSzeO6LpPql1YAetk99mOEiGFs8GvJKrM/fX6VCjOsQnqbuBEtTHVQ88HPU0RUjq5Zzne5XvhG1r37a2ByxNMTBVGdIjW8EtAwwqqwzFOrTorfgd0rlI6xlhja/DbjHDqqreoRiOv07ppPSgdqm9kCnRA4UpnN6CD32aTG9CJN6F2rPfjl7TX+NVTWzE67KSGs4IZ+V0sR1e5fF0Z5qcTUL4mls1hhnsfytf1Zain5Ru0jDh4/hZ7/hN9GexIn7+pK8Pze1j7W/oytKflT/VlaE/Ln4n9x0N5MZQ/50bqymBDWr6tK0vt7+j5gXpa/oLL5zDNvsgOsfwJ/Y079tMCXf2yME2b46+0v7/3Xhe/L4zCyUk88wKe+fzPDJNZF6jOFnKcEMnuoWoE3bcPzmgfcVha89mu2zAWUxp85kdEZGdHwIso2Ifhw4VHWWFhmZlh4Zn6dw5xM4QH6Lzc4W9RnVNcYWFcXFGR8CA3Kio3JzoqFxpI0YURFJSwWYVl3RkNJE+R8gekJE+WCL8rkAu5pdjDYSmygPOJrrJoBhuuSalTkpOnpKY2JSc3pfolJKh9ExKEPQkTExPrEhLqEhMnJixI8POLj/fzSwAeRkF8cRt46A69qjSBbJsOvcoVaOKbaXKF6ZYtGYUO5v2En+eZmq7zSMhw5pAU1VjSvYp+d69RW4u/O/Kz7mdHHGtl+l8UUSr73PHI1v1eCIchkjHH3ypGsd0Oi2U0ENPSeOZMU9sR2eUTJ+bTM16O48E2X/APoSW1TZ9/tg6Nif9uocjGtiPCF2CdLMMXepF2LvXd///qm/L3977Ru9rjf+8bR2/Z8l9wzast/95z2OGHTf/MNTdYZs5rFIWGJ1WO/9A/1ShGz/dP9VvJXJZ2Lb5Tq+wUWvl84Jrx3HUciUDP/xhLkgNNDw8LrbqAcn5/l/6+PlMXogmMb/BfuTGep2j7T/x3SFNCQtOQIY0JCY1D/GNi/OElN46eEB8/ISqK/h89K8rXN4q+QAtLgeuJigLgWsV5/xPf/D9o6B9lMRKVJWntb3KNGRwUnJ4eHDRY/y5psP+/adAS7PWPVEO1x5+ngwPBoxA3h/8J3ZAHcyYw4lhaw5beI5rjn+m3ysGX/+nDxJUzvAZHrhpzCtruw35oriyH43WZPzT3c1lO+6e8c9cjD3yQ+sm1ww+ndI68/w8onh+BeNpjYGRgYGBhcHrUKXkqnt/mKwMzBwMIPCprnwCl5/7c/DdYZBXHc6BaZgYmkCgAdeIN2njaY2BkYGA/8E+IgUG05Ofmrz9FVnEwoAImZgClWAbHeNqt0gPQHEsUhuF3GjtbUeHatm37/ow9sW0b17Zt27YR20Yh5ubb3ZnYSVU9dc6ZaXf7K4Mb3bvgV3DWzkqfvoEv4JaceUTr/aJa3Phd8D63pAKihF/JLQlzBZJ5S96VeXF9l/wkGdX1pZd7i2v9d9yScEM3CDtvkDpoK04m2lPpY4n8GdySlbpA+VXKE5dRdb3qFOSM45bdsvFdFG3Jz+acnDHKt6eU9gn3EtfujPDGDXxZ+ifcR1RMqM5xP+6YPYN9fQUqJtwq+udlnjan0EH6m1Myz8vnMjmuB8pi5VXjNl1U/53lXqR/ItvWPpqP0jEson9Cc2xpNhV3VjiLihvtv6K9mv6xzq4XxQl/NbeYheybl/lv4/l8Kh+36k+OSKT+2pL2d3LOf8q35yG6J3wtBro/qJh9g7m7upfD/aFEvicX+yZEthN1fRna+pNp5FvQxK1UfTaRe4UCf57anS2nUkfekwFST66SjlJb7pKa2dwcz0XSbCMX2SN5RRrIYXEcGcetfvenBlfn8WjsBXlInpTb4viodJMVO9nuCa0FwdenovmQ17JcT0qkgXW8JtfIx9LUfsud0jR9FNH2/vmz2D91ILfYQzjUrGCh+ZgR2dx+zZ0OSIv9g5c2r03v2Mf87lpKJV5yV8m+dDclcjZdXAO97zfpJq+ltQbFvK/z33RvNaXA30hNKfBteVn+kp/kE/lK3ojjZ/LYTrYZZf8BO4PrXA+e9Y3UrpAGYSmv+iOoZN+ik/2YC+08rg5+5wb7vs7wd7mTyLxOO/s2DezP1A/eWdveXsS15jRKzQq1O4gCexaF9lBa2CP1/ScussdwrT1Sjqejzq21PYFuwSxay2nmGG6R+ntjjLA8pakfKQ3rUJA+ks/NfF6T59yqoIzWe43zvGIH8ayZRyMzl/nAa/KcPCuvmGIGBjNAcCheDQDh8/xe5nN+369zPobPB5T5PGC/zgFxLvxeAX5PYnh5bDf6pvZlX/cMdwBAUAYYKNdII2ks8+VZtzQo41aJovZV6uAV1EbxHnnF1GSoOZ03Udt1BdbeaAAAAHjaDMEDAOggFADAlhZWr33btm3btm3btm3btm3bts07hFCL/yegOWgF2oIOoDPoBnqCPqA/nvLSe7m94t5gb7x3EsfBKXAFXAd3xv3xaDwdL8br8W58HF/G9/Frgkk+UopUI+1JbzKcTCULyVqykxwlF8ld8pJ8pYQmoMVoJVqPtqU96VB6kd6lL1k8loplY4VYOTaETWBz2CeOeMCj8UQ8Hc/Fi/FKvB5vxbvxQfyhH9nP6Rf1R/rb/cP+eRFbJBeZRTFRSfQQQ8QEMUesEFvEAXFG3BBPxAfxRyoZRWaVBWVZOV0uluvlbnlcMRWqzCq/Kq2qq8aqveqthqvNar86rePpVDqrLqDL6Oq6sW6ve+thgQwiB/GD2kHzYElwz2Qy+UwvM8wcN5fMPfPKfLPUOhvLJrVl7Gy73G62t+1z+xkQGIgOiSE95IJiUAnqQhvoARNgNuyEo3AR7sNr+O6YK+IquDpuiBvvZrvlbrN77j65v2GFsE7YIvzXFDxAMQ4DAAA9W1sxJGuTZkXSNe3Ztm3btm3btm3btm3bfLz/O/n6+Ub5pvk++uv4Z/iX+B8KiQS/oAh1hZZCV2GjcEN4InwQgWiIacUmYgexjzhCnCIuENeIZ8Ub4hPJlbJLhaXyUm1pgjRbOifdlJ5KH+W4cko5JEflHHIRuYLcR74UyB+YEtgXTBSsHhwbXBS8HCKh/KHeoROhO+Gc4eHh3eHL4dvhx+HX4c/h3yAxSA0CAAELZAB5QSlQCdQCM8FVcBc8BW/BVxgXJoU+GIIatGF6mB3mh8VheVgd1ofNYXvYHQ6AI+EkOBsugWvhNrgfnoAX/o0UjDSI9I8cVpIrXCmr1Fc6KhuUN2o7tZvaTx2mjlOnqfPU5eoDlAeVQbVQBzQAjUWz0HJ0BJ1F19B99AJ9w0lxEEexh3Pgorgcrotb4k54BJ6Bl+CNeB8+ju/gD1ocLYWmadm0Ulojrb02UTug3SOpSZBgwkh6koMUJKVIZVKHtCU9yTiyhdyJZozOiR6OftXz6x31cfpG/YxR1KhhDDGOGleMX6bPzGZ2NSeZx60Ulmq1tjZYR6yL1lOamBKalRamZWhVWo82px1oTzqIjqZT6Fy6jK6nO+hBeoo+pO9ZAiYxgw1lY9lUNpctZWvZVraXHWVX2GP2wQZ29L9V7BH2Qnu//SlGY3ljtWLdY5ectE51Z6Cz1XnpfHR+8oQ8JZd4hOvc4Rl5Tl6Ql+QV+WA+/u+t/Ax/5PrdmFvCreuOdne4z7yAV8hr523xHnrf0yZNq/wB6rssmnjaY2BkYGBiZmhh4GEoYGAH8RAAxAcAGJwBFwB42myQA24FQBRFT20zKMLatoLaiNNv238L5Uq6iC6i6+nNZOrm6TwMgUZeKKOkvAZ4Lmm1XEJtSbXlUqpLsFzGMG+Wy2nn1XIF89xbrlQ9b7lR9W0Ml5RQz7zlua89SxbpptfyEtV0Wt7UfK3lLRGcEyOCgyh7pBXDBHAxxSxx5SfGq2I6/VyIi3i4wSPy4VdXJomTYpkJSUzsIYpXFCVtd1SFlPy4qkl87JmeRzzGNjFNubk2eYqAWdnPrKYnJVOs4FM1rdl5I7Ms4FLHKfnaqR+704+V51xwJFv590wbv/V2zAsKIvtC+pk2e82LLlXxKH4/9VQ+RlCZy0xvkVH0m5emlA/+/iP7Gr/mnIzzvmRwHOiDVAPpYiArE266JgAlMlHeeNpswQOMGAAAwMB2tm3btm3btm3btm3zbRuxscyxppi7IwcA/AkkiP/IkROQWszgCY+JJZqZ5jCnuczNMfOYl9rmow6z+E1d81OPeGYTQ5wFLGghC1vEotSngcUsTkNLWJJGJFmKZBJItLRlLGs5GtPE8lagqRWtRDMrW4XmzLGq1axOC+bylOOkk0KqNaxpLWtbx7rWs74NbMgzWtqIVrS2sU1oY1Ob0dbmtCOLDDKZZwtb2srWtrGt7WxvB9rb0U50sLNd7Go3OtqdTnzhoz3saS9724fO9rUfvZjPQhbZnwUOcCBLWMw1BzmY3g7hO31Yyh/6OpR+rGQ5y1jhMIc7wpH0Z4CjHM1AxziWQWSz1nGsZhVrHO8EJzrJyQxmiFOcylCnOd0ZDHOmsxjOOmc7x7mMYBObuc4G1rPRec53gQt5zkgXMYrRLnYJY1zqMvYz1uWuYBzbXekqtrKFba52jWsZ7zrXM8ENbnSTm5noFibxga9udZvb3eFOJrvL3XzjM3nZxRl2u4eSlKI0ZShLOcpTgYpUcq/73O8BD3rIwx7xqMc87glPesrTnvGs5zzvBS96ycte8arXvO4Nb3rL297xrve87wMf+sjHPvGpz3zuC1/6yte+8a3vfE9+cnGTGtygIIXoQjemMI2afvCjAQYaZLAh5CGQEkzlE10pxgtestdQwww3gje8pQC5ecVrIokw0iiKUpyHVDaaKoQTRDD3eUBVqlONIvzgJ+84yXRjjDXOeBNMNMlkU7hFD7pT2FQOcJBD7OQyV0wznX3sMcNMswj4RxBcGyAQAEAAu3TsxXwwHu7u7vqJuoamlraOrp6+gaGRsYmpmbmFpZW1ja2dvYOjk7OLq5u7Ry655pZSKimnmkaaaaWbnqeXt4+CILgwQBgGAADWZri7uzv8/xFHTJI0JDGLuSAiUVJWUVVT19DU0tbR1dM3MDQyNjE1M7ewtLIOfxtbO3sHRydnF1c3dw9PL28fXz9FmdW15SoOBDeCsyf+hg8m8+i0OefdN2w0Y50B5CVM+vqLWgUWvk9VHdxd6paYWZqrLD4UIjfrnFvL7U7icreygLby72xztYsPdcWU33KBG3OH35O9dIG+wnUIXAE3qt5XyLMtYGv7wJ3xbcXThJnf6uU3IRDlHAtoGz9o6hwfiNO4tvETwtQ8hNs3f9YOb9sr4AbxFlHGs4A2VGyAu/HPZRqXR02C5xq/6ebK+F0zfRu4Mf5Ux/yztwUPGADXKj0IgTj+zgX68G+AO+PvxyJ+Zsbf1HT4d8JZwUpeqngYAtU27GZ8/1K+cn/lAn1gaPyniY8gfrUEOmasq981NtPvigfcmkxf5joCroFbrAf59hLY2oHB1bB4705EwPUEuDgcshNOFuAmLIHOF2kiKiPV9HU5X2HdjpHrtyWCOzBFr+8W+NVYfLR9zyh0c22U+vYdICpEgVHTwaihtW7OqzfaeUDoDLbAr4Yv7V6NF7XvF61NGAG3mIVjvOlb9oABMDLe9S07X+zqQpjvrBCL6sEQOZNQvUhrUB0LJm3zQdQFIX+meMlfZbxkzyyXhPHHYyUTck4FBgeRZXFDhidWcJEoVypk8lSRQ1zKzEnJMt6GJqe4YHnKHiqZR0aBypN9M2rWhshoQzNpPbEKwTnMNnx9LoqeN1pluK5RXksiTy/pVm8E3x18vcTh8e10pMnMwBAwU1aWDY4eCxZXrKDZ/V/HqYyd0rqUjoznRMZZnVb8lL7Jigl/5gkNTKa1KdO4PHD1XOQP4rKpycsnmUad0HaOdq09VT1hUcUupErDuuokwDGDDpjXnZhubJqitkgnC45BeYoPkozoJawsWbi/pfnFiq4uR3/90dxn/RXOL/ZnxgrH2AhxlidxeQTPznxfpylT+V+eCp6xcSLqfcqIj84XeNhNeaKPeHSe77Ab7ug8p2lvrGNtprP+QOcX05z2RmnwRV5nhZETDOTbLetTOZCvV5IRvV+iQ3rgSS4ySpOE0iRBmqRD+dDB+DPy5GOnPHruitKDV4k5R0E6KjEclSiNgqi2YmlqKyZ7jE8F/Yq+H0RJeXdAIqRcEiiXlJQTI+XESLkkUE6UlBMl5cRIOTFSDkrKiWrKpakpJxvKiUM5VaXvbGPvh/RBloy+0Y7lDmmn0jNIRLVnqXgx8Rgk2pZlAyPgehgXhXiRIsgTfOXNpPGDyB9XMmLDHY4okeTB5c+lpaVOKSXZp3pWpDrsRXWEJ5i0eZpzZZKzPg1VULzks06aegvQR8ZtX6SeEOKOd3L1oE/G3YVwct701Os/isiYdefQYwEZ1/qJ9PCKjC9+aNaBiW+xrBAYAG3ganoU4ineC321NmUttxv3rv2r3V2DRXq4b53qTz+8Xaq6J0hVKW0I3ildHCrZWCMoWdSHOwpcZN+Qs9eLZNrrNR3bCpb0b9RIafab+AeMTwTqAAAA",
+  "d09GRgABAAAAACa4AA8AAAAAQMQAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAABWAAAAH4AAADOCCYG10dQT1MAAAHYAAAFWwAADijS4r6CR1NVQgAABzQAAACbAAABEA/hCmdPUy8yAAAH0AAAAFQAAABgdeiU5VNUQVQAAAgkAAAASgAAAFpX00BdY21hcAAACHAAAADiAAABRGE6AmlnYXNwAAAJVAAAAAgAAAAIAAAAEGdseWYAAAlcAAAXcQAAIsy/9/ataGVhZAAAINAAAAA0AAAANjJlWqFoaGVhAAAhBAAAAB8AAAAkFiASDGhtdHgAACEkAAABXgAAAjjWEzMXbG9jYQAAIoQAAAEaAAABIHC5eo1tYXhwAAAjoAAAABsAAAAgAKoA9m5hbWUAACO8AAABJAAAAlA0FF+HcG9zdAAAJOAAAAHVAAAEyIObSdF42gzGAQZCAQAE0dmSSFISiY8kgEiSIkE6QZQACVFKCJAEoEt1tMazYwklGgDAz1+4CqGqUKNuGwpNWrat0KFrewqFQl9hoDBkZMcKE4WpwkxhzsIuFVas7Yat3bG3B472xNleuNobd/tQeKrMizfhw9cK+I8DTJcCAGTpDv4AAHjaxZYDlGtZEEV3vaSVThvfbH7btm2b7f7G2LZt27Zt27Zxp1Ir3SuZaY3PWbVTt249pEIECDCVvfGPHD1xJr1XbKsspv2aylVFtC9etrGUpvgBnMMHeMqqtUDEnmB7RasqS+lszC9ZVllE65KikiKagnUo1VgGWO7ztact8cSSihAAxJfuS1fGEkTkbvzWGY94P3rDlZ9qfabX1Wvv5Spbeo29dC/oxXrIj/K1fCrvy5vql+VZeVwelLvlVrlerpQrvfflYo1z5XStnihHy6Gyv+wpO2WzlMt6WSmLZa7GdJkoo9VDpb/0lM66KlS3leaSLakSED+/8j1f8rH6XV7nRZ7W8+3kUe73Wob6uVPe52au5XL1hYg3KzZHuUuI4iz/OOZJ5f1xxylvNu4Son+Hf7Hmw43nhejrayy3ylpjwLjT6kMsP9Y4y7iLMdt2N4UozvJ0u+KFxhdD9O1t/MYqFxufMN5vfN92t1p+s/G4EP2jLd/FWBSbg9KuON04zHiTXTc7tpkx15ijTLOjVmldqRWl9W80TjKeZtfNss6vdCZKq1xvPDREaR13GErr+dm4UytK7Vda5TDjj1pR6q4yVGFm+D0cQxwBEgmSTCppZJBFNo1oTFNa0IYc8singELa0Z4OdKQTnelGD3rRh370ZxBDGMowhjOCkYxmDGMZx3gmMpXpzGAmc5jLfBawkEUsZglLWc5q1rCWIooppYwKdmFXdmMP9mQv9mYf9mU/9ucADkSAWETstVRvIoF4fIH+CeUEETzQtRd7On5NhscV0pLmRKqlMYuatRc1yt0EZIJ7SaOxW2q1ezG5vdxzUb3v1XD8Kxr9XVlU7XgaJHdwQzvBXRiRn+9us8ejMblLqUHuCTuqpbvfVpvcB26JG0+Me6O6YzFRcttouI6jRrnn+Xe0C9Fq7R4lBdxlFLq30TU2URIgvGplj611yq9QLWLcS9g8yHEfV70H7F1gu1Spu9vdnUuEXGt3uU5+Cbiu7jI7A6S7Z2t8R5ncycalege3ufGui1vv1ulZ15Fu9W8ijrmNG91o+PV9u5sjqVF69Lqo9VnUKvdG1OqLP7x/FzXsHcrvNYpoYbO4tHqSujKl6HQjZR0mXKHxSSKVGr5evXL32js/qtvu4b0au59y17ipNFyTqVHufkwEI2pv1jmX5zDRwv0c8TrXK/eZcbbGu3X2DSBSewGtAVgbUb2RXcK7kzW7FGRkbffpbjXeST1yL7uLo9aPGK+FX89yeVHfn3nuJRou3FP8Sbm9qVkF/D/yyNaIAeLUfgIEdZWsjrff3QQy1Ilk0ZggTdWptFCn0UadTo46gzy6kEk3dSt6qFvTS92GPuq29mucw0CmkWe/uwOYTQWD2IW9mMc+HMRSBI8DiQkbBIxqCEcakG2ZGfADkIyJOMCzUFtHkjpdI0tpe/iAAJAJJKixvsak0MQehQz8SgjajtHqVsVvU/CZG5GJh2XhSqyt42lWvU5C96waUEYrFUxSZTs7pJCIL+yE6MnYLkCsuUoZQByRip6MVzVDs6eOD7uRhu1ZJAFZQEANKQRpRrq95gCJ+HUNHtAs4nx+mgMtsDPYVBuTZVdJQ2lOsCn6LG9ME3W80e5Ho2YF1alANpmaQTqJJITPHKj+jyUMxg805XqujPDFnBtRsYzTMVd3bEbsXR3+P2n/IIcwklFMYBKTmcJUZrKCdaynmBLsX6H9DwyQ41qTp5GvUaDRwV1LN31coLFCo1SjQkNY7+Ygti+Mcscr93WN8Rii+QR3U8QzSccPGp3JpaWGWD6EleyD0AbwGKNHLHe745HNcWzjuN8AWpO6lgB42k3OA3IFQRQF0NM9ExuF2FY5LMbmAuJC7Ow9xtez3xVQbtCOuLC0caD68ujxWrUUvr4kCKLk5OTqVuft9dOV5scfqxFBiiBBRFTk0bkp3SoFBKWC4q93QfTitbAqFUQPHqVkqu2iRuWC1Ijo6S9KM1EUDRfcWPv6UJzJojlTRvVKUP/DGXwZ9mefMtmYREAUEURjJr4BSsMWUAB42mNgYQ1l2sPAysDAasxyloGBYRaEZjrLsI9pPpBmYGVmAFEsQMIZyOJggIKgYN9ghgUMDIpi7Af+CQEl7jJNYWBgnA+SY4ljvQSkFBh4AJC+Dcx42gXBsQFBQRQAsLw70ADUJlACHaNoAADAbIb7iRBqMnoyBtL5cv/FlPd684gQ28fyEHNJRUdfIMVMAyGIUfojS1IsQFAAl6gHwwAAeNpiYGBgAmJmIBYBkoxgmoXRAEiLMQgARdiALAUGR4YFDEeYGVniWSaybFQU+/8fKIoszsAygWUDWJyRIfz/wf83/tv/LWEAg/vJQDFkwMVwguEUoCB4QAgEAAAAtrts27Zt27btekB2fboNRIi06MGCLLHiJJg2Y9SjFG8GBOkU4l63cD16JUvVp1+SaOmePHvxatCQd8NGjBk3YdKUWXPm5VmybMWaIus2bPqyZduOXXX2NCiwr82BFoeOnTh17sKZazduFStR5tOdJlWq1bh0pdSPb+2OdFn14fcPDPEy1wAAAAEAAf//AA942nVZB1xUx9a/M/fuLn1ZYRcVRdeFhQDSlqWXpQlKs9CVlaIGI64gRLGjohR794v5LNhbynua6jMkn5quiSXPFFNNfinG3vEO35nZuxvI87msuzN755z/OffMmf85l3NCWaSCf6gwcTznyqk4Nafl/LlwzsjFc5kch7QqLVJrjbpoo1Zt4FValUJnNCD41KkNRoNaZ/Snv6r96IheolbB73RO+kWa5R+Ko/ErxAGZ/v1v0nX5MjKZurp6OGTqMsEfjHq4rmbS1WwyNSNTcxcyrV1LuupIhcP3DzmTaVGKCTXD1XANoqu4Zrim2fT9zmbTTpOpAg2tMH1vgoGpAv44DgN+TvaB7Dyn4PpxnAFpkZbX8shfDy+5Qq5QhCMRrcVO5GiDeGMGDh8eFDx4iM/AwGeCZOcfh6Aysg+PXL5i37TZc6btb1ve02OVp1iD9SCbA6kruQWo0T6/xT7/PLoqzTP9WM7mea6V44QngMeDG8z5AyKVNkKjUXvK5Qq1D6afOj9tRJQxUq/XaY2GiCj6Vadrxfl7vp4+Yk5uwabyxp8OkhPIYfn8xLpccvNWSk18w7QHsvPVR+pKlo7rp+RLd1hmvTWtu6YwuTL689DihDFTOMAh6QUccsCBOHPPNdlG2S+cH+Ab5ouNkf18DRE+2EsbwuuGyeVqT43GEJGEo7VuPN/vDHn/+Gso7tSirw/VqsjHTrGFFlPjy5VVLzWYphfHOiOjS/WeHz2PoaLbd1Dxscy20wuTJqbpGq9s3/VNnS6tIrHm5OYiDjEMFrDdmdmt1krvVv5nMQc3i834Ndl5kWx9RNpFCbGFIXbkONuYediReXgWtw812ufX2OdX9hDUaNUma7Brs79aUThuRxHkrDgbtO3DZY9D8DxxmaQBVlCNrhxnlYDeAAk8fMJK9AY5R6NCdh6ulX6Da5UUXc9RCLaNDIXSioLsZijSe64JepChYn42GrXgWbitRpDnKeDoX8k9FD61tLQGhZCHnnd+KJ4wzWKpFTTdN368A1qk1aClnw2R/DpIC2E2eWg0XhqvqOioqGgPalokfImKlivcsAKCPARDjHt6QVSBzRdvK/09PVUqD09/5XX0BfmUl2GEnJ29QgOVD0hPtzIwtL+TE8IyHpxSELa1pGjM6MKSF8LwEXDPyfD1B4v0foFBpftWhIip+GRI+75SvX7wkMLDGwxiKuCUcAFOTxtO2XrAOZjjtBQXgwUxjrTUbrrxGGqkla0nHyjkvKD1Ds4LJ4XkMIpxkPHYw0OfrUP/RgX4qGFXdWximrFkXa5YANiMCUfM/n7DnxnXFodvM82giUWFxhoVaDBqtM9vsM+vRolwPzCL+08g7pXckN6RL/RTe2KBt+43vW0H8OrT5PTrr6P402dQ3OuvkzNnGo9WVBxtbHipouIle7wfIwfv3CaHjiFl/ZUdu67Uz7yyc8c3MwGDpAu8MgAwYBapP4BXXDhN752v06pUdKdTxbDTMw5dX7Do1hFy5xvznPj4ueavZecX/7Rh4w+LyAB8JWXm5vpk6uHCnt+FX8GOCGaF3l/rgw0Sen9/vd4IsWAA+V7av6zx8vLhQZ+AD/6TPNgooGfkeUvGjp2Tnjhz7J5/fbFO7Nx7vwOTLx3aZ+ZaYlMtSa3mzrlpbYRoLJe3Z0+OCC2KNWREeDwTcrqz9aO6+g+XllUF50VEjxyu1Kqzpq41t35oAZslXGDzIBYJ2YDPheVfzsPI9rsqW3iXxJKzwiVR7A4SLtGrDHDVcbhqCM3RSOv1V2BHa2HM66V8LVfwBuxFBqCq3SHxA+QOCsWAhJB9qIz4YDey+dwzBk9nVxdndWTgF/gxvvw4sz5SqVS6Rc7MfCyGPxFRTHJJgGd/L8+A0mTyAb0j6YDWT6iFTBxL/Uj9BjkvCRttUaDwSwK/0j0EJ5gbjqYuNrrxsMWoR9Ebzx2szJi9ZVzl7OiA/Ji4oihX8ufg5e8vKDvUmk+uOnmXLcKZ0xJco1JNA6ILQoJzNNmbZpQvzAlwcFL5+crCUnW6ON/hVW1ZQWXrJovKbZH5IRdiKuLnOLm7OPEOvvEhQfE+4FMJJfh0KPPpGBg/C6j9GGYawVEsd8v+lrtlbjxuPHhv2bJ7B6sPLClwJ7856qMyg0ZPj46ePjooK0bvgLzcC5Yc1KxD/JGXEL8usqKjKDI4I3xg0QuTq18o8TZkDTeUrpgUCRgknYBhGItlOp4NGAZx/n1RqNVauHkaGowAACOt3p+5UiHHcw4/XNZye7fl5NoxIs/7DH0+z1iU6I7cvZd/SJrRV/J+3lNz86YPUmtWIvzqUSSsH7Hq4tqCwoTUVJ/4IMOEFTn4nzEhpsysxFBOQjSbIfLl7GO5DuvpmJ0Pa3rNe0vzcm7lr+DDnoewF+dDxPlYc7uVndD4jIpmG0dN8ykLAXSEXGxrQ3qkJd8FppeuhhRALkybmFwdjVvFOcLJYxUVx8iHE+NyJv9rqRiLN9TMiq6hGh6QXKYhGAbD9P5G5hOjJFT9dJ062J+85/CxPl7D1SNimRJysb29j3J0jOQ6Ol7mhcAw3pEqy/5PFLNe3EW5EWg+Ipg53noCNqNgwdzdCT6hv+BRzFeBzCfPcxTxWWJm17twHJwnNDMBRMC8CA2f9PaSxICcRFg/tXnHqGspJiqlHha9Lfe1S1l1k56EnSC7nfk7UDoJt9L7QKVLVwfbrpbiaItQK+VjexxpaD6W+/8tH+PGA/eXLbt/wBrTo2ujompHj54WFTXNHsHriPjSESKuu1a6rRIiuOSF6sptpaBd0kOjJYzFbzMxC2+CXg2nB2uBhRiSsE2tDhKBv07l8TftzcjfTZ27cOL8s/Oazi4evzBf7fh73rTo6Ofyc2tjYmuJWc6dCDabgJ6+8xbpWZY0frh4GDcXba2q2lw0btOUyVsKAIekF3BEsL2cB7jCAEeQNf/4+1nDJLJvFpcxFADCy8t6ZuCE1s9aPJCXxjKhqDpz5LudO2edX93yXpMnua+qHDtqUkr+h53bm3/Q5G6oCcvLS4kIjlEGaHcsqN1WMHL5+NDYkUmRgXHuAdpNTZa9EwCVhAJQRTJUcOeEuRAJ3rZ8zNKxlI3/Is+BqIa8hNInh/k7OTs76yOmoiSyH00lJ+eH+zs7Oznpw+bjJDz0leKC/v29+hcWvyJ+I545X1ToBf8Ki87T+yJpAs1RTPMQUiS8atXsEe2loScA0nrY9HtokRuG29OU4ZdgjpU7kAko+cQwjcLB0dHb9xSKJ37Dnttel1BDGn90dHdLikkQKsUTFoufXq+3TMfp3T5lLVkq0CppAa0xHGcby4dgPYwZW+COc1wvDqmAgcQfZQ2UOlqZoHCpG+oE6WS/At/cOC87t4X71pvP67St/AXRjJI2fz1r1ldbyHuo34yFC2eQ6yCI/E/1v9pWflp3q6GqfIakVzDLCWW0iMpiL8EslpFz+BgaCjyIKkbB5CKN5WzSJd8P2t25/jSWDUk85YNW0kuJIe+Gs1fqU6MDXCIE5QlyoVs8iVtJ3BCXEBPpwomDitvPbcSzuoPE/0Nsgr9MWtf/etR6LjuUgmQ1tZ9WT/Cno6nL+tWgEr7dg0ai2SQHfUw2kpOfks8+JK+RregiMaE5aOyLgLQNN4kpT/7E5eJu+uZV+F06B16vBnZr5Ucz7d5eTfkR86FdH6XsR9B+9Jx4HQeRzST5MEilsoJEHs8XWySWMQdW0hqPVU3UAcxyXpcdkD02yC2Fv0HOkmKje1bTkQZx9HtHeQ29f2LbK7+3x1HdpEuWba0WtLRElJwuyyZGgVzmSRQKx5UogkBBKjvPaAtitV05rBkAa4DBSaHaN1aR67zc0W4q8U9UtS8msz/C7qrQnE2oVLweNH3bDOQSGBolRJM187+vdnAwxu98B9V355sXp3I8sMcD8jHyQIioYdxw0GSEbYfd+4FkODVAST93DHtQraKnB0sYeqSCXcmyhAZ37Z3/4t69L87fi0Jt33JiS0tKSmPJspyYspKSspiSLtfkPHDwSqTNT3Z95x3X5HzyHWkk3+Ulu3YJp588dBoU9MrSlpeDvUXMOzh5B7/csvSVoEGc5K3frd5C9srKwAtvdp+1+mmH61+e6h4knreeRrJhsEbDzkM9q4Ag14E9bDUlCGu3X29B4R3rLOPDA2mJlpA8CSufvfIKOkcyW9uGqjR4MZQjTcFeeus9lx8Aed4gTzqwWbIGp1CBRulgFXZu/72ZnIubU1lbEh5IzpEY4Q6RxyVV8v875ZtXSRHaWNaUOKSfRtxDCSmpCOrvJ8WiotpqIQsl6QWhiA6gQIjGiEe+knnwfhwiecUBwxplnzUGvu86cM03j16T1kruQSbYx8yicSyL9GdsuXeFgFS2tkA2PoWcX+5ZsaLnZfEUiHVesDJ59jjh8mPxXuMXGzZ/0yRcFruJ35KGrCkxnFSbXQCpei6X5TalzNtejTyxVSPIropCtutCb4AqsrKvKv59qx7YhUjSI6F32MHuh1/vXWgXLG1HuyH2jXkeOYE5HT2viKdIfZQya/ahmcIPyGnBKtOsgsf57x7mB/eybMnLv7bH4QuSXskOh3+AXk/Ox17p99ba23etaDhuB0Ps/hNn829JZoE5t7GbTRW+IA7/Sw3iiqGWWwX1ViCN4hAM9RYPFkLwao0Sw4WqW5vE20pJ/NXqH/dWuqJI19iS+rSGQ6GDncUb2M1lQMih59PqoWlCPnaffujr5lMo9rXj5APP4k0na1KrUoZaLCPKH+UkWuqHplSmLTzdlkmry1vk0HFqac81xSPA0J8LYPkY1NtLV90wXziVddTav9EW9MZX/dLGo/gzp6017Okz5PT4TPfL5JxwouFoZeXRhkb6P5i/ZdeCw/Zq9tjhlqNiC4TpM72rWg5TpiK8xaJ8IM2V7CygHnAHrqJFKnsFIrxFzt0gPwFBSHRwmLNowfVDOIOc+7p8bkLCnHLsKV7DGYIQcwnpv2oSY9HHUc/mjJps6NWZCnxqZwp2t5ZVGP+9PeUcW1yX3ng4ZIAL3M4bzj4hhxrS60piXZ7SpkqrTBlab0nMeVQ+wmIZmlKVKnWqsntWy1da61EPYy+G7i4XdDqa6iOlRCNVs17ekzZuvbd2A+k+OG3anNVrmuZmxjtZS1xSrlaZWv4gZ39djJRLv29JjxtPCoVLVu77q7AGtPhykRL3hfKTjwazDJ5y1sZhpJRF8n9y4Znb76/yHbf2q61ZmRr0R/7B1tZXyt0Ug+cdnjT7nfqOOzvyLPGx03PyGpIT6vp3IIcT2qVX31pR4CwbEOLb0J7q5JR9+MWs5tGLvt+4s3vtb1krqqs7snJWVpZ3ZHM8zdXCWGBh7nC2DZN6FQBC0adFKXUoWYOyGX159npLU9XK7MldHeQucknNzk4ldz/MGlOY/Z5g3r62bK5akduUbW4feTU5KmnEsSSjMYGzngr8PNAkszEdfh4JJxcF8/Una2HadoVsfm8Ohqchd+tVyEe8yy7EXAB5U6ZlmL2eyoLgaAwo9g31USl8+Pwj5Edx1ET0EvnI2SWUvImjBlS3dxagxifrxI9QJp3AyzqOPZS4sPwdkKu2cmEEEvtSoUC0ksxGxegZAwqKQAGohDShDrKLfB1GLoWRr3A6Hkgy0Zv0Lf4inkBvkCz6prJH9dzivwf2P1xi/1qNxuZRybU05LX2KFCoJfrvvvJjC0J6VJqWWVQ+trQ0qzQ7ObkIkauo7nTzghNTF1ctW/7850rzzmpjShb4+x9pCVEZSUYoicatnVA511mmXDOlEkLd6l9hPtjnLO1mndU+YT654EhiCAp2QKcRj9eLFiCg9XiNbU0nrPk7U4MSsxAloEpSjzaQbeTHBsFMYtAH4iXxU3SAlMBKT1hZCCslppaE7UwN6zx9A2L9NYIHX0Mukh/dHCYemH3Dd+yqqZjv7uTryJsf3plurV1lPYy7z+M461iYw8ZzORu2GtDQK14EKrCOxgsVROMF1lEkiK2bzzrzY4hZ9gvjuj6cP11rK0ZBgK0whKPEllVV0n7Eyw6Q1avJATTc+kkuFDUlJzehpeyDmNFKW22KppAXbPUpacTP4s8qd0+Z3DkRfyaGTeycPGV3JUUPzEpuvRuGXgQCHIvWouDtwB0E85O11Agra2ArhJq+KyiBlVaQPZS+Wtd0d1JSZvNRvjWm0TDfp1GxhQ/JYxQ8pTY3W66gdcbAgfEo7dznaB5ZVjVahRAe2N2JCuW8o1WavJIi6MuVKAIjGgLv4MdDJNQMhYRaATXOU7hS73WUKz1+1b7WbjVmFkxhEUhtMPRhL9LOQUeubrwwo+78RvEmCr46pqJiDI+geVt/tAoC+Tj5Oi8lYwyHaRzIBglmVrsx1tVLGLLJ8sS5P288X0eF3UDBPzNhC34gu63y+AVks1WeFJ93QZ6em8r4VqCQxfiWLwziWWXr2zv27dqkTWBX6WvbDS02M2ybgn/MrJH2hg2EtEOwh92yZtDoyfaad69ooplc4kVqSRX1+FYU/OUX9+59AdyxBp/6chz8g81bjA6S2nf27zuJzpA49M31uLiEJA5xo6FfMFmotbMhv6exIb8k3tZRwWmTDkIDEjk6BiTkhxXXD1IqyDY0SeE2qL44NC8+wJHcdy9YDF3K+y0t9zWRk1aUhgWPjPQuzQ8KPx6szysdGJERFFbUURFp2z/Uup7f5dsBQ3/pORrjQ1G9ejiMD/lJ2/SvHs7b7oGp9w4yTdBISg1WvoUvsSbSzlqjsRZszqweu9jeSFq3pLCGjPiiTzsJ0z6sMESKGZY1ecaBjJESBaK6DMIQcvX1n8mbSBYZMPfGt5gnV9+dWlU9Dc0nLWi/Rlu15/A58Q7S5WSOGNWrqxv41K5ub97ztNbufceA+LywovpBbgo0iWxTKAfVF4XnJwQ4IKf/aPGGBWVEDCzN0wcfDw/KL/WOHBkcRru8HLJV5BIf6f1UQTqRbBSk76HEaIGAN3R2r8PIwKfNHDGqzpQ2v7ijY6QlOaoyJaU2FcFBuOr2lv/5ZdG2+bWbctaTHs8ZZxbHjAsxTEhMMht/MpQmxBWFhxbELTplqTvZuOBAf2c38/ryhWdok5E7KFyj/UrayfTw0PIHVyDNOeEaiiYf0l93wa+p1l8Rr/VAM84izQrpZ4HVB6NlP0N2UnJaLpTGigHBmx11CNgdq0ZtrTa1xLWM1rMXhprWbjzehTwQ97gJ/ngpOTl9V3HxzumWHUWFO6ePyM3NHJmdCzT5geAIDQVZdzf654EDaFh557Npz3aazbunpE3ZXf5q9di0sRUVY9PGVXHIdmJJ1bP9hY6gXTTVkon0pCKlaD+k2A9IDFyJbKceF/zfn/wZrQ9IdNanJRp6V+Dc+Ghbv2Fubs4uSqVWtQV9AucHj5GL68AY784ne71jB7g4ISzwoC8rZk1u3sjM3Lx1MegN0Pxm2PKtuV5ekYZJx0ZR7pL7WnVQkJtbzgvt4SRTOsmR9Zy1ldvoebKD/5Ps5Gdeu/Zkta2PJTtvZ3dSD0vqX9me6prZ87sF0nPzZ+3P71az+RRp3v60V3pGG8/Z1v/Axt5sLFUPMHZgY+n5E4x92Jj1bNhzwXTpuWA/Jld6AoXllPNLvR3aXegP1hnpq28XUq2FFy4FvjVIvIwmP/H3cXNzcx3sdxdNEn9A3uTn7k+m8p0kbETGUD/90IwM9NkT89RPuikCxmdZ773Yahn3m53HzGc9yAlSD/L9XvM6+/wsbr99vpPNl0seSpY6qGbhqGBmVb0RNm1f4Aa1To0+O/82mUI7pwMdnZycBgx7C8WTSSc+J+brx+AGnZg+Iyg4OGgGbZh2HrvOcRg5CQ/5W3JviFgvyhhYomPniLbXd358UklJEryJgn0pLhYeFiUkFBYmJBbaPgHfEuEm+ljuyzn3lYT06RUV6emVlcLNMpOprDTFVEatKRd+5ZXyIZxS6hoZrI/PaYGEXqvaNuHlypFZla+Mf1H4ddyq4uSCguTiVeO4/wf5qBIpAAAAeNpjYGRgYGBhcLr4blVNPL/NVwZmDgYQeFTWPgFKz/25+W+wyCqO50C1zAxMIFEAkGcOcXjaY2BkYGA/8E+IgUG05Ofmrz9FVnEwoIFeAKXeB08AeNpd0QOMXUEYBeDz3l61jWvbdlDbthnWbVTbbexibTtehWvbts0z89ZJvuHF+WfUHaYDijegtmPtCIfxRarENSULX4ZTOyzM2wf0eige2CPoz/BF0KYOswzXBHU139uKs9J5HFbLsF5xwB4pACeliFE6e9uo1bwcby16Y9g/Zm8rxkoZTgrqOLwVlBc4JtljmRSP2QNk7pWswYWZGnDY+In16jLcVkO53ss88ex/Y63mxbzzOXbBW30JDuvl+GLM4zv2HF/k+lHO63F4jJU8n/PGefY7sVyclZaDw0oeM/3FW6v/FupBLNEqmGUxDimdzOhKyZigvWHfTmU0kfPNrGN7/zwWb7V8/n8ax8H8xn3uP+P8Fxbod7kWhBNaHfv/mMPxSVGHeREgAHAhG1MxIBisS/yH/5P/EfULsu4OWk3MLu+E9Yt7UdOxVmSXeQcyR2E2YBqL97jaB9QykKYAAHjaHcEDcGUxAADAOHnOP9u2bdu2bdu2bdtGbduj2qPa2AUArCl/BTwAb8AXkAlyYCc4Ek6Ec+FKeAiegjfgA/gGesJAVB81R3PQCrQFvUKfUBhugtvg/ng39sEhxCQ1yEyykKwlO8hLkkyyKaC1aFPakfahG+gO+oX+ocWMsj5sCNvO9rPT7D5zZTFc4b34ID6fH+C3uLuoLjqKmeKEeCQcRJrIVRoqc5ULSoBaVR2qHld/aVTro43VFmpntd9aoV5d76JP1efqS/Wd+kHdSY/Ws416Rg9jhrHXeGp8NJLN6uZM87ppb0FrfOV51trK3yw/WVO2ln3kCDlFzpFL5Bq5RR6QJ+RXaS+9ZbiMsxm2rrYxthVlZQdG7gAAeNpjYGRgYOhnaGHgYShgYAfxEADEBwAnKAGhAHjabJADbgVAFEVPbTMowtq2gtqI02/bfwvlSrqILqLr6c1k6ubpPAyBRl4oo6S8BnguabVcQm1JteVSqkuwXMYwb5bLaefVcgXz3FuuVD1vuVH1bQyXlFDPvOW5rz1LFumm1/IS1XRa3tR8reUtEZwTI4KDKHukFcMEcDHFLHHlJ8arYjr9XIiLeLjBI/LhV1cmiZNimQlJTOwhilcUJW13VIWU/LiqSXzsmZ5HPMY2MU25uTZ5ioBZ2c+spiclU6zgUzWt2XkjsyzgUscp+dqpH7vTj5XnXHAkW/n3TBu/9XbMCwoi+0L6mTZ7zYsuVfEofj/1VD5GUJnLTG+RUfSbl6aUD/7+I/sav+acjPO+ZHAc6INUA+liICsTbromACUyUd542mJgYgCDf3sZ9jFgA/0AguDBMBAACADY5ftWbdu2bdu2uWQn6DpNIkKUxUm8+xLlEqIiqnz1zfeo9SPq/PQr6v2OJn/89c//aJEYrdEhKTqjN8Ykx4SUmJIqTboMmfERb7Jky5EbK/JiVX5sKIhdhbGnSLESpcqUq1CpSrUaterUa9CoSbMWrdq069CpS7cevfr0GzBoyLARo8aMmzBpyrQZs+bMW7BoybIVq9as27BpKzJs27FrLxLsO3DoyLETp86cu3DpyrUbt+7ce/DoybMXr5810cWVxEAQBNFlMmZeNatv4mUwYZmZx/qhCuFXZh0Evfnz+iDeCFoMqgga+pYcMWHBvEGytOSMHX1QnajekOmDoMEa7ULrEjliQp7reI4X+kAedPTdytkDr8ajspA9RkzrhxdX409SrUqvWoceIyZVanKBGSussVEl4zBvsUOeKx6t6gxadGoeeo8RExZYYY0NtshzvUWPUQ3DPGGBGRuskOeEjEPfYoc9c7/19X5xdTP6vt2ZF1LJ7Hb74urn++bq7eVy++7z4ndxt8l4rjUmrt2Pvq7WXuaX79mFZXSqDDb0PM4KGrSqdOSg1qIGp7pMbrFRa7PQSYEJ4xTptRpkAAAA",
+  "d09GRgABAAAAADRgAA8AAAAAWVwAAQABAAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAABWAAAAIoAAADiCmAKdUdQT1MAAAHkAAACzgAABzyEDHDRR1NVQgAABLQAAABVAAAAcqAXo+9PUy8yAAAFDAAAAFMAAABgdaMablNUQVQAAAVgAAAASgAAAFpX00BdY21hcAAABawAAAE2AAABxJTt2fpnYXNwAAAG5AAAAAgAAAAIAAAAEGdseWYAAAbsAAAmCAAAPsD5dFyZaGVhZAAALPQAAAA0AAAANjJlWqFoaGVhAAAtKAAAAB8AAAAkFiASOmhtdHgAAC1IAAAB1wAAAwD6fys9bG9jYQAALyAAAAGEAAABjNqu6pttYXhwAAAwpAAAABsAAAAgAOAA9m5hbWUAADDAAAABJAAAAlA0FF+HcG9zdAAAMeQAAAJ8AAAHLMfsnkh42gzEAQYCAADF0P1IoiSJIEoiEgmSSBIRkUgCkoISAVA6e/NsBKgAAAV6ViSUFMpUfY26b9D0Ldq+Q9f3FPoKA4WhwoixnzD1M4W5wkJhqbBi7TcKW3Z+r3BQOCqcFM5c/FXhxt0/ePoXb//h638K/7UxzAaSSxi2A8k9DAcZmBmOACEzAKyMFNYAAHjajM8DEBxIFAXA3j3btm2zcLZt27Ztm7Ft27ZtF+LkxWaPPV8BWzvXrTa98OIrb3T4A689/6S9H3n+oSfs/eR9Lz5tb5tCosBK/YLiEw89/7TdF9fbowgooGBTW9lScfOatlZQZNGoONSmbHb8JvXtaQcr2x+7Was0wK4ZkD1zb1rng/SxhgzK2XmG/GoVKQ+kbJrkx1QGSDdS3v5pS17KPbmc3A3YLBOBjLe14zItDcgMG+PAdLYDqeLIjHQg+RIcmEHYLAMgLzkkE0mDNABSGnJgqqZs7iEngp2tJPfmyzTJ5Tkhj+ddOwNpYq3y5SqjKqTyiv6q0h0AO65xtjX5EfLl2s+TtmBbyHAA0hPSIFXSF1tZRfoA9svcNWPJB5mayrmbfAJgf4BMgdxMRtug3L22d9OYNLcO6URqzy+Rw9J6YRlgHdIDUPCEok1sajNb2MrWtrGt7exgRzvZxa52s6e97G0f+znQQQ5xmCMd4zjHO8GJTnaKU53lXOc534UudaWrXOt6N7nZLW51m9vd4U53uds97nWf+z3oIY941BOe9JSnPesNb3rL297xrvd86GOf+sznvvCVr33ne7/4ze/+8Je/lVRaGWWVU0FFlVRVTXU11FRLbXXUVVBUx2YW1E0ftnHEQAAAZ3nhc35YSHaPbkQNqTiJWCwIKO1cPuaQyDMG9nWPBHMKhw42nTwbiHFtacI2fY7oZuz5lC8AHMGKE5jK6txNw6lT7Vg7pq5Z09ZvEXkudQ8czZjt7RAOYK476mmqWhYjbNFGfbSOakuSbW015nNhrXPp9jh2n2NKD5xH2TwRoH0a1av4NuZ7cHQwGaF9Gnte3MEGN7BoTmkpG83i1uXfMXb8yX0Q/DLm+45wMXdwwB0vLjXmnMFUd+RT2HSE+fOY55+tJ9poSavnyKdbPbEV7mbM/pUw++s1d074//72Acvv2yMAAHjaTYiBBoAwFABvT03CQIAA9B0hgQD9QADUhA3162E9Twh33OGAloERmeZlJexbigQqgFIQwCFnzAddUhPsODCEHv9Vo/jyqIWL+3+p7SbyC1beDUAAAAB42mNgYQ1l2sPAysDAasxyloGBYRaEZjrLsI9pPpBmYGVmAFEsQALCgoKgYN9ghgUMDMvmsx/4J8TAwHGXaQoDA+N8kBxLHOslIKXAwAMAof8OlAB42gXBsQFBQRQAsLw70ADUJlACHaNoAADAbIb7iRBqMnoyBtL5cv/FlPd684gQ28fyEHNJRUdfIMVMAyGIUfojS1IsQFAAl6gHwwAAeNpiYGBgAmJmIBYBkoxgmoVxA5CWYxAAivABWQoMjgwLGI6wVLL0s8xlWc/yn1VfYYvu/2Xz//8HyiLkE1gaWCaxLGDZhJAHmhj5/+D/W//tGeDgt879vZeORikB5RBABFAQPBwGAgAAAMvZtm3btm3beNe2bdu2Rmviqs8C5AEgWJEQ34UqFqZEuFIRykQqF6VCtEpn7XHHfzGqxNonT59+Q4aNGDVmwKAlnsj3zSr7BSl0zU+nPBSn2nzPnPbcPC/M8sYcb133yw2/xauRoFaiOqt9dN4fF312yReXbXfTX0nqJUvR4IynUr000zuzvZem0QKv7TLZelNsMM0mM2xxS5N0zTK0yNTqtn8WabNYu+X2WqHDSp2ydDnioKMOOeawbN0CFcjR44T71vggV+84H/1e/gAAAAEAAf//AA942iyKAQYCQRiF39+iRBgMAI2VAGSNELxAATrCHKEbNEfoCB2hI/y32AXsMRaa7R+Wx/Pe92Er95KaaU002MHBI+CIEyIuuAESXBAfYnuOwXeNC27dxk6sW9/FzrfxWKk/1FUV74zXbyHL20y/x+pbNsK+LzoMQqrOECottmZoLprJLMwqfL+LPkvajBPI15WSzTZHtHY2J3P8ZH7IJPvEkTaYLMDqX713ADSRbX/PmZkk9CIkqCgYAwlIJ5DQO4IgCEpVRGkKgggCYsXee3fVZ92192dZy7rFskW3uW4vb9vb6q5ve4G5fGfuJDG4PN/Xv+//8mJmLjOn3XvP+Z1z7qL8jOwF2R1GwfRhGD2oQc2pOdBp8SNXyBWKMBBgHWtHjrcI96ewYUEBgQO9vfoP8Q+Q3fkzGEaTA+ywJSsP1LfPqD+4bEl3t0RPsZbVIm0GqT7HzIFWy/hGy/g1SKPjvT4vyaV4FuVyZtyoXEq1q+XLgasGwtiFMjshh50rzGfPd/mQkA1sVTZ5U3ZHIJv/IKsEqCS72Hj2DSGIcqHUWDkjRy7ALGUYvhGp2yPtB3SVS7l/CsPZecI89rxIZ9sfZLmAb9Onqew2kuzMTWgVqZAcWQtS8UCSkSqVPtwQ6aq2fNzlmsFabnLfIOXQCKGdvIoSL4fwC2cD88i4rzneP4z9WFiMbA6wo/94cudeWyoXeUbeh2otykU/eg5XEP4uld7f7Ug+2CO0S+91DhDuQBI7S1hsejfsL++6Wb179ST5pnptLy9LFlFcxbcd8Ua0heWjuCqcI6+YFcBZ7/QT35FomN6EJ/FNDn/xeXiSvCquDRwBJpth5J/jlRPDIK1IlAjUgP/XuMKHpJG9fhQOwiThezaAbCWJR/l3/hT2s2OFAIFjZwuLJJ1k/8T3XahOprdFg4BGVOqY9Dp0AI9mWYckUCyJwg9UOQsVxRGkEkapuKlUHioPg9FgMLqZTRSBNwajXOHEKnD5B7M6nbuHF6tEHnd/dNa5u7u6urnrnL+Ht66IJlzDyVgAe3uPkCHOv5HuTuchIX3dgZVxyL0gdFtJUX5eYcn2UPaYycRXwzYcLtL6DgkoPbAyWEhhrwYvP1A6fKB34dGNeiHFZEPZBpRwINpJjdJQYeRyBUgLCTcilRfUsg3kBYWc49WegblhpJAchSgbGce6uWmzNfA2FLDH9XurouNTI0vW5wgFKE9k3LFynW+Q/6hlMeyP3d0SJ8VYXMt96FqeDmHQahlfaxl/jmmj+1BcVQMVGxm1aD1w0zxKODQmDNZqI/Xu4l7AH7mcL6mufJS8K08Kiyt3lJ2sGJZZcWrMToL+7NEqiCZV7By1ujixoCCxePUo0YeVd9+T3ZZ9gSvfG7UY7MNGRvTx0YfzfZTuLM+FGwyREVqtZrBcrnRXqTjlDXLjwgWIvXETYi5cIDdvth4fP/54a8uJ8eNPuJ+Foh9/guKzZ8nhn34kR86Cc/OHu/d+2Dz1wz27P5jKcFa8+jO+vXJD86hxhalAq6Nc0T698QwdZC/Y2A8KPQH38V+RP470xn9K1vjxWY1T2ZEVWY3NUxuzxnd3S1LQ2VKZZmsbnUWTdKxc9Ek9nvOwPCfO6mr0aF/ienNlBtE9Ea5SKd1RUA+FTq7BPSxuD9FmGld9uFG3mk0/8v2cxOgJ4xY15ZSRnyFpstJpYOyM8vc/0HhXye7M/2zjpqaa+E2Fx/uQftxrh5We0VuaE4lC9pi4tvW4gmyRlwY5Aag9Hmw/oxqAujdOa4o3aCo960H6QeX+4Nh+chuFol9c8AEMM17Q8Ctu8dWv+uvd7R0d7JURQ95i/2Tf+TOjOcLZ2dkpYmrGn0KY8K243yAqscTPva+Hu19pInmBSpAn748ShPQuAbJFT60zSh488r9Lmjm/ymXPnddl+Dqr4lSJaX//D3K9/uPN23KbD3lZZm7UQ+IxQGPgIcnLoe3Vbibx0D2BK1sqvAM1XTovJycnx4G+P0O18Akbyu0joUPTB/lqB6Wnw2td5cJr4j5I6/6G9+UbEJVEI0VxJ0YksMYENtK8/hW+Caw+XHRsiDecWKO4NSKdOHR74s6AJycdrkhv3zqqot3oNyIqpsjgSL4buOT5OaOPLB1BPrfzHD2XzaiPczSkJPUzFgQHDldlb54ytmO4n42dq6+PLDRFo4nxCapclhkwen2N4LwjYkTwG1HjY2fYuTjYcTY+scEBsV7d3ZKUcm9ck96maLqVYSzjnqZxOfMc6sSJo/JO1CmJyWFKHmil1/fUyTShVDkl3X56VM4oc2JxaulsOrFuJhegF9UGtWV7wgtTT1aNXH2m8pq/tdYthblhjo6J+ysbr67NEzjOa1BbTmRRgiuoPBa9trzxXPKgfq79AlqXfXssu9Y4LitjUhzI4T22T/+G3JzGASpV9pbGccsK/cpCUs12GayOt7fXG4euvruuoDg2JdkrNkBZs60gIcpzkKeHf5QX/OY3NCg9DW0Gjoag5GGZ8SHULtQCuKcHM+Is56Od2tEiAxgdtYfof3pT3EpDdsbR3xcv+nF/49V1+ZImuZFF8S7g4rnkRTIP3pP38azLyZ08QKlaBezp48BvoDIWxqWkoIz6spXD2b9HBSdloEA4U5IEdAZ9TDN4kkqW0/0j38K3SpJBuEr0iLi1gnEBirJYpgvMchoNbPYDyViBG6imkrmSHwYsfgnmEq3crb8kGd+6ipDTx0gnivbmWotoY1cMF3KigpIzMhNCRLSLfm027iQVxSL4QRZ60bnhZQTlD8fIXdAOSStdg26fvFE/LrHKyC4VZmCcOTcuZnjNUwuFaHZj7TRjLWpqpsfKRY0k+nCML2c4CY/Mg0C+vHOf5S9WKAjZSChIogLHKJUhlhncyjeY4pVlBiV76R6KV2zroV8XL/710OFfFi/+5XBeg8HQkJdXbzDUq9YDd+wEcOvXE+HEMSKsv1e6o6Jqe0nJ9qqKHaW4d6z4aBhDr5zQyeAEiczQ+VuCFo1Z1G7o/Q0PC+DpKjemGEoyvPz9nZzkLp71EK9w9mzYU+/pooiKM4zOHhDo59iLcLlh0YN9fDxtHSICc0vhYHhgTklJTrDBx0ejUphX1Va6/wOl/f8rHSVFtm2ogzSqYML4a9SGS0g5/wyOe4pe3Q2xuz6BpYpZwhiqpdOYQ5nFnGI8WwI6Z/ecjnFzXp4dNyShYvKkvLFjOkYo7SC1wtnB01A/Iqc+KqpheJBPNSmXM1cCy5MwpXr60rzRsa0lHZqEMUHCUW5sSz/v4de3FI3aPKFma4FTu7gGvEkRfxpXhydKZPRQifGlpzen3mh6um9cebTchpRB4pXBKoWNra2nz3WIJb6DJ+1qiqslrZ/aujglRMXxFcKVxkZfrVbbOJlN6/QavSjTFS1Cuci+RjuFSQiOOcww5nFqvzDJft89GNVYRqeVMaasayxFgYkSDVBAq2V8rWX8OSbbanyrZXwac1HKgJDkXlz1apr/urPiwsHVLy4iNlJEh6Ly0jY0RMpaIajy7JxJHeSDjkkdZysgMC0voxV82obmpcrukJK/k65D/hoZWQIzZRr/Q8D/HQ6RsQef9vPhudKug7yP39MHkac7yeOPSlgZTJnbX0K4mFq78keF0TCNrDjdI1TffOYZMbebeZvkWwVlduFtdiFFKwxjU4rUlXhjyVbEJF66RKofPQ7DoJ0Mh1tkE7n6MnntRXKebIO7JAlmwMidSHwZO11I7voO85D94pdzZZ8VxyQsZCNmWf0s1Cn++Xcckv4lZnuPYCK8TxOMhxmZMorVyMkdb/QWRbAKoZEyQ9bluA94Qy2ZBUdQj3fijo8hdyB4DD+JdLN1QnzXD2zWJ58IYh68ldIje2QGKrklE1N5mDw8OhLRu4t5pn8DHIFJRNlStnLrsu7TMG89C6c3kK+QzDa2VihxCUrvZv5+ifyy7tvnDhy+LBxmHkatJjw0VuKFnMJN26jnPgLHWTl5Tq7Cd1B5ICqjL7AuriHDN0Op8H3A5B1TwGFIiIE3krWzP66ysYmM3fM0NHeOKJ+fIuakmA22S3myG1ZcLJky/pvNryENbAXNsj/sfBnz0T+7fPk3pTSOf8fk52WDTREGPQxd5NRNGikdMdiu2/X9Ighbsb5xTNgQCCevxCVWs84TPzwFr5KMpcsGuarY+X8Gs9MDPbQiPcxwxTpH/97o0cXRC01aBOiFrCQoJW0tqxfeRGp1JupoRixHGawkVijZttWT25FBenD+BWO4WWyNFvy/4EP1Jh5pwc5ffmnj+kB+R9tfTSvN32QRq1CLZM0RmOuH0pNXlm8QpRfrCHFJ1dy1iR+cJmFwkYouzBVXdGBfX4al1ZYupOdAKUqpCW5vkRYmKlJshCfB/iRZtbL7pHAdwsB+zqrE9lHc861vbdzywXQkBcR3QUvmhCjRCsW4ulZjxjZEtAam9movTi9laWZUglm/OoEzp3Dse2s+faLCESIco0uaU1uOhAy0F+6zTg79go+0pTYXR9uTWy6Tj7w/7zpEnz9HXnAv3ny1NqUyeVBj49CxfwyPb2welFyR2nFjWYaYw/1AjpwTbdS9hu+2+CwzKnGR8zTDMjywF18ujPbwrN607Zd1G0nn4fr6GWvWTp+ZEWsnFlUEMlbpmrToW/LKV/PBeeHHi9JixpBCJCtxsDmHl9548wj64kfWouz7Fw5hzlKRB7nU9HHuwSQkgxhwE2DFj+ba39r0QWsamAzRnlKipDFnwa4PoixdbxEGKgiaFdlTxOfhxAKKR6dRethDJT8wury8JDVj1+Hvyf6rYpqMyXjNq7tL8lXK3NErOw8c7Fw1tUaj7ds/ZkVusX7+fFLpp6ltSW7e1JxUmKNSKpU+Hq6+56DoBzF1Jj80f7h354etDv08q+4vOt69Zvmvj28j3TUab1Cpf+g70BHmKvtn35oxqiNj+NLR9c/neIh4wr37nvwK6hXIGGlWj4phREHgSiWkyQVN8i0gGzMrtRNnBbJ5/Q1ysyzdlb18GuSOnsoA+8Hhl4DdeQ0G7ekUHLzDTk1NnDgy2hmMLvWH3yU27Pusj3b71OmnQ73czx+bd/D0peTwjHiFHBrLVz9fd4bcvHWpKLWxxTuu0DDlwpJhXFNNQcmk1sY0UdoqXNO7UFovxt9Ug+h1Lct5Nyuo/cmz5JNdXLeDV9ipFioJeVGUpAOxx4Xqy6T7c8HXJFHYQPczENOT/3ly+MfT5Ivn69gV1QWlk1qnpHZ3i3Lwr1Bk22Lx3P+g1REGcOr1rqJlQI0fPS+LvrBr+GC9XklmkRlCJxTAZCd+wfkT5Mf4uE4EEZ2rJAxVzh/ny8VcGB7OheE1MkLETP1t7ezs+g2+BLFkBCmHan6ncGXylIDAwIApIlCaRLZQ74fgzVdWy3iKlNBEkmtV6fEHITa9Y3mNK/v0pW5mMWjj5owHbcXsONAt7mYuI9k1C4C5wkYIt6dtTOGXd7anbJwm3l3pZhaQqQx0/0HyuFkoqbSnlf8eh3CzSBgMIJ+f6oFDnlm6lC///suzpNu6NvDmWXiTAdFXyZ9G2kqpYgEodE8wMgRWkXYoBn89BISDH5SQ6bCC7CXvh5I3Q8l7bBrbn2TARfErfCFcgSdJpvhlRNoY/7yRdr+HaLvRwuq/p/8VsBh21vTOghwRI4+FDTBZ3T9wHyM+D5Jydp1aMgl6Ik0kvaCbRp3ASv4BY5Dk51mXVbcaAbRQmppRNHZkaWlmaXZiYhGQz6Hpxrw5V+rmVy5e0va6c/meqsjkTEPC0DOpcYb0hEhMfEatK6uYaS9zXjuhYksRY84GUVN7xBGSalRTfjZ5w5ZEEQi0gRvAsRuERnS7zexa3Fk0HkfLvWluRuudptd6rW5yrdXLrSg9dVL46eFipoV41zrhjtzPqnAJyOsVfj/KN8AaU3mxohkUOizbSBU4TDILIQaqyDa5onFXwbjDLbOSK405ayp28+UkCl4gdizrt/x0Zd2FFX4vKbNrE7OmZ5ASRsIW/PfSXrJMshlvUqpxUEGavxYLa/PIpy0SOeFNcpnO5SEkImEIW6ThbqKB0EHvRqvwFExSOjt0X0MpeRG34xOvJ+8oFOk8/7xISXgZDt26Reng+7JipONEUZf1YnZncyRJpsIGspN82krucnM+oaJQAqSEm8OIFHBm3JCCCiWJpP7XUr5Xc4gI3X38onUq3o2rpX2O5eRTJ5txh9rv+4xcXcdyovkhiWsiF1/8abJEjf+lF2quf6G2B82z41HEJEvLn0JqoY/uMERKRUVThVGlxLlGA760o89gJyd7B2dntetWuE2ln89zLDg49o/y3Nf1hGd0Pwc7YHkOLZsZtTYnd1hGTu76KHhSkgMuhi7ZluPhEaGvPpslbsec81UBAU5Ow7cvDyMZJozZly+nXtm6p0TrFLAXAkU8uZ2MI3eRAabmJrIvkCh8ybQGtuGlo/Q+xcyWt9ls8gm5++DlT7oWWr1JcvgZeOlB0a2utyYZ1ydopLdHkDIjWqQBgaI8Z0mOre07HD8klE1AUpRuZ+DOvSZdjA/p4matizT5vStDvd9w3h+vBkkSGc1uSavTceKSdHPDTSLtQfZvPtkaJ7fYvvEZLppBC26R5yGD3ICoZ26AgTz7ml+ga9kxMlyh+E5ml5bhqU8Nf40cYYPZULIPsCBL9qU1lenqN+WafC7/MY0Vpgq0KaoZzTtSh/zFdusQqCUnIK0mVGdnb2+vDa+DBHLwjoDz0z47TKdy14bOZhPYQaeKC/r29ehbWHxK+ICcFRW8U1QYHFxYdMfs90ZI0QMG+/SWonT8Tv6EwAkNOdkYngPJ3f79YyH11ddhFllcmecKwPbv3AeFcs7W5EXui/GiF2pU9l4o0j3zV6KmuaCELXJSq/hifvKI9MTxYNVCCNS7eV7w9zdLrFIW/uw2YqJE38/Z9rP7vO0DyTn2R4alHCYgBwdqC32PXMIUheDY55vemNJ0Z5PwLwj8PH/8+HwOsB3UfLwS/fY58n5ucnq+iA+R0l1ZLf4OFD2YXtoHSiuSYKbo/h7ooJ2s+XzTnaYedPdfBjvy6+V9EnluP2kykbfQv/O/Sr+VrOqNPjB5WF2r4RssWZBvb1mQbwJnLg6yqdWHFxS4gK2tX9yI0OLmAc4KsgOqFU4DmotDcmP9bMmvLgXzD1cd+nXRol9VEdUrS0MDh0V4lo4ICDsXqM0t7R+eHhBatGJ8hLkASFfSXn4oX06rRZF6S52TTrHkVlAgs8IgxIycGhNSlppQrLKXkbtsJwlTh2beudS2/PttZO8nKQvGYTE0IqKf1++Io0h9rF/MtDsrt3yzSPI7XynCpUoc6ETPK0ZSi9NBdIw8nFjZ2RkT2wFGrRvThh6sCePOV22nwHFbQNl68tW1kLmVhVOiCALvrnXoStIb3t0ft2Rhg1S/lW9AW+qZdEsH0KBXWnIfvVZnlfpYMh9UypQvuZkzII05BWK/fY+8vXVN96G8toT8EytlvI9XetPNeQuuT0kLTFS6h9YElaUfyV0+zbO/s8vKF+XyxIzBSQFDEjRxRlvVauBOiaXWe1j5rd9R4BcyedW8Z+vrr8zuqEuNBm+Pt9QegxS2Mhlm9TzvP7/UkB8YXBAzYuYQG1NUbTf5U6XGqhaiiWS/fhnWQdAuJ/Jh15EP0MhCB9dkDn3f05zpG9ll2m8KpyhPRz+IjEzR79FNCe7qsd9TIu0vVda+G+hX5hyY8sPjk839iWlip8UFnHv0JxqwqbJq/oSF8uq6a7VRkfzEggWP7lNUken8K3w5qxCzE7KKARHT8XckFKJGX693E5MUJSbHAAfIDEi873DQZ+/cNVP0fch7fHnXu2z4nOnfhnVdFXfoGcy5ojG36c+IZQW1XGHqJRnVUpNJ3EyaSDVIKRhrmXy9ErcY/hHnWxYtRKicVJPGjG3mwaho/eT4b90AgTL5Un6pcCMyTefKkls2jXd2bn9rir9CsbVzBnulv7NbEfxL5Rk4JGloRsHKM4VPH8xOtbF5gY3o5x/mMfv4mMLHaofF29m98kpfT01QRCIDNCsTe9QRZuztxVp2m8Z64/UE4DTq8ezGfZ1YtNNzqVOHZjUlpc4uXrFiWGOioSI5uSEFEPev/nHrY1/M3TG7YfPwDaTbfcrN+VGjgvVl8QnlkZ/pS+NiisJCCmLmXm9suto651Bfe6fyDWM7bjajyczZIjO4V7kgEu2kBAOuFirH5r2d62UQIUtvTkM5kuaO2wd5whruc1I2vWL2ys3IevKNRdEFgRFVmYn1Sbch167rIzKZ94t8ZfGKl6eKM3aEv8fdlmsYjlEge42b2g2/MPtOPThcevswePP3wIiw1Sg+uxefvWZ5FjGFGr/svx4Hh3rh1R/A+7DpYfyiJntkAexnsq9ptwenl/1MeEr29dWr0lkTvhx1tKV/kQIkreqIIXEPVle6+okbCJ+A7udxNZZbnbkRv1LlulyqXJNXzcVqYY6lQr20+55iuGRFN3xeykZ6XEhJKP1XuxTCGiorJ0FIbWVVA4Qv/WrDlLPxCU9O2fTlInib6+yStc+ZPV38nT5b+t3zftOI3NwRTe+LVlHiTJXTqOTVsxYnnVbDz4OaHNv/QU3u7l0IEw9gPVSZ4wtunzlzm8y1VOckbU7gWtXjjVVpRebEaWgRxuSScP/4iO7EQxbMSRFDtpSk2XuFHmyIrStOdIHAAS1PvNx2jbxSnOz6iVhj/MQ1uRjCrzXfPjhtIHm3T2JJfVzDwVAve27cD2NSG2q9EsYmaJvPzEk+d7TjcWEDWnn1E/OOXkiac65NmzAucVDd5LQy6/Nx9ozKfD5O44qfXs/Iba/5rW4T209pPiTnTg/JvULCxS+7LtF8UC6RkeqciqeRshu1ravairbajeJZtYUFPAl5MBDWsvbk2GM1v03aRE7uIj+RV7lrkClyGzTQcwjWYLuucikWhvQrjiUuOzh5+oyGg8sYCRHJ19NKpBr1kU7z0LzTUrkVLY4mVroCJnrz6tsaT5AGWQKZdKaptZ68PmNKLfmmpmk6vK34nnhDytaP4mM4dq8wjo2N/2gruQoF7XOF82zW3HZyjAuD0yZNbf5Anhqxi4o8jBGRplD8CM7sVwayXZxILtCa//Qmkf+UGfCWjcR/CgDtUox7lBAsU0eS+BDFLPSJ8bhvTCsZK5fIni5pkS8Gbw9FMIuhW49bqWexQg0eRr0SNBD5Edgfuz9ndhtAbuy2+V/vTIg1DknzLazeOuq5o8lZk6I3LNv02PQpU2eRX6Dvrl2/kBcvkOuyOwUH53RcCAMPbeUzC67WRgzRxQS4nFFVP1a9ZXNYWdKEcX/UjyopZXevWWNHvoR+dt3d5t4aKxfjDd7T2hrtweXQHlw7Uy6d+SFFdu/jDjKfBQqTD2GotyXlNAoMNaEtURusyv7beNBbOKDL2yDea1jd3FA/v9Cy/ovrO3qNDwv+Gh7mVSK0mDh1DilvH5jiuUsRavzvChZRAfYZfH5eWT4DqF2ZbBNqEfWQFrTeTD2COpiTYJSlKstaSb1aktpz59y/nTsPMdfnvn+kwZXcsosubExqPVlReaIlaTLW9CHSoerx5jGNkrhlorj7HLNGm05jZSy70ZEwLlXT+uGuvR80aVLHx9de3RKgkWdSKaWeksyBegmxumHx+9n8sySaNmv4NwWT5+ffNM3lITq3XrSbjShMrD7jeJwYfVC/R9efrTXlrDHVDq6+7G//vUXohiFBvPCrVR2aPAOxKsOY/1iM9nG2ITf5naaCtLRW4UmqjxNdq7SLSk/MxkgnRNh10CrZSW6QekV6uvB61HA4TbZf9sgAp2Tu/lP0nCUpjnTJnH6sRch77jinkrpbaMllp75ZHvN/sneGGtAKO+2EZ5s64Q3QatFMHI+RxuEFOk4xFx2fanq+Px2n3Sc6PtQ0XkbHaW+OjiebxgvM5zDlbyjWMloxt0B/6STzNPFRUAsif5nY5/GlK+3hw2xqJX6tz6+p4QloICP/coItH6rJ4/AG2WJ9cI3shk/Y4/vZBT1Or3XsF0b1PLPGHmfEnYmSjJF9Jfp0X7S+9YZkH2xIlAv9vJsoDXu27e1DlSch8PLMu49PdCK37PPn5TXsLR29p35ExyhHwLoy697fcGDpmFPAPPEBROxNnvvk9IwaQ+WVxcsvjwsflyZshXJfdVrO/xVkgquL1vetkRyt5dNqGU2H6HosF3sBDEOfdXzQC1D3qP2Tu+Zyf4C5xj8PO06r8R2t6VTbo7CcNJ2s19xLNRBQlJtXCNqi3BGFEDDh4tyO46E26AZCjrnXXu1gXxHiSmprS9jrlt/wjqu1NeOcXZydx02gemH2WoBZW7AV4rIkMdaAi+avptlEBvwFclnRx7spa2SrEwxQzH5n49Ffk0Md/kbehIBdTsEpvxxe9+5cBfncJqo0dlizt6sNu+qSfkjOyJrSjmfrNy4obyPBmEYHN5Ut2FD31HxjQeiIbP8whqU52Q60gys9/cyJeRVWliNQFE7EB6BQmKtlOm5q6wCnfpf7Onu3kHdgP+jhgPCMOl1hE+vtHSuTZ0IJnkTK/uCDrAEuCnJQPJrFVS57jeP6ZmT0Zdm7ZvyzglazfB/iZqkjqt16cpVVtA50NHNd/JWoLwS/jcwPUuYKZB4nk1HmA7LMzKGK/A1h/DNsEgpRsfR11iIEy0zCGV9L616DRD8YYYFg6NxxwVqAEIoGbupJCycewEbBLHJrR9VC8lnw2DR38vmAxLF66EB8dOFeZY4rdBKuT1blvQsXckr9yCxYrCkdeYGtA71JY8UN5OZD0RflJpP0fARTdpefh5ocF3Vl55M7/Exy64nxc8inwWVpKvJPz8RyPcxF7ivqMoeogeDSJ7bwG+Fc8+o+RiFG63oIwTJppJx7B7MrPY1vg02dYTO0irRcWA4iW8Ey3At6JedhVFP0BZ/OvDSp9kJ78rDc3GGk8156VlY6WQltC240xurzauLjm26tjDJGxccEL1q7BuTkH1+Qf5Dy3DXjxq/JjdZHRn0bE6k33ktfNqEhTt9vUErKhIoN+X65/vcUN44cUeCi8qNn0Uy9Q4xnI2g8o3UDeoqqiZ6ian9C3ElZpJz2uBJ7YpNeu129NLuswBVslmDKgIm5Ex7ufnU83Pyqzau2QlWP2/iGPLoXFqC2yZaACsqcj6hwIt/QK54yWDIsazwls8ZT8JMJBXZUzBKPA1YdwiIh+dpWa8gIyJtsNE7OC8iM0tqAh0vBgoK4NGv05xCTaToTGDF+RVFEYHpY/6LtNSirpz4zSF+6srp/H3maRU6xPwOm3p2r2oKpoI3s5r4je0QfzE29d0+YLfrg7m5z3xhnLNeEqMppbSqGSe+p6X+uUsmtJoazwlZBJig5fezs/1y3qi6so8r/YVW9kgyx2yli6KOrWNpBslRqCD7RqppFe8L01G2+hKngafz9P1afR46m87xoUy1juacnDLXSCcMvLHLR0XwTkvmdPk07wHR8lPT0NsuJWnp6scB0evEKYxmnTxdITzP/xU6wMjLzCVaTtElM1v+0xNxgbYQhXFyBasvV/5QWbEJJyeySEqIQf4uL/weVYpcWTS8sjIsvNP10d0t9BDpPddI83TDP3gg6WiWNfmMalf2M9tAyEyiW9eczTSvkEv7SUw78TKkfQLGsdVsMq6ZW9Q+FGiYCR956qDP2OulmIJlcxdaYvb2dHTbHyHMQD38uhE8edMiI90Iix/aYB/4PG2TwJ/WCe/gqvoF2nuh5VcssqXrAV86JfFqaOWvhIhHczENwYxtZHDusMT6uMest4SUo6hM4DLgjx4A3Q5pt9Q2PjRJ1W4W6vSpLYNzwhpMpfDmNm69RRr96vOdGvwUBWeStS2e/JO9kQMgr5M1cCLhy+hsIzuH8yLZj845hMrYGf2DSoQVHYCiZdKRDLKP8HTVcLDuBSNOT8WeMTDrurgpmiljfpIBNqaEnK0ATYXXnZr4ziHec+U5Ln3zEHafRWlPpcSf4tUFrTVVrc6jBGMxWtk+rqm5vC4o2BD4zDS9bWyDEGBlyq7W1pnJaM14bQoRTbW1VNa1TITgqMlg4Na2tumpaKwQZDUEXWqC1akJbawj+4WgrTKusbmsNiooM4n/Or6vL18XHk2uj6upG4YXwmTjiFxcnvJY/uX6ULjGRXB5VXz/KLyGB/7nHM+LF6yMbGkbqEpNEu/1BKmGK7CbDI553wlnpi3M/WEREoBMnRGf09XDzjTTKgDPq3XCOPDjQ+XoowDdSpnTjjG4KId9hTtUw2FHDQs7QF8hOZygk229X9dnR9XvGaoe5QmUGBE/giECOQHXRY6m3avgJTjCS7Pmo2mn7UKFk6Cq7mYIdBFaSS7/DeCdyAuxSXqp2gj0zK9NWwTHITCFvjWegS8fv63aUEbEKzamVGqNap/9JeO08sOHsOdmgjn814DNBsr7d8XJ3U0+TogoKYmkTT6PpCvIYuXxGS3zzotUJwYG1szaP7ifbpQnxqW3UuhhCfYJ98DWhUuZJKuRTGJlogUi9woM4Hr3BJ8g8r63fjzyEVvx7s+nvCp1RpyfNhwvi2Guyj66lN+zHwc43UIpBZimwh0K3DZWDhlQy88C5iPy8CVmhxau2L85vLhwm27UEpQg1uGgrW31CNAxq4sA/0W0r/0z0BKC05Bym1Ud7J1igk47bYFSm6Qk2qbqONijcvWcUYtl/CwT4BYbYYNdik8xZlRDkvwUWTZybbnSo3y1/791Q/8SssDEJGr9gjbNLua9XUIRvTSvAiITid1g/RAlgx//O/YAeyt50QoHKbnK7lmtuDDrPBPwSBb0oLuZ/L4qLox7R/MsAM5b/inOmJ4eYh88JwXmrY0H8Vz3+68VOb/4M+UL+HuYCGmpJtU5N4a80oxr8MdlVa8QbMGo6vXdD5lY2dcuIyKG7giMVu7mQiF3QZ81utiV2uvy9+/d/sPENm1NWFh1y/bp/YllZfMB1iJ/x3wCUUPaXeNpjYGRgYGBhcDot9PFfPL/NVwZmDgYQeFTWPgFKz/25+W+wyCqO50C1zAxMIFEAirEOWHjaY2BkYGA/8E+IgUG05Ofmrz9FVnEwoIHdAKYMB30AeNpdkgOMnFEYRe/OPvy1ltFEa+/GqG3bDcqojmrbtm3bthHUNkeZ3m9QJTl5xj3v6coxtdVWQHtQ8DdObhj1EGME7cUYUxQunWIY46qEMTYR9Uwiy34cS/6PTHT8H10Dk0w+ikwTFOl73HsVqkextcOok2gSoYHyYajgyvqDesmxCMVmsnyK0eoa3H+jJ6Mgik3DGPUdcc5EFDm3eO5RZpgcvl9ofAHq6XUYqh8TlmSMbkDeoJVujDHFLPN2REfrRpz2o5vORjdTlne/CLdZiaGxS4Ie8xqZNgeZKg11w3cmHvKO+5UnnRGnbnF9acSZIWwXko0yJ0Jzrn1BrrDfYZul2st6KuIEtQeN1RwMtSMx1OxGE72V+ziIk7uoT8z7Ctt1ZvhurlRAUH2wHsAysjTmGSAoZlPrgmfsdebbgnhHs/TQwQeMseUwtNhgjk9HD3EmGYt76Uj2fcOyFerJm4kHeXvxqYPsozfxIu3I3Fbi0bbh3i/Zdxgd5azYJWFXtiQzrGC+A/S3nms96Onkst0a1cWn5Al53IUmKh5x4lmyimNxI/9CYPsv33/9C7oSf6Yf+1Zyzjb6aoOJgGeHx+NP8+cEugb6+W74S8YURwef+xd51LsvAHjaHcEDcNgAAADA2LYz27Z3mG3btm3btm3btlHbdv8BABiWex2wCzgGXAJ+AoFABkiAFcHW4ChwObgVvAr+gMpC/aBR0DToBQzBTeG2cFd4ILwd/oGUQdog+5HTyDW0NtoYXYCuQd+iqRiIcZiDFcG6YKexa9gjXMAb463xbvhAfCw+E1+K38fjiIJEJ2IWcYK4QPwnIbIU2YVcTp4nv1Mu1YqaR0XRTeml9Fr6HP2ZwZmqTH9mE/OFiWNLsF3Yaewu9jYbxLFcD24Gt5W7x/3jXb4DP50/wn/ls4RyQi9hj/BRRMRh4hLxi/hXzJY6SHukL/mjZFSW8peQG8tT5WNymlJc6afsUH6p1dX6anO1s3pNY7WiWlltpbZR26s90ZJ0SOd0Sy+mV9Ib6Yv1R3qywRrFjf7GceOfWcTsbu40E81Mi7D6WZesV9Ynu77d3J5iz7GX25vtffYp+6ojOPOclc4W54gT6GpuI/eXV8lr4g3yJnmLvaNeqM/7pf0+OVUaa6p42mNgZGBgOMrQwsDDUMDADuIhAIgPACzaAdcAeNpskANuBUAURU9tMyjC2raC2ojTb9t/C+VKuoguouvpzWTq5uk8DIFGXiijpLwGeC5ptVxCbUm15VKqS7BcxjBvlstp59VyBfPcW65UPW+5UfVtDJeUUM+85bmvPUsW6abX8hLVdFre1Hyt5S0RnBMjgoMoe6QVwwRwMcUsceUnxqtiOv1ciIt4uMEj8uFXVyaJk2KZCUlM7CGKVxQlbXdUhZT8uKpJfOyZnkc8xjYxTbm5NnmKgFnZz6ymJyVTrOBTNa3ZeSOzLOBSxyn52qkfu9OPledccCRb+fdMG7/1dswLCiL7QvqZNnvNiy5V8Sh+P/VUPkZQmctMb5FR9JuXppQP/v4j+xq/5pyM875kcBzog1QD6WIgKxNuuiYAJTJR3njabMHTQQAAFADAd9m2bdu2bbdQI7RI/TVD0+Tv7iIh/ny+xGv85y0iRFM8SJAYT5KiTbIUqdKkR5cMmbJky5ErLwbkK1CoSLESpTEVS8qUx7OKWFOpKjZVx3vsqokDterUa4grjZo0a9GqTbsOnbp069GrT78Bg4YMGzFqzLgJk6ZMmzFrzrwFi5YsW7FqzboNm7Zs27Frz74Dh44cO3HqzLkLl65cu3Hrzr2HKPH4TRA8GDYAAAAAa8ZHZ9s2a9v2Q32liTXrgZkNm4FFW7bt2LVn34FDR46dOHXm3IVLV67duHXn3oNHT569ePXm3YdPX779+PXnX1BIWERUTFxCUkpaRlZOXkFRSVlFVU1dQ1NLW0dXT9/A0MjYxHR13iNdJIcRBEEUNdNhFM2wbFz7CGa2WOcX5R+t3mRU1vDN6W8TpkGHAZMcWTZHruSA7NfGfEpb5HJIv6jnN3klLNjoLdnZ30NOix4j5tffr28uT9nqcmyZaa9MrrIwX7gtHv1FNuhefrz6zXGTNsl6OOTwMjvpyD2QMzlhwcZ84JSVvZbw6NOb5GVkDq9/fv7///PL86c77tInWTP5sMhCbwR6HadslrnOE90mL+YeoxwFm9xTdnohkw+rDEMW+unok2uULWNlPyK9ZWWODzrTw9vrX5ffv5/Yd1fnn79+P7n+8eGhYJq5P9T/aTaGt4y49ySrk8mgw4AJCzYcuGQ2mJB+xdZwIHsdh0GLEbucDQeyt8g7YEHmxeDRy7J6mSxGzFix48Qts0X6lX7rOJF+x+FwyFmx40T6y2PEih3p74gV2S8WHRas6DFgxIT5wZbq8R8VTA+6ufcdFGvLFw=="
+];
+
+// server/pdfKit.ts
+function rotate(v, [rx, ry, rz]) {
+  const c = (d) => Math.round(Math.cos(d * Math.PI / 180));
+  const s = (d) => Math.round(Math.sin(d * Math.PI / 180));
+  let [x, y, z] = v;
+  [x, y] = [c(rz) * x - s(rz) * y, s(rz) * x + c(rz) * y];
+  [x, z] = [c(ry) * x + s(ry) * z, -s(ry) * x + c(ry) * z];
+  [y, z] = [c(rx) * y - s(rx) * z, s(rx) * y + c(rx) * z];
+  return [x, y, z];
+}
+function boardBox(p) {
+  const ext = [0, 0, 0];
+  const half3 = [
+    [p.lengthMm / 2, 0, 0],
+    [0, p.thicknessMm / 2, 0],
+    [0, 0, p.widthMm / 2]
+  ];
+  for (const h of half3) {
+    const r = rotate(h, p.rotation);
+    for (let i = 0; i < 3; i++) ext[i] += Math.abs(r[i]);
+  }
+  const [x, y, z] = p.position;
+  return {
+    min: [x - ext[0], y - ext[1], z - ext[2]],
+    max: [x + ext[0], y + ext[1], z + ext[2]]
+  };
+}
 var INK = (0, import_pdf_lib.rgb)(0.1, 0.11, 0.13);
 var MUTED = (0, import_pdf_lib.rgb)(0.42, 0.45, 0.5);
 var LINE = (0, import_pdf_lib.rgb)(0.75, 0.77, 0.8);
 var FILL = (0, import_pdf_lib.rgb)(0.94, 0.95, 0.96);
 var ACCENT = (0, import_pdf_lib.rgb)(1, 0.68, 0.12);
 var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
+function runs(text, fonts) {
+  const sets = fonts.map((f) => new Set(f.getCharacterSet()));
+  const out = [];
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    let i = sets.findIndex((s) => s.has(cp));
+    let c = ch;
+    if (i < 0) {
+      i = 0;
+      c = "?";
+    }
+    const last = out.at(-1);
+    if (last && last.font === fonts[i]) last.text += c;
+    else out.push({ font: fonts[i], text: c });
+  }
+  return out;
+}
+var Writer = class _Writer {
+  constructor(doc, fonts) {
+    this.doc = doc;
+    this.fonts = fonts;
+  }
+  doc;
+  fonts;
+  page;
+  y = 0;
+  pageNo = 0;
+  pages = [];
+  static W = 595.28;
+  static H = 841.89;
+  static M = 36;
+  newPage() {
+    this.page = this.doc.addPage([_Writer.W, _Writer.H]);
+    this.pages.push(this.page);
+    this.y = _Writer.H - _Writer.M;
+  }
+  width(text, size, bold = false) {
+    return runs(text, bold ? this.fonts.bold : this.fonts.regular).reduce(
+      (w, r) => w + r.font.widthOfTextAtSize(r.text, size),
+      0
+    );
+  }
+  text(text, x, y, o = {}) {
+    const size = o.size ?? 9;
+    let s = text;
+    if (o.maxWidth) {
+      while (s.length > 1 && this.width(s, size, o.bold) > o.maxWidth) s = s.slice(0, -2) + "\u2026";
+    }
+    const w = this.width(s, size, o.bold);
+    let cx = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x;
+    for (const r of runs(s, o.bold ? this.fonts.bold : this.fonts.regular)) {
+      this.page.drawText(r.text, { x: cx, y, size, font: r.font, color: o.color ?? INK });
+      cx += r.font.widthOfTextAtSize(r.text, size);
+    }
+  }
+  line(x1, y1, x2, y2, color = INK, thickness = 0.6, dash) {
+    this.page.drawLine({
+      start: { x: x1, y: y1 },
+      end: { x: x2, y: y2 },
+      color,
+      thickness,
+      dashArray: dash
+    });
+  }
+  rect(x, y, w, h, o = {}) {
+    this.page.drawRectangle({
+      x,
+      y,
+      width: w,
+      height: h,
+      color: o.fill,
+      borderColor: o.stroke,
+      borderWidth: o.stroke ? o.width ?? 0.6 : 0,
+      borderDashArray: o.dash
+    });
+  }
+  /** a dimension line with end ticks and the value in mm */
+  dim(x1, y1, x2, y2, label, side = 1) {
+    this.line(x1, y1, x2, y2, DIM, 0.6);
+    const tick = (x, y) => this.line(x - 2.5, y - 2.5, x + 2.5, y + 2.5, DIM, 0.8);
+    tick(x1, y1);
+    tick(x2, y2);
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    if (y1 === y2)
+      this.text(label, mx, my + (side > 0 ? 3 : -9), { size: 8, color: DIM, align: "center" });
+    else
+      this.page.drawText(label, {
+        x: mx + (side > 0 ? -4 : 10),
+        y: my - this.width(label, 8) / 2,
+        size: 8,
+        font: this.fonts.regular[0],
+        color: DIM,
+        rotate: (0, import_pdf_lib.degrees)(90)
+      });
+  }
+};
+async function loadFonts(doc) {
+  doc.registerFontkit(import_fontkit.default);
+  const embed = (list) => Promise.all(list.map((b64) => doc.embedFont(Buffer.from(b64, "base64"), { subset: true })));
+  return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
+}
 
 // server/assemblyPdf.ts
 var S = 1 / Math.sqrt(6);
@@ -94151,6 +96885,488 @@ var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
+// src/lead/summary.ts
+var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
+function summarizeResult(params, result, lang, template = wardrobeTemplate) {
+  const t4 = (key, values) => translate(lang, key, values);
+  const label = (key, value) => {
+    const k = `option.${key}.${value}`;
+    const s = t4(k);
+    return s === k ? value : s;
+  };
+  const decor = (id) => {
+    const m = id ? getMaterial(allMaterials, id) : void 0;
+    return m ? t4(m.decorName) : id ?? "";
+  };
+  const code = (id) => id && getMaterial(allMaterials, id)?.code || null;
+  if (template.bazis) return bazisSummary(result, template, lang, t4, decor, code, params);
+  const { params: p } = resolveParams(template, params);
+  const w = Number(p.width);
+  const h = Number(p.height);
+  const d = Number(p.depth);
+  const product = template.templateId;
+  const role = (r) => result.panels.find((x) => x.role === r)?.material;
+  let mainId;
+  let secondId;
+  let mainLabel = t4("present.corpus");
+  let secondLabel = t4("present.door");
+  let sections;
+  let doors;
+  if (product === "desk") {
+    mainId = role("worktop");
+    secondId = role("leg") ?? role("frame");
+    mainLabel = t4("present.top");
+    secondLabel = t4("present.legs");
+    sections = label("legs", String(p.legs));
+    doors = "";
+  } else if (product === "pedestal") {
+    mainId = role("side");
+    secondId = role("drawer_front") ?? role("door");
+    secondLabel = t4("present.front");
+    sections = label("layout", String(p.layout));
+    doors = label("pedestalBase", String(p.base));
+  } else {
+    mainId = role("side");
+    secondId = role("door");
+    const parts = result.sections.map((s) => `${s.index + 1}) ${label("interior", s.preset)}`);
+    sections = `${t4("c.parts", { count: result.sections.length })}: ${parts.join("; ")}`;
+    doors = result.sections.map((s) => `${s.index + 1}) ${label("doorSection", s.doorType)}`).join("; ");
+  }
+  const main = decor(mainId);
+  const second = secondId ? decor(secondId) : null;
+  return {
+    product,
+    productName: t4(`product.${product}`),
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    // founder 2026-12-01: width × depth × height, as Dafna writes it
+    sizeMm: `${w} \xD7 ${d} \xD7 ${h}`,
+    sizeCm: `${cm(w)} \xD7 ${cm(d)} \xD7 ${cm(h)} ${t4("unit.cm")}`,
+    corpus: main,
+    door: second,
+    corpusCode: code(mainId),
+    doorCode: code(secondId),
+    colorsLine: [`${mainLabel}: ${main}`, ...second ? [`${secondLabel}: ${second}`] : []].join(
+      " \xB7 "
+    ),
+    sections,
+    doors
+  };
+}
+function bazisSummary(result, template, lang, t4, decor, code, params) {
+  const dims = result.dimensions;
+  const counts = [
+    ["shelves", "param.shelfCount"],
+    ["drawers", "param.drawerCount"]
+  ].map(([key, label]) => {
+    const def = template.parameters.find((p) => p.key === key);
+    return def ? `${t4(label)}: ${String(params[key] ?? def.default)}` : null;
+  }).filter((x) => x !== null).join(" \xB7 ");
+  const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
+  const board = mainBoard(result);
+  const name = template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId;
+  return {
+    product: template.templateId,
+    productName: name,
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    sizeMm: `${w} \xD7 ${d} \xD7 ${h}`,
+    sizeCm: `${cm(w)} \xD7 ${cm(d)} \xD7 ${cm(h)} ${t4("unit.cm")}`,
+    corpus: decor(board),
+    door: null,
+    corpusCode: code(board),
+    doorCode: null,
+    colorsLine: `${t4("param.decor")}: ${decor(board)}`,
+    sections: counts,
+    doors: ""
+  };
+}
+function mainBoard(result) {
+  const area = /* @__PURE__ */ new Map();
+  for (const p of result.panels)
+    if (p.role !== "back" && p.role !== "drawer_bottom" && p.role !== "frame")
+      area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
+  return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+// server/orderPdf.ts
+var t2 = (key, values) => translate("uz", key, values);
+var ROLE_NAMES = {
+  side: "Yon devor",
+  top: "Yuqori qopqoq",
+  bottom: "Pastki taglik",
+  partition: "Oraliq devor",
+  back: "Orqa devor",
+  plinth: "Tsokol",
+  door: "Eshik",
+  shelf: "Polka",
+  drawer_front: "Tortma old paneli",
+  drawer_side: "Tortma yon devori",
+  drawer_back: "Tortma orqa devori",
+  drawer_bottom: "Tortma tagi",
+  worktop: "Stoleshnitsa",
+  leg: "Oyoq paneli",
+  modesty: "Old to'siq paneli"
+};
+var HARDWARE_NAMES = {
+  hinge_strax: "Petlya Strax, standart (35 mm chashka)",
+  hinge_hettich_sensys: "Petlya Hettich Sensys, yumshoq yopiladi",
+  slide_strax_ball: "Yo'naltiruvchi Strax, sharikli",
+  slide_hettich_quadro: "Yo'naltiruvchi Hettich Quadro, yashirin, yumshoq",
+  rail_oval_25: "Kiyim ilgich trubasi, oval 25",
+  rail_holder: "Truba ushlagichi",
+  castor_standard: "G'ildirakcha",
+  lift_frame_2leg: "Ko'tariluvchi metall rama, 2 oyoqli"
+};
+function hardwareName(ref) {
+  const item = hardwareV1.items.find((i) => i.id === ref);
+  return HARDWARE_NAMES[ref] ?? (item?.model ? `${item.brand} ${item.model}`.trim() : void 0) ?? ref;
+}
+var UNIT_NAMES = { pcs: "dona", pair: "juft", m: "m", m2: "m\xB2" };
+function edgeName(result, bandId) {
+  for (const p of result.panels)
+    for (const e of Object.values(p.edges))
+      if (e.bandId === bandId && e.thicknessMm) return `Kromka ${e.thicknessMm} mm`;
+  return `Kromka ${bandId}`;
+}
+var decorName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  return m.code ? `${t2(m.decorName)} (${m.code})` : t2(m.decorName);
+};
+function cutList(result) {
+  const rows = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
+    const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
+    const key = [
+      p.role,
+      p.label ?? "",
+      p.lengthMm,
+      p.widthMm,
+      p.thicknessMm,
+      p.material,
+      edgeLength,
+      edgeWidth
+    ].map(String).join("|");
+    const row = rows.get(key);
+    if (row) {
+      row.count += 1;
+      row.panelIds.push(p.id);
+    } else
+      rows.set(key, {
+        role: p.role,
+        name: p.label ? `${ROLE_NAMES[p.role] ?? p.role} \u2014 ${p.label}` : ROLE_NAMES[p.role] ?? p.role,
+        lengthMm: p.lengthMm,
+        widthMm: p.widthMm,
+        thicknessMm: p.thicknessMm,
+        count: 1,
+        material: decorName(p.material),
+        edgeLength,
+        edgeWidth,
+        panelIds: [p.id]
+      });
+  }
+  return [...rows.values()].sort(
+    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.name.localeCompare(b.name)
+  );
+}
+function orderPdfInput(lead) {
+  const template = currentTemplate(lead.templateId || "wardrobe");
+  if (!template) return null;
+  let raw;
+  try {
+    raw = JSON.parse(lead.paramsJson);
+  } catch {
+    return null;
+  }
+  const params = resolveParams(template, raw).params;
+  const result = generate(template, params);
+  if (!result.dimensions) return null;
+  return { lead, template, params, result };
+}
+async function buildOrderPdf({
+  lead,
+  template,
+  params,
+  result
+}) {
+  const doc = await import_pdf_lib3.PDFDocument.create();
+  doc.setTitle(`Dafna \u2014 ariza ${lead.id}`);
+  doc.setProducer("Dafna configurator");
+  const fonts = await loadFonts(doc);
+  const w = new Writer(doc, fonts);
+  const M = Writer.M;
+  const right = Writer.W - M;
+  const summary = summarizeResult(params, result, "uz", template);
+  w.newPage();
+  w.rect(0, Writer.H - 64, Writer.W, 64, { fill: INK });
+  w.text("DAFNA", M, Writer.H - 40, { size: 20, bold: true, color: (0, import_pdf_lib3.rgb)(1, 1, 1) });
+  w.text(`Ariza ${lead.id}`, right, Writer.H - 34, {
+    size: 14,
+    bold: true,
+    color: (0, import_pdf_lib3.rgb)(1, 1, 1),
+    align: "right"
+  });
+  w.text(`${summary.productName} \xB7 ${lead.createdAt}`, right, Writer.H - 50, {
+    size: 9,
+    color: (0, import_pdf_lib3.rgb)(0.8, 0.82, 0.85),
+    align: "right"
+  });
+  w.y = Writer.H - 64 - 22;
+  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
+  const bom = computeBom(template, params, result);
+  const hwLine = (kind) => {
+    const lines = bom.filter(
+      (b) => b.kind === "hardware" && hardwareV1.items.find((i) => i.id === b.ref)?.kind === kind
+    );
+    return lines.length > 0 ? lines.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
+  };
+  const [mainLabel, secondLabel] = template.bazis ? ["Plita (rang)", ""] : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const info = [
+    ["Mijoz", name || "\u2014"],
+    ["Telefon", lead.phone],
+    ["O'lcham (E \xD7 Ch \xD7 B)", `${summary.sizeMm} mm`],
+    [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : "")],
+    ...summary.door ? [[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : "")]] : [],
+    ...summary.sections ? [[template.templateId === "wardrobe" ? "Bo'limlar" : "Tuzilishi", summary.sections]] : [],
+    ...summary.doors ? [[template.templateId === "pedestal" ? "Asos" : "Eshiklar", summary.doors]] : [],
+    ...hwLine("hinge") ? [["Petlyalar", hwLine("hinge")]] : [],
+    ...hwLine("slide") ? [["Yo'naltiruvchilar", hwLine("slide")]] : [],
+    ["Kiosk", lead.kiosk || "\u2014"]
+  ];
+  for (const [k, v] of info) {
+    w.text(k, M, w.y, { size: 9, color: MUTED });
+    const lines = [];
+    for (const word of v.split(" ")) {
+      const last = lines.at(-1);
+      if (last !== void 0 && w.width(`${last} ${word}`, 9.5, true) <= right - M - 120)
+        lines[lines.length - 1] = `${last} ${word}`;
+      else lines.push(word);
+    }
+    for (const line of lines) {
+      w.text(line, M + 120, w.y, { size: 9.5, bold: true, maxWidth: right - M - 120 });
+      w.y -= 13;
+    }
+    w.y -= 2;
+  }
+  w.y -= 8;
+  const hasDoors = result.panels.some((p) => p.role === "door");
+  w.text(hasDoors ? "Old ko\u2018rinish (eshiklar punktir bilan)" : "Old ko\u2018rinish", M, w.y, {
+    size: 10,
+    bold: true
+  });
+  const sideX = drawViews(w, result, {
+    x: M + 26,
+    top: w.y - 30,
+    w: right - M - 26,
+    h: w.y - 30 - (M + 40)
+  });
+  w.text("Yon ko\u2018rinish", sideX, w.y, { size: 10, bold: true });
+  w.newPage();
+  w.text("Detallar ro\u2018yxati", M, w.y, { size: 14, bold: true });
+  w.y -= 8;
+  const cols = [
+    { title: "\u2116", x: M, align: "left" },
+    { title: "Detal", x: M + 18, align: "left" },
+    { title: "Uzunlik", x: M + 160, align: "right" },
+    { title: "Eni", x: M + 205, align: "right" },
+    { title: "Qal.", x: M + 232, align: "right" },
+    { title: "Soni", x: M + 262, align: "right" },
+    { title: "Kromka U/E", x: M + 318, align: "right" },
+    { title: "Material", x: M + 330, align: "left" }
+  ];
+  const head = () => {
+    w.y -= 18;
+    w.rect(M - 4, w.y - 5, right - M + 8, 17, { fill: FILL });
+    for (const c of cols)
+      w.text(c.title, c.x, w.y, { size: 8, bold: true, color: MUTED, align: c.align });
+    w.y -= 16;
+  };
+  head();
+  const rows = cutList(result);
+  rows.forEach((r, i) => {
+    if (w.y < M + 40) {
+      w.newPage();
+      head();
+    }
+    const cells = [
+      String(i + 1),
+      r.name,
+      String(r.lengthMm),
+      String(r.widthMm),
+      String(r.thicknessMm),
+      String(r.count),
+      `${r.edgeLength} / ${r.edgeWidth}`,
+      r.material
+    ];
+    cols.forEach(
+      (c, j) => w.text(cells[j], c.x, w.y, {
+        size: 8.5,
+        bold: j === 5,
+        align: c.align,
+        maxWidth: j === 1 ? 135 : j === 7 ? right - c.x : void 0
+      })
+    );
+    w.line(M - 4, w.y - 5, right + 4, w.y - 5, LINE, 0.4);
+    w.y -= 15;
+  });
+  w.y -= 4;
+  w.text(
+    "Kromka U/E: uzunlik bo\u2018yicha / eni bo\u2018yicha kromkalanadigan qirralar soni. O\u2018lchamlar mm.",
+    M,
+    w.y,
+    {
+      size: 7.5,
+      color: MUTED
+    }
+  );
+  const section = (title, lines) => {
+    if (w.y < M + 60 + lines.length * 15) w.newPage();
+    else w.y -= 26;
+    w.text(title, M, w.y, { size: 12, bold: true });
+    w.y -= 18;
+    for (const [k, v] of lines) {
+      w.text(k, M, w.y, { size: 9, maxWidth: 330 });
+      w.text(v, right, w.y, { size: 9, bold: true, align: "right" });
+      w.line(M - 4, w.y - 5, right + 4, w.y - 5, LINE, 0.4);
+      w.y -= 15;
+    }
+  };
+  const hardware = bom.filter((b) => b.kind === "hardware");
+  if (hardware.length > 0)
+    section(
+      "Furnitura",
+      hardware.map((b) => [
+        hardwareName(b.ref),
+        `${b.unit === "m" ? b.qty.toFixed(2) : b.qty} ${UNIT_NAMES[b.unit] ?? b.unit}`
+      ])
+    );
+  const sheetsOf = new Map(
+    nestBoards(result).map((n3) => [n3.material, n3.nest.sheets.length])
+  );
+  section("Jami material", [
+    ...bom.filter((b) => b.kind === "board").map((b) => [
+      `Plita: ${decorName(b.ref)}`,
+      `${b.qty.toFixed(2)} m\xB2` + (sheetsOf.has(b.ref) ? ` \xB7 ${sheetsOf.get(b.ref)} list` : "")
+    ]),
+    ...bom.filter((b) => b.kind === "edge").map((b) => [edgeName(result, b.ref), `${b.qty.toFixed(1)} m`])
+  ]);
+  w.y -= 10;
+  w.text(
+    "m\xB2 \u2014 kesilgan detallar, chiqindisiz; list \u2014 taxminiy raskroy (2800 \xD7 2070, arra 4 mm).",
+    M,
+    w.y,
+    { size: 7.5, color: MUTED }
+  );
+  if (hardware.length > 0) {
+    w.y -= 11;
+    w.text("Furnitura ro\u2018yxati Dafna tomonidan hali tasdiqlanmagan.", M, w.y, {
+      size: 7.5,
+      color: MUTED
+    });
+  }
+  w.pages.forEach((p, i) => {
+    w.page = p;
+    w.line(M, M - 6, right, M - 6, LINE, 0.5);
+    w.text(`Dafna \xB7 ariza ${lead.id} \xB7 ${summary.productName} ${summary.sizeMm} mm`, M, M - 18, {
+      size: 7.5,
+      color: MUTED
+    });
+    w.text(`${i + 1} / ${w.pages.length}`, right, M - 18, {
+      size: 7.5,
+      color: MUTED,
+      align: "right"
+    });
+  });
+  return doc.save();
+}
+function drawViews(w, result, area) {
+  const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const { b } of boxes)
+    for (let i = 0; i < 3; i++) {
+      lo[i] = Math.min(lo[i], b.min[i]);
+      hi[i] = Math.max(hi[i], b.max[i]);
+    }
+  const W = hi[0] - lo[0];
+  const H = hi[1] - lo[1];
+  const D = hi[2] - lo[2];
+  const GAP = 60;
+  const k = Math.min((area.w - GAP - 10) / (W + D), (area.h - 40) / H);
+  const fx = (x) => area.x + (x - lo[0]) * k;
+  const fy = (y) => area.top - 16 - (hi[1] - y) * k;
+  const sideX = area.x + W * k + GAP;
+  const sx = (z) => sideX + (hi[2] - z) * k;
+  const fronts = /* @__PURE__ */ new Set(["door", "drawer_front"]);
+  const order = [...boxes].sort((a, b) => a.b.max[2] - b.b.max[2]);
+  for (const { p, b } of order) {
+    if (fronts.has(p.role) || p.role === "back") continue;
+    w.rect(fx(b.min[0]), fy(b.min[1]), (b.max[0] - b.min[0]) * k, (b.max[1] - b.min[1]) * k, {
+      fill: p.role === "frame" ? (0, import_pdf_lib3.rgb)(0.55, 0.58, 0.62) : FILL,
+      stroke: INK,
+      width: 0.5
+    });
+  }
+  for (const r of result.rails) {
+    const y = fy(r.position[1]);
+    w.line(fx(r.position[0] - r.lengthMm / 2), y, fx(r.position[0] + r.lengthMm / 2), y, INK, 1.6);
+  }
+  for (const { p, b } of boxes) {
+    if (p.role !== "drawer_front") continue;
+    const x0 = fx(b.min[0]);
+    const y0 = fy(b.min[1]);
+    const ww = (b.max[0] - b.min[0]) * k;
+    const hh = (b.max[1] - b.min[1]) * k;
+    w.rect(x0, y0, ww, hh, { fill: (0, import_pdf_lib3.rgb)(1, 1, 1), stroke: INK, width: 0.8 });
+  }
+  for (const { p, b } of boxes) {
+    if (p.role !== "door") continue;
+    const x0 = fx(b.min[0]);
+    const x1 = fx(b.max[0]);
+    const y0 = fy(b.min[1]);
+    const y1 = fy(b.max[1]);
+    w.rect(x0, y0, x1 - x0, y1 - y0, { stroke: INK, width: 0.9, dash: [4, 2.5] });
+    const hingeX = p.hingeSide === "right" ? x1 : x0;
+    const handleX = p.hingeSide === "right" ? x0 : x1;
+    w.line(hingeX, y0, handleX, (y0 + y1) / 2, MUTED, 0.5, [2, 2]);
+    w.line(hingeX, y1, handleX, (y0 + y1) / 2, MUTED, 0.5, [2, 2]);
+    const n3 = hingesForDoor(p);
+    const span = y1 - y0 - 200 * k;
+    for (let i = 0; i < n3; i++) {
+      const yy = y0 + 100 * k + (n3 > 1 ? span * i / (n3 - 1) : span / 2);
+      w.rect(hingeX - 2, yy - 2, 4, 4, { fill: ACCENT });
+    }
+  }
+  w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
+  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), `${Math.round(H)}`);
+  for (const s of result.sections) {
+    if (result.sections.length < 2) break;
+    w.dim(
+      fx(s.xStartMm),
+      fy(lo[1]) - 12,
+      fx(s.xStartMm + s.innerWidthMm),
+      fy(lo[1]) - 12,
+      `${s.innerWidthMm}`,
+      -1
+    );
+  }
+  for (const { p, b } of order) {
+    if (p.role === "door" || p.role === "drawer_front") continue;
+    w.rect(sx(b.max[2]), fy(b.min[1]), (b.max[2] - b.min[2]) * k, (b.max[1] - b.min[1]) * k, {
+      fill: FILL,
+      stroke: INK,
+      width: 0.4
+    });
+  }
+  w.dim(sx(hi[2]), fy(hi[1]) + 14, sx(lo[2]), fy(hi[1]) + 14, `${Math.round(D)}`);
+  return sideX;
+}
+
 // server/assemblyLink.ts
 var ASSEMBLY_PATH = "/api/assembly";
 function linkSecretFrom(material) {
@@ -94161,6 +97377,333 @@ function assemblyToken(id, secret) {
 }
 function assemblyPath(id, secret) {
   return `${ASSEMBLY_PATH}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+}
+
+// server/giblab.ts
+import { createHash as createHash2 } from "node:crypto";
+var VERSION = "21052101";
+var CUTTING_TOOL = [
+  ["swSawthick", "4.4"],
+  ["swSawthickDiv", "-1"],
+  ["swPackageHeight", "40"],
+  ["swMaxturns", "6"],
+  ["swComplexBand", "true"],
+  ["swTrimIncludeSaw", "false"],
+  ["swSort", "3"],
+  ["swSortInBand", "3"],
+  ["swMinSizeBand", "0"],
+  ["swMaxSizeBand", "0"],
+  ["swMinPruning", "0"],
+  ["swMaxLengthBand", "0"]
+];
+var EDGELINE_TOOL = [
+  ["elRestSide", "0"],
+  ["elMinSize", "0"],
+  ["elWidthPreJoint", "0"],
+  ["elCost", "0"]
+];
+var CUTTING = [
+  ["cTrimL", "5"],
+  ["cTrimW", "5"],
+  ["cAllowanceWorkpiece", "0"],
+  ["cMinDimDetail", "45"],
+  ["cMaxPartsOnPattern", "0"],
+  ["printable", "true"],
+  ["startNewPage", "true"],
+  ["cPrefLargePacket", "false"],
+  ["cCombiningParts", "false"],
+  ["cGroupParts", "0"],
+  ["cCostByItem", "true"],
+  ["cCostByItemRound", "11"]
+];
+var CUTTING_TAIL = [
+  ["cCostType", "0"],
+  ["cCostCut", "0"],
+  ["cFillRep", "0.9"],
+  ["cCPF", "0.9"],
+  ["cMinDimRegWaste1", "1000"],
+  ["cMinDimRegWaste2", "1000"],
+  ["cBusinessWaste", "0.5"],
+  ["cTrimWaste", "true"],
+  ["cSaveDrawCut", "false"],
+  ["csDirectCut", "0"],
+  ["csTexture", "true"],
+  ["cSizeMode", "0"]
+];
+var EDGELINE = [
+  ["elWastePRC", "0"],
+  ["elCalcMat", "true"],
+  ["elSymbol", "A"],
+  ["elColor", "#000000"],
+  ["elLineMark", "0"],
+  ["elRoundMat", "20"],
+  ["elRoundLength", "20"],
+  ["elMinDimDetail", "0"]
+];
+var COSTS = [
+  ["costMaterial", "0"],
+  ["costOperation", "0"],
+  ["costTotal", "0"]
+];
+var STOCK_COUNT = "1000";
+function sheetSize(materialId) {
+  const m = getMaterial(allMaterials, materialId);
+  if (!m || m.kind !== "ldsp" || m.code) return [2800, 2070];
+  return [2750, 1830];
+}
+function bandWidth(boardMm) {
+  return [22, 28, 35, 42].find((w) => w >= boardMm + 4) ?? Math.ceil(boardMm + 6);
+}
+function num(v) {
+  return String(Math.round(v * 100) / 100);
+}
+var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var el = (tag, attrs, children = "") => {
+  const a = attrs.map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
+  return children ? `<${tag}${a}>${children}</${tag}>` : `<${tag}${a} />`;
+};
+var t3 = (key) => translate("uz", key);
+function decorName2(id) {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  return m.code ? `${m.code} ${t3(m.decorName)}` : t3(m.decorName);
+}
+var EDGE_ORDER = ["elb", "ell", "elr", "elt"];
+var PLAIN = {
+  left: "ell",
+  right: "elr",
+  back: "elt",
+  front: "elb"
+};
+var TURNED = {
+  back: "ell",
+  front: "elr",
+  left: "elb",
+  right: "elt"
+};
+function grainAcross(p) {
+  if (p.grainDirection === null) return false;
+  return p.grainDirection === "width" || p.role === "door";
+}
+function giblabParts(result) {
+  const rows = cutList(result);
+  const rowOf = /* @__PURE__ */ new Map();
+  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf.set(id, i)));
+  const parts = /* @__PURE__ */ new Map();
+  const bands = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    const row = rowOf.get(p.id);
+    if (row === void 0) continue;
+    if (getMaterial(allMaterials, p.material)?.kind === "metal") continue;
+    const turned = grainAcross(p);
+    const map = turned ? TURNED : PLAIN;
+    const edges = {};
+    const bandMm = /* @__PURE__ */ new Map();
+    for (const side of ["front", "back", "left", "right"]) {
+      const e = p.edges[side];
+      if (!e.bandId) continue;
+      const key = `${e.bandId}|${e.thicknessMm ?? ""}|${p.material}|${p.thicknessMm}`;
+      if (!bands.has(key)) {
+        const thick = e.thicknessMm ? `${num(e.thicknessMm)} mm` : e.bandId;
+        bands.set(key, {
+          key,
+          name: `Kromka ${thick}, ${decorName2(p.material)}`,
+          w: bandWidth(p.thicknessMm),
+          metres: 0
+        });
+      }
+      edges[map[side]] = key;
+      const along = side === "front" || side === "back" ? p.lengthMm : p.widthMm;
+      bandMm.set(key, (bandMm.get(key) ?? 0) + along);
+    }
+    const l = turned ? p.widthMm : p.lengthMm;
+    const w = turned ? p.lengthMm : p.widthMm;
+    const txt = p.grainDirection !== null;
+    const partKey = [row, l, w, txt, p.material, ...EDGE_ORDER.map((e) => edges[e] ?? "")].join(
+      "|"
+    );
+    const part2 = parts.get(partKey);
+    if (part2) part2.count += 1;
+    else
+      parts.set(partKey, {
+        name: `${row + 1}. ${rows[row].name}`,
+        l,
+        w,
+        txt,
+        count: 1,
+        material: p.material,
+        edges,
+        bandMm
+      });
+  }
+  for (const part2 of parts.values())
+    for (const [key, mm] of part2.bandMm) bands.get(key).metres += mm * part2.count / 1e3;
+  return { parts: [...parts.values()], bands: [...bands.values()] };
+}
+function millis(createdAt) {
+  const ms = Date.parse(`${createdAt.replace(" ", "T")}+05:00`);
+  return String(Number.isFinite(ms) ? ms : 0);
+}
+function projectUuid(id) {
+  const h = createHash2("sha256").update(`dafna-giblab:${id}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+function buildGiblab({ id, createdAt, result }) {
+  const { parts, bands } = giblabParts(result);
+  const materials = [...new Set(parts.map((p) => p.material))];
+  let goodId = 1;
+  const productId = goodId++;
+  const cuttingToolId = goodId++;
+  const edgelineToolIds = bands.map(() => goodId++);
+  const sheetIds = materials.map(() => goodId++);
+  const bandIds = bands.map(() => goodId++);
+  let partId = 1;
+  const stockIds = materials.map(() => partId++);
+  for (const p of parts) p.id = partId++;
+  let opId = 1;
+  const csIds = materials.map(() => opId++);
+  const elIds = bands.map(() => opId++);
+  const elOf = new Map(bands.map((b, i) => [b.key, i]));
+  const partXml = (p) => {
+    const attrs = [
+      ["l", num(p.l)],
+      ["w", num(p.w)],
+      ["dl", num(p.l)],
+      ["dw", num(p.w)],
+      ["jl", num(p.l)],
+      ["jw", num(p.w)],
+      ["cl", num(p.l)],
+      ["cw", num(p.w)],
+      ["minusCount", "0"],
+      ["count", String(p.count)],
+      ["usedCount", String(p.count)],
+      ["txt", String(p.txt)],
+      ["name", p.name],
+      ["id", String(p.id)]
+    ];
+    for (const e of EDGE_ORDER) {
+      const key = p.edges[e];
+      if (!key) continue;
+      const i = elOf.get(key);
+      attrs.push([e, `@operation#${elIds[i]}`], [`${e}Mat`, bands[i].name]);
+    }
+    return el("part", attrs);
+  };
+  const goods = [
+    el(
+      "good",
+      [
+        ["typeId", "product"],
+        ["count", "1"],
+        ["id", String(productId)],
+        ["name", id],
+        ["costMaterial", "0"],
+        ["costOperation", "0"],
+        ["cost", "0"]
+      ],
+      parts.map(partXml).join("")
+    ),
+    el("good", [["typeId", "tool.cutting"], ...CUTTING_TOOL, ["id", String(cuttingToolId)]]),
+    ...edgelineToolIds.map(
+      (gid) => el("good", [["typeId", "tool.edgeline"], ...EDGELINE_TOOL, ["id", String(gid)]])
+    ),
+    ...materials.map((mid, i) => {
+      const [l, w] = sheetSize(mid);
+      const thick = getMaterial(allMaterials, mid)?.thicknessMm ?? 16;
+      return el(
+        "good",
+        [
+          ["typeId", "sheet"],
+          ["t", num(thick)],
+          ["w", num(w)],
+          ["l", num(l)],
+          ["name", `${decorName2(mid)}, ${num(thick)} mm`],
+          ["cost", "0"],
+          ["id", String(sheetIds[i])]
+        ],
+        el("part", [
+          ["l", num(l)],
+          ["w", num(w)],
+          ["count", STOCK_COUNT],
+          ["id", String(stockIds[i])]
+        ])
+      );
+    }),
+    ...bands.map(
+      (b, i) => el("good", [
+        ["typeId", "band"],
+        ["w", num(b.w)],
+        ["t", "0"],
+        ["name", b.name],
+        ["count", num(b.metres)],
+        ["cost", "0"],
+        ["id", String(bandIds[i])]
+      ])
+    )
+  ];
+  const operations = [
+    ...materials.map((mid, i) => {
+      const [l, w] = sheetSize(mid);
+      const thick = getMaterial(allMaterials, mid)?.thicknessMm ?? 16;
+      const own = parts.filter((p) => p.material === mid);
+      return el(
+        "operation",
+        [
+          ...CUTTING,
+          ["w", num(w)],
+          ["l", num(l)],
+          ["t", num(thick)],
+          ...CUTTING_TAIL,
+          ["tool1", String(cuttingToolId)],
+          ["typeId", "CS"],
+          ...COSTS,
+          ["id", String(csIds[i])]
+        ],
+        el("material", [["id", String(sheetIds[i])]]) + own.map((p) => el("part", [["id", String(p.id)]])).join("") + el("part", [["id", String(stockIds[i])]])
+      );
+    }),
+    ...bands.map((b, i) => {
+      const own = parts.filter((p) => Object.values(p.edges).includes(b.key));
+      return el(
+        "operation",
+        [
+          ...EDGELINE,
+          ["elLength", num(b.metres)],
+          ["tool1", String(edgelineToolIds[i])],
+          ["typeId", "EL"],
+          ...COSTS,
+          ["printable", "true"],
+          ["startNewPage", "true"],
+          ["id", String(elIds[i])]
+        ],
+        el("material", [
+          ["id", String(bandIds[i])],
+          ["count", num(b.metres)]
+        ]) + own.map((p) => el("part", [["id", String(p.id)]])).join("")
+      );
+    })
+  ];
+  const date = millis(createdAt);
+  return '<?xml version="1.0" encoding="UTF-8"?>' + el(
+    "project",
+    [
+      ["project.uuid", projectUuid(id)],
+      ["version", VERSION],
+      ["costOperation", "0"],
+      ["costMaterial", "0"],
+      ["cost", "0"],
+      ["date", date],
+      ["orderDate", date]
+    ],
+    goods.join("") + operations.join("")
+  );
+}
+function giblabForLead(lead) {
+  const input = orderPdfInput(lead);
+  if (!input) return null;
+  return new TextEncoder().encode(
+    buildGiblab({ id: lead.id, createdAt: lead.createdAt, result: input.result })
+  );
 }
 
 // server/sheets.ts
@@ -94200,7 +97743,10 @@ var COLUMNS = [
   // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
   { key: "manager", header: "Menejer" },
   // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" }
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -94236,8 +97782,15 @@ function rowToLead(row) {
     ...out,
     telegram,
     telegramAttempts: Number.isFinite(attempts) ? attempts : 0,
-    quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1
+    quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1,
+    price: readPrice(out.price)
   };
+}
+function readPrice(cell) {
+  const s = String(cell ?? "").trim();
+  if (!/^\d[\d\s,.]*$/.test(s)) return null;
+  const n3 = Number(s.replace(/\D/g, ""));
+  return Number.isSafeInteger(n3) ? n3 : null;
 }
 
 // server/ids.ts
@@ -94250,7 +97803,7 @@ function parseTashkentTimestamp(s) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "6";
+var SHEET_FORMAT_VERSION = "7";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -94291,7 +97844,8 @@ var COLUMN_WIDTHS = {
   orderItem: 90,
   quantity: 60,
   manager: 130,
-  assignee: 120
+  assignee: 120,
+  price: 120
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -94300,7 +97854,8 @@ var HIDDEN_KEYS = [
   "engineVersion",
   "idempotencyKey",
   "telegramAttempts",
-  "templateId"
+  "templateId",
+  "priceList"
 ];
 var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
 var EDITABLE_KEYS = ["status", "managerNote"];
@@ -94397,6 +97952,14 @@ function formatRequests(sheetId, existing) {
         fields: "userEnteredFormat.wrapStrategy"
       }
     })),
+    // founder 2026-12-03: the price with thousands separated ("1 438 000")
+    {
+      repeatCell: {
+        range: column(col("price")),
+        cell: { userEnteredFormat: { numberFormat: { type: "NUMBER", pattern: "#,##0" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
     // the ID stands out
     {
       repeatCell: {
@@ -94596,6 +98159,8 @@ var LEAD_STATUSES = [
   "Bekor qilindi"
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
+var PRODUCTION_STATUS = "Ishlab chiqarishga berildi";
+var isDemoPriceList = (priceList) => priceList.startsWith("demo");
 
 // server/sheets.ts
 var SHEET_TITLE = "Arizalar";
@@ -94794,8 +98359,8 @@ var GoogleSheetsStore = class {
     const head = await this.api(
       `/values/${this.range(`A1:${LAST_COLUMN}1`)}`
     );
-    const current = (head.values?.[0] ?? []).map(String);
-    const headerOk = !created && HEADERS.every((h, i) => current[i] === h);
+    const current3 = (head.values?.[0] ?? []).map(String);
+    const headerOk = !created && HEADERS.every((h, i) => current3[i] === h);
     const formats = own?.developerMetadata?.filter((m) => m.metadataKey === FORMAT_METADATA_KEY);
     const formatOk = formats?.some((m) => m.metadataValue === SHEET_FORMAT_VERSION) ?? false;
     if (headerOk && formatOk) return { created, headerWritten: false, formatted: false };
@@ -94969,8 +98534,218 @@ var SheetTab = class {
   }
 };
 
+// server/catalog.ts
+var CachedCatalog = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t4 = this.now();
+    if (!this.cached || t4 - this.cached.at >= this.ttlMs) {
+      this.cached = { ext: await this.store.load(), at: t4 };
+    }
+    applyCatalogExtension(this.cached.ext);
+    return this.cached.ext;
+  }
+  set(ext) {
+    this.cached = { ext, at: this.now() };
+    applyCatalogExtension(ext);
+  }
+};
+var USAGES = ["corpus", "door", "top"];
+var HEX = /^#[0-9a-f]{6}$/i;
+function textureUrlAllowed(url, allowDataUrls = false) {
+  if (allowDataUrls && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return true;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+var CATALOG_TAB = "Katalog";
+var CATALOG_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi / brend",
+  "Dekor kodi / model",
+  "Material turi / furnitura turi",
+  "Qalinligi (mm)",
+  "Rang",
+  "Guruh / yumshoq yopiladi",
+  "Ishlatilishi / brend kaliti",
+  "Mijozga ko'rinadi",
+  "Ishlab chiqaruvchi",
+  "Tekstura yo'nalishi",
+  "Namlikka chidamli",
+  "Izoh",
+  // D-33: furnitura only
+  "Mijoz uchun ma'lumot",
+  "Rasm"
+];
+function catalogToRows(ext) {
+  return [
+    CATALOG_HEADER,
+    ...ext.materials.map((m) => [
+      "material",
+      m.id,
+      m.name,
+      m.code ?? "",
+      m.kind,
+      m.thicknessMm,
+      m.colorHex,
+      m.group,
+      m.usage.join(","),
+      m.visible ? "ha" : "yo'q",
+      m.brand ?? "",
+      m.grain ? "ha" : "yo'q",
+      m.moistureResistant ? "ha" : "yo'q",
+      m.note ?? ""
+    ]),
+    ...ext.hardware.map((h) => [
+      "furnitura",
+      h.id,
+      h.brand,
+      h.model,
+      h.kind,
+      "",
+      "",
+      h.softClose ? "ha" : "yo'q",
+      h.brandKey,
+      h.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      h.note ?? "",
+      h.info ?? "",
+      h.photoUrl ?? ""
+    ]),
+    ...Object.entries(ext.textures ?? {}).map(([id, t4]) => [
+      "tekstura",
+      id,
+      t4.url,
+      "",
+      "",
+      t4.widthMm,
+      t4.heightMm
+    ]),
+    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
+    // "furnitura:<item>")
+    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
+      ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...Object.entries(c.sizes ?? {}).flatMap(
+        ([model, keys]) => Object.entries(keys).map(([key, v]) => [
+          "kolleksiya",
+          family,
+          `olcham:${model}:${key}`,
+          v.join(",")
+        ])
+      ),
+      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
+        "kolleksiya",
+        family,
+        `furnitura:${from}`,
+        to
+      ])
+    ])
+  ];
+}
+function rowsToCatalog(rows) {
+  const materials = [];
+  const hardware = [];
+  const textures = {};
+  const collections = {};
+  const s = (v) => String(v ?? "").trim();
+  for (const r of rows.slice(1)) {
+    const c = (i) => s(r[i]);
+    const [type, id, name, code, kind, thick, color, group, usage, visible] = [
+      c(0),
+      c(1),
+      c(2),
+      c(3),
+      c(4),
+      c(5),
+      c(6),
+      c(7),
+      c(8),
+      c(9)
+    ];
+    if (type === "material" && id && (kind === "ldsp" || kind === "mdf")) {
+      materials.push({
+        id,
+        kind,
+        name: name || id,
+        code: code || void 0,
+        thicknessMm: Number(thick.replace(",", ".")) || 16,
+        colorHex: HEX.test(color) ? color : "#cccccc",
+        group: group === "wood" ? "wood" : "plain",
+        usage: USAGES.filter((u) => usage.split(",").includes(u)),
+        visible: visible !== "yo'q",
+        brand: c(10) || void 0,
+        grain: c(11) === "ha",
+        moistureResistant: c(12) === "ha",
+        note: c(13) || void 0
+      });
+    } else if (type === "kolleksiya" && id && name && code) {
+      const c2 = collections[id] ??= {};
+      const list = code.split(",").map((x) => x.trim()).filter(Boolean);
+      if (name === "ranglar") c2.decors = list;
+      else if (name.startsWith("olcham:")) {
+        const [, model, key] = name.split(":");
+        if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
+      } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
+      textures[id] = {
+        url: name,
+        widthMm: Number(thick) || 1e3,
+        heightMm: Number(color) || 1e3
+      };
+    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+      hardware.push({
+        id,
+        kind,
+        brandKey: usage,
+        brand: name || id,
+        model: code,
+        softClose: group === "ha",
+        visible: visible !== "yo'q",
+        note: c(13) || void 0,
+        // D-33: what the customer reads, and the photo
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0
+      });
+    }
+  }
+  return {
+    materials,
+    hardware,
+    textures,
+    ...Object.keys(collections).length > 0 ? { collections } : {}
+  };
+}
+var GoogleSheetsCatalogStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, CATALOG_TAB, {
+      widths: [90, 150, 220, 160, 130, 90, 80, 120, 160, 90, 130, 90, 90, 220, 260, 220]
+    });
+  }
+  async load() {
+    return rowsToCatalog(await this.tab.read());
+  }
+  async save(ext) {
+    await this.tab.write(catalogToRows(ext));
+  }
+};
+
 // server/staffAuth.ts
-import { createHash as createHash2, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var assignees = (list) => list.filter((a) => a.active && (a.role === "operator" || a.role === "manager")).map((a) => ({ login: a.login, name: a.name, role: a.role }));
@@ -94980,7 +98755,7 @@ var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
 var SESSION_COOKIE = "dafna_staff";
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
-var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
+var fingerprint = (s) => createHash3("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
@@ -95004,7 +98779,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash3("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -95079,9 +98854,9 @@ var CachedStaff = class {
   now;
   cached = null;
   async get() {
-    const t2 = this.now();
-    if (!this.cached || t2 - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t2 };
+    const t4 = this.now();
+    if (!this.cached || t4 - this.cached.at >= this.ttlMs)
+      this.cached = { list: await this.store.load(), at: t4 };
     return this.cached.list;
   }
   async save(list) {
@@ -95145,21 +98920,185 @@ var RateLimiter = class {
   hits = /* @__PURE__ */ new Map();
   /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
   take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    const t4 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t4 - x < this.windowMs);
     if (recent.length >= this.limit) {
       this.hits.set(key, recent);
       return false;
     }
-    recent.push(t2);
+    recent.push(t4);
     this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
+    if (this.hits.size > 5e3) this.prune(t4);
     return true;
   }
-  prune(t2) {
+  prune(t4) {
     for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+      if (v.every((x) => t4 - x >= this.windowMs)) this.hits.delete(k);
     }
+  }
+};
+
+// server/telegram.ts
+var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+var som = (n3) => String(Math.round(n3)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+function priceLine(lead) {
+  if (lead.price === null) return null;
+  const pieces = lead.quantity > 1 ? ` (${lead.quantity} \xD7 ${som(lead.price / lead.quantity)})` : "";
+  const demo = isDemoPriceList(lead.priceList) ? " \xB7 sinov narxi" : "";
+  return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
+}
+function productLines(lead) {
+  const [w, h, d] = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
+  const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} \xD7 ${h} \xD7 ${d} sm` : "";
+  const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
+  const [main, second] = collection ? ["Rang", ""] : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
+  return [
+    `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
+    `\u{1F3A8} ${escapeHtml(colors)}`,
+    ...lead.sections ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
+    ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : []
+  ];
+}
+var orderLines = (lead) => [
+  ...lead.orderItem ? [`\u{1F9FE} Buyurtma <b>${escapeHtml(lead.orderId)}</b> \xB7 ${escapeHtml(lead.orderItem)} mahsulot`] : [],
+  ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
+];
+function telegramText(lead) {
+  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
+  const price = priceLine(lead);
+  return [
+    `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
+    ...orderLines(lead),
+    `\u{1F464} ${escapeHtml(name)}`,
+    `\u{1F4DE} ${escapeHtml(lead.phone)}`,
+    ...productLines(lead),
+    ...price ? [price] : [],
+    `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
+    `Holat: <b>${escapeHtml(lead.status)}</b>`
+  ].join("\n");
+}
+function workshopText(lead, by, missing) {
+  const gone = [missing.pdf ? "PDF" : "", missing.giblab ? "GibLab" : ""].filter(Boolean);
+  return [
+    `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
+    ...orderLines(lead),
+    ...productLines(lead),
+    ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
+    `\u{1F464} Topshirdi: ${escapeHtml(by)} \xB7 ariza ${escapeHtml(lead.createdAt)}`,
+    ...gone.length > 0 ? [`\u26A0\uFE0F ${gone.join(" va ")} fayli yaratilmadi: texnolog qo'lda tayyorlasin`] : []
+  ].join("\n");
+}
+var CAPTION_LIMIT = 1024;
+async function build3(make, lead) {
+  try {
+    return await make?.(lead) ?? null;
+  } catch {
+    return null;
+  }
+}
+var TelegramNotifier = class {
+  constructor(config) {
+    this.config = config;
+    this.fetchImpl = config.fetch ?? fetch;
+  }
+  config;
+  fetchImpl;
+  async call(method, body, headers) {
+    if (this.config.forceFail) throw new Error("telegram: forced failure (TELEGRAM_FORCE_FAIL)");
+    const res = await this.fetchImpl(`https://api.telegram.org/bot${this.config.token}/${method}`, {
+      method: "POST",
+      body,
+      headers,
+      signal: AbortSignal.timeout(8e3)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok)
+      throw new Error(`telegram ${method}: ${res.status} ${data?.description ?? ""}`.trim());
+  }
+  /**
+   * A new application to the sales chat: the summary, then the order PDF (the sales team talks
+   * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
+   * goes to the workshop only when the office gives the application to production.
+   */
+  async notify(lead, renderPng) {
+    await this.sendSummary(lead, renderPng);
+    await this.sendOrderPdf(lead);
+  }
+  /**
+   * founder 2026-12-03: the application given to production, to the workshop chat (the sales chat
+   * when none is set): the message, the order PDF and the GibLab file. Unlike a new application,
+   * every send must succeed (throws otherwise: the office sees it and the status stays); a file
+   * that cannot be built is named in the message instead.
+   */
+  async sendToWorkshop(lead, by) {
+    const chatId = this.config.workshopChatId || this.config.chatId;
+    const pdf = await build3(this.config.orderPdf, lead);
+    const giblab = await build3(this.config.giblab, lead);
+    const text = workshopText(lead, by, {
+      pdf: Boolean(this.config.orderPdf) && !pdf,
+      giblab: Boolean(this.config.giblab) && !giblab
+    });
+    await this.call("sendMessage", JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }), {
+      "content-type": "application/json"
+    });
+    if (pdf) await this.sendDocument(chatId, lead, pdf, "pdf");
+    if (giblab) await this.sendDocument(chatId, lead, giblab, "giblab");
+  }
+  /** D-11 order PDF / D-16 GibLab file as a Telegram document */
+  async sendDocument(chatId, lead, file, kind) {
+    const form = new FormData();
+    form.append("chat_id", chatId);
+    form.append(
+      "caption",
+      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+    );
+    form.append(
+      "document",
+      new Blob([file], {
+        type: kind === "pdf" ? "application/pdf" : "application/xml"
+      }),
+      `Dafna-${lead.id}.${kind === "pdf" ? "pdf" : "project"}`
+    );
+    await this.call("sendDocument", form);
+  }
+  /**
+   * D-11: the order sheet as a document after the summary. A bonus like the photo: when it
+   * cannot be built or sent, the notification still counts as delivered (the summary is there,
+   * and a retry would only duplicate it).
+   */
+  async sendOrderPdf(lead) {
+    if (!this.config.orderPdf) return;
+    try {
+      const pdf = await this.config.orderPdf(lead);
+      if (!pdf) return;
+      await this.sendDocument(this.config.chatId, lead, pdf, "pdf");
+    } catch {
+    }
+  }
+  async sendSummary(lead, renderPng) {
+    const text = telegramText(lead);
+    if (renderPng && text.length <= CAPTION_LIMIT) {
+      const form = new FormData();
+      form.append("chat_id", this.config.chatId);
+      form.append("caption", text);
+      form.append("parse_mode", "HTML");
+      form.append(
+        "photo",
+        new Blob([renderPng], { type: "image/png" }),
+        `${lead.id}.png`
+      );
+      try {
+        await this.call("sendPhoto", form);
+        return;
+      } catch {
+      }
+    }
+    await this.call(
+      "sendMessage",
+      JSON.stringify({ chat_id: this.config.chatId, text, parse_mode: "HTML" }),
+      { "content-type": "application/json" }
+    );
   }
 };
 
@@ -95174,8 +99113,38 @@ function storeFromEnv(env) {
   if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
   return new GoogleSheetsStore({ sheetId: env.GOOGLE_SHEET_ID, account });
 }
+function notifierFromEnv(env) {
+  return new TelegramNotifier({
+    token: env.TELEGRAM_BOT_TOKEN ?? "",
+    chatId: env.TELEGRAM_CHAT_ID ?? "",
+    forceFail: env.TELEGRAM_FORCE_FAIL === "1" && env.VERCEL_ENV !== "production",
+    orderPdf: async (lead) => {
+      const input = orderPdfInput(lead);
+      return input ? buildOrderPdf(input) : null;
+    },
+    giblab: async (lead) => giblabForLead(lead),
+    // founder 2026-12-03: optional; without it the workshop's files go to the sales chat
+    workshopChatId: env.TELEGRAM_WORKSHOP_CHAT_ID || void 0
+  });
+}
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
 var KIOSK_LIMIT = { limit: 10, windowMs: 10 * 60 * 1e3 };
+var catalogSingleton = null;
+function catalogFromEnv(env) {
+  if (catalogSingleton) return catalogSingleton;
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
+  const store = new GoogleSheetsCatalogStore({ sheetId: env.GOOGLE_SHEET_ID, account });
+  catalogSingleton = { store, catalog: new CachedCatalog(store) };
+  return catalogSingleton;
+}
+async function applyCatalogFromEnv(env) {
+  try {
+    await catalogFromEnv(env).catalog.get();
+  } catch (e) {
+    console.error(JSON.stringify({ event: "catalog_load_failed", message: e.message }));
+  }
+}
 var authSingleton = null;
 function authFromEnv(env) {
   if (authSingleton) return authSingleton;
@@ -95222,6 +99191,8 @@ var toOrderRow = (r, linkSecret) => ({
   orderId: r.orderId,
   orderItem: r.orderItem,
   quantity: r.quantity,
+  price: r.price ?? null,
+  priceList: r.priceList ?? "",
   ...linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {}
 });
 var json = (status, body) => new Response(JSON.stringify(body), {
@@ -95243,9 +99214,9 @@ async function handleOrders(req, deps2) {
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
   let body;
   try {
-    const t2 = await req.text();
-    if (t2.length > 6e3) return json(413, { error: { code: "too_large" } });
-    body = JSON.parse(t2);
+    const t4 = await req.text();
+    if (t4.length > 6e3) return json(413, { error: { code: "too_large" } });
+    body = JSON.parse(t4);
   } catch {
     return json(400, { error: { code: "invalid_request" } });
   }
@@ -95265,18 +99236,29 @@ async function handleOrders(req, deps2) {
   const row = (await deps2.store.listAll()).find((r) => r.ref === ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: "row_moved" } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
+  const updated = {
+    ...row,
+    ...status !== void 0 ? { status } : {},
+    ...managerNote !== void 0 ? { managerNote } : {},
+    ...assignee !== void 0 ? { assignee } : {},
+    manager: user.name
+  };
+  let workshop;
+  if (status === PRODUCTION_STATUS && row.status !== PRODUCTION_STATUS) {
+    if (deps2.workshop) {
+      try {
+        await deps2.workshop.sendToWorkshop(updated, user.name);
+        workshop = "sent";
+      } catch (e) {
+        deps2.log?.("workshop_failed", { id: row.id, message: e.message });
+        return json(502, { error: { code: "workshop_failed" } });
+      }
+    } else workshop = "off";
+  }
   await deps2.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
   return json(200, {
-    order: toOrderRow(
-      {
-        ...row,
-        ...status !== void 0 ? { status } : {},
-        ...managerNote !== void 0 ? { managerNote } : {},
-        ...assignee !== void 0 ? { assignee } : {},
-        manager: user.name
-      },
-      deps2.linkSecret
-    )
+    order: toOrderRow(updated, deps2.linkSecret),
+    ...workshop ? { workshop } : {}
   });
 }
 
@@ -95296,12 +99278,18 @@ function handle(request) {
     auth: authOfEnv(process.env),
     linkSecret: linkSecretFromEnv(process.env),
     people: peopleOfEnv(process.env),
-    sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID}/edit`
+    sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID}/edit`,
+    // founder 2026-12-03: "Ishlab chiqarishga berildi" sends the files to the workshop's chat
+    ...process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID ? { workshop: notifierFromEnv(process.env) } : {},
+    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
   };
   return handleOrders(request, deps);
 }
 var GET = handle;
-var POST = handle;
+async function POST(request) {
+  await applyCatalogFromEnv(process.env);
+  return handle(request);
+}
 export {
   GET,
   POST

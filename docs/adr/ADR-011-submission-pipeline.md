@@ -94,6 +94,9 @@ production / Bazis / GibLab export.
   `GOOGLE_SERVICE_ACCOUNT_JSON`, `GOOGLE_SHEET_ID`, `CRON_SECRET`. They are never in the client,
   the repo, logs or reports. Logs carry error codes only, no contact data.
 - `TELEGRAM_FORCE_FAIL=1` simulates a Telegram outage outside production only.
+- ADR-026 (2026-12-03): the optional `TELEGRAM_WORKSHOP_CHAT_ID` is the workshop's group. The
+  GibLab file goes there only when the manager page sets "Ishlab chiqarishga berildi"; a new
+  application no longer carries it. The application also keeps its price.
 - `vite dev` serves `/api/submit` with the real handler on an in-memory store
   (`server/devApi.ts`).
 

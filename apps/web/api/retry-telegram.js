@@ -97728,7 +97728,10 @@ var COLUMNS = [
   // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
   { key: "manager", header: "Menejer" },
   // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" }
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -97764,8 +97767,15 @@ function rowToLead(row) {
     ...out,
     telegram,
     telegramAttempts: Number.isFinite(attempts) ? attempts : 0,
-    quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1
+    quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1,
+    price: readPrice(out.price)
   };
+}
+function readPrice(cell) {
+  const s = String(cell ?? "").trim();
+  if (!/^\d[\d\s,.]*$/.test(s)) return null;
+  const n3 = Number(s.replace(/\D/g, ""));
+  return Number.isSafeInteger(n3) ? n3 : null;
 }
 
 // server/ids.ts
@@ -97778,7 +97788,7 @@ function parseTashkentTimestamp(s) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "6";
+var SHEET_FORMAT_VERSION = "7";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -97819,7 +97829,8 @@ var COLUMN_WIDTHS = {
   orderItem: 90,
   quantity: 60,
   manager: 130,
-  assignee: 120
+  assignee: 120,
+  price: 120
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -97828,7 +97839,8 @@ var HIDDEN_KEYS = [
   "engineVersion",
   "idempotencyKey",
   "telegramAttempts",
-  "templateId"
+  "templateId",
+  "priceList"
 ];
 var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
 var EDITABLE_KEYS = ["status", "managerNote"];
@@ -97925,6 +97937,14 @@ function formatRequests(sheetId, existing) {
         fields: "userEnteredFormat.wrapStrategy"
       }
     })),
+    // founder 2026-12-03: the price with thousands separated ("1 438 000")
+    {
+      repeatCell: {
+        range: column(col("price")),
+        cell: { userEnteredFormat: { numberFormat: { type: "NUMBER", pattern: "#,##0" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
     // the ID stands out
     {
       repeatCell: {
@@ -98124,6 +98144,7 @@ var LEAD_STATUSES = [
   "Bekor qilindi"
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
+var isDemoPriceList = (priceList) => priceList.startsWith("demo");
 
 // server/sheets.ts
 var SHEET_TITLE = "Arizalar";
@@ -98716,29 +98737,63 @@ var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/telegram.ts
 var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function telegramText(lead) {
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
+var som = (n3) => String(Math.round(n3)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+function priceLine(lead) {
+  if (lead.price === null) return null;
+  const pieces = lead.quantity > 1 ? ` (${lead.quantity} \xD7 ${som(lead.price / lead.quantity)})` : "";
+  const demo = isDemoPriceList(lead.priceList) ? " \xB7 sinov narxi" : "";
+  return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
+}
+function productLines(lead) {
   const [w, h, d] = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
   const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} \xD7 ${h} \xD7 ${d} sm` : "";
   const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
   const [main, second] = collection ? ["Rang", ""] : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
   return [
-    `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
-    // D-25: one order with several products: every product is its own application
-    ...lead.orderItem ? [`\u{1F9FE} Buyurtma <b>${escapeHtml(lead.orderId)}</b> \xB7 ${escapeHtml(lead.orderItem)} mahsulot`] : [],
-    ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : [],
-    `\u{1F464} ${escapeHtml(name)}`,
-    `\u{1F4DE} ${escapeHtml(lead.phone)}`,
     `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
     `\u{1F3A8} ${escapeHtml(colors)}`,
     ...lead.sections ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
-    ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : [],
+    ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : []
+  ];
+}
+var orderLines = (lead) => [
+  ...lead.orderItem ? [`\u{1F9FE} Buyurtma <b>${escapeHtml(lead.orderId)}</b> \xB7 ${escapeHtml(lead.orderItem)} mahsulot`] : [],
+  ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
+];
+function telegramText(lead) {
+  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
+  const price = priceLine(lead);
+  return [
+    `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
+    ...orderLines(lead),
+    `\u{1F464} ${escapeHtml(name)}`,
+    `\u{1F4DE} ${escapeHtml(lead.phone)}`,
+    ...productLines(lead),
+    ...price ? [price] : [],
     `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`
   ].join("\n");
 }
+function workshopText(lead, by, missing) {
+  const gone = [missing.pdf ? "PDF" : "", missing.giblab ? "GibLab" : ""].filter(Boolean);
+  return [
+    `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
+    ...orderLines(lead),
+    ...productLines(lead),
+    ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
+    `\u{1F464} Topshirdi: ${escapeHtml(by)} \xB7 ariza ${escapeHtml(lead.createdAt)}`,
+    ...gone.length > 0 ? [`\u26A0\uFE0F ${gone.join(" va ")} fayli yaratilmadi: texnolog qo'lda tayyorlasin`] : []
+  ].join("\n");
+}
 var CAPTION_LIMIT = 1024;
+async function build3(make, lead) {
+  try {
+    return await make?.(lead) ?? null;
+  } catch {
+    return null;
+  }
+}
 var TelegramNotifier = class {
   constructor(config) {
     this.config = config;
@@ -98758,28 +98813,51 @@ var TelegramNotifier = class {
     if (!res.ok || !data?.ok)
       throw new Error(`telegram ${method}: ${res.status} ${data?.description ?? ""}`.trim());
   }
+  /**
+   * A new application to the sales chat: the summary, then the order PDF (the sales team talks
+   * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
+   * goes to the workshop only when the office gives the application to production.
+   */
   async notify(lead, renderPng) {
     await this.sendSummary(lead, renderPng);
     await this.sendOrderPdf(lead);
-    await this.sendGiblab(lead);
   }
-  /** D-16: the GibLab file after the order PDF; a bonus too (errors never fail the lead). */
-  async sendGiblab(lead) {
-    if (!this.config.giblab) return;
-    try {
-      const file = await this.config.giblab(lead);
-      if (!file) return;
-      const form = new FormData();
-      form.append("chat_id", this.config.chatId);
-      form.append("caption", `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`);
-      form.append(
-        "document",
-        new Blob([file], { type: "application/xml" }),
-        `Dafna-${lead.id}.project`
-      );
-      await this.call("sendDocument", form);
-    } catch {
-    }
+  /**
+   * founder 2026-12-03: the application given to production, to the workshop chat (the sales chat
+   * when none is set): the message, the order PDF and the GibLab file. Unlike a new application,
+   * every send must succeed (throws otherwise: the office sees it and the status stays); a file
+   * that cannot be built is named in the message instead.
+   */
+  async sendToWorkshop(lead, by) {
+    const chatId = this.config.workshopChatId || this.config.chatId;
+    const pdf = await build3(this.config.orderPdf, lead);
+    const giblab = await build3(this.config.giblab, lead);
+    const text = workshopText(lead, by, {
+      pdf: Boolean(this.config.orderPdf) && !pdf,
+      giblab: Boolean(this.config.giblab) && !giblab
+    });
+    await this.call("sendMessage", JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }), {
+      "content-type": "application/json"
+    });
+    if (pdf) await this.sendDocument(chatId, lead, pdf, "pdf");
+    if (giblab) await this.sendDocument(chatId, lead, giblab, "giblab");
+  }
+  /** D-11 order PDF / D-16 GibLab file as a Telegram document */
+  async sendDocument(chatId, lead, file, kind) {
+    const form = new FormData();
+    form.append("chat_id", chatId);
+    form.append(
+      "caption",
+      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+    );
+    form.append(
+      "document",
+      new Blob([file], {
+        type: kind === "pdf" ? "application/pdf" : "application/xml"
+      }),
+      `Dafna-${lead.id}.${kind === "pdf" ? "pdf" : "project"}`
+    );
+    await this.call("sendDocument", form);
   }
   /**
    * D-11: the order sheet as a document after the summary. A bonus like the photo: when it
@@ -98791,15 +98869,7 @@ var TelegramNotifier = class {
     try {
       const pdf = await this.config.orderPdf(lead);
       if (!pdf) return;
-      const form = new FormData();
-      form.append("chat_id", this.config.chatId);
-      form.append("caption", `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura`);
-      form.append(
-        "document",
-        new Blob([pdf], { type: "application/pdf" }),
-        `Dafna-${lead.id}.pdf`
-      );
-      await this.call("sendDocument", form);
+      await this.sendDocument(this.config.chatId, lead, pdf, "pdf");
     } catch {
     }
   }
@@ -98857,7 +98927,9 @@ function notifierFromEnv(env) {
       const input = orderPdfInput(lead);
       return input ? buildOrderPdf(input) : null;
     },
-    giblab: async (lead) => giblabForLead(lead)
+    giblab: async (lead) => giblabForLead(lead),
+    // founder 2026-12-03: optional; without it the workshop's files go to the sales chat
+    workshopChatId: env.TELEGRAM_WORKSHOP_CHAT_ID || void 0
   });
 }
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };

@@ -86,6 +86,8 @@ export function createDevSubmitHandler() {
     engineVersion: 'dev',
     linkSecret: DEV_LINK_SECRET,
     log: (event, detail) => console.warn('[dev api]', event, detail ?? ''),
+    // founder 2026-12-03: the application keeps the price of the dev quote
+    prices: devPrices.prices,
   };
   devStore = store;
   return (req: IncomingMessage, res: ServerResponse) => {
@@ -199,7 +201,10 @@ export function createDevManagerHandler() {
   );
 }
 
-/** D-47 `vite dev`: "Buyurtmalar" on the same in-memory store as the dev submit handler */
+/**
+ * D-47 `vite dev`: "Buyurtmalar" on the same in-memory store as the dev submit handler. No
+ * Telegram in dev: "Ishlab chiqarishga berildi" changes the status and says nothing was sent.
+ */
 export function createDevOrdersHandler() {
   return adapt(
     (r) =>

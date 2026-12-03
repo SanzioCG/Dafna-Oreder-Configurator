@@ -61,7 +61,22 @@ export interface LeadRecord {
   manager: string;
   /** D-54: the login of the operator (or manager) the application is given to; '' = nobody */
   assignee: string;
+  /**
+   * founder 2026-12-03: the price the customer saw when sending, in so'm, for this product's
+   * pieces together (one piece = price / quantity), computed on the server like /api/quote of
+   * the whole order; null = unknown (applications before that day, or the price list could not
+   * be read)
+   */
+  price: number | null;
+  /** the price list it was computed with ("live-2026-12-01 14:03"; "demo-…" = test prices) */
+  priceList: string;
 }
+
+/** the status that hands an application to the workshop (its files go to the workshop chat) */
+export const PRODUCTION_STATUS: LeadStatus = 'Ishlab chiqarishga berildi';
+
+/** founder 2026-12-03: a price computed with the demo list ("sinov narxi") */
+export const isDemoPriceList = (priceList: string) => priceList.startsWith('demo');
 
 export interface StoredLead extends LeadRecord {
   /** store-specific row reference (sheet row number) */
@@ -89,4 +104,14 @@ export interface LeadStore {
 export interface Notifier {
   /** resolves when delivered; throws on any failure */
   notify(lead: LeadRecord, renderPng?: Uint8Array): Promise<void>;
+}
+
+/**
+ * founder 2026-12-03: the workshop gets an application's files (order PDF, GibLab) only when the
+ * office gives it to production, never with the new application (it may still change or be
+ * cancelled on the phone).
+ */
+export interface WorkshopSender {
+  /** resolves when everything is delivered; throws on any failure (the status then stays) */
+  sendToWorkshop(lead: LeadRecord, by: string): Promise<void>;
 }

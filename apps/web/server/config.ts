@@ -23,6 +23,8 @@ import { TelegramNotifier } from './telegram';
  *   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GOOGLE_SERVICE_ACCOUNT_JSON, GOOGLE_SHEET_ID
  * Cron: CRON_SECRET (Vercel sends it as "Authorization: Bearer …" to the cron endpoint).
  * Optional, non-production only: TELEGRAM_FORCE_FAIL=1 (simulates a Telegram outage).
+ * Optional: TELEGRAM_WORKSHOP_CHAT_ID (founder 2026-12-03: the workshop's group; an application
+ * given to production sends its PDF + GibLab there; without it they go to TELEGRAM_CHAT_ID).
  * D-38: ADMIN_PASSWORD (the built-in "admin" staff account; other staff are added by the admin
  * on /manager, tab "Xodimlar"). The price list lives in the same Google Sheet (tab "Narxlar").
  */
@@ -66,6 +68,8 @@ export function notifierFromEnv(env: Env): TelegramNotifier {
       return input ? buildOrderPdf(input) : null;
     },
     giblab: async (lead) => giblabForLead(lead),
+    // founder 2026-12-03: optional; without it the workshop's files go to the sales chat
+    workshopChatId: env.TELEGRAM_WORKSHOP_CHAT_ID || undefined,
   });
 }
 
@@ -83,6 +87,8 @@ export function submitDepsFromEnv(env: Env): SubmitDeps {
     engineVersion: env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
     linkSecret: linkSecretFromEnv(env),
     log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    // founder 2026-12-03: the application keeps the price the customer saw
+    prices: pricesFromEnv(env).prices,
   };
 }
 

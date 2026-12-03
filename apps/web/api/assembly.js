@@ -98117,7 +98117,10 @@ var COLUMNS = [
   // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
   { key: "manager", header: "Menejer" },
   // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" }
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -98153,8 +98156,15 @@ function rowToLead(row) {
     ...out,
     telegram,
     telegramAttempts: Number.isFinite(attempts) ? attempts : 0,
-    quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1
+    quantity: Number.isInteger(quantity) && quantity >= 1 ? quantity : 1,
+    price: readPrice(out.price)
   };
+}
+function readPrice(cell) {
+  const s = String(cell ?? "").trim();
+  if (!/^\d[\d\s,.]*$/.test(s)) return null;
+  const n3 = Number(s.replace(/\D/g, ""));
+  return Number.isSafeInteger(n3) ? n3 : null;
 }
 
 // server/ids.ts
@@ -98167,7 +98177,7 @@ function parseTashkentTimestamp(s) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "6";
+var SHEET_FORMAT_VERSION = "7";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -98208,7 +98218,8 @@ var COLUMN_WIDTHS = {
   orderItem: 90,
   quantity: 60,
   manager: 130,
-  assignee: 120
+  assignee: 120,
+  price: 120
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -98217,7 +98228,8 @@ var HIDDEN_KEYS = [
   "engineVersion",
   "idempotencyKey",
   "telegramAttempts",
-  "templateId"
+  "templateId",
+  "priceList"
 ];
 var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
 var EDITABLE_KEYS = ["status", "managerNote"];
@@ -98314,6 +98326,14 @@ function formatRequests(sheetId, existing) {
         fields: "userEnteredFormat.wrapStrategy"
       }
     })),
+    // founder 2026-12-03: the price with thousands separated ("1 438 000")
+    {
+      repeatCell: {
+        range: column(col("price")),
+        cell: { userEnteredFormat: { numberFormat: { type: "NUMBER", pattern: "#,##0" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
     // the ID stands out
     {
       repeatCell: {

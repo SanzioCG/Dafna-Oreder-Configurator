@@ -13,12 +13,15 @@ import {
 } from 'lucide-react';
 import type { Role } from '../auth/staffSession';
 import { Button } from '../ui/Button';
+import { money } from './model';
 import {
   ORDER_STATUSES,
+  PRODUCTION_STATUS,
   customerName,
   listOrders,
   orderError,
   orderPhone,
+  orderPrice,
   orderSource,
   orderTime,
   statusTone,
@@ -26,6 +29,7 @@ import {
   updateOrder,
   type OrderRow,
   type Person,
+  type WorkshopOutcome,
 } from './ordersApi';
 
 type Period = 'all' | 'today' | '7' | '30';
@@ -210,9 +214,9 @@ export function OrdersSection({
     const r = await updateOrder(o, { assignee }, fetchImpl);
     setAssigning(null);
     if (!r.ok) return setAssignError(orderError(r.code));
-    replace(r.value);
+    replace(r.value.order);
   };
-  const cols = office ? 9 : 8;
+  const cols = office ? 10 : 9;
 
   return (
     <section className="mgr-section" data-testid="mgr-orders">
@@ -369,6 +373,7 @@ export function OrdersSection({
               <th>Mijoz</th>
               <th>Mahsulot</th>
               <th>O&apos;lcham, mm</th>
+              <th className="mgr-num">Narx, so&apos;m</th>
               <th>Holat</th>
               {office && <th>Mas&apos;ul</th>}
               <th>Manba</th>
@@ -413,6 +418,18 @@ export function OrdersSection({
                     {o.quantity > 1 && <small className="mgr-dim"> × {o.quantity}</small>}
                   </td>
                   <td className="mgr-dim">{o.sizeMm}</td>
+                  <td className="mgr-num" data-testid={`orders-price-${o.id}`}>
+                    {o.price === null ? (
+                      <span className="mgr-dim">—</span>
+                    ) : (
+                      <>
+                        {money(o.price)}
+                        {o.priceList.startsWith('demo') && (
+                          <small className="mgr-dim mgr-price-demo">sinov narxi</small>
+                        )}
+                      </>
+                    )}
+                  </td>
                   <td>
                     <StatusPill status={o.status} />
                   </td>
@@ -544,8 +561,12 @@ function OrderDrawer({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  /** founder 2026-12-03: what the last save did with the workshop */
+  const [workshop, setWorkshop] = useState<WorkshopOutcome>(undefined);
   const changed =
     status !== order.status || note !== order.managerNote || assignee !== order.assignee;
+  /** this save gives the application to production: its files go to the workshop */
+  const toWorkshop = status === PRODUCTION_STATUS && order.status !== PRODUCTION_STATUS;
 
   const save = async () => {
     setBusy(true);
@@ -562,11 +583,14 @@ function OrderDrawer({
     setBusy(false);
     if (!r.ok) return setError(orderError(r.code));
     setSaved(true);
-    onSaved(r.value);
+    setWorkshop(r.value.workshop);
+    onSaved(r.value.order);
   };
 
   const facts: [string, string][] = [
     ['Mahsulot', order.quantity > 1 ? `${order.product} × ${order.quantity}` : order.product],
+    // founder 2026-12-03: what the customer saw when sending
+    ['Narx', orderPrice(order) ?? '— (narx saqlanmagan)'],
     ["O'lcham, mm", order.sizeMm],
     ['Korpus', order.corpus],
     ['Eshik / fasad', order.door],
@@ -674,6 +698,12 @@ function OrderDrawer({
               data-testid="order-note"
             />
           </label>
+          {toWorkshop && (
+            <p className="mgr-note mgr-workshop-note" data-testid="order-workshop-hint">
+              Saqlaganda chizma (PDF) va GibLab fayli sexga Telegram orqali yuboriladi. Telefonda
+              kelishilgan o&apos;zgarishlarni avval izohga yozing — sex ham uni ko&apos;radi.
+            </p>
+          )}
           {error && (
             <p className="mgr-error" role="alert">
               {error}
@@ -681,14 +711,22 @@ function OrderDrawer({
           )}
         </div>
         <footer className="mgr-drawer-foot">
-          <p className="mgr-note">{saved ? 'Jadvalga yozildi' : 'Google Sheetga yoziladi'}</p>
+          <p className="mgr-note" data-testid="order-saved">
+            {!saved
+              ? 'Google Sheetga yoziladi'
+              : workshop === 'sent'
+                ? 'Sexga yuborildi: PDF va GibLab'
+                : workshop === 'off'
+                  ? 'Holat saqlandi. Telegram ulanmagan: sexga fayl yuborilmadi'
+                  : 'Jadvalga yozildi'}
+          </p>
           <Button
             variant="primary"
             onClick={() => void save()}
             disabled={busy || !changed}
             data-testid="order-save"
           >
-            {busy ? 'Saqlanmoqda…' : 'Saqlash'}
+            {busy ? 'Saqlanmoqda…' : toWorkshop ? 'Sexga topshirish' : 'Saqlash'}
           </Button>
         </footer>
       </aside>

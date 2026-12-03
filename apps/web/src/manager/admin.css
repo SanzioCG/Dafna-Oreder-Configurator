@@ -1677,6 +1677,19 @@
 .mgr-warn-text {
   color: var(--adm-warning);
 }
+/* founder 2026-12-03: a price of the demo list, under the number (keeps the column narrow) */
+.mgr-table .mgr-price-demo {
+  display: block;
+  font-size: 11px;
+}
+/* founder 2026-12-03: choosing "Ishlab chiqarishga berildi" sends the files to the workshop */
+.mgr-note.mgr-workshop-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--adm-violet-soft);
+  color: var(--adm-violet);
+}
 /* D-54: who has an application, right in its row (no drawer needed) */
 .mgr-orders-table select.mgr-assign {
   height: 30px;

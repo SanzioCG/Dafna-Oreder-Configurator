@@ -2,7 +2,14 @@
  * Vercel Function entry: GET / POST /api/orders (D-47: the applications of the Google Sheet for
  * the manager page's "Buyurtmalar"). Bundled by scripts/build-api.mjs into api/orders.js.
  */
-import { authOfEnv, linkSecretFromEnv, peopleOfEnv, storeFromEnv } from '../config';
+import {
+  applyCatalogFromEnv,
+  authOfEnv,
+  linkSecretFromEnv,
+  notifierFromEnv,
+  peopleOfEnv,
+  storeFromEnv,
+} from '../config';
 import { handleOrders, type OrdersDeps } from '../orders';
 
 let deps: OrdersDeps | null = null;
@@ -22,9 +29,19 @@ function handle(request: Request): Promise<Response> {
     linkSecret: linkSecretFromEnv(process.env),
     people: peopleOfEnv(process.env),
     sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID}/edit`,
+    // founder 2026-12-03: "Ishlab chiqarishga berildi" sends the files to the workshop's chat
+    ...(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
+      ? { workshop: notifierFromEnv(process.env) }
+      : {}),
+    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
   };
   return handleOrders(request, deps);
 }
 
 export const GET = handle;
-export const POST = handle;
+
+export async function POST(request: Request): Promise<Response> {
+  // the workshop's PDF / GibLab may use a material or hardware added on the manager page
+  await applyCatalogFromEnv(process.env);
+  return handle(request);
+}

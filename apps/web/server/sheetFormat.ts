@@ -14,7 +14,7 @@ import type { LeadRecord } from './types';
  * - the two columns the manager edits ("Holat", "Menejer izohi") are tinted and noted; every
  *   other cell warns before an accidental edit (warning only, nobody is locked out).
  */
-export const SHEET_FORMAT_VERSION = '6';
+export const SHEET_FORMAT_VERSION = '7';
 /** D-46: the header colour (Figma "Google Sheet": Dafna ink #191D24) */
 export const HEADER_BG = '#191d24';
 export const FORMAT_METADATA_KEY = 'dafna.sheetFormat';
@@ -69,6 +69,7 @@ export const COLUMN_WIDTHS: Partial<Record<keyof LeadRecord, number>> = {
   quantity: 60,
   manager: 130,
   assignee: 120,
+  price: 120,
 };
 
 /** Columns the manager never needs: hidden (still there for the API and regeneration). */
@@ -80,6 +81,7 @@ export const HIDDEN_KEYS: (keyof LeadRecord)[] = [
   'idempotencyKey',
   'telegramAttempts',
   'templateId',
+  'priceList',
 ];
 
 /** Long texts wrap instead of spilling into the next cells. */
@@ -195,6 +197,14 @@ export function formatRequests(sheetId: number, existing: ExistingFormat): objec
         fields: 'userEnteredFormat.wrapStrategy',
       },
     })),
+    // founder 2026-12-03: the price with thousands separated ("1 438 000")
+    {
+      repeatCell: {
+        range: column(col('price')),
+        cell: { userEnteredFormat: { numberFormat: { type: 'NUMBER', pattern: '#,##0' } } },
+        fields: 'userEnteredFormat.numberFormat',
+      },
+    },
     // the ID stands out
     {
       repeatCell: {

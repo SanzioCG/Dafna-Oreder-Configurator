@@ -1,14 +1,25 @@
-import type { LeadRecord, Notifier } from './types';
+import { isDemoPriceList, type LeadRecord, type Notifier, type WorkshopSender } from './types';
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/** 1438000 -> "1 438 000" */
+export const som = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
 /**
- * Telegram message for a new application (HTML parse mode). The phone is written as
- * +998XXXXXXXXX so Telegram turns it into a tappable number. Customer input is escaped.
+ * founder 2026-12-03: "💰 Narx: 1 438 000 so'm" (with the piece price when there are several and
+ * a note on the demo list); null when the application has no price (before that day)
  */
-export function telegramText(lead: LeadRecord): string {
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
+export function priceLine(lead: Pick<LeadRecord, 'price' | 'priceList' | 'quantity'>) {
+  if (lead.price === null) return null;
+  const pieces =
+    lead.quantity > 1 ? ` (${lead.quantity} × ${som(lead.price / lead.quantity)})` : '';
+  const demo = isDemoPriceList(lead.priceList) ? ' · sinov narxi' : '';
+  return `💰 Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
+}
+
+/** what was ordered: size, colours, interior, doors (the sales message and the workshop's) */
+function productLines(lead: LeadRecord): string[] {
   const [w, h, d] = lead.sizeMm.split(' × ').map((x) => Math.round(Number(x) / 10));
   const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} × ${h} × ${d} sm` : '';
   // ADR-025: a collection model ('modest-desk', …) has one decor: its board
@@ -24,22 +35,64 @@ export function telegramText(lead: LeadRecord): string {
     `${main}: ${lead.corpus}` +
     (lead.door && lead.door !== '—' ? ` · ${second}: ${lead.door}` : '');
   return [
-    `🆕 <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
-    // D-25: one order with several products: every product is its own application
-    ...(lead.orderItem
-      ? [`🧾 Buyurtma <b>${escapeHtml(lead.orderId)}</b> · ${escapeHtml(lead.orderItem)} mahsulot`]
-      : []),
-    ...(lead.quantity > 1 ? [`🔢 Soni: <b>${lead.quantity}</b> ta`] : []),
-    `👤 ${escapeHtml(name)}`,
-    `📞 ${escapeHtml(lead.phone)}`,
     `📐 ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
     `🎨 ${escapeHtml(colors)}`,
     ...(lead.sections ? [`🗄 ${escapeHtml(lead.sections)}`] : []),
     ...(lead.doors
       ? [`🚪 ${lead.templateId === 'pedestal' ? 'Asos' : 'Eshiklar'}: ${escapeHtml(lead.doors)}`]
       : []),
+  ];
+}
+
+/** D-25: the order this product belongs to, and its pieces */
+const orderLines = (lead: LeadRecord) => [
+  ...(lead.orderItem
+    ? [`🧾 Buyurtma <b>${escapeHtml(lead.orderId)}</b> · ${escapeHtml(lead.orderItem)} mahsulot`]
+    : []),
+  ...(lead.quantity > 1 ? [`🔢 Soni: <b>${lead.quantity}</b> ta`] : []),
+];
+
+/**
+ * Telegram message for a new application (HTML parse mode). The phone is written as
+ * +998XXXXXXXXX so Telegram turns it into a tappable number. Customer input is escaped.
+ */
+export function telegramText(lead: LeadRecord): string {
+  const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
+  const price = priceLine(lead);
+  return [
+    `🆕 <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
+    ...orderLines(lead),
+    `👤 ${escapeHtml(name)}`,
+    `📞 ${escapeHtml(lead.phone)}`,
+    ...productLines(lead),
+    ...(price ? [price] : []),
     `📍 Kiosk: ${escapeHtml(lead.kiosk || '—')} · Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`,
+  ].join('\n');
+}
+
+/**
+ * founder 2026-12-03: the workshop's message when the office gives an application to
+ * production: what to make and the manager's note (changes agreed on the phone), never the
+ * customer's name, phone or price.
+ */
+export function workshopText(
+  lead: LeadRecord,
+  by: string,
+  missing: { pdf: boolean; giblab: boolean },
+): string {
+  const gone = [missing.pdf ? 'PDF' : '', missing.giblab ? 'GibLab' : ''].filter(Boolean);
+  return [
+    `🏭 <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
+    ...orderLines(lead),
+    ...productLines(lead),
+    ...(lead.managerNote.trim()
+      ? [`📝 Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`]
+      : []),
+    `👤 Topshirdi: ${escapeHtml(by)} · ariza ${escapeHtml(lead.createdAt)}`,
+    ...(gone.length > 0
+      ? [`⚠️ ${gone.join(' va ')} fayli yaratilmadi: texnolog qo'lda tayyorlasin`]
+      : []),
   ].join('\n');
 }
 
@@ -56,9 +109,26 @@ export interface TelegramConfig {
   orderPdf?: (lead: LeadRecord) => Promise<Uint8Array | null>;
   /** D-16: the GibLab .project file (cutting + edge banding; null = cannot be built) */
   giblab?: (lead: LeadRecord) => Promise<Uint8Array | null>;
+  /**
+   * founder 2026-12-03: the workshop's chat (TELEGRAM_WORKSHOP_CHAT_ID); absent = the sales chat
+   * gets the workshop's message and files too
+   */
+  workshopChatId?: string;
 }
 
-export class TelegramNotifier implements Notifier {
+/** a file that could not be built (or threw) is missing, never an error of the whole send */
+async function build(
+  make: ((lead: LeadRecord) => Promise<Uint8Array | null>) | undefined,
+  lead: LeadRecord,
+): Promise<Uint8Array | null> {
+  try {
+    return (await make?.(lead)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export class TelegramNotifier implements Notifier, WorkshopSender {
   private readonly fetchImpl: typeof fetch;
 
   constructor(private readonly config: TelegramConfig) {
@@ -82,30 +152,60 @@ export class TelegramNotifier implements Notifier {
       throw new Error(`telegram ${method}: ${res.status} ${data?.description ?? ''}`.trim());
   }
 
+  /**
+   * A new application to the sales chat: the summary, then the order PDF (the sales team talks
+   * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
+   * goes to the workshop only when the office gives the application to production.
+   */
   async notify(lead: LeadRecord, renderPng?: Uint8Array): Promise<void> {
     await this.sendSummary(lead, renderPng);
     await this.sendOrderPdf(lead);
-    await this.sendGiblab(lead);
   }
 
-  /** D-16: the GibLab file after the order PDF; a bonus too (errors never fail the lead). */
-  private async sendGiblab(lead: LeadRecord): Promise<void> {
-    if (!this.config.giblab) return;
-    try {
-      const file = await this.config.giblab(lead);
-      if (!file) return;
-      const form = new FormData();
-      form.append('chat_id', this.config.chatId);
-      form.append('caption', `🪚 ${lead.id}: GibLab — kesish va kromka`);
-      form.append(
-        'document',
-        new Blob([file as BlobPart], { type: 'application/xml' }),
-        `Dafna-${lead.id}.project`,
-      );
-      await this.call('sendDocument', form);
-    } catch {
-      // the summary is delivered; the file can be rebuilt from the sheet row's params
-    }
+  /**
+   * founder 2026-12-03: the application given to production, to the workshop chat (the sales chat
+   * when none is set): the message, the order PDF and the GibLab file. Unlike a new application,
+   * every send must succeed (throws otherwise: the office sees it and the status stays); a file
+   * that cannot be built is named in the message instead.
+   */
+  async sendToWorkshop(lead: LeadRecord, by: string): Promise<void> {
+    const chatId = this.config.workshopChatId || this.config.chatId;
+    const pdf = await build(this.config.orderPdf, lead);
+    const giblab = await build(this.config.giblab, lead);
+    const text = workshopText(lead, by, {
+      pdf: Boolean(this.config.orderPdf) && !pdf,
+      giblab: Boolean(this.config.giblab) && !giblab,
+    });
+    await this.call('sendMessage', JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }), {
+      'content-type': 'application/json',
+    });
+    if (pdf) await this.sendDocument(chatId, lead, pdf, 'pdf');
+    if (giblab) await this.sendDocument(chatId, lead, giblab, 'giblab');
+  }
+
+  /** D-11 order PDF / D-16 GibLab file as a Telegram document */
+  private async sendDocument(
+    chatId: string,
+    lead: LeadRecord,
+    file: Uint8Array,
+    kind: 'pdf' | 'giblab',
+  ): Promise<void> {
+    const form = new FormData();
+    form.append('chat_id', chatId);
+    form.append(
+      'caption',
+      kind === 'pdf'
+        ? `📄 ${lead.id}: chizma, detallar va furnitura`
+        : `🪚 ${lead.id}: GibLab — kesish va kromka`,
+    );
+    form.append(
+      'document',
+      new Blob([file as BlobPart], {
+        type: kind === 'pdf' ? 'application/pdf' : 'application/xml',
+      }),
+      `Dafna-${lead.id}.${kind === 'pdf' ? 'pdf' : 'project'}`,
+    );
+    await this.call('sendDocument', form);
   }
 
   /**
@@ -118,15 +218,7 @@ export class TelegramNotifier implements Notifier {
     try {
       const pdf = await this.config.orderPdf(lead);
       if (!pdf) return;
-      const form = new FormData();
-      form.append('chat_id', this.config.chatId);
-      form.append('caption', `📄 ${lead.id}: chizma, detallar va furnitura`);
-      form.append(
-        'document',
-        new Blob([pdf as BlobPart], { type: 'application/pdf' }),
-        `Dafna-${lead.id}.pdf`,
-      );
-      await this.call('sendDocument', form);
+      await this.sendDocument(this.config.chatId, lead, pdf, 'pdf');
     } catch {
       // the summary is delivered; the PDF can be rebuilt from the sheet row's params
     }

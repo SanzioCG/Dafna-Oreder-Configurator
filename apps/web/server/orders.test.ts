@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MemoryLeadStore } from './memory';
+import { FakeNotifier, MemoryLeadStore } from './memory';
 import { handleOrders, type OrderRow } from './orders';
 import { headerAuth, usersAuth } from './testAuth';
 import type { LeadRecord } from './types';
@@ -33,6 +33,8 @@ const lead = (id: string, createdAt: string, extra: Partial<LeadRecord> = {}): L
   quantity: 1,
   manager: '',
   assignee: '',
+  price: null,
+  priceList: '',
   ...extra,
 });
 
@@ -95,6 +97,81 @@ describe('D-47 "Buyurtmalar": the applications for signed-in staff', () => {
       deps,
     );
     expect(moved.status).toBe(409);
+  });
+
+  it('founder 2026-12-03: the price the customer saw comes with the application', async () => {
+    const store = new MemoryLeadStore();
+    await store.append(
+      lead('DFN-1', '2026-12-03 10:00:00', { price: 1_438_000, priceList: 'live-1' }),
+    );
+    await store.append(lead('DFN-0', '2026-11-20 10:00:00'));
+    const body = (await (
+      await handleOrders(req('GET'), { store, auth: headerAuth('ok'), sheetUrl: null })
+    ).json()) as { orders: OrderRow[] };
+    expect(body.orders.map((o) => [o.id, o.price, o.priceList])).toEqual([
+      ['DFN-1', 1_438_000, 'live-1'],
+      ['DFN-0', null, ''],
+    ]);
+  });
+});
+
+describe('founder 2026-12-03: the workshop gets the files only when given to production', () => {
+  async function production() {
+    const { store, deps } = await setup();
+    const workshop = new FakeNotifier();
+    return { store, workshop, deps: { ...deps, workshop } };
+  }
+  const toProduction = (managerNote?: string) =>
+    req('POST', {
+      ref: 2,
+      id: 'DFN-1',
+      status: 'Ishlab chiqarishga berildi',
+      ...(managerNote ? { managerNote } : {}),
+    });
+
+  it('"Ishlab chiqarishga berildi" sends the application (with the new note) first, then saves', async () => {
+    const { store, workshop, deps } = await production();
+    const r = await handleOrders(toProduction('Eni 10 sm kengroq'), deps);
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { workshop?: string }).workshop).toBe('sent');
+    expect(workshop.workshop).toHaveLength(1);
+    expect(workshop.workshop[0]!.by).toBe('Test');
+    expect(workshop.workshop[0]!.lead).toMatchObject({
+      id: 'DFN-1',
+      managerNote: 'Eni 10 sm kengroq',
+    });
+    expect(store.rows[0]).toMatchObject({ status: 'Ishlab chiqarishga berildi' });
+  });
+
+  it('any other status, or saving it again, sends nothing', async () => {
+    const { workshop, deps } = await production();
+    for (const status of ["Qo'ng'iroq qilindi", 'Tasdiqlandi', 'Bekor qilindi']) {
+      const r = await handleOrders(req('POST', { ref: 2, id: 'DFN-1', status }), deps);
+      expect((await r.json()) as object).not.toHaveProperty('workshop');
+    }
+    await handleOrders(toProduction(), deps);
+    await handleOrders(toProduction(), deps);
+    await handleOrders(req('POST', { ref: 2, id: 'DFN-1', managerNote: 'Tayyor' }), deps);
+    expect(workshop.workshop).toHaveLength(1);
+  });
+
+  it('a failed send changes nothing and says so (the office chooses the status again)', async () => {
+    const { store, workshop, deps } = await production();
+    workshop.failing = true;
+    const r = await handleOrders(toProduction('Izoh'), deps);
+    expect(r.status).toBe(502);
+    expect(((await r.json()) as { error: { code: string } }).error.code).toBe('workshop_failed');
+    expect(store.rows[0]).toMatchObject({ status: 'Yangi', managerNote: '' });
+    workshop.failing = false;
+    expect((await handleOrders(toProduction('Izoh'), deps)).status).toBe(200);
+    expect(workshop.workshop).toHaveLength(1);
+  });
+
+  it('no Telegram (dev): the status changes and the answer says nothing was sent', async () => {
+    const { store, deps } = await setup();
+    const r = await handleOrders(toProduction(), deps);
+    expect(((await r.json()) as { workshop?: string }).workshop).toBe('off');
+    expect(store.rows[0]!.status).toBe('Ishlab chiqarishga berildi');
   });
 });
 

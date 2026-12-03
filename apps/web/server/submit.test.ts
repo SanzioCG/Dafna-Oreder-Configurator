@@ -1,5 +1,12 @@
 // @vitest-environment node
-import { defaultParams, deskTemplate, pedestalTemplate, wardrobeTemplate } from '@dafna/engine';
+import {
+  currentTemplate,
+  defaultParams,
+  deskTemplate,
+  pedestalTemplate,
+  priceListDemo,
+  wardrobeTemplate,
+} from '@dafna/engine';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SubmitRequest } from '../src/lead/api';
 import { HEADERS, leadToRow, rowToLead } from './columns';
@@ -8,6 +15,7 @@ import { FakeNotifier, MemoryLeadStore } from './memory';
 import { RateLimiter } from './rateLimit';
 import { retryNotifications } from './retry';
 import { assemblyPath } from './assemblyLink';
+import { CachedPrices, MemoryPriceStore, handleQuote } from './prices';
 import { handleSubmit, type SubmitDeps } from './submit';
 import { MAX_TELEGRAM_ATTEMPTS } from './types';
 
@@ -126,6 +134,9 @@ describe('sheet row mapping', () => {
       // D-47: who changed the status on the manager page
       'Menejer',
       "Mas'ul",
+      // founder 2026-12-03: the price the customer saw, and its price list
+      "Narx, so'm",
+      'Narxlar',
     ]);
   });
 
@@ -434,6 +445,69 @@ describe('D-25 several products in one order', () => {
       orderItem: '',
       quantity: 1,
     });
+  });
+});
+
+describe('founder 2026-12-03: the application keeps the price the customer saw', () => {
+  const lines = (): NonNullable<SubmitRequest['items']> => [
+    {
+      product: 'modest-office',
+      params: defaultParams(currentTemplate('modest-office')!),
+      quantity: 2,
+    },
+    { product: 'modest-desk', params: defaultParams(currentTemplate('modest-desk')!) },
+  ];
+
+  /** what the review step showed: /api/quote of the whole order */
+  async function quoteOf(prices: CachedPrices, items: NonNullable<SubmitRequest['items']>) {
+    const res = await handleQuote(
+      new Request('https://kiosk.test/api/quote', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: items.map((it) => {
+            const t = currentTemplate(it.product)!;
+            return {
+              templateId: t.templateId,
+              templateVersion: t.templateVersion,
+              params: it.params,
+              quantity: it.quantity ?? 1,
+            };
+          }),
+        }),
+      }),
+      { prices },
+    );
+    return (await res.json()) as { total: number; items: { total: number }[] };
+  }
+
+  it("every product keeps its share of the order's quote (its pieces together) and the list", async () => {
+    const prices = new CachedPrices(new MemoryPriceStore());
+    const res = await handleSubmit(post(body({ items: lines() })), { ...deps, prices });
+    expect(res.status).toBe(200);
+    const quote = await quoteOf(prices, lines());
+    expect(store.rows.map((r) => r.price)).toEqual([
+      quote.items[0]!.total * 2,
+      quote.items[1]!.total,
+    ]);
+    expect(store.rows[0]!.price! + store.rows[1]!.price!).toBe(quote.total);
+    expect(store.rows.map((r) => r.priceList)).toEqual([
+      priceListDemo.priceListVersion,
+      priceListDemo.priceListVersion,
+    ]);
+    // and the sheet row keeps it as a number
+    expect(rowToLead(leadToRow(store.rows[0]!)).price).toBe(quote.items[0]!.total * 2);
+  });
+
+  it('no price list, or one that cannot be read: saved without a price, never refused', async () => {
+    await send(body());
+    expect(store.rows[0]).toMatchObject({ price: null, priceList: '' });
+    const down = { get: () => Promise.reject(new Error('sheets down')) };
+    const res = await handleSubmit(post(body({ idempotencyKey: 'other-key-0123456789' })), {
+      ...deps,
+      prices: down,
+    });
+    expect(res.status).toBe(200);
+    expect(store.rows[1]).toMatchObject({ price: null, priceList: '' });
   });
 });
 

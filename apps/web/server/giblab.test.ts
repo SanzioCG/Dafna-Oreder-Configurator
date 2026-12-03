@@ -35,6 +35,8 @@ const lead = (templateId: string, over: Record<string, unknown> = {}): LeadRecor
     quantity: 1,
     manager: '',
     assignee: '',
+    price: null,
+    priceList: '',
   };
 };
 

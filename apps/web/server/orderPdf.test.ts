@@ -35,6 +35,8 @@ const lead = (templateId: string): LeadRecord => ({
   quantity: 1,
   manager: '',
   assignee: '',
+  price: null,
+  priceList: '',
 });
 
 describe('D-11 order PDF for the workshop', () => {

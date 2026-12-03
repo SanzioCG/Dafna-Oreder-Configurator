@@ -94786,7 +94786,10 @@ var COLUMNS = [
   // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
   { key: "manager", header: "Menejer" },
   // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" }
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
