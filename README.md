@@ -1,12 +1,16 @@
 # Dafna Configurator
 
-A self-service 3D furniture configurator for the touchscreen kiosks in Dafna (EMAN) furniture
-showrooms. A customer picks a product, changes its size, colours, interior and hardware, sees
-it update in real time in 3D, and sends the finished design to the sales team as an
-application, with a PDF of the result.
+A self-service 3D furniture configurator for Dafna (EMAN): a public website, and the same site
+on the touchscreen kiosks in the showrooms (a kiosk is a device opened once with `?kiosk=1`).
+A customer picks a product, then a model of one of Dafna's collections, its size and decor,
+sees it in 3D, and sends an application (one or several products) with a PDF of the result.
+The office works the applications on `/manager` and hands them to the workshop.
 
-Products: **wardrobe** (shkaf), **office pedestal** (ofis tumbasi) and **desk** (stol).
-The UI is in Uzbek and Russian.
+Products: **wardrobe** (shkaf), **office pedestal** (tumba) and **desk** (stol). Each product
+screen lists the models of every collection. The first collection is **MODEST**: fixed models
+read from Dafna's Bazis files, offered in the sizes Dafna drew (ADR-025). The earlier
+parametric Lester templates are off the site; their applications still regenerate. The UI is
+in Uzbek and Russian.
 
 ## Screenshots
 
@@ -19,29 +23,39 @@ The UI is in Uzbek and Russian.
 
 ## What it does
 
-- **Parametric engine.** Each product is a versioned JSON template (parameters, limits,
-  standard sizes, rules) plus a generator. The engine turns parameters into panels with their
-  real dimensions, material, edge banding and grain. A UI-free validator flags
+- **Engine.** Each model is a versioned JSON template plus a generator. The engine turns
+  parameters into panels with their real dimensions, material, edge banding and grain, and
+  lists the hardware. Collection models (`templates/bazis/`, generator `bazis-param-v2`) keep
+  the drawn construction exactly in every offered size; the older parametric templates
+  (wardrobe, pedestal, desk) stay registered for their applications. A UI-free validator flags
   construction and ergonomic problems (GOST and EN 527 / EN 14073 heights and sizes).
+  `tools/bazis` reads a collection's `.b3d` files into model data.
 - **Live 3D.** React Three Fiber renders the generated panels, with a dimension overlay, a
   smart camera and a full-screen 360° presentation.
-- **Two modes.** _Customer mode_ is a simple 4-step flow in plain language, using centimetres
-  and standard sizes only. _Staff mode_ (unlocked by a staff sign-in) shows every
-  parameter, technical warnings and assumptions that production has not yet confirmed.
+- **Two modes.** _Customer mode_ is a short flow in plain language: product → model → size
+  (the model's sizes, in centimetres) → decor → review. _Staff mode_ (`?mode=staff`, unlocked
+  by a staff sign-in) shows every parameter, technical warnings and assumptions that production
+  has not yet confirmed.
 - **Reproducible applications.** An application stores only its parameters and template
   version. Templates are never edited in place: a change is always a new version, and archived
   versions stay loadable. So any old application regenerates the exact same order draft,
   covered by fixture tests (ADR-002, ADR-011).
-- **Submission pipeline.** Serverless functions validate the draft, assign an idempotent
-  application ID, store the lead, notify the sales channel and render a PDF. A cron job
-  retries failed notifications.
-- **Live prices.** The price is computed on the server from a price list a manager keeps on
-  `/manager` (staff sign-in, ADR-024): sheet prices of the boards, edge band, hardware, labour, assembly and
-  the profit %. Customers only ever receive the final number (ADR-016).
-- **Production hand-off.** A bill of materials (boards, edge banding, hardware) and a
-  cutting-list export.
-- **Kiosk details.** On-screen keyboard, idle timeout with session reset, light and dark themes
-  with an automated WCAG contrast test.
+- **Submission pipeline.** A cart holds several products in one order (ADR-019). Serverless
+  functions validate the drafts, assign idempotent application IDs, store the applications
+  in a Google Sheet with the price the customer saw, and send the sales Telegram chat a
+  summary and the order PDF (ADR-011, ADR-026). A cron job retries failed notifications.
+- **Live prices.** The price is computed on the server (all pieces of the order nested
+  together) from a price list a manager keeps on `/manager`: board sheet prices from Dafna's
+  1C (refreshed daily), edge band, hardware, labour, assembly and the profit %. Customers only
+  ever receive the final number (ADR-016, ADR-023).
+- **Manager page.** `/manager` (staff sign-in, roles admin / manager, ADR-024): prices, the 1C
+  catalogue, the collections, staff, and "Buyurtmalar", the applications list with status.
+- **Production hand-off.** A bill of materials, the order PDF and a GibLab cutting file. The
+  workshop's Telegram chat gets them only when the office sets "Ishlab chiqarishga berildi"
+  (ADR-026). The customer gets an assembly-instructions PDF through a signed QR link.
+- **Kiosk details.** On-screen keyboard on the contact form. Only on a kiosk device: idle
+  timeout with session reset, touch guards (no page zoom or context menu), dark theme by
+  default. Light and dark themes have an automated WCAG contrast test.
 
 ## Architecture
 
@@ -60,6 +74,9 @@ flowchart LR
   subgraph server["apps/web/server → api/*.js (Vercel Functions)"]
     SUB["/api/submit"] --> PDF[PDF]
     SUB --> STORE[Lead store + notification]
+    Q["/api/quote (price)"]
+    ORD["/api/orders (manager list, workshop hand-off)"]
+    MGR["/api/manager, /api/catalog, /api/erp (1C, daily cron)"]
     RT["/api/retry-telegram (cron)"]
     AUTH["/api/auth (staff sign-in)"]
     ASM["/api/assembly"]
@@ -76,6 +93,7 @@ flowchart LR
 | `apps/web/server`   | Serverless handlers (TypeScript) and their tests                               |
 | `apps/web/api`      | Generated, self-contained function bundles (see below)                         |
 | `docs/adr`          | Architecture decision records                                                  |
+| `tools/bazis`       | Python reader of Dafna's Bazis (`.b3d`) files, run by hand (ADR-025)           |
 | `scripts/check.ps1` | Quality gate                                                                   |
 
 The server code is bundled by `apps/web/scripts/build-api.mjs` (esbuild) into
