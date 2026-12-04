@@ -60,6 +60,17 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
       firstName: 'Malika',
       price: 1_438_000,
       priceList: 'live-2026-12-01 14:03',
+      // ADR-026 update: a collection model's application can be changed on the phone
+      choice: {
+        templateId: 'modest-office',
+        values: {
+          width: 720,
+          depth: 350,
+          height: 1800,
+          shelves: 4,
+          decor: 'ldsp_kashemir_5981_16',
+        },
+      },
     }),
     order('DFN-251101-BBBB', '2026-11-01 09:00:00', 2, {
       product: 'Stol',
@@ -97,6 +108,32 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
         const o = orders.find((x) => x.ref === Number(b!.ref) && x.id === b!.id);
         if (!o)
           return new Response(JSON.stringify({ error: { code: 'row_moved' } }), { status: 409 });
+        // ADR-026 update: the product changed on the phone (the server's check simplified)
+        const edit = (
+          b as unknown as { edit?: { values: Record<string, number>; quantity: number } }
+        ).edit;
+        if (edit) {
+          if (edit.values.width === 600)
+            return new Response(JSON.stringify({ error: { code: 'invalid_configuration' } }), {
+              status: 422,
+            });
+          o.original ??= {
+            sizeMm: o.sizeMm,
+            corpus: o.corpus,
+            quantity: o.quantity,
+            price: o.price,
+            priceList: o.priceList,
+          };
+          Object.assign(o, {
+            choice: { ...o.choice!, values: { ...o.choice!.values, ...edit.values } },
+            quantity: edit.quantity,
+            sizeMm: `${edit.values.width} × 350 × 1800`,
+            price: 1_600_000,
+            edited: '2026-12-04 12:30:00 · Aziz',
+            manager: me.name,
+          });
+          return new Response(JSON.stringify({ order: o }));
+        }
         const toWorkshop = b!.status === 'Ishlab chiqarishga berildi' && o.status !== b!.status;
         if (toWorkshop && workshopDown)
           return new Response(JSON.stringify({ error: { code: 'workshop_failed' } }), {
@@ -635,6 +672,73 @@ describe('founder 2026-12-03: the price the customer saw and the hand-off to the
     fireEvent.click(screen.getByTestId('order-save'));
     expect((await screen.findByRole('alert')).textContent).toContain("Sexga yuborib bo'lmadi");
     expect(screen.getByTestId('orders-row-DFN-251101-BBBB').textContent).toContain('Tasdiqlandi');
+  });
+});
+
+describe('ADR-026 update: the office changes the product agreed on the phone', () => {
+  const open = async (id: string) => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    fireEvent.click(await screen.findByTestId('mgr-tab-orders'));
+    fireEvent.click(await screen.findByTestId(`orders-row-${id}`));
+    return api;
+  };
+
+  it("a collection model's choices: what the site sells, saved and priced again", async () => {
+    const api = await open('DFN-251125-AAAA');
+    fireEvent.click(screen.getByTestId('order-edit-open'));
+    const width = screen.getByTestId('order-edit-width') as HTMLSelectElement;
+    expect([...width.options].map((o) => o.value)).toEqual(['600', '720', '800']);
+    expect(screen.getByTestId('order-edit-shelves')).toBeTruthy();
+    expect(screen.queryByTestId('order-edit-drawers')).toBeNull();
+    expect(
+      [...(screen.getByTestId('order-edit-decor') as HTMLSelectElement).options].length,
+    ).toBeGreaterThan(1);
+    expect((screen.getByTestId('order-edit-save') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(width, { target: { value: '800' } });
+    fireEvent.change(screen.getByTestId('order-edit-quantity'), { target: { value: '2' } });
+    fireEvent.click(screen.getByTestId('order-edit-save'));
+    expect((await screen.findByTestId('order-edit-done')).textContent).toContain(
+      "2 × 800 000 = 1 600 000 so'm",
+    );
+    const post = api.calls.filter((c) => c.url === '/api/orders' && c.method === 'POST').at(-1)!;
+    expect(post.body).toEqual({
+      ref: 3,
+      id: 'DFN-251125-AAAA',
+      edit: {
+        values: {
+          width: 800,
+          depth: 350,
+          height: 1800,
+          shelves: 4,
+          decor: 'ldsp_kashemir_5981_16',
+        },
+        quantity: 2,
+      },
+    });
+    const drawer = screen.getByTestId('order-drawer').textContent;
+    expect(drawer).toContain("Mahsulot o'zgartirildi2026-12-04 12:30:00 · Aziz");
+    expect(drawer).toContain('Mijoz yuborgan');
+    expect(drawer).toContain("1 438 000 so'm");
+  });
+
+  it('a refused change says why and keeps the editor open', async () => {
+    await open('DFN-251125-AAAA');
+    fireEvent.click(screen.getByTestId('order-edit-open'));
+    fireEvent.change(screen.getByTestId('order-edit-width'), { target: { value: '600' } });
+    fireEvent.click(screen.getByTestId('order-edit-save'));
+    expect((await screen.findByRole('alert')).textContent).toContain('boshqa o');
+    expect(screen.getByTestId('order-edit')).toBeTruthy();
+  });
+
+  it('an application without choices (an old model) has no change button', async () => {
+    await open('DFN-251101-BBBB');
+    expect(screen.queryByTestId('order-edit-open')).toBeNull();
   });
 });
 

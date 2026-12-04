@@ -14,6 +14,7 @@ import {
 import type { Role } from '../auth/staffSession';
 import { Button } from '../ui/Button';
 import { money } from './model';
+import { OrderEditor } from './OrderEditor';
 import {
   ORDER_STATUSES,
   PRODUCTION_STATUS,
@@ -563,6 +564,11 @@ function OrderDrawer({
   const [saved, setSaved] = useState(false);
   /** founder 2026-12-03: what the last save did with the workshop */
   const [workshop, setWorkshop] = useState<WorkshopOutcome>(undefined);
+  /** ADR-026 update: the product's choices open for a change agreed on the phone */
+  const [editing, setEditing] = useState(false);
+  const [edited, setEdited] = useState(false);
+  const choice = order.choice;
+  const canEdit = choice !== undefined && order.status !== PRODUCTION_STATUS;
   const changed =
     status !== order.status || note !== order.managerNote || assignee !== order.assignee;
   /** this save gives the application to production: its files go to the workshop */
@@ -608,6 +614,25 @@ function OrderDrawer({
           : 'Kutilmoqda',
     ],
     ['Oxirgi o‘zgartirgan', order.manager || '—'],
+    // ADR-026 update: changed on the phone - and what the customer sent
+    ...(order.edited
+      ? ([
+          ["Mahsulot o'zgartirildi", order.edited],
+          [
+            'Mijoz yuborgan',
+            [
+              order.original?.sizeMm,
+              order.original?.corpus,
+              order.original && order.original.quantity > 1
+                ? `${order.original.quantity} dona`
+                : '',
+              order.original ? (orderPrice(order.original) ?? 'narxsiz') : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          ],
+        ] as [string, string][])
+      : []),
   ];
 
   return (
@@ -636,6 +661,36 @@ function OrderDrawer({
               </div>
             ))}
           </dl>
+          {canEdit && !editing && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditing(true);
+                setEdited(false);
+              }}
+              data-testid="order-edit-open"
+            >
+              Mahsulotni o&apos;zgartirish
+            </Button>
+          )}
+          {canEdit && editing && choice && (
+            <OrderEditor
+              order={{ ...order, choice }}
+              fetchImpl={fetchImpl}
+              onCancel={() => setEditing(false)}
+              onSaved={(o) => {
+                setEditing(false);
+                setEdited(true);
+                onSaved(o);
+              }}
+            />
+          )}
+          {edited && (
+            <p className="mgr-note" role="status" data-testid="order-edit-done">
+              Mahsulot o&apos;zgartirildi, narx qayta hisoblandi:{' '}
+              {orderPrice(order) ?? 'narx hisoblanmadi'}
+            </p>
+          )}
           {order.pdfPath && (
             <a
               className="btn btn-secondary"

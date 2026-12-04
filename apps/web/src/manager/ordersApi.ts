@@ -49,6 +49,18 @@ export interface OrderRow {
   priceList: string;
   /** the customer's assembly instructions PDF */
   pdfPath?: string;
+  /** ADR-026 update: who changed the product on the phone, and when ('' = as sent) */
+  edited?: string;
+  /** ADR-026 update: the application as the customer sent it (after a change) */
+  original?: {
+    sizeMm: string;
+    corpus: string;
+    quantity: number;
+    price: number | null;
+    priceList: string;
+  };
+  /** ADR-026 update: a collection model's current choices (absent = it cannot be changed here) */
+  choice?: { templateId: string; values: Record<string, number | string> };
 }
 
 /** the status that sends the application's files to the workshop (server PRODUCTION_STATUS) */
@@ -139,6 +151,22 @@ export const updateOrder = (
     fetchImpl,
   );
 
+/**
+ * ADR-026 update: the product as agreed with the customer on the phone (a collection model's
+ * sizes, shelves / drawers, decor and count). The server checks it, prices the order again and
+ * keeps what the customer sent.
+ */
+export const editOrder = (
+  row: Pick<OrderRow, 'ref' | 'id'>,
+  edit: { values: Record<string, number | string>; quantity: number },
+  fetchImpl?: typeof fetch,
+) =>
+  call<OrderRow>(
+    { method: 'POST', body: { ref: row.ref, id: row.id, edit } },
+    (d) => (d.order ? (d.order as OrderRow) : undefined),
+    fetchImpl,
+  );
+
 export const ORDER_ERRORS: Record<string, string> = {
   unauthorized: 'Sessiya tugagan: qaytadan kiring',
   row_moved:
@@ -150,6 +178,10 @@ export const ORDER_ERRORS: Record<string, string> = {
   server_misconfigured: 'Google Sheet ulanmagan (Vercel sozlamalari)',
   workshop_failed:
     "Sexga yuborib bo'lmadi (Telegram): holat o'zgarmadi. Birozdan keyin qaytadan saqlang",
+  in_production: "Ariza sexga berilgan: endi o'zgartirib bo'lmaydi (sex bilan gaplashing)",
+  not_editable: "Bu arizani bu yerda o'zgartirib bo'lmaydi (eski model)",
+  invalid_configuration: "Bu tanlov bilan buyurtma qilib bo'lmaydi: boshqa o'lcham tanlang",
+  invalid_request: "So'rov noto'g'ri: sahifani yangilab, qaytadan urinib ko'ring",
   network: "Server bilan bog'lanib bo'lmadi. Qaytadan urinib ko'ring",
 };
 export const orderError = (code: string) => ORDER_ERRORS[code] ?? ORDER_ERRORS.network!;
