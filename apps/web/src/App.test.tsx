@@ -86,7 +86,7 @@ const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 
 /**
  * Renders the app and picks a collection model (ADR-025 M-2: a product's screen lists its
- * collections' models; default Garderob MODEST, sizes 55 × 40 × 180 / 55 × 40 × 140 sm).
+ * collections' models; default Garderob MODEST, sizes 50 × 40 × 183 / 50 × 40 × 220 sm, founder 2026-12-04).
  */
 function renderApp(model = 'modest-wardrobe', product = 'wardrobe') {
   const r = render(<App />);
@@ -115,8 +115,8 @@ const chips = (labelKey: 'param.width' | 'param.depth' | 'param.height') =>
 const pick = (labelKey: 'param.width' | 'param.depth' | 'param.height', label: string) =>
   fireEvent.click(within(row(labelKey)).getByRole('radio', { name: label }));
 /** the 140 high wardrobe */
-const pickSmall = () => pick('param.height', '140 sm');
-const SMALL = '55 × 40 × 140 sm';
+const pickTall = () => pick('param.height', '220 sm');
+const TALL = '50 × 40 × 220 sm';
 
 // ---------------------------------------------------------------------------------------------
 
@@ -164,16 +164,16 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     ]);
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
     expect([...document.querySelectorAll('.model-width')].map((e) => e.textContent)).toEqual([
-      '50–60 sm',
-      '60–80 sm',
-      '60–80 sm',
+      '50–100 sm',
+      '50–100 sm',
+      '50–100 sm',
       '80–100 sm',
     ]);
     expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
-      "27 ta o'lcham",
-      "27 ta o'lcham",
-      "9 ta o'lcham",
-      "27 ta o'lcham",
+      "150 ta o'lcham",
+      "150 ta o'lcham",
+      "150 ta o'lcham",
+      "75 ta o'lcham",
     ]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
@@ -184,7 +184,7 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     expect(tab(uz['step.size']).getAttribute('aria-current')).toBe('step');
     expect([stub().dataset.width, stub().dataset.height, stub().dataset.depth]).toEqual([
       '800',
-      '1800',
+      '1830',
       '400',
     ]);
   });
@@ -202,22 +202,29 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
 });
 
 describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-12-01)', () => {
-  it('the wardrobe: Kenglik 50 / 55 / 60, Chuqurlik 40 / 45 / 50, Balandlik 140 / 180 / 200', () => {
+  it('the wardrobe (founder 2026-12-04): Kenglik 50-100, Chuqurlik 40-60, Balandlik 183-220', () => {
     renderApp();
     expect(chips('param.width')).toEqual([
-      ['50 sm', 'false'],
-      ['55 sm', 'true'],
+      ['50 sm', 'true'],
       ['60 sm', 'false'],
+      ['70 sm', 'false'],
+      ['80 sm', 'false'],
+      ['90 sm', 'false'],
+      ['100 sm', 'false'],
     ]);
     expect(chips('param.depth')).toEqual([
       ['40 sm', 'true'],
       ['45 sm', 'false'],
       ['50 sm', 'false'],
+      ['55 sm', 'false'],
+      ['60 sm', 'false'],
     ]);
     expect(chips('param.height')).toEqual([
-      ['140 sm', 'false'],
-      ['180 sm', 'true'],
+      ['183 sm', 'true'],
+      ['190 sm', 'false'],
       ['200 sm', 'false'],
+      ['210 sm', 'false'],
+      ['220 sm', 'false'],
     ]);
     // the rows in this order: width, depth, height
     expect(
@@ -225,20 +232,20 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
         e.getAttribute('data-param'),
       ),
     ).toEqual(['width', 'depth', 'height']);
-    pickSmall();
-    expect(stub().dataset.height).toBe('1400');
-    expect(screen.getByTestId('summary').textContent).toContain(SMALL);
+    pickTall();
+    expect(stub().dataset.height).toBe('2200');
+    expect(screen.getByTestId('summary').textContent).toContain(TALL);
     // a chip changes that dimension only
     pick('param.width', '60 sm');
     pick('param.depth', '50 sm');
     expect([stub().dataset.width, stub().dataset.depth, stub().dataset.height]).toEqual([
       '600',
       '500',
-      '1400',
+      '2200',
     ]);
   });
 
-  it('the desk: 5 widths, 4 depths (46,5 as Dafna draws it), 75 high', () => {
+  it('the desk: 5 widths, 4 depths (46,5 as Dafna draws it), 70 / 75 / 80 / 85 high', () => {
     renderApp('modest-desk', 'desk');
     expect(chips('param.width').map(([v]) => v)).toEqual([
       '80 sm',
@@ -253,7 +260,12 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
       ['60 sm', 'true'],
       ['70 sm', 'false'],
     ]);
-    expect(chips('param.height')).toEqual([['75 sm', 'true']]);
+    expect(chips('param.height')).toEqual([
+      ['70 sm', 'false'],
+      ['75 sm', 'true'],
+      ['80 sm', 'false'],
+      ['85 sm', 'false'],
+    ]);
     pick('param.width', '160 sm');
     pick('param.depth', '46,5 sm');
     expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1600', '465']);
@@ -337,12 +349,12 @@ describe('customer words', () => {
 describe('units', () => {
   it('customer overlay in whole sm, staff in mm', () => {
     renderApp();
-    expect(document.querySelector('[data-dim="width"]')?.textContent).toBe('55 sm');
-    expect(screen.getByTestId('summary').textContent).toContain('55 × 40 × 180 sm');
+    expect(document.querySelector('[data-dim="width"]')?.textContent).toBe('50 sm');
+    expect(screen.getByTestId('summary').textContent).toContain('50 × 40 × 183 sm');
     cleanup();
     renderStaff();
-    expect(document.querySelector('[data-dim="width"]')?.textContent).toBe('550 mm');
-    expect(screen.getByTestId('summary').textContent).toContain('550 × 400 × 1800 mm');
+    expect(document.querySelector('[data-dim="width"]')?.textContent).toBe('500 mm');
+    expect(screen.getByTestId('summary').textContent).toContain('500 × 400 × 1830 mm');
   });
 });
 
@@ -367,14 +379,14 @@ describe('global customer actions', () => {
     window.addEventListener('dafna:consultant-request', on);
     try {
       renderApp();
-      pickSmall();
+      pickTall();
       fireEvent.click(screen.getByRole('button', { name: uz['consultant.call'] }));
       expect(events).toHaveLength(1);
       const dialog = screen.getByRole('dialog', { name: uz['consultant.call'] });
       expect(dialog.textContent).toContain('1408');
       fireEvent.click(within(dialog).getByRole('button', { name: uz['consultant.close'] }));
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(stub().dataset.height).toBe('1400');
+      expect(stub().dataset.height).toBe('2200');
     } finally {
       window.removeEventListener('dafna:consultant-request', on);
     }
@@ -390,22 +402,22 @@ describe('theme', () => {
   it('customer: Dark by default; Light / Dark switch available, configuration kept', () => {
     renderApp();
     expect(document.documentElement.dataset.theme).toBe('dark');
-    pickSmall();
+    pickTall();
     fireEvent.click(screen.getByRole('button', { name: uz['theme.dark'] }));
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(stub().dataset.height).toBe('1400');
+    expect(stub().dataset.height).toBe('2200');
     expect(tab(uz['step.size']).getAttribute('aria-current')).toBe('step');
   });
 
   it('staff switch keeps the configuration; logo swaps', () => {
     renderStaff();
     const logo = () => screen.getByAltText(uz['app.brand']).getAttribute('src') ?? '';
-    pick('param.height', '1400 mm');
+    pick('param.height', '2200 mm');
     expect(logo()).toMatch(/dafna-logo-white\.svg$/);
     fireEvent.click(screen.getByRole('button', { name: uz['theme.dark'] }));
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(logo()).toMatch(/dafna-logo\.svg$/);
-    expect(stub().dataset.height).toBe('1400');
+    expect(stub().dataset.height).toBe('2200');
   });
 });
 
@@ -463,14 +475,14 @@ describe('presentation and flow', () => {
 
   it('the review pill opens the presentation; edit returns to the last step (Rang) with nothing lost', () => {
     renderApp();
-    pickSmall();
+    pickTall();
     fireEvent.click(tab(uz['step.review']));
     expect(flow()).toBe('presentation');
     fireEvent.click(skip() as HTMLElement);
     fireEvent.click(screen.getByRole('button', { name: uz['present.edit'] }));
     expect(flow()).toBe('configurator');
     expect(tab(uz['step.color']).getAttribute('aria-current')).toBe('step');
-    expect(stub().dataset.height).toBe('1400');
+    expect(stub().dataset.height).toBe('2200');
   });
 
   it('same configuration again: no animation; after an edit: short version', () => {
@@ -482,7 +494,7 @@ describe('presentation and flow', () => {
     expect(stub().dataset.reveal).toBe('none');
     fireEvent.click(screen.getByRole('button', { name: uz['present.edit'] }));
     fireEvent.click(tab(uz['step.size']));
-    pickSmall();
+    pickTall();
     fireEvent.click(tab(uz['step.review']));
     expect(stub().dataset.reveal).toBe('short');
   });
@@ -515,7 +527,7 @@ describe('presentation — designer final (D-4)', () => {
     expect(head.textContent).toContain(uz['present.subtitle']);
     // D-5: overall size (sm) next to the decor
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '55 × 40 × 180 sm · Rang: Kashemir',
+      '50 × 40 × 183 sm · Rang: Kashemir',
     );
   });
 
@@ -546,7 +558,7 @@ describe('presentation — designer final (D-4)', () => {
     renderStaff();
     fireEvent.click(tab(uz['step.review']));
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '550 × 400 × 1800 mm · Rang: Kashemir',
+      '500 × 400 × 1830 mm · Rang: Kashemir',
     );
   });
 });

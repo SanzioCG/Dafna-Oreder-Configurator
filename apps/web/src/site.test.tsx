@@ -79,7 +79,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     // ADR-025: a collection model - the model, its size, its decor and its own mechanisms
     expect(specs).toEqual([
       [uz['summary.model'], 'Garderob MODEST'],
-      [uz['summary.size'], '55 × 40 × 180 sm'],
+      [uz['summary.size'], '50 × 40 × 183 sm'],
       [uz['param.decor'], 'Kashemir'],
       [uz['summary.mechanisms'], 'Samet Master 18 mm — 4 ta'],
     ]);

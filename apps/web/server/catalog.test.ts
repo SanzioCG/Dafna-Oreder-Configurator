@@ -320,7 +320,7 @@ describe("founder 2026-12-01: a collection's lists in the catalogue", () => {
       ok: false,
       field: 'collections.MODEST.decors',
     });
-    expect(bad({ MODEST: { sizes: { 'modest-office': { width: [600, 950] } } } })).toEqual({
+    expect(bad({ MODEST: { sizes: { 'modest-office': { width: [600, 1050] } } } })).toEqual({
       ok: false,
       field: 'collections.MODEST.sizes.modest-office.width',
     });

@@ -54,11 +54,11 @@ const typeKeys = (text: string) => [...text].forEach((ch) => key(ch));
 const field = (id: string) => document.getElementById(`contact-${id}`) as HTMLInputElement;
 const submitBtn = () => screen.getByTestId('contact-submit') as HTMLButtonElement;
 const next = () => fireEvent.click(screen.getByTestId('kb-next'));
-/** ADR-025: a collection model's drawn size (Garderob MODEST: 180 or 140 high) */
-const pickSmall = () =>
+/** founder 2026-12-04: Garderob MODEST is sold 183-220 high (183 by default) */
+const pickTall = () =>
   fireEvent.click(
     within(screen.getByRole('radiogroup', { name: uz['param.height'] })).getByRole('radio', {
-      name: '140 sm',
+      name: '220 sm',
     }),
   );
 const pickModel = (product: string, model: string) => {
@@ -140,7 +140,7 @@ describe('D-5 contact screen', () => {
     expect(String(body.idempotencyKey).length).toBeGreaterThanOrEqual(16);
     expect(body.product).toBe('modest-wardrobe');
     // founder 2026-12-01: each dimension a parameter of its own
-    expect(body.params).toMatchObject({ width: 550, depth: 400, height: 1800 });
+    expect(body.params).toMatchObject({ width: 500, depth: 400, height: 1830 });
     expect(body.website).toBeUndefined(); // honeypot stays empty
     expect(JSON.stringify(body)).not.toMatch(/TOKEN|private_key|SHEET/i);
     expect(flow()).toBe('submitted');
@@ -148,7 +148,7 @@ describe('D-5 contact screen', () => {
     expect(screen.getByText(uz['submitted.title'])).toBeTruthy();
     expect(screen.getByText(uz['submitted.text'])).toBeTruthy();
     expect(screen.getByTestId('submitted-summary').textContent).toBe(
-      '55 × 40 × 180 sm · Rang: Kashemir',
+      '50 × 40 × 183 sm · Rang: Kashemir',
     );
   });
 
@@ -195,12 +195,12 @@ describe('D-5 contact screen', () => {
 
   it('"Konfiguratsiyaga qaytish": back to the presentation, nothing lost', () => {
     start();
-    pickSmall();
+    pickTall();
     toContact();
     fireEvent.click(screen.getByTestId('contact-back'));
     expect(flow()).toBe('ready_to_confirm');
     fireEvent.click(screen.getByRole('button', { name: uz['present.edit'] }));
-    expect(stub().dataset.height).toBe('1400');
+    expect(stub().dataset.height).toBe('2200');
   });
 });
 
@@ -210,7 +210,7 @@ describe('D-5 session reset', () => {
     start();
     fireEvent.click(screen.getByTestId('theme-toggle')); // customer picks Light
     expect(document.documentElement.dataset.theme).toBe('light');
-    pickSmall();
+    pickTall();
     toContact();
     fillValid();
     await act(async () => fireEvent.click(submitBtn()));
@@ -220,7 +220,7 @@ describe('D-5 session reset', () => {
     expect(window.localStorage.getItem('dafna.theme')).toBeNull();
     expect(screen.queryByTestId('contact-screen')).toBeNull();
     pickModel('wardrobe', 'Garderob MODEST');
-    expect(stub().dataset.height).toBe('1800');
+    expect(stub().dataset.height).toBe('1830');
   });
 
   it('the 45 s countdown also resets the session, language back to uz', async () => {
@@ -322,13 +322,13 @@ describe('D-25 several products in one order (cart)', () => {
 
   it('"O\'zgartirish" puts the product back into the configurator; removing the last closes', () => {
     start();
-    pickSmall();
+    pickTall();
     toPresentation();
     fireEvent.click(screen.getByTestId('cart-add'));
     pickDesk();
     fireEvent.click(screen.getByTestId('cart-button'));
     fireEvent.click(screen.getByRole('button', { name: uz['cart.edit'] }));
-    expect(stub().dataset.height).toBe('1400');
+    expect(stub().dataset.height).toBe('2200');
     expect(screen.queryByTestId('cart-button')).toBeNull();
   });
 });

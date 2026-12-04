@@ -303,7 +303,8 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
         product: 'Ofis shkafi MODEST',
         templateId: 'modest-office',
         templateVersion: office.templateVersion,
-        paramsJson: paramsOf(office, { width: 720, shelves: 4 }),
+        // sent before 2026-12-04: 35 cm deep and 180 cm high are no longer sold
+        paramsJson: paramsOf(office, { width: 720, depth: 350, height: 1800, shelves: 4 }),
         sizeMm: '720 × 350 × 1800',
         corpus: 'Kashemir',
         price: 1_000_000,
@@ -385,6 +386,9 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
     expect(((await bad.json()) as { error: { issues: string[] } }).error.issues).toContain(
       'NON_STANDARD_SIZE',
     );
+    // founder 2026-12-04: the sizes it was sold in stay (35 cm deep), not another unsold one
+    const unsold = await handleOrders(edit({ depth: 360 }), deps);
+    expect(unsold.status).toBe(422);
     expect((await handleOrders(edit({ drawers: 3 }), deps)).status).toBe(400);
     expect((await handleOrders(edit({ legs: 'x' }), deps)).status).toBe(400);
     expect((await handleOrders(edit({ width: 800 }, 0), deps)).status).toBe(400);

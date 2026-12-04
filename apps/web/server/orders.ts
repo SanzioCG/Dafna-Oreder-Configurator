@@ -367,7 +367,8 @@ async function editProduct(
       return json(400, { error: { code: 'invalid_request' } });
     patchValues[key] = v;
   }
-  const checked = checkConfiguration(template, { ...stored, ...patchValues });
+  // a size the application was sold in stays allowed (the editor offers it), even unsold now
+  const checked = checkConfiguration(template, { ...stored, ...patchValues }, stored);
   if (checked.codes.length > 0 || !checked.result.dimensions)
     return json(422, {
       error: { code: 'invalid_configuration', issues: [...new Set(checked.codes)] },

@@ -53,14 +53,15 @@ describe("ADR-025 M-2: what the site sells - the collections' models per product
 
   it('founder 2026-12-01: the size options and how many combinations a model has', () => {
     const office = templateFor('modest-office');
+    // founder 2026-12-04
     expect(sizeOptions(office)).toEqual({
-      width: [600, 720, 800],
-      depth: [350, 400, 450],
-      height: [1400, 1800, 2000],
+      width: [500, 600, 700, 800, 900, 1000],
+      depth: [400, 450, 500, 550, 600],
+      height: [1830, 1900, 2000, 2100, 2200],
     });
-    expect(sizeCount(office)).toBe(27);
+    expect(sizeCount(office)).toBe(150);
     expect(optionsOf(office, 'shelves')).toEqual([3, 4, 5]);
     expect(optionsOf(templateFor('modest-pedestal-3'), 'drawers')).toEqual([2, 3, 4]);
-    expect(sizeCount(templateFor('modest-desk'))).toBe(20);
+    expect(sizeCount(templateFor('modest-desk'))).toBe(80);
   });
 });

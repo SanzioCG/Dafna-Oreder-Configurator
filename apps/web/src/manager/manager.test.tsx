@@ -718,7 +718,16 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     const api = await open('DFN-251125-AAAA');
     fireEvent.click(screen.getByTestId('order-edit-open'));
     const width = screen.getByTestId('order-edit-width') as HTMLSelectElement;
-    expect([...width.options].map((o) => o.value)).toEqual(['600', '720', '800']);
+    // what the site sells (founder 2026-12-04), the size it was sold in first
+    expect([...width.options].map((o) => o.value)).toEqual([
+      '720',
+      '500',
+      '600',
+      '700',
+      '800',
+      '900',
+      '1000',
+    ]);
     expect(screen.getByTestId('order-edit-shelves')).toBeTruthy();
     expect(screen.queryByTestId('order-edit-drawers')).toBeNull();
     expect(
@@ -976,21 +985,21 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.click(screen.getByTestId('mgr-path-1'));
     expect(folder('MODEST-hardware').textContent).toContain('1 ta almashtirilgan');
     fireEvent.click(folder('MODEST-sizes'));
-    expect(folder('MODEST-sizes-modest-office').textContent).toContain("27 ta o'lcham");
+    expect(folder('MODEST-sizes-modest-office').textContent).toContain("150 ta o'lcham");
     expect(screen.queryByTestId('mgr-col-model-modest-office')).toBeNull();
     fireEvent.click(folder('MODEST-sizes-modest-office'));
     expect(path()).toBe("KolleksiyalarMODESTO'lchamlarOfis shkafi MODEST");
-    // the office: 90 cm wide added (its range is 50-90 cm); 95 cm is refused
+    // the office: 65 cm wide added (its range is 50-100 cm); 105 cm is refused
     const input = screen.getByTestId('mgr-col-size-input-modest-office-width');
-    fireEvent.change(input, { target: { value: '950' } });
+    fireEvent.change(input, { target: { value: '1050' } });
     expect(
       (screen.getByTestId('mgr-col-size-add-modest-office-width') as HTMLButtonElement).disabled,
     ).toBe(true);
-    fireEvent.change(input, { target: { value: '900' } });
+    fireEvent.change(input, { target: { value: '650' } });
     fireEvent.click(screen.getByTestId('mgr-col-size-add-modest-office-width'));
-    expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('900');
+    expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('650');
     expect(screen.getByTestId('mgr-col-count-modest-office').textContent).toContain(
-      "36 ta o'lcham",
+      "175 ta o'lcham",
     );
     fireEvent.click(screen.getByTestId('mgr-path-back'));
     expect(folder('MODEST-sizes-modest-office').textContent).toContain("o'zgartirilgan");
@@ -1010,7 +1019,7 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
           'egger_u727_st9_16',
         ],
         hardware: { hinge_samet_master_18: 'hinge_samet_master_8' },
-        sizes: { 'modest-office': { width: [600, 720, 800, 900] } },
+        sizes: { 'modest-office': { width: [500, 600, 650, 700, 800, 900, 1000] } },
       },
     });
   });

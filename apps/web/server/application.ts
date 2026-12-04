@@ -34,17 +34,24 @@ export interface CheckedConfiguration {
 /**
  * The engine is the authority: never trust the page's own validation. A configuration a customer
  * could not choose is refused for the office too (the sizes the site sells, D-7: the standard
- * ones; the technologist has not confirmed the rest of the ranges).
+ * ones; the technologist has not confirmed the rest of the ranges). `kept`: an application the
+ * office changes keeps a size it was sold in, even one the site no longer sells (founder
+ * 2026-12-04: the MODEST sizes changed).
  */
-export function checkConfiguration(template: Template, raw: unknown): CheckedConfiguration {
+export function checkConfiguration(
+  template: Template,
+  raw: unknown,
+  kept: Record<string, unknown> = {},
+): CheckedConfiguration {
   const resolved = resolveParams(template, raw);
   const result = generate(template, raw);
   const blocking = [...resolved.issues, ...result.issues].filter(
     (i) => isCustomerBlocking(i) || i.code === 'UNKNOWN_PARAM',
   );
-  const nonStandard = template.parameters.filter(
-    (d) => d.customerValues && !d.customerValues.includes(Number(resolved.params[d.key])),
-  );
+  const nonStandard = template.parameters.filter((d) => {
+    const v = Number(resolved.params[d.key]);
+    return d.customerValues && !d.customerValues.includes(v) && Number(kept[d.key]) !== v;
+  });
   const codes = [
     ...blocking.map((i) => i.code),
     ...(nonStandard.length > 0 ? ['NON_STANDARD_SIZE'] : []),
