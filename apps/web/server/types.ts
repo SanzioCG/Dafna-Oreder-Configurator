@@ -121,6 +121,9 @@ export type ApplicationPatch = Pick<
 /** the status that hands an application to the workshop (its files go to the workshop chat) */
 export const PRODUCTION_STATUS: LeadStatus = 'Ishlab chiqarishga berildi';
 
+/** a cancelled application: ADR-026 update, its product is no longer changed or put back */
+export const CANCELLED_STATUS: LeadStatus = 'Bekor qilindi';
+
 /** founder 2026-12-03: a price computed with the demo list ("sinov narxi") */
 export const isDemoPriceList = (priceList: string) => priceList.startsWith('demo');
 

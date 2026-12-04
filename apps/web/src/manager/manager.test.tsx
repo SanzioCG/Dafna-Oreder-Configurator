@@ -796,6 +796,14 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     expect(screen.getByTestId('order-edit')).toBeTruthy();
   });
 
+  it('a cancelled application has no change button', async () => {
+    await open('DFN-251125-AAAA');
+    fireEvent.change(screen.getByTestId('order-status'), { target: { value: 'Bekor qilindi' } });
+    fireEvent.click(screen.getByTestId('order-save'));
+    await screen.findByText('Jadvalga yozildi');
+    expect(screen.queryByTestId('order-edit-open')).toBeNull();
+  });
+
   it('an application without choices (an old model) has no change button', async () => {
     await open('DFN-251101-BBBB');
     expect(screen.queryByTestId('order-edit-open')).toBeNull();

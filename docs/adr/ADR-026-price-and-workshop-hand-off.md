@@ -78,6 +78,9 @@ quantity}}`; who may change it is who may change the status (D-54: an operator o
   here (`not_editable`).
 - **Never after the hand-off.** Once "Ishlab chiqarishga berildi", the workshop has the files:
   a change is refused (`in_production`) and is agreed with the workshop directly.
+- **Nor once cancelled** (2026-12-04, after the live check): a "Bekor qilindi" application is
+  neither changed nor put back (`cancelled`), and the drawer shows neither button. If the order
+  comes back, the office first sets another status.
 - **Written to the sheet.** The readable columns (O'lcham, Korpus, Eshik, Qismlar, Eshiklar,
   Mahsulot), `params JSON`, `templateVersion` (the current one), `engineVersion`, Soni, Menejer,
   and the price again: the whole order nested together as on submit (cancelled products aside),

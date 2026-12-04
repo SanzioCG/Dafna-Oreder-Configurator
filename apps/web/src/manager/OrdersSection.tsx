@@ -17,6 +17,7 @@ import { money } from './model';
 import { OrderEditor } from './OrderEditor';
 import {
   ORDER_STATUSES,
+  CANCELLED_STATUS,
   PRODUCTION_STATUS,
   customerName,
   listOrders,
@@ -585,7 +586,9 @@ function OrderDrawer({
     onSaved(r.value);
   };
   const choice = order.choice;
-  const canEdit = choice !== undefined && order.status !== PRODUCTION_STATUS;
+  // ADR-026 update: not once given to production, nor once cancelled
+  const canEdit =
+    choice !== undefined && order.status !== PRODUCTION_STATUS && order.status !== CANCELLED_STATUS;
   const changed =
     status !== order.status || note !== order.managerNote || assignee !== order.assignee;
   /** this save gives the application to production: its files go to the workshop */

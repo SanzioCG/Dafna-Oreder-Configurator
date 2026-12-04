@@ -68,6 +68,9 @@ export interface OrderRow {
 /** the status that sends the application's files to the workshop (server PRODUCTION_STATUS) */
 export const PRODUCTION_STATUS = 'Ishlab chiqarishga berildi';
 
+/** ADR-026 update: a cancelled application's product is not changed (server CANCELLED_STATUS) */
+export const CANCELLED_STATUS = 'Bekor qilindi';
+
 /** "1 438 000 so'm", "2 × 719 000 = 1 438 000 so'm"; null: no price kept ("—") */
 export function orderPrice(o: Pick<OrderRow, 'price' | 'priceList' | 'quantity'>): string | null {
   if (o.price === null || o.price === undefined) return null;
@@ -215,6 +218,7 @@ export const ORDER_ERRORS: Record<string, string> = {
   not_editable: "Bu arizani bu yerda o'zgartirib bo'lmaydi (eski model)",
   invalid_configuration: "Bu tanlov bilan buyurtma qilib bo'lmaydi: boshqa o'lcham tanlang",
   invalid_request: "So'rov noto'g'ri: sahifani yangilab, qaytadan urinib ko'ring",
+  cancelled: 'Ariza bekor qilingan: avval boshqa holat tanlang',
   not_edited: "Ariza o'zgartirilmagan: qaytaradigan narsa yo'q",
   network: "Server bilan bog'lanib bo'lmadi. Qaytadan urinib ko'ring",
 };

@@ -98401,6 +98401,7 @@ var LEAD_STATUSES = [
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
 var PRODUCTION_STATUS = "Ishlab chiqarishga berildi";
+var CANCELLED_STATUS = "Bekor qilindi";
 var isDemoPriceList = (priceList) => priceList.startsWith("demo");
 
 // server/sheets.ts
@@ -99767,7 +99768,7 @@ function originalOf(r) {
 }
 function canRevert(r) {
   const o = storedOriginal(r);
-  return o !== null && r.status !== PRODUCTION_STATUS && (o.paramsJson !== r.paramsJson || o.quantity !== r.quantity || o.templateVersion !== r.templateVersion);
+  return o !== null && r.status !== PRODUCTION_STATUS && r.status !== CANCELLED_STATUS && (o.paramsJson !== r.paramsJson || o.quantity !== r.quantity || o.templateVersion !== r.templateVersion);
 }
 var toOrderRow = (r, linkSecret) => ({
   ref: r.ref,
@@ -99879,6 +99880,7 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
+  if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
   const template = editableTemplate(row);
   const stored = template ? storedParams(row) : null;
   if (!template || !stored) return json(409, { error: { code: "not_editable" } });
@@ -99905,7 +99907,7 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
       items.push({ template, params: checked.params, quantity });
       continue;
     }
-    if (r.status === "Bekor qilindi") continue;
+    if (r.status === CANCELLED_STATUS) continue;
     const t4 = currentTemplate(r.templateId || "wardrobe");
     const p = storedParams(r);
     if (t4 && p)
@@ -99960,6 +99962,7 @@ async function revertProduct(ref, id, user, operator, deps2) {
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
+  if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
   const o = storedOriginal(row);
   if (!o) return json(409, { error: { code: "not_edited" } });
   const now = deps2.now?.() ?? /* @__PURE__ */ new Date();

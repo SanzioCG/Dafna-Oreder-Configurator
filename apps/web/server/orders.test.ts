@@ -512,6 +512,21 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
     expect(order.choice!.values).toMatchObject({ width: 720, shelves: 4 });
   });
 
+  it('a cancelled application is neither changed nor put back', async () => {
+    const { store, deps } = await modest();
+    await handleOrders(edit({ width: 800 }), deps);
+    store.rows[0]!.status = 'Bekor qilindi';
+    const before = { ...store.rows[0]! };
+    const changed = await handleOrders(edit({ width: 600 }), deps);
+    expect(changed.status).toBe(409);
+    expect(((await changed.json()) as { error: { code: string } }).error.code).toBe('cancelled');
+    const back = await handleOrders(req('POST', { ref: 2, id: 'DFN-1', revert: true }), deps);
+    expect(((await back.json()) as { error: { code: string } }).error.code).toBe('cancelled');
+    expect(store.rows[0]).toEqual(before);
+    const list = (await (await handleOrders(req('GET'), deps)).json()) as { orders: OrderRow[] };
+    expect(list.orders[0]!.canRevert).toBeUndefined();
+  });
+
   it('never back once given to production', async () => {
     const { store, deps } = await modest();
     await handleOrders(edit({ width: 800 }), deps);
