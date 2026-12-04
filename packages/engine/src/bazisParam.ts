@@ -4,6 +4,7 @@ import { makeIssue, resolveParams } from './params.js';
 import { registerGenerator } from './registry.js';
 import type {
   BazisHardware,
+  BazisParamSpec,
   BazisSize,
   Dimensions,
   GenerateResult,
@@ -15,7 +16,7 @@ import type {
   Template,
 } from './types.js';
 
-export const BAZIS_PARAM_GENERATOR = 'bazis-param-v2';
+export const BAZIS_PARAM_GENERATOR = 'bazis-param-v3';
 
 /** the board a collection model is drawn in; "Kashemir" keeps each model's own drawn board */
 export const KASHEMIR_BOARD = 'ldsp_kashemir_5981_16';
@@ -53,6 +54,8 @@ function fieldsOf(p: Panel): [Field, Field, Field] | null {
 let scale = 1000;
 /** v2: a shelf group keeps each shelf's own construction (keepKinds) */
 let exact = true;
+/** v3: the post, the split door and the open shelves (founder 2026-12-04) */
+let v3 = false;
 const r1 = (v: number) => Math.round(v * scale) / scale;
 
 function extent(p: Panel, axis: number): [number, number] {
@@ -314,6 +317,162 @@ function hardwareFor(
     .filter((h) => h.qty > 0);
 }
 
+/** a shelf banded all round sits on 4 pins; one banded at the front only is screwed (4 confirmats) */
+const onPins = (p: Panel) => Object.values(p.edges).every((e) => e.bandId);
+
+/**
+ * founder 2026-12-04 (bazis-param-v3): the hardware follows the boards the v3 rules add, from the
+ * drawn counts: a handle a door leaf, 4 pins a shelf on pins, 4 confirmats a screwed shelf, the
+ * post joined to the top and the bottom like a side (half the drawn connectors: the drawing joins
+ * two sides at two ends), a pull-out hanger in each compartment.
+ */
+function hardwareV3(
+  x: Wanted,
+  panels: Panel[],
+  perDrawer: Record<string, number>,
+  posted: boolean,
+): BazisHardware[] {
+  const kind = (ref: string) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const count = (list: Panel[], f: (p: Panel) => boolean) => list.filter(f).length;
+  const shelves = (list: Panel[]) => list.filter((p) => p.role === 'shelf');
+  const extraDrawers =
+    count(panels, (p) => p.role === 'drawer_front') -
+    count(x.proto.panels, (p) => p.role === 'drawer_front');
+  const extraDoors =
+    count(panels, (p) => p.role === 'door') - count(x.proto.panels, (p) => p.role === 'door');
+  const extraPinned = count(shelves(panels), onPins) - count(shelves(x.proto.panels), onPins);
+  const extraScrewed =
+    count(shelves(panels), (p) => !onPins(p)) - count(shelves(x.proto.panels), (p) => !onPins(p));
+  const hinges = panels
+    .filter((p) => p.role === 'door')
+    .reduce((n, door) => n + hingeCount(door.widthMm), 0);
+  return x.proto.hardware
+    .map(({ ref, qty }): BazisHardware => {
+      switch (kind(ref)) {
+        case 'hinge':
+        case 'hinge_plate':
+          return { ref, qty: hinges };
+        case 'slide':
+          return { ref, qty: count(panels, (p) => p.role === 'drawer_front') };
+        case 'handle':
+          return { ref, qty: qty + extraDrawers + extraDoors };
+        case 'shelf_pin':
+          return { ref, qty: Math.max(0, qty + 4 * extraPinned) };
+        case 'screw':
+          return {
+            ref,
+            qty: Math.max(0, qty + (perDrawer[ref] ?? 0) * extraDrawers + 4 * extraScrewed),
+          };
+        case 'connector':
+          return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
+        case 'hanger':
+          return { ref, qty: posted ? qty * 2 : qty };
+        default:
+          return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
+      }
+    })
+    .filter((h) => h.qty > 0);
+}
+
+/** v3: the open shelves above a board spread evenly up to the top, one per pitch of height */
+function layoutOpenShelves(panels: Panel[], spec: NonNullable<BazisParamSpec['openShelves']>) {
+  const above = panels.find((p) => p.id === spec.above);
+  const top = panels.find((p) => p.role === 'top');
+  const group = panels.filter((p) => spec.ids.includes(p.id));
+  if (!above || !top || group.length === 0) return panels;
+  const tmpl = group[0]!;
+  const y0 = extent(above, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const t = tmpl.thicknessMm;
+  const count = Math.max(1, Math.round((y1 - y0) / spec.pitchMm) - 1);
+  const gap = (y1 - y0 - count * t) / (count + 1);
+  const taken = new Set(panels.map((p) => p.id));
+  let next = 1;
+  const made = Array.from({ length: count }, (_, i) => {
+    const s = copy(tmpl);
+    if (spec.ids[i]) s.id = spec.ids[i];
+    else {
+      while (taken.has(`shelf-${next}`)) next++;
+      s.id = `shelf-${next}`;
+    }
+    taken.add(s.id);
+    s.position[1] = r1(y0 + (i + 1) * gap + i * t + t / 2);
+    return s;
+  });
+  const at = panels.indexOf(tmpl);
+  const rest = panels.filter((p) => !spec.ids.includes(p.id));
+  rest.splice(Math.min(at, rest.length), 0, ...made);
+  return rest;
+}
+
+/**
+ * v3: one dividing post in the middle, from the bottom to the top (a copy of a side, set back to
+ * the back panel's face like the combined cabinet's drawn post); every shelf it crosses is split
+ * in two, each half keeping the drawn shelf's gap to the side. None when the model has a post.
+ */
+function addPost(panels: Panel[], width: number): boolean {
+  if (panels.some((p) => p.role === 'partition')) return false;
+  const side = panels.find((p) => p.role === 'side');
+  if (!side) return false;
+  const back = panels.find((p) => p.role === 'back');
+  const post = copy(side);
+  post.id = 'partition';
+  post.role = 'partition';
+  post.label = 'Stoyka';
+  const t = extent(side, 0)[1] - extent(side, 0)[0];
+  const lo = width / 2 - t / 2;
+  const hi = width / 2 + t / 2;
+  setExtent(post, 0, lo, hi);
+  if (back) setExtent(post, 2, extent(back, 2)[1], extent(side, 2)[1]);
+  const sides = panels.filter((p) => p.role === 'side').map((p) => extent(p, 0));
+  const inner = (x: number, dir: 1 | -1) =>
+    dir < 0
+      ? Math.max(...sides.map(([, b]) => b).filter((b) => b <= x + 0.5))
+      : Math.min(...sides.map(([a]) => a).filter((a) => a >= x - 0.5));
+  const out: Panel[] = [];
+  for (const p of panels) {
+    const [a, b] = extent(p, 0);
+    if (p.role !== 'shelf' || !(a < lo && b > hi)) {
+      out.push(p);
+      continue;
+    }
+    const left = copy(p);
+    const right = copy(p);
+    left.id = `${p.id}-left`;
+    right.id = `${p.id}-right`;
+    setExtent(left, 0, a, lo - (a - inner(a, -1)));
+    setExtent(right, 0, hi + (inner(b, 1) - b), b);
+    out.push(left, right);
+  }
+  // after the last side, where the combined cabinet's drawn post is
+  const at = out.map((p) => p.role).lastIndexOf('side');
+  out.splice(at + 1, 0, post);
+  panels.length = 0;
+  panels.push(...out);
+  return true;
+}
+
+/** v3: a single door wider than the limit becomes two leaves with the drawn two doors' gap */
+function splitDoor(panels: Panel[], max: number): Panel[] {
+  const doors = panels.filter((p) => p.role === 'door');
+  if (doors.length !== 1) return panels;
+  const door = doors[0]!;
+  const [a, b] = extent(door, 0);
+  if (b - a <= max) return panels;
+  const mid = (a + b) / 2;
+  const one = copy(door);
+  const two = copy(door);
+  one.id = 'door-1';
+  two.id = 'door-2';
+  setExtent(one, 0, a, mid - DOOR_GAP / 2);
+  setExtent(two, 0, mid + DOOR_GAP / 2, b);
+  const at = panels.indexOf(door);
+  return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
+}
+
+/** the gap between two door leaves as Dafna draws it (the office cabinets) */
+const DOOR_GAP = 4;
+
 function generateParam(
   template: Template,
   params: unknown,
@@ -344,6 +503,13 @@ function generateParam(
     panels = layoutShelves(panels, group, x.shelves);
   const protoDrawers = x.proto.panels.filter((p) => p.role === 'drawer_front').length;
   if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
+  // founder 2026-12-04 (v3): the open shelves, the post from 80 cm, a door no wider than 60 cm
+  let posted = false;
+  if (v3) {
+    if (spec.openShelves) panels = layoutOpenShelves(panels, spec.openShelves);
+    if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
+    if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
+  }
 
   // the decor: every 16 mm LDSP part takes it (Kashemir keeps each model's own drawn board)
   const decor = getMaterial(catalog, x.decor)!;
@@ -378,23 +544,30 @@ function generateParam(
     sections: [],
     issues,
     dimensions,
-    hardware: hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group),
+    hardware: v3
+      ? hardwareV3(x, panels, spec.drawers?.perDrawer ?? {}, posted)
+      : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group),
   };
 }
 
-/** the generator with its rounding (see `scale`) */
+/** the generator with its rounding (see `scale`) and, from v3, the founder's 2026-12-04 rules */
 const withScale =
-  (s: number) =>
+  (s: number, rules = false) =>
   (template: Template, params: unknown, catalog: MaterialCatalog): GenerateResult => {
-    const was = [scale, exact] as const;
+    const was = [scale, exact, v3] as const;
     scale = s;
     exact = s !== 10;
+    v3 = rules;
     try {
       return generateParam(template, params, catalog);
     } finally {
-      [scale, exact] = was;
+      [scale, exact, v3] = was;
     }
   };
 
 registerGenerator('bazis-param-v1', { validate: validateParam, generate: withScale(10) });
-registerGenerator(BAZIS_PARAM_GENERATOR, { validate: validateParam, generate: withScale(1000) });
+registerGenerator('bazis-param-v2', { validate: validateParam, generate: withScale(1000) });
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: validateParam,
+  generate: withScale(1000, true),
+});

@@ -25,6 +25,15 @@ import modestPedestal3V3Json from '../templates/bazis/modest-pedestal-3.v3.json'
 import modestWardrobeV3Json from '../templates/bazis/modest-wardrobe.v3.json' with { type: 'json' };
 import modestWorkdesk1V3Json from '../templates/bazis/modest-workdesk-1.v3.json' with { type: 'json' };
 import modestWorkdesk2V3Json from '../templates/bazis/modest-workdesk-2.v3.json' with { type: 'json' };
+import modestCombinedV4Json from '../templates/bazis/modest-combined.v4.json' with { type: 'json' };
+import modestDeskV4Json from '../templates/bazis/modest-desk.v4.json' with { type: 'json' };
+import modestOfficeOpenV4Json from '../templates/bazis/modest-office-open.v4.json' with { type: 'json' };
+import modestOfficeV4Json from '../templates/bazis/modest-office.v4.json' with { type: 'json' };
+import modestPedestal2V4Json from '../templates/bazis/modest-pedestal-2.v4.json' with { type: 'json' };
+import modestPedestal3V4Json from '../templates/bazis/modest-pedestal-3.v4.json' with { type: 'json' };
+import modestWardrobeV4Json from '../templates/bazis/modest-wardrobe.v4.json' with { type: 'json' };
+import modestWorkdesk1V4Json from '../templates/bazis/modest-workdesk-1.v4.json' with { type: 'json' };
+import modestWorkdesk2V4Json from '../templates/bazis/modest-workdesk-2.v4.json' with { type: 'json' };
 import { PRODUCT_TEMPLATES } from './template.js';
 import type { Template } from './types.js';
 
@@ -65,6 +74,17 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   modestOfficeV3Json,
   modestOfficeOpenV3Json,
   modestCombinedV3Json,
+  // founder 2026-12-04: desks 70-85 cm high, cabinets 50-100 x 40-60 x 183-220 cm with a post
+  // from 80 cm wide (bazis-param-v3)
+  modestDeskV4Json,
+  modestWorkdesk1V4Json,
+  modestWorkdesk2V4Json,
+  modestPedestal3V4Json,
+  modestPedestal2V4Json,
+  modestWardrobeV4Json,
+  modestOfficeV4Json,
+  modestOfficeOpenV4Json,
+  modestCombinedV4Json,
 ]
   .map(t)
   .reduce<Record<string, Record<string, Template>>>((all, x) => {

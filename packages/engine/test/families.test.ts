@@ -24,6 +24,11 @@ import {
 import modestWardrobe from './fixtures/applications/modest-wardrobe.1.0.0.550x1800x400.json' with { type: 'json' };
 import modestPedestal3 from './fixtures/applications/modest-pedestal-3.1.0.0.default.json' with { type: 'json' };
 import modestDesk from './fixtures/applications/modest-desk.1.0.0.800x750x465.json' with { type: 'json' };
+// the parametric generators: bazis-param-v2 (3.0.0, frozen since 2026-12-04) and v3 (4.0.0)
+import modestOffice3 from './fixtures/applications/modest-office.3.0.0.800x2000x450-5shelves.json' with { type: 'json' };
+import modestWardrobe4 from './fixtures/applications/modest-wardrobe.4.0.0.1000x2200x600-post.json' with { type: 'json' };
+import modestOfficeOpen4 from './fixtures/applications/modest-office-open.4.0.0.800x2200x400-post.json' with { type: 'json' };
+import modestWorkdesk24 from './fixtures/applications/modest-workdesk-2.4.0.0.1400x850x700.json' with { type: 'json' };
 
 // founder 2026-12-01: the site's models are 2.0.0 (bazis-param-v1, test/bazisParam.test.ts); these
 // tests keep checking the Bazis import itself, the archived 1.0.0 (bazis-model-v1)
@@ -302,6 +307,10 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
     ['modest-wardrobe 550x1800x400', modestWardrobe],
     ['modest-pedestal-3 default', modestPedestal3],
     ['modest-desk mini 80', modestDesk],
+    ['modest-office 3.0.0 80 x 200 x 45, five shelves', modestOffice3],
+    ['modest-wardrobe 4.0.0 100 x 220 x 60 with the post, white', modestWardrobe4],
+    ['modest-office-open 4.0.0 80 x 220 x 40 with the post', modestOfficeOpen4],
+    ['modest-workdesk-2 4.0.0 140 x 85 x 70', modestWorkdesk24],
   ])('a stored application regenerates exactly: %s', (_, fixture) => {
     const f = fixture as unknown as {
       templateId: string;

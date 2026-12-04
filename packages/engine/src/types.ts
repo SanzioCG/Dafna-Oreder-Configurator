@@ -110,6 +110,18 @@ export interface BazisParamSpec {
   shelfGroup?: string[];
   /** the drawers' count is a choice: the fronts share the drawn front zone evenly */
   drawers?: { perDrawer: Record<string, number> };
+  /**
+   * founder 2026-12-04 (bazis-param-v3): from this width on a cabinet gets one dividing post in
+   * the middle, from the bottom to the top; the shelves it crosses are split in two
+   */
+  post?: { fromWidthMm: number };
+  /** bazis-param-v3: a single door wider than this is split into two leaves */
+  doorMaxMm?: number;
+  /**
+   * bazis-param-v3: the open shelves above a board (the office's open top) spread evenly up to
+   * the top, one per `pitchMm` of height (the drawn height gives the drawn count)
+   */
+  openShelves?: { above: string; ids: string[]; pitchMm: number };
 }
 
 /** ADR-025: a family's model: a fixed construction, its sizes as Dafna drew them. */

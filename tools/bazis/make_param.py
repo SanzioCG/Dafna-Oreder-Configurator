@@ -5,6 +5,8 @@ the same drawn sizes (the prototypes), stretch planes, each size / shelf / drawe
 integer with the range the construction allows (min..max, staff) and the values customers are
 offered (customerValues; the manager page may change that list within the range), and the decors.
 A released file is never edited: change the spec and raise `templateVersion` instead.
+Founder 2026-12-04 (bazis-param-v3): `post`, `doorMaxMm` and `openShelves` go to the template's
+`bazis.param` as they are.
 
     python -I tools/bazis/make_param.py tools/bazis/families/modest.param.json
 """
@@ -17,7 +19,9 @@ import sys
 NOTE = 'Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one'
 
 
-def int_param(key, label, values, default, lo, hi, step):
+def int_param(key, label, values, drawn, lo, hi, step):
+    # founder 2026-12-04: the default is a size the site sells (the one nearest the drawn size)
+    default = drawn if drawn in values else min(values, key=lambda v: (abs(v - drawn), v))
     if not (lo <= min(values) and max(values) <= hi and lo <= default <= hi):
         sys.exit(f'{key}: {values} / {default} outside {lo}..{hi}')
     return {
@@ -59,8 +63,9 @@ def main(spec_path):
             p = int_param(key, label, r['values'], drawn, r['range'][0], r['range'][1], 10)
             params.append(p)
         param = {'x': m['x'], 'y': m['y'], 'z': m['z']}
-        if 'shelfGroup' in m:
-            param['shelfGroup'] = m['shelfGroup']
+        for key in ('shelfGroup', 'post', 'doorMaxMm', 'openShelves'):
+            if key in m:
+                param[key] = m[key]
         if 'shelves' in m:
             n = len([p for p in proto['panels'] if p['id'] in m['shelfGroup']])
             r = m['shelves']
