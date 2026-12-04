@@ -91,5 +91,18 @@ quantity}}`; who may change it is who may change the status (D-54: an operator o
 - **The workshop.** Its PDF and GibLab file are built from the application as it is when given
   to production, so they follow the change; its message says "Telefonda o'zgartirilgan (…):
   fayllar yangi holatda".
-- **Not here.** The sales chat gets no message about a change; the customer's assembly PDF
-  (QR link) shows the changed product.
+- **The new price before saving.** While the office chooses, the drawer shows "Hozirgi narx"
+  and "Yangi narx" (and the new size): the same request with `edit.preview: true`, computed on
+  the server exactly as the save would be, nothing written. The office tells the customer the
+  number on the phone, then saves. A choice the engine refuses says why and cannot be saved.
+- **Back to what the customer sent.** "Mijoz yuborgan holatga qaytarish" (after one more
+  question) writes "Asl ariza" back: params, template and engine version, the readable columns,
+  count and the price the customer saw; "O'zgartirildi" says "… · asl holatga qaytarildi"; "Asl
+  ariza" stays. `POST {ref, id, revert: true}`; not after the hand-off (`in_production`),
+  nothing to go back to (`not_edited`). "Asl ariza" therefore keeps every readable column.
+- **The workshop's PDF before the hand-off.** "Sex uchun chizma (PDF)" in the drawer opens
+  `GET /api/orders?pdf=<ID>`: the same order PDF the workshop would get if given to production
+  now (an operator only their own), so the office checks it first.
+- **Not here.** No discount and no price typed by hand (founder, 2026-12-04: "hech qanday
+  chegirma kerak emas"): the price is always the server's. The sales chat gets no message about
+  a change; the customer's assembly PDF (QR link) shows the changed product.
