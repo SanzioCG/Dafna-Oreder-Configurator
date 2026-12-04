@@ -99715,6 +99715,10 @@ function storedParams(lead) {
 }
 
 // server/orders.ts
+var defaultOrderPdf = async (lead) => {
+  const input = orderPdfInput(lead);
+  return input ? buildOrderPdf(input) : null;
+};
 function choiceOf(r) {
   const template = editableTemplate(r);
   const stored = template ? storedParams(r) : null;
@@ -99728,20 +99732,42 @@ function choiceOf(r) {
   }
   return { templateId: template.templateId, values };
 }
-function originalOf(r) {
-  if (!r.original) return void 0;
+function storedOriginal(r) {
+  if (!r.original) return null;
   try {
     const o = JSON.parse(r.original);
+    if (typeof o.paramsJson !== "string") return null;
     return {
+      paramsJson: o.paramsJson,
+      templateVersion: String(o.templateVersion ?? ""),
+      engineVersion: String(o.engineVersion ?? ""),
+      quantity: Number(o.quantity) || 1,
       sizeMm: String(o.sizeMm ?? ""),
       corpus: String(o.corpus ?? ""),
-      quantity: Number(o.quantity) || 1,
+      door: String(o.door ?? ""),
+      sections: String(o.sections ?? ""),
+      doors: String(o.doors ?? ""),
+      product: String(o.product ?? ""),
       price: typeof o.price === "number" ? o.price : null,
       priceList: String(o.priceList ?? "")
     };
   } catch {
-    return void 0;
+    return null;
   }
+}
+function originalOf(r) {
+  const o = storedOriginal(r);
+  return o ? {
+    sizeMm: o.sizeMm,
+    corpus: o.corpus,
+    quantity: o.quantity,
+    price: o.price,
+    priceList: o.priceList
+  } : void 0;
+}
+function canRevert(r) {
+  const o = storedOriginal(r);
+  return o !== null && r.status !== PRODUCTION_STATUS && (o.paramsJson !== r.paramsJson || o.quantity !== r.quantity || o.templateVersion !== r.templateVersion);
 }
 var toOrderRow = (r, linkSecret) => ({
   ref: r.ref,
@@ -99769,7 +99795,8 @@ var toOrderRow = (r, linkSecret) => ({
   ...linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {},
   edited: r.edited ?? "",
   ...originalOf(r) ? { original: originalOf(r) } : {},
-  ...choiceOf(r) ? { choice: choiceOf(r) } : {}
+  ...choiceOf(r) ? { choice: choiceOf(r) } : {},
+  ...canRevert(r) ? { canRevert: true } : {}
 });
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -99780,6 +99807,8 @@ async function handleOrders(req, deps2) {
   if (!user) return json(401, { error: { code: "unauthorized" } });
   const operator = isOperator(user);
   if (req.method === "GET") {
+    const pdfId = new URL(req.url).searchParams.get("pdf");
+    if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps2);
     const rows = (await deps2.store.listAll()).filter(
       (r) => r.id && (!operator || r.assignee === user.login)
     );
@@ -99800,6 +99829,7 @@ async function handleOrders(req, deps2) {
   if (!Number.isInteger(ref) || ref < 2 || typeof body.id !== "string")
     return json(400, { error: { code: "invalid_request" } });
   if (body.edit !== void 0) return editProduct(ref, body.id, body.edit, user, operator, deps2);
+  if (body.revert === true) return revertProduct(ref, body.id, user, operator, deps2);
   const status = body.status === void 0 ? void 0 : String(body.status);
   if (status !== void 0 && !LEAD_STATUSES.includes(status))
     return json(400, { error: { code: "invalid_status" } });
@@ -99884,18 +99914,33 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   const log = deps2.log ?? (() => {
   });
   const priced = await priceOfOrder(items, deps2.prices, log);
+  const summary = summaryColumns(template, checked.params, checked.result);
+  if (e.preview === true)
+    return json(200, {
+      preview: {
+        price: priced?.lines[mine] ?? null,
+        priceList: priced?.priceList ?? "",
+        quantity,
+        sizeMm: summary.sizeMm
+      }
+    });
   const now = deps2.now?.() ?? /* @__PURE__ */ new Date();
   const original = {
     paramsJson: row.paramsJson,
     templateVersion: row.templateVersion,
+    engineVersion: row.engineVersion,
     quantity: row.quantity,
     sizeMm: row.sizeMm,
     corpus: row.corpus,
+    door: row.door,
+    sections: row.sections,
+    doors: row.doors,
+    product: row.product,
     price: row.price ?? null,
     priceList: row.priceList ?? ""
   };
   const patch = {
-    ...summaryColumns(template, checked.params, checked.result),
+    ...summary,
     paramsJson: JSON.stringify(checked.params),
     templateVersion: template.templateVersion,
     engineVersion: deps2.engineVersion ?? row.engineVersion,
@@ -99909,6 +99954,53 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   };
   await deps2.store.updateApplication(ref, patch);
   return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
+}
+async function revertProduct(ref, id, user, operator, deps2) {
+  const row = (await deps2.store.listAll()).find((r) => r.ref === ref);
+  if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
+  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
+  if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
+  const o = storedOriginal(row);
+  if (!o) return json(409, { error: { code: "not_edited" } });
+  const now = deps2.now?.() ?? /* @__PURE__ */ new Date();
+  const patch = {
+    sizeMm: o.sizeMm,
+    corpus: o.corpus,
+    door: o.door,
+    sections: o.sections,
+    doors: o.doors,
+    product: o.product,
+    paramsJson: o.paramsJson,
+    templateVersion: o.templateVersion,
+    engineVersion: o.engineVersion,
+    quantity: o.quantity,
+    price: o.price,
+    priceList: o.priceList,
+    edited: `${tashkentTimestamp(now)} \xB7 ${user.name} \xB7 asl holatga qaytarildi`,
+    manager: user.name
+  };
+  await deps2.store.updateApplication(ref, patch);
+  return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
+}
+async function orderPdfResponse(id, user, operator, deps2) {
+  const row = (await deps2.store.listAll()).find((r) => r.id === id && id !== "");
+  if (!row) return json(404, { error: { code: "not_found" } });
+  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
+  let pdf = null;
+  try {
+    pdf = await (deps2.orderPdf ?? defaultOrderPdf)(row);
+  } catch (e) {
+    deps2.log?.("order_pdf_failed", { id: row.id, message: e.message });
+  }
+  if (!pdf) return json(422, { error: { code: "pdf_failed" } });
+  return new Response(pdf, {
+    status: 200,
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": `inline; filename="Dafna-${row.id}.pdf"`,
+      "cache-control": "no-store"
+    }
+  });
 }
 
 // server/entries/orders.ts
@@ -99937,7 +100029,10 @@ function handle(request) {
   };
   return handleOrders(request, deps);
 }
-var GET = handle;
+async function GET(request) {
+  if (new URL(request.url).searchParams.has("pdf")) await applyCatalogFromEnv(process.env);
+  return handle(request);
+}
 async function POST(request) {
   await applyCatalogFromEnv(process.env);
   return handle(request);

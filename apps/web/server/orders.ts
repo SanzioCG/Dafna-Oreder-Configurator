@@ -11,6 +11,7 @@ import {
 } from './application';
 import { assemblyPath } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
+import { buildOrderPdf, orderPdfInput } from './orderPdf';
 import type { AuthOf } from './prices';
 import { isOperator, type Assignee } from './staffAuth';
 import {
@@ -45,6 +46,9 @@ import {
  * what the site sells - until it is given to production. The engine checks it as on submit, the
  * price of the whole order is computed again, the files the workshop gets later follow it, and
  * the application as the customer sent it is kept ("Asl ariza").
+ *   {edit: {values, quantity, preview: true}} -> {preview}: the new price and size, nothing written
+ *   POST {ref, id, revert: true}             -> {order}: back to what the customer sent
+ *   GET  /api/orders?pdf=<ID>                -> the order PDF the workshop would get now
  */
 export interface OrdersDeps {
   store: LeadStore;
@@ -67,7 +71,14 @@ export interface OrdersDeps {
   /** VERCEL_GIT_COMMIT_SHA (or "dev"), stored with a changed product */
   engineVersion?: string;
   now?: () => Date;
+  /** ADR-026 update: the workshop's order PDF (null = cannot be built); default: buildOrderPdf */
+  orderPdf?: (lead: StoredLead) => Promise<Uint8Array | null>;
 }
+
+const defaultOrderPdf = async (lead: StoredLead) => {
+  const input = orderPdfInput(lead);
+  return input ? buildOrderPdf(input) : null;
+};
 
 /** ADR-026 update: the choices the office may change (only a collection model's application) */
 export interface OrderChoice {
@@ -116,6 +127,8 @@ export interface OrderRow {
   original?: OrderOriginal;
   /** ADR-026 update: the current choices, when the office may change them */
   choice?: OrderChoice;
+  /** ADR-026 update: changed and not given to production - it can go back to what was sent */
+  canRevert?: true;
 }
 
 function choiceOf(r: StoredLead): OrderChoice | undefined {
@@ -132,20 +145,54 @@ function choiceOf(r: StoredLead): OrderChoice | undefined {
   return { templateId: template.templateId, values };
 }
 
-function originalOf(r: StoredLead): OrderOriginal | undefined {
-  if (!r.original) return undefined;
+/** the application as the customer sent it (null = never changed, or unreadable) */
+function storedOriginal(r: Pick<StoredLead, 'original'>): OriginalApplication | null {
+  if (!r.original) return null;
   try {
     const o = JSON.parse(r.original) as Partial<OriginalApplication>;
+    if (typeof o.paramsJson !== 'string') return null;
     return {
+      paramsJson: o.paramsJson,
+      templateVersion: String(o.templateVersion ?? ''),
+      engineVersion: String(o.engineVersion ?? ''),
+      quantity: Number(o.quantity) || 1,
       sizeMm: String(o.sizeMm ?? ''),
       corpus: String(o.corpus ?? ''),
-      quantity: Number(o.quantity) || 1,
+      door: String(o.door ?? ''),
+      sections: String(o.sections ?? ''),
+      doors: String(o.doors ?? ''),
+      product: String(o.product ?? ''),
       price: typeof o.price === 'number' ? o.price : null,
       priceList: String(o.priceList ?? ''),
     };
   } catch {
-    return undefined;
+    return null;
   }
+}
+
+function originalOf(r: StoredLead): OrderOriginal | undefined {
+  const o = storedOriginal(r);
+  return o
+    ? {
+        sizeMm: o.sizeMm,
+        corpus: o.corpus,
+        quantity: o.quantity,
+        price: o.price,
+        priceList: o.priceList,
+      }
+    : undefined;
+}
+
+/** changed since it was sent, and still before the hand-off */
+function canRevert(r: StoredLead): boolean {
+  const o = storedOriginal(r);
+  return (
+    o !== null &&
+    r.status !== PRODUCTION_STATUS &&
+    (o.paramsJson !== r.paramsJson ||
+      o.quantity !== r.quantity ||
+      o.templateVersion !== r.templateVersion)
+  );
 }
 
 export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
@@ -175,6 +222,7 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   edited: r.edited ?? '',
   ...(originalOf(r) ? { original: originalOf(r) } : {}),
   ...(choiceOf(r) ? { choice: choiceOf(r) } : {}),
+  ...(canRevert(r) ? { canRevert: true as const } : {}),
 });
 
 const json = (status: number, body: unknown) =>
@@ -190,6 +238,8 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   const operator = isOperator(user);
 
   if (req.method === 'GET') {
+    const pdfId = new URL(req.url).searchParams.get('pdf');
+    if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps);
     const rows = (await deps.store.listAll()).filter(
       (r) => r.id && (!operator || r.assignee === user.login),
     );
@@ -210,6 +260,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     managerNote?: unknown;
     assignee?: unknown;
     edit?: unknown;
+    revert?: unknown;
   };
   try {
     const t = await req.text();
@@ -222,6 +273,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   if (!Number.isInteger(ref) || ref < 2 || typeof body.id !== 'string')
     return json(400, { error: { code: 'invalid_request' } });
   if (body.edit !== undefined) return editProduct(ref, body.id, body.edit, user, operator, deps);
+  if (body.revert === true) return revertProduct(ref, body.id, user, operator, deps);
   const status = body.status === undefined ? undefined : String(body.status);
   if (status !== undefined && !(LEAD_STATUSES as readonly string[]).includes(status))
     return json(400, { error: { code: 'invalid_status' } });
@@ -277,7 +329,7 @@ async function editProduct(
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
-  const e = (edit ?? {}) as { values?: unknown; quantity?: unknown };
+  const e = (edit ?? {}) as { values?: unknown; quantity?: unknown; preview?: unknown };
   const values = e.values;
   const quantity = e.quantity;
   if (
@@ -335,19 +387,35 @@ async function editProduct(
   }
   const log = deps.log ?? (() => {});
   const priced = await priceOfOrder(items, deps.prices, log);
+  const summary = summaryColumns(template, checked.params, checked.result);
+  // the office tells the customer the new price before it is saved
+  if (e.preview === true)
+    return json(200, {
+      preview: {
+        price: priced?.lines[mine] ?? null,
+        priceList: priced?.priceList ?? '',
+        quantity,
+        sizeMm: summary.sizeMm,
+      },
+    });
 
   const now = deps.now?.() ?? new Date();
   const original: OriginalApplication = {
     paramsJson: row.paramsJson,
     templateVersion: row.templateVersion,
+    engineVersion: row.engineVersion,
     quantity: row.quantity,
     sizeMm: row.sizeMm,
     corpus: row.corpus,
+    door: row.door,
+    sections: row.sections,
+    doors: row.doors,
+    product: row.product,
     price: row.price ?? null,
     priceList: row.priceList ?? '',
   };
   const patch: ApplicationPatch = {
-    ...summaryColumns(template, checked.params, checked.result),
+    ...summary,
     paramsJson: JSON.stringify(checked.params),
     templateVersion: template.templateVersion,
     engineVersion: deps.engineVersion ?? row.engineVersion,
@@ -361,4 +429,72 @@ async function editProduct(
   };
   await deps.store.updateApplication(ref, patch);
   return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
+}
+
+/**
+ * ADR-026 update: back to what the customer sent ("Asl ariza"): its params, template version,
+ * readable columns, count and the price they saw; "Asl ariza" stays (a later change keeps it).
+ */
+async function revertProduct(
+  ref: number,
+  id: string,
+  user: { login: string; name: string },
+  operator: boolean,
+  deps: OrdersDeps,
+): Promise<Response> {
+  const row = (await deps.store.listAll()).find((r) => r.ref === ref);
+  if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
+  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
+  if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: 'in_production' } });
+  const o = storedOriginal(row);
+  if (!o) return json(409, { error: { code: 'not_edited' } });
+  const now = deps.now?.() ?? new Date();
+  const patch: ApplicationPatch = {
+    sizeMm: o.sizeMm,
+    corpus: o.corpus,
+    door: o.door,
+    sections: o.sections,
+    doors: o.doors,
+    product: o.product,
+    paramsJson: o.paramsJson,
+    templateVersion: o.templateVersion,
+    engineVersion: o.engineVersion,
+    quantity: o.quantity,
+    price: o.price,
+    priceList: o.priceList,
+    edited: `${tashkentTimestamp(now)} · ${user.name} · asl holatga qaytarildi`,
+    manager: user.name,
+  };
+  await deps.store.updateApplication(ref, patch);
+  return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
+}
+
+/**
+ * ADR-026 update: the order PDF the workshop would get if the application went to production now
+ * (the office checks it before the hand-off); an operator only their own.
+ */
+async function orderPdfResponse(
+  id: string,
+  user: { login: string; name: string },
+  operator: boolean,
+  deps: OrdersDeps,
+): Promise<Response> {
+  const row = (await deps.store.listAll()).find((r) => r.id === id && id !== '');
+  if (!row) return json(404, { error: { code: 'not_found' } });
+  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
+  let pdf: Uint8Array | null = null;
+  try {
+    pdf = await (deps.orderPdf ?? defaultOrderPdf)(row);
+  } catch (e) {
+    deps.log?.('order_pdf_failed', { id: row.id, message: (e as Error).message });
+  }
+  if (!pdf) return json(422, { error: { code: 'pdf_failed' } });
+  return new Response(pdf as BodyInit, {
+    status: 200,
+    headers: {
+      'content-type': 'application/pdf',
+      'content-disposition': `inline; filename="Dafna-${row.id}.pdf"`,
+      'cache-control': 'no-store',
+    },
+  });
 }

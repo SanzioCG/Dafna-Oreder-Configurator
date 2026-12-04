@@ -86,9 +86,14 @@ export interface LeadRecord {
 export interface OriginalApplication {
   paramsJson: string;
   templateVersion: string;
+  engineVersion: string;
   quantity: number;
   sizeMm: string;
   corpus: string;
+  door: string;
+  sections: string;
+  doors: string;
+  product: string;
   price: number | null;
   priceList: string;
 }

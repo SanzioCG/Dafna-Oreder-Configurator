@@ -140,7 +140,9 @@ function adapt(handler: (request: Request) => Promise<Response>, path: string) {
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
     req.on('end', () => {
-      const request = new Request(`http://localhost${path}`, {
+      // the query too (ADR-026 update: GET /api/orders?pdf=<ID>)
+      const query = (req.url ?? '').includes('?') ? `?${(req.url ?? '').split('?')[1]}` : '';
+      const request = new Request(`http://localhost${path}${query}`, {
         method: req.method,
         headers: req.headers as Record<string, string>,
         body: req.method === 'POST' || req.method === 'PUT' ? Buffer.concat(chunks) : undefined,
@@ -148,7 +150,8 @@ function adapt(handler: (request: Request) => Promise<Response>, path: string) {
       void handler(request).then(async (response) => {
         res.statusCode = response.status;
         response.headers.forEach((v, k) => res.setHeader(k, v));
-        res.end(await response.text());
+        // bytes, not text: a PDF answer stays intact
+        res.end(Buffer.from(await response.arrayBuffer()));
       });
     });
   };

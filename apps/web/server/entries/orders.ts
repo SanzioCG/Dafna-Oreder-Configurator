@@ -42,7 +42,11 @@ function handle(request: Request): Promise<Response> {
   return handleOrders(request, deps);
 }
 
-export const GET = handle;
+export async function GET(request: Request): Promise<Response> {
+  // ADR-026 update: the workshop's order PDF may use a material added on the manager page
+  if (new URL(request.url).searchParams.has('pdf')) await applyCatalogFromEnv(process.env);
+  return handle(request);
+}
 
 export async function POST(request: Request): Promise<Response> {
   // the workshop's PDF / GibLab may use a material or hardware added on the manager page

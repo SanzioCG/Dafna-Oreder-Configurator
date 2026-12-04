@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { currentTemplate, priceListDemo, resolveParams } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { FakeNotifier, MemoryLeadStore } from './memory';
@@ -449,5 +450,119 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
         )
       ).status,
     ).toBe(200);
+  });
+
+  it('preview: the new price and size before saving, nothing written', async () => {
+    const { store, deps } = await modest();
+    const before = { ...store.rows[0]! };
+    const r = await handleOrders(
+      req('POST', {
+        ref: 2,
+        id: 'DFN-1',
+        edit: { values: { width: 800 }, quantity: 2, preview: true },
+      }),
+      deps,
+    );
+    expect(r.status).toBe(200);
+    const { preview } = (await r.json()) as {
+      preview: { price: number; priceList: string; quantity: number; sizeMm: string };
+    };
+    expect(preview.price).toBeGreaterThan(0);
+    expect(preview.priceList).toMatch(/^demo/);
+    expect(preview.quantity).toBe(2);
+    expect(preview.sizeMm).toMatch(/^800 × 350 × 1800/);
+    expect(store.rows[0]).toEqual(before);
+    // the same number the save then writes
+    await handleOrders(edit({ width: 800 }, 2), deps);
+    expect(store.rows[0]!.price).toBe(preview.price);
+  });
+
+  it('back to what the customer sent: every column and the price they saw', async () => {
+    const { store, deps } = await modest();
+    const sent = { ...store.rows[0]! };
+    const fresh = (await (await handleOrders(req('GET'), deps)).json()) as { orders: OrderRow[] };
+    expect(fresh.orders[0]!.canRevert).toBeUndefined();
+    // nothing changed yet: nothing to go back to
+    const none = await handleOrders(req('POST', { ref: 2, id: 'DFN-1', revert: true }), deps);
+    expect(((await none.json()) as { error: { code: string } }).error.code).toBe('not_edited');
+
+    const changed = await handleOrders(edit({ width: 800, shelves: 5 }, 3), deps);
+    expect(((await changed.json()) as { order: OrderRow }).order.canRevert).toBe(true);
+    const r = await handleOrders(req('POST', { ref: 2, id: 'DFN-1', revert: true }), deps);
+    expect(r.status).toBe(200);
+    const row = store.rows[0]!;
+    for (const key of [
+      'paramsJson',
+      'templateVersion',
+      'quantity',
+      'sizeMm',
+      'corpus',
+      'door',
+      'sections',
+      'doors',
+      'product',
+      'price',
+      'priceList',
+    ] as const)
+      expect(row[key]).toEqual(sent[key]);
+    expect(row.edited).toBe('2026-12-04 12:30:00 · Test · asl holatga qaytarildi');
+    expect(JSON.parse(row.original)).toMatchObject({ sizeMm: sent.sizeMm, price: 1_000_000 });
+    const { order } = (await r.json()) as { order: OrderRow };
+    expect(order.canRevert).toBeUndefined();
+    expect(order.choice!.values).toMatchObject({ width: 720, shelves: 4 });
+  });
+
+  it('never back once given to production', async () => {
+    const { store, deps } = await modest();
+    await handleOrders(edit({ width: 800 }), deps);
+    store.rows[0]!.status = 'Ishlab chiqarishga berildi';
+    const r = await handleOrders(req('POST', { ref: 2, id: 'DFN-1', revert: true }), deps);
+    expect(((await r.json()) as { error: { code: string } }).error.code).toBe('in_production');
+  });
+
+  it("the workshop's order PDF to check before the hand-off (an operator: their own only)", async () => {
+    const { deps } = await modest({ assignee: 'aziz' });
+    const seen: string[] = [];
+    const orderPdf = async (l: LeadRecord) => {
+      seen.push(l.id);
+      return new Uint8Array([0x25, 0x50, 0x44, 0x46]);
+    };
+    const get = (id: string, key = 'ok') => req('GET', undefined, key).url + `?pdf=${id}`;
+    const r = await handleOrders(new Request(get('DFN-1'), { headers: { 'x-test-staff': 'ok' } }), {
+      ...deps,
+      orderPdf,
+    });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toBe('application/pdf');
+    expect(r.headers.get('content-disposition')).toContain('Dafna-DFN-1.pdf');
+    expect(new Uint8Array(await r.arrayBuffer())).toEqual(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
+    expect(seen).toEqual(['DFN-1']);
+    const missing = await handleOrders(
+      new Request(get('DFN-9'), { headers: { 'x-test-staff': 'ok' } }),
+      { ...deps, orderPdf },
+    );
+    expect(missing.status).toBe(404);
+    const failed = await handleOrders(
+      new Request(get('DFN-1'), { headers: { 'x-test-staff': 'ok' } }),
+      { ...deps, orderPdf: async () => null },
+    );
+    expect(((await failed.json()) as { error: { code: string } }).error.code).toBe('pdf_failed');
+    const auth = usersAuth({ d: { login: 'dilnoza', name: 'Dilnoza', role: 'operator' as const } });
+    const other = await handleOrders(
+      new Request(get('DFN-1'), { headers: { 'x-test-staff': 'd' } }),
+      { ...deps, auth, orderPdf },
+    );
+    expect(other.status).toBe(403);
+  });
+
+  it("the real order PDF builds from a collection model's application", async () => {
+    const { deps } = await modest();
+    const r = await handleOrders(
+      new Request('http://x/api/orders?pdf=DFN-1', { headers: { 'x-test-staff': 'ok' } }),
+      deps,
+    );
+    expect(r.status).toBe(200);
+    const head = new TextDecoder().decode(new Uint8Array(await r.arrayBuffer()).slice(0, 5));
+    expect(head).toBe('%PDF-');
   });
 });
