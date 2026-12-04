@@ -59,3 +59,37 @@ Moving from a demo to real orders, two gaps in the order flow came up.
   its message. Editing the application itself, so that the files follow the change, is the next
   step.
 - `vite dev` has no Telegram: there the status changes and the page says that nothing was sent.
+
+## Update (2026-12-04): the office changes the product agreed on the phone
+
+The next step named above. Sales call the customer; when they agree on another size, decor or
+count, the office changes the application itself, so the price and the workshop's files follow,
+instead of writing it into the note only.
+
+- **Where.** "Buyurtmalar" → the application's drawer → "Mahsulotni o'zgartirish": the
+  collection model's choices as the site offers them (Kenglik, Chuqurlik, Balandlik in mm,
+  Polkalar / Tortmalar soni, Rang) and Soni. `POST /api/orders {ref, id, edit: {values,
+quantity}}`; who may change it is who may change the status (D-54: an operator only their own).
+- **What may change.** Only an application of a collection model (ADR-025) whose template is
+  still current, and only `width`, `depth`, `height`, `shelves`, `drawers`, `decor` that the
+  model has, merged onto the stored params. The engine checks it as on submit: no
+  customer-blocking issue and only the sizes the site sells (`NON_STANDARD_SIZE` otherwise; the
+  technologist has not confirmed the rest of the ranges). A Lester application cannot be changed
+  here (`not_editable`).
+- **Never after the hand-off.** Once "Ishlab chiqarishga berildi", the workshop has the files:
+  a change is refused (`in_production`) and is agreed with the workshop directly.
+- **Written to the sheet.** The readable columns (O'lcham, Korpus, Eshik, Qismlar, Eshiklar,
+  Mahsulot), `params JSON`, `templateVersion` (the current one), `engineVersion`, Soni, Menejer,
+  and the price again: the whole order nested together as on submit (cancelled products aside),
+  this product's share. The other products of the order keep the price the customer saw. No price
+  list: saved without a price.
+- **What the customer sent stays.** Two columns appended (`SHEET_FORMAT_VERSION` 8, 32 columns
+  up to `AF`): "O'zgartirildi" (`2026-12-04 12:30:00 · Malika`, the last change) and "Asl ariza"
+  (hidden: JSON of the params, template version, count, size, decor and price as sent, written
+  on the first change only). The drawer shows both: "Mahsulot o'zgartirildi" and "Mijoz
+  yuborgan".
+- **The workshop.** Its PDF and GibLab file are built from the application as it is when given
+  to production, so they follow the change; its message says "Telefonda o'zgartirilgan (…):
+  fayllar yangi holatda".
+- **Not here.** The sales chat gets no message about a change; the customer's assembly PDF
+  (QR link) shows the changed product.
