@@ -145,3 +145,43 @@ losing Dafna's fixed shelf (the 2nd, screwed, banded at the front only) - now a 
 each shelf's own construction, the fixed one keeps its place, the count changes the removable ones
 (4 pins each). `bazis-param-v1` / templates 2.0.0 stay as they were (archived) for any application
 made with them.
+
+## Update (2026-12-04): new sizes, a post from 80 cm (bazis-param-v3, templates 4.0.0)
+
+Founder: "Stol balandligi 70 - 80 - 85 ... Shkaf esa chuqurlik 40 60 gacha, balandlik 183 + 220,
+eni 50 da 100 gacha, 80 dan tepaga 1ta ajratuvchi stoyka tushadi". Asked once more: the rules apply
+to all four cabinets (garderob, office, office with an open top, combined); heights 183-220 cm; the
+desks keep 75 cm next to 70 / 80 / 85; the post stands in the middle from the bottom to the top.
+
+What the site sells (`customerValues`; the manager page may still change it per collection):
+
+- desks (MODEST, work desks 1 and 2): 70 / 75 / 80 / 85 cm high (a stretch plane in each: the
+  legs and the modesty panel grow, the work desks' pedestal and drawer keep their box);
+- cabinets: 50 / 60 / 70 / 80 / 90 / 100 cm wide (the combined 80 / 90 / 100: it is drawn with its
+  own post), 40 / 45 / 50 / 55 / 60 cm deep, 183 / 190 / 200 / 210 / 220 cm high (the founder gave
+  the range; the steps are ours, the office can change them on "Kolleksiyalar").
+
+The construction ranges (min..max, staff) keep the drawn sizes, so a drawn size still comes out
+exactly as its Bazis file; each default is a sold size (the nearest to the drawn one).
+
+Generator `bazis-param-v3` = v2 plus three rules, each from `bazis.param` and unconfirmed until the
+technologist checks a sample cut list:
+
+- `post` (garderob, office, office with an open top; not the combined, which has its own): from 80
+  cm wide one post in the middle - a copy of the side (board, edge bands), named "Stoyka" like the
+  combined's, from the bottom to the top, from the back panel's face to the side's front. Every
+  shelf it crosses becomes two halves, each keeping the drawn shelf's gap to the side;
+- `doorMaxMm` 600: a single door wider than 60 cm becomes two leaves with the drawn two doors' gap
+  (4 mm) - the garderob from 70 cm (two leaves over the post from 80 cm);
+- `openShelves` (the office with an open top, now 183-220 cm): above the fixed shelf over the doors,
+  one open shelf per 35 cm of height spread evenly up to the top (140 cm, as drawn: 1; 183: 2;
+  220: 3); the doors keep their height.
+
+The hardware follows the boards: a handle per leaf, hinges per leaf by its height, 4 pins per shelf
+on pins (banded all round), 4 confirmats per screwed shelf (banded at the front), the post joined to
+the top and the bottom like a side (half the drawn connectors), a pull-out hanger in each half.
+
+`bazis-param-v2` / templates 3.0.0 stay frozen for the applications made with them (a fixture now
+holds one: `modest-office.3.0.0.800x2000x450-5shelves`); three 4.0.0 fixtures hold the new rules.
+The office changes an application with the current template (ADR-026 update): a size it was sold in
+stays allowed there even when the site no longer sells it (`checkConfiguration(..., kept)`).
