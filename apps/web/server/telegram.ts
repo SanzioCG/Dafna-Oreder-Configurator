@@ -89,6 +89,10 @@ export function workshopText(
     ...(lead.managerNote.trim()
       ? [`📝 Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`]
       : []),
+    // ADR-026 update: the product was changed on the phone; the files below are the changed one
+    ...(lead.edited
+      ? [`✏️ Telefonda o'zgartirilgan (${escapeHtml(lead.edited)}): fayllar yangi holatda`]
+      : []),
     `👤 Topshirdi: ${escapeHtml(by)} · ariza ${escapeHtml(lead.createdAt)}`,
     ...(gone.length > 0
       ? [`⚠️ ${gone.join(' va ')} fayli yaratilmadi: texnolog qo'lda tayyorlasin`]

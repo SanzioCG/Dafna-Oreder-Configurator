@@ -1,5 +1,6 @@
 import {
   MAX_TELEGRAM_ATTEMPTS,
+  type ApplicationPatch,
   type LeadRecord,
   type LeadStore,
   type Notifier,
@@ -53,6 +54,10 @@ export class MemoryLeadStore implements LeadStore {
     if (patch.managerNote !== undefined) row.managerNote = patch.managerNote;
     if (patch.assignee !== undefined) row.assignee = patch.assignee;
     row.manager = patch.manager;
+  }
+  async updateApplication(ref: number, patch: ApplicationPatch) {
+    const row = this.rows.find((r) => r.ref === ref);
+    if (row) Object.assign(row, patch);
   }
 }
 

@@ -214,6 +214,9 @@ export function createDevOrdersHandler() {
         sheetUrl: null,
         linkSecret: DEV_LINK_SECRET,
         people: async () => assignees(await devAuth.staff.get()),
+        // ADR-026 update: a product changed on the phone is priced with the dev quote's list
+        prices: devPrices.prices,
+        engineVersion: 'dev',
       }),
     '/api/orders',
   );

@@ -97976,7 +97976,10 @@ var COLUMNS = [
   { key: "assignee", header: "Mas'ul" },
   // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
   { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" }
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -98051,7 +98054,7 @@ function makeApplicationId(idempotencyKey, now, salt = 0) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "7";
+var SHEET_FORMAT_VERSION = "8";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -98093,7 +98096,8 @@ var COLUMN_WIDTHS = {
   quantity: 60,
   manager: 130,
   assignee: 120,
-  price: 120
+  price: 120,
+  edited: 200
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -98103,7 +98107,9 @@ var HIDDEN_KEYS = [
   "idempotencyKey",
   "telegramAttempts",
   "templateId",
-  "priceList"
+  "priceList",
+  // ADR-026 update: the application as the customer sent it (JSON)
+  "original"
 ];
 var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
 var EDITABLE_KEYS = ["status", "managerNote"];
@@ -98549,6 +98555,24 @@ var GoogleSheetsStore = class {
       data.push({ range: at("managerNote"), values: [[patch.managerNote]] });
     if (patch.assignee !== void 0)
       data.push({ range: at("assignee"), values: [[patch.assignee]] });
+    await this.api(`/values:batchUpdate`, {
+      method: "POST",
+      body: { valueInputOption: "RAW", data }
+    });
+  }
+  /** ADR-026 update: the product's columns after the office changed it on the phone */
+  async updateApplication(ref, patch) {
+    await this.ready();
+    const data = Object.keys(patch).map((key) => {
+      const v = patch[key];
+      const cell = typeof v === "number" ? v : String(v ?? "");
+      if (typeof cell === "string" && cell.length > CELL_LIMIT)
+        throw new Error(`cell too long: ${key}`);
+      return {
+        range: `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`,
+        values: [[cell]]
+      };
+    });
     await this.api(`/values:batchUpdate`, {
       method: "POST",
       body: { valueInputOption: "RAW", data }
@@ -99278,6 +99302,8 @@ function workshopText(lead, by, missing) {
     ...orderLines(lead),
     ...productLines(lead),
     ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
+    // ADR-026 update: the product was changed on the phone; the files below are the changed one
+    ...lead.edited ? [`\u270F\uFE0F Telefonda o'zgartirilgan (${escapeHtml(lead.edited)}): fayllar yangi holatda`] : [],
     `\u{1F464} Topshirdi: ${escapeHtml(by)} \xB7 ariza ${escapeHtml(lead.createdAt)}`,
     ...gone.length > 0 ? [`\u26A0\uFE0F ${gone.join(" va ")} fayli yaratilmadi: texnolog qo'lda tayyorlasin`] : []
   ].join("\n");
@@ -99537,6 +99563,50 @@ function isCustomerBlocking(issue2) {
   return issue2.severity === "error" || CUSTOMER_BLOCKING_WARNINGS.includes(issue2.code);
 }
 
+// server/application.ts
+var withCode = (name, code) => code ? `${name} (${code})` : name;
+function checkConfiguration(template, raw) {
+  const resolved = resolveParams(template, raw);
+  const result = generate(template, raw);
+  const blocking = [...resolved.issues, ...result.issues].filter(
+    (i) => isCustomerBlocking(i) || i.code === "UNKNOWN_PARAM"
+  );
+  const nonStandard = template.parameters.filter(
+    (d) => d.customerValues && !d.customerValues.includes(Number(resolved.params[d.key]))
+  );
+  const codes = [
+    ...blocking.map((i) => i.code),
+    ...nonStandard.length > 0 ? ["NON_STANDARD_SIZE"] : []
+  ];
+  return { params: resolved.params, result, codes };
+}
+function summaryColumns(template, params, result) {
+  const summary = summarizeResult(params, result, "uz", template);
+  return {
+    sizeMm: summary.sizeMm,
+    // manager / production need the supplier code next to the decor name
+    corpus: withCode(summary.corpus, summary.corpusCode),
+    door: summary.door ? withCode(summary.door, summary.doorCode) : "\u2014",
+    sections: summary.sections,
+    doors: summary.doors,
+    product: summary.productName
+  };
+}
+async function priceOfOrder(items, prices, log) {
+  if (!prices || items.length === 0) return null;
+  try {
+    const { list } = await prices.get();
+    const order = priceOrder(items, list);
+    return {
+      lines: order.items.map((p, i) => p.total * items[i].quantity),
+      priceList: order.priceListVersion
+    };
+  } catch (e) {
+    log("price_failed", { message: e.message });
+    return null;
+  }
+}
+
 // server/submit.ts
 var MAX_BODY_CHARS = 3e6;
 var MAX_RENDER_BYTES = 2e6;
@@ -99554,7 +99624,6 @@ function clientIp(req) {
   const fwd = req.headers.get("x-forwarded-for");
   return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
 }
-var withCode = (name, code) => code ? `${name} (${code})` : name;
 var isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 function decodeRender(value) {
   if (value === void 0 || value === null || value === "") return void 0;
@@ -99592,20 +99661,6 @@ function readItems(b, bad) {
     }
   });
   return out;
-}
-async function priceOfOrder(items, deps2, log) {
-  if (!deps2.prices) return null;
-  try {
-    const { list } = await deps2.prices.get();
-    const order = priceOrder(items, list);
-    return {
-      lines: order.items.map((p, i) => p.total * items[i].quantity),
-      priceList: order.priceListVersion
-    };
-  } catch (e) {
-    log("price_failed", { message: e.message });
-    return null;
-  }
 }
 async function handleSubmit(req, deps2) {
   const log = deps2.log ?? (() => {
@@ -99650,21 +99705,7 @@ async function handleSubmit(req, deps2) {
     return fail(422, "invalid_contact", { fields: Object.keys(contactErrors) });
   }
   const contact = cleanContact(contactIn);
-  const checked = items.map(({ template: tpl, params }) => {
-    const resolved = resolveParams(tpl, params);
-    const result = generate(tpl, params);
-    const blocking = [...resolved.issues, ...result.issues].filter(
-      (i) => isCustomerBlocking(i) || i.code === "UNKNOWN_PARAM"
-    );
-    const nonStandard = tpl.parameters.filter(
-      (d) => d.customerValues && !d.customerValues.includes(Number(resolved.params[d.key]))
-    );
-    const codes = [
-      ...blocking.map((i) => i.code),
-      ...nonStandard.length > 0 ? ["NON_STANDARD_SIZE"] : []
-    ];
-    return { resolved, result, codes };
-  });
+  const checked = items.map(({ template: tpl, params }) => checkConfiguration(tpl, params));
   if (checked.some((c) => c.codes.length > 0 || !c.result.dimensions)) {
     return fail(422, "invalid_configuration", {
       issues: [...new Set(checked.flatMap((c) => c.codes))]
@@ -99697,10 +99738,10 @@ async function handleSubmit(req, deps2) {
   const priced = await priceOfOrder(
     items.map((it, i) => ({
       template: it.template,
-      params: checked[i].resolved.params,
+      params: checked[i].params,
       quantity: it.quantity
     })),
-    deps2,
+    deps2.prices,
     log
   );
   const ids = [...known];
@@ -99711,8 +99752,8 @@ async function handleSubmit(req, deps2) {
     for (let i = 0; i < items.length; i++) {
       if (known[i] !== null) continue;
       const { template: tpl, quantity, render } = items[i];
-      const { resolved, result } = checked[i];
-      const summary = summarizeResult(resolved.params, result, "uz", tpl);
+      const { params, result } = checked[i];
+      const summary = summaryColumns(tpl, params, result);
       let id = makeApplicationId(itemKey(i), now);
       for (let salt = 1; await deps2.store.hasId(id) && salt <= 5; salt++) {
         id = makeApplicationId(itemKey(i), now, salt);
@@ -99726,9 +99767,8 @@ async function handleSubmit(req, deps2) {
         lastName: contact.lastName ?? "",
         phone: phoneE164(contact.phone),
         sizeMm: summary.sizeMm,
-        // manager / production need the supplier code next to the decor name
-        corpus: withCode(summary.corpus, summary.corpusCode),
-        door: summary.door ? withCode(summary.door, summary.doorCode) : "\u2014",
+        corpus: summary.corpus,
+        door: summary.door,
         sections: summary.sections,
         doors: summary.doors,
         kiosk: kioskId,
@@ -99737,19 +99777,21 @@ async function handleSubmit(req, deps2) {
         managerNote: "",
         manager: "",
         assignee: "",
-        paramsJson: JSON.stringify(resolved.params),
+        paramsJson: JSON.stringify(params),
         schemaVersion: ORDER_SCHEMA_VERSION,
         templateVersion: tpl.templateVersion,
         engineVersion: deps2.engineVersion,
         idempotencyKey: itemKey(i),
         telegramAttempts: 0,
-        product: summary.productName,
+        product: summary.product,
         templateId: tpl.templateId,
         orderId: multi ? orderId : "",
         orderItem: multi ? `${i + 1}/${items.length}` : "",
         quantity,
         price: priced?.lines[i] ?? null,
-        priceList: priced?.priceList ?? ""
+        priceList: priced?.priceList ?? "",
+        edited: "",
+        original: ""
       };
       const stored = await deps2.store.append(lead);
       ids[i] = id;

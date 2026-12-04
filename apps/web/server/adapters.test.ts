@@ -38,6 +38,8 @@ const LEAD: LeadRecord = {
   assignee: '',
   price: null,
   priceList: '',
+  edited: '',
+  original: '',
 };
 
 /** the parts of a Sheets batchUpdate request the tests look at */
@@ -249,6 +251,19 @@ describe('Telegram notifier', () => {
     expect(text).not.toContain('438');
     expect(text).toContain('136 × 190 × 60 sm');
     expect(text).not.toContain('yaratilmadi');
+    expect(text).not.toContain("o'zgartirilgan");
+  });
+
+  it('ADR-026 update: the workshop reads that the product was changed on the phone', () => {
+    const text = workshopText(
+      { ...LEAD, edited: '2026-12-04 12:30:00 · Malika', original: '{"price":1}' },
+      'Malika',
+      { pdf: false, giblab: false },
+    );
+    expect(text).toContain(
+      "✏️ Telefonda o'zgartirilgan (2026-12-04 12:30:00 · Malika): fayllar yangi holatda",
+    );
+    expect(text).not.toContain('price');
   });
 
   it('founder 2026-12-03: the sales message shows the price the customer saw', () => {
@@ -490,7 +505,8 @@ describe('Google Sheets store', () => {
     ]);
     // D-8: + Mahsulot, templateId; D-25: + Buyurtma, Buyurtmada, Soni; D-47: + Menejer; D-54: + Mas'ul
     // founder 2026-12-03: + Narx, so'm (AC), Narxlar (AD)
-    expect(LAST_COLUMN).toBe('AD');
+    // ADR-026 update: + O'zgartirildi (AE), Asl ariza (AF)
+    expect(LAST_COLUMN).toBe('AF');
   });
 
   it("founder 2026-12-03: the price is a number in the sheet and reads back however it's shown", () => {
@@ -539,13 +555,13 @@ describe('Google Sheets store', () => {
       JSON.stringify(c.body ?? '').includes('appendDimension'),
     );
     const header = f.calls.findIndex((c) =>
-      c.url.includes(encodeURIComponent(`${SHEET_TITLE}!A1:AD1`)),
+      c.url.includes(encodeURIComponent(`${SHEET_TITLE}!A1:AF1`)),
     );
     expect(widen).toBeGreaterThan(-1);
     expect(widen).toBeLessThan(header);
     expect(
       (f.calls[widen]!.body as { requests: { appendDimension: unknown }[] }).requests[0]!
         .appendDimension,
-    ).toEqual({ sheetId: 7, dimension: 'COLUMNS', length: 4 });
+    ).toEqual({ sheetId: 7, dimension: 'COLUMNS', length: 6 });
   });
 });

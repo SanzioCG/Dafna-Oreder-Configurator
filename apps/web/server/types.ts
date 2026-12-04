@@ -70,7 +70,48 @@ export interface LeadRecord {
   price: number | null;
   /** the price list it was computed with ("live-2026-12-01 14:03"; "demo-…" = test prices) */
   priceList: string;
+  /**
+   * ADR-026 update: the last change the office made to the product on the manager page, agreed
+   * with the customer on the phone ("2026-12-04 10:12:00 · Dilnoza"); '' = as the customer sent it
+   */
+  edited: string;
+  /**
+   * ADR-026 update: the application as the customer sent it, kept on the first change (JSON of
+   * OriginalApplication; hidden in the sheet); '' = never changed
+   */
+  original: string;
 }
+
+/** ADR-026 update: what the customer sent, kept when the office first changes the product */
+export interface OriginalApplication {
+  paramsJson: string;
+  templateVersion: string;
+  quantity: number;
+  sizeMm: string;
+  corpus: string;
+  price: number | null;
+  priceList: string;
+}
+
+/** ADR-026 update: the columns the office's change of the product rewrites */
+export type ApplicationPatch = Pick<
+  LeadRecord,
+  | 'sizeMm'
+  | 'corpus'
+  | 'door'
+  | 'sections'
+  | 'doors'
+  | 'product'
+  | 'paramsJson'
+  | 'templateVersion'
+  | 'engineVersion'
+  | 'quantity'
+  | 'price'
+  | 'priceList'
+  | 'edited'
+  | 'manager'
+> &
+  Partial<Pick<LeadRecord, 'original'>>;
 
 /** the status that hands an application to the workshop (its files go to the workshop chat) */
 export const PRODUCTION_STATUS: LeadStatus = 'Ishlab chiqarishga berildi';
@@ -99,6 +140,8 @@ export interface LeadStore {
     ref: number,
     patch: { status?: string; managerNote?: string; assignee?: string; manager: string },
   ): Promise<void>;
+  /** ADR-026 update: the office changed the product (size, decor, count) agreed on the phone */
+  updateApplication(ref: number, patch: ApplicationPatch): Promise<void>;
 }
 
 export interface Notifier {

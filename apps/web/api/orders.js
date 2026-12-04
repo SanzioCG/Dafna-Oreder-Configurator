@@ -450,11 +450,11 @@ var require_strings = __commonJS({
     exports.toCodePoint = function(character) {
       return character.codePointAt(0);
     };
-    exports.toHexStringOfMinLength = function(num2, minLength) {
-      return exports.padStart(num2.toString(16), minLength, "0").toUpperCase();
+    exports.toHexStringOfMinLength = function(num3, minLength) {
+      return exports.padStart(num3.toString(16), minLength, "0").toUpperCase();
     };
-    exports.toHexString = function(num2) {
-      return exports.toHexStringOfMinLength(num2, 2);
+    exports.toHexString = function(num3) {
+      return exports.toHexStringOfMinLength(num3, 2);
     };
     exports.charFromCode = function(code) {
       return String.fromCharCode(code);
@@ -884,25 +884,25 @@ var require_numbers = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.bytesFor = exports.sizeInBytes = exports.numberToString = void 0;
-    exports.numberToString = function(num2) {
-      var numStr = String(num2);
-      if (Math.abs(num2) < 1) {
-        var e = parseInt(num2.toString().split("e-")[1]);
+    exports.numberToString = function(num3) {
+      var numStr = String(num3);
+      if (Math.abs(num3) < 1) {
+        var e = parseInt(num3.toString().split("e-")[1]);
         if (e) {
-          var negative = num2 < 0;
+          var negative = num3 < 0;
           if (negative)
-            num2 *= -1;
-          num2 *= Math.pow(10, e - 1);
-          numStr = "0." + new Array(e).join("0") + num2.toString().substring(2);
+            num3 *= -1;
+          num3 *= Math.pow(10, e - 1);
+          numStr = "0." + new Array(e).join("0") + num3.toString().substring(2);
           if (negative)
             numStr = "-" + numStr;
         }
       } else {
-        var e = parseInt(num2.toString().split("+")[1]);
+        var e = parseInt(num3.toString().split("+")[1]);
         if (e > 20) {
           e -= 20;
-          num2 /= Math.pow(10, e);
-          numStr = num2.toString() + new Array(e + 1).join("0");
+          num3 /= Math.pow(10, e);
+          numStr = num3.toString() + new Array(e + 1).join("0");
         }
       }
       return numStr;
@@ -16257,11 +16257,11 @@ var require_objects2 = __commonJS({
     exports.asPDFName = function(name) {
       return name instanceof core_1.PDFName ? name : core_1.PDFName.of(name);
     };
-    exports.asPDFNumber = function(num2) {
-      return num2 instanceof core_1.PDFNumber ? num2 : core_1.PDFNumber.of(num2);
+    exports.asPDFNumber = function(num3) {
+      return num3 instanceof core_1.PDFNumber ? num3 : core_1.PDFNumber.of(num3);
     };
-    exports.asNumber = function(num2) {
-      return num2 instanceof core_1.PDFNumber ? num2.asNumber() : num2;
+    exports.asNumber = function(num3) {
+      return num3 instanceof core_1.PDFNumber ? num3.asNumber() : num3;
     };
   }
 });
@@ -22094,8 +22094,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64(num2) {
-        return lookup[num2 >> 18 & 63] + lookup[num2 >> 12 & 63] + lookup[num2 >> 6 & 63] + lookup[num2 & 63];
+      function tripletToBase64(num3) {
+        return lookup[num3 >> 18 & 63] + lookup[num3 >> 12 & 63] + lookup[num3 >> 6 & 63] + lookup[num3 & 63];
       }
       function encodeChunk(uint8, start, end) {
         var tmp;
@@ -24456,13 +24456,13 @@ var require_fontkit_umd = __commonJS({
       function objectToString(o) {
         return Object.prototype.toString.call(o);
       }
-      function pad(n3) {
+      function pad2(n3) {
         return n3 < 10 ? "0" + n3.toString(10) : n3.toString(10);
       }
       var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       function timestamp() {
         var d = /* @__PURE__ */ new Date();
-        var time = [pad(d.getHours()), pad(d.getMinutes()), pad(d.getSeconds())].join(":");
+        var time = [pad2(d.getHours()), pad2(d.getMinutes()), pad2(d.getSeconds())].join(":");
         return [d.getDate(), months[d.getMonth()], time].join(" ");
       }
       function log() {
@@ -42465,12 +42465,12 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs = new Uint16Array(16);
-      function tinf_build_tree(t5, lengths2, off2, num2) {
+      function tinf_build_tree(t5, lengths2, off2, num3) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
           t5.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num2; ++i2) {
+        for (i2 = 0; i2 < num3; ++i2) {
           t5.table[lengths2[off2 + i2]]++;
         }
         t5.table[0] = 0;
@@ -42478,7 +42478,7 @@ var require_fontkit_umd = __commonJS({
           offs[i2] = sum;
           sum += t5.table[i2];
         }
-        for (i2 = 0; i2 < num2; ++i2) {
+        for (i2 = 0; i2 < num3; ++i2) {
           if (lengths2[off2 + i2]) t5.trans[offs[lengths2[off2 + i2]]++] = i2;
         }
       }
@@ -42491,15 +42491,15 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits(d, num2, base2) {
-        if (!num2) return base2;
+      function tinf_read_bits(d, num3, base2) {
+        if (!num3) return base2;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num2;
-        d.tag >>>= num2;
-        d.bitcount -= num2;
+        var val = d.tag & 65535 >>> 16 - num3;
+        d.tag >>>= num3;
+        d.bitcount -= num3;
         return val + base2;
       }
       function tinf_decode_symbol(d, t5) {
@@ -42522,7 +42522,7 @@ var require_fontkit_umd = __commonJS({
       }
       function tinf_decode_trees(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num2, length;
+        var i2, num3, length;
         hlit = tinf_read_bits(d, 5, 257);
         hdist = tinf_read_bits(d, 5, 1);
         hclen = tinf_read_bits(d, 4, 4);
@@ -42534,27 +42534,27 @@ var require_fontkit_umd = __commonJS({
           lengths[clcidx[i2]] = clen;
         }
         tinf_build_tree(code_tree, lengths, 0, 19);
-        for (num2 = 0; num2 < hlit + hdist; ) {
+        for (num3 = 0; num3 < hlit + hdist; ) {
           var sym = tinf_decode_symbol(d, code_tree);
           switch (sym) {
             case 16:
-              var prev = lengths[num2 - 1];
+              var prev = lengths[num3 - 1];
               for (length = tinf_read_bits(d, 2, 3); length; --length) {
-                lengths[num2++] = prev;
+                lengths[num3++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits(d, 3, 3); length; --length) {
-                lengths[num2++] = 0;
+                lengths[num3++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits(d, 7, 11); length; --length) {
-                lengths[num2++] = 0;
+                lengths[num3++] = 0;
               }
               break;
             default:
-              lengths[num2++] = sym;
+              lengths[num3++] = sym;
               break;
           }
         }
@@ -46935,26 +46935,26 @@ var require_fontkit_umd = __commonJS({
       };
       var getNumericValue = function getNumericValue2(codePoint) {
         var val = trie.get(codePoint);
-        var num2 = val & NUMBER_MASK;
-        if (num2 === 0) {
+        var num3 = val & NUMBER_MASK;
+        if (num3 === 0) {
           return null;
-        } else if (num2 <= 50) {
-          return num2 - 1;
-        } else if (num2 < 480) {
-          var numerator = (num2 >> 4) - 12;
-          var denominator = (num2 & 15) + 1;
+        } else if (num3 <= 50) {
+          return num3 - 1;
+        } else if (num3 < 480) {
+          var numerator = (num3 >> 4) - 12;
+          var denominator = (num3 & 15) + 1;
           return numerator / denominator;
-        } else if (num2 < 768) {
-          val = (num2 >> 5) - 14;
-          var exp = (num2 & 31) + 2;
+        } else if (num3 < 768) {
+          val = (num3 >> 5) - 14;
+          var exp = (num3 & 31) + 2;
           while (exp > 0) {
             val *= 10;
             exp--;
           }
           return val;
         } else {
-          val = (num2 >> 2) - 191;
-          var _exp = (num2 & 3) + 1;
+          val = (num3 >> 2) - 191;
+          var _exp = (num3 & 3) + 1;
           while (_exp > 0) {
             val *= 60;
             _exp--;
@@ -54904,12 +54904,12 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs$1 = new Uint16Array(16);
-      function tinf_build_tree$1(t5, lengths2, off2, num2) {
+      function tinf_build_tree$1(t5, lengths2, off2, num3) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
           t5.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num2; ++i2) {
+        for (i2 = 0; i2 < num3; ++i2) {
           t5.table[lengths2[off2 + i2]]++;
         }
         t5.table[0] = 0;
@@ -54917,7 +54917,7 @@ var require_fontkit_umd = __commonJS({
           offs$1[i2] = sum;
           sum += t5.table[i2];
         }
-        for (i2 = 0; i2 < num2; ++i2) {
+        for (i2 = 0; i2 < num3; ++i2) {
           if (lengths2[off2 + i2]) t5.trans[offs$1[lengths2[off2 + i2]]++] = i2;
         }
       }
@@ -54930,15 +54930,15 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits$1(d, num2, base2) {
-        if (!num2) return base2;
+      function tinf_read_bits$1(d, num3, base2) {
+        if (!num3) return base2;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num2;
-        d.tag >>>= num2;
-        d.bitcount -= num2;
+        var val = d.tag & 65535 >>> 16 - num3;
+        d.tag >>>= num3;
+        d.bitcount -= num3;
         return val + base2;
       }
       function tinf_decode_symbol$1(d, t5) {
@@ -54961,7 +54961,7 @@ var require_fontkit_umd = __commonJS({
       }
       function tinf_decode_trees$1(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num2, length;
+        var i2, num3, length;
         hlit = tinf_read_bits$1(d, 5, 257);
         hdist = tinf_read_bits$1(d, 5, 1);
         hclen = tinf_read_bits$1(d, 4, 4);
@@ -54973,27 +54973,27 @@ var require_fontkit_umd = __commonJS({
           lengths$1[clcidx$1[i2]] = clen;
         }
         tinf_build_tree$1(code_tree$1, lengths$1, 0, 19);
-        for (num2 = 0; num2 < hlit + hdist; ) {
+        for (num3 = 0; num3 < hlit + hdist; ) {
           var sym = tinf_decode_symbol$1(d, code_tree$1);
           switch (sym) {
             case 16:
-              var prev = lengths$1[num2 - 1];
+              var prev = lengths$1[num3 - 1];
               for (length = tinf_read_bits$1(d, 2, 3); length; --length) {
-                lengths$1[num2++] = prev;
+                lengths$1[num3++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits$1(d, 3, 3); length; --length) {
-                lengths$1[num2++] = 0;
+                lengths$1[num3++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits$1(d, 7, 11); length; --length) {
-                lengths$1[num2++] = 0;
+                lengths$1[num3++] = 0;
               }
               break;
             default:
-              lengths$1[num2++] = sym;
+              lengths$1[num3++] = sym;
               break;
           }
         }
@@ -55268,8 +55268,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64$1(num2) {
-        return lookup$1[num2 >> 18 & 63] + lookup$1[num2 >> 12 & 63] + lookup$1[num2 >> 6 & 63] + lookup$1[num2 & 63];
+      function tripletToBase64$1(num3) {
+        return lookup$1[num3 >> 18 & 63] + lookup$1[num3 >> 12 & 63] + lookup$1[num3 >> 6 & 63] + lookup$1[num3 & 63];
       }
       function encodeChunk$1(uint8, start, end) {
         var tmp;
@@ -62125,14 +62125,14 @@ function planInsetDoors(input) {
   let xStart = input.x0 ?? t4;
   innerWidths.forEach((inner, i) => {
     const type = types[i];
-    const num2 = i + 1;
+    const num3 = i + 1;
     const x0 = xStart + g;
     if (type === "double") {
       const total = inner - 3 * g;
       const [a, b] = roundLeaves([total / 2, total / 2], total, input.rounding);
       leaves.push(
         {
-          id: `door-${num2}-left`,
+          id: `door-${num3}-left`,
           sectionIndex: i,
           hingeSide: "left",
           hingeMount: "inset",
@@ -62140,7 +62140,7 @@ function planInsetDoors(input) {
           widthMm: a
         },
         {
-          id: `door-${num2}-right`,
+          id: `door-${num3}-right`,
           sectionIndex: i,
           hingeSide: "right",
           hingeMount: "inset",
@@ -62150,7 +62150,7 @@ function planInsetDoors(input) {
       );
     } else if (type !== "none") {
       leaves.push({
-        id: `door-${num2}`,
+        id: `door-${num3}`,
         sectionIndex: i,
         hingeSide: type === "single_left" ? "left" : "right",
         hingeMount: "inset",
@@ -62191,25 +62191,25 @@ function spanInsetLeaves(input, types) {
     const meta = [];
     for (let k = i; k < j; k++) {
       const share = right(k) - left(k);
-      const num2 = k + 1;
+      const num3 = k + 1;
       if (types[k] === "double") {
         meta.push({
           sectionIndex: k,
           hingeSide: "left",
-          id: `door-${num2}-left`,
+          id: `door-${num3}-left`,
           nominal: share / 2
         });
         meta.push({
           sectionIndex: k,
           hingeSide: "right",
-          id: `door-${num2}-right`,
+          id: `door-${num3}-right`,
           nominal: share / 2
         });
       } else {
         meta.push({
           sectionIndex: k,
           hingeSide: types[k] === "single_left" ? "left" : "right",
-          id: `door-${num2}`,
+          id: `door-${num3}`,
           nominal: share
         });
       }
@@ -62291,16 +62291,16 @@ function planDoors(input) {
     const meta = [];
     for (let k = i; k < j; k++) {
       const w = singleLeafWidths[k];
-      const num2 = k + 1;
+      const num3 = k + 1;
       if (types[k] === "double") {
         const half3 = (w - gapBetween) / 2;
-        meta.push({ sectionIndex: k, hingeSide: "left", id: `door-${num2}-left`, nominal: half3 });
-        meta.push({ sectionIndex: k, hingeSide: "right", id: `door-${num2}-right`, nominal: half3 });
+        meta.push({ sectionIndex: k, hingeSide: "left", id: `door-${num3}-left`, nominal: half3 });
+        meta.push({ sectionIndex: k, hingeSide: "right", id: `door-${num3}-right`, nominal: half3 });
       } else {
         meta.push({
           sectionIndex: k,
           hingeSide: types[k] === "single_left" ? "left" : "right",
-          id: `door-${num2}`,
+          id: `door-${num3}`,
           nominal: w
         });
       }
@@ -76586,6 +76586,75 @@ var hardware_v1_default = {
   hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
 };
 
+// ../../packages/engine/catalog/pricelist.demo.json
+var pricelist_demo_default = {
+  priceListVersion: "demo-2026-11",
+  currency: "UZS",
+  demo: true,
+  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm.",
+  boardPerM2: {
+    ldsp: 95e3,
+    mdf: 21e4,
+    hdf: 3e4
+  },
+  boardPerM2ByThickness: {
+    "22": 14e4,
+    "25": 155e3
+  },
+  boardPerM2ById: {},
+  edgePerM: 3500,
+  hardware: {
+    slide_strax_ball: 45e3,
+    slide_hettich_quadro: 18e4,
+    hinge_strax: 12e3,
+    hinge_hettich_sensys: 55e3,
+    castor_standard: 2e4,
+    lift_frame_2leg: 24e5,
+    rail_oval_25: 3e4,
+    rail_holder: 8e3,
+    hinge_samet_master_0: 12200,
+    hinge_samet_master_18: 12200,
+    hinge_samet_master_8: 12200,
+    plate_samet_5: 2100,
+    plate_samet_7: 2300,
+    plate_samet_euro_5: 2900,
+    plate_samet_euro_7: 3100,
+    slide_samet_so_ball: 57400,
+    slide_samet_so_soft: 84600,
+    slide_samet_smart: 145600,
+    slide_samet_slidea: 60200,
+    slide_samet_slidea_pin: 61500,
+    smartlock_left: 6100,
+    smartlock_right: 6100,
+    slidea_lock_left: 4600,
+    slidea_lock_right: 4600,
+    sliding_samet_smt75_roller: 49100,
+    sliding_samet_rail_3m: 27100,
+    conn_samet_jetfix_34: 500,
+    conn_samet_samfix_bolt_zinc: 400,
+    conn_samet_samfix_bolt: 300,
+    conn_samet_samfix_sleeve_10: 200,
+    conn_samet_samfix_sleeve_8: 100,
+    conn_samet_samfix_cam: 700,
+    conn_samet_samfix_cam_zinc: 800,
+    conn_mesan_dowel_m6: 300,
+    screw_confirmat_6_2x50: 35500,
+    screw_4x16: 49e3,
+    screw_3_5x30: 30700,
+    foot_bingo_20: 3e3,
+    glide_white_5: 1e3,
+    handle_rim_160: 15e3,
+    hanger_pullout_350: 6e4,
+    shelf_pin_kp003: 300,
+    dowel_wood_8x40: 200
+  },
+  laborPerM2: 35e3,
+  wasteFactor: 1.15,
+  markupPct: 25,
+  roundTo: 1e3,
+  usdRate: 12900
+};
+
 // ../../packages/engine/src/collections.ts
 var current = {};
 function setCollections(c) {
@@ -76687,9 +76756,60 @@ function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterial
     nest: nestParts(parts, sheetOf(material))
   }));
 }
+var r4 = (v) => Math.round(v * 1e4) / 1e4;
+function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
+  const alone = pieces.map((p) => nestBoards(p.result, sheetOf, p.catalog));
+  const parts = /* @__PURE__ */ new Map();
+  pieces.forEach((p, i) => {
+    for (let c = 0; c < p.quantity; c++)
+      for (const panel of p.result.panels) {
+        if (panel.role === "frame") continue;
+        const part2 = panelPart(panel, p.catalog);
+        const list = parts.get(panel.material) ?? [];
+        list.push({ ...part2, id: `${i + 1}.${c + 1}/${part2.id}` });
+        parts.set(panel.material, list);
+      }
+  });
+  const own = (i, material) => alone[i].find((b) => b.material === material)?.nest;
+  const boards = [...parts].map(([material, list]) => {
+    const nest = nestParts(list, sheetOf(material));
+    const apart = pieces.reduce(
+      (n3, p, i) => n3 + p.quantity * (own(i, material)?.sheets.length ?? 0),
+      0
+    );
+    const sheets = Math.min(nest.sheets.length, apart);
+    const sheetM2 = nest.sheet.lengthMm * nest.sheet.widthMm / 1e6;
+    const utilization = sheets > 0 ? r3(nest.partsAreaM2 / (sheets * sheetM2)) : 0;
+    return { material, sheets, apart, utilization, nest };
+  });
+  const wasteOf = (n3) => {
+    const sheetM2 = n3.sheet.lengthMm * n3.sheet.widthMm / 1e6;
+    return Math.max(0, n3.sheets.length - n3.partsAreaM2 / sheetM2);
+  };
+  const shares = pieces.map(
+    (_, i) => Object.fromEntries(
+      alone[i].map(({ material, nest }) => {
+        const board = boards.find((b) => b.material === material);
+        const totalWaste = pieces.reduce((s, p, j) => {
+          const n3 = own(j, material);
+          return s + (n3 ? p.quantity * wasteOf(n3) : 0);
+        }, 0);
+        const saving = board.apart - board.sheets;
+        const share = totalWaste > 0 ? nest.sheets.length - wasteOf(nest) * saving / totalWaste : nest.sheets.length;
+        return [material, r4(share)];
+      })
+    )
+  );
+  return {
+    boards,
+    shares,
+    alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
+  };
+}
 
 // ../../packages/engine/src/bom.ts
 var hardwareV1 = hardware_v1_default;
+var priceListDemo = pricelist_demo_default;
 var r32 = (v) => Math.round(v * 1e3) / 1e3;
 function hingeCount(heightMm, hw = hardwareV1) {
   const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
@@ -76777,6 +76897,85 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
   if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
 }
+function boardPrice(id, catalog, list) {
+  const sheet = list.boardSheets?.[id];
+  if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
+    return sheet.price / (sheet.lengthMm * sheet.widthMm / 1e6);
+  if (list.boardPerM2ById[id] !== void 0) return list.boardPerM2ById[id];
+  const m = getMaterial(catalog, id);
+  if (!m) return void 0;
+  return list.boardPerM2ByThickness[String(m.thicknessMm)] ?? list.boardPerM2[m.kind];
+}
+function sheetSizeOf(id, list) {
+  const s = list.boardSheets?.[id];
+  return s && s.lengthMm > 0 && s.widthMm > 0 ? { lengthMm: s.lengthMm, widthMm: s.widthMm } : DEFAULT_SHEET;
+}
+function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
+  const missing = [];
+  const lines = bom.map((l) => {
+    if (l.kind === "board" && list.boardBilling === "sheets" && sheets?.[l.ref] !== void 0) {
+      const perM2 = boardPrice(l.ref, catalog, list);
+      if (perM2 === void 0) missing.push(l.ref);
+      const size = sheetSizeOf(l.ref, list);
+      const sheetPrice = list.boardSheets?.[l.ref]?.price || (perM2 ?? 0) * size.lengthMm * size.widthMm / 1e6;
+      const n3 = sheets[l.ref];
+      return {
+        ...l,
+        sheets: n3,
+        unitPrice: Math.round(sheetPrice),
+        cost: Math.round(n3 * sheetPrice)
+      };
+    }
+    const unitPrice = l.kind === "board" ? boardPrice(l.ref, catalog, list) : l.kind === "edge" ? list.edgePerM : list.hardware[l.ref];
+    if (unitPrice === void 0) missing.push(l.ref);
+    const qty = l.kind === "board" ? l.qty * list.wasteFactor : l.qty;
+    return {
+      ...l,
+      unitPrice: Math.round(unitPrice ?? 0),
+      cost: Math.round(qty * (unitPrice ?? 0))
+    };
+  });
+  const sum = (k) => lines.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
+  const area = bom.filter((l) => l.kind === "board").reduce((s, l) => s + l.qty, 0);
+  const boards = sum("board");
+  const edges = sum("edge");
+  const hardware = sum("hardware");
+  const labor = Math.round(area * list.laborPerM2);
+  const assembly = productType ? list.assembly?.[productType] ?? 0 : 0;
+  const edgeM = bom.filter((l) => l.kind === "edge").reduce((s, l) => s + l.qty, 0);
+  const applies = (sv) => sv.products.length === 0 || productType !== void 0 && sv.products.includes(productType);
+  const services = [];
+  for (const sv of (list.services ?? []).filter(
+    (x) => applies(x) && x.basis !== "pct" && x.basis !== "manual_m"
+  )) {
+    const qty = sv.basis === "m2" ? area : sv.basis === "edge_m" ? edgeM : 1;
+    services.push({ id: sv.id, name: sv.name, cost: Math.round(qty * sv.price) });
+  }
+  const base2 = boards + edges + hardware + labor + assembly + services.reduce((s, x) => s + x.cost, 0);
+  for (const sv of (list.services ?? []).filter((x) => applies(x) && x.basis === "pct"))
+    services.push({ id: sv.id, name: sv.name, cost: Math.round(base2 * sv.price / 100) });
+  const servicesTotal = services.reduce((s, x) => s + x.cost, 0);
+  const subtotal = boards + edges + hardware + labor + assembly + servicesTotal;
+  const markup = Math.round(subtotal * list.markupPct / 100);
+  const total = Math.round((subtotal + markup) / list.roundTo) * list.roundTo;
+  return {
+    priceListVersion: list.priceListVersion,
+    currency: list.currency,
+    demo: list.demo,
+    lines,
+    boards,
+    edges,
+    hardware,
+    labor,
+    assembly,
+    services,
+    servicesTotal,
+    subtotal,
+    markup,
+    total,
+    missing
+  };
+}
 
 // ../../packages/engine/src/bazisParam.ts
 var BAZIS_PARAM_GENERATOR = "bazis-param-v2";
@@ -76835,11 +77034,11 @@ var DRAWER_ID = /^(.+-drawer-)(\d+)(-.+)$/;
 var drawerNo = (p) => Number(DRAWER_ID.exec(p.id)?.[2] ?? 0);
 function wanted(template, params) {
   const sizes = template.bazis.sizes;
-  const num2 = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
+  const num3 = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
   const first = sizes[0];
-  const w = num2("width", first.widthMm);
-  const h = num2("height", first.heightMm);
-  const d = num2("depth", first.depthMm);
+  const w = num3("width", first.widthMm);
+  const h = num3("height", first.heightMm);
+  const d = num3("depth", first.depthMm);
   const proto = prototypeFor(sizes, w, h, d);
   const group = new Set(template.bazis.param?.shelfGroup ?? []);
   const protoShelves = proto.panels.filter((p) => group.has(p.id)).length;
@@ -76849,8 +77048,8 @@ function wanted(template, params) {
     w,
     h,
     d,
-    shelves: num2("shelves", protoShelves),
-    drawers: num2("drawers", protoDrawers),
+    shelves: num3("shelves", protoShelves),
+    drawers: num3("drawers", protoDrawers),
     decor: String(params.decor ?? KASHEMIR_BOARD)
   };
 }
@@ -77242,12 +77441,12 @@ function build(template, p, catalog) {
 }
 function lesterLegs(template, W, D, t4, under, corpus) {
   const inset = n(template, "legDepthInsetMm");
-  const pad = n(template, "footPadMm");
+  const pad2 = n(template, "footPadMm");
   const thin = {
     bandId: getStringConstant(template, "edgeBandThinId"),
     thicknessMm: n(template, "edgeBandThinMm")
   };
-  const legH = under - pad;
+  const legH = under - pad2;
   const legD = D - 2 * inset;
   const out = [];
   for (const [side, x02, dir] of [
@@ -77266,7 +77465,7 @@ function lesterLegs(template, W, D, t4, under, corpus) {
           widthMm: legD,
           thicknessMm: t4,
           material: corpus,
-          position: [x02 + dir * (layer * t4 + t4 / 2), pad + legH / 2, D / 2],
+          position: [x02 + dir * (layer * t4 + t4 / 2), pad2 + legH / 2, D / 2],
           rotation: ROT_SIDE,
           // the thickening layer carries the band over both boards (front and back)
           banding: layer === 1 ? "front" : "none",
@@ -95595,6 +95794,34 @@ var TEMPLATE_CATALOG = {
   "0.16.0": materialsV1_1.catalogVersion
 };
 
+// ../../packages/engine/src/orderPrice.ts
+function priceOrder(items, list = priceListDemo) {
+  const made = items.map((it) => {
+    const catalog = catalogForTemplate(it.template);
+    const result = generate(it.template, it.params, catalog);
+    return { ...it, catalog, result, bom: computeBom(it.template, it.params, result) };
+  });
+  const sheets = nestOrder(
+    made.map((m) => ({ result: m.result, quantity: m.quantity, catalog: m.catalog })),
+    (id) => sheetSizeOf(id, list)
+  );
+  const priced = made.map((m, i) => {
+    const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
+    const breakdown = price(sheets.shares[i]);
+    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown };
+  });
+  const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
+  return {
+    items: priced,
+    total: sum("total"),
+    alone: sum("alone"),
+    boards: sheets.boards,
+    currency: list.currency,
+    demo: list.demo,
+    priceListVersion: list.priceListVersion
+  };
+}
+
 // ../../packages/engine/src/extension.ts
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
@@ -97746,7 +97973,10 @@ var COLUMNS = [
   { key: "assignee", header: "Mas'ul" },
   // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
   { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" }
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -97795,6 +98025,14 @@ function readPrice(cell) {
 
 // server/ids.ts
 var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+function tashkent(now) {
+  return new Date(now.getTime() + TASHKENT_OFFSET_MS);
+}
+var pad = (n3) => String(n3).padStart(2, "0");
+function tashkentTimestamp(now) {
+  const t4 = tashkent(now);
+  return `${t4.getUTCFullYear()}-${pad(t4.getUTCMonth() + 1)}-${pad(t4.getUTCDate())} ${pad(t4.getUTCHours())}:${pad(t4.getUTCMinutes())}:${pad(t4.getUTCSeconds())}`;
+}
 function parseTashkentTimestamp(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);
   if (!m) return /* @__PURE__ */ new Date(NaN);
@@ -97803,7 +98041,7 @@ function parseTashkentTimestamp(s) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "7";
+var SHEET_FORMAT_VERSION = "8";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -97845,7 +98083,8 @@ var COLUMN_WIDTHS = {
   quantity: 60,
   manager: 130,
   assignee: 120,
-  price: 120
+  price: 120,
+  edited: 200
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -97855,7 +98094,9 @@ var HIDDEN_KEYS = [
   "idempotencyKey",
   "telegramAttempts",
   "templateId",
-  "priceList"
+  "priceList",
+  // ADR-026 update: the application as the customer sent it (JSON)
+  "original"
 ];
 var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
 var EDITABLE_KEYS = ["status", "managerNote"];
@@ -98307,6 +98548,24 @@ var GoogleSheetsStore = class {
       body: { valueInputOption: "RAW", data }
     });
   }
+  /** ADR-026 update: the product's columns after the office changed it on the phone */
+  async updateApplication(ref, patch) {
+    await this.ready();
+    const data = Object.keys(patch).map((key) => {
+      const v = patch[key];
+      const cell = typeof v === "number" ? v : String(v ?? "");
+      if (typeof cell === "string" && cell.length > CELL_LIMIT)
+        throw new Error(`cell too long: ${key}`);
+      return {
+        range: `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`,
+        values: [[cell]]
+      };
+    });
+    await this.api(`/values:batchUpdate`, {
+      method: "POST",
+      body: { valueInputOption: "RAW", data }
+    });
+  }
   async listForRetry() {
     const now = this.now().getTime();
     return (await this.rows()).filter((r) => {
@@ -98416,6 +98675,163 @@ var GoogleSheetsStore = class {
 };
 
 // server/priceSheet.ts
+var PRICE_TAB = "Narxlar";
+var PRICE_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi",
+  "Narx (so'm)",
+  "Varaq uzunligi (mm) / hisob turi",
+  "Varaq eni (mm) / mahsulotlar",
+  "ERP kodi"
+];
+var boardName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const decor = uz[m.decorName] ?? m.decorName;
+  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+};
+function priceListToRows(list, updatedAt) {
+  const rows = [PRICE_HEADER];
+  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
+  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
+  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
+  rows.push([
+    "chiqindi_foiz",
+    "",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
+    Math.round((list.wasteFactor - 1) * 100),
+    "",
+    "",
+    ""
+  ]);
+  rows.push([
+    "plita_hisobi",
+    "",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
+    list.boardBilling ?? "area",
+    "",
+    "",
+    ""
+  ]);
+  const erp = (id) => list.erpCodes?.[id] ?? "";
+  for (const [type, v] of Object.entries(list.assembly ?? {}))
+    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
+  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+  for (const [id, v] of Object.entries(list.hardware))
+    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
+  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+      rows.push(["erp_kod", id, id, "", "", "", code]);
+  for (const sv of list.services ?? [])
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
+    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      ""
+    ]);
+  }
+  return rows;
+}
+var num2 = (x) => {
+  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n3) ? n3 : NaN;
+};
+function rowsToPriceList(rows) {
+  let updatedAt = "";
+  const list = {
+    ...priceListDemo,
+    demo: false,
+    boardSheets: {},
+    assembly: {},
+    hardware: { ...priceListDemo.hardware },
+    services: [],
+    erpCodes: {},
+    erpKindGroups: {}
+  };
+  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode] = r;
+    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    const v = num2(value);
+    const id = String(code ?? "");
+    switch (type) {
+      case "yangilangan":
+        updatedAt = String(value ?? "");
+        break;
+      case "foyda_foiz":
+        if (v >= 0) list.markupPct = v;
+        break;
+      case "ish_haqi_m2":
+        if (v >= 0) list.laborPerM2 = v;
+        break;
+      case "kromka_m":
+        if (v >= 0) list.edgePerM = v;
+        break;
+      case "chiqindi_foiz":
+        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
+        break;
+      case "plita_hisobi":
+        if (value === "area" || value === "sheets") list.boardBilling = value;
+        break;
+      case "yigish":
+        if (id && v >= 0) list.assembly[id] = v;
+        break;
+      case "list":
+        if (id && v >= 0 && num2(len) > 0 && num2(wid) > 0)
+          list.boardSheets[id] = { price: v, lengthMm: num2(len), widthMm: num2(wid) };
+        break;
+      case "furnitura":
+        if (id && v >= 0) list.hardware[id] = v;
+        break;
+      case "erp_tur": {
+        const g = String(value ?? "").trim();
+        if (id && (g === "material" || g === "hardware" || g === "other"))
+          list.erpKindGroups[id] = g;
+        break;
+      }
+      case "xizmat": {
+        const basis = BASES.find((b) => b === len);
+        if (id && v >= 0 && basis)
+          list.services.push({
+            id,
+            name: String(name ?? id),
+            basis,
+            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+            price: v
+          });
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num2(len) >= 0 ? num2(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...id === "xato" ? { failed: true } : {}
+          };
+        break;
+      }
+    }
+  }
+  if (!updatedAt) return null;
+  list.priceListVersion = `live-${updatedAt}`;
+  return { list, updatedAt };
+}
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API2 = "https://sheets.googleapis.com/v4/spreadsheets";
 var SheetTab = class {
@@ -98531,6 +98947,20 @@ var SheetTab = class {
       this.formatChecked = true;
     } catch {
     }
+  }
+};
+var GoogleSheetsPriceStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, PRICE_TAB, {
+      widths: [110, 170, 280, 120, 100, 160, 140]
+    });
+  }
+  async load() {
+    return rowsToPriceList(await this.tab.read());
+  }
+  async save(list, updatedAt) {
+    await this.tab.write(priceListToRows(list, updatedAt));
   }
 };
 
@@ -98744,6 +99174,9 @@ var GoogleSheetsCatalogStore = class {
   }
 };
 
+// src/lead/api.ts
+var MAX_QUANTITY = 10;
+
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -98902,6 +99335,33 @@ async function workingUser(req, deps2) {
 }
 
 // server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t4 = this.now();
+    if (this.cached && t4 - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t4
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
@@ -98985,6 +99445,8 @@ function workshopText(lead, by, missing) {
     ...orderLines(lead),
     ...productLines(lead),
     ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
+    // ADR-026 update: the product was changed on the phone; the files below are the changed one
+    ...lead.edited ? [`\u270F\uFE0F Telefonda o'zgartirilgan (${escapeHtml(lead.edited)}): fayllar yangi holatda`] : [],
     `\u{1F464} Topshirdi: ${escapeHtml(by)} \xB7 ariza ${escapeHtml(lead.createdAt)}`,
     ...gone.length > 0 ? [`\u26A0\uFE0F ${gone.join(" va ")} fayli yaratilmadi: texnolog qo'lda tayyorlasin`] : []
   ].join("\n");
@@ -99129,6 +99591,15 @@ function notifierFromEnv(env) {
 }
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
 var KIOSK_LIMIT = { limit: 10, windowMs: 10 * 60 * 1e3 };
+function priceStoreFromEnv(env) {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
+  return new GoogleSheetsPriceStore({ sheetId: env.GOOGLE_SHEET_ID, account });
+}
+function pricesFromEnv(env) {
+  const store = priceStoreFromEnv(env);
+  return { store, prices: new CachedPrices(store) };
+}
 var catalogSingleton = null;
 function catalogFromEnv(env) {
   if (catalogSingleton) return catalogSingleton;
@@ -99169,7 +99640,109 @@ function authFromEnv(env) {
 var authOfEnv = (env) => (req) => workingUser(req, authFromEnv(env));
 var peopleOfEnv = (env) => async () => assignees(await authFromEnv(env).staff.get());
 
+// src/state/blocking.ts
+var CUSTOMER_BLOCKING_WARNINGS = [
+  "SHELF_SPAN",
+  "RAIL_DEPTH_SHORT",
+  "RAIL_HEIGHT_SHORT",
+  "DRAWER_SECTION_TOO_WIDE",
+  // D-7 / D-8
+  "DRAWER_TOO_HIGH",
+  "FILE_DRAWER_TOO_SMALL",
+  "PEDESTAL_TOO_HIGH",
+  "DESK_HEIGHT_NOT_ERGONOMIC",
+  "DESK_TOO_SMALL"
+];
+function isCustomerBlocking(issue2) {
+  return issue2.severity === "error" || CUSTOMER_BLOCKING_WARNINGS.includes(issue2.code);
+}
+
+// server/application.ts
+var withCode = (name, code) => code ? `${name} (${code})` : name;
+function checkConfiguration(template, raw) {
+  const resolved = resolveParams(template, raw);
+  const result = generate(template, raw);
+  const blocking = [...resolved.issues, ...result.issues].filter(
+    (i) => isCustomerBlocking(i) || i.code === "UNKNOWN_PARAM"
+  );
+  const nonStandard = template.parameters.filter(
+    (d) => d.customerValues && !d.customerValues.includes(Number(resolved.params[d.key]))
+  );
+  const codes = [
+    ...blocking.map((i) => i.code),
+    ...nonStandard.length > 0 ? ["NON_STANDARD_SIZE"] : []
+  ];
+  return { params: resolved.params, result, codes };
+}
+function summaryColumns(template, params, result) {
+  const summary = summarizeResult(params, result, "uz", template);
+  return {
+    sizeMm: summary.sizeMm,
+    // manager / production need the supplier code next to the decor name
+    corpus: withCode(summary.corpus, summary.corpusCode),
+    door: summary.door ? withCode(summary.door, summary.doorCode) : "\u2014",
+    sections: summary.sections,
+    doors: summary.doors,
+    product: summary.productName
+  };
+}
+async function priceOfOrder(items, prices, log) {
+  if (!prices || items.length === 0) return null;
+  try {
+    const { list } = await prices.get();
+    const order = priceOrder(items, list);
+    return {
+      lines: order.items.map((p, i) => p.total * items[i].quantity),
+      priceList: order.priceListVersion
+    };
+  } catch (e) {
+    log("price_failed", { message: e.message });
+    return null;
+  }
+}
+var EDITABLE_PARAMS = ["width", "depth", "height", "shelves", "drawers", "decor"];
+function editableTemplate(lead) {
+  const template = currentTemplate(lead.templateId || "wardrobe");
+  return template?.bazis ? template : null;
+}
+function storedParams(lead) {
+  try {
+    const v = JSON.parse(lead.paramsJson);
+    return v !== null && typeof v === "object" && !Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 // server/orders.ts
+function choiceOf(r) {
+  const template = editableTemplate(r);
+  const stored = template ? storedParams(r) : null;
+  if (!template || !stored) return void 0;
+  const values = {};
+  for (const key of EDITABLE_PARAMS) {
+    const def = template.parameters.find((p) => p.key === key);
+    if (!def) continue;
+    const v = stored[key] ?? def.default;
+    if (typeof v === "number" || typeof v === "string") values[key] = v;
+  }
+  return { templateId: template.templateId, values };
+}
+function originalOf(r) {
+  if (!r.original) return void 0;
+  try {
+    const o = JSON.parse(r.original);
+    return {
+      sizeMm: String(o.sizeMm ?? ""),
+      corpus: String(o.corpus ?? ""),
+      quantity: Number(o.quantity) || 1,
+      price: typeof o.price === "number" ? o.price : null,
+      priceList: String(o.priceList ?? "")
+    };
+  } catch {
+    return void 0;
+  }
+}
 var toOrderRow = (r, linkSecret) => ({
   ref: r.ref,
   id: r.id,
@@ -99193,7 +99766,10 @@ var toOrderRow = (r, linkSecret) => ({
   quantity: r.quantity,
   price: r.price ?? null,
   priceList: r.priceList ?? "",
-  ...linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {}
+  ...linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {},
+  edited: r.edited ?? "",
+  ...originalOf(r) ? { original: originalOf(r) } : {},
+  ...choiceOf(r) ? { choice: choiceOf(r) } : {}
 });
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -99223,6 +99799,7 @@ async function handleOrders(req, deps2) {
   const ref = Number(body.ref);
   if (!Number.isInteger(ref) || ref < 2 || typeof body.id !== "string")
     return json(400, { error: { code: "invalid_request" } });
+  if (body.edit !== void 0) return editProduct(ref, body.id, body.edit, user, operator, deps2);
   const status = body.status === void 0 ? void 0 : String(body.status);
   if (status !== void 0 && !LEAD_STATUSES.includes(status))
     return json(400, { error: { code: "invalid_status" } });
@@ -99261,6 +99838,78 @@ async function handleOrders(req, deps2) {
     ...workshop ? { workshop } : {}
   });
 }
+async function editProduct(ref, id, edit, user, operator, deps2) {
+  const e = edit ?? {};
+  const values = e.values;
+  const quantity = e.quantity;
+  if (values === null || typeof values !== "object" || Array.isArray(values) || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY)
+    return json(400, { error: { code: "invalid_request" } });
+  const rows = await deps2.store.listAll();
+  const row = rows.find((r) => r.ref === ref);
+  if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
+  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
+  if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
+  const template = editableTemplate(row);
+  const stored = template ? storedParams(row) : null;
+  if (!template || !stored) return json(409, { error: { code: "not_editable" } });
+  const allowed = new Set(
+    EDITABLE_PARAMS.filter((k) => template.parameters.some((p) => p.key === k))
+  );
+  const patchValues = {};
+  for (const [key, v] of Object.entries(values)) {
+    if (!allowed.has(key) || typeof v !== "number" && typeof v !== "string")
+      return json(400, { error: { code: "invalid_request" } });
+    patchValues[key] = v;
+  }
+  const checked = checkConfiguration(template, { ...stored, ...patchValues });
+  if (checked.codes.length > 0 || !checked.result.dimensions)
+    return json(422, {
+      error: { code: "invalid_configuration", issues: [...new Set(checked.codes)] }
+    });
+  const items = [];
+  let mine = -1;
+  const order = row.orderId ? rows.filter((r) => r.orderId === row.orderId) : [row];
+  for (const r of order) {
+    if (r.ref === row.ref) {
+      mine = items.length;
+      items.push({ template, params: checked.params, quantity });
+      continue;
+    }
+    if (r.status === "Bekor qilindi") continue;
+    const t4 = currentTemplate(r.templateId || "wardrobe");
+    const p = storedParams(r);
+    if (t4 && p)
+      items.push({ template: t4, params: resolveParams(t4, p).params, quantity: r.quantity });
+  }
+  const log = deps2.log ?? (() => {
+  });
+  const priced = await priceOfOrder(items, deps2.prices, log);
+  const now = deps2.now?.() ?? /* @__PURE__ */ new Date();
+  const original = {
+    paramsJson: row.paramsJson,
+    templateVersion: row.templateVersion,
+    quantity: row.quantity,
+    sizeMm: row.sizeMm,
+    corpus: row.corpus,
+    price: row.price ?? null,
+    priceList: row.priceList ?? ""
+  };
+  const patch = {
+    ...summaryColumns(template, checked.params, checked.result),
+    paramsJson: JSON.stringify(checked.params),
+    templateVersion: template.templateVersion,
+    engineVersion: deps2.engineVersion ?? row.engineVersion,
+    quantity,
+    price: priced?.lines[mine] ?? null,
+    priceList: priced?.priceList ?? "",
+    edited: `${tashkentTimestamp(now)} \xB7 ${user.name}`,
+    manager: user.name,
+    // kept once: a second change keeps what the customer sent, not the first change
+    ...row.original ? {} : { original: JSON.stringify(original) }
+  };
+  await deps2.store.updateApplication(ref, patch);
+  return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
+}
 
 // server/entries/orders.ts
 var deps = null;
@@ -99281,7 +99930,10 @@ function handle(request) {
     sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID}/edit`,
     // founder 2026-12-03: "Ishlab chiqarishga berildi" sends the files to the workshop's chat
     ...process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID ? { workshop: notifierFromEnv(process.env) } : {},
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
+    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    // ADR-026 update: a product changed on the phone is priced again, like /api/quote
+    prices: pricesFromEnv(process.env).prices,
+    engineVersion: process.env.VERCEL_GIT_COMMIT_SHA ?? "dev"
   };
   return handleOrders(request, deps);
 }

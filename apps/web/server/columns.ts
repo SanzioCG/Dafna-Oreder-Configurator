@@ -42,6 +42,9 @@ export const COLUMNS: { key: keyof LeadRecord; header: string }[] = [
   // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
   { key: 'price', header: "Narx, so'm" },
   { key: 'priceList', header: 'Narxlar' },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: 'edited', header: "O'zgartirildi" },
+  { key: 'original', header: 'Asl ariza' },
 ];
 
 export const HEADERS = COLUMNS.map((c) => c.header);

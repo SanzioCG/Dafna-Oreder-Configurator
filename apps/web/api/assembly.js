@@ -98120,7 +98120,10 @@ var COLUMNS = [
   { key: "assignee", header: "Mas'ul" },
   // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
   { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" }
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -98177,7 +98180,7 @@ function parseTashkentTimestamp(s) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "7";
+var SHEET_FORMAT_VERSION = "8";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -98219,7 +98222,8 @@ var COLUMN_WIDTHS = {
   quantity: 60,
   manager: 130,
   assignee: 120,
-  price: 120
+  price: 120,
+  edited: 200
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -98229,7 +98233,9 @@ var HIDDEN_KEYS = [
   "idempotencyKey",
   "telegramAttempts",
   "templateId",
-  "priceList"
+  "priceList",
+  // ADR-026 update: the application as the customer sent it (JSON)
+  "original"
 ];
 var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
 var EDITABLE_KEYS = ["status", "managerNote"];
@@ -98674,6 +98680,24 @@ var GoogleSheetsStore = class {
       data.push({ range: at("managerNote"), values: [[patch.managerNote]] });
     if (patch.assignee !== void 0)
       data.push({ range: at("assignee"), values: [[patch.assignee]] });
+    await this.api(`/values:batchUpdate`, {
+      method: "POST",
+      body: { valueInputOption: "RAW", data }
+    });
+  }
+  /** ADR-026 update: the product's columns after the office changed it on the phone */
+  async updateApplication(ref, patch) {
+    await this.ready();
+    const data = Object.keys(patch).map((key) => {
+      const v = patch[key];
+      const cell = typeof v === "number" ? v : String(v ?? "");
+      if (typeof cell === "string" && cell.length > CELL_LIMIT)
+        throw new Error(`cell too long: ${key}`);
+      return {
+        range: `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`,
+        values: [[cell]]
+      };
+    });
     await this.api(`/values:batchUpdate`, {
       method: "POST",
       body: { valueInputOption: "RAW", data }

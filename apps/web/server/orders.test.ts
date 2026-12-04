@@ -1,3 +1,4 @@
+import { currentTemplate, priceListDemo, resolveParams } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { FakeNotifier, MemoryLeadStore } from './memory';
 import { handleOrders, type OrderRow } from './orders';
@@ -35,6 +36,8 @@ const lead = (id: string, createdAt: string, extra: Partial<LeadRecord> = {}): L
   assignee: '',
   price: null,
   priceList: '',
+  edited: '',
+  original: '',
   ...extra,
 });
 
@@ -282,5 +285,169 @@ describe('D-54 roles: the office gives applications to operators', () => {
     );
     expect(pass.status).toBe(403);
     expect(store.rows[0]!.assignee).toBe('aziz');
+  });
+});
+
+describe('ADR-026 update: the office changes the product as agreed on the phone', () => {
+  const office = currentTemplate('modest-office')!;
+  const desk = currentTemplate('modest-desk')!;
+  const paramsOf = (t: typeof office, p: Record<string, unknown> = {}) =>
+    JSON.stringify(resolveParams(t, p).params);
+  const prices = { get: async () => ({ list: priceListDemo }) };
+
+  async function modest(extra: Partial<LeadRecord> = {}) {
+    const store = new MemoryLeadStore();
+    await store.append(
+      lead('DFN-1', '2026-12-04 10:00:00', {
+        product: 'Ofis shkafi MODEST',
+        templateId: 'modest-office',
+        templateVersion: office.templateVersion,
+        paramsJson: paramsOf(office, { width: 720, shelves: 4 }),
+        sizeMm: '720 × 350 × 1800',
+        corpus: 'Kashemir',
+        price: 1_000_000,
+        priceList: 'live-1',
+        ...extra,
+      }),
+    );
+    const deps = {
+      store,
+      auth: headerAuth('ok'),
+      sheetUrl: null,
+      prices,
+      engineVersion: 'abc123',
+      now: () => new Date('2026-12-04T07:30:00Z'),
+    };
+    return { store, deps };
+  }
+  const edit = (values: Record<string, unknown>, quantity = 1, ref = 2, id = 'DFN-1') =>
+    req('POST', { ref, id, edit: { values, quantity } });
+
+  it("a collection model's application carries its choices; a Lester one has none", async () => {
+    const { store, deps } = await modest();
+    await store.append(lead('DFN-0', '2026-11-20 10:00:00'));
+    const body = (await (await handleOrders(req('GET'), deps)).json()) as { orders: OrderRow[] };
+    expect(body.orders[0]!.choice).toEqual({
+      templateId: 'modest-office',
+      values: {
+        width: 720,
+        depth: 350,
+        height: 1800,
+        shelves: 4,
+        decor: 'ldsp_kashemir_5981_16',
+      },
+    });
+    expect(body.orders[1]!.choice).toBeUndefined();
+    expect(body.orders[0]!.edited).toBe('');
+    expect(JSON.stringify(body)).not.toContain('paramsJson');
+  });
+
+  it('the change is checked, priced again and written; what the customer sent is kept once', async () => {
+    const { store, deps } = await modest();
+    const r = await handleOrders(edit({ width: 800, shelves: 5 }, 2), deps);
+    expect(r.status).toBe(200);
+    const { order } = (await r.json()) as { order: OrderRow };
+    const row = store.rows[0]!;
+    expect(JSON.parse(row.paramsJson)).toMatchObject({ width: 800, shelves: 5, depth: 350 });
+    expect(row.sizeMm).toMatch(/^800 × 350 × 1800/);
+    expect(row.quantity).toBe(2);
+    expect(row.templateVersion).toBe(office.templateVersion);
+    expect(row.engineVersion).toBe('abc123');
+    // the demo list here: a new number, its list named
+    expect(row.price).toBeGreaterThan(0);
+    expect(row.price).not.toBe(1_000_000);
+    expect(row.priceList).toMatch(/^demo/);
+    expect(row.edited).toBe('2026-12-04 12:30:00 · Test');
+    expect(row.manager).toBe('Test');
+    expect(JSON.parse(row.original)).toMatchObject({
+      sizeMm: '720 × 350 × 1800',
+      quantity: 1,
+      price: 1_000_000,
+      priceList: 'live-1',
+    });
+    expect(order).toMatchObject({
+      quantity: 2,
+      edited: '2026-12-04 12:30:00 · Test',
+      original: { sizeMm: '720 × 350 × 1800', price: 1_000_000, quantity: 1 },
+      choice: { values: { width: 800, shelves: 5 } },
+    });
+    // a second change keeps what the customer sent, not the first change
+    expect((await handleOrders(edit({ width: 600 }, 1), deps)).status).toBe(200);
+    expect(JSON.parse(store.rows[0]!.original)).toMatchObject({ sizeMm: '720 × 350 × 1800' });
+  });
+
+  it('only what the site sells: another size, an unknown choice or a bad count is refused', async () => {
+    const { store, deps } = await modest();
+    const before = { ...store.rows[0]! };
+    const bad = await handleOrders(edit({ width: 750 }), deps);
+    expect(bad.status).toBe(422);
+    expect(((await bad.json()) as { error: { issues: string[] } }).error.issues).toContain(
+      'NON_STANDARD_SIZE',
+    );
+    expect((await handleOrders(edit({ drawers: 3 }), deps)).status).toBe(400);
+    expect((await handleOrders(edit({ legs: 'x' }), deps)).status).toBe(400);
+    expect((await handleOrders(edit({ width: 800 }, 0), deps)).status).toBe(400);
+    expect((await handleOrders(edit({ width: 800 }, 11), deps)).status).toBe(400);
+    expect((await handleOrders(edit({ width: 800 }, 1, 2, 'DFN-9'), deps)).status).toBe(409);
+    expect(store.rows[0]).toEqual(before);
+  });
+
+  it('never once given to production, and never a Lester application', async () => {
+    const { store, deps } = await modest({ status: 'Ishlab chiqarishga berildi' });
+    await store.append(lead('DFN-0', '2026-11-20 10:00:00'));
+    const sent = await handleOrders(edit({ width: 800 }), deps);
+    expect(sent.status).toBe(409);
+    expect(((await sent.json()) as { error: { code: string } }).error.code).toBe('in_production');
+    const lester = await handleOrders(edit({ width: 800 }, 1, 3, 'DFN-0'), deps);
+    expect(((await lester.json()) as { error: { code: string } }).error.code).toBe('not_editable');
+  });
+
+  it('an order of several products is priced together; the others keep their price', async () => {
+    const { store, deps } = await modest({ orderId: 'DFN-1', orderItem: '1/2' });
+    await store.append(
+      lead('DFN-2', '2026-12-04 10:00:00', {
+        templateId: 'modest-desk',
+        templateVersion: desk.templateVersion,
+        paramsJson: paramsOf(desk),
+        orderId: 'DFN-1',
+        orderItem: '2/2',
+        price: 700_000,
+        priceList: 'live-1',
+      }),
+    );
+    expect((await handleOrders(edit({ width: 800 }), deps)).status).toBe(200);
+    expect(store.rows[0]!.price).toBeGreaterThan(0);
+    expect(store.rows[1]!.price).toBe(700_000);
+  });
+
+  it('no price list: the change is saved without a price', async () => {
+    const { store, deps } = await modest();
+    const r = await handleOrders(edit({ width: 800 }), { ...deps, prices: undefined });
+    expect(r.status).toBe(200);
+    expect(store.rows[0]).toMatchObject({ price: null, priceList: '' });
+  });
+
+  it('an operator changes only the applications given to them', async () => {
+    const { deps } = await modest({ assignee: 'aziz' });
+    const auth = usersAuth({
+      a: { login: 'aziz', name: 'Aziz', role: 'operator' as const },
+      d: { login: 'dilnoza', name: 'Dilnoza', role: 'operator' as const },
+    });
+    expect(
+      (
+        await handleOrders(
+          req('POST', { ref: 2, id: 'DFN-1', edit: { values: { width: 800 }, quantity: 1 } }, 'd'),
+          { ...deps, auth },
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await handleOrders(
+          req('POST', { ref: 2, id: 'DFN-1', edit: { values: { width: 800 }, quantity: 1 } }, 'a'),
+          { ...deps, auth },
+        )
+      ).status,
+    ).toBe(200);
   });
 });

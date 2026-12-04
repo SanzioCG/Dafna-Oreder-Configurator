@@ -137,6 +137,8 @@ describe('sheet row mapping', () => {
       // founder 2026-12-03: the price the customer saw, and its price list
       "Narx, so'm",
       'Narxlar',
+      "O'zgartirildi",
+      'Asl ariza',
     ]);
   });
 

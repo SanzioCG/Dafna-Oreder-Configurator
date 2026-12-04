@@ -1,10 +1,6 @@
 import {
   ORDER_SCHEMA_VERSION,
   currentTemplate,
-  generate,
-  priceOrder,
-  resolveParams,
-  type Params,
   type PriceList,
   type Template,
 } from '@dafna/engine';
@@ -16,8 +12,7 @@ import {
 } from '../src/lead/api';
 import { cleanContact, validateContact, type ContactInput } from '../src/lead/contact';
 import { phoneE164 } from '../src/lead/phone';
-import { summarizeResult } from '../src/lead/summary';
-import { isCustomerBlocking } from '../src/state/blocking';
+import { checkConfiguration, priceOfOrder, summaryColumns } from './application';
 import { assemblyPath } from './assemblyLink';
 import { makeApplicationId, tashkentTimestamp } from './ids';
 import type { RateLimiter } from './rateLimit';
@@ -70,9 +65,6 @@ function clientIp(req: Request): string {
   const fwd = req.headers.get('x-forwarded-for');
   return (fwd ? fwd.split(',')[0] : req.headers.get('x-real-ip'))?.trim() || 'unknown';
 }
-
-/** "Kulrang tosh (EGGER U727 ST9)"; Dafna boards without a supplier code stay as they are */
-const withCode = (name: string, code: string | null) => (code ? `${name} (${code})` : name);
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -139,30 +131,6 @@ function readItems(b: Record<string, unknown>, bad: string[]): OrderItem[] {
 }
 
 /**
- * founder 2026-12-03: the order's price as the customer saw it on the review step (/api/quote of
- * the whole order: every piece nested together): per product, its pieces together. A missing or
- * unreadable price list never stops an application: it is saved without a price (null).
- */
-async function priceOfOrder(
-  items: { template: Template; params: Params; quantity: number }[],
-  deps: Pick<SubmitDeps, 'prices'>,
-  log: NonNullable<SubmitDeps['log']>,
-): Promise<{ lines: number[]; priceList: string } | null> {
-  if (!deps.prices) return null;
-  try {
-    const { list } = await deps.prices.get();
-    const order = priceOrder(items, list);
-    return {
-      lines: order.items.map((p, i) => p.total * items[i]!.quantity),
-      priceList: order.priceListVersion,
-    };
-  } catch (e) {
-    log('price_failed', { message: (e as Error).message });
-    return null;
-  }
-}
-
-/**
  * POST /api/submit. Order of work: cheap checks -> engine re-validation -> idempotency lookup ->
  * persist the leads (the source of truth) -> notify Telegram. A notification failure never fails
  * the request: the row is marked "failed" and the cron retries it.
@@ -221,22 +189,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   const contact = cleanContact(contactIn);
 
   // the engine is the authority: never trust the kiosk's own validation (every product)
-  const checked = items.map(({ template: tpl, params }) => {
-    const resolved = resolveParams(tpl, params);
-    const result = generate(tpl, params);
-    const blocking = [...resolved.issues, ...result.issues].filter(
-      (i) => isCustomerBlocking(i) || i.code === 'UNKNOWN_PARAM',
-    );
-    // D-7: a kiosk application uses the standard sizes only (staff build custom sizes elsewhere)
-    const nonStandard = tpl.parameters.filter(
-      (d) => d.customerValues && !d.customerValues.includes(Number(resolved.params[d.key])),
-    );
-    const codes = [
-      ...blocking.map((i) => i.code),
-      ...(nonStandard.length > 0 ? ['NON_STANDARD_SIZE'] : []),
-    ];
-    return { resolved, result, codes };
-  });
+  const checked = items.map(({ template: tpl, params }) => checkConfiguration(tpl, params));
   if (checked.some((c) => c.codes.length > 0 || !c.result.dimensions)) {
     return fail(422, 'invalid_configuration', {
       issues: [...new Set(checked.flatMap((c) => c.codes))],
@@ -274,10 +227,10 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   const priced = await priceOfOrder(
     items.map((it, i) => ({
       template: it.template,
-      params: checked[i]!.resolved.params as Params,
+      params: checked[i]!.params,
       quantity: it.quantity,
     })),
-    deps,
+    deps.prices,
     log,
   );
   const ids: (string | null)[] = [...known];
@@ -288,8 +241,8 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
     for (let i = 0; i < items.length; i++) {
       if (known[i] !== null) continue;
       const { template: tpl, quantity, render } = items[i]!;
-      const { resolved, result } = checked[i]!;
-      const summary = summarizeResult(resolved.params, result, 'uz', tpl);
+      const { params, result } = checked[i]!;
+      const summary = summaryColumns(tpl, params, result);
       let id = makeApplicationId(itemKey(i), now);
       for (let salt = 1; (await deps.store.hasId(id)) && salt <= 5; salt++) {
         id = makeApplicationId(itemKey(i), now, salt);
@@ -303,9 +256,8 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
         lastName: contact.lastName ?? '',
         phone: phoneE164(contact.phone),
         sizeMm: summary.sizeMm,
-        // manager / production need the supplier code next to the decor name
-        corpus: withCode(summary.corpus, summary.corpusCode),
-        door: summary.door ? withCode(summary.door, summary.doorCode) : '—',
+        corpus: summary.corpus,
+        door: summary.door,
         sections: summary.sections,
         doors: summary.doors,
         kiosk: kioskId,
@@ -314,19 +266,21 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
         managerNote: '',
         manager: '',
         assignee: '',
-        paramsJson: JSON.stringify(resolved.params),
+        paramsJson: JSON.stringify(params),
         schemaVersion: ORDER_SCHEMA_VERSION,
         templateVersion: tpl.templateVersion,
         engineVersion: deps.engineVersion,
         idempotencyKey: itemKey(i),
         telegramAttempts: 0,
-        product: summary.productName,
+        product: summary.product,
         templateId: tpl.templateId,
         orderId: multi ? orderId : '',
         orderItem: multi ? `${i + 1}/${items.length}` : '',
         quantity,
         price: priced?.lines[i] ?? null,
         priceList: priced?.priceList ?? '',
+        edited: '',
+        original: '',
       };
       const stored = await deps.store.append(lead);
       ids[i] = id;

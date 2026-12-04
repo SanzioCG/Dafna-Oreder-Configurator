@@ -1,5 +1,6 @@
 import { createSign } from 'node:crypto';
 import {
+  CELL_LIMIT,
   COLUMNS,
   HEADERS,
   LAST_COLUMN,
@@ -19,6 +20,7 @@ import {
 import {
   LEAD_STATUSES,
   MAX_TELEGRAM_ATTEMPTS,
+  type ApplicationPatch,
   type LeadRecord,
   type LeadStore,
   type StoredLead,
@@ -211,6 +213,25 @@ export class GoogleSheetsStore implements LeadStore {
       data.push({ range: at('managerNote'), values: [[patch.managerNote]] });
     if (patch.assignee !== undefined)
       data.push({ range: at('assignee'), values: [[patch.assignee]] });
+    await this.api(`/values:batchUpdate`, {
+      method: 'POST',
+      body: { valueInputOption: 'RAW', data },
+    });
+  }
+
+  /** ADR-026 update: the product's columns after the office changed it on the phone */
+  async updateApplication(ref: number, patch: ApplicationPatch): Promise<void> {
+    await this.ready();
+    const data = (Object.keys(patch) as (keyof ApplicationPatch)[]).map((key) => {
+      const v = patch[key];
+      const cell = typeof v === 'number' ? v : String(v ?? '');
+      if (typeof cell === 'string' && cell.length > CELL_LIMIT)
+        throw new Error(`cell too long: ${key}`);
+      return {
+        range: `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`,
+        values: [[cell]],
+      };
+    });
     await this.api(`/values:batchUpdate`, {
       method: 'POST',
       body: { valueInputOption: 'RAW', data },

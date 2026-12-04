@@ -8,6 +8,7 @@ import {
   linkSecretFromEnv,
   notifierFromEnv,
   peopleOfEnv,
+  pricesFromEnv,
   storeFromEnv,
 } from '../config';
 import { handleOrders, type OrdersDeps } from '../orders';
@@ -34,6 +35,9 @@ function handle(request: Request): Promise<Response> {
       ? { workshop: notifierFromEnv(process.env) }
       : {}),
     log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    // ADR-026 update: a product changed on the phone is priced again, like /api/quote
+    prices: pricesFromEnv(process.env).prices,
+    engineVersion: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
   };
   return handleOrders(request, deps);
 }

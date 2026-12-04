@@ -1,10 +1,24 @@
+import { currentTemplate, resolveParams, type PriceList } from '@dafna/engine';
+import { MAX_QUANTITY } from '../src/lead/api';
+import {
+  EDITABLE_PARAMS,
+  checkConfiguration,
+  editableTemplate,
+  priceOfOrder,
+  storedParams,
+  summaryColumns,
+  type PricedItem,
+} from './application';
 import { assemblyPath } from './assemblyLink';
+import { tashkentTimestamp } from './ids';
 import type { AuthOf } from './prices';
 import { isOperator, type Assignee } from './staffAuth';
 import {
   LEAD_STATUSES,
   PRODUCTION_STATUS,
+  type ApplicationPatch,
   type LeadStore,
+  type OriginalApplication,
   type StoredLead,
   type WorkshopSender,
 } from './types';
@@ -25,6 +39,12 @@ import {
  * D-54: the admin and managers see every application and give it to someone ("Mas'ul": an
  * operator or a manager, by login; `people` = who can take one). An operator sees only the
  * applications given to them and changes their status / note - never who has them.
+ *
+ * ADR-026 update: POST {ref, id, edit: {values, quantity}} changes the product as agreed with the
+ * customer on the phone - a collection model's sizes, shelves / drawers, decor and count, only
+ * what the site sells - until it is given to production. The engine checks it as on submit, the
+ * price of the whole order is computed again, the files the workshop gets later follow it, and
+ * the application as the customer sent it is kept ("Asl ariza").
  */
 export interface OrdersDeps {
   store: LeadStore;
@@ -42,7 +62,24 @@ export interface OrdersDeps {
   workshop?: WorkshopSender;
   /** error codes only — never contact data or secrets */
   log?: (event: string, detail?: Record<string, unknown>) => void;
+  /** ADR-026 update: the price list of /api/quote (a changed product is priced again) */
+  prices?: { get(): Promise<{ list: PriceList }> };
+  /** VERCEL_GIT_COMMIT_SHA (or "dev"), stored with a changed product */
+  engineVersion?: string;
+  now?: () => Date;
 }
+
+/** ADR-026 update: the choices the office may change (only a collection model's application) */
+export interface OrderChoice {
+  templateId: string;
+  values: Record<string, number | string>;
+}
+
+/** ADR-026 update: what the customer sent, shown once the office changed the product */
+export type OrderOriginal = Pick<
+  OriginalApplication,
+  'sizeMm' | 'corpus' | 'quantity' | 'price' | 'priceList'
+>;
 
 /** what the page shows of an application (no params JSON, no technical columns) */
 export interface OrderRow {
@@ -73,6 +110,42 @@ export interface OrderRow {
   priceList: string;
   /** the customer's assembly instructions PDF (signed link), when the key is known */
   pdfPath?: string;
+  /** ADR-026 update: who changed the product on the phone, and when ('' = as sent) */
+  edited: string;
+  /** ADR-026 update: the application as the customer sent it (after a change) */
+  original?: OrderOriginal;
+  /** ADR-026 update: the current choices, when the office may change them */
+  choice?: OrderChoice;
+}
+
+function choiceOf(r: StoredLead): OrderChoice | undefined {
+  const template = editableTemplate(r);
+  const stored = template ? storedParams(r) : null;
+  if (!template || !stored) return undefined;
+  const values: Record<string, number | string> = {};
+  for (const key of EDITABLE_PARAMS) {
+    const def = template.parameters.find((p) => p.key === key);
+    if (!def) continue;
+    const v = stored[key] ?? def.default;
+    if (typeof v === 'number' || typeof v === 'string') values[key] = v;
+  }
+  return { templateId: template.templateId, values };
+}
+
+function originalOf(r: StoredLead): OrderOriginal | undefined {
+  if (!r.original) return undefined;
+  try {
+    const o = JSON.parse(r.original) as Partial<OriginalApplication>;
+    return {
+      sizeMm: String(o.sizeMm ?? ''),
+      corpus: String(o.corpus ?? ''),
+      quantity: Number(o.quantity) || 1,
+      price: typeof o.price === 'number' ? o.price : null,
+      priceList: String(o.priceList ?? ''),
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
@@ -99,6 +172,9 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   price: r.price ?? null,
   priceList: r.priceList ?? '',
   ...(linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {}),
+  edited: r.edited ?? '',
+  ...(originalOf(r) ? { original: originalOf(r) } : {}),
+  ...(choiceOf(r) ? { choice: choiceOf(r) } : {}),
 });
 
 const json = (status: number, body: unknown) =>
@@ -133,6 +209,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     status?: unknown;
     managerNote?: unknown;
     assignee?: unknown;
+    edit?: unknown;
   };
   try {
     const t = await req.text();
@@ -144,6 +221,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   const ref = Number(body.ref);
   if (!Number.isInteger(ref) || ref < 2 || typeof body.id !== 'string')
     return json(400, { error: { code: 'invalid_request' } });
+  if (body.edit !== undefined) return editProduct(ref, body.id, body.edit, user, operator, deps);
   const status = body.status === undefined ? undefined : String(body.status);
   if (status !== undefined && !(LEAD_STATUSES as readonly string[]).includes(status))
     return json(400, { error: { code: 'invalid_status' } });
@@ -188,4 +266,99 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     order: toOrderRow(updated, deps.linkSecret),
     ...(workshop ? { workshop } : {}),
   });
+}
+
+/** ADR-026 update: the office changes the product as agreed with the customer on the phone */
+async function editProduct(
+  ref: number,
+  id: string,
+  edit: unknown,
+  user: { login: string; name: string },
+  operator: boolean,
+  deps: OrdersDeps,
+): Promise<Response> {
+  const e = (edit ?? {}) as { values?: unknown; quantity?: unknown };
+  const values = e.values;
+  const quantity = e.quantity;
+  if (
+    values === null ||
+    typeof values !== 'object' ||
+    Array.isArray(values) ||
+    typeof quantity !== 'number' ||
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > MAX_QUANTITY
+  )
+    return json(400, { error: { code: 'invalid_request' } });
+
+  const rows = await deps.store.listAll();
+  const row = rows.find((r) => r.ref === ref);
+  if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
+  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
+  // the workshop already has the files: a change now would never reach it
+  if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: 'in_production' } });
+  const template = editableTemplate(row);
+  const stored = template ? storedParams(row) : null;
+  if (!template || !stored) return json(409, { error: { code: 'not_editable' } });
+
+  // only the choices the site offers, each a number (size, count) or a decor id
+  const allowed = new Set<string>(
+    EDITABLE_PARAMS.filter((k) => template.parameters.some((p) => p.key === k)),
+  );
+  const patchValues: Record<string, number | string> = {};
+  for (const [key, v] of Object.entries(values as Record<string, unknown>)) {
+    if (!allowed.has(key) || (typeof v !== 'number' && typeof v !== 'string'))
+      return json(400, { error: { code: 'invalid_request' } });
+    patchValues[key] = v;
+  }
+  const checked = checkConfiguration(template, { ...stored, ...patchValues });
+  if (checked.codes.length > 0 || !checked.result.dimensions)
+    return json(422, {
+      error: { code: 'invalid_configuration', issues: [...new Set(checked.codes)] },
+    });
+
+  // the price of the whole order again (its pieces are nested together), cancelled ones aside
+  const items: PricedItem[] = [];
+  let mine = -1;
+  const order = row.orderId ? rows.filter((r) => r.orderId === row.orderId) : [row];
+  for (const r of order) {
+    if (r.ref === row.ref) {
+      mine = items.length;
+      items.push({ template, params: checked.params, quantity });
+      continue;
+    }
+    if (r.status === 'Bekor qilindi') continue;
+    const t = currentTemplate(r.templateId || 'wardrobe');
+    const p = storedParams(r);
+    if (t && p)
+      items.push({ template: t, params: resolveParams(t, p).params, quantity: r.quantity });
+  }
+  const log = deps.log ?? (() => {});
+  const priced = await priceOfOrder(items, deps.prices, log);
+
+  const now = deps.now?.() ?? new Date();
+  const original: OriginalApplication = {
+    paramsJson: row.paramsJson,
+    templateVersion: row.templateVersion,
+    quantity: row.quantity,
+    sizeMm: row.sizeMm,
+    corpus: row.corpus,
+    price: row.price ?? null,
+    priceList: row.priceList ?? '',
+  };
+  const patch: ApplicationPatch = {
+    ...summaryColumns(template, checked.params, checked.result),
+    paramsJson: JSON.stringify(checked.params),
+    templateVersion: template.templateVersion,
+    engineVersion: deps.engineVersion ?? row.engineVersion,
+    quantity,
+    price: priced?.lines[mine] ?? null,
+    priceList: priced?.priceList ?? '',
+    edited: `${tashkentTimestamp(now)} · ${user.name}`,
+    manager: user.name,
+    // kept once: a second change keeps what the customer sent, not the first change
+    ...(row.original ? {} : { original: JSON.stringify(original) }),
+  };
+  await deps.store.updateApplication(ref, patch);
+  return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
 }
