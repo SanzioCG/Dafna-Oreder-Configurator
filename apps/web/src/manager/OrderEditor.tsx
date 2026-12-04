@@ -1,10 +1,17 @@
 import { allMaterials, collectionDecors, currentTemplate, getMaterial } from '@dafna/engine';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { MAX_QUANTITY } from '../lead/api';
 import { optionsOf } from '../state/models';
 import { Button } from '../ui/Button';
-import { editOrder, orderError, type OrderRow } from './ordersApi';
+import {
+  editOrder,
+  orderError,
+  orderPrice,
+  previewEdit,
+  type EditPreview,
+  type OrderRow,
+} from './ordersApi';
 
 /** the rows of a collection model's choices, in the site's order ("Joy", then "Rang") */
 const ROWS: [key: string, label: string][] = [
@@ -43,11 +50,34 @@ export function OrderEditor({
   const [quantity, setQuantity] = useState(order.quantity);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (!template) return null;
+  /** the new price and size the server computes before the save (null = not asked yet) */
+  const [preview, setPreview] = useState<EditPreview | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const asked = useRef(0);
 
   const changed =
     quantity !== order.quantity ||
     Object.keys(values).some((k) => values[k] !== order.choice.values[k]);
+
+  // the office tells the customer the new price on the phone before saving: asked once the
+  // choices settle (300 ms), the latest answer wins
+  useEffect(() => {
+    setPreview(null);
+    setPreviewError(null);
+    if (!changed) return;
+    const n = ++asked.current;
+    const timer = setTimeout(() => {
+      void previewEdit(order, { values, quantity }, fetchImpl).then((r) => {
+        if (n !== asked.current) return;
+        if (r.ok) setPreview(r.value);
+        else setPreviewError(orderError(r.code));
+      });
+    }, 300);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- order / fetchImpl are fixed while open
+  }, [values, quantity, changed]);
+
+  if (!template) return null;
   const set = (key: string, v: number | string) => {
     setValues((prev) => ({ ...prev, [key]: v }));
     setError(null);
@@ -131,9 +161,33 @@ export function OrderEditor({
           </select>
         </label>
       </div>
-      {error && (
+      {changed && (
+        <dl className="mgr-facts mgr-order-edit-preview" data-testid="order-edit-preview">
+          <div>
+            <dt>Hozirgi narx</dt>
+            <dd>{orderPrice(order) ?? '—'}</dd>
+          </div>
+          <div>
+            <dt>Yangi narx</dt>
+            <dd data-testid="order-edit-new-price">
+              {preview
+                ? (orderPrice(preview) ?? 'hisoblanmadi')
+                : previewError
+                  ? '—'
+                  : 'hisoblanmoqda…'}
+            </dd>
+          </div>
+          {preview && (
+            <div>
+              <dt>Yangi o&apos;lcham, mm</dt>
+              <dd>{preview.sizeMm}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      {(error ?? previewError) && (
         <p className="mgr-error" role="alert">
-          {error}
+          {error ?? previewError}
         </p>
       )}
       <div className="mgr-order-edit-actions">
@@ -143,7 +197,7 @@ export function OrderEditor({
         <Button
           variant="primary"
           onClick={() => void save()}
-          disabled={busy || !changed}
+          disabled={busy || !changed || previewError !== null}
           data-testid="order-edit-save"
         >
           {busy ? 'Saqlanmoqda…' : "O'zgarishni saqlash"}

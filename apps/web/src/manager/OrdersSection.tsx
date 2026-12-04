@@ -26,8 +26,10 @@ import {
   orderSource,
   orderTime,
   statusTone,
+  revertOrder,
   tashkentDay,
   updateOrder,
+  workshopPdfPath,
   type OrderRow,
   type Person,
   type WorkshopOutcome,
@@ -567,6 +569,21 @@ function OrderDrawer({
   /** ADR-026 update: the product's choices open for a change agreed on the phone */
   const [editing, setEditing] = useState(false);
   const [edited, setEdited] = useState(false);
+  /** "Asl holatga qaytarish" asks once more before it writes ('done' = reverted now) */
+  const [revert, setRevert] = useState<'idle' | 'confirm' | 'busy' | 'done'>('idle');
+
+  const doRevert = async () => {
+    setRevert('busy');
+    setError(null);
+    const r = await revertOrder(order, fetchImpl);
+    if (!r.ok) {
+      setRevert('idle');
+      return setError(orderError(r.code));
+    }
+    setRevert('done');
+    setEdited(false);
+    onSaved(r.value);
+  };
   const choice = order.choice;
   const canEdit = choice !== undefined && order.status !== PRODUCTION_STATUS;
   const changed =
@@ -667,6 +684,7 @@ function OrderDrawer({
               onClick={() => {
                 setEditing(true);
                 setEdited(false);
+                setRevert('idle');
               }}
               data-testid="order-edit-open"
             >
@@ -691,6 +709,58 @@ function OrderDrawer({
               {orderPrice(order) ?? 'narx hisoblanmadi'}
             </p>
           )}
+          {order.canRevert && !editing && revert !== 'confirm' && revert !== 'busy' && (
+            <Button
+              variant="text"
+              onClick={() => setRevert('confirm')}
+              data-testid="order-revert-open"
+            >
+              Mijoz yuborgan holatga qaytarish
+            </Button>
+          )}
+          {(revert === 'confirm' || revert === 'busy') && (
+            <div className="mgr-card mgr-order-edit" data-testid="order-revert">
+              <p className="mgr-note">
+                O&apos;lcham, rang, soni va narx mijoz yuborgandek bo&apos;ladi:{' '}
+                {[order.original?.sizeMm, order.original ? orderPrice(order.original) : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              <div className="mgr-order-edit-actions">
+                <Button
+                  variant="text"
+                  onClick={() => setRevert('idle')}
+                  disabled={revert === 'busy'}
+                >
+                  Bekor qilish
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => void doRevert()}
+                  disabled={revert === 'busy'}
+                  data-testid="order-revert-confirm"
+                >
+                  {revert === 'busy' ? 'Qaytarilmoqda…' : 'Ha, qaytarish'}
+                </Button>
+              </div>
+            </div>
+          )}
+          {revert === 'done' && (
+            <p className="mgr-note" role="status" data-testid="order-revert-done">
+              Mijoz yuborgan holatga qaytarildi
+            </p>
+          )}
+          {/* ADR-026 update: what the workshop would get now, checked before the hand-off */}
+          <a
+            className="btn btn-secondary"
+            href={workshopPdfPath(order)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="order-workshop-pdf"
+          >
+            <FileText className="mgr-icon" aria-hidden />
+            Sex uchun chizma (PDF)
+          </a>
           {order.pdfPath && (
             <a
               className="btn btn-secondary"

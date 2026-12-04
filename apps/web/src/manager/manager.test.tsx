@@ -110,13 +110,26 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
           return new Response(JSON.stringify({ error: { code: 'row_moved' } }), { status: 409 });
         // ADR-026 update: the product changed on the phone (the server's check simplified)
         const edit = (
-          b as unknown as { edit?: { values: Record<string, number>; quantity: number } }
+          b as unknown as {
+            edit?: { values: Record<string, number>; quantity: number; preview?: boolean };
+          }
         ).edit;
         if (edit) {
           if (edit.values.width === 600)
             return new Response(JSON.stringify({ error: { code: 'invalid_configuration' } }), {
               status: 422,
             });
+          if (edit.preview)
+            return new Response(
+              JSON.stringify({
+                preview: {
+                  price: 1_600_000,
+                  priceList: 'live-2026-12-01 14:03',
+                  quantity: edit.quantity,
+                  sizeMm: `${edit.values.width} × 350 × 1800`,
+                },
+              }),
+            );
           o.original ??= {
             sizeMm: o.sizeMm,
             corpus: o.corpus,
@@ -131,6 +144,18 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
             price: 1_600_000,
             edited: '2026-12-04 12:30:00 · Aziz',
             manager: me.name,
+            canRevert: true,
+          });
+          return new Response(JSON.stringify({ order: o }));
+        }
+        if ((b as unknown as { revert?: boolean }).revert && o.original) {
+          Object.assign(o, {
+            choice: { ...o.choice!, values: { ...o.choice!.values, width: 720 } },
+            quantity: o.original.quantity,
+            sizeMm: o.original.sizeMm,
+            price: o.original.price,
+            edited: '2026-12-04 12:40:00 · Aziz · asl holatga qaytarildi',
+            canRevert: undefined,
           });
           return new Response(JSON.stringify({ order: o }));
         }
@@ -702,6 +727,17 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     expect((screen.getByTestId('order-edit-save') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(width, { target: { value: '800' } });
     fireEvent.change(screen.getByTestId('order-edit-quantity'), { target: { value: '2' } });
+    // the new price before saving (the office tells the customer)
+    expect(screen.getByTestId('order-edit-preview').textContent).toContain("1 438 000 so'm");
+    await waitFor(() =>
+      expect(screen.getByTestId('order-edit-new-price').textContent).toBe(
+        "2 × 800 000 = 1 600 000 so'm",
+      ),
+    );
+    expect(screen.getByTestId('order-edit-preview').textContent).toContain('800 × 350 × 1800');
+    expect(
+      api.calls.filter((c) => c.method === 'POST' && JSON.stringify(c.body).includes('preview')),
+    ).toHaveLength(1);
     fireEvent.click(screen.getByTestId('order-edit-save'));
     expect((await screen.findByTestId('order-edit-done')).textContent).toContain(
       "2 × 800 000 = 1 600 000 so'm",
@@ -725,6 +761,30 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     expect(drawer).toContain("Mahsulot o'zgartirildi2026-12-04 12:30:00 · Aziz");
     expect(drawer).toContain('Mijoz yuborgan');
     expect(drawer).toContain("1 438 000 so'm");
+  });
+
+  it('back to what the customer sent, after one more question', async () => {
+    const api = await open('DFN-251125-AAAA');
+    expect(screen.queryByTestId('order-revert-open')).toBeNull();
+    fireEvent.click(screen.getByTestId('order-edit-open'));
+    fireEvent.change(screen.getByTestId('order-edit-width'), { target: { value: '800' } });
+    fireEvent.click(screen.getByTestId('order-edit-save'));
+    await screen.findByTestId('order-edit-done');
+    fireEvent.click(screen.getByTestId('order-revert-open'));
+    expect(screen.getByTestId('order-revert').textContent).toContain("1 438 000 so'm");
+    fireEvent.click(screen.getByTestId('order-revert-confirm'));
+    await screen.findByTestId('order-revert-done');
+    expect(screen.queryByTestId('order-revert-open')).toBeNull();
+    expect(screen.getByTestId('order-drawer').textContent).toContain("Narx1 438 000 so'm");
+    const post = api.calls.filter((c) => c.method === 'POST').at(-1)!;
+    expect(post.body).toEqual({ ref: 3, id: 'DFN-251125-AAAA', revert: true });
+  });
+
+  it("the workshop's PDF can be opened before the hand-off", async () => {
+    await open('DFN-251101-BBBB');
+    expect(screen.getByTestId('order-workshop-pdf').getAttribute('href')).toBe(
+      '/api/orders?pdf=DFN-251101-BBBB',
+    );
   });
 
   it('a refused change says why and keeps the editor open', async () => {

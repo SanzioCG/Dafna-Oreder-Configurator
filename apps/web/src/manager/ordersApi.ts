@@ -61,6 +61,8 @@ export interface OrderRow {
   };
   /** ADR-026 update: a collection model's current choices (absent = it cannot be changed here) */
   choice?: { templateId: string; values: Record<string, number | string> };
+  /** ADR-026 update: changed and not given to production - "Asl holatga qaytarish" */
+  canRevert?: true;
 }
 
 /** the status that sends the application's files to the workshop (server PRODUCTION_STATUS) */
@@ -167,6 +169,37 @@ export const editOrder = (
     fetchImpl,
   );
 
+/** ADR-026 update: the new price and size of a change, before it is saved (nothing written) */
+export interface EditPreview {
+  price: number | null;
+  priceList: string;
+  quantity: number;
+  sizeMm: string;
+}
+
+export const previewEdit = (
+  row: Pick<OrderRow, 'ref' | 'id'>,
+  edit: { values: Record<string, number | string>; quantity: number },
+  fetchImpl?: typeof fetch,
+) =>
+  call<EditPreview>(
+    { method: 'POST', body: { ref: row.ref, id: row.id, edit: { ...edit, preview: true } } },
+    (d) => (d.preview ? (d.preview as EditPreview) : undefined),
+    fetchImpl,
+  );
+
+/** ADR-026 update: back to what the customer sent */
+export const revertOrder = (row: Pick<OrderRow, 'ref' | 'id'>, fetchImpl?: typeof fetch) =>
+  call<OrderRow>(
+    { method: 'POST', body: { ref: row.ref, id: row.id, revert: true } },
+    (d) => (d.order ? (d.order as OrderRow) : undefined),
+    fetchImpl,
+  );
+
+/** ADR-026 update: the order PDF the workshop would get now (opened in a new tab) */
+export const workshopPdfPath = (o: Pick<OrderRow, 'id'>) =>
+  `${ORDERS_URL}?pdf=${encodeURIComponent(o.id)}`;
+
 export const ORDER_ERRORS: Record<string, string> = {
   unauthorized: 'Sessiya tugagan: qaytadan kiring',
   row_moved:
@@ -182,6 +215,7 @@ export const ORDER_ERRORS: Record<string, string> = {
   not_editable: "Bu arizani bu yerda o'zgartirib bo'lmaydi (eski model)",
   invalid_configuration: "Bu tanlov bilan buyurtma qilib bo'lmaydi: boshqa o'lcham tanlang",
   invalid_request: "So'rov noto'g'ri: sahifani yangilab, qaytadan urinib ko'ring",
+  not_edited: "Ariza o'zgartirilmagan: qaytaradigan narsa yo'q",
   network: "Server bilan bog'lanib bo'lmadi. Qaytadan urinib ko'ring",
 };
 export const orderError = (code: string) => ORDER_ERRORS[code] ?? ORDER_ERRORS.network!;
