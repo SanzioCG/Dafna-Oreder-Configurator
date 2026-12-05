@@ -236,3 +236,33 @@ fixture holds a chosen fill). The fills are `unconfirmed` with a note: the hat-s
 bottom shelf, the hanger and the pitch are taken from the garderob's drawing and need the
 technologist's check. Not yet: the open office (its closed lower part is 66 cm high) and the
 door + shelf + drawer pedestal have no fill choice; drawers inside a cabinet need Dafna's drawing.
+
+## Update (2026-12-05): the hanger follows the depth; the "Joy" step's UX
+
+Founder, from the 3D: "vishalka noto'g'ri tushmoqda" and "veshalkalar ichki kengliklardan kelib
+chiqib, mexanizmlar qo'yilayotgan razmerga qarab chiqib keladi" (a pull-out hanger photo for 40 /
+45 / 50 cm, a round rail on flanges for 55 / 60 cm). In `bazis-param-v4` (5.0.0, unreleased):
+
+- 40 / 45 / 50 cm deep: the pull-out hanger, the longest of 350 / 400 / 450 mm the shelf takes,
+  under the hat shelf, its front end 20 mm behind the shelf's front (it was centred, so it
+  looked pushed back). 55 / 60 cm: a rail across the compartment (`rail_oval_25`, by the metre)
+  on two `rail_holder`s, 50 mm under the shelf (`bazis.param.interior.pullOuts` / `.rail`).
+  `hanger_pullout_400` / `_450` are new catalogue items (unconfirmed, demo price; the office links
+  the 1C articles). The drawn size (40 cm deep) keeps the drawing's hardware exactly.
+- A hanger hangs only under a shelf in the upper half. The 150-170 cm garderob is made from the
+  140 drawing, which has no hat shelf and no hanger: it gets the laid-out hat shelf and the hanger
+  (it had a rail under the bottom shelf); the drawn 140 itself stays the drawing.
+- 3D: the pull-out hanger sits on a thin profile fixed to the shelf, the rail has a holder at
+  each end.
+
+The "Joy" step (founder's UX task; a designer review advised wrapping chips over a stepper): the
+title "O'lchamni tanlang", the hint "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol
+o'zgaradi."; each row "Kenglik · 80 sm" over its customerValues as chips in a grid that wraps (3
+columns on a phone, up to 6 in a row on a wider panel, 8 heights as 4 + 4; no sideways scroll);
+a value the model cannot take is disabled with its customer reason; notes under the row come from
+the template's rules: the post (`post.fromWidthMm`), two leaves (`doorMaxMm`), the pull-out
+hanger (a hanging model below `interior.rail.fromDepthMm`); the card ends with "E × Ch × B sm ·
+price". Staff get a stepper for a row of more than 6 values with the construction range in mm.
+"Ichki": the shelves' count is a "Javonlar" compartment's and shows only with one (short clothes
+keep their own shelves). Not done: the optional ceiling-height helper (sqrt(H² + D²) + 50 ≤
+ceiling) waits for the founder's approval and a feature flag.
