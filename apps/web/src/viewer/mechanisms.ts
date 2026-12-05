@@ -78,6 +78,46 @@ export function modelMechanisms(
   return out;
 }
 
+/**
+ * Founder 2026-12-05 (Figma B4): the clothes' hanger of a collection model, shown on "Mexanizmlar"
+ * and in the review - a pull-out hanger (40 / 45 / 50 cm deep: 350 / 400 / 450 mm) or a rail
+ * across the compartment on two holders (55 / 60 cm). The customer pays for it, so they see it.
+ */
+export interface ModelHanger {
+  kind: 'pullout' | 'rail';
+  /** the hardware catalogue item ("hanger_pullout_400", "rail_oval_25") */
+  ref: string;
+  /** pull-out hangers / rails (one per hanging compartment) */
+  count: number;
+  /** a pull-out hanger's length; a rail's (each, side to side) */
+  lengthMm: number;
+}
+
+export function modelHangers(
+  result: GenerateResult,
+  template?: Template,
+  hw: HardwareCatalog = hardwareV1,
+): ModelHanger[] {
+  const own = result.hardware ?? [];
+  const items = template ? collectionHardware(template, own) : own;
+  const kind = (ref: string) => hw.items.find((i) => i.id === ref)?.kind;
+  const out: ModelHanger[] = [];
+  for (const { ref, qty } of items) {
+    if (qty <= 0) continue;
+    if (kind(ref) === 'hanger') {
+      const lengthMm = Number(/_(\d+)$/.exec(ref)?.[1] ?? 0);
+      out.push({ kind: 'pullout', ref, count: qty, lengthMm });
+    }
+    if (kind(ref) === 'rail') {
+      // the rail is counted in metres, its holders in pieces (two per rail)
+      const holders = items.find((h) => kind(h.ref) === 'rail_holder')?.qty ?? 2;
+      const count = Math.max(1, Math.round(holders / 2));
+      out.push({ kind: 'rail', ref, count, lengthMm: Math.round((qty * 1000) / count) });
+    }
+  }
+  return out;
+}
+
 /** Highlight colour of the mechanism glyphs (the legend dot uses the same). */
 export const MECH_COLOR = '#ffad1f';
 /** Drawers come out by this share of their box depth on the hardware step. */

@@ -2,7 +2,8 @@ import { allMaterials, collectionDecors, KASHEMIR_BOARD } from '@dafna/engine';
 import { useI18n } from '../i18n/I18n';
 import { kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
-import { modelMechanisms, type MechanismKind } from '../viewer/mechanisms';
+import { modelHangers, modelMechanisms, type MechanismKind } from '../viewer/mechanisms';
+import { HangerPicture } from './HangerPicture';
 import { MaterialSwatch } from './MaterialSwatch';
 import { MechPhoto } from './MechPhoto';
 
@@ -21,6 +22,8 @@ export function BazisMechanismStep({
 }) {
   const { t } = useI18n();
   const mechs = modelMechanisms(config.view.result, config.template);
+  // founder 2026-12-05 (Figma B4): the hanger follows the depth - the customer pays for it
+  const hangers = modelHangers(config.view.result, config.template);
   return (
     <section
       className="card step-card hardware-card"
@@ -55,6 +58,27 @@ export function BazisMechanismStep({
                 {[
                   t(`hw.bazis.count.${m.kind}`, { count: m.qty }),
                   ...(m.softClose ? [t('hw.softClose')] : []),
+                ].join(' · ')}
+              </span>
+            </span>
+          </div>
+        </div>
+      ))}
+      {hangers.map((h) => (
+        <div className="param" key={h.ref} data-testid={`mech-${h.kind}`}>
+          <div className="hw-head">
+            <span className="param-label">{t('hw.bazis.hanger')}</span>
+          </div>
+          <div className="option-row active hw-current">
+            <HangerPicture kind={h.kind} />
+            <span className="option-text">
+              <span className="option-title">
+                {t(`hw.hanger.${h.kind}`, { length: h.lengthMm })}
+              </span>
+              <span className="option-hint">
+                {[
+                  t('hw.bazis.count.hinge', { count: h.count }),
+                  t(`hw.hanger.${h.kind}.hint`),
                 ].join(' · ')}
               </span>
             </span>

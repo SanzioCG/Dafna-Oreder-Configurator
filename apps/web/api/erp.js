@@ -107215,6 +107215,12 @@ var uz = {
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
+  // founder 2026-12-05 (Figma B4): the hanger follows the depth
+  "hw.bazis.hanger": "Kiyim ilgichi",
+  "hw.hanger.pullout": "Chiqib-kiruvchi ilgich {length} mm",
+  "hw.hanger.pullout.hint": "oldinga tortib chiqariladi",
+  "hw.hanger.rail": "Flanetsli truba",
+  "hw.hanger.rail.hint": "yondan-yonga, ikki ushlagichda",
   "summary.mechanisms": "Mexanizmlar",
   "hw.demo.hinge": "Yopilishini ko'rish",
   "hw.demo.slide": "Yopilishini ko'rish",

@@ -83,7 +83,11 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       [uz['param.decor'], 'Kashemir'],
       // founder 2026-12-05: what the compartment holds
       [uz['step.interior'], uz['option.interior.long_hang']],
-      [uz['summary.mechanisms'], 'Samet Master 18 mm — 4 ta'],
+      // founder 2026-12-05 (Figma B4): and the hanger (40 cm deep: the pull-out 350 mm)
+      [
+        uz['summary.mechanisms'],
+        'Samet Master 18 mm — 4 ta · Chiqib-kiruvchi ilgich 350 mm — 1 ta',
+      ],
     ]);
     // "Tahrirlash" goes back to the configurator; no panel there
     fireEvent.click(screen.getByTestId('review-edit'));
