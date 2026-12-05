@@ -17,13 +17,14 @@ import {
 } from '../src/index.js';
 
 /**
- * founder 2026-12-01: the parametric collection models. The site's are 4.0.0 (bazis-param-v3,
- * founder 2026-12-04); `v2` is the archived 3.0.0 (bazis-param-v2: frozen, its applications
- * regenerate with it), `cur` the current one.
+ * founder 2026-12-01: the parametric collection models. The site's are 5.0.0 (bazis-param-v4,
+ * founder 2026-12-05); `v2` is the archived 3.0.0 (bazis-param-v2: frozen, its applications
+ * regenerate with it), `v3` the archived 4.0.0 (bazis-param-v3, frozen), `cur` the current one.
  */
 const v2 = (id: string) => BAZIS_ARCHIVE[id]!['3.0.0']!;
 const cur = (id: string) => FAMILY_MODELS.find((m) => m.templateId === id)!;
 const V2_MODELS = FAMILY_MODELS.map((m) => v2(m.templateId));
+const v3 = (id: string) => BAZIS_ARCHIVE[id]!['4.0.0']!;
 const v1 = (id: string) => BAZIS_ARCHIVE[id]!['1.0.0']!;
 const gen = (t: Template, p: Params) => generate(t, { ...defaultParams(t), ...p });
 const qty = (r: GenerateResult, ref: string) => r.hardware?.find((h) => h.ref === ref)?.qty ?? 0;
@@ -52,11 +53,12 @@ function sane(r: GenerateResult) {
 }
 
 describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and decors', () => {
-  it('nine models, each the current version 4.0.0 of its v1 Bazis import (2.0.0, 3.0.0 archived)', () => {
+  it('nine models, each the current version 5.0.0 of its v1 Bazis import (2.0.0-4.0.0 archived)', () => {
     expect(FAMILY_MODELS).toHaveLength(9);
     for (const m of FAMILY_MODELS) {
-      expect(m.templateVersion).toBe('4.0.0');
-      expect(m.generator).toBe('bazis-param-v3');
+      expect(m.templateVersion).toBe('5.0.0');
+      expect(m.generator).toBe('bazis-param-v4');
+      expect(BAZIS_ARCHIVE[m.templateId]!['4.0.0']!.generator).toBe('bazis-param-v3');
       expect(BAZIS_ARCHIVE[m.templateId]!['1.0.0']).toBeTruthy();
       expect(BAZIS_ARCHIVE[m.templateId]!['2.0.0']!.generator).toBe('bazis-param-v1');
       expect(BAZIS_ARCHIVE[m.templateId]!['3.0.0']!.generator).toBe('bazis-param-v2');
@@ -477,7 +479,7 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     expect(checked).toBeGreaterThan(100);
   });
 
-  it('wardrobe 100 x 220 x 60: one post in the middle, bottom to top; the shelves split', () => {
+  it('wardrobe 100 x 220 x 60: one post in the middle, bottom to top, inside; the shelves split', () => {
     const r = gen(cur('modest-wardrobe'), { width: 1000, height: 2200, depth: 600 });
     expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
     const posts = r.panels.filter((p) => p.role === 'partition');
@@ -494,8 +496,15 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     ]);
     expect(xs(post)).toEqual([492, 508]);
     expect([box(post).min[1], box(post).max[1]]).toEqual([box(side).min[1], box(side).max[1]]);
-    // from the back panel's face to the side's front
-    expect([box(post).min[2], box(post).max[2]]).toEqual([box(back).max[2], box(side).max[2]]);
+    // founder 2026-12-05: from the back panel's face to the shelves' front - inside, behind the
+    // doors (the drawn shelf setback: 17 mm); 4.0.0 (bazis-param-v3) kept it at the side's front
+    const shelfFront = Math.max(
+      ...r.panels.filter((p) => p.role === 'shelf').map((p) => box(p).max[2]!),
+    );
+    expect([box(post).min[2], box(post).max[2]]).toEqual([box(back).max[2], shelfFront]);
+    expect(box(side).max[2]! - shelfFront).toBe(17);
+    const old = gen(v3('modest-wardrobe'), { width: 1000, height: 2200, depth: 600 });
+    expect(box(old.panels.find((p) => p.role === 'partition')!).max[2]).toBe(box(side).max[2]);
     // every shelf in two halves, the drawn gap to the side kept to the post
     const shelves = r.panels.filter((p) => p.role === 'shelf');
     expect(shelves.map((s) => s.id).sort()).toEqual([
@@ -526,12 +535,21 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     sane(r);
   });
 
-  it('the post from 80 cm on, never in the combined cabinet (it has its own)', () => {
+  it('the post from 90 cm on (4.0.0: 80), never in the combined cabinet (it has its own)', () => {
     for (const id of ['modest-wardrobe', 'modest-office', 'modest-office-open']) {
-      const m = cur(id);
-      const posts = (width: number) =>
+      const posts = (m: Template, width: number) =>
         gen(m, { width }).panels.filter((p) => p.role === 'partition').length;
-      expect([posts(700), posts(790), posts(800), posts(1000)], id).toEqual([0, 0, 1, 1]);
+      const m = cur(id);
+      expect([posts(m, 800), posts(m, 890), posts(m, 900), posts(m, 1000)], id).toEqual([
+        0, 0, 1, 1,
+      ]);
+      const old = v3(id);
+      expect([posts(old, 790), posts(old, 800)], id).toEqual([0, 1]);
+      // in front: inside the cabinet, behind every door
+      const r = gen(m, { width: 1000 });
+      const post = r.panels.find((p) => p.role === 'partition')!;
+      for (const d of r.panels.filter((p) => p.role === 'door'))
+        expect(box(post).max[2]!, id).toBeLessThan(box(d).min[2]!);
     }
     for (const width of [800, 1000]) {
       const r = gen(cur('modest-combined'), { width, height: 2200, depth: 600 });
@@ -540,8 +558,8 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     }
   });
 
-  it('office 80 wide: the two drawn doors stay; four shelves become eight halves on pins', () => {
-    const r = gen(cur('modest-office'), { width: 800, height: 2000, depth: 450, shelves: 4 });
+  it('office 90 wide: the two drawn doors stay; four shelves become eight halves on pins', () => {
+    const r = gen(cur('modest-office'), { width: 900, height: 2000, depth: 450, shelves: 4 });
     expect(r.panels.filter((p) => p.role === 'door')).toHaveLength(2);
     const shelves = r.panels.filter((p) => p.role === 'shelf');
     expect(shelves).toHaveLength(8);

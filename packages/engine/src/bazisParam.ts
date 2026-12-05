@@ -16,7 +16,7 @@ import type {
   Template,
 } from './types.js';
 
-export const BAZIS_PARAM_GENERATOR = 'bazis-param-v3';
+export const BAZIS_PARAM_GENERATOR = 'bazis-param-v4';
 
 /** the board a collection model is drawn in; "Kashemir" keeps each model's own drawn board */
 export const KASHEMIR_BOARD = 'ldsp_kashemir_5981_16';
@@ -56,6 +56,11 @@ let scale = 1000;
 let exact = true;
 /** v3: the post, the split door and the open shelves (founder 2026-12-04) */
 let v3 = false;
+/**
+ * v4 (founder 2026-12-05): the post stands inside, behind the doors - its front flush with the
+ * shelves' front (their drawn setback), not with the sides'
+ */
+let inset = false;
 const r1 = (v: number) => Math.round(v * scale) / scale;
 
 function extent(p: Panel, axis: number): [number, number] {
@@ -411,6 +416,10 @@ function layoutOpenShelves(panels: Panel[], spec: NonNullable<BazisParamSpec['op
  * in two, each half keeping the drawn shelf's gap to the side. None when the model has a post.
  */
 function addPost(panels: Panel[], width: number): boolean {
+  // v4: the shelves' front (before they are split), the post's front behind the doors
+  const shelfFront = Math.max(
+    ...panels.filter((p) => p.role === 'shelf').map((p) => extent(p, 2)[1]),
+  );
   if (panels.some((p) => p.role === 'partition')) return false;
   const side = panels.find((p) => p.role === 'side');
   if (!side) return false;
@@ -423,7 +432,8 @@ function addPost(panels: Panel[], width: number): boolean {
   const lo = width / 2 - t / 2;
   const hi = width / 2 + t / 2;
   setExtent(post, 0, lo, hi);
-  if (back) setExtent(post, 2, extent(back, 2)[1], extent(side, 2)[1]);
+  const front = inset && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
+  if (back) setExtent(post, 2, extent(back, 2)[1], front);
   const sides = panels.filter((p) => p.role === 'side').map((p) => extent(p, 0));
   const inner = (x: number, dir: 1 | -1) =>
     dir < 0
@@ -503,7 +513,7 @@ function generateParam(
     panels = layoutShelves(panels, group, x.shelves);
   const protoDrawers = x.proto.panels.filter((p) => p.role === 'drawer_front').length;
   if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
-  // founder 2026-12-04 (v3): the open shelves, the post from 80 cm, a door no wider than 60 cm
+  // founder 2026-12-04 (v3): the open shelves, the post (from 80 cm; 5.0.0: 90), a door <= 60 cm
   let posted = false;
   if (v3) {
     if (spec.openShelves) panels = layoutOpenShelves(panels, spec.openShelves);
@@ -550,24 +560,29 @@ function generateParam(
   };
 }
 
-/** the generator with its rounding (see `scale`) and, from v3, the founder's 2026-12-04 rules */
+/**
+ * the generator with its rounding (see `scale`), from v3 the founder's 2026-12-04 rules, from v4
+ * the post inside (2026-12-05)
+ */
 const withScale =
-  (s: number, rules = false) =>
+  (s: number, rules = false, postInside = false) =>
   (template: Template, params: unknown, catalog: MaterialCatalog): GenerateResult => {
-    const was = [scale, exact, v3] as const;
+    const was = [scale, exact, v3, inset] as const;
     scale = s;
     exact = s !== 10;
     v3 = rules;
+    inset = postInside;
     try {
       return generateParam(template, params, catalog);
     } finally {
-      [scale, exact, v3] = was;
+      [scale, exact, v3, inset] = was;
     }
   };
 
 registerGenerator('bazis-param-v1', { validate: validateParam, generate: withScale(10) });
 registerGenerator('bazis-param-v2', { validate: validateParam, generate: withScale(1000) });
+registerGenerator('bazis-param-v3', { validate: validateParam, generate: withScale(1000, true) });
 registerGenerator(BAZIS_PARAM_GENERATOR, {
   validate: validateParam,
-  generate: withScale(1000, true),
+  generate: withScale(1000, true, true),
 });

@@ -112,7 +112,8 @@ export interface BazisParamSpec {
   drawers?: { perDrawer: Record<string, number> };
   /**
    * founder 2026-12-04 (bazis-param-v3): from this width on a cabinet gets one dividing post in
-   * the middle, from the bottom to the top; the shelves it crosses are split in two
+   * the middle, from the bottom to the top; the shelves it crosses are split in two (4.0.0: 80 cm;
+   * 5.0.0, bazis-param-v4: 90 cm, the post inside behind the doors)
    */
   post?: { fromWidthMm: number };
   /** bazis-param-v3: a single door wider than this is split into two leaves */
