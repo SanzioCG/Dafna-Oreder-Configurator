@@ -60,7 +60,9 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(wardrobe.querySelector('img')?.getAttribute('src')).toBe(
       '/illustrations/models/modest-wardrobe.svg',
     );
-    expect(wardrobe.querySelector('.product-card-range')?.textContent).toBe('· eni 50⁠–⁠100 sm');
+    expect(wardrobe.querySelector('.product-card-range')?.textContent).toBe(
+      '· eni 50\u2060–\u2060100\u00a0sm',
+    );
     expect(wardrobe.querySelector('.model-chevron')).toBeTruthy();
     fireEvent.click(wardrobe);
     const thumbs = screen.getAllByTestId('model-thumb');
@@ -105,7 +107,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       // founder 2026-12-05 (Figma B4): and the hanger (40 cm deep: the pull-out 350 mm)
       [
         uz['summary.mechanisms'],
-        'Samet Master 18 mm — 4 ta · Chiqib-kiruvchi ilgich 350 mm — 1 ta',
+        'Samet Master 18 mm — 4 ta · Chiqib-kiruvchi ilgich 350\u00a0mm — 1 ta',
       ],
     ]);
     // "Tahrirlash" goes back to the configurator; no panel there

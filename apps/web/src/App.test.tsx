@@ -164,8 +164,8 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
     const widths = [...document.querySelectorAll('.model-width')].map((e) => e.textContent!);
     // Figma B7: a range never breaks after "–" nor before its unit
-    expect(widths[0]).toBe('50⁠–⁠100 × 40⁠–⁠60 × 150⁠–⁠220 sm');
-    expect(widths.map((w) => w.replace(/⁠/g, '').replace(/ /g, ' '))).toEqual([
+    expect(widths[0]).toBe('50\u2060–\u2060100 × 40\u2060–\u206060 × 150\u2060–\u2060220\u00a0sm');
+    expect(widths.map((w) => w.replace(/\u2060/g, '').replace(/\u00a0/g, ' '))).toEqual([
       // Figma B7: every dimension's range
       '50–100 × 40–60 × 150–220 sm',
       '50–100 × 40–60 × 150–220 sm',

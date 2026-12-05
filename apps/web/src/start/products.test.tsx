@@ -119,6 +119,25 @@ describe('MODEST pedestals', () => {
   });
 });
 
+describe('Figma B4: the clothes hanger card', () => {
+  it('a 40 cm deep wardrobe: the 350 mm pull-out hanger, "for a 40 cm deep cabinet", 1 piece', () => {
+    render(<App />);
+    pickProduct('wardrobe');
+    pickModel('Garderob MODEST');
+    fireEvent.click(
+      within(screen.getByRole('navigation')).getByRole('button', {
+        name: new RegExp(uz['step.hardware']),
+      }),
+    );
+    const hanger = within(screen.getByTestId('hardware')).getByTestId('mech-pullout');
+    expect(hanger.querySelector('.option-title')?.textContent).toBe(
+      'Chiqib-kiruvchi ilgich 350\u00a0mm',
+    );
+    expect(hanger.querySelector('.option-hint')?.textContent).toBe('Chuqurligi 40 sm shkaf uchun');
+    expect(hanger.querySelector('.mech-pill')?.textContent).toBe('1 ta');
+  });
+});
+
 describe('MODEST desks', () => {
   it('Stol MODEST: a top, two legs and the modesty panel; the work desks add a drawer / a pedestal', () => {
     render(<App />);

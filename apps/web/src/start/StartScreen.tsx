@@ -72,11 +72,11 @@ export function StartScreen({
   // Figma B7: a range never breaks after "–" (word joiners) nor before its unit (no-break space)
   const d = (mm: number) => toDisplay(mm, units);
   const range = (v: number[]) =>
-    v.length > 1 ? `${d(Math.min(...v))}⁠–⁠${d(Math.max(...v))}` : `${d(v[0]!)}`;
+    v.length > 1 ? `${d(Math.min(...v))}\u2060–\u2060${d(Math.max(...v))}` : `${d(v[0]!)}`;
   /** the website's product row: "eni 50–100 sm" over all its models */
   const widthRange = (p: ProductId) => {
     const widths = modelsOf(p).flatMap((m) => sizeOptions(m).width);
-    return t('start.widthRange', { range: `${range(widths)} ${unit}` });
+    return t('start.widthRange', { range: `${range(widths)}\u00a0${unit}` });
   };
 
   if (product === null)
@@ -141,7 +141,7 @@ export function StartScreen({
   // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
     const s = sizeOptions(m);
-    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)} ${unit}`;
+    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)}\u00a0${unit}`;
   };
 
   return (

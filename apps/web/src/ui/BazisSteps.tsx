@@ -24,6 +24,7 @@ export function BazisMechanismStep({
   const mechs = modelMechanisms(config.view.result, config.template);
   // founder 2026-12-05 (Figma B4): the hanger follows the depth - the customer pays for it
   const hangers = modelHangers(config.view.result, config.template);
+  const depthCm = Math.round(Number(config.params.depth ?? 400) / 10);
   return (
     <section
       className="card step-card hardware-card"
@@ -50,16 +51,13 @@ export function BazisMechanismStep({
               </button>
             )}
           </div>
-          <div className="option-row active hw-current">
+          {/* Figma B4 "Mexanizm / Ixcham karta": picture, name, one line, the count */}
+          <div className="mech-card">
             <MechPhoto kind={m.kind} brand={m.brand} alt={m.name} />
             <span className="option-text">
               <span className="option-title">{m.name}</span>
-              <span className="option-hint">
-                {[
-                  t(`hw.bazis.count.${m.kind}`, { count: m.qty }),
-                  ...(m.softClose ? [t('hw.softClose')] : []),
-                ].join(' · ')}
-              </span>
+              {m.softClose && <span className="option-hint">{t('hw.softClose')}</span>}
+              <span className="mech-pill">{t(`hw.bazis.count.${m.kind}`, { count: m.qty })}</span>
             </span>
           </div>
         </div>
@@ -69,17 +67,22 @@ export function BazisMechanismStep({
           <div className="hw-head">
             <span className="param-label">{t('hw.bazis.hanger')}</span>
           </div>
-          <div className="option-row active hw-current">
+          <div className="mech-card">
             <HangerPicture kind={h.kind} />
             <span className="option-text">
               <span className="option-title">
                 {t(`hw.hanger.${h.kind}`, { length: h.lengthMm })}
               </span>
               <span className="option-hint">
-                {[
-                  t('hw.bazis.count.hinge', { count: h.count }),
-                  t(`hw.hanger.${h.kind}.hint`),
-                ].join(' · ')}
+                {t(`hw.hanger.${h.kind}.hint`, { depth: depthCm })}
+              </span>
+              {/* a pull-out hanger: how many; a rail: its length (cut to the compartment) */}
+              <span className="mech-pill">
+                {h.kind === 'rail'
+                  ? `${h.count > 1 ? `${h.count} × ` : ''}${t('hw.hanger.length', {
+                      length: Math.round(h.lengthMm / 10),
+                    })}`
+                  : t('hw.bazis.count.hinge', { count: h.count })}
               </span>
             </span>
           </div>
