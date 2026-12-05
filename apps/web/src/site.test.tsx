@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uz } from './i18n/uz';
 import { DAFNA_CONTACT, KIOSK_KEY, isKioskDevice } from './site';
@@ -157,6 +157,47 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     // D-55: no staff sign-in link on a shop kiosk (its staff mode: a long press on the logo)
     expect(screen.queryByTestId('start-staff')).toBeNull();
+  });
+});
+
+describe('the website (2026-12-05): the back button goes to the previous screen, not off the site', () => {
+  const back = () =>
+    act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 30));
+    });
+  const progress = () => screen.getByTestId('step-progress').textContent ?? '';
+
+  it('steps, the models list and the products screen are history entries', async () => {
+    window.history.replaceState(null, '');
+    const before = window.history.length;
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(screen.getByRole('button', { name: uz['nav.next'] }));
+    expect(progress()).toContain(`2 / 5 · ${uz['step.interior']}`);
+    // products, models, Joy, Ichki
+    expect(window.history.length).toBe(before + 3);
+    await back();
+    expect(progress()).toContain(`1 / 5 · ${uz['step.size']}`);
+    await back();
+    // the wardrobe's models list
+    expect(
+      screen.getByRole('button', { name: `Garderob MODEST: ${uz['start.choose']}` }),
+    ).toBeTruthy();
+    await back();
+    expect(document.querySelector('.app')?.getAttribute('data-start')).toBe('products');
+  });
+
+  it('from the review: back to the configurator', async () => {
+    window.history.replaceState(null, '');
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    expect(screen.getByTestId('review-panel')).toBeTruthy();
+    await back();
+    expect(screen.queryByTestId('review-panel')).toBeNull();
+    expect(progress()).toContain(`1 / 5 · ${uz['step.size']}`);
   });
 });
 

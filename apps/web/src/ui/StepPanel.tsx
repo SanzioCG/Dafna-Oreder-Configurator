@@ -75,6 +75,8 @@ interface StepPanelProps {
   site?: boolean;
   /** D-43: the start screen shows the products (null) or a product's models */
   onStartProduct?: (product: ProductId | null) => void;
+  /** the website: the products screen (null) or a product's models, kept by the app */
+  startProduct?: ProductId | null;
 }
 
 /**
@@ -98,6 +100,7 @@ export function StepPanel({
   onOpenCart,
   site = false,
   onStartProduct,
+  startProduct,
 }: StepPanelProps) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme, logoUrl } = useTheme();
@@ -249,6 +252,7 @@ export function StepPanel({
             mode={mode}
             onPick={(id) => onPickModel?.(id)}
             onProductChange={onStartProduct}
+            product={startProduct}
             site={site}
           />
         </div>

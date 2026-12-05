@@ -17,7 +17,7 @@ import { ConsultantModal } from './ui/ConsultantModal';
 import { nextFlow, type FlowEvent, type FlowState } from './state/flow';
 import { useConfigurator } from './state/useConfigurator';
 import { TemplateContext } from './state/templateContext';
-import { isBazis, kindOf, modelName, templateFor } from './state/models';
+import { isBazis, kindOf, modelName, templateFor, type ProductId } from './state/models';
 import { priceVisible, usePrice } from './ui/PriceTag';
 import { useOrderQuote, type OrderLine } from './state/priceSource';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
@@ -54,7 +54,7 @@ function Configurator({
   kiosk?: boolean;
 }) {
   // D-43: the website lays the product screen out without the 3D view
-  const [startProduct, setStartProduct] = useState<string | null>(null);
+  const [startProduct, setStartProduct] = useState<ProductId | null>(null);
   const config = useConfigurator(mode);
   const { t, lang } = useI18n();
   // PNG capture of the 3D view, taken when the application is submitted (D-5)
@@ -196,6 +196,64 @@ function Configurator({
     if (next === 'review') present();
     else setStep(next);
   };
+
+  // The website (2026-12-05): the phone's / browser's back button goes to the previous screen
+  // (step, models list, review, contact form) instead of off the site. Each screen is one history
+  // entry; a kiosk has no back button and keeps no history.
+  const navKey = `${step}|${startProduct ?? ''}|${flow === 'contact' ? 'contact' : ''}`;
+  const navKeyRef = useRef(navKey);
+  navKeyRef.current = navKey;
+  const fromHistory = useRef<string | null>(null);
+  useEffect(() => {
+    if (kiosk) return;
+    if (fromHistory.current === navKey) {
+      fromHistory.current = null;
+      return;
+    }
+    const state = (window.history.state ?? {}) as { dafna?: string };
+    if (state.dafna === navKey) return;
+    // the first screen replaces the page's own entry; every other screen is a new one
+    if (state.dafna === undefined) window.history.replaceState({ ...state, dafna: navKey }, '');
+    else window.history.pushState({ dafna: navKey }, '');
+  }, [navKey, kiosk]);
+  const onHistoryBack = useRef<(key: string) => void>(() => {});
+  onHistoryBack.current = (key: string) => {
+    const [to = 'start', product = '', contact = ''] = key.split('|');
+    const now = flowRef.current;
+    let ok = true;
+    if (now === 'submitted') ok = false;
+    else if (now === 'contact' && !contact)
+      ok = dispatch(checkoutFrom === 'cart' ? 'cancel' : 'back');
+    if (
+      ok &&
+      to !== 'review' &&
+      (flowRef.current === 'presentation' || flowRef.current === 'ready_to_confirm')
+    ) {
+      ok = dispatch('edit');
+      if (ok) setPresentation(null);
+    }
+    if (!ok) {
+      // nowhere to go back to (the application is sent): stay on this screen
+      window.history.pushState({ dafna: navKeyRef.current }, '');
+      return;
+    }
+    if (key !== navKeyRef.current) fromHistory.current = key;
+    if (to === 'review' && flowRef.current === 'configurator') {
+      present();
+      return;
+    }
+    setStartProduct((product || null) as ProductId | null);
+    setStep(to);
+  };
+  useEffect(() => {
+    if (kiosk) return;
+    const onPop = (e: PopStateEvent) => {
+      const key = (e.state as { dafna?: string } | null)?.dafna;
+      if (key !== undefined) onHistoryBack.current(key);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [kiosk]);
 
   const onRevealEvents = (events: RevealEvent[]) => {
     if (events.includes('doorsClosed')) dispatch('doorsClosed');
@@ -345,6 +403,7 @@ function Configurator({
           onOpenCart={kiosk ? openCart : undefined}
           site={!kiosk}
           onStartProduct={setStartProduct}
+          startProduct={kiosk ? undefined : startProduct}
         />
         {cartOpen && flow === 'configurator' && (
           <CartSheet

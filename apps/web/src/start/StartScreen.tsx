@@ -43,6 +43,7 @@ export function StartScreen({
   mode,
   onPick,
   onProductChange,
+  product: shown,
   site = false,
 }: {
   mode: Mode;
@@ -50,13 +51,19 @@ export function StartScreen({
   onPick: (templateId: string) => void;
   /** D-43: the product screen (null) or a product's models - the website lays them out differently */
   onProductChange?: (product: ProductId | null) => void;
+  /**
+   * the website (2026-12-05): the screen shown, kept by the app so the back button and "Orqaga"
+   * return to the models list; undefined = the screen keeps it itself
+   */
+  product?: ProductId | null;
   /** D-55: the website (not a shop kiosk): the staff sign-in link */
   site?: boolean;
 }) {
   const { t, lang } = useI18n();
-  const [product, setProductState] = useState<ProductId | null>(null);
+  const [own, setOwn] = useState<ProductId | null>(shown ?? null);
+  const product = shown !== undefined ? shown : own;
   const setProduct = (p: ProductId | null) => {
-    setProductState(p);
+    setOwn(p);
     onProductChange?.(p);
   };
   const units = unitSystemFor(mode);
