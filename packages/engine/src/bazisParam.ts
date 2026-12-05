@@ -342,8 +342,11 @@ function hardwareV3(
   panels: Panel[],
   perDrawer: Record<string, number>,
   posted: boolean,
-  /** v4: the pull-out hangers once a compartment's fill is not the drawn one (and the item, when not drawn) */
-  hangers?: { ref: string; qty: number },
+  /**
+   * v4: the hangers of the compartments' fills, when not the drawn ones: they replace the
+   * drawing's hangers / rails (founder 2026-12-05: by the depth)
+   */
+  hangers?: BazisHardware[],
 ): BazisHardware[] {
   const kind = (ref: string) => hardwareV1.items.find((i) => i.id === ref)?.kind;
   const count = (list: Panel[], f: (p: Panel) => boolean) => list.filter(f).length;
@@ -379,16 +382,17 @@ function hardwareV3(
         case 'connector':
           return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
         case 'hanger':
-          return { ref, qty: hangers ? hangers.qty : posted ? qty * 2 : qty };
+          return { ref, qty: hangers ? 0 : posted ? qty * 2 : qty };
+        case 'rail':
+        case 'rail_holder':
+          return { ref, qty: hangers ? 0 : qty };
         default:
           return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
       }
     })
     .concat(
-      // v4: a hanger where the drawing has none (the office), put in the refs' order
-      hangers && !x.proto.hardware.some((h) => kind(h.ref) === 'hanger')
-        ? [{ ref: hangers.ref, qty: hangers.qty }]
-        : [],
+      // v4: the fills' hangers instead of the drawing's, put in the refs' order
+      hangers ?? [],
     )
     .filter((h) => h.qty > 0)
     .sort((a, b) => (!hangers ? 0 : a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
@@ -510,8 +514,10 @@ function splitDoor(panels: Panel[], max: number): Panel[] {
 export const BAZIS_FILLS = ['long_hang', 'short_hang', 'shelves'] as const;
 const HANGING = new Set<InteriorPreset>(['long_hang', 'short_hang']);
 /** the pull-out hanger as the 3D shows it: 350 mm long, front to back, under the hat shelf */
-const HANGER_LENGTH = 350;
 const HANGER_DIAMETER = 20;
+/** the rail across a deep compartment: oval 25, its axis this far under the shelf */
+const RAIL_DIAMETER = 25;
+const RAIL_DROP = 50;
 const HANGER_DROP = 40;
 /** founder 2026-12-05 ("vishalka noto'g'ri"): its front end this far behind the shelf's front */
 const HANGER_FRONT = 20;
@@ -547,8 +553,10 @@ interface Interior {
   panels: Panel[];
   rails: Rail[];
   sections: Section[];
-  /** the hangers when a fill was laid out (each hanging compartment one), else undefined */
-  hangers?: number;
+  /** the hangers / rails / holders the fills need (a pull-out hanger or a rail each) */
+  hangers: BazisHardware[];
+  /** a fill was laid out (not the drawn one) */
+  changed: boolean;
 }
 
 /**
@@ -566,11 +574,14 @@ function layoutInterior(
   shelfCount: number,
   /** the drawing has a hanger (or is the drawn height): else a hanging fill is laid out */
   drawnHanger: boolean,
+  /** the cabinet's depth: the hanger follows it */
+  depthMm: number,
 ): Interior {
   const bottom = panels.find((p) => p.role === 'bottom');
   const top = panels.find((p) => p.role === 'top');
   const comps = compartmentsOf(panels);
-  if (!bottom || !top || comps.length === 0) return { panels, rails: [], sections: [] };
+  if (!bottom || !top || comps.length === 0)
+    return { panels, rails: [], sections: [], hangers: [], changed: false };
   const y0 = extent(bottom, 1)[1];
   const y1 = extent(top, 1)[0];
   const inside = (p: Panel, [a, b]: [number, number]) => {
@@ -580,7 +591,8 @@ function layoutInterior(
   let out = panels;
   const rails: Rail[] = [];
   const sections: Section[] = [];
-  let hangers = 0;
+  const items = new Map<string, number>();
+  const add = (ref: string, qty: number) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
   let changed = false;
   comps.forEach((comp, i) => {
     const [a, b] = comp;
@@ -645,22 +657,42 @@ function layoutInterior(
     const hat = top && extent(top, 1)[0] > (y0 + y1) / 2 ? top : undefined;
     const railList: Rail[] = [];
     if (hanging && hat) {
-      hangers++;
       const [z0, z1] = extent(hat, 2);
-      const length = Math.min(HANGER_LENGTH, r1(z1 - z0));
-      const rail: Rail = {
-        id: `hanger-${i + 1}`,
-        sectionIndex: i,
-        lengthMm: length,
-        diameterMm: HANGER_DIAMETER,
-        // pulled out to the front: its front end near the shelf's front, not in the middle
-        position: [
-          r1((a + b) / 2),
-          r1(extent(hat, 1)[0] - HANGER_DROP),
-          r1(Math.max(z0 + length / 2, z1 - HANGER_FRONT - length / 2)),
-        ],
-        axis: 'z',
-      };
+      const under = extent(hat, 1)[0];
+      let rail: Rail;
+      if (depthMm >= spec.rail.fromDepthMm) {
+        // 55 / 60 cm: a rail across the compartment, side to side, on two holders
+        const length = r1(b - a);
+        add(spec.rail.ref, length / 1000);
+        add(spec.rail.holder, 2);
+        rail = {
+          id: `rail-${i + 1}`,
+          sectionIndex: i,
+          lengthMm: length,
+          diameterMm: RAIL_DIAMETER,
+          position: [r1((a + b) / 2), r1(under - RAIL_DROP), r1((z0 + z1) / 2)],
+          axis: 'x',
+        };
+      } else {
+        // 40 / 45 / 50 cm: the longest pull-out hanger the shelf takes, pulled out to the front
+        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
+        const hanger = fits.at(-1) ?? spec.pullOuts[0]!;
+        const length = hanger.lengthMm;
+        add(hanger.ref, 1);
+        rail = {
+          id: `hanger-${i + 1}`,
+          sectionIndex: i,
+          lengthMm: length,
+          diameterMm: HANGER_DIAMETER,
+          // its front end near the shelf's front, not in the middle
+          position: [
+            r1((a + b) / 2),
+            r1(under - HANGER_DROP),
+            r1(Math.max(z0 + length / 2, z1 - HANGER_FRONT - length / 2)),
+          ],
+          axis: 'z',
+        };
+      }
       railList.push(rail);
       rails.push(rail);
     }
@@ -701,7 +733,23 @@ function layoutInterior(
           : null,
     });
   });
-  return { panels: out, rails, sections, hangers: changed ? hangers : undefined };
+  const hangers = [...items].map(([ref, qty]) => ({ ref, qty }));
+  return { panels: out, rails, sections, hangers, changed };
+}
+
+/**
+ * v4: the fills' hangers replace the drawing's once a fill was laid out or they differ from what
+ * the drawing has (another depth: a longer pull-out or a rail); else the drawn hardware stays
+ */
+function hangersChanged(x: Wanted, interior: Interior, posted: boolean): boolean {
+  if (interior.changed) return true;
+  const kind = (ref: string) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const key = (list: BazisHardware[]) =>
+    JSON.stringify([...list].sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0)));
+  const drawn = x.proto.hardware
+    .filter((h) => ['hanger', 'rail', 'rail_holder'].includes(kind(h.ref) ?? ''))
+    .map((h) => ({ ref: h.ref, qty: kind(h.ref) === 'hanger' && posted ? h.qty * 2 : h.qty }));
+  return key(drawn) !== key(interior.hangers);
 }
 
 /** the gap between two door leaves as Dafna draws it (the office cabinets) */
@@ -761,6 +809,7 @@ function generateParam(
         resolvedParams,
         x.shelves,
         drawnHanger,
+        x.d,
       );
       panels = interior.panels;
     }
@@ -805,9 +854,7 @@ function generateParam(
           panels,
           spec.drawers?.perDrawer ?? {},
           posted,
-          interior?.hangers !== undefined && spec.interior
-            ? { ref: spec.interior.hanger, qty: interior.hangers }
-            : undefined,
+          interior && hangersChanged(x, interior, posted) ? interior.hangers : undefined,
         )
       : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group),
   };

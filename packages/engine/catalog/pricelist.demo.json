@@ -56,6 +56,8 @@
     "glide_white_5": 1000,
     "handle_rim_160": 15000,
     "hanger_pullout_350": 60000,
+    "hanger_pullout_400": 65000,
+    "hanger_pullout_450": 70000,
     "shelf_pin_kp003": 300,
     "dowel_wood_8x40": 200
   },

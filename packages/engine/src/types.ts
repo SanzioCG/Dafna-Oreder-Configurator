@@ -140,8 +140,13 @@ export interface BazisInteriorSpec {
   bottomShelfMm: number;
   /** short clothes: the shelves under the hanging zone, one per this much height */
   pitchMm: number;
-  /** the model's pull-out hanger (one per hanging compartment) */
-  hanger: string;
+  /**
+   * founder 2026-12-05 ("veshalkalar ... razmerga qarab"): the hanger follows the depth - below
+   * `rail.fromDepthMm` a pull-out hanger, the longest of these that fits the shelf (40 / 45 / 50
+   * cm deep); from it a rail across the compartment on two holders (55 / 60 cm)
+   */
+  pullOuts: { lengthMm: number; ref: string }[];
+  rail: { fromDepthMm: number; ref: string; holder: string };
   /** the drawn shelf a hat shelf copies (its name, e.g. "подшляпник"); default a fixed one */
   hatShelf?: string;
 }

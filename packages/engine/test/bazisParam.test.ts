@@ -473,11 +473,14 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
                 const a = generate(old, { ...defaultParams(old), ...p });
                 const b = generate(m, { ...defaultParams(old), ...p });
                 // founder 2026-12-05: a garderob stretched from the 140 cm drawing (no hanger)
-                // gets its hat shelf and hanger - the "Ichki" rule, tested on its own
+                // gets its hat shelf and hanger, and the hanger follows the depth - the "Ichki"
+                // rules, tested on their own
                 if (b.rails.length > 0 && !a.hardware?.some((h) => h.ref.startsWith('hanger')))
                   continue;
                 expect(b.panels, what).toEqual(a.panels);
-                expect(b.hardware, what).toEqual(a.hardware);
+                const fixed = (r: GenerateResult) =>
+                  r.hardware?.filter((h) => !/^(hanger|rail)/.test(h.ref));
+                expect(fixed(b), what).toEqual(fixed(a));
                 checked++;
               }
     }
@@ -530,11 +533,12 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
       [21, 498],
       [502, 979],
     ]);
-    // a handle a leaf, hinges by the height, a pull-out hanger in each half, 4 confirmats a
-    // screwed shelf, the post joined like a side (half the drawn connectors)
+    // a handle a leaf, hinges by the height, 4 confirmats a screwed shelf, the post joined like a
+    // side (half the drawn connectors); 60 cm deep: a rail across each half (founder 2026-12-05)
     expect(qty(r, 'handle_rim_160')).toBe(2);
     expect(qty(r, 'hinge_samet_master_18')).toBe(2 * hingeCount(2142));
-    expect(qty(r, 'hanger_pullout_350')).toBe(2);
+    expect(qty(r, 'hanger_pullout_350')).toBe(0);
+    expect(qty(r, 'rail_holder')).toBe(4);
     expect(qty(r, 'screw_confirmat_6_2x50')).toBe(16);
     expect(qty(r, 'conn_samet_samfix_bolt')).toBe(12);
     sane(r);
@@ -746,13 +750,15 @@ describe('founder 2026-12-05: "Ichki" - what each cabinet compartment holds (baz
           .filter((p) => p.role === 'shelf')
           .sort((p, q) => box(q).max[1]! - box(p).max[1]!)[0]!;
         // under the hat shelf in the upper part, not under the bottom shelf
-        expect(rail.position[1], what).toBe(box(hat).min[1]! - 40);
+        expect(rail.position[1], what).toBe(box(hat).min[1]! - (depth < 550 ? 40 : 50));
         expect(rail.position[1], what).toBeGreaterThan(height / 2);
-        // pulled out to the front: its front end at most 20 mm behind the shelf's front
-        const front = rail.position[2] + rail.lengthMm / 2;
-        expect(front, what).toBeLessThanOrEqual(box(hat).max[2]!);
-        expect(front, what).toBeGreaterThanOrEqual(box(hat).max[2]! - 20);
-        expect(qty(r, 'hanger_pullout_350'), what).toBe(1);
+        if (depth < 550) {
+          // pulled out to the front: its front end at most 20 mm behind the shelf's front
+          const front = rail.position[2] + rail.lengthMm / 2;
+          expect(front, what).toBeLessThanOrEqual(box(hat).max[2]!);
+          expect(front, what).toBeGreaterThanOrEqual(box(hat).max[2]! - 20);
+          expect(qty(r, 'hanger_pullout_350'), what).toBe(1);
+        } else expect(qty(r, 'rail_holder'), what).toBe(2);
         sane(r);
       }
     }
@@ -760,6 +766,35 @@ describe('founder 2026-12-05: "Ichki" - what each cabinet compartment holds (baz
     const drawn = gen(t, { width: 550, height: 1400, depth: 400 });
     expect(drawn.rails).toEqual([]);
     expect(qty(drawn, 'hanger_pullout_350')).toBe(0);
+  });
+
+  it('the hanger follows the depth: pull-out 350 / 400 / 450 at 40 / 45 / 50 cm, a rail from 55', () => {
+    const t = cur('modest-wardrobe');
+    const items = (r: GenerateResult) =>
+      (r.hardware ?? [])
+        .filter((h) => /^(hanger|rail)/.test(h.ref))
+        .map((h) => `${h.ref}:${h.qty}`);
+    const want: Record<number, string[]> = {
+      400: ['hanger_pullout_350:1'],
+      450: ['hanger_pullout_400:1'],
+      500: ['hanger_pullout_450:1'],
+      550: ['rail_holder:2', 'rail_oval_25:0.464'],
+      600: ['rail_holder:2', 'rail_oval_25:0.464'],
+    };
+    for (const depth of [400, 450, 500, 550, 600]) {
+      const r = gen(t, { width: 500, depth });
+      expect(items(r).sort(), `${depth}`).toEqual(want[depth]);
+      const rail = r.rails[0]!;
+      expect(rail.axis, `${depth}`).toBe(depth < 550 ? 'z' : 'x');
+      // a rail runs side to side, a pull-out hanger stays inside the shelf
+      if (depth >= 550) expect(rail.lengthMm).toBe(r.sections[0]!.innerWidthMm);
+      else expect(rail.lengthMm).toBeLessThanOrEqual(depth - 40);
+      sane(r);
+    }
+    // the drawn size keeps the drawing's hardware exactly (40 cm: the 350 pull-out)
+    expect(gen(t, { width: 550, height: 1800, depth: 400 }).hardware).toEqual(
+      t.bazis!.sizes.find((s) => s.heightMm === 1800)!.hardware,
+    );
   });
 
   it('a laid-out fill counts its shelf pins and screws; the bill of materials follows', () => {

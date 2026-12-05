@@ -550,6 +550,30 @@
       "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
     },
     {
+      "id": "hanger_pullout_400",
+      "kind": "hanger",
+      "brand": "",
+      "nameKey": "Вешалка гардеробная 400 мм",
+      "model": "Вешалка гардеробная 400 мм",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 400 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
+    },
+    {
+      "id": "hanger_pullout_450",
+      "kind": "hanger",
+      "brand": "",
+      "nameKey": "Вешалка гардеробная 450 мм",
+      "model": "Вешалка гардеробная 450 мм",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 450 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
+    },
+    {
       "id": "shelf_pin_kp003",
       "kind": "shelf_pin",
       "brand": "",

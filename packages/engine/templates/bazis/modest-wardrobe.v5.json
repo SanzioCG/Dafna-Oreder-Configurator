@@ -754,8 +754,26 @@
         "hatGapMm": 250,
         "bottomShelfMm": 266,
         "pitchMm": 350,
-        "hanger": "hanger_pullout_350",
-        "hatShelf": "shelf-2"
+        "hatShelf": "shelf-2",
+        "pullOuts": [
+          {
+            "lengthMm": 350,
+            "ref": "hanger_pullout_350"
+          },
+          {
+            "lengthMm": 400,
+            "ref": "hanger_pullout_400"
+          },
+          {
+            "lengthMm": 450,
+            "ref": "hanger_pullout_450"
+          }
+        ],
+        "rail": {
+          "fromDepthMm": 550,
+          "ref": "rail_oval_25",
+          "holder": "rail_holder"
+        }
       }
     }
   }

@@ -95,15 +95,15 @@
         ],
         "rails": [
           {
-            "id": "hanger-1",
-            "axisYMm": 1878,
-            "lengthMm": 350,
-            "diameterMm": 20,
-            "zMm": 386
+            "id": "rail-1",
+            "axisYMm": 1868,
+            "lengthMm": 474,
+            "diameterMm": 25,
+            "zMm": 301
           }
         ],
         "drawers": [],
-        "clearHangingHeightMm": 1576
+        "clearHangingHeightMm": 1566
       },
       {
         "sectionIndex": 1,
@@ -127,15 +127,15 @@
         ],
         "rails": [
           {
-            "id": "hanger-2",
-            "axisYMm": 1878,
-            "lengthMm": 350,
-            "diameterMm": 20,
-            "zMm": 386
+            "id": "rail-2",
+            "axisYMm": 1868,
+            "lengthMm": 474,
+            "diameterMm": 25,
+            "zMm": 301
           }
         ],
         "drawers": [],
-        "clearHangingHeightMm": 1576
+        "clearHangingHeightMm": 1566
       }
     ],
     "dimensions": {
@@ -531,20 +531,20 @@
     ],
     "rails": [
       {
-        "id": "hanger-1",
+        "id": "rail-1",
         "sectionIndex": 0,
-        "lengthMm": 350,
-        "diameterMm": 20,
-        "position": [255, 1878, 386],
-        "axis": "z"
+        "lengthMm": 474,
+        "diameterMm": 25,
+        "position": [255, 1868, 301],
+        "axis": "x"
       },
       {
-        "id": "hanger-2",
+        "id": "rail-2",
         "sectionIndex": 1,
-        "lengthMm": 350,
-        "diameterMm": 20,
-        "position": [745, 1878, 386],
-        "axis": "z"
+        "lengthMm": 474,
+        "diameterMm": 25,
+        "position": [745, 1868, 301],
+        "axis": "x"
       }
     ],
     "sections": [
@@ -575,15 +575,15 @@
         ],
         "rails": [
           {
-            "id": "hanger-1",
-            "axisYMm": 1878,
-            "lengthMm": 350,
-            "diameterMm": 20,
-            "zMm": 386
+            "id": "rail-1",
+            "axisYMm": 1868,
+            "lengthMm": 474,
+            "diameterMm": 25,
+            "zMm": 301
           }
         ],
         "drawers": [],
-        "clearHangingHeightMm": 1576
+        "clearHangingHeightMm": 1566
       },
       {
         "index": 1,
@@ -612,15 +612,15 @@
         ],
         "rails": [
           {
-            "id": "hanger-2",
-            "axisYMm": 1878,
-            "lengthMm": 350,
-            "diameterMm": 20,
-            "zMm": 386
+            "id": "rail-2",
+            "axisYMm": 1868,
+            "lengthMm": 474,
+            "diameterMm": 25,
+            "zMm": 301
           }
         ],
         "drawers": [],
-        "clearHangingHeightMm": 1576
+        "clearHangingHeightMm": 1566
       }
     ],
     "issues": [],
