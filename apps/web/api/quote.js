@@ -109828,6 +109828,10 @@ var MAX_ORDER_ITEMS = 5;
 var MAX_QUANTITY = 10;
 
 // server/rateLimit.ts
+function clientIp(req) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
+}
 var RateLimiter = class {
   constructor(limit, windowMs, now = Date.now) {
     this.limit = limit;
@@ -110046,10 +110050,6 @@ var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
-function clientIp(req) {
-  const fwd = req.headers.get("x-forwarded-for");
-  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
-}
 var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var MAX_BODY = 2e4;
 var MAX_ORDER_BODY = 1e5;

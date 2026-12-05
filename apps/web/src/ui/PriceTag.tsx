@@ -95,7 +95,15 @@ export function PriceTag({ mode, config }: { mode: Mode; config: Configurator })
  * Figma B6 (2026-12-05): on a phone the size and the price live only in the fixed bottom panel,
  * between "Orqaga" and "Keyingi" (CSS shows it on phones only; the panel's own tag is hidden there).
  */
-export function FooterPrice({ mode, config, size }: { mode: Mode; config: Configurator; size: string }) {
+export function FooterPrice({
+  mode,
+  config,
+  size,
+}: {
+  mode: Mode;
+  config: Configurator;
+  size: string;
+}) {
   const { t } = useI18n();
   const price = usePrice(config);
   const visible = price !== null && priceVisible(mode, price) && !config.hasErrors;
