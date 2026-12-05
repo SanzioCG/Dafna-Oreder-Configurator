@@ -31,6 +31,7 @@ import { STAFF_EXIT_EVENT, STAFF_REQUEST_EVENT, exitStaff } from './state/staffA
 import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
 import { IdleWarning } from './ui/IdleWarning';
 import { StaffLogin } from './ui/StaffLogin';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 
 /** prefers-reduced-motion: the reveal shows its final state directly. */
 export function prefersReducedMotion(): boolean {
@@ -231,70 +232,79 @@ function Configurator({
             }
           />
         )}
-        <Viewer
-          view={config.view}
-          mode={mode}
-          invalid={config.hasErrors}
-          activeStep={step}
-          selectedSection={picking ? section : null}
-          onSelectSection={selectSection}
-          selectionSeq={selectionSeq}
-          presentation={inPresentation ? presentation : null}
-          onRevealEvents={onRevealEvents}
-          captureRef={captureRef}
-          summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
-          presentSubtitle={t(presentSubtitleKey(kindOf(config.template)))}
-          mechanism={mechanismView}
-          presentationContent={
-            flow === 'ready_to_confirm' ? (
-              <div className="present-actions" data-testid="present-actions">
-                {/* D-43: the price before "Tasdiqlash" (Figma "Ko'rib chiqish") */}
-                {/* D-59: only the price of this very configuration */}
-                {price && !price.stale && priceVisible(mode, price) && !config.hasErrors && (
-                  <p className="present-price" data-testid="present-price">
-                    <span>{t('price.total')}</span>
-                    <strong>
-                      {String(Math.round(price.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
-                      {t('price.currency')}
-                    </strong>
-                  </p>
-                )}
-                {cart.length > 0 && (
-                  <p className="present-cart-note" data-testid="present-cart-note">
-                    {t('cart.note', { count: cart.length })}
-                  </p>
-                )}
-                {cart.length > 0 && orderTotal !== null && (
-                  <p className="present-price present-order" data-testid="present-order-total">
-                    <span>{t('cart.orderTotal')}</span>
-                    <strong>
-                      {String(orderTotal).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
-                      {t('price.currency')}
-                    </strong>
-                  </p>
-                )}
-                <Button
-                  variant="success"
-                  large
-                  onClick={() => {
-                    setCheckoutFrom('review');
-                    dispatch('confirm');
-                  }}
-                >
-                  {t(cart.length > 0 ? 'cart.orderAll' : 'present.confirm')}
-                </Button>
-                {canAddMore && (
-                  <Button variant="secondary" onClick={addToCart} data-testid="cart-add">
-                    {t('cart.addMore')}
-                  </Button>
-                )}
-                <Button variant="secondary" onClick={() => edit()}>
-                  {t('present.edit')}
-                </Button>
-              </div>
-            ) : null
+        {/* the website: a 3D failure (no WebGL, out of GPU memory) keeps the steps and the form */}
+        <ErrorBoundary
+          fallback={
+            <div className="viewer viewer-failed" role="note">
+              <p>{t('viewer.failed')}</p>
+            </div>
           }
-        />
+        >
+          <Viewer
+            view={config.view}
+            mode={mode}
+            invalid={config.hasErrors}
+            activeStep={step}
+            selectedSection={picking ? section : null}
+            onSelectSection={selectSection}
+            selectionSeq={selectionSeq}
+            presentation={inPresentation ? presentation : null}
+            onRevealEvents={onRevealEvents}
+            captureRef={captureRef}
+            summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
+            presentSubtitle={t(presentSubtitleKey(kindOf(config.template)))}
+            mechanism={mechanismView}
+            presentationContent={
+              flow === 'ready_to_confirm' ? (
+                <div className="present-actions" data-testid="present-actions">
+                  {/* D-43: the price before "Tasdiqlash" (Figma "Ko'rib chiqish") */}
+                  {/* D-59: only the price of this very configuration */}
+                  {price && !price.stale && priceVisible(mode, price) && !config.hasErrors && (
+                    <p className="present-price" data-testid="present-price">
+                      <span>{t('price.total')}</span>
+                      <strong>
+                        {String(Math.round(price.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
+                        {t('price.currency')}
+                      </strong>
+                    </p>
+                  )}
+                  {cart.length > 0 && (
+                    <p className="present-cart-note" data-testid="present-cart-note">
+                      {t('cart.note', { count: cart.length })}
+                    </p>
+                  )}
+                  {cart.length > 0 && orderTotal !== null && (
+                    <p className="present-price present-order" data-testid="present-order-total">
+                      <span>{t('cart.orderTotal')}</span>
+                      <strong>
+                        {String(orderTotal).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
+                        {t('price.currency')}
+                      </strong>
+                    </p>
+                  )}
+                  <Button
+                    variant="success"
+                    large
+                    onClick={() => {
+                      setCheckoutFrom('review');
+                      dispatch('confirm');
+                    }}
+                  >
+                    {t(cart.length > 0 ? 'cart.orderAll' : 'present.confirm')}
+                  </Button>
+                  {canAddMore && (
+                    <Button variant="secondary" onClick={addToCart} data-testid="cart-add">
+                      {t('cart.addMore')}
+                    </Button>
+                  )}
+                  <Button variant="secondary" onClick={() => edit()}>
+                    {t('present.edit')}
+                  </Button>
+                </div>
+              ) : null
+            }
+          />
+        </ErrorBoundary>
         {/* D-58: the review on a phone (hidden by CSS on a computer; never on a kiosk) */}
         {!kiosk && flow === 'ready_to_confirm' && (
           <ReviewPanel

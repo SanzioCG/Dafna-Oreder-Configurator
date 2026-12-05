@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ManagerPage } from './manager/ManagerPage';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { ErrorBoundary, PageFailed } from './ui/ErrorBoundary';
 import './styles.css';
 
 const root = document.getElementById('root');
@@ -12,12 +13,14 @@ if (!root) throw new Error('#root missing');
 const manager = window.location.pathname.replace(/\/+$/, '') === '/manager';
 createRoot(root).render(
   <StrictMode>
-    {manager ? (
-      <ThemeProvider fallback="light">
-        <ManagerPage />
-      </ThemeProvider>
-    ) : (
-      <App />
-    )}
+    <ErrorBoundary fallback={<PageFailed />}>
+      {manager ? (
+        <ThemeProvider fallback="light">
+          <ManagerPage />
+        </ThemeProvider>
+      ) : (
+        <App />
+      )}
+    </ErrorBoundary>
   </StrictMode>,
 );

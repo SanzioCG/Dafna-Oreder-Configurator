@@ -108804,6 +108804,7 @@ var uz = {
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
   // the website on a computer (2026-12-05): a mouse, not fingers
   "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  "viewer.failed": "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring \u2014 ariza odatdagidek yuboriladi.",
   "viewer.reframe": "Markazlash",
   "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
   "viewer.doorsOpen": "Eshiklarni ochish",

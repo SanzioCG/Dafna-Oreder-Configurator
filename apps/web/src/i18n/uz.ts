@@ -229,6 +229,8 @@ export const uz = {
   // the website on a computer (2026-12-05): a mouse, not fingers
   'viewer.hint.mouse':
     "Sichqoncha — aylantirish · G'ildirak — yaqinlashtirish · Ikki marta bosing — markazlash",
+  'viewer.failed':
+    "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring — ariza odatdagidek yuboriladi.",
   'viewer.reframe': 'Markazlash',
   'viewer.invalid': "Model eskirgan — parametrlarni to'g'rilang",
   'viewer.doorsOpen': 'Eshiklarni ochish',
@@ -463,7 +465,8 @@ export const uz = {
   'c.hint.twoLeaves': "Eshik ikki tavaqali bo'ladi",
   'c.hint.pullOut': 'Kiyim chiqib-kiruvchi ilgichda osiladi',
   'c.partFillNamed': '{part}: ichida nima?',
-  'step.interior.hint.bazis': "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini belgilang",
+  'step.interior.hint.bazis':
+    "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini belgilang",
   'step.interior.hint.bazisDrawers': "Nechta tortma bo'lsin?",
   'c.partLeft': 'Chap qism',
   'c.partRight': "O'ng qism",

@@ -3789,3 +3789,20 @@ html[lang='ru'] .step-tab.done {
 html[lang='ru'] .step-tab.done .step-label {
   display: none;
 }
+
+/* the website: the 3D could not open (no WebGL) - a quiet note where the 3D was */
+.viewer-failed {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--text-2);
+}
+/* the whole page failed: both languages, the phone, a reload */
+.page-failed {
+  max-width: 32rem;
+  margin: 15vh auto 0;
+  padding: var(--space-5);
+  font-family: var(--font-sans);
+  color: var(--text);
+}
