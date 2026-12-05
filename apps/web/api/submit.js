@@ -108999,7 +108999,10 @@ var ru = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
   "start.collection": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F {name}",
-  "start.sizes": "\u0420\u0430\u0437\u043C\u0435\u0440\u043E\u0432: {count}",
+  "start.sizes": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
+  "start.sizes.one": "{count} \u0440\u0430\u0437\u043C\u0435\u0440",
+  "start.sizes.few": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
+  "start.sizes.many": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u0432",
   "step.size.title.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440",
   "step.size.hint.bazis": "\u0412\u043D\u0435\u0448\u043D\u0438\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B: \u0448\u0438\u0440\u0438\u043D\u0430, \u0433\u043B\u0443\u0431\u0438\u043D\u0430, \u0432\u044B\u0441\u043E\u0442\u0430. 3D \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0440\u0430\u0437\u0443.",
   "c.hint.post": "\u041F\u043E\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435 \u0431\u0443\u0434\u0435\u0442 \u0440\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0439\u043A\u0430",
@@ -109537,7 +109540,11 @@ var uz = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
-  "start.sizes": "{count} ta o'lcham",
+  "start.sizes": "{count} xil o'lcham",
+  // Figma B7: the plural forms (Russian needs them; Uzbek has one)
+  "start.sizes.one": "{count} xil o'lcham",
+  "start.sizes.few": "{count} xil o'lcham",
+  "start.sizes.many": "{count} xil o'lcham",
   "step.size.title.bazis": "O'lchamni tanlang",
   "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
@@ -109624,9 +109631,15 @@ var uz = {
 
 // src/i18n/translate.ts
 var DICTS = { uz, ru };
+function pluralKey(lang, key, dict, count) {
+  if (typeof count !== "number") return key;
+  const form = `${key}.${new Intl.PluralRules(lang).select(count)}`;
+  return form in dict ? form : key;
+}
 function translate(lang, key, values) {
   const dict = DICTS[lang];
-  const template = dict[key] ?? uz[key] ?? key;
+  const k = pluralKey(lang, key, dict, values?.count);
+  const template = dict[k] ?? uz[k] ?? key;
   if (!values) return template;
   return template.replace(/\{(\w+)\}/g, (match, name) => {
     const v = values[name];

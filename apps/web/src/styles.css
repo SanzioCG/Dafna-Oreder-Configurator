@@ -1384,9 +1384,19 @@ p {
   gap: var(--space-2);
 }
 
-.model-meta h2 {
+.model-meta h2,
+.model-name {
   font-size: var(--fs-xl);
   font-weight: var(--fw-bold);
+}
+/* Figma B7: the model card is one button; the chevron is the phone row's, "Tanlash" the card's */
+button.model-card {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.model-chevron {
+  display: none;
 }
 
 .model-width {
@@ -3368,8 +3378,8 @@ p {
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
 }
-.app.site .model-parts::before {
-  content: '· ';
+.app.site .model-parts {
+  color: var(--text-2);
 }
 .app.site .model-card {
   align-items: stretch;
@@ -3389,14 +3399,16 @@ p {
   align-items: center;
   gap: var(--space-1);
 }
-.app.site .model-card .model-meta h2 {
+.app.site .model-card .model-meta h2,
+.app.site .model-card .model-name {
   font-size: var(--fs-xl);
 }
 .app.site .model-card .model-width {
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
 }
-.app.site .model-card .btn {
+.app.site .model-card .btn,
+.app.site .model-card .model-choose {
   border: var(--line-in-card);
   background: var(--ink);
   color: var(--on-ink);
@@ -3424,6 +3436,9 @@ p {
   justify-content: center;
 }
 .app.site .model-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
 }

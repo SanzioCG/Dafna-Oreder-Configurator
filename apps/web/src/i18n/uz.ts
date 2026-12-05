@@ -465,7 +465,11 @@ export const uz = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   'start.hint.collections': "Kolleksiyadan modelni tanlang — keyin o'lchami va rangini tanlaysiz.",
   'start.collection': '{name} kolleksiyasi',
-  'start.sizes': "{count} ta o'lcham",
+  'start.sizes': "{count} xil o'lcham",
+  // Figma B7: the plural forms (Russian needs them; Uzbek has one)
+  'start.sizes.one': "{count} xil o'lcham",
+  'start.sizes.few': "{count} xil o'lcham",
+  'start.sizes.many': "{count} xil o'lcham",
   'step.size.title.bazis': "O'lchamni tanlang",
   'step.size.hint.bazis': "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   'c.hint.post': "O'rtada ajratuvchi ustun bo'ladi",

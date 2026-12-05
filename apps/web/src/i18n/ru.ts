@@ -433,7 +433,10 @@ export const ru: Messages = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   'start.hint.collections': 'Выберите модель коллекции — затем её размер и цвет.',
   'start.collection': 'Коллекция {name}',
-  'start.sizes': 'Размеров: {count}',
+  'start.sizes': '{count} размера',
+  'start.sizes.one': '{count} размер',
+  'start.sizes.few': '{count} размера',
+  'start.sizes.many': '{count} размеров',
   'step.size.title.bazis': 'Выберите размер',
   'step.size.hint.bazis': 'Внешние размеры: ширина, глубина, высота. 3D меняется сразу.',
   'c.hint.post': 'Посередине будет разделительная стойка',

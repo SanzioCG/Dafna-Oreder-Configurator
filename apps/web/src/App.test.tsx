@@ -91,11 +91,8 @@ const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 function renderApp(model = 'modest-wardrobe', product = 'wardrobe') {
   const r = render(<App />);
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement);
-  fireEvent.click(
-    within(document.querySelector(`[data-model="${model}"]`) as HTMLElement).getByRole('button', {
-      name: new RegExp(uz['start.choose']),
-    }),
-  );
+  // Figma B7: the whole model card is the button
+  fireEvent.click(document.querySelector(`[data-model="${model}"]`) as HTMLElement);
   return r;
 }
 
@@ -158,7 +155,7 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
     expect(screen.getByRole('heading', { name: 'MODEST kolleksiyasi' })).toBeTruthy();
     expect(screen.getAllByTestId('model-thumb')).toHaveLength(4);
-    expect([...document.querySelectorAll('.model-meta h2')].map((e) => e.textContent)).toEqual([
+    expect([...document.querySelectorAll('.model-name')].map((e) => e.textContent)).toEqual([
       'Garderob MODEST',
       'Ofis shkafi MODEST',
       'Ofis shkafi MODEST, ochiq tepa',
@@ -166,16 +163,17 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     ]);
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
     expect([...document.querySelectorAll('.model-width')].map((e) => e.textContent)).toEqual([
-      '50–100 sm',
-      '50–100 sm',
-      '50–100 sm',
-      '80–100 sm',
+      // Figma B7: every dimension's range
+      '50–100 × 40–60 × 150–220 sm',
+      '50–100 × 40–60 × 150–220 sm',
+      '50–100 × 40–60 × 150–220 sm',
+      '80–100 × 40–60 × 150–220 sm',
     ]);
     expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
-      "240 ta o'lcham",
-      "240 ta o'lcham",
-      "240 ta o'lcham",
-      "120 ta o'lcham",
+      "240 xil o'lcham",
+      "240 xil o'lcham",
+      "240 xil o'lcham",
+      "120 xil o'lcham",
     ]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
@@ -196,7 +194,7 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     render(<App />);
     expect(screen.getByTestId('start-screen')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-product="pedestal"]') as HTMLElement);
-    expect([...document.querySelectorAll('.model-meta h2')].map((e) => e.textContent)).toEqual([
+    expect([...document.querySelectorAll('.model-name')].map((e) => e.textContent)).toEqual([
       'Tumba MODEST 3',
       'Tumba MODEST 2',
     ]);

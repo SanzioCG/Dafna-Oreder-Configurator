@@ -11,9 +11,10 @@ import {
   type ProductId,
 } from '../state/models';
 import { Button } from '../ui/Button';
-import { ArrowLeftIcon } from '../ui/icons';
+import { ArrowLeftIcon, ChevronRightIcon } from '../ui/icons';
 import { toDisplay, unitSystemFor } from '../viewer/dimensions';
 import { ModelThumbnail } from './ModelThumbnail';
+import { MODEL_PICTURES } from './modelPictures';
 
 /** D-24: card colour of each product on the first start screen */
 const PRODUCT_FILL: Record<ProductId, string> = {
@@ -121,14 +122,14 @@ export function StartScreen({
 
   const models = modelsOf(product);
   const collections = [...new Set(models.map((m) => m.bazis!.family))];
-  // "80 × 60 × 75 sm" for one size, "80–160 sm" (widths) for several
+  // Figma B7 (2026-12-05): every dimension's range, width × depth × height -
+  // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
     const s = sizeOptions(m);
     const d = (mm: number) => toDisplay(mm, units);
-    if (sizeCount(m) === 1)
-      return `${d(s.width[0]!)} × ${d(s.depth[0]!)} × ${d(s.height[0]!)} ${unit}`;
-    const values = s.width.length > 1 ? s.width : s.height.length > 1 ? s.height : s.depth;
-    return `${d(values[0]!)}–${d(values.at(-1)!)} ${unit}`;
+    const range = (v: number[]) =>
+      v.length > 1 ? `${d(Math.min(...v))}–${d(Math.max(...v))}` : `${d(v[0]!)}`;
+    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)} ${unit}`;
   };
 
   return (
@@ -154,39 +155,54 @@ export function StartScreen({
               .map((m, i) => {
                 const name = modelName(m, lang);
                 const sizes = sizeCount(m);
+                // Figma B7: the whole card is the choice (a row with a chevron on a phone)
                 return (
-                  <section
+                  <button
+                    type="button"
                     key={m.templateId}
                     className="card model-card"
                     style={
                       { '--card-fill': MODEL_FILLS[i % MODEL_FILLS.length] } as React.CSSProperties
                     }
                     data-model={m.templateId}
+                    aria-label={`${name}: ${t('start.choose')}`}
+                    onClick={() => onPick(m.templateId)}
                   >
-                    <ModelThumbnail params={defaultParams(m)} label={name} template={m} />
-                    <div className="model-meta">
-                      <h2>{name}</h2>
+                    <ModelPicture template={m} label={name} />
+                    <span className="model-meta">
+                      <span className="model-name">{name}</span>
                       <span className="model-line">
                         <span className="model-width">{sizesLine(m)}</span>
                         {sizes > 1 && (
                           <span className="model-parts">{t('start.sizes', { count: sizes })}</span>
                         )}
                       </span>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      wide
-                      onClick={() => onPick(m.templateId)}
-                      aria-label={`${name}: ${t('start.choose')}`}
-                    >
+                    </span>
+                    <span className="btn btn-secondary btn-wide model-choose" aria-hidden="true">
                       {t('start.choose')}
-                    </Button>
-                  </section>
+                    </span>
+                    <ChevronRightIcon className="model-chevron" />
+                  </button>
                 );
               })}
           </div>
         </section>
       ))}
     </div>
+  );
+}
+
+/**
+ * Figma B7 (2026-12-05): the designer's drawing of each MODEST model (four cabinets told apart at
+ * a glance); a model without one is drawn from its geometry as before.
+ */
+function ModelPicture({ template, label }: { template: Template; label: string }) {
+  const src = MODEL_PICTURES[template.templateId];
+  if (!src)
+    return <ModelThumbnail params={defaultParams(template)} label={label} template={template} />;
+  return (
+    <span className="model-thumb model-picture" data-testid="model-thumb">
+      <img src={src} alt="" draggable={false} />
+    </span>
   );
 }
