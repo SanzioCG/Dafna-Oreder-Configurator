@@ -20,12 +20,16 @@ html {
   font-size: clamp(12px, min(0.8333vw, 1.4815vh), 40px);
 }
 /*
- * The website on a phone (2026-12-05, Figma B6): the kiosk scaling gave 1rem = 12 px at 375 px
- * (36 px chips, 12 px text); a phone keeps the design's 1rem = 16 px (48 px taps, 16 px text).
+ * The website on a phone (2026-12-05): the kiosk scaling gave 1rem = 12 px at 375 px (36 px
+ * chips, 12 px text); Figma B6's 16 px looked coarse to the founder, so a phone is 1rem = 14 px,
+ * and a touch target stays at least 44 px.
  */
 @media (max-width: 768px) {
   html {
-    font-size: 16px;
+    font-size: 14px;
+  }
+  :root {
+    --tap: max(3rem, 44px);
   }
 }
 /* the size and the price in the phone's bottom panel (Figma B6); shown by the phone layout */
@@ -2988,7 +2992,7 @@ p {
   /* Figma B6 (2026-12-05): the 3D is 260 px, the rest of the phone is the step card */
   .app.site .viewer {
     flex: none;
-    height: 16.25rem;
+    height: 260px;
   }
   .app.site.presenting .viewer {
     flex: 1;
@@ -3046,7 +3050,7 @@ p {
   /* Figma B6: ← · size and price · "Keyingi"; the price only here (not in the card above) */
   .app.site .btn-back {
     flex: none;
-    width: 3rem;
+    width: var(--tap);
     padding: 0;
     justify-content: center;
   }

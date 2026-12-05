@@ -30,9 +30,10 @@ visitors:
 
 ## Decision
 
-- Phones (≤ 768 px) use `1rem = 16 px`. Computers keep the kiosk scaling.
+- Phones (≤ 768 px) use `1rem = 14 px`, with every touch target at least 44 px. Figma's 16 px
+  looked coarse to the founder (2026-12-05). Computers keep the kiosk scaling.
 - The phone layout follows Figma B6:
-  - the 3D view is 260 px;
+  - the 3D view is 260 px (a fixed size, not in rem);
   - the bottom panel is `←` (icon only) · size and price · "Keyingi";
   - the card's price tag, the summary and the "Joy" size-price line are hidden on phones.
 - On the website (never on a kiosk), each screen is one browser history entry: the products, a
