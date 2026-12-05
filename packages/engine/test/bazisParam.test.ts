@@ -676,8 +676,8 @@ describe('founder 2026-12-05: "Ichki" - what each cabinet compartment holds (baz
         const r = gen(t, { width });
         const drawn = gen(t, {
           width,
-          interior1: defaultParams(t).interior1,
-          interior2: defaultParams(t).interior2,
+          interior1: defaultParams(t).interior1!,
+          interior2: defaultParams(t).interior2!,
         });
         expect(drawn.panels).toEqual(r.panels);
         expect(drawn.hardware).toEqual(r.hardware);

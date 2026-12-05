@@ -214,10 +214,10 @@ bor edi" and "ichki degani hamma shkaf va tumbalar uchun". A collection model no
 "Tortmalar"), shown only when the template has customer choices with `uiStep: 'interior'`:
 
 - **Cabinets** (garderob, office, combined): per compartment (`interior1` / `interior2`; one
-  compartment up to 80 cm, left / right with the post) the customer picks *Uzun kiyimlar* (a hat
+  compartment up to 80 cm, left / right with the post) the customer picks _Uzun kiyimlar_ (a hat
   shelf 250 mm below the top, a fixed bottom shelf 266 mm above the bottom, a pull-out hanger
-  under the hat shelf), *Kalta kiyimlar + javonlar* (hat shelf, the hanger, a fixed shelf in the
-  middle, shelves on pins below, one per ~350 mm) or *Javonlar* (`shelves` shelves spread evenly).
+  under the hat shelf), _Kalta kiyimlar + javonlar_ (hat shelf, the hanger, a fixed shelf in the
+  middle, shelves on pins below, one per ~350 mm) or _Javonlar_ (`shelves` shelves spread evenly).
   The compartment can also be tapped in 3D. The shelves' count (now the garderob and the combined
   too, 3 / 4 / 5) is shown only while a compartment holds shelves; the drawers' count (pedestal)
   moves from Joy to this step.
