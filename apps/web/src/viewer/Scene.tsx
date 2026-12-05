@@ -118,7 +118,7 @@ export function Scene({
   return (
     <Canvas
       dpr={[1, 2]}
-      shadows="percentage"
+      shadows="soft"
       camera={{ fov: 32, near: 0.05, far: 200, position: [2, 1.6, 5] }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
@@ -127,6 +127,9 @@ export function Scene({
         Lighting for legibility on a light background: ONE directional key light (front-left,
         above) casting shadows into the carcass and door gaps, plus a soft hemisphere ambient
         (sky slightly brighter than ground) so faces facing away stay readable but darker.
+        Founder 2026-12-05 ("soyalar juda qattiq"): soft-edged shadows (PCF soft) at half strength -
+        the shelves' shadows inside the carcass read as shade, not black bands; the lit faces (and
+        so the decor colours) are unchanged.
       */}
       <hemisphereLight args={['#ffffff', '#b9bcc2', 1.15]} />
       <directionalLight
@@ -140,6 +143,7 @@ export function Scene({
         shadow-camera-bottom={-4}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
+        shadow-intensity={0.5}
       />
       {/*
         Rim / back light (Dark theme only, --rim-light): from behind and above, no shadows. It
