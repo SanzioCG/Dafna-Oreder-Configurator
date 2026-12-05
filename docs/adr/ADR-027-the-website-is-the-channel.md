@@ -68,7 +68,6 @@ visitors:
 - Spam on `/api/submit`: the limit is per warm instance and per a client-sent kiosk id, the
   honeypot is the only bot check, and any 9 digits pass as a phone number.
 - Not done yet from the Figma brief:
-  - B2: the rest of the 10 icons (the Ichki and drawer icons are in);
   - B3: the disabled chip's reason in a red line, a single-value row as text;
   - B5: one row per part on the review.
 - The hanger pictures are drawn placeholders until Dafna's photos arrive (PNG 192 px, #F1F2F4).
@@ -106,3 +105,7 @@ The founder approved the designer's spec (Figma file `gErGwocfQC7txAvUJvbztt`) f
     uchun").
   - A pill shows the count; for a rail it shows the length ("48 sm").
   - Customers read "truba", never "shtanga".
+- **B2: the notes on "Joy" carry the designer's icons.** These notes are "O'rtada ajratuvchi
+  ustun", "Eshik ikki tavaqali", "Kiyim chiqib-kiruvchi ilgichda" and a new one, "Kiyim flanetsli
+  trubada osiladi". The new note shows from 55 cm deep on a cabinet with hanging clothes; it was
+  missing until now. The Russian pull-out note now says "вешалке", not "штанге".
