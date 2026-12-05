@@ -107112,6 +107112,37 @@ var SheetTab = class {
   }
 };
 
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t2 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t2);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t2);
+    return true;
+  }
+  prune(t2) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -107494,41 +107525,11 @@ async function handleAuth(req, deps) {
 }
 
 // server/prices.ts
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t2);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
-    return true;
-  }
-  prune(t2) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };

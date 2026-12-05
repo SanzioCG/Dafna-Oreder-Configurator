@@ -71,7 +71,8 @@ export const uz = {
   'contact.err.consent.required': 'Rozilikni belgilang',
   'contact.fail.network': "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   'contact.fail.timeout': "Server javob bermadi. Qayta urinib ko'ring.",
-  'contact.fail.rate_limited': "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  'contact.fail.rate_limited':
+    "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   'contact.fail.invalid_configuration':
     "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   'contact.fail.generic':

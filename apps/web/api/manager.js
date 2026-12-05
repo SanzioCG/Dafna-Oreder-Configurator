@@ -107067,7 +107067,7 @@ var uz = {
   "contact.err.consent.required": "Rozilikni belgilang",
   "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
-  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
   "kb.next": "Keyingi",
@@ -108444,6 +108444,37 @@ var GoogleSheetsCatalogStore = class {
   }
 };
 
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t2 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t2);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t2);
+    return true;
+  }
+  prune(t2) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -108636,6 +108667,7 @@ function clientIp(req) {
   const fwd = req.headers.get("x-forwarded-for");
   return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
 }
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var MAX_BODY = 2e4;
 function parsePriceList(raw, version) {
   if (typeof raw !== "object" || raw === null) return { ok: false, field: "list" };
@@ -108836,37 +108868,6 @@ async function handleManager(req, deps2) {
   deps2.prices.set(parsed.list, updatedAt);
   return json(200, { ok: true, list: parsed.list, updatedAt, catalog });
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t2);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
-    return true;
-  }
-  prune(t2) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };

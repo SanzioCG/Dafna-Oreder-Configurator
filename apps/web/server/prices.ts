@@ -17,7 +17,7 @@ import {
 } from '@dafna/engine';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
-import type { RateLimiter } from './rateLimit';
+import { clientIp, type RateLimiter } from './rateLimit';
 import { isOperator, type StaffUser } from './staffAuth';
 
 /** D-38: the signed-in staff member of a request (session cookie), or null */
@@ -117,7 +117,17 @@ export interface QuoteDeps {
   breakdownWithoutPin?: boolean;
   /** D-20: materials / hardware added on the manager page */
   catalog?: CachedCatalog;
+  /**
+   * the website (2026-12-05): per client IP - a configurator asks on every change, so the limit
+   * is high (a mobile operator's many phones may share one address); it stops a looping script
+   */
+  limiter?: RateLimiter;
+  /** a failed quote is logged (no internals to the client) */
+  log?: (event: string, detail: Record<string, unknown>) => void;
 }
+
+/** the website: requests per client IP to /api/quote */
+export const QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1000 };
 
 /** D-60: the whole order (the cart) as one raskroy */
 export interface OrderQuote {
@@ -168,6 +178,18 @@ function orderItems(raw: unknown): OrderItemInput[] | null {
 
 export async function handleQuote(req: Request, deps: QuoteDeps): Promise<Response> {
   if (req.method !== 'POST') return json(405, { error: { code: 'method_not_allowed' } });
+  if (deps.limiter && !deps.limiter.take(clientIp(req)))
+    return json(429, { error: { code: 'rate_limited' } });
+  try {
+    return await quote(req, deps);
+  } catch (e) {
+    // the price list (Google Sheets) or the engine failed: the customer sees no price, never a wrong one
+    deps.log?.('quote_failed', { message: e instanceof Error ? e.message : String(e) });
+    return json(503, { error: { code: 'quote_failed' } });
+  }
+}
+
+async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
   let body: { templateId?: unknown; templateVersion?: unknown; params?: unknown; items?: unknown };
   try {
     const text = await req.text();

@@ -108664,7 +108664,7 @@ var ru = {
   "contact.err.consent.required": "\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u0435",
   "contact.fail.network": "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u043E\u043C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
   "contact.fail.timeout": "\u0421\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
-  "contact.fail.rate_limited": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u043F\u043E\u043F\u044B\u0442\u043E\u043A. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443.",
+  "contact.fail.rate_limited": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u043F\u043E\u043F\u044B\u0442\u043E\u043A. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0436\u0435 \u0438\u043B\u0438 \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043D\u0430\u043C.",
   "contact.fail.invalid_configuration": "\u0412 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0435\u0441\u0442\u044C \u043E\u0448\u0438\u0431\u043A\u0430. \u0412\u0435\u0440\u043D\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0435\u0451.",
   "contact.fail.generic": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438\u043B\u0438 \u043F\u043E\u0437\u043E\u0432\u0438\u0442\u0435 \u043A\u043E\u043D\u0441\u0443\u043B\u044C\u0442\u0430\u043D\u0442\u0430.",
   "kb.next": "\u0414\u0430\u043B\u0435\u0435",
@@ -109167,7 +109167,7 @@ var uz = {
   "contact.err.consent.required": "Rozilikni belgilang",
   "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
-  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
   "kb.next": "Keyingi",
@@ -111870,6 +111870,37 @@ var GoogleSheetsCatalogStore = class {
 // src/lead/api.ts
 var MAX_QUANTITY = 10;
 
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t4 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t4 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t4);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t4);
+    return true;
+  }
+  prune(t4) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t4 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -112055,41 +112086,11 @@ var CachedPrices = class {
     this.cached = { list: bySheets(list), updatedAt, at: this.now() };
   }
 };
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t4 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t4 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t4);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t4);
-    return true;
-  }
-  prune(t4) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t4 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/telegram.ts
 var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

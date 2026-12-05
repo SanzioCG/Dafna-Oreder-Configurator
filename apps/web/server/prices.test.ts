@@ -104,6 +104,31 @@ describe('D-19 /api/quote: the price is computed on the server', () => {
       expect((await handleQuote(quoteReq(body), quote)).status).toBe(400);
     expect((await handleQuote(new Request('http://x/api/quote'), quote)).status).toBe(405);
   });
+
+  it('the website: a looping client is limited per IP; a failure is a 503 code, logged', async () => {
+    const { quote } = setup();
+    const limiter = new RateLimiter(2, 60_000);
+    const ip = { 'x-forwarded-for': '1.2.3.4' };
+    const ask = () => handleQuote(quoteReq(wardrobe, ip), { ...quote, limiter });
+    expect((await ask()).status).toBe(200);
+    expect((await ask()).status).toBe(200);
+    const limited = await ask();
+    expect(limited.status).toBe(429);
+    expect(await limited.json()).toEqual({ error: { code: 'rate_limited' } });
+
+    const logged: string[] = [];
+    const broken = {
+      ...quote,
+      prices: {
+        get: () => Promise.reject(new Error('sheets down')),
+      } as unknown as typeof quote.prices,
+      log: (event: string) => logged.push(event),
+    };
+    const failed = await handleQuote(quoteReq(wardrobe), broken);
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ error: { code: 'quote_failed' } });
+    expect(logged).toEqual(['quote_failed']);
+  });
 });
 
 describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {

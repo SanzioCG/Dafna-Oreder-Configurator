@@ -106947,7 +106947,7 @@ var uz = {
   "contact.err.consent.required": "Rozilikni belgilang",
   "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
-  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
   "kb.next": "Keyingi",
@@ -107898,6 +107898,37 @@ var GoogleSheetsPriceStore = class {
   }
 };
 
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t2 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t2);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t2);
+    return true;
+  }
+  prune(t2) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -108082,6 +108113,7 @@ var CachedPrices = class {
     this.cached = { list: bySheets(list), updatedAt, at: this.now() };
   }
 };
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 function parsePriceList(raw, version) {
   if (typeof raw !== "object" || raw === null) return { ok: false, field: "list" };
   const v = raw;
@@ -108211,37 +108243,6 @@ var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t2);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
-    return true;
-  }
-  prune(t2) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
@@ -108617,13 +108618,13 @@ var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
-function clientIp(req) {
+function clientIp2(req) {
   const fwd = req.headers.get("x-forwarded-for");
   return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
 }
 async function handleErp(req, deps) {
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
-  if (!deps.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
+  if (!deps.limiter.take(clientIp2(req))) return json(429, { error: { code: "rate_limited" } });
   const user = await deps.auth(req);
   if (!user) return json(401, { error: { code: "unauthorized" } });
   if (isOperator(user)) return json(403, { error: { code: "forbidden" } });

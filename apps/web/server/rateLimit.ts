@@ -2,6 +2,12 @@
  * Basic sliding-window rate limit, in memory. A serverless instance keeps it only while warm and
  * instances do not share it, so it stops bursts from one client, not a distributed attack.
  */
+/** The client's address as Vercel passes it (the first x-forwarded-for hop). */
+export function clientIp(req: Request): string {
+  const fwd = req.headers.get('x-forwarded-for');
+  return (fwd ? fwd.split(',')[0] : req.headers.get('x-real-ip'))?.trim() || 'unknown';
+}
+
 export class RateLimiter {
   private hits = new Map<string, number[]>();
 

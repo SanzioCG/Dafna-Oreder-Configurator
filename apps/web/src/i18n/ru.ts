@@ -76,7 +76,7 @@ export const ru: Messages = {
   'contact.err.consent.required': 'Отметьте согласие',
   'contact.fail.network': 'Нет связи с интернетом. Попробуйте ещё раз.',
   'contact.fail.timeout': 'Сервер не ответил. Попробуйте ещё раз.',
-  'contact.fail.rate_limited': 'Слишком много попыток. Попробуйте через минуту.',
+  'contact.fail.rate_limited': 'Слишком много попыток. Попробуйте позже или позвоните нам.',
   'contact.fail.invalid_configuration':
     'В конфигурации есть ошибка. Вернитесь к конфигурации и проверьте её.',
   'contact.fail.generic':

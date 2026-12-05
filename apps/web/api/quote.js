@@ -39097,8 +39097,8 @@ var require_fontkit_umd = __commonJS({
       var reEscapeChar = /\\(\\)?/g;
       var stringToPath = function stringToPath2(string) {
         var result = [];
-        $replace(string, rePropName, function(match, number, quote, subString) {
-          result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number || match;
+        $replace(string, rePropName, function(match, number, quote2, subString) {
+          result[result.length] = quote2 ? $replace(subString, reEscapeChar, "$1") : number || match;
         });
         return result;
       };
@@ -108662,7 +108662,7 @@ var uz = {
   "contact.err.consent.required": "Rozilikni belgilang",
   "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
-  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
   "kb.next": "Keyingi",
@@ -109827,6 +109827,37 @@ var GoogleSheetsCatalogStore = class {
 var MAX_ORDER_ITEMS = 5;
 var MAX_QUANTITY = 10;
 
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t2 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t2);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t2);
+    return true;
+  }
+  prune(t2) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -110015,6 +110046,11 @@ var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
+function clientIp(req) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
+}
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var MAX_BODY = 2e4;
 var MAX_ORDER_BODY = 1e5;
 function templateOf(templateId, templateVersion) {
@@ -110036,6 +110072,16 @@ function orderItems(raw) {
 }
 async function handleQuote(req, deps2) {
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
+  if (deps2.limiter && !deps2.limiter.take(clientIp(req)))
+    return json(429, { error: { code: "rate_limited" } });
+  try {
+    return await quote(req, deps2);
+  } catch (e) {
+    deps2.log?.("quote_failed", { message: e instanceof Error ? e.message : String(e) });
+    return json(503, { error: { code: "quote_failed" } });
+  }
+}
+async function quote(req, deps2) {
   let body;
   try {
     const text = await req.text();
@@ -110056,7 +110102,7 @@ async function handleQuote(req, deps2) {
     await deps2.catalog?.get();
     const { list: list2 } = await deps2.prices.get();
     const order = priceOrder(items, list2);
-    const quote2 = {
+    const quote3 = {
       total: order.total,
       alone: order.alone,
       currency: order.currency,
@@ -110065,13 +110111,13 @@ async function handleQuote(req, deps2) {
       items: order.items.map((i) => ({ total: i.total, alone: i.alone }))
     };
     if (await office())
-      quote2.boards = order.boards.map((b) => ({
+      quote3.boards = order.boards.map((b) => ({
         material: b.material,
         sheets: b.sheets,
         apart: b.apart,
         utilization: b.utilization
       }));
-    return json(200, quote2);
+    return json(200, quote3);
   }
   const template = templateOf(body.templateId, body.templateVersion);
   if (!template || typeof body.params !== "object" || body.params === null)
@@ -110089,50 +110135,19 @@ async function handleQuote(req, deps2) {
     // D-48: the raskroy (used when the list bills boards by the whole sheet)
     sheetCounts(result, list, catalog)
   );
-  const quote = {
+  const quote2 = {
     total: price.total,
     currency: price.currency,
     demo: price.demo,
     priceListVersion: price.priceListVersion
   };
-  if (await office()) quote.breakdown = price;
-  return json(200, quote);
+  if (await office()) quote2.breakdown = price;
+  return json(200, quote2);
 }
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t2);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
-    return true;
-  }
-  prune(t2) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
@@ -110191,7 +110206,9 @@ async function POST(request) {
   deps ??= {
     prices: pricesFromEnv(process.env).prices,
     auth: authOfEnv(process.env),
-    catalog: catalogFromEnv(process.env).catalog
+    catalog: catalogFromEnv(process.env).catalog,
+    limiter: new RateLimiter(QUOTE_LIMIT.limit, QUOTE_LIMIT.windowMs),
+    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
   };
   return handleQuote(request, deps);
 }
