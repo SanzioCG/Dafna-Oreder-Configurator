@@ -68,11 +68,41 @@ visitors:
 - Spam on `/api/submit`: the limit is per warm instance and per a client-sent kiosk id, the
   honeypot is the only bot check, and any 9 digits pass as a phone number.
 - Not done yet from the Figma brief:
-  - B1: the clickable Ichki schema, and 3D at 150 px on Ichki;
-  - B2: the 10 icons;
+  - B2: the rest of the 10 icons (the Ichki and drawer icons are in);
   - B3: the disabled chip's reason in a red line, a single-value row as text;
-  - B4: hanger / rail cards on Mexanizmlar (the price includes the hanger, but the customer does
-    not see it);
   - B5: one row per part on the review.
+- The hanger pictures are drawn placeholders until Dafna's photos arrive (PNG 192 px, #F1F2F4).
+- "3 tortma: Eng ko'p tanlanadi" is the designer's text; nobody has checked it against orders.
 - The visible "Staff" link (D-55) on the public start screen is English in both languages.
 - The page is one 2 MB chunk; splitting three.js out needs Vite 8's rolldown chunk options.
+
+## Update 2026-12-05: the Figma selection screens (B7), Ichki schema (B1), mechanism cards (B4)
+
+The founder approved the designer's spec (Figma file `gErGwocfQC7txAvUJvbztt`) for these screens.
+
+- **B7: products and models are rows on the website.**
+  - Each row has the designer's picture of the model on a grey tile, the name, the size range
+    "50–100 × 40–60 × 150–220 sm", a badge "240 xil o'lcham" and a chevron.
+  - The whole row is one button; there is no "Tanlash" button.
+  - Sizes are in rem at the phone's 14 px, so the desktop's 16 px gives the designer's ×1.15.
+    Desktop shows the three products in one line and the models in one column.
+  - The lists show no 3D on a phone. The 3D first appears on "Joy".
+  - The 9 pictures are vectors in `public/illustrations/models/`, in the Kashemir colours, the
+    same in both themes. A product row uses one of its models' pictures.
+  - A range never breaks after "–" (word joiners) and never before its unit (a no-break space).
+  - The kiosk keeps its cards.
+- **B1: the Ichki schema follows the designer's measures.**
+  - Frame 280 × 220 px, 224 × 176 on a phone; the grey body stands on a floor line.
+  - Height is to scale (1 cm ≈ 0.84 px). Width is not: a part is 120 px (one of two) or 150 px
+    (alone), never under 104 px, so a 50 cm cabinet stays tappable.
+  - The selected part is ink, with a white drawing; the number badge is inverted.
+  - The fill drawings follow the design, not the shelf count.
+  - Each option row has a radio and a 52 px icon tile. The shelf count uses pill segments.
+  - A pedestal shows its drawers drawn, the title "Nechta tortma kerak?" and one row per count
+    ("2 tortma — Katta narsalar uchun").
+  - On a phone the card hint is hidden.
+- **B4: every mechanism of a collection model is a compact card.**
+  - The card has a 72 px picture tile, the name and one line of text ("Chuqurligi 40 sm shkaf
+    uchun").
+  - A pill shows the count; for a rail it shows the length ("48 sm").
+  - Customers read "truba", never "shtanga".
