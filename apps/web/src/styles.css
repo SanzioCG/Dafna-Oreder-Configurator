@@ -1158,6 +1158,37 @@ p {
   grid-template-columns: repeat(var(--chips, 3), minmax(0, 1fr));
 }
 
+/*
+ * founder 2026-12-05: a collection model's row in ONE line, scrolled sideways when the values do
+ * not fit (a phone: 8 heights); values that fit share the width. The edge fades hint at more.
+ */
+.chips.chips-row {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-block: 2px;
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
+}
+
+.chips.chips-row.more {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-5)), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--space-5)), transparent 100%);
+}
+
+.chips.chips-row::-webkit-scrollbar {
+  display: none;
+}
+
+.chips.chips-row > .chip {
+  flex: 1 0 auto;
+  min-width: 4.75rem;
+  scroll-snap-align: center;
+  white-space: nowrap;
+}
+
 .chip-hint {
   display: block;
   font-size: var(--fs-xs);

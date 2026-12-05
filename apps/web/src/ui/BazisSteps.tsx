@@ -1,4 +1,5 @@
 import { allMaterials, collectionDecors, KASHEMIR_BOARD } from '@dafna/engine';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import type { Mode } from '../mode';
 import { kindOf, optionsOf } from '../state/models';
@@ -22,6 +23,54 @@ const ROWS = [
 
 /** "46,5 sm" (Dafna's mini desk is 46.5 deep), "120 sm"; staff in mm */
 const chipValue = (mm: number, units: 'cm' | 'mm') => (units === 'mm' ? String(mm) : cmText(mm));
+
+/**
+ * Founder 2026-12-05 ("sahifani UX tomonini o'ylash kerak"): a row's values in one line that
+ * scrolls sideways (8 heights no longer stack into three lines on a phone); the chosen one is
+ * scrolled into view. Values that fit share the row's width.
+ */
+function ChipRow({
+  label,
+  current,
+  children,
+}: {
+  label: string;
+  current: number;
+  children: React.ReactNode;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  // more chips to the right: the edge fades (only then)
+  const [more, setMore] = useState(false);
+  const measure = () => {
+    const box = row.current;
+    if (box) setMore(box.scrollLeft + box.clientWidth < box.scrollWidth - 2);
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  useEffect(() => {
+    const el = row.current?.querySelector<HTMLElement>('[aria-checked="true"]');
+    const box = row.current;
+    if (!el || !box) return;
+    // keep the chosen chip visible without moving the page (scrollIntoView would scroll it too)
+    const left = el.offsetLeft - box.offsetLeft;
+    if (left < box.scrollLeft || left + el.offsetWidth > box.scrollLeft + box.clientWidth)
+      box.scrollTo?.({ left: left - (box.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+  }, [current]);
+  return (
+    <div
+      className={more ? 'chips chips-row more' : 'chips chips-row'}
+      role="radiogroup"
+      aria-label={label}
+      ref={row}
+      onScroll={measure}
+    >
+      {children}
+    </div>
+  );
+}
 
 /**
  * ADR-025 step 1 "Joy" of a collection model: one row of chips per dimension - Kenglik,
@@ -49,12 +98,7 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
         return (
           <div className="param" data-param={key} key={key}>
             <span className="param-label">{label}</span>
-            <div
-              className="chips"
-              role="radiogroup"
-              aria-label={label}
-              style={{ '--chips': values.length <= 4 ? values.length : 3 } as React.CSSProperties}
-            >
+            <ChipRow label={label} current={current}>
               {values.map((v) => {
                 const selected = current === v;
                 return (
@@ -71,7 +115,7 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
                   </button>
                 );
               })}
-            </div>
+            </ChipRow>
           </div>
         );
       })}
