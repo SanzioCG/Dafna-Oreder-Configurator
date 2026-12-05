@@ -291,21 +291,29 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
     const counts = (labelKey: 'param.drawerCount' | 'param.shelfCount') =>
       within(screen.getByRole('radiogroup', { name: uz[labelKey] }))
         .getAllByRole('radio')
-        .map((c) => [c.textContent, c.getAttribute('aria-checked')]);
+        .map((c) => [
+          c.getAttribute('aria-label') ?? c.textContent,
+          c.getAttribute('aria-checked'),
+        ]);
     // founder 2026-12-05: the counts are chosen on the next step, not on "Joy"
     expect(screen.queryByRole('radiogroup', { name: uz['param.drawerCount'] })).toBeNull();
     fireEvent.click(tab(uz['step.interior.pedestal']));
+    // Figma B1: "Nechta tortma kerak?" - the drawers drawn, a row per count with what it suits
+    expect(screen.getByRole('heading', { name: uz['step.interior.title.drawers'] })).toBeTruthy();
+    expect(screen.getByTestId('pedestal-schema').children).toHaveLength(3);
     expect(counts('param.drawerCount')).toEqual([
-      ['2', 'false'],
-      ['3', 'true'],
-      ['4', 'false'],
+      ['2 tortma', 'false'],
+      ['3 tortma', 'true'],
+      ['4 tortma', 'false'],
     ]);
+    expect(screen.getByTestId('bazis-drawers').textContent).toContain(uz['c.drawers.hint.4']);
     fireEvent.click(
       within(screen.getByRole('radiogroup', { name: uz['param.drawerCount'] })).getByRole('radio', {
-        name: '4',
+        name: '4 tortma',
       }),
     );
-    expect(counts('param.drawerCount')[2]).toEqual(['4', 'true']);
+    expect(counts('param.drawerCount')[2]).toEqual(['4 tortma', 'true']);
+    expect(screen.getByTestId('pedestal-schema').children).toHaveLength(4);
     cleanup();
     renderApp('modest-office');
     fireEvent.click(tab(uz['step.interior']));
