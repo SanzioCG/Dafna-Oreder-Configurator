@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+<title>modest-desk</title>
+<path d="M90 86H6V87H90V86Z" fill="black" fill-opacity="0.12"/>
+<path d="M87 42H9C8.44772 42 8 42.4477 8 43V46C8 46.5523 8.44772 47 9 47H87C87.5523 47 88 46.5523 88 46V43C88 42.4477 87.5523 42 87 42Z" fill="#C4A374"/>
+<path d="M16 47H11V86H16V47Z" fill="#DDC39B"/>
+<path d="M85 47H80V86H85V47Z" fill="#DDC39B"/>
+<path d="M80 49H16V65H80V49Z" fill="#EFE4D2"/>
+</svg>

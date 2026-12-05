@@ -109016,10 +109016,10 @@ var uz = {
   "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   "start.staffLogin": "Staff",
-  "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
+  "start.productHint.wardrobe": "Kiyim va ofis uchun",
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
-  "start.productHint.desk": "Ish va yozuv stoli",
+  "start.productHint.pedestal": "Stol ostiga",
+  "start.productHint.desk": "Yozuv va ish stoli",
   "start.models": "{count} ta tayyor model",
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
@@ -109042,6 +109042,7 @@ var uz = {
   "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
   "summary.model": "Model",
   "param.decor": "Rang",
+  "start.widthRange": "eni {range}",
   "start.products": "Mahsulotlar",
   "start.title.wardrobe": "Shkafingizni tanlang",
   "start.title.pedestal": "Tumbani tanlang",

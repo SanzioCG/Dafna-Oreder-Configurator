@@ -162,7 +162,10 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
       'Kombinatsiyalangan shkaf MODEST',
     ]);
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
-    expect([...document.querySelectorAll('.model-width')].map((e) => e.textContent)).toEqual([
+    const widths = [...document.querySelectorAll('.model-width')].map((e) => e.textContent!);
+    // Figma B7: a range never breaks after "–" nor before its unit
+    expect(widths[0]).toBe('50⁠–⁠100 × 40⁠–⁠60 × 150⁠–⁠220 sm');
+    expect(widths.map((w) => w.replace(/⁠/g, '').replace(/ /g, ' '))).toEqual([
       // Figma B7: every dimension's range
       '50–100 × 40–60 × 150–220 sm',
       '50–100 × 40–60 × 150–220 sm',

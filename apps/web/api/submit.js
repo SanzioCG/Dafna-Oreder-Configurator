@@ -108991,10 +108991,10 @@ var ru = {
   "start.whatTitle": "\u0427\u0442\u043E \u0432\u044B \u0445\u043E\u0442\u0438\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u0430\u0442\u044C?",
   "start.whatHint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u0435 \u2014 \u0437\u0430\u0442\u0435\u043C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438.",
   "start.staffLogin": "Staff",
-  "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B, \u043F\u043E\u043B\u043E\u043A \u0438 \u044F\u0449\u0438\u043A\u043E\u0432",
+  "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B \u0438 \u043E\u0444\u0438\u0441\u0430",
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u0441 \u044F\u0449\u0438\u043A\u0430\u043C\u0438 \u0438 \u0434\u0432\u0435\u0440\u0446\u0435\u0439",
-  "start.productHint.desk": "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0438 \u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B",
+  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B",
+  "start.productHint.desk": "\u041F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0435 \u0438 \u0440\u0430\u0431\u043E\u0447\u0438\u0435",
   "start.models": "\u0413\u043E\u0442\u043E\u0432\u044B\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439: {count}",
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
@@ -109016,6 +109016,7 @@ var ru = {
   "step.color.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0438\u0437 \u0446\u0432\u0435\u0442\u043E\u0432 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 {name}",
   "summary.model": "\u041C\u043E\u0434\u0435\u043B\u044C",
   "param.decor": "\u0426\u0432\u0435\u0442",
+  "start.widthRange": "\u0448\u0438\u0440\u0438\u043D\u0430 {range}",
   "start.products": "\u0418\u0437\u0434\u0435\u043B\u0438\u044F",
   // D-25: cart (several products in one order)
   "cart.button": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
@@ -109532,10 +109533,10 @@ var uz = {
   "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   "start.staffLogin": "Staff",
-  "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
+  "start.productHint.wardrobe": "Kiyim va ofis uchun",
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
-  "start.productHint.desk": "Ish va yozuv stoli",
+  "start.productHint.pedestal": "Stol ostiga",
+  "start.productHint.desk": "Yozuv va ish stoli",
   "start.models": "{count} ta tayyor model",
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
@@ -109558,6 +109559,7 @@ var uz = {
   "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
   "summary.model": "Model",
   "param.decor": "Rang",
+  "start.widthRange": "eni {range}",
   "start.products": "Mahsulotlar",
   "start.title.wardrobe": "Shkafingizni tanlang",
   "start.title.pedestal": "Tumbani tanlang",

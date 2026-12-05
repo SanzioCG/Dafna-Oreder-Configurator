@@ -54,6 +54,25 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(staff.getAttribute('href')).toBe('/manager');
   });
 
+  it("Figma B7: the website's products and models are rows - a model's picture, the widths, a chevron", () => {
+    render(<App />);
+    const wardrobe = document.querySelector('[data-product="wardrobe"]') as HTMLElement;
+    expect(wardrobe.querySelector('img')?.getAttribute('src')).toBe(
+      '/illustrations/models/modest-wardrobe.svg',
+    );
+    expect(wardrobe.querySelector('.product-card-range')?.textContent).toBe('· eni 50⁠–⁠100 sm');
+    expect(wardrobe.querySelector('.model-chevron')).toBeTruthy();
+    fireEvent.click(wardrobe);
+    const thumbs = screen.getAllByTestId('model-thumb');
+    expect(thumbs.map((e) => e.querySelector('img')?.getAttribute('src'))).toEqual([
+      '/illustrations/models/modest-wardrobe.svg',
+      '/illustrations/models/modest-office.svg',
+      '/illustrations/models/modest-office-open.svg',
+      '/illustrations/models/modest-combined.svg',
+    ]);
+    expect(document.querySelector('.app')?.getAttribute('data-start')).toBe('models');
+  });
+
   it('the website: the phone step line and "Tayyor — ko\'rib chiqish"', () => {
     render(<App />);
     startWardrobe();

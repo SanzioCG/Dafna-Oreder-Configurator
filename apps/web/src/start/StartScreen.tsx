@@ -14,7 +14,7 @@ import { Button } from '../ui/Button';
 import { ArrowLeftIcon, ChevronRightIcon } from '../ui/icons';
 import { toDisplay, unitSystemFor } from '../viewer/dimensions';
 import { ModelThumbnail } from './ModelThumbnail';
-import { MODEL_PICTURES } from './modelPictures';
+import { MODEL_PICTURES, PRODUCT_PICTURES } from './modelPictures';
 
 /** D-24: card colour of each product on the first start screen */
 const PRODUCT_FILL: Record<ProductId, string> = {
@@ -69,6 +69,15 @@ export function StartScreen({
   };
   const units = unitSystemFor(mode);
   const unit = t(units === 'cm' ? 'unit.cm' : 'unit.mm');
+  // Figma B7: a range never breaks after "–" (word joiners) nor before its unit (no-break space)
+  const d = (mm: number) => toDisplay(mm, units);
+  const range = (v: number[]) =>
+    v.length > 1 ? `${d(Math.min(...v))}⁠–⁠${d(Math.max(...v))}` : `${d(v[0]!)}`;
+  /** the website's product row: "eni 50–100 sm" over all its models */
+  const widthRange = (p: ProductId) => {
+    const widths = modelsOf(p).flatMap((m) => sizeOptions(m).width);
+    return t('start.widthRange', { range: `${range(widths)} ${unit}` });
+  };
 
   if (product === null)
     return (
@@ -89,25 +98,31 @@ export function StartScreen({
                 aria-label={`${t(`product.${p}`)}: ${t('start.choose')}`}
                 onClick={() => setProduct(p)}
               >
-                {/* D-43: the designer's flat illustration on the product's pastel (Figma "Product Card") */}
+                {/* D-43: the designer's flat illustration on the product's pastel (Figma "Product Card");
+                    Figma B7 (website): a model's picture on a grey tile, the row's chevron */}
                 <span
                   className="product-illus"
-                  style={{ background: PRODUCT_FILL[p] }}
+                  style={site ? undefined : { background: PRODUCT_FILL[p] }}
                   aria-hidden="true"
                 >
                   <img
                     className="product-icon"
-                    src={`/illustrations/${p}.svg`}
+                    src={site ? PRODUCT_PICTURES[p] : `/illustrations/${p}.svg`}
                     alt=""
                     draggable={false}
                   />
                 </span>
                 <span className="product-card-name">{t(`product.${p}`)}</span>
-                <span className="product-card-hint">{t(`start.productHint.${p}`)}</span>
+                <span className="product-card-hint">
+                  {t(`start.productHint.${p}`)}
+                  {site && ' '}
+                  {site && <span className="product-card-range">· {widthRange(p)}</span>}
+                </span>
                 <strong className="product-card-count">{t('start.models', { count })}</strong>
                 <span className="btn btn-secondary btn-wide product-card-choose" aria-hidden="true">
                   {t('start.choose')}
                 </span>
+                {site && <ChevronRightIcon className="model-chevron" />}
               </button>
             );
           })}
@@ -126,10 +141,7 @@ export function StartScreen({
   // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
     const s = sizeOptions(m);
-    const d = (mm: number) => toDisplay(mm, units);
-    const range = (v: number[]) =>
-      v.length > 1 ? `${d(Math.min(...v))}–${d(Math.max(...v))}` : `${d(v[0]!)}`;
-    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)} ${unit}`;
+    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)} ${unit}`;
   };
 
   return (

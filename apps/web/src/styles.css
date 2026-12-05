@@ -3928,3 +3928,166 @@ html[lang='ru'] .step-tab.done .step-label {
     height: 9.6rem;
   }
 }
+
+/* Figma B7 (2026-12-05): on the website the products and the models are rows - a picture on a grey
+   tile, the name, the size range, a "240 xil o'lcham" badge and a chevron; the whole row is the
+   button (no "Tanlash"). Sizes in rem at the phone's 14 px, so the desktop's 16 px is the
+   designer's ×1.15. No border in either theme; the lists carry no 3D on a phone. */
+.app.site .model-grid,
+.app.site[data-start] .product-grid,
+.app.site .product-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.714rem;
+}
+.app.site .product-card,
+.app.site .model-card {
+  display: grid;
+  grid-template-columns: 6.286rem minmax(0, 1fr) max(3.143rem, 44px);
+  grid-template-rows: auto auto auto;
+  grid-template-areas:
+    'pic name chev'
+    'pic hint chev'
+    'pic badge chev';
+  align-content: center;
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.214rem;
+  min-height: 7.714rem;
+  padding: 0.714rem 0.571rem 0.714rem 0.714rem;
+  border: 0;
+  border-radius: 1.43rem;
+  background: var(--platform);
+  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+}
+.app.site .product-card:active,
+.app.site .model-card:active {
+  background-image: linear-gradient(rgba(26, 28, 36, 0.06), rgba(26, 28, 36, 0.06));
+}
+.app.site .product-card .product-illus,
+.app.site .model-card .model-thumb {
+  grid-area: pic;
+  align-self: center;
+  width: 6.286rem;
+  height: 6.286rem;
+  padding: 0;
+  border-radius: 1.143rem;
+  background: var(--viewport);
+  overflow: hidden;
+}
+.app.site .product-card .product-illus .product-icon,
+.app.site .model-card .model-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.app.site .model-card .model-meta {
+  display: contents;
+}
+.app.site .product-card .product-card-name,
+.app.site .model-card .model-name {
+  grid-area: name;
+  align-self: end;
+  font-size: 1.071rem;
+  line-height: 1.43rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0;
+}
+.app.site .product-card .product-card-hint,
+.app.site .model-card .model-line {
+  grid-area: hint;
+  display: block;
+}
+.app.site .product-card .product-card-hint,
+.app.site .model-card .model-width {
+  font-size: 0.857rem;
+  line-height: 1.143rem;
+  font-weight: var(--fw-medium, 500);
+  color: var(--text-2);
+}
+.app.site .model-card .model-line .model-parts,
+.app.site .product-card .product-card-count {
+  grid-area: badge;
+}
+.app.site .model-card .model-line {
+  display: contents;
+}
+.app.site .model-card .model-width {
+  grid-area: hint;
+}
+.app.site .product-card .product-card-count,
+.app.site .model-card .model-parts {
+  justify-self: start;
+  align-self: start;
+  margin-top: 0.143rem;
+  padding: 0.214rem 0.571rem;
+  border-radius: var(--radius-pill);
+  background: var(--viewport);
+  color: var(--text);
+  font-size: 0.786rem;
+  line-height: 1rem;
+  font-weight: var(--fw-medium, 500);
+}
+.app.site .product-card .product-card-choose,
+.app.site .model-card .model-choose {
+  display: none;
+}
+.app.site .product-card .model-chevron,
+.app.site .model-card .model-chevron {
+  grid-area: chev;
+  display: block;
+  justify-self: center;
+  width: 1.43rem;
+  height: 1.43rem;
+  color: var(--text-2);
+}
+/* the screen's header: back link, title, hint */
+.app.site .start [data-testid='start-back'] {
+  min-height: 44px;
+  padding-left: 0;
+  font-size: 0.929rem;
+  font-weight: var(--fw-semibold, 600);
+  color: var(--text-2);
+}
+.app.site[data-start='models'] .step-intro h1 {
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+.app.site[data-start='models'] .step-intro .muted {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+/* desktop: the products three in a line (400 px each), centred */
+@media (min-width: 769px) {
+  .app.site[data-start='products'] .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 25rem));
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .app.site .model-grid {
+    max-width: 34.5rem;
+    gap: 0.75rem;
+  }
+}
+@media (max-width: 768px) {
+  .app.site[data-start='models'] .viewer {
+    display: none;
+  }
+  .app.site[data-start] .step-intro h1 {
+    font-size: 1.571rem;
+    line-height: 2rem;
+    letter-spacing: 0;
+  }
+  .app.site[data-start] .step-intro .muted {
+    font-size: 1rem;
+    line-height: 1.43rem;
+    color: var(--text-2);
+  }
+}
+.app.site .product-card-range {
+  white-space: nowrap;
+}

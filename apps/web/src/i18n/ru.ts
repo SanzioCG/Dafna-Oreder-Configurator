@@ -425,10 +425,10 @@ export const ru: Messages = {
   'start.whatTitle': 'Что вы хотите заказать?',
   'start.whatHint': 'Выберите изделие — затем появятся готовые модели.',
   'start.staffLogin': 'Staff',
-  'start.productHint.wardrobe': 'Для одежды, полок и ящиков',
+  'start.productHint.wardrobe': 'Для одежды и офиса',
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  'start.productHint.pedestal': 'Под стол, с ящиками и дверцей',
-  'start.productHint.desk': 'Рабочий и письменный стол',
+  'start.productHint.pedestal': 'Под стол',
+  'start.productHint.desk': 'Письменные и рабочие',
   'start.models': 'Готовых моделей: {count}',
   // ADR-025 M-2: a product's screen lists its models collection by collection
   'start.hint.collections': 'Выберите модель коллекции — затем её размер и цвет.',
@@ -450,6 +450,7 @@ export const ru: Messages = {
   'step.color.hint.bazis': 'Выберите один из цветов коллекции {name}',
   'summary.model': 'Модель',
   'param.decor': 'Цвет',
+  'start.widthRange': 'ширина {range}',
   'start.products': 'Изделия',
   // D-25: cart (several products in one order)
   'cart.button': 'Корзина',
