@@ -193,5 +193,10 @@ ichkarida". The post now comes from 90 cm wide (`post.fromWidthMm` 900; 80 cm ca
 leaves and no post), and generator `bazis-param-v4` sets it inside: its front flush with the
 shelves' front (the drawn shelf setback - 17 mm in the garderob, 18 mm in the offices), behind the
 doors; the back stays at the back panel's face. Unconfirmed like the rest of v3's rules until the
-technologist checks a sample cut list. `bazis-param-v3` / templates 4.0.0 (live 2026-12-04 to
-2026-12-05) stay frozen for the applications made with them; a 5.0.0 fixture holds the new place.
+technologist checks a sample cut list. The same day, from the 3D: "eshiklar o'ng chap ochiladi" -
+a single door split in two leaves (the garderob from 70 cm) now opens like the office's two drawn
+doors: the left leaf hinged on the left, the right one on the right ("створка правая", section 1);
+v3 had copied the drawn left leaf twice. Only the 3D and the data change: the order PDF and the
+GibLab file do not read the hinge side. `bazis-param-v3` / templates 4.0.0 (live 2026-12-04 to
+2026-12-05) stay frozen for the applications made with them; a 5.0.0 fixture holds the new place
+and the two leaves.
