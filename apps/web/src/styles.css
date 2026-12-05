@@ -4286,3 +4286,24 @@ html[lang='ru'] .step-tab.done .step-label {
     font-weight: var(--fw-semibold, 600);
   }
 }
+
+/* Figma B2 (2026-12-05): an icon beside what the chosen size does ("O'rtada ajratuvchi ustun") */
+.size-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.size-note-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.size-note-icon .icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}

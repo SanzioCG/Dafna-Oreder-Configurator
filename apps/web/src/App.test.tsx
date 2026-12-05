@@ -360,10 +360,15 @@ describe('"Joy" UX (founder 2026-12-05): chips only, the chosen value, notes fro
     // 60 deep: a rail across, no pull-out note
     pick('param.depth', '60 sm');
     expect(note('c.hint.pullOut')).toBeNull();
+    expect(note('c.hint.flangeRail')?.textContent).toBe(uz['c.hint.flangeRail']);
+    // Figma B2: each note has its icon
+    expect(note('c.hint.post')?.querySelector('.size-note-icon svg')).toBeTruthy();
+    expect(note('c.hint.flangeRail')?.querySelector('.size-note-icon svg')).toBeTruthy();
     // the office (shelves, no hanging) never says it
     cleanup();
     renderApp('modest-office');
     expect(note('c.hint.pullOut')).toBeNull();
+    expect(note('c.hint.flangeRail')).toBeNull();
   });
 });
 

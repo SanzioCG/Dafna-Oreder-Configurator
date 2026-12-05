@@ -109038,6 +109038,7 @@ var uz = {
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
   "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
   "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
+  "c.hint.flangeRail": "Kiyim flanetsli trubada osiladi",
   "c.partFillNamed": "{part}: ichida nima?",
   "c.partFillOne": "Shkaf ichida nima?",
   "step.interior.title.drawers": "Nechta tortma kerak?",

@@ -6,6 +6,7 @@ import type { Configurator } from '../state/useConfigurator';
 import { cmText, unitSystemFor } from '../viewer/dimensions';
 import { IconButton } from './Button';
 import { MinusIcon, PlusIcon } from './icons';
+import { NoteIcon } from './interiorIcons';
 import { blockingIssue } from './optionAvailability';
 import { customerReason } from './plainText';
 import { money, priceVisible, usePrice } from './PriceTag';
@@ -53,12 +54,13 @@ export function sizeHints(
   const doors = result.panels.filter((p) => p.role === 'door').length;
   if (rules.doorMaxMm && doors > posts + 1) width.push('c.hint.twoLeaves');
   const hanging = rules.interior?.drawn.some((f) => f !== 'shelves');
-  if (
-    hanging &&
-    rules.interior &&
-    Number(result.dimensions?.depthMm) < rules.interior.rail.fromDepthMm
-  )
-    depth.push('c.hint.pullOut');
+  // Figma B2: a shallow cabinet hangs the clothes on a pull-out hanger, a deep one on a rail
+  if (hanging && rules.interior)
+    depth.push(
+      Number(result.dimensions?.depthMm) < rules.interior.rail.fromDepthMm
+        ? 'c.hint.pullOut'
+        : 'c.hint.flangeRail',
+    );
   return { width, depth };
 }
 
@@ -118,6 +120,9 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
             )}
             {notes.map((k) => (
               <p className="size-note" key={k} data-testid={`note-${k}`}>
+                <span className="size-note-icon" aria-hidden="true">
+                  <NoteIcon note={k} />
+                </span>
                 {t(k)}
               </p>
             ))}
