@@ -170,10 +170,10 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
       '80–100 sm',
     ]);
     expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
-      "150 ta o'lcham",
-      "150 ta o'lcham",
-      "150 ta o'lcham",
-      "75 ta o'lcham",
+      "240 ta o'lcham",
+      "240 ta o'lcham",
+      "240 ta o'lcham",
+      "120 ta o'lcham",
     ]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
@@ -202,7 +202,7 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
 });
 
 describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-12-01)', () => {
-  it('the wardrobe (founder 2026-12-04): Kenglik 50-100, Chuqurlik 40-60, Balandlik 183-220', () => {
+  it('the wardrobe (founder 2026-12-04/05): Kenglik 50-100, Chuqurlik 40-60, Balandlik 150-220', () => {
     renderApp();
     expect(chips('param.width')).toEqual([
       ['50 sm', 'true'],
@@ -220,6 +220,9 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
       ['60 sm', 'false'],
     ]);
     expect(chips('param.height')).toEqual([
+      ['150 sm', 'false'],
+      ['160 sm', 'false'],
+      ['170 sm', 'false'],
       ['183 sm', 'true'],
       ['190 sm', 'false'],
       ['200 sm', 'false'],

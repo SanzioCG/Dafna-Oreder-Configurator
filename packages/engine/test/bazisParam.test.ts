@@ -426,7 +426,7 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     m.parameters.find((p) => p.key === k)?.customerValues ?? [];
   const xs = (p: Panel) => [box(p).min[0]!, box(p).max[0]!];
 
-  it('what the site sells: desks 70-85 cm high, cabinets 50-100 x 40-60 x 183-220 cm', () => {
+  it('what the site sells: desks 70-85 cm high, cabinets 50-100 x 40-60 x 150-220 cm', () => {
     for (const id of ['modest-desk', 'modest-workdesk-1', 'modest-workdesk-2'])
       expect(values(cur(id), 'height'), id).toEqual([700, 750, 800, 850]);
     for (const id of [
@@ -437,7 +437,8 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     ]) {
       const m = cur(id);
       expect(values(m, 'depth'), id).toEqual([400, 450, 500, 550, 600]);
-      expect(values(m, 'height'), id).toEqual([1830, 1900, 2000, 2100, 2200]);
+      // founder 2026-12-05: from 150 cm
+      expect(values(m, 'height'), id).toEqual([1500, 1600, 1700, 1830, 1900, 2000, 2100, 2200]);
       expect(values(m, 'width'), id).toEqual(
         id === 'modest-combined' ? [800, 900, 1000] : [500, 600, 700, 800, 900, 1000],
       );
