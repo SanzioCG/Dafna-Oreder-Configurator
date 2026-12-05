@@ -185,3 +185,13 @@ the top and the bottom like a side (half the drawn connectors), a pull-out hange
 holds one: `modest-office.3.0.0.800x2000x450-5shelves`); three 4.0.0 fixtures hold the new rules.
 The office changes an application with the current template (ADR-026 update): a size it was sold in
 stays allowed there even when the site no longer sells it (`checkConfiguration(..., kept)`).
+
+## Update (2026-12-05): the post from 90 cm, inside behind the doors (bazis-param-v4, templates 5.0.0)
+
+Founder, after the live check: "ajratgich 90 cm dan keyin qo'yiladi, biroz ichkarida, eshikdan
+ichkarida". The post now comes from 90 cm wide (`post.fromWidthMm` 900; 80 cm cabinets have two
+leaves and no post), and generator `bazis-param-v4` sets it inside: its front flush with the
+shelves' front (the drawn shelf setback - 17 mm in the garderob, 18 mm in the offices), behind the
+doors; the back stays at the back panel's face. Unconfirmed like the rest of v3's rules until the
+technologist checks a sample cut list. `bazis-param-v3` / templates 4.0.0 (live 2026-12-04 to
+2026-12-05) stay frozen for the applications made with them; a 5.0.0 fixture holds the new place.
