@@ -205,3 +205,34 @@ Then: "balandlik 1500 dan boshlansin" - the cabinets are sold from 150 cm high: 
 183 / 190 / 200 / 210 / 220 cm (183 as the founder gave it, 10 cm steps below; every model's
 construction range already starts at 140 or lower). The default stays 183 (the nearest to the
 drawn 180).
+
+## Update (2026-12-05): "Ichki" - what each compartment holds (templates 5.0.0)
+
+Founder: "shkaf ichidagi tuzilishini ham edit qila olishi kerak, oldingi eski versiyada shunaqa
+bor edi" and "ichki degani hamma shkaf va tumbalar uchun". A collection model now has a step
+**Ichki** after **Joy** (Joy → Ichki → Rang → Mexanizmlar → Ko'rib chiqish; the pedestal names it
+"Tortmalar"), shown only when the template has customer choices with `uiStep: 'interior'`:
+
+- **Cabinets** (garderob, office, combined): per compartment (`interior1` / `interior2`; one
+  compartment up to 80 cm, left / right with the post) the customer picks *Uzun kiyimlar* (a hat
+  shelf 250 mm below the top, a fixed bottom shelf 266 mm above the bottom, a pull-out hanger
+  under the hat shelf), *Kalta kiyimlar + javonlar* (hat shelf, the hanger, a fixed shelf in the
+  middle, shelves on pins below, one per ~350 mm) or *Javonlar* (`shelves` shelves spread evenly).
+  The compartment can also be tapped in 3D. The shelves' count (now the garderob and the combined
+  too, 3 / 4 / 5) is shown only while a compartment holds shelves; the drawers' count (pedestal)
+  moves from Joy to this step.
+- The **drawn fill** of a compartment (the garderob: long clothes; the office: shelves; the
+  combined: long clothes | shelves) keeps exactly the drawn (stretched, split) boards and
+  hardware. Another fill is laid out from the model's own shelves (`bazis.param.interior`: the
+  screwed shelf, the pinned one, the hat shelf) and, once any compartment differs, the hangers
+  are counted one per hanging compartment (`hanger_pullout_350`, added where the drawing has
+  none). Pins and confirmats follow the shelves as before; the price follows the boards.
+- The generator returns `sections` (fill, shelves, rail, clear hanging height) and `rails`
+  (`axis: 'z'`: the pull-out hanger runs front to back); the application's "Bo'limlar" column
+  reads "Ichki: 1) Uzun kiyimlar; 2) Javonlar · Polkalar soni: 4".
+
+Still `bazis-param-v4` and 5.0.0 (unreleased, so rewritten from the spec; a second 5.0.0
+fixture holds a chosen fill). The fills are `unconfirmed` with a note: the hat-shelf gap, the
+bottom shelf, the hanger and the pitch are taken from the garderob's drawing and need the
+technologist's check. Not yet: the open office (its closed lower part is 66 cm high) and the
+door + shelf + drawer pedestal have no fill choice; drawers inside a cabinet need Dafna's drawing.
