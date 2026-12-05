@@ -58,9 +58,10 @@ let exact = true;
 let v3 = false;
 /**
  * v4 (founder 2026-12-05): the post stands inside, behind the doors - its front flush with the
- * shelves' front (their drawn setback), not with the sides'
+ * shelves' front (their drawn setback), not with the sides'; a split door's two leaves open to the
+ * left and to the right (v3 copied the drawn left leaf twice)
  */
-let inset = false;
+let v4 = false;
 const r1 = (v: number) => Math.round(v * scale) / scale;
 
 function extent(p: Panel, axis: number): [number, number] {
@@ -432,7 +433,7 @@ function addPost(panels: Panel[], width: number): boolean {
   const lo = width / 2 - t / 2;
   const hi = width / 2 + t / 2;
   setExtent(post, 0, lo, hi);
-  const front = inset && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
+  const front = v4 && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
   if (back) setExtent(post, 2, extent(back, 2)[1], front);
   const sides = panels.filter((p) => p.role === 'side').map((p) => extent(p, 0));
   const inner = (x: number, dir: 1 | -1) =>
@@ -476,6 +477,17 @@ function splitDoor(panels: Panel[], max: number): Panel[] {
   two.id = 'door-2';
   setExtent(one, 0, a, mid - DOOR_GAP / 2);
   setExtent(two, 0, mid + DOOR_GAP / 2, b);
+  if (v4) {
+    // like the office's two drawn doors: the left leaf hinged left, the right one right
+    one.hingeSide = 'left';
+    two.hingeSide = 'right';
+    one.sectionIndex = 0;
+    two.sectionIndex = 1;
+    if (door.label) {
+      one.label = door.label.replace('правая', 'левая');
+      two.label = door.label.replace('левая', 'правая');
+    }
+  }
   const at = panels.indexOf(door);
   return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
 }
@@ -567,15 +579,15 @@ function generateParam(
 const withScale =
   (s: number, rules = false, postInside = false) =>
   (template: Template, params: unknown, catalog: MaterialCatalog): GenerateResult => {
-    const was = [scale, exact, v3, inset] as const;
+    const was = [scale, exact, v3, v4] as const;
     scale = s;
     exact = s !== 10;
     v3 = rules;
-    inset = postInside;
+    v4 = postInside;
     try {
       return generateParam(template, params, catalog);
     } finally {
-      [scale, exact, v3, inset] = was;
+      [scale, exact, v3, v4] = was;
     }
   };
 

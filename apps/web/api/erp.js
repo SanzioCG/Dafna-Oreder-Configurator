@@ -75411,7 +75411,7 @@ function fieldsOf(p) {
 var scale = 1e3;
 var exact = true;
 var v3 = false;
-var inset = false;
+var v4 = false;
 var r1 = (v) => Math.round(v * scale) / scale;
 function extent(p, axis) {
   const f = fieldsOf(p);
@@ -75692,7 +75692,7 @@ function addPost(panels, width) {
   const lo = width / 2 - t2 / 2;
   const hi = width / 2 + t2 / 2;
   setExtent(post, 0, lo, hi);
-  const front = inset && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
+  const front = v4 && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
   if (back) setExtent(post, 2, extent(back, 2)[1], front);
   const sides = panels.filter((p) => p.role === "side").map((p) => extent(p, 0));
   const inner = (x, dir) => dir < 0 ? Math.max(...sides.map(([, b]) => b).filter((b) => b <= x + 0.5)) : Math.min(...sides.map(([a]) => a).filter((a) => a >= x - 0.5));
@@ -75730,6 +75730,16 @@ function splitDoor(panels, max) {
   two.id = "door-2";
   setExtent(one, 0, a, mid - DOOR_GAP / 2);
   setExtent(two, 0, mid + DOOR_GAP / 2, b);
+  if (v4) {
+    one.hingeSide = "left";
+    two.hingeSide = "right";
+    one.sectionIndex = 0;
+    two.sectionIndex = 1;
+    if (door.label) {
+      one.label = door.label.replace("\u043F\u0440\u0430\u0432\u0430\u044F", "\u043B\u0435\u0432\u0430\u044F");
+      two.label = door.label.replace("\u043B\u0435\u0432\u0430\u044F", "\u043F\u0440\u0430\u0432\u0430\u044F");
+    }
+  }
   const at = panels.indexOf(door);
   return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
 }
@@ -75801,15 +75811,15 @@ function generateParam(template, params, catalog) {
   };
 }
 var withScale = (s, rules = false, postInside = false) => (template, params, catalog) => {
-  const was = [scale, exact, v3, inset];
+  const was = [scale, exact, v3, v4];
   scale = s;
   exact = s !== 10;
   v3 = rules;
-  inset = postInside;
+  v4 = postInside;
   try {
     return generateParam(template, params, catalog);
   } finally {
-    [scale, exact, v3, inset] = was;
+    [scale, exact, v3, v4] = was;
   }
 };
 registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
@@ -75913,8 +75923,8 @@ function build(template, p, catalog) {
   if (legs === "ldsp" && lester) {
     panels.push(...lesterLegs(template, W, D, t2, under, corpus));
   } else if (legs === "ldsp") {
-    const inset2 = n(template, "legDepthInsetMm");
-    const legD = D - 2 * inset2;
+    const inset = n(template, "legDepthInsetMm");
+    const legD = D - 2 * inset;
     for (const [id, x] of [
       ["leg-left", t2 / 2],
       ["leg-right", W - t2 / 2]
@@ -75998,18 +76008,18 @@ function build(template, p, catalog) {
   return { panels, dimensions, legs, under };
 }
 function lesterLegs(template, W, D, t2, under, corpus) {
-  const inset2 = n(template, "legDepthInsetMm");
+  const inset = n(template, "legDepthInsetMm");
   const pad = n(template, "footPadMm");
   const thin = {
     bandId: getStringConstant(template, "edgeBandThinId"),
     thicknessMm: n(template, "edgeBandThinMm")
   };
   const legH = under - pad;
-  const legD = D - 2 * inset2;
+  const legD = D - 2 * inset;
   const out = [];
   for (const [side, x02, dir] of [
-    ["left", inset2, 1],
-    ["right", W - inset2, -1]
+    ["left", inset, 1],
+    ["right", W - inset, -1]
   ]) {
     for (const [k, layer] of [
       ["", 0],
@@ -76041,7 +76051,7 @@ function lesterLegs(template, W, D, t2, under, corpus) {
       );
     }
   }
-  const x0 = inset2 + 2 * t2;
+  const x0 = inset + 2 * t2;
   const width = W - 2 * x0;
   const back = n(template, "modestyBackInsetMm");
   const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
@@ -76282,12 +76292,12 @@ function build2(template, L) {
     );
   } else {
     const c = n2(template, "castorSizeMm");
-    const inset2 = c / 2 + L.t;
+    const inset = c / 2 + L.t;
     for (const [i, [x, z]] of [
-      [inset2, zBack + inset2],
-      [L.W - inset2, zBack + inset2],
-      [inset2, zFront - inset2],
-      [L.W - inset2, zFront - inset2]
+      [inset, zBack + inset],
+      [L.W - inset, zBack + inset],
+      [inset, zFront - inset],
+      [L.W - inset, zFront - inset]
     ].entries()) {
       panels.push(
         metalBox(
@@ -76554,12 +76564,12 @@ function buildLester(template, L) {
     }
   } else {
     const c = n2(template, "castorSizeMm");
-    const inset2 = n2(template, "castorInsetMm");
+    const inset = n2(template, "castorInsetMm");
     for (const [i, [x, z]] of [
-      [inset2, inset2],
-      [W - inset2, inset2],
-      [inset2, D - inset2],
-      [W - inset2, D - inset2]
+      [inset, inset],
+      [W - inset, inset],
+      [inset, D - inset],
+      [W - inset, D - inset]
     ].entries()) {
       panels.push(
         metalBox(

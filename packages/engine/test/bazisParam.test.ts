@@ -581,6 +581,14 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     ]);
     expect(qty(two, 'handle_rim_160')).toBe(2);
     expect(two.panels.some((p) => p.role === 'partition')).toBe(false);
+    // founder 2026-12-05: the leaves open to the left and to the right, like the office's drawn
+    // two doors (4.0.0, bazis-param-v3, hinged both on the left: frozen)
+    expect(doors.map((d) => [d.hingeSide, d.sectionIndex, d.label])).toEqual([
+      ['left', 0, 'створка левая'],
+      ['right', 1, 'створка правая'],
+    ]);
+    const old = gen(v3('modest-wardrobe'), { width: 700 }).panels.filter((p) => p.role === 'door');
+    expect(old.map((d) => d.hingeSide)).toEqual(['left', 'left']);
   });
 
   it("the office's open top: one shelf per 35 cm, spread evenly; the doors keep their height", () => {

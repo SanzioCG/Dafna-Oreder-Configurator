@@ -444,9 +444,9 @@
         },
         "grainDirection": "length",
         "operations": [],
-        "label": "створка левая",
-        "sectionIndex": 0,
-        "hingeSide": "left",
+        "label": "створка правая",
+        "sectionIndex": 1,
+        "hingeSide": "right",
         "hingeMount": "inset"
       }
     ],
