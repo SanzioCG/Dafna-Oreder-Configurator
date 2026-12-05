@@ -75613,7 +75613,7 @@ function hardwareFor(x, panels, perDrawer, group) {
   }).filter((h) => h.qty > 0);
 }
 var onPins = (p) => Object.values(p.edges).every((e) => e.bandId);
-function hardwareV3(x, panels, perDrawer, posted) {
+function hardwareV3(x, panels, perDrawer, posted, hangers) {
   const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
   const count = (list, f) => list.filter(f).length;
   const shelves = (list) => list.filter((p) => p.role === "shelf");
@@ -75641,11 +75641,14 @@ function hardwareV3(x, panels, perDrawer, posted) {
       case "connector":
         return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
       case "hanger":
-        return { ref, qty: posted ? qty * 2 : qty };
+        return { ref, qty: hangers ? hangers.qty : posted ? qty * 2 : qty };
       default:
         return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
     }
-  }).filter((h) => h.qty > 0);
+  }).concat(
+    // v4: a hanger where the drawing has none (the office), put in the refs' order
+    hangers && !x.proto.hardware.some((h) => kind(h.ref) === "hanger") ? [{ ref: hangers.ref, qty: hangers.qty }] : []
+  ).filter((h) => h.qty > 0).sort((a, b) => !hangers ? 0 : a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0);
 }
 function layoutOpenShelves(panels, spec) {
   const above = panels.find((p) => p.id === spec.above);
@@ -75743,6 +75746,138 @@ function splitDoor(panels, max) {
   const at = panels.indexOf(door);
   return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
 }
+var BAZIS_FILLS = ["long_hang", "short_hang", "shelves"];
+var HANGING = /* @__PURE__ */ new Set(["long_hang", "short_hang"]);
+var HANGER_LENGTH = 350;
+var HANGER_DIAMETER = 20;
+var HANGER_DROP = 40;
+function shelfKinds(panels, spec) {
+  const shelves = panels.filter((p) => p.role === "shelf");
+  const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
+  if (!fixed) return null;
+  const removable = shelves.find(onPins) ?? fixed;
+  const hat = shelves.find((p) => p.id === spec.hatShelf) ?? fixed;
+  return { fixed: copy2(fixed), removable: copy2(removable), hat: copy2(hat) };
+}
+function compartmentsOf(panels) {
+  const walls = panels.filter((p) => p.role === "side" || p.role === "partition").map((p) => extent(p, 0)).sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (let i = 0; i + 1 < walls.length; i++) out.push([walls[i][1], walls[i + 1][0]]);
+  return out;
+}
+function layoutInterior(panels, spec, kinds, params, shelfCount) {
+  const bottom = panels.find((p) => p.role === "bottom");
+  const top = panels.find((p) => p.role === "top");
+  const comps = compartmentsOf(panels);
+  if (!bottom || !top || comps.length === 0) return { panels, rails: [], sections: [] };
+  const y0 = extent(bottom, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const inside = (p, [a, b]) => {
+    const c = p.position[0];
+    return p.role === "shelf" && c > a && c < b;
+  };
+  let out = panels;
+  const rails = [];
+  const sections = [];
+  let hangers = 0;
+  let changed = false;
+  comps.forEach((comp, i) => {
+    const [a, b] = comp;
+    const drawn = spec.drawn[comps.length === spec.drawn.length ? i : 0] ?? spec.drawn[0];
+    const chosen = params[`interior${i + 1}`];
+    const fill = BAZIS_FILLS.includes(chosen) ? chosen : drawn;
+    const place = (kind, id, yTop) => {
+      const s = copy2(kind);
+      s.id = id;
+      setExtent(s, 0, a, b);
+      s.position[1] = r1(yTop - s.thicknessMm / 2);
+      return s;
+    };
+    const spread = (kind, from, to, n3, prefix) => {
+      const t2 = kind.thicknessMm;
+      const gap = (to - from - n3 * t2) / (n3 + 1);
+      return Array.from(
+        { length: n3 },
+        (_, k) => place(kind, `${prefix}-${k + 1}`, from + (k + 1) * gap + (k + 1) * t2)
+      );
+    };
+    if (fill !== drawn) {
+      changed = true;
+      const at = out.findIndex((p) => inside(p, comp));
+      const made = [];
+      const c = `c${i + 1}-shelf`;
+      const hatTop = y1 - spec.hatGapMm;
+      if (fill === "shelves") made.push(...spread(kinds.removable, y0, y1, shelfCount, c));
+      else {
+        if (fill === "long_hang") made.push(place(kinds.fixed, `${c}-1`, y0 + spec.bottomShelfMm));
+        else {
+          const midTop = r1(y0 + (y1 - y0) / 2);
+          const mid = place(kinds.fixed, `${c}-mid`, midTop);
+          const below2 = extent(mid, 1)[0];
+          const n3 = Math.max(1, Math.round((below2 - y0) / spec.pitchMm) - 1);
+          made.push(...spread(kinds.removable, y0, below2, n3, c), mid);
+        }
+        made.push(place(kinds.hat, `${c}-hat`, hatTop));
+      }
+      const rest = out.filter((p) => !inside(p, comp));
+      const where = at < 0 ? rest.findIndex((p) => p.role === "door") : at;
+      rest.splice(where < 0 ? rest.length : Math.min(where, rest.length), 0, ...made);
+      out = rest;
+    }
+    const shelves = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
+    const summary = shelves.map((p) => ({
+      id: p.id,
+      yMm: r1(extent(p, 1)[0]),
+      kind: onPins(p) ? "removable" : "fixed",
+      lengthMm: p.lengthMm,
+      depthMm: p.widthMm
+    }));
+    const hanging = HANGING.has(fill);
+    const hat = shelves.at(-1);
+    const railList = [];
+    if (hanging && hat) {
+      hangers++;
+      const [z0, z1] = extent(hat, 2);
+      const rail = {
+        id: `hanger-${i + 1}`,
+        sectionIndex: i,
+        lengthMm: Math.min(HANGER_LENGTH, r1(z1 - z0)),
+        diameterMm: HANGER_DIAMETER,
+        position: [r1((a + b) / 2), r1(extent(hat, 1)[0] - HANGER_DROP), r1((z0 + z1) / 2)],
+        axis: "z"
+      };
+      railList.push(rail);
+      rails.push(rail);
+    }
+    const doors = out.filter((p) => {
+      if (p.role !== "door") return false;
+      const [da, db] = extent(p, 0);
+      return Math.min(db, b) - Math.max(da, a) > (b - a) / 2 || da >= a - 1 && db <= b + 1;
+    });
+    const below = shelves.filter((p) => hat && p !== hat).at(-1);
+    sections.push({
+      index: i,
+      innerWidthMm: r1(b - a),
+      innerHeightMm: r1(y1 - y0),
+      innerDepthMm: shelves[0]?.widthMm ?? kinds.fixed.widthMm,
+      xStartMm: r1(a),
+      doorType: doors.length === 0 ? "none" : doors.length > 1 ? "double" : doors[0].hingeSide === "right" ? "single_right" : "single_left",
+      preset: fill,
+      presetSource: fill === drawn ? "auto" : "chosen",
+      shelves: summary,
+      rails: railList.map((r) => ({
+        id: r.id,
+        axisYMm: r.position[1],
+        lengthMm: r.lengthMm,
+        diameterMm: r.diameterMm,
+        zMm: r.position[2]
+      })),
+      drawers: [],
+      clearHangingHeightMm: railList[0] !== void 0 ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0)) : null
+    });
+  });
+  return { panels: out, rails, sections, hangers: changed ? hangers : void 0 };
+}
 var DOOR_GAP = 4;
 function generateParam(template, params, catalog) {
   const issues = validateParam(params, template, catalog);
@@ -75750,7 +75885,8 @@ function generateParam(template, params, catalog) {
     return { panels: [], rails: [], sections: [], issues, dimensions: null };
   }
   const spec = template.bazis.param;
-  const x = wanted(template, resolveParams(template, migrateV1(params)).params);
+  const resolvedParams = resolveParams(template, migrateV1(params)).params;
+  const x = wanted(template, resolvedParams);
   let panels = x.proto.panels.map(copy2);
   const drawn = [x.proto.widthMm, x.proto.heightMm, x.proto.depthMm];
   const target = [x.w, x.h, x.d];
@@ -75771,10 +75907,16 @@ function generateParam(template, params, catalog) {
   const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
   if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
   let posted = false;
+  let interior = null;
   if (v3) {
+    const kinds = v4 && spec.interior ? shelfKinds(panels, spec.interior) : null;
     if (spec.openShelves) panels = layoutOpenShelves(panels, spec.openShelves);
     if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
     if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
+    if (kinds && spec.interior) {
+      interior = layoutInterior(panels, spec.interior, kinds, resolvedParams, x.shelves);
+      panels = interior.panels;
+    }
   }
   const decor = getMaterial(catalog, x.decor);
   const kashemir = getMaterial(catalog, KASHEMIR_BOARD)?.decorName;
@@ -75803,11 +75945,17 @@ function generateParam(template, params, catalog) {
   };
   return {
     panels,
-    rails: [],
-    sections: [],
+    rails: interior?.rails ?? [],
+    sections: interior?.sections ?? [],
     issues,
     dimensions,
-    hardware: v3 ? hardwareV3(x, panels, spec.drawers?.perDrawer ?? {}, posted) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
+    hardware: v3 ? hardwareV3(
+      x,
+      panels,
+      spec.drawers?.perDrawer ?? {},
+      posted,
+      interior?.hangers !== void 0 && spec.interior ? { ref: spec.interior.hanger, qty: interior.hangers } : void 0
+    ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
   };
 }
 var withScale = (s, rules = false, postInside = false) => (template, params, catalog) => {
@@ -100335,6 +100483,44 @@ var modest_combined_v5_default = {
       note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
+      key: "shelves",
+      type: "int",
+      default: 4,
+      min: 2,
+      max: 6,
+      step: 1,
+      customerValues: [3, 4, 5],
+      labelKey: "param.shelfCount",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "interior1",
+      type: "enum",
+      default: "long_hang",
+      options: ["long_hang", "short_hang", "shelves"],
+      labelKey: "param.interior",
+      appliesToSection: 1,
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves (hat shelf, bottom shelf, pull-out hanger); technologist to check"
+    },
+    {
+      key: "interior2",
+      type: "enum",
+      default: "shelves",
+      options: ["long_hang", "short_hang", "shelves"],
+      labelKey: "param.interior",
+      appliesToSection: 2,
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves (hat shelf, bottom shelf, pull-out hanger); technologist to check"
+    },
+    {
       key: "decor",
       type: "enum",
       default: "ldsp_kashemir_5981_16",
@@ -100358,7 +100544,7 @@ var modest_combined_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -100878,7 +101064,15 @@ var modest_combined_v5_default = {
         }
       ],
       shelfGroup: ["shelf-3", "shelf-4", "shelf-5", "shelf-6"],
-      doorMaxMm: 600
+      doorMaxMm: 600,
+      interior: {
+        drawn: ["long_hang", "shelves"],
+        hatGapMm: 250,
+        bottomShelfMm: 266,
+        pitchMm: 350,
+        hanger: "hanger_pullout_350",
+        hatShelf: "shelf-2"
+      }
     }
   }
 };
@@ -100960,7 +101154,7 @@ var modest_desk_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -102020,7 +102214,7 @@ var modest_office_open_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -102516,10 +102710,34 @@ var modest_office_v5_default = {
       step: 1,
       customerValues: [3, 4, 5],
       labelKey: "param.shelfCount",
-      uiStep: "size",
+      uiStep: "interior",
       customerVisible: true,
       unconfirmed: true,
       note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "interior1",
+      type: "enum",
+      default: "shelves",
+      options: ["long_hang", "short_hang", "shelves"],
+      labelKey: "param.interior",
+      appliesToSection: 1,
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves (hat shelf, bottom shelf, pull-out hanger); technologist to check"
+    },
+    {
+      key: "interior2",
+      type: "enum",
+      default: "shelves",
+      options: ["long_hang", "short_hang", "shelves"],
+      labelKey: "param.interior",
+      appliesToSection: 2,
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves (hat shelf, bottom shelf, pull-out hanger); technologist to check"
     },
     {
       key: "decor",
@@ -102545,7 +102763,7 @@ var modest_office_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -103001,7 +103219,14 @@ var modest_office_v5_default = {
       post: {
         fromWidthMm: 900
       },
-      doorMaxMm: 600
+      doorMaxMm: 600,
+      interior: {
+        drawn: ["shelves"],
+        hatGapMm: 250,
+        bottomShelfMm: 266,
+        pitchMm: 350,
+        hanger: "hanger_pullout_350"
+      }
     }
   }
 };
@@ -103083,7 +103308,7 @@ var modest_pedestal_2_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -103641,7 +103866,7 @@ var modest_pedestal_3_v5_default = {
       step: 1,
       customerValues: [2, 3, 4],
       labelKey: "param.drawerCount",
-      uiStep: "size",
+      uiStep: "interior",
       customerVisible: true,
       unconfirmed: true,
       note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
@@ -103670,7 +103895,7 @@ var modest_pedestal_3_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -104443,6 +104668,44 @@ var modest_wardrobe_v5_default = {
       note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
+      key: "shelves",
+      type: "int",
+      default: 4,
+      min: 2,
+      max: 6,
+      step: 1,
+      customerValues: [3, 4, 5],
+      labelKey: "param.shelfCount",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "interior1",
+      type: "enum",
+      default: "long_hang",
+      options: ["long_hang", "short_hang", "shelves"],
+      labelKey: "param.interior",
+      appliesToSection: 1,
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves (hat shelf, bottom shelf, pull-out hanger); technologist to check"
+    },
+    {
+      key: "interior2",
+      type: "enum",
+      default: "long_hang",
+      options: ["long_hang", "short_hang", "shelves"],
+      labelKey: "param.interior",
+      appliesToSection: 2,
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves (hat shelf, bottom shelf, pull-out hanger); technologist to check"
+    },
+    {
       key: "decor",
       type: "enum",
       default: "ldsp_kashemir_5981_16",
@@ -104466,7 +104729,7 @@ var modest_wardrobe_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -105102,7 +105365,15 @@ var modest_wardrobe_v5_default = {
       post: {
         fromWidthMm: 900
       },
-      doorMaxMm: 600
+      doorMaxMm: 600,
+      interior: {
+        drawn: ["long_hang"],
+        hatGapMm: 250,
+        bottomShelfMm: 266,
+        pitchMm: 350,
+        hanger: "hanger_pullout_350",
+        hatShelf: "shelf-2"
+      }
     }
   }
 };
@@ -105184,7 +105455,7 @@ var modest_workdesk_1_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -105736,7 +106007,7 @@ var modest_workdesk_2_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220)."
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
     }
   ],
   bazis: {
@@ -106899,6 +107170,10 @@ var uz = {
   "start.collection": "{name} kolleksiyasi",
   "start.sizes": "{count} ta o'lcham",
   "step.size.hint.bazis": "Har qatordan o'lchamni tanlang",
+  "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini",
+  "step.interior.hint.bazisDrawers": "Nechta tortma bo'lsin?",
+  "c.partLeft": "Chap qism",
+  "c.partRight": "O'ng qism",
   "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
   "summary.model": "Model",
   "param.decor": "Rang",

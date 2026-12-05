@@ -186,10 +186,15 @@ function Foot({ panel }: { panel: Panel }) {
   );
 }
 
-/** Hanging rail: a metal cylinder along X. */
+/**
+ * Hanging rail: a metal cylinder along X; a collection cabinet's pull-out hanger (founder
+ * 2026-12-05, `axis: 'z'`) runs front to back under the shelf.
+ */
 function RailMesh({ rail }: { rail: Rail }) {
+  const rotation: [number, number, number] =
+    rail.axis === 'z' ? [Math.PI / 2, 0, 0] : [0, 0, Math.PI / 2];
   return (
-    <mesh position={rail.position} rotation={[0, 0, Math.PI / 2]} castShadow>
+    <mesh position={rail.position} rotation={rotation} castShadow>
       <cylinderGeometry args={[rail.diameterMm / 2, rail.diameterMm / 2, rail.lengthMm, 24]} />
       <meshStandardMaterial color="#b9bdc4" metalness={0.75} roughness={0.3} />
     </mesh>

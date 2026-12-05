@@ -29,7 +29,7 @@ const chipValue = (mm: number, units: 'cm' | 'mm') => (units === 'mm' ? String(m
  * scrolls sideways (8 heights no longer stack into three lines on a phone); the chosen one is
  * scrolled into view. Values that fit share the row's width.
  */
-function ChipRow({
+export function ChipRow({
   label,
   current,
   children,
@@ -90,9 +90,11 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
         <p className="muted">{t('step.size.hint.bazis')}</p>
       </div>
       {ROWS.map(([key, labelKey, isSize]) => {
+        const def = config.template.parameters.find((p) => p.key === key);
+        // founder 2026-12-05: the counts of a 5.0.0 model are chosen on "Ichki"
+        if (!def || def.uiStep !== 'size') return null;
         const values = optionsOf(config.template, key);
         if (values.length === 0) return null;
-        const def = config.template.parameters.find((p) => p.key === key)!;
         const current = Number(config.params[key] ?? def.default);
         const label = t(labelKey);
         return (

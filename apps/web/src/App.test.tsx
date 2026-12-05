@@ -121,13 +121,15 @@ const TALL = '50 × 40 × 220 sm';
 // ---------------------------------------------------------------------------------------------
 
 describe('shell', () => {
-  it("Uzbek, step pills of a collection model: Joy, Rang, Mexanizmlar, Ko'rib chiqish", () => {
+  it("Uzbek, step pills of a collection model: Joy, Ichki, Rang, Mexanizmlar, Ko'rib chiqish", () => {
     renderApp();
     expect(screen.getByText(uz['app.title'])).toBeTruthy();
     const pills = within(screen.getByRole('navigation')).getAllByRole('button');
-    // founder 2026-12-01: a model with a door shows its own mechanisms before the review
+    // founder 2026-12-01: a model with a door shows its own mechanisms before the review;
+    // 2026-12-05: "Ichki" (what the compartments hold) right after "Joy"
     expect(pills.map((p) => p.textContent?.replace(/^\d/, ''))).toEqual([
       uz['step.size'],
+      uz['step.interior'],
       uz['step.color'],
       uz['step.hardware'],
       uz['step.review'],
@@ -274,7 +276,7 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
     expect([stub().dataset.width, stub().dataset.depth]).toEqual(['1600', '465']);
   });
 
-  it('a pedestal: 3 widths and its drawers 2 / 3 / 4; the office its shelves 3 / 4 / 5', () => {
+  it('a pedestal: 3 widths and, on "Tortmalar", its drawers 2 / 3 / 4; the office its shelves 3 / 4 / 5', () => {
     renderApp('modest-pedestal-3', 'pedestal');
     expect([chips('param.width'), chips('param.depth'), chips('param.height')]).toEqual([
       [
@@ -289,6 +291,9 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
       within(screen.getByRole('radiogroup', { name: uz[labelKey] }))
         .getAllByRole('radio')
         .map((c) => [c.textContent, c.getAttribute('aria-checked')]);
+    // founder 2026-12-05: the counts are chosen on the next step, not on "Joy"
+    expect(screen.queryByRole('radiogroup', { name: uz['param.drawerCount'] })).toBeNull();
+    fireEvent.click(tab(uz['step.interior.pedestal']));
     expect(counts('param.drawerCount')).toEqual([
       ['2', 'false'],
       ['3', 'true'],
@@ -302,11 +307,66 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
     expect(counts('param.drawerCount')[2]).toEqual(['4', 'true']);
     cleanup();
     renderApp('modest-office');
+    fireEvent.click(tab(uz['step.interior']));
     expect(counts('param.shelfCount')).toEqual([
       ['3', 'false'],
       ['4', 'true'],
       ['5', 'false'],
     ]);
+  });
+});
+
+describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () => {
+  const fills = () =>
+    within(screen.getByTestId('bazis-fills'))
+      .getAllByRole('radio')
+      .map((c) => [c.getAttribute('data-preset'), c.getAttribute('aria-checked')]);
+  const parts = () =>
+    within(screen.getByTestId('bazis-parts'))
+      .getAllByRole('radio')
+      .map((c) => c.textContent);
+
+  it('the wardrobe: one compartment up to 80 cm, left / right from 90; each its own fill', () => {
+    renderApp();
+    fireEvent.click(tab(uz['step.interior']));
+    // the doors open on this step, the compartments can be tapped in 3D
+    expect(stub().dataset.doorsOpen).toBe('true');
+    expect(screen.queryByTestId('bazis-parts')).toBeNull();
+    expect(fills()).toEqual([
+      ['long_hang', 'true'],
+      ['short_hang', 'false'],
+      ['shelves', 'false'],
+    ]);
+    // long clothes everywhere: no shelves' count to choose
+    expect(screen.queryByRole('radiogroup', { name: uz['param.shelfCount'] })).toBeNull();
+    fireEvent.click(tab(uz['step.size']));
+    pick('param.width', '100 sm');
+    fireEvent.click(tab(uz['step.interior']));
+    expect(parts()).toEqual([uz['c.partLeft'], uz['c.partRight']]);
+    expect(stub().dataset.presets).toBe('long_hang,long_hang');
+    expect(stub().dataset.rails).toBe('2');
+    // the right one: shelves - the count appears, the left keeps its long clothes
+    fireEvent.click(
+      within(screen.getByTestId('bazis-parts')).getByRole('radio', { name: uz['c.partRight'] }),
+    );
+    fireEvent.click(document.querySelector('[data-testid="bazis-fills"] [data-preset="shelves"]')!);
+    expect(stub().dataset.presets).toBe('long_hang,shelves');
+    expect(stub().dataset.rails).toBe('1');
+    expect(fills()[2]).toEqual(['shelves', 'true']);
+    const count = screen.getByRole('radiogroup', { name: uz['param.shelfCount'] });
+    expect(
+      within(count)
+        .getAllByRole('radio')
+        .map((c) => c.textContent),
+    ).toEqual(['3', '4', '5']);
+    // the left: short clothes + shelves
+    fireEvent.click(
+      within(screen.getByTestId('bazis-parts')).getByRole('radio', { name: uz['c.partLeft'] }),
+    );
+    fireEvent.click(
+      document.querySelector('[data-testid="bazis-fills"] [data-preset="short_hang"]')!,
+    );
+    expect(stub().dataset.presets).toBe('short_hang,shelves');
   });
 });
 

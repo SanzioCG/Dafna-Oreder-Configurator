@@ -117,7 +117,12 @@ export function ReviewPanel({
         </div>
       </div>
       <div className="review-steps">
-        <StepNavigation step="review" onStepChange={onStep} product={product} steps={steps} />
+        <StepNavigation
+          step="review"
+          onStepChange={onStep}
+          product={isBazis(template) ? kindOf(template) : product}
+          steps={steps}
+        />
       </div>
       <div className="review-card">
         <h1 className="review-title">{t('present.title')}</h1>

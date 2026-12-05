@@ -70,12 +70,13 @@ describe('ADR-025 M-2 start screen: Shkaf / Ofis tumbasi / Stol, then every coll
 });
 
 describe('MODEST pedestals', () => {
-  it("Tumba MODEST 3: three drawers, on feet (no castors); steps Joy / Rang / Mexanizmlar / Ko'rib chiqish", () => {
+  it("Tumba MODEST 3: three drawers, on feet (no castors); steps Joy / Tortmalar / Rang / Mexanizmlar / Ko'rib chiqish", () => {
     render(<App />);
     pickProduct('pedestal');
     pickModel('Tumba MODEST 3');
     expect(pills()).toEqual([
       uz['step.size'],
+      uz['step.interior.pedestal'],
       uz['step.color'],
       uz['step.hardware'],
       uz['step.review'],

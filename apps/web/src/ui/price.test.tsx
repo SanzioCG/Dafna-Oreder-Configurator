@@ -54,7 +54,13 @@ describe('D-9 price', () => {
       within(screen.getByRole('navigation'))
         .getAllByRole('button')
         .map((b) => b.textContent?.replace(/^\d/, '')),
-    ).toEqual([uz['step.size'], uz['step.color'], uz['step.hardware'], uz['step.review']]);
+    ).toEqual([
+      uz['step.size'],
+      uz['step.interior'],
+      uz['step.color'],
+      uz['step.hardware'],
+      uz['step.review'],
+    ]);
     fireEvent.click(screen.getByRole('button', { name: uz['staff.settings'] }));
     const breakdown = screen.getByTestId('price-breakdown').textContent ?? '';
     // 4 inset Samet hinges, a plate each, 4 Bingo feet, the hanger (founder's), the handle

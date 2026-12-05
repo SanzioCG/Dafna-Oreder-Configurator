@@ -72,16 +72,27 @@ export function hardwareParams(template: Template, result: GenerateResult) {
 /** ADR-025: a collection model - its size, its decor, the review (the construction is fixed) */
 export const BAZIS_STEPS: StepDef[] = [SIZE, COLOR, REVIEW];
 /**
+ * Founder 2026-12-05: "Ichki" after "Joy" - what each compartment of a cabinet holds and the
+ * shelves' / drawers' counts (5.0.0); only the model's own choices, no door overrides
+ */
+const BAZIS_INTERIOR: StepDef = { ...INTERIOR, uiSteps: ['interior'] };
+/**
  * Founder 2026-12-01: a collection model with doors or drawers also shows its mechanisms (its own
  * Samet hinges / slides from the Bazis file, nothing to choose) before the review.
  */
 export const BAZIS_STEPS_WITH_HARDWARE: StepDef[] = [SIZE, COLOR, HARDWARE_STEP, REVIEW];
 
+/** the collection model has choices of its own on "Ichki" (5.0.0+) */
+export const hasBazisInterior = (template: Template) =>
+  template.parameters.some((d) => d.uiStep === 'interior' && d.customerVisible);
+
 export function stepsFor(template: Template, result: GenerateResult): StepDef[] {
-  if (template.bazis)
-    return result.panels.some((p) => p.role === 'door' || p.role === 'drawer_front')
+  if (template.bazis) {
+    const steps = result.panels.some((p) => p.role === 'door' || p.role === 'drawer_front')
       ? BAZIS_STEPS_WITH_HARDWARE
       : BAZIS_STEPS;
+    return hasBazisInterior(template) ? [SIZE, BAZIS_INTERIOR, ...steps.slice(1)] : steps;
+  }
   return hardwareParams(template, result).length > 0 ? WITH_HARDWARE : STEPS;
 }
 

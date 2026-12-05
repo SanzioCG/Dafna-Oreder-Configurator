@@ -57,8 +57,8 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
   it('the website: the phone step line and "Tayyor — ko\'rib chiqish"', () => {
     render(<App />);
     startWardrobe();
-    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 4 · ${uz['step.size']}`);
-    expect(screen.getByTestId('step-progress').textContent).toContain(uz['step.color']);
+    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 5 · ${uz['step.size']}`);
+    expect(screen.getByTestId('step-progress').textContent).toContain(uz['step.interior']);
     expect(screen.getByTestId('to-review').textContent).toBe(uz['nav.readyReview']);
   });
 
@@ -71,7 +71,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const panel = screen.getByTestId('review-panel');
     expect(panel.textContent).toContain(uz['present.title']);
-    expect(panel.textContent).toContain('4 / 4');
+    expect(panel.textContent).toContain('5 / 5');
     const specs = [...screen.getByTestId('review-specs').querySelectorAll('div')].map((d) => [
       d.querySelector('dt')!.textContent,
       d.querySelector('dd')!.textContent,
@@ -81,6 +81,8 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       [uz['summary.model'], 'Garderob MODEST'],
       [uz['summary.size'], '50 × 40 × 183 sm'],
       [uz['param.decor'], 'Kashemir'],
+      // founder 2026-12-05: what the compartment holds
+      [uz['step.interior'], uz['option.interior.long_hang']],
       [uz['summary.mechanisms'], 'Samet Master 18 mm — 4 ta'],
     ]);
     // "Tahrirlash" goes back to the configurator; no panel there
@@ -115,12 +117,13 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       'done',
       'done',
       'done',
+      'done',
       'active',
     ]);
     fireEvent.click(pills[0]!);
     expect(screen.queryByTestId('review-panel')).toBeNull();
     expect(document.querySelector('.app')?.getAttribute('data-flow')).toBe('configurator');
-    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 4 · ${uz['step.size']}`);
+    expect(screen.getByTestId('step-progress').textContent).toContain(`1 / 5 · ${uz['step.size']}`);
   });
 
   it('D-61: on the website the cart is in the header ("Savat 1"), not in the panel', () => {
