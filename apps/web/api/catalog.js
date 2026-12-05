@@ -107459,6 +107459,7 @@ var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
 
 // server/prices.ts
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/config.ts

@@ -11,9 +11,10 @@ import {
   type ProductId,
 } from '../state/models';
 import { Button } from '../ui/Button';
-import { ArrowLeftIcon } from '../ui/icons';
+import { ArrowLeftIcon, ChevronRightIcon } from '../ui/icons';
 import { toDisplay, unitSystemFor } from '../viewer/dimensions';
 import { ModelThumbnail } from './ModelThumbnail';
+import { MODEL_PICTURES, PRODUCT_PICTURES } from './modelPictures';
 
 /** D-24: card colour of each product on the first start screen */
 const PRODUCT_FILL: Record<ProductId, string> = {
@@ -43,6 +44,7 @@ export function StartScreen({
   mode,
   onPick,
   onProductChange,
+  product: shown,
   site = false,
 }: {
   mode: Mode;
@@ -50,17 +52,32 @@ export function StartScreen({
   onPick: (templateId: string) => void;
   /** D-43: the product screen (null) or a product's models - the website lays them out differently */
   onProductChange?: (product: ProductId | null) => void;
+  /**
+   * the website (2026-12-05): the screen shown, kept by the app so the back button and "Orqaga"
+   * return to the models list; undefined = the screen keeps it itself
+   */
+  product?: ProductId | null;
   /** D-55: the website (not a shop kiosk): the staff sign-in link */
   site?: boolean;
 }) {
   const { t, lang } = useI18n();
-  const [product, setProductState] = useState<ProductId | null>(null);
+  const [own, setOwn] = useState<ProductId | null>(shown ?? null);
+  const product = shown !== undefined ? shown : own;
   const setProduct = (p: ProductId | null) => {
-    setProductState(p);
+    setOwn(p);
     onProductChange?.(p);
   };
   const units = unitSystemFor(mode);
   const unit = t(units === 'cm' ? 'unit.cm' : 'unit.mm');
+  // Figma B7: a range never breaks after "–" (word joiners) nor before its unit (no-break space)
+  const d = (mm: number) => toDisplay(mm, units);
+  const range = (v: number[]) =>
+    v.length > 1 ? `${d(Math.min(...v))}\u2060–\u2060${d(Math.max(...v))}` : `${d(v[0]!)}`;
+  /** the website's product row: "eni 50–100 sm" over all its models */
+  const widthRange = (p: ProductId) => {
+    const widths = modelsOf(p).flatMap((m) => sizeOptions(m).width);
+    return t('start.widthRange', { range: `${range(widths)}\u00a0${unit}` });
+  };
 
   if (product === null)
     return (
@@ -81,25 +98,31 @@ export function StartScreen({
                 aria-label={`${t(`product.${p}`)}: ${t('start.choose')}`}
                 onClick={() => setProduct(p)}
               >
-                {/* D-43: the designer's flat illustration on the product's pastel (Figma "Product Card") */}
+                {/* D-43: the designer's flat illustration on the product's pastel (Figma "Product Card");
+                    Figma B7 (website): a model's picture on a grey tile, the row's chevron */}
                 <span
                   className="product-illus"
-                  style={{ background: PRODUCT_FILL[p] }}
+                  style={site ? undefined : { background: PRODUCT_FILL[p] }}
                   aria-hidden="true"
                 >
                   <img
                     className="product-icon"
-                    src={`/illustrations/${p}.svg`}
+                    src={site ? PRODUCT_PICTURES[p] : `/illustrations/${p}.svg`}
                     alt=""
                     draggable={false}
                   />
                 </span>
                 <span className="product-card-name">{t(`product.${p}`)}</span>
-                <span className="product-card-hint">{t(`start.productHint.${p}`)}</span>
+                <span className="product-card-hint">
+                  {t(`start.productHint.${p}`)}
+                  {site && ' '}
+                  {site && <span className="product-card-range">· {widthRange(p)}</span>}
+                </span>
                 <strong className="product-card-count">{t('start.models', { count })}</strong>
                 <span className="btn btn-secondary btn-wide product-card-choose" aria-hidden="true">
                   {t('start.choose')}
                 </span>
+                {site && <ChevronRightIcon className="model-chevron" />}
               </button>
             );
           })}
@@ -114,14 +137,11 @@ export function StartScreen({
 
   const models = modelsOf(product);
   const collections = [...new Set(models.map((m) => m.bazis!.family))];
-  // "80 × 60 × 75 sm" for one size, "80–160 sm" (widths) for several
+  // Figma B7 (2026-12-05): every dimension's range, width × depth × height -
+  // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
     const s = sizeOptions(m);
-    const d = (mm: number) => toDisplay(mm, units);
-    if (sizeCount(m) === 1)
-      return `${d(s.width[0]!)} × ${d(s.depth[0]!)} × ${d(s.height[0]!)} ${unit}`;
-    const values = s.width.length > 1 ? s.width : s.height.length > 1 ? s.height : s.depth;
-    return `${d(values[0]!)}–${d(values.at(-1)!)} ${unit}`;
+    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)}\u00a0${unit}`;
   };
 
   return (
@@ -147,39 +167,54 @@ export function StartScreen({
               .map((m, i) => {
                 const name = modelName(m, lang);
                 const sizes = sizeCount(m);
+                // Figma B7: the whole card is the choice (a row with a chevron on a phone)
                 return (
-                  <section
+                  <button
+                    type="button"
                     key={m.templateId}
                     className="card model-card"
                     style={
                       { '--card-fill': MODEL_FILLS[i % MODEL_FILLS.length] } as React.CSSProperties
                     }
                     data-model={m.templateId}
+                    aria-label={`${name}: ${t('start.choose')}`}
+                    onClick={() => onPick(m.templateId)}
                   >
-                    <ModelThumbnail params={defaultParams(m)} label={name} template={m} />
-                    <div className="model-meta">
-                      <h2>{name}</h2>
+                    <ModelPicture template={m} label={name} />
+                    <span className="model-meta">
+                      <span className="model-name">{name}</span>
                       <span className="model-line">
                         <span className="model-width">{sizesLine(m)}</span>
                         {sizes > 1 && (
                           <span className="model-parts">{t('start.sizes', { count: sizes })}</span>
                         )}
                       </span>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      wide
-                      onClick={() => onPick(m.templateId)}
-                      aria-label={`${name}: ${t('start.choose')}`}
-                    >
+                    </span>
+                    <span className="btn btn-secondary btn-wide model-choose" aria-hidden="true">
                       {t('start.choose')}
-                    </Button>
-                  </section>
+                    </span>
+                    <ChevronRightIcon className="model-chevron" />
+                  </button>
                 );
               })}
           </div>
         </section>
       ))}
     </div>
+  );
+}
+
+/**
+ * Figma B7 (2026-12-05): the designer's drawing of each MODEST model (four cabinets told apart at
+ * a glance); a model without one is drawn from its geometry as before.
+ */
+function ModelPicture({ template, label }: { template: Template; label: string }) {
+  const src = MODEL_PICTURES[template.templateId];
+  if (!src)
+    return <ModelThumbnail params={defaultParams(template)} label={label} template={template} />;
+  return (
+    <span className="model-thumb model-picture" data-testid="model-thumb">
+      <img src={src} alt="" draggable={false} />
+    </span>
   );
 }

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uz } from './i18n/uz';
 import { DAFNA_CONTACT, KIOSK_KEY, isKioskDevice } from './site';
@@ -54,6 +54,27 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(staff.getAttribute('href')).toBe('/manager');
   });
 
+  it("Figma B7: the website's products and models are rows - a model's picture, the widths, a chevron", () => {
+    render(<App />);
+    const wardrobe = document.querySelector('[data-product="wardrobe"]') as HTMLElement;
+    expect(wardrobe.querySelector('img')?.getAttribute('src')).toBe(
+      '/illustrations/models/modest-wardrobe.svg',
+    );
+    expect(wardrobe.querySelector('.product-card-range')?.textContent).toBe(
+      '· eni 50\u2060–\u2060100\u00a0sm',
+    );
+    expect(wardrobe.querySelector('.model-chevron')).toBeTruthy();
+    fireEvent.click(wardrobe);
+    const thumbs = screen.getAllByTestId('model-thumb');
+    expect(thumbs.map((e) => e.querySelector('img')?.getAttribute('src'))).toEqual([
+      '/illustrations/models/modest-wardrobe.svg',
+      '/illustrations/models/modest-office.svg',
+      '/illustrations/models/modest-office-open.svg',
+      '/illustrations/models/modest-combined.svg',
+    ]);
+    expect(document.querySelector('.app')?.getAttribute('data-start')).toBe('models');
+  });
+
   it('the website: the phone step line and "Tayyor — ko\'rib chiqish"', () => {
     render(<App />);
     startWardrobe();
@@ -83,7 +104,11 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       [uz['param.decor'], 'Kashemir'],
       // founder 2026-12-05: what the compartment holds
       [uz['step.interior'], uz['option.interior.long_hang']],
-      [uz['summary.mechanisms'], 'Samet Master 18 mm — 4 ta'],
+      // founder 2026-12-05 (Figma B4): and the hanger (40 cm deep: the pull-out 350 mm)
+      [
+        uz['summary.mechanisms'],
+        'Samet Master 18 mm — 4 ta · Chiqib-kiruvchi ilgich 350\u00a0mm — 1 ta',
+      ],
     ]);
     // "Tahrirlash" goes back to the configurator; no panel there
     fireEvent.click(screen.getByTestId('review-edit'));
@@ -157,6 +182,47 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     // D-55: no staff sign-in link on a shop kiosk (its staff mode: a long press on the logo)
     expect(screen.queryByTestId('start-staff')).toBeNull();
+  });
+});
+
+describe('the website (2026-12-05): the back button goes to the previous screen, not off the site', () => {
+  const back = () =>
+    act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 30));
+    });
+  const progress = () => screen.getByTestId('step-progress').textContent ?? '';
+
+  it('steps, the models list and the products screen are history entries', async () => {
+    window.history.replaceState(null, '');
+    const before = window.history.length;
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(screen.getByRole('button', { name: uz['nav.next'] }));
+    expect(progress()).toContain(`2 / 5 · ${uz['step.interior']}`);
+    // products, models, Joy, Ichki
+    expect(window.history.length).toBe(before + 3);
+    await back();
+    expect(progress()).toContain(`1 / 5 · ${uz['step.size']}`);
+    await back();
+    // the wardrobe's models list
+    expect(
+      screen.getByRole('button', { name: `Garderob MODEST: ${uz['start.choose']}` }),
+    ).toBeTruthy();
+    await back();
+    expect(document.querySelector('.app')?.getAttribute('data-start')).toBe('products');
+  });
+
+  it('from the review: back to the configurator', async () => {
+    window.history.replaceState(null, '');
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    expect(screen.getByTestId('review-panel')).toBeTruthy();
+    await back();
+    expect(screen.queryByTestId('review-panel')).toBeNull();
+    expect(progress()).toContain(`1 / 5 · ${uz['step.size']}`);
   });
 });
 

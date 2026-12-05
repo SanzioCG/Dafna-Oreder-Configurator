@@ -3,7 +3,8 @@
  * get the final number only). Bundled by scripts/build-api.mjs into api/quote.js.
  */
 import { authOfEnv, catalogFromEnv, pricesFromEnv } from '../config';
-import { handleQuote, type QuoteDeps } from '../prices';
+import { handleQuote, QUOTE_LIMIT, type QuoteDeps } from '../prices';
+import { RateLimiter } from '../rateLimit';
 
 let deps: QuoteDeps | null = null;
 
@@ -20,6 +21,8 @@ export async function POST(request: Request): Promise<Response> {
     prices: pricesFromEnv(process.env).prices,
     auth: authOfEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
+    limiter: new RateLimiter(QUOTE_LIMIT.limit, QUOTE_LIMIT.windowMs),
+    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
   };
   return handleQuote(request, deps);
 }

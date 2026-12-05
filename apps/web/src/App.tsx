@@ -17,7 +17,7 @@ import { ConsultantModal } from './ui/ConsultantModal';
 import { nextFlow, type FlowEvent, type FlowState } from './state/flow';
 import { useConfigurator } from './state/useConfigurator';
 import { TemplateContext } from './state/templateContext';
-import { isBazis, kindOf, modelName, templateFor } from './state/models';
+import { isBazis, kindOf, modelName, templateFor, type ProductId } from './state/models';
 import { priceVisible, usePrice } from './ui/PriceTag';
 import { useOrderQuote, type OrderLine } from './state/priceSource';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
@@ -31,6 +31,7 @@ import { STAFF_EXIT_EVENT, STAFF_REQUEST_EVENT, exitStaff } from './state/staffA
 import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
 import { IdleWarning } from './ui/IdleWarning';
 import { StaffLogin } from './ui/StaffLogin';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 
 /** prefers-reduced-motion: the reveal shows its final state directly. */
 export function prefersReducedMotion(): boolean {
@@ -53,7 +54,7 @@ function Configurator({
   kiosk?: boolean;
 }) {
   // D-43: the website lays the product screen out without the 3D view
-  const [startProduct, setStartProduct] = useState<string | null>(null);
+  const [startProduct, setStartProduct] = useState<ProductId | null>(null);
   const config = useConfigurator(mode);
   const { t, lang } = useI18n();
   // PNG capture of the 3D view, taken when the application is submitted (D-5)
@@ -196,6 +197,64 @@ function Configurator({
     else setStep(next);
   };
 
+  // The website (2026-12-05): the phone's / browser's back button goes to the previous screen
+  // (step, models list, review, contact form) instead of off the site. Each screen is one history
+  // entry; a kiosk has no back button and keeps no history.
+  const navKey = `${step}|${startProduct ?? ''}|${flow === 'contact' ? 'contact' : ''}`;
+  const navKeyRef = useRef(navKey);
+  navKeyRef.current = navKey;
+  const fromHistory = useRef<string | null>(null);
+  useEffect(() => {
+    if (kiosk) return;
+    if (fromHistory.current === navKey) {
+      fromHistory.current = null;
+      return;
+    }
+    const state = (window.history.state ?? {}) as { dafna?: string };
+    if (state.dafna === navKey) return;
+    // the first screen replaces the page's own entry; every other screen is a new one
+    if (state.dafna === undefined) window.history.replaceState({ ...state, dafna: navKey }, '');
+    else window.history.pushState({ dafna: navKey }, '');
+  }, [navKey, kiosk]);
+  const onHistoryBack = useRef<(key: string) => void>(() => {});
+  onHistoryBack.current = (key: string) => {
+    const [to = 'start', product = '', contact = ''] = key.split('|');
+    const now = flowRef.current;
+    let ok = true;
+    if (now === 'submitted') ok = false;
+    else if (now === 'contact' && !contact)
+      ok = dispatch(checkoutFrom === 'cart' ? 'cancel' : 'back');
+    if (
+      ok &&
+      to !== 'review' &&
+      (flowRef.current === 'presentation' || flowRef.current === 'ready_to_confirm')
+    ) {
+      ok = dispatch('edit');
+      if (ok) setPresentation(null);
+    }
+    if (!ok) {
+      // nowhere to go back to (the application is sent): stay on this screen
+      window.history.pushState({ dafna: navKeyRef.current }, '');
+      return;
+    }
+    if (key !== navKeyRef.current) fromHistory.current = key;
+    if (to === 'review' && flowRef.current === 'configurator') {
+      present();
+      return;
+    }
+    setStartProduct((product || null) as ProductId | null);
+    setStep(to);
+  };
+  useEffect(() => {
+    if (kiosk) return;
+    const onPop = (e: PopStateEvent) => {
+      const key = (e.state as { dafna?: string } | null)?.dafna;
+      if (key !== undefined) onHistoryBack.current(key);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [kiosk]);
+
   const onRevealEvents = (events: RevealEvent[]) => {
     if (events.includes('doorsClosed')) dispatch('doorsClosed');
   };
@@ -231,70 +290,79 @@ function Configurator({
             }
           />
         )}
-        <Viewer
-          view={config.view}
-          mode={mode}
-          invalid={config.hasErrors}
-          activeStep={step}
-          selectedSection={picking ? section : null}
-          onSelectSection={selectSection}
-          selectionSeq={selectionSeq}
-          presentation={inPresentation ? presentation : null}
-          onRevealEvents={onRevealEvents}
-          captureRef={captureRef}
-          summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
-          presentSubtitle={t(presentSubtitleKey(kindOf(config.template)))}
-          mechanism={mechanismView}
-          presentationContent={
-            flow === 'ready_to_confirm' ? (
-              <div className="present-actions" data-testid="present-actions">
-                {/* D-43: the price before "Tasdiqlash" (Figma "Ko'rib chiqish") */}
-                {/* D-59: only the price of this very configuration */}
-                {price && !price.stale && priceVisible(mode, price) && !config.hasErrors && (
-                  <p className="present-price" data-testid="present-price">
-                    <span>{t('price.total')}</span>
-                    <strong>
-                      {String(Math.round(price.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
-                      {t('price.currency')}
-                    </strong>
-                  </p>
-                )}
-                {cart.length > 0 && (
-                  <p className="present-cart-note" data-testid="present-cart-note">
-                    {t('cart.note', { count: cart.length })}
-                  </p>
-                )}
-                {cart.length > 0 && orderTotal !== null && (
-                  <p className="present-price present-order" data-testid="present-order-total">
-                    <span>{t('cart.orderTotal')}</span>
-                    <strong>
-                      {String(orderTotal).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
-                      {t('price.currency')}
-                    </strong>
-                  </p>
-                )}
-                <Button
-                  variant="success"
-                  large
-                  onClick={() => {
-                    setCheckoutFrom('review');
-                    dispatch('confirm');
-                  }}
-                >
-                  {t(cart.length > 0 ? 'cart.orderAll' : 'present.confirm')}
-                </Button>
-                {canAddMore && (
-                  <Button variant="secondary" onClick={addToCart} data-testid="cart-add">
-                    {t('cart.addMore')}
-                  </Button>
-                )}
-                <Button variant="secondary" onClick={() => edit()}>
-                  {t('present.edit')}
-                </Button>
-              </div>
-            ) : null
+        {/* the website: a 3D failure (no WebGL, out of GPU memory) keeps the steps and the form */}
+        <ErrorBoundary
+          fallback={
+            <div className="viewer viewer-failed" role="note">
+              <p>{t('viewer.failed')}</p>
+            </div>
           }
-        />
+        >
+          <Viewer
+            view={config.view}
+            mode={mode}
+            invalid={config.hasErrors}
+            activeStep={step}
+            selectedSection={picking ? section : null}
+            onSelectSection={selectSection}
+            selectionSeq={selectionSeq}
+            presentation={inPresentation ? presentation : null}
+            onRevealEvents={onRevealEvents}
+            captureRef={captureRef}
+            summaryColors={summarizeParams(config.params, lang, config.template).colorsLine}
+            presentSubtitle={t(presentSubtitleKey(kindOf(config.template)))}
+            mechanism={mechanismView}
+            presentationContent={
+              flow === 'ready_to_confirm' ? (
+                <div className="present-actions" data-testid="present-actions">
+                  {/* D-43: the price before "Tasdiqlash" (Figma "Ko'rib chiqish") */}
+                  {/* D-59: only the price of this very configuration */}
+                  {price && !price.stale && priceVisible(mode, price) && !config.hasErrors && (
+                    <p className="present-price" data-testid="present-price">
+                      <span>{t('price.total')}</span>
+                      <strong>
+                        {String(Math.round(price.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
+                        {t('price.currency')}
+                      </strong>
+                    </p>
+                  )}
+                  {cart.length > 0 && (
+                    <p className="present-cart-note" data-testid="present-cart-note">
+                      {t('cart.note', { count: cart.length })}
+                    </p>
+                  )}
+                  {cart.length > 0 && orderTotal !== null && (
+                    <p className="present-price present-order" data-testid="present-order-total">
+                      <span>{t('cart.orderTotal')}</span>
+                      <strong>
+                        {String(orderTotal).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
+                        {t('price.currency')}
+                      </strong>
+                    </p>
+                  )}
+                  <Button
+                    variant="success"
+                    large
+                    onClick={() => {
+                      setCheckoutFrom('review');
+                      dispatch('confirm');
+                    }}
+                  >
+                    {t(cart.length > 0 ? 'cart.orderAll' : 'present.confirm')}
+                  </Button>
+                  {canAddMore && (
+                    <Button variant="secondary" onClick={addToCart} data-testid="cart-add">
+                      {t('cart.addMore')}
+                    </Button>
+                  )}
+                  <Button variant="secondary" onClick={() => edit()}>
+                    {t('present.edit')}
+                  </Button>
+                </div>
+              ) : null
+            }
+          />
+        </ErrorBoundary>
         {/* D-58: the review on a phone (hidden by CSS on a computer; never on a kiosk) */}
         {!kiosk && flow === 'ready_to_confirm' && (
           <ReviewPanel
@@ -335,6 +403,7 @@ function Configurator({
           onOpenCart={kiosk ? openCart : undefined}
           site={!kiosk}
           onStartProduct={setStartProduct}
+          startProduct={kiosk ? undefined : startProduct}
         />
         {cartOpen && flow === 'configurator' && (
           <CartSheet

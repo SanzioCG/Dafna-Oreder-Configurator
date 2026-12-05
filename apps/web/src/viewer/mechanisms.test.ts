@@ -6,7 +6,14 @@ import {
   wardrobeTemplate,
 } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
-import { demoProgress, drawerGroups, hingeOffsets, modelMechanisms, panelBox } from './mechanisms';
+import {
+  demoProgress,
+  drawerGroups,
+  hingeOffsets,
+  modelHangers,
+  modelMechanisms,
+  panelBox,
+} from './mechanisms';
 import { slideBars } from './Wardrobe3D';
 
 describe("founder 2026-12-01: a collection model's own mechanisms", () => {
@@ -123,5 +130,32 @@ describe('D-13 doors and drawers never pass through each other', () => {
     const { doorCoverage } = await import('./mechanisms');
     const r = generate(pedestalTemplate, defaultParams(pedestalTemplate));
     expect([...doorCoverage(r.panels).values()].flat()).toEqual([]);
+  });
+});
+
+describe('founder 2026-12-05 (Figma B4): the hanger follows the depth, shown to the customer', () => {
+  const at = (id: string, params: Record<string, number>) => {
+    const template = currentTemplate(id)!;
+    return modelHangers(generate(template, { ...defaultParams(template), ...params }), template);
+  };
+
+  it('40 / 45 / 50 cm: a pull-out hanger 350 / 400 / 450 mm; 55 / 60 cm: a rail on two holders', () => {
+    expect(at('modest-wardrobe', { width: 500, depth: 400 })).toEqual([
+      { kind: 'pullout', ref: 'hanger_pullout_350', count: 1, lengthMm: 350 },
+    ]);
+    expect(at('modest-wardrobe', { width: 500, depth: 450 })[0]?.lengthMm).toBe(400);
+    expect(at('modest-wardrobe', { width: 500, depth: 500 })[0]?.lengthMm).toBe(450);
+    const rail = at('modest-wardrobe', { width: 500, depth: 600 });
+    expect(rail).toHaveLength(1);
+    expect(rail[0]).toMatchObject({ kind: 'rail', ref: 'rail_oval_25', count: 1 });
+    // side to side inside a 50 cm cabinet
+    expect(rail[0]!.lengthMm).toBeGreaterThan(400);
+    expect(rail[0]!.lengthMm).toBeLessThan(500);
+  });
+
+  it('two hanging compartments: two of them; no hanger in a pedestal or the office cabinet', () => {
+    expect(at('modest-wardrobe', { width: 1000, depth: 600 })[0]?.count).toBe(2);
+    expect(at('modest-pedestal-3', {})).toEqual([]);
+    expect(at('modest-office', {})).toEqual([]);
   });
 });

@@ -39097,8 +39097,8 @@ var require_fontkit_umd = __commonJS({
       var reEscapeChar = /\\(\\)?/g;
       var stringToPath = function stringToPath2(string) {
         var result = [];
-        $replace(string, rePropName, function(match, number, quote, subString) {
-          result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number || match;
+        $replace(string, rePropName, function(match, number, quote2, subString) {
+          result[result.length] = quote2 ? $replace(subString, reEscapeChar, "$1") : number || match;
         });
         return result;
       };
@@ -108662,7 +108662,7 @@ var uz = {
   "contact.err.consent.required": "Rozilikni belgilang",
   "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
-  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
   "kb.next": "Keyingi",
@@ -108802,6 +108802,9 @@ var uz = {
   "summary.overall": "Umumiy o'lcham",
   "summary.sections": "{count} ta bo'lim",
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  // the website on a computer (2026-12-05): a mouse, not fingers
+  "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  "viewer.failed": "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring \u2014 ariza odatdagidek yuboriladi.",
   "viewer.reframe": "Markazlash",
   "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
   "viewer.doorsOpen": "Eshiklarni ochish",
@@ -108879,7 +108882,7 @@ var uz = {
   "c.opt.rail_drawers": "Ilish + tortmalar",
   "c.opt.empty": "Bo'sh",
   "c.hint.rail": "Ko'ylak, kostyum, palto",
-  "c.hint.shelves": "Futbolka, sviter, choyshab",
+  "c.hint.shelves": "Buklangan kiyim, sumka, quti",
   "c.hint.rail_shelf": "Ilingan kiyim va ustida javon",
   "c.hint.drawers_shelves": "Ichki kiyim, aksessuarlar",
   "c.hint.rail_drawers": "Ilingan kiyim va pastda tortmalar",
@@ -108897,8 +108900,8 @@ var uz = {
   "c.mount.side": "Yon devor",
   "c.mount.door": "Eshik",
   "c.mount.topView": "Tepadan ko'rinish",
-  "c.hint.long_hang": "Palto, plash, uzun ko'ylak",
-  "c.hint.short_hang": "Ko'ylak, pidjak; pastda javonlar",
+  "c.hint.long_hang": "Palto, ko'ylak, kostyum",
+  "c.hint.short_hang": "Ko'ylak, shim va buklangan kiyim",
   "c.hint.short_hang_drawers": "Ilinadigan kiyim, pastda tortmalar",
   "c.hint.empty": "O'zingiz to'ldirasiz",
   "c.param.doors": "Eshiklar",
@@ -108927,6 +108930,16 @@ var uz = {
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
+  "hw.bazis.count.slide.one": "{count} juft",
+  "hw.bazis.count.slide.few": "{count} juft",
+  "hw.bazis.count.slide.many": "{count} juft",
+  // founder 2026-12-05 (Figma B4): the hanger follows the depth
+  "hw.bazis.hanger": "Kiyim ilgichi",
+  "hw.hanger.pullout": "Chiqib-kiruvchi ilgich {length}\xA0mm",
+  "hw.hanger.pullout.hint": "Chuqurligi {depth} sm shkaf uchun",
+  "hw.hanger.rail": "Truba, flanetsli",
+  "hw.hanger.rail.hint": "Ikki uchida flanets bilan",
+  "hw.hanger.length": "{length} sm",
   "summary.mechanisms": "Mexanizmlar",
   "hw.demo.hinge": "Yopilishini ko'rish",
   "hw.demo.slide": "Yopilishini ko'rish",
@@ -109007,28 +109020,42 @@ var uz = {
   "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   "start.staffLogin": "Staff",
-  "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
+  "start.productHint.wardrobe": "Kiyim va ofis uchun",
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
-  "start.productHint.desk": "Ish va yozuv stoli",
+  "start.productHint.pedestal": "Stol ostiga",
+  "start.productHint.desk": "Yozuv va ish stoli",
   "start.models": "{count} ta tayyor model",
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
-  "start.sizes": "{count} ta o'lcham",
+  "start.sizes": "{count} xil o'lcham",
+  // Figma B7: the plural forms (Russian needs them; Uzbek has one)
+  "start.sizes.one": "{count} xil o'lcham",
+  "start.sizes.few": "{count} xil o'lcham",
+  "start.sizes.many": "{count} xil o'lcham",
   "step.size.title.bazis": "O'lchamni tanlang",
   "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
   "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
   "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
   "c.partFillNamed": "{part}: ichida nima?",
-  "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini",
-  "step.interior.hint.bazisDrawers": "Nechta tortma bo'lsin?",
+  "c.partFillOne": "Shkaf ichida nima?",
+  "step.interior.title.drawers": "Nechta tortma kerak?",
+  "c.drawers": "{count} tortma",
+  "c.drawers.one": "{count} tortma",
+  "c.drawers.few": "{count} tortma",
+  "c.drawers.many": "{count} tortma",
+  "c.drawers.hint.2": "Katta narsalar uchun",
+  "c.drawers.hint.3": "Eng ko'p tanlanadi",
+  "c.drawers.hint.4": "Mayda narsalar uchun",
+  "step.interior.hint.bazis": "Qismni sxemada yoki 3D'da bosing.",
+  "step.interior.hint.bazisDrawers": "Tortmalar bir xil balandlikda bo'ladi.",
   "c.partLeft": "Chap qism",
   "c.partRight": "O'ng qism",
   "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
   "summary.model": "Model",
   "param.decor": "Rang",
+  "start.widthRange": "eni {range}",
   "start.products": "Mahsulotlar",
   "start.title.wardrobe": "Shkafingizni tanlang",
   "start.title.pedestal": "Tumbani tanlang",
@@ -109824,6 +109851,41 @@ var GoogleSheetsCatalogStore = class {
 var MAX_ORDER_ITEMS = 5;
 var MAX_QUANTITY = 10;
 
+// server/rateLimit.ts
+function clientIp(req) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
+}
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t2 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t2);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t2);
+    return true;
+  }
+  prune(t2) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
@@ -110012,6 +110074,7 @@ var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var MAX_BODY = 2e4;
 var MAX_ORDER_BODY = 1e5;
 function templateOf(templateId, templateVersion) {
@@ -110033,6 +110096,16 @@ function orderItems(raw) {
 }
 async function handleQuote(req, deps2) {
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
+  if (deps2.limiter && !deps2.limiter.take(clientIp(req)))
+    return json(429, { error: { code: "rate_limited" } });
+  try {
+    return await quote(req, deps2);
+  } catch (e) {
+    deps2.log?.("quote_failed", { message: e instanceof Error ? e.message : String(e) });
+    return json(503, { error: { code: "quote_failed" } });
+  }
+}
+async function quote(req, deps2) {
   let body;
   try {
     const text = await req.text();
@@ -110053,7 +110126,7 @@ async function handleQuote(req, deps2) {
     await deps2.catalog?.get();
     const { list: list2 } = await deps2.prices.get();
     const order = priceOrder(items, list2);
-    const quote2 = {
+    const quote3 = {
       total: order.total,
       alone: order.alone,
       currency: order.currency,
@@ -110062,13 +110135,13 @@ async function handleQuote(req, deps2) {
       items: order.items.map((i) => ({ total: i.total, alone: i.alone }))
     };
     if (await office())
-      quote2.boards = order.boards.map((b) => ({
+      quote3.boards = order.boards.map((b) => ({
         material: b.material,
         sheets: b.sheets,
         apart: b.apart,
         utilization: b.utilization
       }));
-    return json(200, quote2);
+    return json(200, quote3);
   }
   const template = templateOf(body.templateId, body.templateVersion);
   if (!template || typeof body.params !== "object" || body.params === null)
@@ -110086,50 +110159,19 @@ async function handleQuote(req, deps2) {
     // D-48: the raskroy (used when the list bills boards by the whole sheet)
     sheetCounts(result, list, catalog)
   );
-  const quote = {
+  const quote2 = {
     total: price.total,
     currency: price.currency,
     demo: price.demo,
     priceListVersion: price.priceListVersion
   };
-  if (await office()) quote.breakdown = price;
-  return json(200, quote);
+  if (await office()) quote2.breakdown = price;
+  return json(200, quote2);
 }
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t2);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
-    return true;
-  }
-  prune(t2) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
@@ -110188,7 +110230,9 @@ async function POST(request) {
   deps ??= {
     prices: pricesFromEnv(process.env).prices,
     auth: authOfEnv(process.env),
-    catalog: catalogFromEnv(process.env).catalog
+    catalog: catalogFromEnv(process.env).catalog,
+    limiter: new RateLimiter(QUOTE_LIMIT.limit, QUOTE_LIMIT.windowMs),
+    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
   };
   return handleQuote(request, deps);
 }

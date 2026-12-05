@@ -108667,7 +108667,7 @@ var ru = {
   "contact.err.consent.required": "\u041E\u0442\u043C\u0435\u0442\u044C\u0442\u0435 \u0441\u043E\u0433\u043B\u0430\u0441\u0438\u0435",
   "contact.fail.network": "\u041D\u0435\u0442 \u0441\u0432\u044F\u0437\u0438 \u0441 \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442\u043E\u043C. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
   "contact.fail.timeout": "\u0421\u0435\u0440\u0432\u0435\u0440 \u043D\u0435 \u043E\u0442\u0432\u0435\u0442\u0438\u043B. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437.",
-  "contact.fail.rate_limited": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u043F\u043E\u043F\u044B\u0442\u043E\u043A. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 \u043C\u0438\u043D\u0443\u0442\u0443.",
+  "contact.fail.rate_limited": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E \u043F\u043E\u043F\u044B\u0442\u043E\u043A. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u043F\u043E\u0437\u0436\u0435 \u0438\u043B\u0438 \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043D\u0430\u043C.",
   "contact.fail.invalid_configuration": "\u0412 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0435\u0441\u0442\u044C \u043E\u0448\u0438\u0431\u043A\u0430. \u0412\u0435\u0440\u043D\u0438\u0442\u0435\u0441\u044C \u043A \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u0438 \u0438 \u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0435\u0451.",
   "contact.fail.generic": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443. \u041F\u043E\u043F\u0440\u043E\u0431\u0443\u0439\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u0438\u043B\u0438 \u043F\u043E\u0437\u043E\u0432\u0438\u0442\u0435 \u043A\u043E\u043D\u0441\u0443\u043B\u044C\u0442\u0430\u043D\u0442\u0430.",
   "kb.next": "\u0414\u0430\u043B\u0435\u0435",
@@ -108802,6 +108802,8 @@ var ru = {
   "summary.overall": "\u0413\u0430\u0431\u0430\u0440\u0438\u0442\u044B",
   "summary.sections": "\u0421\u0435\u043A\u0446\u0438\u0439: {count}",
   "viewer.hint": "\u041E\u0434\u0438\u043D \u043F\u0430\u043B\u0435\u0446 \u2014 \u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \xB7 \u0414\u0432\u0430 \u043F\u0430\u043B\u044C\u0446\u0430 \u2014 \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \xB7 \u0414\u0432\u043E\u0439\u043D\u043E\u0435 \u043A\u0430\u0441\u0430\u043D\u0438\u0435 \u2014 \u0446\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "viewer.hint.mouse": "\u041C\u044B\u0448\u044C \u2014 \u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \xB7 \u041A\u043E\u043B\u0435\u0441\u043E \u2014 \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \xB7 \u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u2014 \u0446\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
+  "viewer.failed": "\u041D\u0430 \u044D\u0442\u043E\u043C \u0443\u0441\u0442\u0440\u043E\u0439\u0441\u0442\u0432\u0435 3D-\u0432\u0438\u0434 \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u043B\u0441\u044F. \u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0430\u0439\u0442\u0435 \u0432\u044B\u0431\u043E\u0440 \u2014 \u0437\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u0441\u044F \u043A\u0430\u043A \u043E\u0431\u044B\u0447\u043D\u043E.",
   "viewer.reframe": "\u0426\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
   "viewer.invalid": "\u041C\u043E\u0434\u0435\u043B\u044C \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0430 \u2014 \u0438\u0441\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B",
   "viewer.doorsOpen": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u0432\u0435\u0440\u0438",
@@ -108879,7 +108881,7 @@ var ru = {
   "c.opt.rail_drawers": "\u041F\u043B\u0435\u0447\u0438\u043A\u0438 + \u044F\u0449\u0438\u043A\u0438",
   "c.opt.empty": "\u041F\u0443\u0441\u0442\u043E",
   "c.hint.rail": "\u0420\u0443\u0431\u0430\u0448\u043A\u0438, \u043A\u043E\u0441\u0442\u044E\u043C\u044B, \u043F\u0430\u043B\u044C\u0442\u043E",
-  "c.hint.shelves": "\u0424\u0443\u0442\u0431\u043E\u043B\u043A\u0438, \u0441\u0432\u0438\u0442\u0435\u0440\u0430, \u0431\u0435\u043B\u044C\u0451",
+  "c.hint.shelves": "\u0421\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435 \u0432\u0435\u0449\u0438, \u0441\u0443\u043C\u043A\u0438, \u043A\u043E\u0440\u043E\u0431\u043A\u0438",
   "c.hint.rail_shelf": "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0438 \u043F\u043E\u043B\u043A\u0430 \u0441\u0432\u0435\u0440\u0445\u0443",
   "c.hint.drawers_shelves": "\u0411\u0435\u043B\u044C\u0451, \u0430\u043A\u0441\u0435\u0441\u0441\u0443\u0430\u0440\u044B",
   "c.hint.rail_drawers": "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0438 \u044F\u0449\u0438\u043A\u0438 \u0441\u043D\u0438\u0437\u0443",
@@ -108897,8 +108899,8 @@ var ru = {
   "c.mount.side": "\u0411\u043E\u043A\u043E\u0432\u0438\u043D\u0430",
   "c.mount.door": "\u0414\u0432\u0435\u0440\u044C",
   "c.mount.topView": "\u0412\u0438\u0434 \u0441\u0432\u0435\u0440\u0445\u0443",
-  "c.hint.long_hang": "\u041F\u0430\u043B\u044C\u0442\u043E, \u043F\u043B\u0430\u0449\u0438, \u043F\u043B\u0430\u0442\u044C\u044F",
-  "c.hint.short_hang": "\u0420\u0443\u0431\u0430\u0448\u043A\u0438, \u043F\u0438\u0434\u0436\u0430\u043A\u0438; \u0432\u043D\u0438\u0437\u0443 \u043F\u043E\u043B\u043A\u0438",
+  "c.hint.long_hang": "\u041F\u0430\u043B\u044C\u0442\u043E, \u043F\u043B\u0430\u0442\u044C\u044F, \u043A\u043E\u0441\u0442\u044E\u043C\u044B",
+  "c.hint.short_hang": "\u0420\u0443\u0431\u0430\u0448\u043A\u0438, \u0431\u0440\u044E\u043A\u0438 \u0438 \u0441\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0435 \u0432\u0435\u0449\u0438",
   "c.hint.short_hang_drawers": "\u041D\u0430 \u0432\u0435\u0448\u0430\u043B\u043A\u0430\u0445, \u0432\u043D\u0438\u0437\u0443 \u044F\u0449\u0438\u043A\u0438",
   "c.hint.empty": "\u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u0441\u0430\u043C\u0438",
   "c.param.doors": "\u0414\u0432\u0435\u0440\u0438",
@@ -108927,6 +108929,15 @@ var ru = {
   "hw.bazis.slide": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u044F\u0449\u0438\u043A\u043E\u0432",
   "hw.bazis.count.hinge": "{count} \u0448\u0442.",
   "hw.bazis.count.slide": "{count} \u043F\u0430\u0440",
+  "hw.bazis.count.slide.one": "{count} \u043F\u0430\u0440\u0430",
+  "hw.bazis.count.slide.few": "{count} \u043F\u0430\u0440\u044B",
+  "hw.bazis.count.slide.many": "{count} \u043F\u0430\u0440",
+  "hw.bazis.hanger": "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B",
+  "hw.hanger.pullout": "\u0412\u044B\u0434\u0432\u0438\u0436\u043D\u0430\u044F \u0432\u0435\u0448\u0430\u043B\u043A\u0430 {length}\xA0\u043C\u043C",
+  "hw.hanger.pullout.hint": "\u0414\u043B\u044F \u0448\u043A\u0430\u0444\u0430 \u0433\u043B\u0443\u0431\u0438\u043D\u043E\u0439 {depth} \u0441\u043C",
+  "hw.hanger.rail": "\u0422\u0440\u0443\u0431\u0430 \u0441 \u0444\u043B\u0430\u043D\u0446\u0430\u043C\u0438",
+  "hw.hanger.rail.hint": "\u0424\u043B\u0430\u043D\u0446\u044B \u0441 \u0434\u0432\u0443\u0445 \u043A\u043E\u043D\u0446\u043E\u0432",
+  "hw.hanger.length": "{length} \u0441\u043C",
   "summary.mechanisms": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B",
   "hw.demo.hinge": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435",
   "hw.demo.slide": "\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435",
@@ -108984,28 +108995,41 @@ var ru = {
   "start.whatTitle": "\u0427\u0442\u043E \u0432\u044B \u0445\u043E\u0442\u0438\u0442\u0435 \u0437\u0430\u043A\u0430\u0437\u0430\u0442\u044C?",
   "start.whatHint": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u0435 \u2014 \u0437\u0430\u0442\u0435\u043C \u043F\u043E\u044F\u0432\u044F\u0442\u0441\u044F \u0433\u043E\u0442\u043E\u0432\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438.",
   "start.staffLogin": "Staff",
-  "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B, \u043F\u043E\u043B\u043E\u043A \u0438 \u044F\u0449\u0438\u043A\u043E\u0432",
+  "start.productHint.wardrobe": "\u0414\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B \u0438 \u043E\u0444\u0438\u0441\u0430",
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B, \u0441 \u044F\u0449\u0438\u043A\u0430\u043C\u0438 \u0438 \u0434\u0432\u0435\u0440\u0446\u0435\u0439",
-  "start.productHint.desk": "\u0420\u0430\u0431\u043E\u0447\u0438\u0439 \u0438 \u043F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0439 \u0441\u0442\u043E\u043B",
+  "start.productHint.pedestal": "\u041F\u043E\u0434 \u0441\u0442\u043E\u043B",
+  "start.productHint.desk": "\u041F\u0438\u0441\u044C\u043C\u0435\u043D\u043D\u044B\u0435 \u0438 \u0440\u0430\u0431\u043E\u0447\u0438\u0435",
   "start.models": "\u0413\u043E\u0442\u043E\u0432\u044B\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439: {count}",
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
   "start.collection": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F {name}",
-  "start.sizes": "\u0420\u0430\u0437\u043C\u0435\u0440\u043E\u0432: {count}",
+  "start.sizes": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
+  "start.sizes.one": "{count} \u0440\u0430\u0437\u043C\u0435\u0440",
+  "start.sizes.few": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
+  "start.sizes.many": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u0432",
   "step.size.title.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440",
   "step.size.hint.bazis": "\u0412\u043D\u0435\u0448\u043D\u0438\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B: \u0448\u0438\u0440\u0438\u043D\u0430, \u0433\u043B\u0443\u0431\u0438\u043D\u0430, \u0432\u044B\u0441\u043E\u0442\u0430. 3D \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0440\u0430\u0437\u0443.",
   "c.hint.post": "\u041F\u043E\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435 \u0431\u0443\u0434\u0435\u0442 \u0440\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0439\u043A\u0430",
   "c.hint.twoLeaves": "\u0414\u0432\u0435\u0440\u044C \u0431\u0443\u0434\u0435\u0442 \u0434\u0432\u0443\u0441\u0442\u0432\u043E\u0440\u0447\u0430\u0442\u043E\u0439",
   "c.hint.pullOut": "\u041E\u0434\u0435\u0436\u0434\u0430 \u0432\u0438\u0441\u0438\u0442 \u043D\u0430 \u0432\u044B\u0434\u0432\u0438\u0436\u043D\u043E\u0439 \u0448\u0442\u0430\u043D\u0433\u0435",
   "c.partFillNamed": "{part}: \u0447\u0442\u043E \u0432\u043D\u0443\u0442\u0440\u0438?",
-  "step.interior.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0447\u0430\u0441\u0442\u044C (\u0438\u043B\u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u043C\u043E\u0434\u0435\u043B\u044C), \u0437\u0430\u0442\u0435\u043C \u0447\u0442\u043E \u0432 \u043D\u0435\u0439 \u0431\u0443\u0434\u0435\u0442",
-  "step.interior.hint.bazisDrawers": "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u044F\u0449\u0438\u043A\u043E\u0432?",
+  "c.partFillOne": "\u0427\u0442\u043E \u0432\u043D\u0443\u0442\u0440\u0438 \u0448\u043A\u0430\u0444\u0430?",
+  "step.interior.title.drawers": "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043D\u0443\u0436\u043D\u043E \u044F\u0449\u0438\u043A\u043E\u0432?",
+  "c.drawers": "{count} \u044F\u0449\u0438\u043A\u0430",
+  "c.drawers.one": "{count} \u044F\u0449\u0438\u043A",
+  "c.drawers.few": "{count} \u044F\u0449\u0438\u043A\u0430",
+  "c.drawers.many": "{count} \u044F\u0449\u0438\u043A\u043E\u0432",
+  "c.drawers.hint.2": "\u0414\u043B\u044F \u043A\u0440\u0443\u043F\u043D\u044B\u0445 \u0432\u0435\u0449\u0435\u0439",
+  "c.drawers.hint.3": "\u0412\u044B\u0431\u0438\u0440\u0430\u044E\u0442 \u0447\u0430\u0449\u0435 \u0432\u0441\u0435\u0433\u043E",
+  "c.drawers.hint.4": "\u0414\u043B\u044F \u043C\u0435\u043B\u043E\u0447\u0435\u0439",
+  "step.interior.hint.bazis": "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043D\u0430 \u0447\u0430\u0441\u0442\u044C \u043D\u0430 \u0441\u0445\u0435\u043C\u0435 \u0438\u043B\u0438 \u0432 3D.",
+  "step.interior.hint.bazisDrawers": "\u042F\u0449\u0438\u043A\u0438 \u043E\u0434\u0438\u043D\u0430\u043A\u043E\u0432\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u044B.",
   "c.partLeft": "\u041B\u0435\u0432\u0430\u044F \u0447\u0430\u0441\u0442\u044C",
   "c.partRight": "\u041F\u0440\u0430\u0432\u0430\u044F \u0447\u0430\u0441\u0442\u044C",
   "step.color.hint.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0438\u0437 \u0446\u0432\u0435\u0442\u043E\u0432 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 {name}",
   "summary.model": "\u041C\u043E\u0434\u0435\u043B\u044C",
   "param.decor": "\u0426\u0432\u0435\u0442",
+  "start.widthRange": "\u0448\u0438\u0440\u0438\u043D\u0430 {range}",
   "start.products": "\u0418\u0437\u0434\u0435\u043B\u0438\u044F",
   // D-25: cart (several products in one order)
   "cart.button": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
@@ -109168,7 +109192,7 @@ var uz = {
   "contact.err.consent.required": "Rozilikni belgilang",
   "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
   "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
-  "contact.fail.rate_limited": "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
   "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
   "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
   "kb.next": "Keyingi",
@@ -109308,6 +109332,9 @@ var uz = {
   "summary.overall": "Umumiy o'lcham",
   "summary.sections": "{count} ta bo'lim",
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  // the website on a computer (2026-12-05): a mouse, not fingers
+  "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  "viewer.failed": "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring \u2014 ariza odatdagidek yuboriladi.",
   "viewer.reframe": "Markazlash",
   "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
   "viewer.doorsOpen": "Eshiklarni ochish",
@@ -109385,7 +109412,7 @@ var uz = {
   "c.opt.rail_drawers": "Ilish + tortmalar",
   "c.opt.empty": "Bo'sh",
   "c.hint.rail": "Ko'ylak, kostyum, palto",
-  "c.hint.shelves": "Futbolka, sviter, choyshab",
+  "c.hint.shelves": "Buklangan kiyim, sumka, quti",
   "c.hint.rail_shelf": "Ilingan kiyim va ustida javon",
   "c.hint.drawers_shelves": "Ichki kiyim, aksessuarlar",
   "c.hint.rail_drawers": "Ilingan kiyim va pastda tortmalar",
@@ -109403,8 +109430,8 @@ var uz = {
   "c.mount.side": "Yon devor",
   "c.mount.door": "Eshik",
   "c.mount.topView": "Tepadan ko'rinish",
-  "c.hint.long_hang": "Palto, plash, uzun ko'ylak",
-  "c.hint.short_hang": "Ko'ylak, pidjak; pastda javonlar",
+  "c.hint.long_hang": "Palto, ko'ylak, kostyum",
+  "c.hint.short_hang": "Ko'ylak, shim va buklangan kiyim",
   "c.hint.short_hang_drawers": "Ilinadigan kiyim, pastda tortmalar",
   "c.hint.empty": "O'zingiz to'ldirasiz",
   "c.param.doors": "Eshiklar",
@@ -109433,6 +109460,16 @@ var uz = {
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
+  "hw.bazis.count.slide.one": "{count} juft",
+  "hw.bazis.count.slide.few": "{count} juft",
+  "hw.bazis.count.slide.many": "{count} juft",
+  // founder 2026-12-05 (Figma B4): the hanger follows the depth
+  "hw.bazis.hanger": "Kiyim ilgichi",
+  "hw.hanger.pullout": "Chiqib-kiruvchi ilgich {length}\xA0mm",
+  "hw.hanger.pullout.hint": "Chuqurligi {depth} sm shkaf uchun",
+  "hw.hanger.rail": "Truba, flanetsli",
+  "hw.hanger.rail.hint": "Ikki uchida flanets bilan",
+  "hw.hanger.length": "{length} sm",
   "summary.mechanisms": "Mexanizmlar",
   "hw.demo.hinge": "Yopilishini ko'rish",
   "hw.demo.slide": "Yopilishini ko'rish",
@@ -109513,28 +109550,42 @@ var uz = {
   "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
   // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
   "start.staffLogin": "Staff",
-  "start.productHint.wardrobe": "Kiyim, javon va tortmalar uchun",
+  "start.productHint.wardrobe": "Kiyim va ofis uchun",
   // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
-  "start.productHint.pedestal": "Stol ostiga, tortmali va eshikli",
-  "start.productHint.desk": "Ish va yozuv stoli",
+  "start.productHint.pedestal": "Stol ostiga",
+  "start.productHint.desk": "Yozuv va ish stoli",
   "start.models": "{count} ta tayyor model",
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
-  "start.sizes": "{count} ta o'lcham",
+  "start.sizes": "{count} xil o'lcham",
+  // Figma B7: the plural forms (Russian needs them; Uzbek has one)
+  "start.sizes.one": "{count} xil o'lcham",
+  "start.sizes.few": "{count} xil o'lcham",
+  "start.sizes.many": "{count} xil o'lcham",
   "step.size.title.bazis": "O'lchamni tanlang",
   "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
   "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
   "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
   "c.partFillNamed": "{part}: ichida nima?",
-  "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini",
-  "step.interior.hint.bazisDrawers": "Nechta tortma bo'lsin?",
+  "c.partFillOne": "Shkaf ichida nima?",
+  "step.interior.title.drawers": "Nechta tortma kerak?",
+  "c.drawers": "{count} tortma",
+  "c.drawers.one": "{count} tortma",
+  "c.drawers.few": "{count} tortma",
+  "c.drawers.many": "{count} tortma",
+  "c.drawers.hint.2": "Katta narsalar uchun",
+  "c.drawers.hint.3": "Eng ko'p tanlanadi",
+  "c.drawers.hint.4": "Mayda narsalar uchun",
+  "step.interior.hint.bazis": "Qismni sxemada yoki 3D'da bosing.",
+  "step.interior.hint.bazisDrawers": "Tortmalar bir xil balandlikda bo'ladi.",
   "c.partLeft": "Chap qism",
   "c.partRight": "O'ng qism",
   "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
   "summary.model": "Model",
   "param.decor": "Rang",
+  "start.widthRange": "eni {range}",
   "start.products": "Mahsulotlar",
   "start.title.wardrobe": "Shkafingizni tanlang",
   "start.title.pedestal": "Tumbani tanlang",
@@ -109608,9 +109659,15 @@ var uz = {
 
 // src/i18n/translate.ts
 var DICTS = { uz, ru };
+function pluralKey(lang, key, dict, count) {
+  if (typeof count !== "number") return key;
+  const form = `${key}.${new Intl.PluralRules(lang).select(count)}`;
+  return form in dict ? form : key;
+}
 function translate(lang, key, values) {
   const dict = DICTS[lang];
-  const template = dict[key] ?? uz[key] ?? key;
+  const k = pluralKey(lang, key, dict, values?.count);
+  const template = dict[k] ?? uz[k] ?? key;
   if (!values) return template;
   return template.replace(/\{(\w+)\}/g, (match, name) => {
     const v = values[name];
@@ -111877,6 +111934,41 @@ var GoogleSheetsCatalogStore = class {
 var MAX_ORDER_ITEMS = 5;
 var MAX_QUANTITY = 10;
 
+// server/rateLimit.ts
+function clientIp(req) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
+}
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t4 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t4 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t4);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t4);
+    return true;
+  }
+  prune(t4) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t4 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
 // server/staffAuth.ts
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
@@ -111909,38 +112001,8 @@ var CachedPrices = class {
     this.cached = { list: bySheets(list), updatedAt, at: this.now() };
   }
 };
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t4 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t4 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t4);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t4);
-    return true;
-  }
-  prune(t4) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t4 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/telegram.ts
 var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -112308,10 +112370,6 @@ var json = (status, body) => new Response(JSON.stringify(body), {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 var fail = (status, code, extra = {}) => json(status, { error: { code, ...extra } });
-function clientIp(req) {
-  const fwd = req.headers.get("x-forwarded-for");
-  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
-}
 var isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 function decodeRender(value) {
   if (value === void 0 || value === null || value === "") return void 0;

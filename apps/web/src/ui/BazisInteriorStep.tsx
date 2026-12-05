@@ -4,8 +4,10 @@ import type { Mode } from '../mode';
 import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { SizeChips } from './BazisSizeStep';
-import { PresetIcon } from './icons';
-import { SelectionGrid } from './SelectionGrid';
+import { DrawersIcon, InteriorIcon } from './interiorIcons';
+import { InteriorSchema, PedestalSchema } from './InteriorSchema';
+import { blockingIssue } from './optionAvailability';
+import { customerReason } from './plainText';
 
 interface BazisInteriorStepProps {
   mode: Mode;
@@ -35,7 +37,8 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
   // founder 2026-12-05 ("polkalar sonini cheklash kerak, ko'paytirsa ham ishlamayapti"): the count
   // is the shelves of a "Javonlar" compartment - shown only while one holds shelves (short clothes
   // keep their own shelves under the hanging zone)
-  const withShelves = sections.some((s) => s.preset === 'shelves');
+  // Figma B1: the count belongs to the selected "Javonlar" compartment
+  const withShelves = sections[sel]?.preset === 'shelves';
   const counter = (key: 'shelves' | 'drawers', labelKey: string) => {
     const d = config.template.parameters.find((p) => p.key === key && p.uiStep === 'interior');
     const values = optionsOf(config.template, key);
@@ -59,32 +62,47 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
   };
   const partLabel = (i: number) =>
     count === 2 ? t(i === 0 ? 'c.partLeft' : 'c.partRight') : String(i + 1);
+  const heightMm = Number(config.params.height ?? 2200);
+  // Figma B1: a pedestal's drawers as rows with a drawing of each (not count chips)
+  const drawersDef = config.template.parameters.find(
+    (p) => p.key === 'drawers' && p.uiStep === 'interior',
+  );
+  const drawerValues = drawersDef ? optionsOf(config.template, 'drawers') : [];
+  const drawers = Number(config.params.drawers ?? drawersDef?.default ?? 3);
+  const withDrawers = !def && drawersDef !== undefined && drawerValues.length > 1;
 
   return (
     <section className="card step-card" data-step="interior" data-card="interior">
       <div className="card-head">
-        <h2>{t(def ? 'step.interior.title' : 'step.interior.title.pedestal')}</h2>
+        <h2>
+          {t(
+            def
+              ? 'step.interior.title'
+              : withDrawers
+                ? 'step.interior.title.drawers'
+                : 'step.interior.title.pedestal',
+          )}
+        </h2>
         <p className="muted">
           {t(def ? 'step.interior.hint.bazis' : 'step.interior.hint.bazisDrawers')}
         </p>
       </div>
 
-      {def && count > 1 && (
-        <div className="param" data-testid="bazis-parts">
-          <span className="param-label">{t('c.part')}</span>
-          <SelectionGrid
-            options={sections.map((_, i) => i)}
-            value={sel}
-            onChange={onSelect}
-            label={partLabel}
-            ariaLabel={t('c.part')}
-          />
-        </div>
+      {/* Figma B1: the schema - each compartment drawn with what it holds, tapped to pick it */}
+      {def && count > 0 && (
+        <InteriorSchema
+          sections={sections}
+          selected={sel}
+          onSelect={onSelect}
+          heightMm={heightMm}
+          partLabel={partLabel}
+        />
       )}
+      {withDrawers && <PedestalSchema drawers={drawers} />}
 
-      {def && value && count > 1 && (
+      {def && value && (
         <p className="param-label" data-testid="bazis-part-title">
-          {t('c.partFillNamed', { part: partLabel(sel) })}
+          {count > 1 ? t('c.partFillNamed', { part: partLabel(sel) }) : t('c.partFillOne')}
         </p>
       )}
       {def && value && (
@@ -107,12 +125,13 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
                 onClick={() => config.setParam(def.key, o)}
               >
                 <span className="icon-badge option-badge">
-                  <PresetIcon preset={o as InteriorPreset} />
+                  <InteriorIcon preset={o as InteriorPreset} />
                 </span>
                 <span className="option-text">
                   <span className="option-title">{t(`option.interior.${o}`)}</span>
                   <span className="option-hint">{t(`c.hint.${o}`)}</span>
                 </span>
+                <span className="option-radio" aria-hidden="true" />
               </button>
             );
           })}
@@ -120,7 +139,51 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
       )}
 
       {withShelves && counter('shelves', 'param.shelfCount')}
-      {counter('drawers', 'param.drawerCount')}
+      {withDrawers && drawersDef ? (
+        <div
+          className="option-list"
+          role="radiogroup"
+          aria-label={t('param.drawerCount')}
+          data-testid="bazis-drawers"
+        >
+          {drawerValues.map((v) => {
+            const active = v === drawers;
+            const code = active
+              ? null
+              : blockingIssue(drawersDef, v, config.params, mode, config.template);
+            const hintKey = `c.drawers.hint.${v}`;
+            const hint = t(hintKey);
+            return (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={t('c.drawers', { count: v })}
+                disabled={code !== null}
+                data-value={v}
+                className={active ? 'option-row active' : 'option-row'}
+                onClick={() => config.setParam(drawersDef.key, v)}
+              >
+                <span className="icon-badge option-badge">
+                  <DrawersIcon count={v} />
+                </span>
+                <span className="option-text">
+                  <span className="option-title">{t('c.drawers', { count: v })}</span>
+                  {code ? (
+                    <span className="option-hint option-reason">{customerReason(t, code)}</span>
+                  ) : (
+                    hint !== hintKey && <span className="option-hint">{hint}</span>
+                  )}
+                </span>
+                <span className="option-radio" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        counter('drawers', 'param.drawerCount')
+      )}
 
       {staff && sections[sel] && (
         <p className="param-note" data-testid="interior-details">

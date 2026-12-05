@@ -76,6 +76,11 @@ interface RevealUi {
 }
 
 const REVEAL_IDLE: RevealUi = { running: false, title: false, doorsClosed: false };
+/** the website on a computer (2026-12-05): a mouse and a wheel, not fingers */
+const FINE_POINTER =
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /**
  * Detects a double tap (touch or mouse) without interfering with orbit gestures, and tracks
@@ -469,7 +474,9 @@ export function Viewer({
           {t('viewer.reframe')}
         </button>
       </div>
-      {!presenting && <p className="viewer-hint">{t('viewer.hint')}</p>}
+      {!presenting && (
+        <p className="viewer-hint">{t(FINE_POINTER ? 'viewer.hint.mouse' : 'viewer.hint')}</p>
+      )}
       {invalid && (
         <div className="viewer-stale" role="alert">
           <StatusMessage tone="error" role="note" className="viewer-invalid">

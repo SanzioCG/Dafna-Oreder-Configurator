@@ -91,11 +91,8 @@ const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 function renderApp(model = 'modest-wardrobe', product = 'wardrobe') {
   const r = render(<App />);
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement);
-  fireEvent.click(
-    within(document.querySelector(`[data-model="${model}"]`) as HTMLElement).getByRole('button', {
-      name: new RegExp(uz['start.choose']),
-    }),
-  );
+  // Figma B7: the whole model card is the button
+  fireEvent.click(document.querySelector(`[data-model="${model}"]`) as HTMLElement);
   return r;
 }
 
@@ -158,24 +155,28 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
     expect(screen.getByRole('heading', { name: 'MODEST kolleksiyasi' })).toBeTruthy();
     expect(screen.getAllByTestId('model-thumb')).toHaveLength(4);
-    expect([...document.querySelectorAll('.model-meta h2')].map((e) => e.textContent)).toEqual([
+    expect([...document.querySelectorAll('.model-name')].map((e) => e.textContent)).toEqual([
       'Garderob MODEST',
       'Ofis shkafi MODEST',
       'Ofis shkafi MODEST, ochiq tepa',
       'Kombinatsiyalangan shkaf MODEST',
     ]);
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
-    expect([...document.querySelectorAll('.model-width')].map((e) => e.textContent)).toEqual([
-      '50–100 sm',
-      '50–100 sm',
-      '50–100 sm',
-      '80–100 sm',
+    const widths = [...document.querySelectorAll('.model-width')].map((e) => e.textContent!);
+    // Figma B7: a range never breaks after "–" nor before its unit
+    expect(widths[0]).toBe('50\u2060–\u2060100 × 40\u2060–\u206060 × 150\u2060–\u2060220\u00a0sm');
+    expect(widths.map((w) => w.replace(/\u2060/g, '').replace(/\u00a0/g, ' '))).toEqual([
+      // Figma B7: every dimension's range
+      '50–100 × 40–60 × 150–220 sm',
+      '50–100 × 40–60 × 150–220 sm',
+      '50–100 × 40–60 × 150–220 sm',
+      '80–100 × 40–60 × 150–220 sm',
     ]);
     expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
-      "240 ta o'lcham",
-      "240 ta o'lcham",
-      "240 ta o'lcham",
-      "120 ta o'lcham",
+      "240 xil o'lcham",
+      "240 xil o'lcham",
+      "240 xil o'lcham",
+      "120 xil o'lcham",
     ]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
@@ -196,7 +197,7 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     render(<App />);
     expect(screen.getByTestId('start-screen')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-product="pedestal"]') as HTMLElement);
-    expect([...document.querySelectorAll('.model-meta h2')].map((e) => e.textContent)).toEqual([
+    expect([...document.querySelectorAll('.model-name')].map((e) => e.textContent)).toEqual([
       'Tumba MODEST 3',
       'Tumba MODEST 2',
     ]);
@@ -290,21 +291,29 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
     const counts = (labelKey: 'param.drawerCount' | 'param.shelfCount') =>
       within(screen.getByRole('radiogroup', { name: uz[labelKey] }))
         .getAllByRole('radio')
-        .map((c) => [c.textContent, c.getAttribute('aria-checked')]);
+        .map((c) => [
+          c.getAttribute('aria-label') ?? c.textContent,
+          c.getAttribute('aria-checked'),
+        ]);
     // founder 2026-12-05: the counts are chosen on the next step, not on "Joy"
     expect(screen.queryByRole('radiogroup', { name: uz['param.drawerCount'] })).toBeNull();
     fireEvent.click(tab(uz['step.interior.pedestal']));
+    // Figma B1: "Nechta tortma kerak?" - the drawers drawn, a row per count with what it suits
+    expect(screen.getByRole('heading', { name: uz['step.interior.title.drawers'] })).toBeTruthy();
+    expect(screen.getByTestId('pedestal-schema').children).toHaveLength(3);
     expect(counts('param.drawerCount')).toEqual([
-      ['2', 'false'],
-      ['3', 'true'],
-      ['4', 'false'],
+      ['2 tortma', 'false'],
+      ['3 tortma', 'true'],
+      ['4 tortma', 'false'],
     ]);
+    expect(screen.getByTestId('bazis-drawers').textContent).toContain(uz['c.drawers.hint.4']);
     fireEvent.click(
       within(screen.getByRole('radiogroup', { name: uz['param.drawerCount'] })).getByRole('radio', {
-        name: '4',
+        name: '4 tortma',
       }),
     );
-    expect(counts('param.drawerCount')[2]).toEqual(['4', 'true']);
+    expect(counts('param.drawerCount')[2]).toEqual(['4 tortma', 'true']);
+    expect(screen.getByTestId('pedestal-schema').children).toHaveLength(4);
     cleanup();
     renderApp('modest-office');
     fireEvent.click(tab(uz['step.interior']));
@@ -363,17 +372,24 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
     within(screen.getByTestId('bazis-fills'))
       .getAllByRole('radio')
       .map((c) => [c.getAttribute('data-preset'), c.getAttribute('aria-checked')]);
+  // Figma B1: the schema's compartments (named by their part, drawn with their fill)
   const parts = () =>
     within(screen.getByTestId('bazis-parts'))
       .getAllByRole('radio')
-      .map((c) => c.textContent);
+      .map((c) => c.getAttribute('aria-label'));
+  const drawn = () =>
+    within(screen.getByTestId('bazis-parts'))
+      .getAllByRole('radio')
+      .map((c) => c.getAttribute('data-preset'));
 
   it('the wardrobe: one compartment up to 80 cm, left / right from 90; each its own fill', () => {
     renderApp();
     fireEvent.click(tab(uz['step.interior']));
     // the doors open on this step, the compartments can be tapped in 3D
     expect(stub().dataset.doorsOpen).toBe('true');
-    expect(screen.queryByTestId('bazis-parts')).toBeNull();
+    // one compartment: the schema has one part, no number badge
+    expect(parts()).toEqual(['1']);
+    expect(document.querySelector('.schema-badge')).toBeNull();
     expect(fills()).toEqual([
       ['long_hang', 'true'],
       ['short_hang', 'false'],
@@ -393,6 +409,7 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
     );
     fireEvent.click(document.querySelector('[data-testid="bazis-fills"] [data-preset="shelves"]')!);
     expect(stub().dataset.presets).toBe('long_hang,shelves');
+    expect(drawn()).toEqual(['long_hang', 'shelves']);
     expect(stub().dataset.rails).toBe('1');
     expect(fills()[2]).toEqual(['shelves', 'true']);
     const count = screen.getByRole('radiogroup', { name: uz['param.shelfCount'] });
@@ -409,6 +426,9 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
       document.querySelector('[data-testid="bazis-fills"] [data-preset="short_hang"]')!,
     );
     expect(stub().dataset.presets).toBe('short_hang,shelves');
+    expect(drawn()).toEqual(['short_hang', 'shelves']);
+    // Figma B1: the shelves' count is the selected "Javonlar" compartment's
+    expect(screen.queryByRole('radiogroup', { name: uz['param.shelfCount'] })).toBeNull();
   });
 });
 

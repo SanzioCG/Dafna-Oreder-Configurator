@@ -4,7 +4,7 @@ import { summarizeResult } from '../lead/summary';
 import { isBazis, kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
-import { modelMechanisms } from '../viewer/mechanisms';
+import { modelHangers, modelMechanisms } from '../viewer/mechanisms';
 import { Button } from './Button';
 import { StepNavigation } from './StepNavigation';
 
@@ -80,6 +80,13 @@ export function ReviewPanel({
   const mechs = bazis
     ? modelMechanisms(view.result, template)
         .map((m) => `${m.name} — ${t(`hw.bazis.count.${m.kind}`, { count: m.qty })}`)
+        // founder 2026-12-05 (Figma B4): and the hanger the price includes
+        .concat(
+          modelHangers(view.result, template).map(
+            (h) =>
+              `${t(`hw.hanger.${h.kind}`, { length: h.lengthMm })} — ${t('hw.bazis.count.hinge', { count: h.count })}`,
+          ),
+        )
         .join(' · ')
     : '';
   const rows: [string, string][] = bazis

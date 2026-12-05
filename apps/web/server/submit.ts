@@ -15,7 +15,7 @@ import { phoneE164 } from '../src/lead/phone';
 import { checkConfiguration, priceOfOrder, summaryColumns } from './application';
 import { assemblyPath } from './assemblyLink';
 import { makeApplicationId, tashkentTimestamp } from './ids';
-import type { RateLimiter } from './rateLimit';
+import { clientIp, type RateLimiter } from './rateLimit';
 import type { LeadRecord, LeadStore, Notifier } from './types';
 
 /** Whole request body (JSON incl. the base64 renders). Vercel's own limit is 4.5 MB. */
@@ -60,11 +60,6 @@ const fail = (
   code: SubmitErrorCode,
   extra: { fields?: string[]; issues?: string[] } = {},
 ) => json(status, { error: { code, ...extra } });
-
-function clientIp(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for');
-  return (fwd ? fwd.split(',')[0] : req.headers.get('x-real-ip'))?.trim() || 'unknown';
-}
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === 'object' && !Array.isArray(v);

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  ChevronRight,
   Headset,
   Minus,
   Moon,
@@ -33,6 +34,7 @@ const lucide = (C: (p: LucideProps) => ReactNode) =>
 
 export const ArrowLeftIcon = lucide(ArrowLeft);
 export const ArrowRightIcon = lucide(ArrowRight);
+export const ChevronRightIcon = lucide(ChevronRight);
 export const CheckIcon = lucide(Check);
 export const ChevronIcon = lucide(ChevronDown);
 export const CloseIcon = lucide(X);
