@@ -472,6 +472,10 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
                 const what = `${m.templateId} ${width}x${height}x${depth} s${shelves} d${drawers}`;
                 const a = generate(old, { ...defaultParams(old), ...p });
                 const b = generate(m, { ...defaultParams(old), ...p });
+                // founder 2026-12-05: a garderob stretched from the 140 cm drawing (no hanger)
+                // gets its hat shelf and hanger - the "Ichki" rule, tested on its own
+                if (b.rails.length > 0 && !a.hardware?.some((h) => h.ref.startsWith('hanger')))
+                  continue;
                 expect(b.panels, what).toEqual(a.panels);
                 expect(b.hardware, what).toEqual(a.hardware);
                 checked++;
@@ -727,6 +731,35 @@ describe('founder 2026-12-05: "Ichki" - what each cabinet compartment holds (baz
         }
       }
     }
+  });
+
+  it('the garderob 150-170 cm (made from the 140 drawing, no hanger): the hat shelf and the hanger', () => {
+    const t = cur('modest-wardrobe');
+    for (const height of [1500, 1600, 1700]) {
+      for (const depth of [400, 600]) {
+        const r = gen(t, { width: 500, height, depth });
+        const what = `${height} ${depth}`;
+        expect(r.rails, what).toHaveLength(1);
+        const rail = r.rails[0]!;
+        // the top shelf (laid out from the 140 drawing, or the 180 one's own hat shelf)
+        const hat = r.panels
+          .filter((p) => p.role === 'shelf')
+          .sort((p, q) => box(q).max[1]! - box(p).max[1]!)[0]!;
+        // under the hat shelf in the upper part, not under the bottom shelf
+        expect(rail.position[1], what).toBe(box(hat).min[1]! - 40);
+        expect(rail.position[1], what).toBeGreaterThan(height / 2);
+        // pulled out to the front: its front end at most 20 mm behind the shelf's front
+        const front = rail.position[2] + rail.lengthMm / 2;
+        expect(front, what).toBeLessThanOrEqual(box(hat).max[2]!);
+        expect(front, what).toBeGreaterThanOrEqual(box(hat).max[2]! - 20);
+        expect(qty(r, 'hanger_pullout_350'), what).toBe(1);
+        sane(r);
+      }
+    }
+    // the drawn 140 itself stays the drawing
+    const drawn = gen(t, { width: 550, height: 1400, depth: 400 });
+    expect(drawn.rails).toEqual([]);
+    expect(qty(drawn, 'hanger_pullout_350')).toBe(0);
   });
 
   it('a laid-out fill counts its shelf pins and screws; the bill of materials follows', () => {

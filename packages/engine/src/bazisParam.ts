@@ -513,6 +513,8 @@ const HANGING = new Set<InteriorPreset>(['long_hang', 'short_hang']);
 const HANGER_LENGTH = 350;
 const HANGER_DIAMETER = 20;
 const HANGER_DROP = 40;
+/** founder 2026-12-05 ("vishalka noto'g'ri"): its front end this far behind the shelf's front */
+const HANGER_FRONT = 20;
 
 /** the model's own shelves the fills are made of (copies; places and lengths set per fill) */
 interface ShelfKinds {
@@ -562,6 +564,8 @@ function layoutInterior(
   kinds: ShelfKinds,
   params: Params,
   shelfCount: number,
+  /** the drawing has a hanger (or is the drawn height): else a hanging fill is laid out */
+  drawnHanger: boolean,
 ): Interior {
   const bottom = panels.find((p) => p.role === 'bottom');
   const top = panels.find((p) => p.role === 'top');
@@ -599,7 +603,10 @@ function layoutInterior(
         place(kind, `${prefix}-${k + 1}`, from + (k + 1) * gap + (k + 1) * t),
       );
     };
-    if (fill !== drawn) {
+    // a drawing with no hanger (the 140 cm garderob, the 150-170 ones are made from) gets a
+    // hanging fill laid out: the hat shelf and the hanger, not a rail under the bottom shelf
+    const asDrawn = fill === drawn && (drawnHanger || !HANGING.has(fill));
+    if (!asDrawn) {
       changed = true;
       const at = out.findIndex((p) => inside(p, comp));
       const made: Panel[] = [];
@@ -633,17 +640,25 @@ function layoutInterior(
       depthMm: p.widthMm,
     }));
     const hanging = HANGING.has(fill);
-    const hat = shelves.at(-1);
+    const top = shelves.at(-1);
+    // the hanger hangs under a shelf in the upper half only
+    const hat = top && extent(top, 1)[0] > (y0 + y1) / 2 ? top : undefined;
     const railList: Rail[] = [];
     if (hanging && hat) {
       hangers++;
       const [z0, z1] = extent(hat, 2);
+      const length = Math.min(HANGER_LENGTH, r1(z1 - z0));
       const rail: Rail = {
         id: `hanger-${i + 1}`,
         sectionIndex: i,
-        lengthMm: Math.min(HANGER_LENGTH, r1(z1 - z0)),
+        lengthMm: length,
         diameterMm: HANGER_DIAMETER,
-        position: [r1((a + b) / 2), r1(extent(hat, 1)[0] - HANGER_DROP), r1((z0 + z1) / 2)],
+        // pulled out to the front: its front end near the shelf's front, not in the middle
+        position: [
+          r1((a + b) / 2),
+          r1(extent(hat, 1)[0] - HANGER_DROP),
+          r1(Math.max(z0 + length / 2, z1 - HANGER_FRONT - length / 2)),
+        ],
         axis: 'z',
       };
       railList.push(rail);
@@ -733,7 +748,20 @@ function generateParam(
     if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
     if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
     if (kinds && spec.interior) {
-      interior = layoutInterior(panels, spec.interior, kinds, resolvedParams, x.shelves);
+      // the drawn height itself stays exactly the drawing (the 140 garderob: a box, no hanger)
+      const drawnHanger =
+        x.h === x.proto.heightMm ||
+        x.proto.hardware.some(
+          (h) => hardwareV1.items.find((i) => i.id === h.ref)?.kind === 'hanger',
+        );
+      interior = layoutInterior(
+        panels,
+        spec.interior,
+        kinds,
+        resolvedParams,
+        x.shelves,
+        drawnHanger,
+      );
       panels = interior.panels;
     }
   }

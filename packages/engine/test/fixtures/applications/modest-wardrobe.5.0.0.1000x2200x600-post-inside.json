@@ -99,7 +99,7 @@
             "axisYMm": 1878,
             "lengthMm": 350,
             "diameterMm": 20,
-            "zMm": 301
+            "zMm": 386
           }
         ],
         "drawers": [],
@@ -131,7 +131,7 @@
             "axisYMm": 1878,
             "lengthMm": 350,
             "diameterMm": 20,
-            "zMm": 301
+            "zMm": 386
           }
         ],
         "drawers": [],
@@ -535,7 +535,7 @@
         "sectionIndex": 0,
         "lengthMm": 350,
         "diameterMm": 20,
-        "position": [255, 1878, 301],
+        "position": [255, 1878, 386],
         "axis": "z"
       },
       {
@@ -543,7 +543,7 @@
         "sectionIndex": 1,
         "lengthMm": 350,
         "diameterMm": 20,
-        "position": [745, 1878, 301],
+        "position": [745, 1878, 386],
         "axis": "z"
       }
     ],
@@ -579,7 +579,7 @@
             "axisYMm": 1878,
             "lengthMm": 350,
             "diameterMm": 20,
-            "zMm": 301
+            "zMm": 386
           }
         ],
         "drawers": [],
@@ -616,7 +616,7 @@
             "axisYMm": 1878,
             "lengthMm": 350,
             "diameterMm": 20,
-            "zMm": 301
+            "zMm": 386
           }
         ],
         "drawers": [],
