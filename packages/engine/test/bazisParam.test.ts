@@ -646,3 +646,104 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
     }
   });
 });
+
+describe('founder 2026-12-05: "Ichki" - what each cabinet compartment holds (bazis-param-v4)', () => {
+  const CABINETS = ['modest-wardrobe', 'modest-office', 'modest-combined'];
+  const FILLS = ['long_hang', 'short_hang', 'shelves'] as const;
+  const HANGER = 'hanger_pullout_350';
+
+  it('the fills are customer choices on "Ichki", the counts moved there too', () => {
+    for (const id of CABINETS) {
+      const t = cur(id);
+      for (const key of ['interior1', 'interior2', 'shelves']) {
+        const def = t.parameters.find((p) => p.key === key)!;
+        expect(def.uiStep, `${id} ${key}`).toBe('interior');
+        expect(def.customerVisible, `${id} ${key}`).toBe(true);
+      }
+      expect(t.parameters.find((p) => p.key === 'interior1')!.options).toEqual([...FILLS]);
+    }
+    expect(cur('modest-pedestal-3').parameters.find((p) => p.key === 'drawers')!.uiStep).toBe(
+      'interior',
+    );
+  });
+
+  it('the drawn fill keeps the drawn boards and hardware; a section per compartment', () => {
+    for (const id of CABINETS) {
+      for (const width of [500, 800, 1000]) {
+        const t = cur(id);
+        const def = t.parameters.find((p) => p.key === 'width')!;
+        if (!def.customerValues!.includes(width)) continue;
+        const r = gen(t, { width });
+        const drawn = gen(t, {
+          width,
+          interior1: defaultParams(t).interior1,
+          interior2: defaultParams(t).interior2,
+        });
+        expect(drawn.panels).toEqual(r.panels);
+        expect(drawn.hardware).toEqual(r.hardware);
+        const posted = r.panels.some((p) => p.role === 'partition');
+        expect(r.sections, `${id} ${width}`).toHaveLength(posted ? 2 : 1);
+        for (const s of r.sections) expect(s.presetSource).toBe('auto');
+      }
+    }
+  });
+
+  it('every fill in every compartment: boards inside, a rail per hanging part, one hanger each', () => {
+    for (const id of CABINETS) {
+      const t = cur(id);
+      const widths = t.parameters.find((p) => p.key === 'width')!.customerValues!;
+      for (const width of [widths[0]!, widths.at(-1)!]) {
+        for (const a of FILLS) {
+          for (const b of FILLS) {
+            const r = gen(t, { width, height: 2000, interior1: a, interior2: b, shelves: 5 });
+            const what = `${id} ${width} ${a} ${b}`;
+            expect(
+              r.issues.filter((i) => i.severity === 'error'),
+              what,
+            ).toEqual([]);
+            sane(r);
+            const fills = r.sections.map((s) => s.preset);
+            expect(fills, what).toEqual([a, b].slice(0, r.sections.length));
+            if (width >= 900) expect(fills, what).toHaveLength(2);
+            const hanging = fills.filter((f) => f !== 'shelves').length;
+            expect(r.rails, what).toHaveLength(hanging);
+            for (const s of r.sections) {
+              // the boards of a compartment do not overlap, the top shelf below the top
+              const ys = s.shelves.map((x) => x.yMm);
+              for (let i = 1; i < ys.length; i++)
+                expect(ys[i]! - ys[i - 1]!, what).toBeGreaterThan(16);
+              if (s.preset === 'shelves' && s.presetSource === 'chosen')
+                expect(s.shelves, what).toHaveLength(5);
+              if (s.preset !== 'shelves') {
+                expect(s.rails, what).toHaveLength(1);
+                expect(s.clearHangingHeightMm!, what).toBeGreaterThan(
+                  s.preset === 'long_hang' ? 1200 : 600,
+                );
+              }
+            }
+            const changed = r.sections.some((s) => s.presetSource === 'chosen');
+            if (changed) expect(qty(r, HANGER), what).toBe(hanging);
+          }
+        }
+      }
+    }
+  });
+
+  it('a laid-out fill counts its shelf pins and screws; the bill of materials follows', () => {
+    const t = cur('modest-wardrobe');
+    const r = gen(t, { width: 1000, interior1: 'short_hang', interior2: 'shelves', shelves: 4 });
+    const drawn = gen(t, { width: 1000 });
+    expect(r.panels.filter((p) => p.role === 'shelf').length).toBeGreaterThan(
+      drawn.panels.filter((p) => p.role === 'shelf').length,
+    );
+    expect(qty(r, HANGER)).toBe(1);
+    const params = {
+      ...defaultParams(t),
+      width: 1000,
+      interior1: 'short_hang',
+      interior2: 'shelves',
+    };
+    const bom = computeBom(t, params, r);
+    expect(bom.some((l) => JSON.stringify(l).includes(HANGER))).toBe(true);
+  });
+});

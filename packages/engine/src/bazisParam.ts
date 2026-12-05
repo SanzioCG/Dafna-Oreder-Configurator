@@ -4,6 +4,7 @@ import { makeIssue, resolveParams } from './params.js';
 import { registerGenerator } from './registry.js';
 import type {
   BazisHardware,
+  BazisInteriorSpec,
   BazisParamSpec,
   BazisSize,
   Dimensions,
@@ -12,6 +13,10 @@ import type {
   MaterialCatalog,
   Panel,
   Params,
+  InteriorPreset,
+  Rail,
+  Section,
+  ShelfSummary,
   StretchPlane,
   Template,
 } from './types.js';
@@ -337,6 +342,8 @@ function hardwareV3(
   panels: Panel[],
   perDrawer: Record<string, number>,
   posted: boolean,
+  /** v4: the pull-out hangers once a compartment's fill is not the drawn one (and the item, when not drawn) */
+  hangers?: { ref: string; qty: number },
 ): BazisHardware[] {
   const kind = (ref: string) => hardwareV1.items.find((i) => i.id === ref)?.kind;
   const count = (list: Panel[], f: (p: Panel) => boolean) => list.filter(f).length;
@@ -372,12 +379,19 @@ function hardwareV3(
         case 'connector':
           return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
         case 'hanger':
-          return { ref, qty: posted ? qty * 2 : qty };
+          return { ref, qty: hangers ? hangers.qty : posted ? qty * 2 : qty };
         default:
           return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
       }
     })
-    .filter((h) => h.qty > 0);
+    .concat(
+      // v4: a hanger where the drawing has none (the office), put in the refs' order
+      hangers && !x.proto.hardware.some((h) => kind(h.ref) === 'hanger')
+        ? [{ ref: hangers.ref, qty: hangers.qty }]
+        : [],
+    )
+    .filter((h) => h.qty > 0)
+    .sort((a, b) => (!hangers ? 0 : a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
 }
 
 /** v3: the open shelves above a board spread evenly up to the top, one per pitch of height */
@@ -492,6 +506,189 @@ function splitDoor(panels: Panel[], max: number): Panel[] {
   return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
 }
 
+/** the fills a compartment may have (founder 2026-12-05) */
+export const BAZIS_FILLS = ['long_hang', 'short_hang', 'shelves'] as const;
+const HANGING = new Set<InteriorPreset>(['long_hang', 'short_hang']);
+/** the pull-out hanger as the 3D shows it: 350 mm long, front to back, under the hat shelf */
+const HANGER_LENGTH = 350;
+const HANGER_DIAMETER = 20;
+const HANGER_DROP = 40;
+
+/** the model's own shelves the fills are made of (copies; places and lengths set per fill) */
+interface ShelfKinds {
+  fixed: Panel;
+  removable: Panel;
+  hat: Panel;
+}
+
+function shelfKinds(panels: Panel[], spec: BazisInteriorSpec): ShelfKinds | null {
+  const shelves = panels.filter((p) => p.role === 'shelf');
+  const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
+  if (!fixed) return null;
+  const removable = shelves.find(onPins) ?? fixed;
+  const hat = shelves.find((p) => p.id === spec.hatShelf) ?? fixed;
+  return { fixed: copy(fixed), removable: copy(removable), hat: copy(hat) };
+}
+
+/** the compartments left to right: between the inner faces of the sides and the posts */
+function compartmentsOf(panels: Panel[]): [number, number][] {
+  const walls = panels
+    .filter((p) => p.role === 'side' || p.role === 'partition')
+    .map((p) => extent(p, 0))
+    .sort((a, b) => a[0] - b[0]);
+  const out: [number, number][] = [];
+  for (let i = 0; i + 1 < walls.length; i++) out.push([walls[i]![1], walls[i + 1]![0]]);
+  return out;
+}
+
+interface Interior {
+  panels: Panel[];
+  rails: Rail[];
+  sections: Section[];
+  /** the hangers when a fill was laid out (each hanging compartment one), else undefined */
+  hangers?: number;
+}
+
+/**
+ * v4 (founder 2026-12-05): each compartment gets the fill the customer chose. The drawn fill keeps
+ * the drawn (stretched, split) boards; another one is laid out from the model's own shelves:
+ * long clothes - a hat shelf under the top and a bottom shelf (the garderob's places), a pull-out
+ * hanger; short clothes - the hat shelf, a fixed shelf in the middle, shelves on pins under it;
+ * shelves - `shelves` shelves spread evenly (the office's rule).
+ */
+function layoutInterior(
+  panels: Panel[],
+  spec: BazisInteriorSpec,
+  kinds: ShelfKinds,
+  params: Params,
+  shelfCount: number,
+): Interior {
+  const bottom = panels.find((p) => p.role === 'bottom');
+  const top = panels.find((p) => p.role === 'top');
+  const comps = compartmentsOf(panels);
+  if (!bottom || !top || comps.length === 0) return { panels, rails: [], sections: [] };
+  const y0 = extent(bottom, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const inside = (p: Panel, [a, b]: [number, number]) => {
+    const c = p.position[0]!;
+    return p.role === 'shelf' && c > a && c < b;
+  };
+  let out = panels;
+  const rails: Rail[] = [];
+  const sections: Section[] = [];
+  let hangers = 0;
+  let changed = false;
+  comps.forEach((comp, i) => {
+    const [a, b] = comp;
+    const drawn = spec.drawn[comps.length === spec.drawn.length ? i : 0] ?? spec.drawn[0]!;
+    const chosen = params[`interior${i + 1}`];
+    const fill = (
+      BAZIS_FILLS.includes(chosen as (typeof BAZIS_FILLS)[number]) ? chosen : drawn
+    ) as InteriorPreset;
+    const place = (kind: Panel, id: string, yTop: number) => {
+      const s = copy(kind);
+      s.id = id;
+      setExtent(s, 0, a, b);
+      s.position[1] = r1(yTop - s.thicknessMm / 2);
+      return s;
+    };
+    const spread = (kind: Panel, from: number, to: number, n: number, prefix: string) => {
+      const t = kind.thicknessMm;
+      const gap = (to - from - n * t) / (n + 1);
+      return Array.from({ length: n }, (_, k) =>
+        place(kind, `${prefix}-${k + 1}`, from + (k + 1) * gap + (k + 1) * t),
+      );
+    };
+    if (fill !== drawn) {
+      changed = true;
+      const at = out.findIndex((p) => inside(p, comp));
+      const made: Panel[] = [];
+      const c = `c${i + 1}-shelf`;
+      const hatTop = y1 - spec.hatGapMm;
+      if (fill === 'shelves') made.push(...spread(kinds.removable, y0, y1, shelfCount, c));
+      else {
+        if (fill === 'long_hang') made.push(place(kinds.fixed, `${c}-1`, y0 + spec.bottomShelfMm));
+        else {
+          const midTop = r1(y0 + (y1 - y0) / 2);
+          const mid = place(kinds.fixed, `${c}-mid`, midTop);
+          const below = extent(mid, 1)[0];
+          const n = Math.max(1, Math.round((below - y0) / spec.pitchMm) - 1);
+          made.push(...spread(kinds.removable, y0, below, n, c), mid);
+        }
+        made.push(place(kinds.hat, `${c}-hat`, hatTop));
+      }
+      const rest = out.filter((p) => !inside(p, comp));
+      const where = at < 0 ? rest.findIndex((p) => p.role === 'door') : at;
+      rest.splice(where < 0 ? rest.length : Math.min(where, rest.length), 0, ...made);
+      out = rest;
+    }
+    const shelves = out
+      .filter((p) => inside(p, comp))
+      .sort((p, q) => p.position[1]! - q.position[1]!);
+    const summary: ShelfSummary[] = shelves.map((p) => ({
+      id: p.id,
+      yMm: r1(extent(p, 1)[0]),
+      kind: onPins(p) ? 'removable' : 'fixed',
+      lengthMm: p.lengthMm,
+      depthMm: p.widthMm,
+    }));
+    const hanging = HANGING.has(fill);
+    const hat = shelves.at(-1);
+    const railList: Rail[] = [];
+    if (hanging && hat) {
+      hangers++;
+      const [z0, z1] = extent(hat, 2);
+      const rail: Rail = {
+        id: `hanger-${i + 1}`,
+        sectionIndex: i,
+        lengthMm: Math.min(HANGER_LENGTH, r1(z1 - z0)),
+        diameterMm: HANGER_DIAMETER,
+        position: [r1((a + b) / 2), r1(extent(hat, 1)[0] - HANGER_DROP), r1((z0 + z1) / 2)],
+        axis: 'z',
+      };
+      railList.push(rail);
+      rails.push(rail);
+    }
+    const doors = out.filter((p) => {
+      if (p.role !== 'door') return false;
+      const [da, db] = extent(p, 0);
+      return Math.min(db, b) - Math.max(da, a) > (b - a) / 2 || (da >= a - 1 && db <= b + 1);
+    });
+    const below = shelves.filter((p) => hat && p !== hat).at(-1);
+    sections.push({
+      index: i,
+      innerWidthMm: r1(b - a),
+      innerHeightMm: r1(y1 - y0),
+      innerDepthMm: shelves[0]?.widthMm ?? kinds.fixed.widthMm,
+      xStartMm: r1(a),
+      doorType:
+        doors.length === 0
+          ? 'none'
+          : doors.length > 1
+            ? 'double'
+            : doors[0]!.hingeSide === 'right'
+              ? 'single_right'
+              : 'single_left',
+      preset: fill,
+      presetSource: fill === drawn ? 'auto' : 'chosen',
+      shelves: summary,
+      rails: railList.map((r) => ({
+        id: r.id,
+        axisYMm: r.position[1],
+        lengthMm: r.lengthMm,
+        diameterMm: r.diameterMm,
+        zMm: r.position[2],
+      })),
+      drawers: [],
+      clearHangingHeightMm:
+        railList[0] !== undefined
+          ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0))
+          : null,
+    });
+  });
+  return { panels: out, rails, sections, hangers: changed ? hangers : undefined };
+}
+
 /** the gap between two door leaves as Dafna draws it (the office cabinets) */
 const DOOR_GAP = 4;
 
@@ -505,7 +702,8 @@ function generateParam(
     return { panels: [], rails: [], sections: [], issues, dimensions: null };
   }
   const spec = template.bazis!.param!;
-  const x = wanted(template, resolveParams(template, migrateV1(params)).params);
+  const resolvedParams = resolveParams(template, migrateV1(params)).params;
+  const x = wanted(template, resolvedParams);
   let panels = x.proto.panels.map(copy);
   const drawn = [x.proto.widthMm, x.proto.heightMm, x.proto.depthMm];
   const target = [x.w, x.h, x.d];
@@ -527,10 +725,17 @@ function generateParam(
   if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
   // founder 2026-12-04 (v3): the open shelves, the post (from 80 cm; 5.0.0: 90), a door <= 60 cm
   let posted = false;
+  let interior: Interior | null = null;
   if (v3) {
+    // v4: the shelves the compartments' fills are made of, before the post splits them
+    const kinds = v4 && spec.interior ? shelfKinds(panels, spec.interior) : null;
     if (spec.openShelves) panels = layoutOpenShelves(panels, spec.openShelves);
     if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
     if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
+    if (kinds && spec.interior) {
+      interior = layoutInterior(panels, spec.interior, kinds, resolvedParams, x.shelves);
+      panels = interior.panels;
+    }
   }
 
   // the decor: every 16 mm LDSP part takes it (Kashemir keeps each model's own drawn board)
@@ -562,12 +767,20 @@ function generateParam(
   };
   return {
     panels,
-    rails: [],
-    sections: [],
+    rails: interior?.rails ?? [],
+    sections: interior?.sections ?? [],
     issues,
     dimensions,
     hardware: v3
-      ? hardwareV3(x, panels, spec.drawers?.perDrawer ?? {}, posted)
+      ? hardwareV3(
+          x,
+          panels,
+          spec.drawers?.perDrawer ?? {},
+          posted,
+          interior?.hangers !== undefined && spec.interior
+            ? { ref: spec.interior.hanger, qty: interior.hangers }
+            : undefined,
+        )
       : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group),
   };
 }

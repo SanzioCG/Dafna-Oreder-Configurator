@@ -16,6 +16,9 @@
       "width": 1000,
       "depth": 600,
       "height": 2200,
+      "shelves": 4,
+      "interior1": "long_hang",
+      "interior2": "long_hang",
       "decor": "ldsp_kashemir_5981_16"
     },
     "materials": {
@@ -57,8 +60,84 @@
         "note": "Assumed back panel material (HDF 3 mm, white). Unchanged from catalog 0.1.0."
       }
     },
-    "doors": [],
-    "interior": [],
+    "doors": [
+      {
+        "sectionIndex": 0,
+        "type": "single_left",
+        "leaves": ["door-1"]
+      },
+      {
+        "sectionIndex": 1,
+        "type": "single_right",
+        "leaves": ["door-2"]
+      }
+    ],
+    "interior": [
+      {
+        "sectionIndex": 0,
+        "preset": "long_hang",
+        "presetSource": "auto",
+        "shelves": [
+          {
+            "id": "shelf-1-left",
+            "yMm": 286,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          },
+          {
+            "id": "shelf-2-left",
+            "yMm": 1918,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          }
+        ],
+        "rails": [
+          {
+            "id": "hanger-1",
+            "axisYMm": 1878,
+            "lengthMm": 350,
+            "diameterMm": 20,
+            "zMm": 301
+          }
+        ],
+        "drawers": [],
+        "clearHangingHeightMm": 1576
+      },
+      {
+        "sectionIndex": 1,
+        "preset": "long_hang",
+        "presetSource": "auto",
+        "shelves": [
+          {
+            "id": "shelf-1-right",
+            "yMm": 286,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          },
+          {
+            "id": "shelf-2-right",
+            "yMm": 1918,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          }
+        ],
+        "rails": [
+          {
+            "id": "hanger-2",
+            "axisYMm": 1878,
+            "lengthMm": 350,
+            "diameterMm": 20,
+            "zMm": 301
+          }
+        ],
+        "drawers": [],
+        "clearHangingHeightMm": 1576
+      }
+    ],
     "dimensions": {
       "widthMm": 1000,
       "heightMm": 2200,
@@ -450,8 +529,100 @@
         "hingeMount": "inset"
       }
     ],
-    "rails": [],
-    "sections": [],
+    "rails": [
+      {
+        "id": "hanger-1",
+        "sectionIndex": 0,
+        "lengthMm": 350,
+        "diameterMm": 20,
+        "position": [255, 1878, 301],
+        "axis": "z"
+      },
+      {
+        "id": "hanger-2",
+        "sectionIndex": 1,
+        "lengthMm": 350,
+        "diameterMm": 20,
+        "position": [745, 1878, 301],
+        "axis": "z"
+      }
+    ],
+    "sections": [
+      {
+        "index": 0,
+        "innerWidthMm": 474,
+        "innerHeightMm": 2148,
+        "innerDepthMm": 560,
+        "xStartMm": 18,
+        "doorType": "single_left",
+        "preset": "long_hang",
+        "presetSource": "auto",
+        "shelves": [
+          {
+            "id": "shelf-1-left",
+            "yMm": 286,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          },
+          {
+            "id": "shelf-2-left",
+            "yMm": 1918,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          }
+        ],
+        "rails": [
+          {
+            "id": "hanger-1",
+            "axisYMm": 1878,
+            "lengthMm": 350,
+            "diameterMm": 20,
+            "zMm": 301
+          }
+        ],
+        "drawers": [],
+        "clearHangingHeightMm": 1576
+      },
+      {
+        "index": 1,
+        "innerWidthMm": 474,
+        "innerHeightMm": 2148,
+        "innerDepthMm": 560,
+        "xStartMm": 508,
+        "doorType": "single_right",
+        "preset": "long_hang",
+        "presetSource": "auto",
+        "shelves": [
+          {
+            "id": "shelf-1-right",
+            "yMm": 286,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          },
+          {
+            "id": "shelf-2-right",
+            "yMm": 1918,
+            "kind": "fixed",
+            "lengthMm": 474,
+            "depthMm": 560
+          }
+        ],
+        "rails": [
+          {
+            "id": "hanger-2",
+            "axisYMm": 1878,
+            "lengthMm": 350,
+            "diameterMm": 20,
+            "zMm": 301
+          }
+        ],
+        "drawers": [],
+        "clearHangingHeightMm": 1576
+      }
+    ],
     "issues": [],
     "generatedAt": "1970-01-01T00:00:00.000Z"
   }
