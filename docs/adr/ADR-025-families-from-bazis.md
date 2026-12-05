@@ -200,3 +200,8 @@ v3 had copied the drawn left leaf twice. Only the 3D and the data change: the or
 GibLab file do not read the hinge side. `bazis-param-v3` / templates 4.0.0 (live 2026-12-04 to
 2026-12-05) stay frozen for the applications made with them; a 5.0.0 fixture holds the new place
 and the two leaves.
+
+Then: "balandlik 1500 dan boshlansin" - the cabinets are sold from 150 cm high: 150 / 160 / 170 /
+183 / 190 / 200 / 210 / 220 cm (183 as the founder gave it, 10 cm steps below; every model's
+construction range already starts at 140 or lower). The default stays 183 (the nearest to the
+drawn 180).
