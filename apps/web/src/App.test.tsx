@@ -140,7 +140,7 @@ describe('shell', () => {
   it('switches to Russian', () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: ru['lang.ru'] }));
-    expect(screen.getByRole('heading', { name: ru['step.size.title.wardrobe'] })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: ru['step.size.title.bazis'] })).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: ru['param.width'] })).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: ru['param.depth'] })).toBeTruthy();
   });
@@ -316,6 +316,48 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
   });
 });
 
+describe('"Joy" UX (founder 2026-12-05): chips only, the chosen value, notes from the rules', () => {
+  it('customer: chips only (no stepper, no range), "Kenglik · 50 sm", the size and price line', () => {
+    renderApp();
+    expect(screen.getByRole('heading', { name: uz['step.size.title.bazis'] })).toBeTruthy();
+    expect(screen.getByText(uz['step.size.hint.bazis'])).toBeTruthy();
+    expect(screen.queryByTestId('value-stepper')).toBeNull();
+    expect(document.querySelector('.stepper-range')).toBeNull();
+    expect(document.querySelector('[data-card="size"] input[type="range"]')).toBeNull();
+    // every row its template's customerValues, in a grid that wraps (8 heights: 4 + 4)
+    expect(chips('param.height')).toHaveLength(8);
+    expect(row('param.height').style.getPropertyValue('--cols')).toBe('4');
+    expect(row('param.width').style.getPropertyValue('--cols')).toBe('6');
+    expect(screen.getByTestId('chosen-width').textContent).toBe('50 sm');
+    pick('param.width', '80 sm');
+    expect(screen.getByTestId('chosen-width').textContent).toBe('80 sm');
+    expect(screen.getByTestId('size-price').textContent).toContain('80 × 40 × 183 sm');
+  });
+
+  it('the notes follow the template: the post from 90, two leaves over 60, the pull-out under 55', () => {
+    renderApp();
+    const note = (k: string) => screen.queryByTestId(`note-${k}`);
+    // 50 wide, 40 deep: one door, no post; the clothes on the pull-out hanger
+    expect(note('c.hint.post')).toBeNull();
+    expect(note('c.hint.twoLeaves')).toBeNull();
+    expect(note('c.hint.pullOut')?.textContent).toBe(uz['c.hint.pullOut']);
+    // 70: the door in two leaves (a door is at most 60 cm), no post yet
+    pick('param.width', '70 sm');
+    expect(note('c.hint.twoLeaves')?.textContent).toBe(uz['c.hint.twoLeaves']);
+    expect(note('c.hint.post')).toBeNull();
+    // 90: the post in the middle
+    pick('param.width', '90 sm');
+    expect(note('c.hint.post')?.textContent).toBe(uz['c.hint.post']);
+    // 60 deep: a rail across, no pull-out note
+    pick('param.depth', '60 sm');
+    expect(note('c.hint.pullOut')).toBeNull();
+    // the office (shelves, no hanging) never says it
+    cleanup();
+    renderApp('modest-office');
+    expect(note('c.hint.pullOut')).toBeNull();
+  });
+});
+
 describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () => {
   const fills = () =>
     within(screen.getByTestId('bazis-fills'))
@@ -475,7 +517,11 @@ describe('theme', () => {
   it('staff switch keeps the configuration; logo swaps', () => {
     renderStaff();
     const logo = () => screen.getByAltText(uz['app.brand']).getAttribute('src') ?? '';
-    pick('param.height', '2200 mm');
+    // staff: the 8 heights are a stepper (founder 2026-12-05), 1830 -> 1900 -> ... -> 2200
+    for (let i = 0; i < 5; i++)
+      fireEvent.click(
+        screen.getByRole('button', { name: `${uz['param.height']}: ${uz['control.increase']}` }),
+      );
     expect(logo()).toMatch(/dafna-logo-white\.svg$/);
     fireEvent.click(screen.getByRole('button', { name: uz['theme.dark'] }));
     expect(document.documentElement.dataset.theme).toBe('light');

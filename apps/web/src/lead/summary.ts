@@ -150,8 +150,8 @@ function bazisSummary(
         }`
       : '';
   // founder 2026-12-01: the shelves' / drawers' count where the model has that choice (with the
-  // fills: only while a compartment has shelves)
-  const shelved = !chosen || result.sections.some((s) => s.preset !== 'long_hang');
+  // fills: only while a compartment holds "Javonlar")
+  const shelved = !chosen || result.sections.some((s) => s.preset === 'shelves');
   const counts = (
     [
       ['shelves', 'param.shelfCount'],

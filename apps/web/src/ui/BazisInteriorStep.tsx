@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/I18n';
 import type { Mode } from '../mode';
 import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
-import { ChipRow } from './BazisSteps';
+import { SizeChips } from './BazisSizeStep';
 import { PresetIcon } from './icons';
 import { SelectionGrid } from './SelectionGrid';
 
@@ -32,8 +32,10 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
     (p) => p.key === `interior${sel + 1}` && p.customerVisible,
   );
   const value = def ? String(config.params[def.key] ?? def.default) : null;
-  // the shelves' count matters while a compartment holds shelves
-  const withShelves = sections.some((s) => s.preset !== 'long_hang');
+  // founder 2026-12-05 ("polkalar sonini cheklash kerak, ko'paytirsa ham ishlamayapti"): the count
+  // is the shelves of a "Javonlar" compartment - shown only while one holds shelves (short clothes
+  // keep their own shelves under the hanging zone)
+  const withShelves = sections.some((s) => s.preset === 'shelves');
   const counter = (key: 'shelves' | 'drawers', labelKey: string) => {
     const d = config.template.parameters.find((p) => p.key === key && p.uiStep === 'interior');
     const values = optionsOf(config.template, key);
@@ -43,21 +45,15 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
     return (
       <div className="param" data-param={key}>
         <span className="param-label">{label}</span>
-        <ChipRow label={label} current={current}>
-          {values.map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={current === v}
-              data-value={v}
-              className={current === v ? 'segment chip active' : 'segment chip'}
-              onClick={() => config.setParam(key, v)}
-            >
-              {String(v)}
-            </button>
-          ))}
-        </ChipRow>
+        <SizeChips
+          def={d}
+          label={label}
+          values={values}
+          current={current}
+          text={String}
+          mode={mode}
+          config={config}
+        />
       </div>
     );
   };
@@ -86,6 +82,11 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
         </div>
       )}
 
+      {def && value && count > 1 && (
+        <p className="param-label" data-testid="bazis-part-title">
+          {t('c.partFillNamed', { part: partLabel(sel) })}
+        </p>
+      )}
       {def && value && (
         <div
           className="option-list"

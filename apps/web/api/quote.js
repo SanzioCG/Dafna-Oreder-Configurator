@@ -76480,6 +76480,30 @@ var hardware_v1_default = {
       note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
     },
     {
+      id: "hanger_pullout_400",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 400 \u043C\u043C",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 400 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 400 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
+    },
+    {
+      id: "hanger_pullout_450",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 450 \u043C\u043C",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 450 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 450 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
+    },
+    {
       id: "shelf_pin_kp003",
       kind: "shelf_pin",
       brand: "",
@@ -76642,6 +76666,8 @@ var pricelist_demo_default = {
     glide_white_5: 1e3,
     handle_rim_160: 15e3,
     hanger_pullout_350: 6e4,
+    hanger_pullout_400: 65e3,
+    hanger_pullout_450: 7e4,
     shelf_pin_kp003: 300,
     dowel_wood_8x40: 200
   },
@@ -77225,13 +77251,16 @@ function hardwareV3(x, panels, perDrawer, posted, hangers) {
       case "connector":
         return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
       case "hanger":
-        return { ref, qty: hangers ? hangers.qty : posted ? qty * 2 : qty };
+        return { ref, qty: hangers ? 0 : posted ? qty * 2 : qty };
+      case "rail":
+      case "rail_holder":
+        return { ref, qty: hangers ? 0 : qty };
       default:
         return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
     }
   }).concat(
-    // v4: a hanger where the drawing has none (the office), put in the refs' order
-    hangers && !x.proto.hardware.some((h) => kind(h.ref) === "hanger") ? [{ ref: hangers.ref, qty: hangers.qty }] : []
+    // v4: the fills' hangers instead of the drawing's, put in the refs' order
+    hangers ?? []
   ).filter((h) => h.qty > 0).sort((a, b) => !hangers ? 0 : a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0);
 }
 function layoutOpenShelves(panels, spec) {
@@ -77332,9 +77361,11 @@ function splitDoor(panels, max) {
 }
 var BAZIS_FILLS = ["long_hang", "short_hang", "shelves"];
 var HANGING = /* @__PURE__ */ new Set(["long_hang", "short_hang"]);
-var HANGER_LENGTH = 350;
 var HANGER_DIAMETER = 20;
+var RAIL_DIAMETER = 25;
+var RAIL_DROP = 50;
 var HANGER_DROP = 40;
+var HANGER_FRONT = 20;
 function shelfKinds(panels, spec) {
   const shelves = panels.filter((p) => p.role === "shelf");
   const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
@@ -77349,11 +77380,12 @@ function compartmentsOf(panels) {
   for (let i = 0; i + 1 < walls.length; i++) out.push([walls[i][1], walls[i + 1][0]]);
   return out;
 }
-function layoutInterior(panels, spec, kinds, params, shelfCount) {
+function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, depthMm) {
   const bottom = panels.find((p) => p.role === "bottom");
   const top = panels.find((p) => p.role === "top");
   const comps = compartmentsOf(panels);
-  if (!bottom || !top || comps.length === 0) return { panels, rails: [], sections: [] };
+  if (!bottom || !top || comps.length === 0)
+    return { panels, rails: [], sections: [], hangers: [], changed: false };
   const y0 = extent(bottom, 1)[1];
   const y1 = extent(top, 1)[0];
   const inside = (p, [a, b]) => {
@@ -77363,7 +77395,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount) {
   let out = panels;
   const rails = [];
   const sections = [];
-  let hangers = 0;
+  const items = /* @__PURE__ */ new Map();
+  const add = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
   let changed = false;
   comps.forEach((comp, i) => {
     const [a, b] = comp;
@@ -77385,7 +77418,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount) {
         (_, k) => place(kind, `${prefix}-${k + 1}`, from + (k + 1) * gap + (k + 1) * t2)
       );
     };
-    if (fill !== drawn) {
+    const asDrawn = fill === drawn && (drawnHanger || !HANGING.has(fill));
+    if (!asDrawn) {
       changed = true;
       const at = out.findIndex((p) => inside(p, comp));
       const made = [];
@@ -77417,19 +77451,44 @@ function layoutInterior(panels, spec, kinds, params, shelfCount) {
       depthMm: p.widthMm
     }));
     const hanging = HANGING.has(fill);
-    const hat = shelves.at(-1);
+    const top2 = shelves.at(-1);
+    const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : void 0;
     const railList = [];
     if (hanging && hat) {
-      hangers++;
       const [z0, z1] = extent(hat, 2);
-      const rail = {
-        id: `hanger-${i + 1}`,
-        sectionIndex: i,
-        lengthMm: Math.min(HANGER_LENGTH, r1(z1 - z0)),
-        diameterMm: HANGER_DIAMETER,
-        position: [r1((a + b) / 2), r1(extent(hat, 1)[0] - HANGER_DROP), r1((z0 + z1) / 2)],
-        axis: "z"
-      };
+      const under = extent(hat, 1)[0];
+      let rail;
+      if (depthMm >= spec.rail.fromDepthMm) {
+        const length = r1(b - a);
+        add(spec.rail.ref, length / 1e3);
+        add(spec.rail.holder, 2);
+        rail = {
+          id: `rail-${i + 1}`,
+          sectionIndex: i,
+          lengthMm: length,
+          diameterMm: RAIL_DIAMETER,
+          position: [r1((a + b) / 2), r1(under - RAIL_DROP), r1((z0 + z1) / 2)],
+          axis: "x"
+        };
+      } else {
+        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
+        const hanger = fits.at(-1) ?? spec.pullOuts[0];
+        const length = hanger.lengthMm;
+        add(hanger.ref, 1);
+        rail = {
+          id: `hanger-${i + 1}`,
+          sectionIndex: i,
+          lengthMm: length,
+          diameterMm: HANGER_DIAMETER,
+          // its front end near the shelf's front, not in the middle
+          position: [
+            r1((a + b) / 2),
+            r1(under - HANGER_DROP),
+            r1(Math.max(z0 + length / 2, z1 - HANGER_FRONT - length / 2))
+          ],
+          axis: "z"
+        };
+      }
       railList.push(rail);
       rails.push(rail);
     }
@@ -77460,7 +77519,15 @@ function layoutInterior(panels, spec, kinds, params, shelfCount) {
       clearHangingHeightMm: railList[0] !== void 0 ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0)) : null
     });
   });
-  return { panels: out, rails, sections, hangers: changed ? hangers : void 0 };
+  const hangers = [...items].map(([ref, qty]) => ({ ref, qty }));
+  return { panels: out, rails, sections, hangers, changed };
+}
+function hangersChanged(x, interior, posted) {
+  if (interior.changed) return true;
+  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const key = (list) => JSON.stringify([...list].sort((a, b) => a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  const drawn = x.proto.hardware.filter((h) => ["hanger", "rail", "rail_holder"].includes(kind(h.ref) ?? "")).map((h) => ({ ref: h.ref, qty: kind(h.ref) === "hanger" && posted ? h.qty * 2 : h.qty }));
+  return key(drawn) !== key(interior.hangers);
 }
 var DOOR_GAP = 4;
 function generateParam(template, params, catalog) {
@@ -77498,7 +77565,18 @@ function generateParam(template, params, catalog) {
     if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
     if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
     if (kinds && spec.interior) {
-      interior = layoutInterior(panels, spec.interior, kinds, resolvedParams, x.shelves);
+      const drawnHanger = x.h === x.proto.heightMm || x.proto.hardware.some(
+        (h) => hardwareV1.items.find((i) => i.id === h.ref)?.kind === "hanger"
+      );
+      interior = layoutInterior(
+        panels,
+        spec.interior,
+        kinds,
+        resolvedParams,
+        x.shelves,
+        drawnHanger,
+        x.d
+      );
       panels = interior.panels;
     }
   }
@@ -77538,7 +77616,7 @@ function generateParam(template, params, catalog) {
       panels,
       spec.drawers?.perDrawer ?? {},
       posted,
-      interior?.hangers !== void 0 && spec.interior ? { ref: spec.interior.hanger, qty: interior.hangers } : void 0
+      interior && hangersChanged(x, interior, posted) ? interior.hangers : void 0
     ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
   };
 }
@@ -102654,8 +102732,26 @@ var modest_combined_v5_default = {
         hatGapMm: 250,
         bottomShelfMm: 266,
         pitchMm: 350,
-        hanger: "hanger_pullout_350",
-        hatShelf: "shelf-2"
+        hatShelf: "shelf-2",
+        pullOuts: [
+          {
+            lengthMm: 350,
+            ref: "hanger_pullout_350"
+          },
+          {
+            lengthMm: 400,
+            ref: "hanger_pullout_400"
+          },
+          {
+            lengthMm: 450,
+            ref: "hanger_pullout_450"
+          }
+        ],
+        rail: {
+          fromDepthMm: 550,
+          ref: "rail_oval_25",
+          holder: "rail_holder"
+        }
       }
     }
   }
@@ -104809,7 +104905,25 @@ var modest_office_v5_default = {
         hatGapMm: 250,
         bottomShelfMm: 266,
         pitchMm: 350,
-        hanger: "hanger_pullout_350"
+        pullOuts: [
+          {
+            lengthMm: 350,
+            ref: "hanger_pullout_350"
+          },
+          {
+            lengthMm: 400,
+            ref: "hanger_pullout_400"
+          },
+          {
+            lengthMm: 450,
+            ref: "hanger_pullout_450"
+          }
+        ],
+        rail: {
+          fromDepthMm: 550,
+          ref: "rail_oval_25",
+          holder: "rail_holder"
+        }
       }
     }
   }
@@ -106955,8 +107069,26 @@ var modest_wardrobe_v5_default = {
         hatGapMm: 250,
         bottomShelfMm: 266,
         pitchMm: 350,
-        hanger: "hanger_pullout_350",
-        hatShelf: "shelf-2"
+        hatShelf: "shelf-2",
+        pullOuts: [
+          {
+            lengthMm: 350,
+            ref: "hanger_pullout_350"
+          },
+          {
+            lengthMm: 400,
+            ref: "hanger_pullout_400"
+          },
+          {
+            lengthMm: 450,
+            ref: "hanger_pullout_450"
+          }
+        ],
+        rail: {
+          fromDepthMm: 550,
+          ref: "rail_oval_25",
+          holder: "rail_holder"
+        }
       }
     }
   }
@@ -108884,7 +109016,12 @@ var uz = {
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
   "start.sizes": "{count} ta o'lcham",
-  "step.size.hint.bazis": "Har qatordan o'lchamni tanlang",
+  "step.size.title.bazis": "O'lchamni tanlang",
+  "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
+  "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
+  "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
+  "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
+  "c.partFillNamed": "{part}: ichida nima?",
   "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini",
   "step.interior.hint.bazisDrawers": "Nechta tortma bo'lsin?",
   "c.partLeft": "Chap qism",

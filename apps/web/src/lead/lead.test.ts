@@ -91,8 +91,9 @@ describe('lead summary', () => {
     expect(line({ interior2: 'shelves', shelves: 5 })).toBe(
       'Ichki: 1) Uzun kiyimlar; 2) Javonlar · Polkalar soni: 5',
     );
+    // short clothes keep their own shelves: no count (it is the "Javonlar" compartment's)
     expect(line({ interior1: 'short_hang' }, 'ru')).toBe(
-      'Внутри: 1) Короткая одежда + полки; 2) Длинная одежда · Количество полок: 4',
+      'Внутри: 1) Короткая одежда + полки; 2) Длинная одежда',
     );
     expect(line({ width: 500 })).toBe('Ichki: Uzun kiyimlar');
   });
