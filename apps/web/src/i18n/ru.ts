@@ -223,6 +223,7 @@ export const ru: Messages = {
   'summary.sections': 'Секций: {count}',
 
   'viewer.hint': 'Один палец — вращение · Два пальца — масштаб · Двойное касание — центрировать',
+  'viewer.hint.mouse': 'Мышь — вращение · Колесо — масштаб · Двойной щелчок — центрировать',
   'viewer.reframe': 'Центрировать',
   'viewer.invalid': 'Модель устарела — исправьте параметры',
   'viewer.doorsOpen': 'Открыть двери',

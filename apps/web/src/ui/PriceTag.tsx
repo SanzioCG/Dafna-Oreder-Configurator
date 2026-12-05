@@ -91,6 +91,27 @@ export function PriceTag({ mode, config }: { mode: Mode; config: Configurator })
   );
 }
 
+/**
+ * Figma B6 (2026-12-05): on a phone the size and the price live only in the fixed bottom panel,
+ * between "Orqaga" and "Keyingi" (CSS shows it on phones only; the panel's own tag is hidden there).
+ */
+export function FooterPrice({ mode, config, size }: { mode: Mode; config: Configurator; size: string }) {
+  const { t } = useI18n();
+  const price = usePrice(config);
+  const visible = price !== null && priceVisible(mode, price) && !config.hasErrors;
+  return (
+    <p className="footer-price" data-testid="footer-price">
+      <span>{size}</span>
+      {visible && (
+        <strong>
+          {money(price.total)} {t('price.currency')}
+        </strong>
+      )}
+      {visible && price.demo && <span className="price-demo">{t('price.demo')}</span>}
+    </p>
+  );
+}
+
 /** Staff: the calculation behind the price (BOM lines and the sums). */
 export function PriceBreakdown({ config }: { config: Configurator }) {
   const { t } = useI18n();

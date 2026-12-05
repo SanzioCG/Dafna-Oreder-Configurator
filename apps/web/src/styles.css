@@ -19,6 +19,37 @@
 html {
   font-size: clamp(12px, min(0.8333vw, 1.4815vh), 40px);
 }
+/*
+ * The website on a phone (2026-12-05, Figma B6): the kiosk scaling gave 1rem = 12 px at 375 px
+ * (36 px chips, 12 px text); a phone keeps the design's 1rem = 16 px (48 px taps, 16 px text).
+ */
+@media (max-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+/* the size and the price in the phone's bottom panel (Figma B6); shown by the phone layout */
+.footer-price {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  line-height: 1.2;
+}
+.footer-price span {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.footer-price strong {
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+.footer-price .price-demo {
+  align-self: flex-start;
+}
 
 html,
 body,
@@ -2954,10 +2985,10 @@ p {
     border-radius: 1.5rem 1.5rem 0 0;
     padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
   }
-  /* D-49: the 3D takes ~40 % of the phone's height (260 px on a small phone, 384 px at most) */
+  /* Figma B6 (2026-12-05): the 3D is 260 px, the rest of the phone is the step card */
   .app.site .viewer {
     flex: none;
-    height: clamp(16.25rem, 40dvh, 24rem);
+    height: 16.25rem;
   }
   .app.site.presenting .viewer {
     flex: 1;
@@ -3009,8 +3040,26 @@ p {
   }
   .app.site .panel-footer .btn-primary {
     margin-left: auto;
-    flex: 1;
-    max-width: 12rem;
+    flex: none;
+    width: 8.25rem;
+  }
+  /* Figma B6: ← · size and price · "Keyingi"; the price only here (not in the card above) */
+  .app.site .btn-back {
+    flex: none;
+    width: 3rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .app.site .btn-back-label {
+    display: none;
+  }
+  .app.site .footer-price {
+    display: flex;
+  }
+  .app.site .panel-body > .price-tag,
+  .app.site .panel-body > .summary,
+  .app.site .size-price-line {
+    display: none;
   }
   /* the product screen: compact rows (picture, name, hint, models, →) */
   .app.site[data-start='products'] .product-grid,

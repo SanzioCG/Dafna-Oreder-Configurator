@@ -108802,6 +108802,8 @@ var uz = {
   "summary.overall": "Umumiy o'lcham",
   "summary.sections": "{count} ta bo'lim",
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  // the website on a computer (2026-12-05): a mouse, not fingers
+  "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
   "viewer.reframe": "Markazlash",
   "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
   "viewer.doorsOpen": "Eshiklarni ochish",
@@ -109022,7 +109024,7 @@ var uz = {
   "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
   "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
   "c.partFillNamed": "{part}: ichida nima?",
-  "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini",
+  "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini belgilang",
   "step.interior.hint.bazisDrawers": "Nechta tortma bo'lsin?",
   "c.partLeft": "Chap qism",
   "c.partRight": "O'ng qism",

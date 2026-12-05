@@ -19,7 +19,7 @@ import { ArrowLeftIcon, ArrowRightIcon, MoonIcon, SunIcon } from './icons';
 import { InteriorStep } from './InteriorStep';
 import { OptionsStep } from './OptionsStep';
 import { HardwareBlock } from './HardwareBlock';
-import { PriceBreakdown, PriceTag } from './PriceTag';
+import { FooterPrice, PriceBreakdown, PriceTag } from './PriceTag';
 import { ParamControl } from './ParamControl';
 import { ResetToast } from './ResetToast';
 import { SizeStep } from './SizeStep';
@@ -335,10 +335,18 @@ export function StepPanel({
           variant="secondary"
           className="btn-back"
           icon={<ArrowLeftIcon />}
+          aria-label={t('nav.back')}
           onClick={() => setStep(prev ? prev.key : 'start')}
         >
-          {t('nav.back')}
+          <span className="btn-back-label">{t('nav.back')}</span>
         </Button>
+        {site && (
+          <FooterPrice
+            mode={mode}
+            config={config}
+            size={formatSize(v.widthMm, v.heightMm, v.depthMm, units, unit)}
+          />
+        )}
         <div className="footer-center">
           {/* D-43: the website jumps to the review from any step (the kiosk uses the pill) */}
           {site && next && step !== 'review' && (
