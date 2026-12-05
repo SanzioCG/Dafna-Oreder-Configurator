@@ -5,7 +5,7 @@ import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { SizeChips } from './BazisSizeStep';
 import { PresetIcon } from './icons';
-import { SelectionGrid } from './SelectionGrid';
+import { InteriorSchema } from './InteriorSchema';
 
 interface BazisInteriorStepProps {
   mode: Mode;
@@ -35,7 +35,10 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
   // founder 2026-12-05 ("polkalar sonini cheklash kerak, ko'paytirsa ham ishlamayapti"): the count
   // is the shelves of a "Javonlar" compartment - shown only while one holds shelves (short clothes
   // keep their own shelves under the hanging zone)
-  const withShelves = sections.some((s) => s.preset === 'shelves');
+  // Figma B1: the count belongs to the selected "Javonlar" compartment
+  const withShelves = sections[sel]?.preset === 'shelves';
+  const shelvesDef = config.template.parameters.find((p) => p.key === 'shelves');
+  const shelvesCount = Number(config.params.shelves ?? shelvesDef?.default ?? 4);
   const counter = (key: 'shelves' | 'drawers', labelKey: string) => {
     const d = config.template.parameters.find((p) => p.key === key && p.uiStep === 'interior');
     const values = optionsOf(config.template, key);
@@ -69,17 +72,15 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
         </p>
       </div>
 
-      {def && count > 1 && (
-        <div className="param" data-testid="bazis-parts">
-          <span className="param-label">{t('c.part')}</span>
-          <SelectionGrid
-            options={sections.map((_, i) => i)}
-            value={sel}
-            onChange={onSelect}
-            label={partLabel}
-            ariaLabel={t('c.part')}
-          />
-        </div>
+      {/* Figma B1: the schema - each compartment drawn with what it holds, tapped to pick it */}
+      {def && count > 0 && (
+        <InteriorSchema
+          sections={sections}
+          selected={sel}
+          onSelect={onSelect}
+          shelves={shelvesCount}
+          partLabel={partLabel}
+        />
       )}
 
       {def && value && count > 1 && (

@@ -361,17 +361,24 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
     within(screen.getByTestId('bazis-fills'))
       .getAllByRole('radio')
       .map((c) => [c.getAttribute('data-preset'), c.getAttribute('aria-checked')]);
+  // Figma B1: the schema's compartments (named by their part, drawn with their fill)
   const parts = () =>
     within(screen.getByTestId('bazis-parts'))
       .getAllByRole('radio')
-      .map((c) => c.textContent);
+      .map((c) => c.getAttribute('aria-label'));
+  const drawn = () =>
+    within(screen.getByTestId('bazis-parts'))
+      .getAllByRole('radio')
+      .map((c) => c.getAttribute('data-preset'));
 
   it('the wardrobe: one compartment up to 80 cm, left / right from 90; each its own fill', () => {
     renderApp();
     fireEvent.click(tab(uz['step.interior']));
     // the doors open on this step, the compartments can be tapped in 3D
     expect(stub().dataset.doorsOpen).toBe('true');
-    expect(screen.queryByTestId('bazis-parts')).toBeNull();
+    // one compartment: the schema has one part, no number badge
+    expect(parts()).toEqual(['1']);
+    expect(document.querySelector('.schema-badge')).toBeNull();
     expect(fills()).toEqual([
       ['long_hang', 'true'],
       ['short_hang', 'false'],
@@ -391,6 +398,7 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
     );
     fireEvent.click(document.querySelector('[data-testid="bazis-fills"] [data-preset="shelves"]')!);
     expect(stub().dataset.presets).toBe('long_hang,shelves');
+    expect(drawn()).toEqual(['long_hang', 'shelves']);
     expect(stub().dataset.rails).toBe('1');
     expect(fills()[2]).toEqual(['shelves', 'true']);
     const count = screen.getByRole('radiogroup', { name: uz['param.shelfCount'] });
@@ -407,6 +415,9 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
       document.querySelector('[data-testid="bazis-fills"] [data-preset="short_hang"]')!,
     );
     expect(stub().dataset.presets).toBe('short_hang,shelves');
+    expect(drawn()).toEqual(['short_hang', 'shelves']);
+    // Figma B1: the shelves' count is the selected "Javonlar" compartment's
+    expect(screen.queryByRole('radiogroup', { name: uz['param.shelfCount'] })).toBeNull();
   });
 });
 

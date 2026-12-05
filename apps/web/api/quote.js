@@ -109035,7 +109035,7 @@ var uz = {
   "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
   "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
   "c.partFillNamed": "{part}: ichida nima?",
-  "step.interior.hint.bazis": "Qismni tanlang (yoki modelda bosing), so'ng ichida nima bo'lishini belgilang",
+  "step.interior.hint.bazis": "Qismni sxemada yoki 3D'da bosing, so'ng ichida nima bo'lishini belgilang",
   "step.interior.hint.bazisDrawers": "Nechta tortma bo'lsin?",
   "c.partLeft": "Chap qism",
   "c.partRight": "O'ng qism",

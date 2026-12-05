@@ -443,7 +443,7 @@ export const ru: Messages = {
   'c.hint.twoLeaves': 'Дверь будет двустворчатой',
   'c.hint.pullOut': 'Одежда висит на выдвижной штанге',
   'c.partFillNamed': '{part}: что внутри?',
-  'step.interior.hint.bazis': 'Выберите часть (или нажмите на модель), затем что в ней будет',
+  'step.interior.hint.bazis': 'Нажмите часть на схеме или в 3D, затем выберите, что в ней будет',
   'step.interior.hint.bazisDrawers': 'Сколько ящиков?',
   'c.partLeft': 'Левая часть',
   'c.partRight': 'Правая часть',
