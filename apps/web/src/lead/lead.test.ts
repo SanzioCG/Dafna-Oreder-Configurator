@@ -1,4 +1,10 @@
-import { currentCatalog, defaultParams, wardrobeTemplate } from '@dafna/engine';
+import {
+  currentCatalog,
+  defaultParams,
+  FAMILY_MODELS,
+  generate,
+  wardrobeTemplate,
+} from '@dafna/engine';
 import { translate } from '../i18n/translate';
 import { describe, expect, it } from 'vitest';
 import { submitApplication } from './api';
@@ -10,7 +16,7 @@ import {
   normalizePhoneDigits,
   phoneE164,
 } from './phone';
-import { summarizeParams } from './summary';
+import { summarizeParams, summarizeResult } from './summary';
 
 describe('phone (+998 + 9 digits)', () => {
   it('formats as "+998 90 123 45 67", partially while typing', () => {
@@ -74,6 +80,22 @@ describe('lead summary', () => {
   it('no doors -> door null', () => {
     const s = summarizeParams({ ...defaultParams(wardrobeTemplate), doors: 'none' }, 'uz');
     expect(s.door).toBeNull();
+  });
+  it('a MODEST cabinet: what each compartment holds, the shelves only while there are some', () => {
+    const t = FAMILY_MODELS.find((m) => m.templateId === 'modest-wardrobe')!;
+    const line = (p: Record<string, unknown>, lang: 'uz' | 'ru' = 'uz') => {
+      const params = { ...defaultParams(t), width: 1000, ...p };
+      return summarizeResult(params, generate(t, params), lang, t).sections;
+    };
+    expect(line({})).toBe('Ichki: 1) Uzun kiyimlar; 2) Uzun kiyimlar');
+    expect(line({ interior2: 'shelves', shelves: 5 })).toBe(
+      'Ichki: 1) Uzun kiyimlar; 2) Javonlar · Polkalar soni: 5',
+    );
+    // short clothes keep their own shelves: no count (it is the "Javonlar" compartment's)
+    expect(line({ interior1: 'short_hang' }, 'ru')).toBe(
+      'Внутри: 1) Короткая одежда + полки; 2) Длинная одежда',
+    );
+    expect(line({ width: 500 })).toBe('Ichki: Uzun kiyimlar');
   });
 });
 

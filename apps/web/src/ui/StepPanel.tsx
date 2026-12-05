@@ -3,13 +3,15 @@ import { exitStaff, requestStaff, useLongPress } from '../state/staffAccess';
 import { useEffect, useRef, useState } from 'react';
 import { LANGS, useI18n } from '../i18n/I18n';
 import type { Mode } from '../mode';
-import { isBazis, type ProductId } from '../state/models';
+import { isBazis, kindOf, type ProductId } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { neighbourStep, stepsFor } from '../steps';
 import { StartScreen } from '../start/StartScreen';
 import { useTheme } from '../theme/ThemeProvider';
 import { formatSize, unitSystemFor } from '../viewer/dimensions';
-import { BazisColorStep, BazisMechanismStep, BazisSizeStep } from './BazisSteps';
+import { BazisColorStep, BazisMechanismStep } from './BazisSteps';
+import { BazisSizeStep } from './BazisSizeStep';
+import { BazisInteriorStep } from './BazisInteriorStep';
 import { Button, IconButton } from './Button';
 import { ColorStep } from './ColorStep';
 import { ConsultantButton } from './ConsultantButton';
@@ -107,10 +109,10 @@ export function StepPanel({
   const prev = neighbourStep(step, -1, steps);
   const next = neighbourStep(step, 1, steps);
   const stepDef = steps.find((s) => s.key === step);
+  // a collection model's step names follow its kind (the pedestal: "Tortmalar")
+  const product = bazis ? kindOf(config.template) : config.product;
   const stepLabel = (s: { key: string; labelKey: string }) =>
-    s.key === 'interior' && config.product !== 'wardrobe'
-      ? t(`step.interior.${config.product}`)
-      : t(s.labelKey);
+    s.key === 'interior' && product !== 'wardrobe' ? t(`step.interior.${product}`) : t(s.labelKey);
   const [staffOpen, setStaffOpen] = useState(false);
   const missingStep = step !== 'start' && !stepDef;
   useEffect(() => {
@@ -219,7 +221,7 @@ export function StepPanel({
         </button>
       )}
 
-      <StepNavigation step={step} onStepChange={setStep} product={config.product} steps={steps} />
+      <StepNavigation step={step} onStepChange={setStep} product={product} steps={steps} />
       {/* D-43: on a phone the pills give way to "2 / 5 · Rang — Keyingi: Ichki" */}
       {site && stepDef && (
         <div className="step-progress" data-testid="step-progress">
@@ -267,10 +269,19 @@ export function StepPanel({
           {step === 'color' && bazis && <BazisColorStep config={config} />}
           {step === 'size' && !bazis && <SizeStep mode={mode} config={config} />}
           {step === 'color' && !bazis && <ColorStep mode={mode} config={config} />}
-          {step === 'interior' && config.product !== 'wardrobe' && (
+          {/* founder 2026-12-05: a collection model's compartments, shelves and drawers */}
+          {step === 'interior' && bazis && (
+            <BazisInteriorStep
+              mode={mode}
+              config={config}
+              selected={selectedSection}
+              onSelect={onSelectSection}
+            />
+          )}
+          {step === 'interior' && !bazis && config.product !== 'wardrobe' && (
             <OptionsStep mode={mode} config={config} />
           )}
-          {step === 'interior' && config.product === 'wardrobe' && (
+          {step === 'interior' && !bazis && config.product === 'wardrobe' && (
             <InteriorStep
               mode={mode}
               config={config}

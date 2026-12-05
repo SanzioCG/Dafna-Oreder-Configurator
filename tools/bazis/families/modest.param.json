@@ -1,10 +1,10 @@
 {
-  "note": "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm).",
+  "note": "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: \"Ichki\" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.",
   "family": "MODEST",
   "dir": "packages/engine/templates/bazis",
   "fromVersion": "v1",
-  "templateVersion": "4.0.0",
-  "generator": "bazis-param-v3",
+  "templateVersion": "5.0.0",
+  "generator": "bazis-param-v4",
   "decors": [
     "ldsp_kashemir_5981_16",
     "ldsp_white_16",
@@ -155,7 +155,7 @@
         "range": [400, 600]
       },
       "height": {
-        "values": [1830, 1900, 2000, 2100, 2200],
+        "values": [1500, 1600, 1700, 1830, 1900, 2000, 2100, 2200],
         "range": [1200, 2200]
       },
       "x": [
@@ -176,10 +176,42 @@
           "share": 1
         }
       ],
-      "post": {
-        "fromWidthMm": 800
+      "shelves": {
+        "values": [3, 4, 5],
+        "range": [2, 6],
+        "default": 4
       },
-      "doorMaxMm": 600
+      "post": {
+        "fromWidthMm": 900
+      },
+      "doorMaxMm": 600,
+      "interior": {
+        "drawn": ["long_hang"],
+        "compartments": 2,
+        "hatGapMm": 250,
+        "bottomShelfMm": 266,
+        "pitchMm": 350,
+        "hatShelf": "shelf-2",
+        "pullOuts": [
+          {
+            "lengthMm": 350,
+            "ref": "hanger_pullout_350"
+          },
+          {
+            "lengthMm": 400,
+            "ref": "hanger_pullout_400"
+          },
+          {
+            "lengthMm": 450,
+            "ref": "hanger_pullout_450"
+          }
+        ],
+        "rail": {
+          "fromDepthMm": 550,
+          "ref": "rail_oval_25",
+          "holder": "rail_holder"
+        }
+      }
     },
     "modest-office": {
       "width": {
@@ -191,7 +223,7 @@
         "range": [300, 600]
       },
       "height": {
-        "values": [1830, 1900, 2000, 2100, 2200],
+        "values": [1500, 1600, 1700, 1830, 1900, 2000, 2100, 2200],
         "range": [1200, 2200]
       },
       "x": [
@@ -222,9 +254,35 @@
         "range": [2, 6]
       },
       "post": {
-        "fromWidthMm": 800
+        "fromWidthMm": 900
       },
-      "doorMaxMm": 600
+      "doorMaxMm": 600,
+      "interior": {
+        "drawn": ["shelves"],
+        "compartments": 2,
+        "hatGapMm": 250,
+        "bottomShelfMm": 266,
+        "pitchMm": 350,
+        "pullOuts": [
+          {
+            "lengthMm": 350,
+            "ref": "hanger_pullout_350"
+          },
+          {
+            "lengthMm": 400,
+            "ref": "hanger_pullout_400"
+          },
+          {
+            "lengthMm": 450,
+            "ref": "hanger_pullout_450"
+          }
+        ],
+        "rail": {
+          "fromDepthMm": 550,
+          "ref": "rail_oval_25",
+          "holder": "rail_holder"
+        }
+      }
     },
     "modest-office-open": {
       "width": {
@@ -236,7 +294,7 @@
         "range": [300, 600]
       },
       "height": {
-        "values": [1830, 1900, 2000, 2100, 2200],
+        "values": [1500, 1600, 1700, 1830, 1900, 2000, 2100, 2200],
         "range": [1400, 2200]
       },
       "x": [
@@ -267,7 +325,7 @@
         "pitchMm": 350
       },
       "post": {
-        "fromWidthMm": 800
+        "fromWidthMm": 900
       },
       "doorMaxMm": 600
     },
@@ -281,7 +339,7 @@
         "range": [400, 600]
       },
       "height": {
-        "values": [1830, 1900, 2000, 2100, 2200],
+        "values": [1500, 1600, 1700, 1830, 1900, 2000, 2100, 2200],
         "range": [1400, 2200]
       },
       "x": [
@@ -307,7 +365,39 @@
         }
       ],
       "shelfGroup": ["shelf-3", "shelf-4", "shelf-5", "shelf-6"],
-      "doorMaxMm": 600
+      "shelves": {
+        "values": [3, 4, 5],
+        "range": [2, 6],
+        "default": 4
+      },
+      "doorMaxMm": 600,
+      "interior": {
+        "drawn": ["long_hang", "shelves"],
+        "compartments": 2,
+        "hatGapMm": 250,
+        "bottomShelfMm": 266,
+        "pitchMm": 350,
+        "hatShelf": "shelf-2",
+        "pullOuts": [
+          {
+            "lengthMm": 350,
+            "ref": "hanger_pullout_350"
+          },
+          {
+            "lengthMm": 400,
+            "ref": "hanger_pullout_400"
+          },
+          {
+            "lengthMm": 450,
+            "ref": "hanger_pullout_450"
+          }
+        ],
+        "rail": {
+          "fromDepthMm": 550,
+          "ref": "rail_oval_25",
+          "holder": "rail_holder"
+        }
+      }
     }
   }
 }

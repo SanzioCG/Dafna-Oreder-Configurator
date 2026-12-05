@@ -148,6 +148,8 @@ const GENERATORS: Readonly<Record<string, Generator>> = {
   'bazis-param-v2': generate,
   // founder 2026-12-04: a post from 80 cm wide, no door leaf over 60 cm, the open shelves
   'bazis-param-v3': generate,
+  // founder 2026-12-05: the post from 90 cm, inside behind the doors
+  'bazis-param-v4': generate,
 };
 
 /**

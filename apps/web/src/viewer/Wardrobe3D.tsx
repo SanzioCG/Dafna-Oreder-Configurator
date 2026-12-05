@@ -186,14 +186,60 @@ function Foot({ panel }: { panel: Panel }) {
   );
 }
 
-/** Hanging rail: a metal cylinder along X. */
+/** the pull-out hanger's bar hangs this far under its shelf (the engine's HANGER_DROP) */
+const HANGER_DROP_MM = 40;
+const railMaterial = { color: '#b9bdc4', metalness: 0.75, roughness: 0.3 } as const;
+
+/**
+ * Hanging rail: a metal cylinder along X. Founder 2026-12-05, by the depth: a collection cabinet's
+ * pull-out hanger (`axis: 'z'`, 40-50 cm) runs front to back under the shelf on a thin profile
+ * fixed to it (so it does not float); its rail (`axis: 'x'`, 55 / 60 cm) has a holder at each end.
+ */
 function RailMesh({ rail }: { rail: Rail }) {
-  return (
-    <mesh position={rail.position} rotation={[0, 0, Math.PI / 2]} castShadow>
-      <cylinderGeometry args={[rail.diameterMm / 2, rail.diameterMm / 2, rail.lengthMm, 24]} />
-      <meshStandardMaterial color="#b9bdc4" metalness={0.75} roughness={0.3} />
+  const r = rail.diameterMm / 2;
+  if (rail.axis === 'z') {
+    const [x, y, z] = rail.position;
+    return (
+      <group position={[x, y, z]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[r * 0.6, r * 0.6, rail.lengthMm, 16]} />
+          <meshStandardMaterial {...railMaterial} />
+        </mesh>
+        <mesh position={[0, HANGER_DROP_MM / 2, 0]} castShadow>
+          <boxGeometry args={[6, HANGER_DROP_MM, rail.lengthMm]} />
+          <meshStandardMaterial {...railMaterial} />
+        </mesh>
+        <mesh position={[0, HANGER_DROP_MM - 2, 0]}>
+          <boxGeometry args={[rail.diameterMm * 1.5, 4, rail.lengthMm]} />
+          <meshStandardMaterial {...railMaterial} />
+        </mesh>
+      </group>
+    );
+  }
+  const bar = (
+    <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+      <cylinderGeometry args={[r, r, rail.lengthMm, 24]} />
+      <meshStandardMaterial {...railMaterial} />
     </mesh>
   );
+  // a collection cabinet's rail across a deep compartment (`axis: 'x'`): a holder at each end
+  if (rail.axis === 'x')
+    return (
+      <group position={rail.position}>
+        {bar}
+        {[-1, 1].map((side) => (
+          <mesh
+            key={side}
+            position={[side * (rail.lengthMm / 2 - 2), 0, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+          >
+            <cylinderGeometry args={[r * 1.8, r * 1.8, 4, 24]} />
+            <meshStandardMaterial {...railMaterial} />
+          </mesh>
+        ))}
+      </group>
+    );
+  return <group position={rail.position}>{bar}</group>;
 }
 
 // ---- D-10 mechanisms: cup hinges, drawer slides, closing demo ----

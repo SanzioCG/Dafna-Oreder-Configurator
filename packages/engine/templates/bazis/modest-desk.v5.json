@@ -1,0 +1,1058 @@
+{
+  "templateId": "modest-desk",
+  "templateVersion": "5.0.0",
+  "productType": "desk",
+  "generator": "bazis-param-v4",
+  "units": "mm",
+  "parameters": [
+    {
+      "key": "width",
+      "type": "int",
+      "default": 1200,
+      "min": 600,
+      "max": 2000,
+      "step": 10,
+      "customerValues": [800, 1000, 1200, 1400, 1600],
+      "unit": "mm",
+      "labelKey": "param.width",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "depth",
+      "type": "int",
+      "default": 600,
+      "min": 400,
+      "max": 800,
+      "step": 10,
+      "customerValues": [465, 500, 600, 700],
+      "unit": "mm",
+      "labelKey": "param.depth",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "height",
+      "type": "int",
+      "default": 750,
+      "min": 700,
+      "max": 850,
+      "step": 10,
+      "customerValues": [700, 750, 800, 850],
+      "unit": "mm",
+      "labelKey": "param.height",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "decor",
+      "type": "enum",
+      "default": "ldsp_kashemir_5981_16",
+      "options": [
+        "ldsp_kashemir_5981_16",
+        "ldsp_white_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      "labelKey": "param.decor",
+      "uiStep": "color",
+      "customerVisible": true,
+      "unconfirmed": false,
+      "control": "swatch",
+      "materialKinds": ["ldsp"]
+    }
+  ],
+  "constants": {},
+  "constructionRules": [
+    {
+      "id": "bazis-param",
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: \"Ichki\" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there."
+    }
+  ],
+  "bazis": {
+    "family": "MODEST",
+    "names": {
+      "uz": "Stol MODEST",
+      "ru": "Стол MODEST"
+    },
+    "source": "docs/production/bazis/MODEST",
+    "sizes": [
+      {
+        "id": "800x750x600",
+        "file": "Стол MODEST 80х60х75.b3d",
+        "widthMm": 800,
+        "heightMm": 750,
+        "depthMm": 600,
+        "panels": [
+          {
+            "id": "worktop",
+            "role": "worktop",
+            "lengthMm": 800,
+            "widthMm": 600,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [400, 742, 300],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "столешница"
+          },
+          {
+            "id": "leg-left",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [33, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "leg-right",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [767, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "modesty",
+            "role": "modesty",
+            "lengthMm": 718,
+            "widthMm": 350,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [400, 559, 232],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "царга"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 11
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 11
+          },
+          {
+            "ref": "glide_white_5",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 11
+          },
+          {
+            "name": "Подпятник белый",
+            "count": 4
+          }
+        ],
+        "ignored": []
+      },
+      {
+        "id": "1000x750x600",
+        "file": "Стол MODEST 100x60x75.b3d",
+        "widthMm": 1000,
+        "heightMm": 750,
+        "depthMm": 600,
+        "panels": [
+          {
+            "id": "worktop",
+            "role": "worktop",
+            "lengthMm": 1000,
+            "widthMm": 600,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [500, 742, 300],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "столешница"
+          },
+          {
+            "id": "leg-left",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [33, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "leg-right",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [967, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "modesty",
+            "role": "modesty",
+            "lengthMm": 918,
+            "widthMm": 350,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [500, 559, 232],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "царга"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 11
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 11
+          },
+          {
+            "ref": "glide_white_5",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 11
+          },
+          {
+            "name": "Подпятник белый",
+            "count": 4
+          }
+        ],
+        "ignored": []
+      },
+      {
+        "id": "1200x750x600",
+        "file": "Стол MODEST 120x60x75.b3d",
+        "widthMm": 1200,
+        "heightMm": 750,
+        "depthMm": 600,
+        "panels": [
+          {
+            "id": "worktop",
+            "role": "worktop",
+            "lengthMm": 1200,
+            "widthMm": 600,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [600, 742, 300],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "столешница"
+          },
+          {
+            "id": "leg-left",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [33, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "leg-right",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [1167, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "modesty",
+            "role": "modesty",
+            "lengthMm": 1118,
+            "widthMm": 400,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [600, 534, 232],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "царга"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 11
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 11
+          },
+          {
+            "ref": "glide_white_5",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 11
+          },
+          {
+            "name": "Подпятник белый",
+            "count": 4
+          }
+        ],
+        "ignored": []
+      },
+      {
+        "id": "1400x750x600",
+        "file": "Стол MODEST 140x60x75.b3d",
+        "widthMm": 1400,
+        "heightMm": 750,
+        "depthMm": 600,
+        "panels": [
+          {
+            "id": "worktop",
+            "role": "worktop",
+            "lengthMm": 1400,
+            "widthMm": 600,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [700, 742, 300],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "столешница"
+          },
+          {
+            "id": "leg-left",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [33, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "leg-right",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 550,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [1367, 369.5, 300],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "modesty",
+            "role": "modesty",
+            "lengthMm": 1318,
+            "widthMm": 400,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [700, 534, 232],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "царга"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 11
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 11
+          },
+          {
+            "ref": "glide_white_5",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 11
+          },
+          {
+            "name": "Подпятник белый",
+            "count": 4
+          }
+        ],
+        "ignored": []
+      },
+      {
+        "id": "800x750x465",
+        "file": "Стол MODEST mini 80х46.5х75.b3d",
+        "widthMm": 800,
+        "heightMm": 750,
+        "depthMm": 465,
+        "panels": [
+          {
+            "id": "worktop",
+            "role": "worktop",
+            "lengthMm": 800,
+            "widthMm": 465,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [400, 742, 232.5],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "столешница"
+          },
+          {
+            "id": "leg-left",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 415,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [33, 369.5, 232.5],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "leg-right",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 415,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [767, 369.5, 232.5],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_huali_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "modesty",
+            "role": "modesty",
+            "lengthMm": 718,
+            "widthMm": 350,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_01901_16",
+            "position": [400, 559, 117],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_huali_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "царга"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 11
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 11
+          },
+          {
+            "ref": "glide_white_5",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 11
+          },
+          {
+            "name": "Подпятник белый",
+            "count": 4
+          }
+        ],
+        "ignored": []
+      },
+      {
+        "id": "1000x750x465",
+        "file": "Стол MODEST mini 100х46.5х75.b3d",
+        "widthMm": 1000,
+        "heightMm": 750,
+        "depthMm": 465,
+        "panels": [
+          {
+            "id": "worktop",
+            "role": "worktop",
+            "lengthMm": 1000,
+            "widthMm": 465,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [500, 742, 232.5],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "столешница"
+          },
+          {
+            "id": "leg-left",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 415,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [33, 369.5, 232.5],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "leg-right",
+            "role": "leg",
+            "lengthMm": 729,
+            "widthMm": 415,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [967, 369.5, 232.5],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "нога"
+          },
+          {
+            "id": "modesty",
+            "role": "modesty",
+            "lengthMm": 918,
+            "widthMm": 350,
+            "thicknessMm": 16,
+            "material": "ldsp_kashemir_5981_16",
+            "position": [500, 559, 118],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_kashemir_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "царга"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 11
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 11
+          },
+          {
+            "ref": "glide_white_5",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 11
+          },
+          {
+            "name": "Подпятник белый",
+            "count": 4
+          }
+        ],
+        "ignored": []
+      }
+    ],
+    "param": {
+      "x": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "y": [
+        {
+          "at": 0.6,
+          "share": 1
+        }
+      ],
+      "z": [
+        {
+          "at": 0.2,
+          "share": 1
+        }
+      ]
+    }
+  }
+}

@@ -17,6 +17,12 @@ import os
 import sys
 
 NOTE = 'Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one'
+# founder 2026-12-05: what a compartment holds (bazis-param-v4)
+FILLS = ['long_hang', 'short_hang', 'shelves']
+FILL_NOTE = (
+    "Founder 2026-12-05: a fill Dafna did not draw is laid out from the model's own shelves "
+    '(hat shelf, bottom shelf, pull-out hanger); technologist to check'
+)
 
 
 def int_param(key, label, values, drawn, lo, hi, step):
@@ -66,17 +72,43 @@ def main(spec_path):
         for key in ('shelfGroup', 'post', 'doorMaxMm', 'openShelves'):
             if key in m:
                 param[key] = m[key]
+        # founder 2026-12-05: the counts and the compartments' fills are chosen on "Ichki"
+        step = 'interior' if 'interior' in m or 'drawers' in m else 'size'
         if 'shelves' in m:
-            n = len([p for p in proto['panels'] if p['id'] in m['shelfGroup']])
+            n = len([p for p in proto['panels'] if p['id'] in m.get('shelfGroup', [])])
             r = m['shelves']
-            params.append(int_param('shelves', 'param.shelfCount', r['values'], n, *r['range'], 1))
+            p = int_param('shelves', 'param.shelfCount', r['values'], n or r['default'], *r['range'], 1)
+            p['uiStep'] = step
+            params.append(p)
         if 'drawers' in m:
             n = len([p for p in proto['panels'] if p['role'] == 'drawer_front'])
             r = m['drawers']
-            params.append(int_param('drawers', 'param.drawerCount', r['values'], n, *r['range'], 1))
+            p = int_param('drawers', 'param.drawerCount', r['values'], n, *r['range'], 1)
+            p['uiStep'] = step
+            params.append(p)
             param['drawers'] = {'perDrawer': r['perDrawer']}
+        if 'interior' in m:
+            spec_i = dict(m['interior'])
+            count = spec_i.pop('compartments')
+            param['interior'] = spec_i
+            for i in range(count):
+                drawn = spec_i['drawn'][i] if len(spec_i['drawn']) == count else spec_i['drawn'][0]
+                params.append(
+                    {
+                        'key': f'interior{i + 1}',
+                        'type': 'enum',
+                        'default': drawn,
+                        'options': FILLS,
+                        'labelKey': 'param.interior',
+                        'appliesToSection': i + 1,
+                        'uiStep': 'interior',
+                        'customerVisible': True,
+                        'unconfirmed': True,
+                        'note': FILL_NOTE,
+                    }
+                )
         for p in params:
-            if p['unit'] is None:
+            if 'unit' in p and p['unit'] is None:
                 del p['unit']
         params.append(
             {

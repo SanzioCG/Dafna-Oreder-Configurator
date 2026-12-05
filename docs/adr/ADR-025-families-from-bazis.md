@@ -185,3 +185,84 @@ the top and the bottom like a side (half the drawn connectors), a pull-out hange
 holds one: `modest-office.3.0.0.800x2000x450-5shelves`); three 4.0.0 fixtures hold the new rules.
 The office changes an application with the current template (ADR-026 update): a size it was sold in
 stays allowed there even when the site no longer sells it (`checkConfiguration(..., kept)`).
+
+## Update (2026-12-05): the post from 90 cm, inside behind the doors (bazis-param-v4, templates 5.0.0)
+
+Founder, after the live check: "ajratgich 90 cm dan keyin qo'yiladi, biroz ichkarida, eshikdan
+ichkarida". The post now comes from 90 cm wide (`post.fromWidthMm` 900; 80 cm cabinets have two
+leaves and no post), and generator `bazis-param-v4` sets it inside: its front flush with the
+shelves' front (the drawn shelf setback - 17 mm in the garderob, 18 mm in the offices), behind the
+doors; the back stays at the back panel's face. Unconfirmed like the rest of v3's rules until the
+technologist checks a sample cut list. The same day, from the 3D: "eshiklar o'ng chap ochiladi" -
+a single door split in two leaves (the garderob from 70 cm) now opens like the office's two drawn
+doors: the left leaf hinged on the left, the right one on the right ("створка правая", section 1);
+v3 had copied the drawn left leaf twice. Only the 3D and the data change: the order PDF and the
+GibLab file do not read the hinge side. `bazis-param-v3` / templates 4.0.0 (live 2026-12-04 to
+2026-12-05) stay frozen for the applications made with them; a 5.0.0 fixture holds the new place
+and the two leaves.
+
+Then: "balandlik 1500 dan boshlansin" - the cabinets are sold from 150 cm high: 150 / 160 / 170 /
+183 / 190 / 200 / 210 / 220 cm (183 as the founder gave it, 10 cm steps below; every model's
+construction range already starts at 140 or lower). The default stays 183 (the nearest to the
+drawn 180).
+
+## Update (2026-12-05): "Ichki" - what each compartment holds (templates 5.0.0)
+
+Founder: "shkaf ichidagi tuzilishini ham edit qila olishi kerak, oldingi eski versiyada shunaqa
+bor edi" and "ichki degani hamma shkaf va tumbalar uchun". A collection model now has a step
+**Ichki** after **Joy** (Joy → Ichki → Rang → Mexanizmlar → Ko'rib chiqish; the pedestal names it
+"Tortmalar"), shown only when the template has customer choices with `uiStep: 'interior'`:
+
+- **Cabinets** (garderob, office, combined): per compartment (`interior1` / `interior2`; one
+  compartment up to 80 cm, left / right with the post) the customer picks _Uzun kiyimlar_ (a hat
+  shelf 250 mm below the top, a fixed bottom shelf 266 mm above the bottom, a pull-out hanger
+  under the hat shelf), _Kalta kiyimlar + javonlar_ (hat shelf, the hanger, a fixed shelf in the
+  middle, shelves on pins below, one per ~350 mm) or _Javonlar_ (`shelves` shelves spread evenly).
+  The compartment can also be tapped in 3D. The shelves' count (now the garderob and the combined
+  too, 3 / 4 / 5) is shown only while a compartment holds shelves; the drawers' count (pedestal)
+  moves from Joy to this step.
+- The **drawn fill** of a compartment (the garderob: long clothes; the office: shelves; the
+  combined: long clothes | shelves) keeps exactly the drawn (stretched, split) boards and
+  hardware. Another fill is laid out from the model's own shelves (`bazis.param.interior`: the
+  screwed shelf, the pinned one, the hat shelf) and, once any compartment differs, the hangers
+  are counted one per hanging compartment (`hanger_pullout_350`, added where the drawing has
+  none). Pins and confirmats follow the shelves as before; the price follows the boards.
+- The generator returns `sections` (fill, shelves, rail, clear hanging height) and `rails`
+  (`axis: 'z'`: the pull-out hanger runs front to back); the application's "Bo'limlar" column
+  reads "Ichki: 1) Uzun kiyimlar; 2) Javonlar · Polkalar soni: 4".
+
+Still `bazis-param-v4` and 5.0.0 (unreleased, so rewritten from the spec; a second 5.0.0
+fixture holds a chosen fill). The fills are `unconfirmed` with a note: the hat-shelf gap, the
+bottom shelf, the hanger and the pitch are taken from the garderob's drawing and need the
+technologist's check. Not yet: the open office (its closed lower part is 66 cm high) and the
+door + shelf + drawer pedestal have no fill choice; drawers inside a cabinet need Dafna's drawing.
+
+## Update (2026-12-05): the hanger follows the depth; the "Joy" step's UX
+
+Founder, from the 3D: "vishalka noto'g'ri tushmoqda" and "veshalkalar ichki kengliklardan kelib
+chiqib, mexanizmlar qo'yilayotgan razmerga qarab chiqib keladi" (a pull-out hanger photo for 40 /
+45 / 50 cm, a round rail on flanges for 55 / 60 cm). In `bazis-param-v4` (5.0.0, unreleased):
+
+- 40 / 45 / 50 cm deep: the pull-out hanger, the longest of 350 / 400 / 450 mm the shelf takes,
+  under the hat shelf, its front end 20 mm behind the shelf's front (it was centred, so it
+  looked pushed back). 55 / 60 cm: a rail across the compartment (`rail_oval_25`, by the metre)
+  on two `rail_holder`s, 50 mm under the shelf (`bazis.param.interior.pullOuts` / `.rail`).
+  `hanger_pullout_400` / `_450` are new catalogue items (unconfirmed, demo price; the office links
+  the 1C articles). The drawn size (40 cm deep) keeps the drawing's hardware exactly.
+- A hanger hangs only under a shelf in the upper half. The 150-170 cm garderob is made from the
+  140 drawing, which has no hat shelf and no hanger: it gets the laid-out hat shelf and the hanger
+  (it had a rail under the bottom shelf); the drawn 140 itself stays the drawing.
+- 3D: the pull-out hanger sits on a thin profile fixed to the shelf, the rail has a holder at
+  each end.
+
+The "Joy" step (founder's UX task; a designer review advised wrapping chips over a stepper): the
+title "O'lchamni tanlang", the hint "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol
+o'zgaradi."; each row "Kenglik · 80 sm" over its customerValues as chips in a grid that wraps (3
+columns on a phone, up to 6 in a row on a wider panel, 8 heights as 4 + 4; no sideways scroll);
+a value the model cannot take is disabled with its customer reason; notes under the row come from
+the template's rules: the post (`post.fromWidthMm`), two leaves (`doorMaxMm`), the pull-out
+hanger (a hanging model below `interior.rail.fromDepthMm`); the card ends with "E × Ch × B sm ·
+price". Staff get a stepper for a row of more than 6 values with the construction range in mm.
+"Ichki": the shelves' count is a "Javonlar" compartment's and shows only with one (short clothes
+keep their own shelves). Not done: the optional ceiling-height helper (sqrt(H² + D²) + 50 ≤
+ceiling) waits for the founder's approval and a feature flag.

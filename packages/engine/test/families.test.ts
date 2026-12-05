@@ -29,6 +29,10 @@ import modestOffice3 from './fixtures/applications/modest-office.3.0.0.800x2000x
 import modestWardrobe4 from './fixtures/applications/modest-wardrobe.4.0.0.1000x2200x600-post.json' with { type: 'json' };
 import modestOfficeOpen4 from './fixtures/applications/modest-office-open.4.0.0.800x2200x400-post.json' with { type: 'json' };
 import modestWorkdesk24 from './fixtures/applications/modest-workdesk-2.4.0.0.1400x850x700.json' with { type: 'json' };
+// bazis-param-v4 (5.0.0): the post from 90 cm, inside behind the doors
+import modestWardrobe5 from './fixtures/applications/modest-wardrobe.5.0.0.1000x2200x600-post-inside.json' with { type: 'json' };
+// "Ichki" (founder 2026-12-05): the left compartment short clothes + shelves, the right one shelves
+import modestWardrobe5Fills from './fixtures/applications/modest-wardrobe.5.0.0.1000x2200x600-short-hang-shelves.json' with { type: 'json' };
 
 // founder 2026-12-01: the site's models are 2.0.0 (bazis-param-v1, test/bazisParam.test.ts); these
 // tests keep checking the Bazis import itself, the archived 1.0.0 (bazis-model-v1)
@@ -311,6 +315,11 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
     ['modest-wardrobe 4.0.0 100 x 220 x 60 with the post, white', modestWardrobe4],
     ['modest-office-open 4.0.0 80 x 220 x 40 with the post', modestOfficeOpen4],
     ['modest-workdesk-2 4.0.0 140 x 85 x 70', modestWorkdesk24],
+    ['modest-wardrobe 5.0.0 100 x 220 x 60, the post inside', modestWardrobe5],
+    [
+      'modest-wardrobe 5.0.0 100 x 220 x 60, short clothes + shelves | shelves',
+      modestWardrobe5Fills,
+    ],
   ])('a stored application regenerates exactly: %s', (_, fixture) => {
     const f = fixture as unknown as {
       templateId: string;

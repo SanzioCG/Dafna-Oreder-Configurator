@@ -56,7 +56,7 @@ export function usePrice(config: Configurator): Quote | null {
 }
 
 /** "3 139 000": thousands separated by a plain space (locale separators are non-breaking) */
-const money = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+export const money = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 export function PriceTag({ mode, config }: { mode: Mode; config: Configurator }) {
   const { t } = useI18n();

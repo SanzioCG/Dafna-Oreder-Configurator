@@ -137,7 +137,21 @@ function bazisSummary(
   params: Params,
 ): LeadSummary {
   const dims = result.dimensions;
-  // founder 2026-12-01: the shelves' / drawers' count where the model has that choice
+  // founder 2026-12-05 ("Ichki", 5.0.0): what each compartment holds -
+  // "Ichki: 1) Uzun kiyimlar; 2) Javonlar"
+  const chosen = template.parameters.some((p) => p.key === 'interior1');
+  const fill = (preset: string) => t(`option.interior.${preset}`);
+  const fills =
+    chosen && result.sections.length > 0
+      ? `${t('step.interior')}: ${
+          result.sections.length === 1
+            ? fill(result.sections[0]!.preset)
+            : result.sections.map((s) => `${s.index + 1}) ${fill(s.preset)}`).join('; ')
+        }`
+      : '';
+  // founder 2026-12-01: the shelves' / drawers' count where the model has that choice (with the
+  // fills: only while a compartment holds "Javonlar")
+  const shelved = !chosen || result.sections.some((s) => s.preset === 'shelves');
   const counts = (
     [
       ['shelves', 'param.shelfCount'],
@@ -146,10 +160,11 @@ function bazisSummary(
   )
     .map(([key, label]) => {
       const def = template.parameters.find((p) => p.key === key);
-      return def ? `${t(label)}: ${String(params[key] ?? def.default)}` : null;
+      if (!def || (key === 'shelves' && !shelved)) return null;
+      return `${t(label)}: ${String(params[key] ?? def.default)}`;
     })
-    .filter((x): x is string => x !== null)
-    .join(' · ');
+    .filter((x): x is string => x !== null);
+  const parts = [fills, ...counts].filter((x) => x !== '').join(' · ');
   const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
   const board = mainBoard(result);
   const name = template.bazis!.names[lang] ?? template.bazis!.names.uz ?? template.templateId;
@@ -166,7 +181,7 @@ function bazisSummary(
     corpusCode: code(board),
     doorCode: null,
     colorsLine: `${t('param.decor')}: ${decor(board)}`,
-    sections: counts,
+    sections: parts,
     doors: '',
   };
 }

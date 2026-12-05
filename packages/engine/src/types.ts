@@ -112,7 +112,8 @@ export interface BazisParamSpec {
   drawers?: { perDrawer: Record<string, number> };
   /**
    * founder 2026-12-04 (bazis-param-v3): from this width on a cabinet gets one dividing post in
-   * the middle, from the bottom to the top; the shelves it crosses are split in two
+   * the middle, from the bottom to the top; the shelves it crosses are split in two (4.0.0: 80 cm;
+   * 5.0.0, bazis-param-v4: 90 cm, the post inside behind the doors)
    */
   post?: { fromWidthMm: number };
   /** bazis-param-v3: a single door wider than this is split into two leaves */
@@ -122,6 +123,32 @@ export interface BazisParamSpec {
    * the top, one per `pitchMm` of height (the drawn height gives the drawn count)
    */
   openShelves?: { above: string; ids: string[]; pitchMm: number };
+  /**
+   * founder 2026-12-05 (bazis-param-v4): each compartment's fill is the customer's choice
+   * (params interior1, interior2: 'long_hang' | 'short_hang' | 'shelves'). A compartment keeping
+   * its drawn fill keeps its drawn boards; another fill is laid out from the model's own shelves.
+   */
+  interior?: BazisInteriorSpec;
+}
+
+export interface BazisInteriorSpec {
+  /** the drawn fill of each compartment, left to right (one value: every compartment) */
+  drawn: InteriorPreset[];
+  /** the hat shelf's top this far under the top's lower face (the garderob draws 250) */
+  hatGapMm: number;
+  /** a hanging compartment's bottom shelf: its top this far over the bottom (drawn 266) */
+  bottomShelfMm: number;
+  /** short clothes: the shelves under the hanging zone, one per this much height */
+  pitchMm: number;
+  /**
+   * founder 2026-12-05 ("veshalkalar ... razmerga qarab"): the hanger follows the depth - below
+   * `rail.fromDepthMm` a pull-out hanger, the longest of these that fits the shelf (40 / 45 / 50
+   * cm deep); from it a rail across the compartment on two holders (55 / 60 cm)
+   */
+  pullOuts: { lengthMm: number; ref: string }[];
+  rail: { fromDepthMm: number; ref: string; holder: string };
+  /** the drawn shelf a hat shelf copies (its name, e.g. "подшляпник"); default a fixed one */
+  hatShelf?: string;
 }
 
 /** ADR-025: a family's model: a fixed construction, its sizes as Dafna drew them. */
@@ -304,6 +331,11 @@ export interface Rail {
   lengthMm: number;
   diameterMm: number;
   position: Vec3;
+  /**
+   * founder 2026-12-05: 'z' = a pull-out hanger, front to back (MODEST); default 'x', a rail
+   * across the section
+   */
+  axis?: 'x' | 'z';
 }
 
 /**

@@ -985,7 +985,7 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.click(screen.getByTestId('mgr-path-1'));
     expect(folder('MODEST-hardware').textContent).toContain('1 ta almashtirilgan');
     fireEvent.click(folder('MODEST-sizes'));
-    expect(folder('MODEST-sizes-modest-office').textContent).toContain("150 ta o'lcham");
+    expect(folder('MODEST-sizes-modest-office').textContent).toContain("240 ta o'lcham");
     expect(screen.queryByTestId('mgr-col-model-modest-office')).toBeNull();
     fireEvent.click(folder('MODEST-sizes-modest-office'));
     expect(path()).toBe("KolleksiyalarMODESTO'lchamlarOfis shkafi MODEST");
@@ -999,7 +999,7 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.click(screen.getByTestId('mgr-col-size-add-modest-office-width'));
     expect(screen.getByTestId('mgr-col-size-modest-office-width').textContent).toContain('650');
     expect(screen.getByTestId('mgr-col-count-modest-office').textContent).toContain(
-      "175 ta o'lcham",
+      "280 ta o'lcham",
     );
     fireEvent.click(screen.getByTestId('mgr-path-back'));
     expect(folder('MODEST-sizes-modest-office').textContent).toContain("o'zgartirilgan");
