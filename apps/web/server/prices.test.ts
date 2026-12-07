@@ -13,6 +13,7 @@ import {
   handleManager,
   handleQuote,
   parsePriceList,
+  savedPricesOnly,
   type ManagerDeps,
   type QuoteDeps,
 } from './prices';
@@ -402,5 +403,20 @@ describe("ADR-025 /api/quote: a family model read from Dafna's Bazis files", () 
       handle_rim_160: 1,
     });
     expect(body.breakdown.missing).toEqual([]);
+  });
+});
+
+describe('production never prices a customer from the DEMO list', () => {
+  it('no saved list: the quote is a 503 (no price), never the demo number', async () => {
+    const { prices, manager } = setup();
+    const quote: QuoteDeps = { prices: savedPricesOnly(prices) };
+    expect((await handleQuote(quoteReq(wardrobe), quote)).status).toBe(503);
+    // the manager page still sees the demo list to start from
+    expect((await prices.get()).updatedAt).toBeNull();
+
+    await handleManager(managerReq('PUT', '9137', { list: live }), manager);
+    const res = await handleQuote(quoteReq(wardrobe), quote);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { demo: boolean }).demo).toBe(false);
   });
 });

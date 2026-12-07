@@ -99,6 +99,9 @@ export function verifyPassword(password: string, stored: string): boolean {
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
+/** checked when a login is unknown, so a wrong login takes as long as a wrong password */
+const DUMMY_HASH = hashPassword(randomBytes(16).toString('hex'));
+
 /** a short fingerprint of the password hash: a new password ends the old sessions and links */
 const fingerprint = (s: string) => createHash('sha256').update(s).digest('base64url').slice(0, 12);
 
@@ -429,8 +432,9 @@ export async function handleAuth(req: Request, deps: AuthDeps): Promise<Response
       );
     }
     const a = (await deps.staff.get()).find((x) => x.login === login);
-    if (!a || !a.active || !verifyPassword(password, a.hash))
-      return json(401, { error: { code: 'wrong_login' } });
+    // an unknown login costs the same scrypt as a known one (its timing never tells which exist)
+    const passwordOk = verifyPassword(password, a?.hash ?? DUMMY_HASH);
+    if (!a || !a.active || !passwordOk) return json(401, { error: { code: 'wrong_login' } });
     return json(200, { user: publicOf(a) }, sessionFor(deps, a.login, fingerprint(a.hash)));
   }
 

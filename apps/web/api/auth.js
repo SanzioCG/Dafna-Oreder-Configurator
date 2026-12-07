@@ -107065,12 +107065,23 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /**
+   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
+   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
+   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   */
   async write(rows) {
     await this.ensureTab();
-    await this.api(`/values/${this.range("A1:Z")}:clear`, { method: "POST", body: {} });
+    const old = await this.read();
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const height = Math.max(rows.length, old.length);
+    const grid = Array.from({ length: height }, (_, i) => {
+      const row = rows[i] ?? [];
+      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
+    });
     await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
       method: "PUT",
-      body: { values: rows }
+      body: { values: grid }
     });
     await this.ensureFormat(rows[0]?.length ?? 1);
   }
@@ -107167,6 +107178,7 @@ function verifyPassword(password, stored) {
   const got = scryptSync(password, Buffer.from(salt, "base64url"), want.length, SCRYPT);
   return want.length === got.length && timingSafeEqual(want, got);
 }
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
 var fingerprint = (s) => createHash("sha256").update(s).digest("base64url").slice(0, 12);
 var okPassword = (p) => typeof p === "string" && p.length >= MIN_PASSWORD && p.length <= 200;
 function signSession(s, secret) {
@@ -107381,8 +107393,8 @@ async function handleAuth(req, deps) {
       );
     }
     const a = (await deps.staff.get()).find((x) => x.login === login);
-    if (!a || !a.active || !verifyPassword(password, a.hash))
-      return json(401, { error: { code: "wrong_login" } });
+    const passwordOk = verifyPassword(password, a?.hash ?? DUMMY_HASH);
+    if (!a || !a.active || !passwordOk) return json(401, { error: { code: "wrong_login" } });
     return json(200, { user: publicOf(a) }, sessionFor(deps, a.login, fingerprint(a.hash)));
   }
   if (body.action === "forgot") {

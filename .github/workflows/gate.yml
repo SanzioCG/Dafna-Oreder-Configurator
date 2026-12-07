@@ -1,0 +1,34 @@
+# The same gate as scripts/check.ps1 (lint, typecheck, test, build), on every push and pull
+# request, so a red main never reaches Vercel unnoticed. Protect "main" with this check
+# (GitHub: Settings > Branches) to make a merge wait for it.
+name: gate
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # server/bundle.test.ts fails when the committed api/*.js bundles are stale
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm audit --prod --audit-level high

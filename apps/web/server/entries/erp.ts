@@ -4,6 +4,7 @@
  * vercel.json, 01:00 UTC = 06:00 Tashkent; the CRON_SECRET bearer). Bundled by
  * scripts/build-api.mjs into api/erp.js.
  */
+import { bearerMatches } from '../bearer';
 import { blobPutter, blobTokenFrom } from '../blob';
 import { authOfEnv, pricesFromEnv } from '../config';
 import { erpFromEnv, handleErp } from '../erp1c';
@@ -24,8 +25,7 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!bearerMatches(request.headers.get('authorization'), process.env.CRON_SECRET)) {
     return new Response('unauthorized', { status: 401 });
   }
   const erp = erpFromEnv(process.env);
