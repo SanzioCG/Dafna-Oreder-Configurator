@@ -22049,46 +22049,46 @@ var require_fontkit_umd = __commonJS({
       }
       revLookup["-".charCodeAt(0)] = 62;
       revLookup["_".charCodeAt(0)] = 63;
-      function getLens(b64) {
-        var len2 = b64.length;
+      function getLens(b642) {
+        var len2 = b642.length;
         if (len2 % 4 > 0) {
           throw new Error("Invalid string. Length must be a multiple of 4");
         }
-        var validLen = b64.indexOf("=");
+        var validLen = b642.indexOf("=");
         if (validLen === -1) validLen = len2;
         var placeHoldersLen = validLen === len2 ? 0 : 4 - validLen % 4;
         return [validLen, placeHoldersLen];
       }
-      function byteLength(b64) {
-        var lens = getLens(b64);
+      function byteLength(b642) {
+        var lens = getLens(b642);
         var validLen = lens[0];
         var placeHoldersLen = lens[1];
         return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
       }
-      function _byteLength(b64, validLen, placeHoldersLen) {
+      function _byteLength(b642, validLen, placeHoldersLen) {
         return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
       }
-      function toByteArray(b64) {
+      function toByteArray(b642) {
         var tmp;
-        var lens = getLens(b64);
+        var lens = getLens(b642);
         var validLen = lens[0];
         var placeHoldersLen = lens[1];
-        var arr = new Arr(_byteLength(b64, validLen, placeHoldersLen));
+        var arr = new Arr(_byteLength(b642, validLen, placeHoldersLen));
         var curByte = 0;
         var len2 = placeHoldersLen > 0 ? validLen - 4 : validLen;
         var i2;
         for (i2 = 0; i2 < len2; i2 += 4) {
-          tmp = revLookup[b64.charCodeAt(i2)] << 18 | revLookup[b64.charCodeAt(i2 + 1)] << 12 | revLookup[b64.charCodeAt(i2 + 2)] << 6 | revLookup[b64.charCodeAt(i2 + 3)];
+          tmp = revLookup[b642.charCodeAt(i2)] << 18 | revLookup[b642.charCodeAt(i2 + 1)] << 12 | revLookup[b642.charCodeAt(i2 + 2)] << 6 | revLookup[b642.charCodeAt(i2 + 3)];
           arr[curByte++] = tmp >> 16 & 255;
           arr[curByte++] = tmp >> 8 & 255;
           arr[curByte++] = tmp & 255;
         }
         if (placeHoldersLen === 2) {
-          tmp = revLookup[b64.charCodeAt(i2)] << 2 | revLookup[b64.charCodeAt(i2 + 1)] >> 4;
+          tmp = revLookup[b642.charCodeAt(i2)] << 2 | revLookup[b642.charCodeAt(i2 + 1)] >> 4;
           arr[curByte++] = tmp & 255;
         }
         if (placeHoldersLen === 1) {
-          tmp = revLookup[b64.charCodeAt(i2)] << 10 | revLookup[b64.charCodeAt(i2 + 1)] << 4 | revLookup[b64.charCodeAt(i2 + 2)] >> 2;
+          tmp = revLookup[b642.charCodeAt(i2)] << 10 | revLookup[b642.charCodeAt(i2 + 1)] << 4 | revLookup[b642.charCodeAt(i2 + 2)] >> 2;
           arr[curByte++] = tmp >> 8 & 255;
           arr[curByte++] = tmp & 255;
         }
@@ -55224,45 +55224,45 @@ var require_fontkit_umd = __commonJS({
       }
       revLookup$1["-".charCodeAt(0)] = 62;
       revLookup$1["_".charCodeAt(0)] = 63;
-      function getLens$1(b64) {
-        var len2 = b64.length;
+      function getLens$1(b642) {
+        var len2 = b642.length;
         if (len2 % 4 > 0) {
           throw new Error("Invalid string. Length must be a multiple of 4");
         }
-        var validLen = b64.indexOf("=");
+        var validLen = b642.indexOf("=");
         if (validLen === -1) validLen = len2;
         var placeHoldersLen = validLen === len2 ? 0 : 4 - validLen % 4;
         return [validLen, placeHoldersLen];
       }
-      function byteLength$1(b64) {
-        var lens = getLens$1(b64);
+      function byteLength$1(b642) {
+        var lens = getLens$1(b642);
         var validLen = lens[0];
         var placeHoldersLen = lens[1];
         return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
       }
-      function _byteLength$1(b64, validLen, placeHoldersLen) {
+      function _byteLength$1(b642, validLen, placeHoldersLen) {
         return (validLen + placeHoldersLen) * 3 / 4 - placeHoldersLen;
       }
-      function toByteArray$1(b64) {
+      function toByteArray$1(b642) {
         var tmp;
-        var lens = getLens$1(b64);
+        var lens = getLens$1(b642);
         var validLen = lens[0];
         var placeHoldersLen = lens[1];
-        var arr = new Arr$1(_byteLength$1(b64, validLen, placeHoldersLen));
+        var arr = new Arr$1(_byteLength$1(b642, validLen, placeHoldersLen));
         var curByte = 0;
         var len2 = placeHoldersLen > 0 ? validLen - 4 : validLen;
         for (var i2 = 0; i2 < len2; i2 += 4) {
-          tmp = revLookup$1[b64.charCodeAt(i2)] << 18 | revLookup$1[b64.charCodeAt(i2 + 1)] << 12 | revLookup$1[b64.charCodeAt(i2 + 2)] << 6 | revLookup$1[b64.charCodeAt(i2 + 3)];
+          tmp = revLookup$1[b642.charCodeAt(i2)] << 18 | revLookup$1[b642.charCodeAt(i2 + 1)] << 12 | revLookup$1[b642.charCodeAt(i2 + 2)] << 6 | revLookup$1[b642.charCodeAt(i2 + 3)];
           arr[curByte++] = tmp >> 16 & 255;
           arr[curByte++] = tmp >> 8 & 255;
           arr[curByte++] = tmp & 255;
         }
         if (placeHoldersLen === 2) {
-          tmp = revLookup$1[b64.charCodeAt(i2)] << 2 | revLookup$1[b64.charCodeAt(i2 + 1)] >> 4;
+          tmp = revLookup$1[b642.charCodeAt(i2)] << 2 | revLookup$1[b642.charCodeAt(i2 + 1)] >> 4;
           arr[curByte++] = tmp & 255;
         }
         if (placeHoldersLen === 1) {
-          tmp = revLookup$1[b64.charCodeAt(i2)] << 10 | revLookup$1[b64.charCodeAt(i2 + 1)] << 4 | revLookup$1[b64.charCodeAt(i2 + 2)] >> 2;
+          tmp = revLookup$1[b642.charCodeAt(i2)] << 10 | revLookup$1[b642.charCodeAt(i2 + 1)] << 4 | revLookup$1[b642.charCodeAt(i2 + 2)] >> 2;
           arr[curByte++] = tmp >> 8 & 255;
           arr[curByte++] = tmp & 255;
         }
@@ -58595,6 +58595,14 @@ var require_fontkit_umd = __commonJS({
     }));
   }
 });
+
+// server/bearer.ts
+import { createHash, timingSafeEqual } from "node:crypto";
+function bearerMatches(header, secret) {
+  if (!secret || !header) return false;
+  const digest = (s) => createHash("sha256").update(s).digest();
+  return timingSafeEqual(digest(header), digest(`Bearer ${secret}`));
+}
 
 // server/blob.ts
 var BLOB_API = "https://vercel.com/api/blob";
@@ -107862,12 +107870,23 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /**
+   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
+   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
+   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   */
   async write(rows) {
     await this.ensureTab();
-    await this.api(`/values/${this.range("A1:Z")}:clear`, { method: "POST", body: {} });
+    const old = await this.read();
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const height = Math.max(rows.length, old.length);
+    const grid = Array.from({ length: height }, (_, i) => {
+      const row = rows[i] ?? [];
+      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
+    });
     await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
       method: "PUT",
-      body: { values: rows }
+      body: { values: grid }
     });
     await this.ensureFormat(rows[0]?.length ?? 1);
   }
@@ -107955,7 +107974,7 @@ var RateLimiter = class {
 };
 
 // server/staffAuth.ts
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var ADMIN_LOGIN = "admin";
@@ -107964,13 +107983,21 @@ var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
 var SESSION_COOKIE = "dafna_staff";
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
-var fingerprint = (s) => createHash("sha256").update(s).digest("base64url").slice(0, 12);
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
   const want = createHmac("sha256", secret).update(body).digest();
   const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  if (got.length !== want.length || !timingSafeEqual2(got, want)) return null;
   try {
     const s = JSON.parse(Buffer.from(body, "base64url").toString());
     if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
@@ -107988,7 +108015,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -108855,8 +108882,7 @@ async function POST(request) {
   });
 }
 async function GET(request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return new Response("unauthorized", { status: 401 });
   }
   const erp = erpFromEnv(process.env);
