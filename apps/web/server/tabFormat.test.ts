@@ -116,4 +116,57 @@ describe('D-46 the look of the program-written tabs', () => {
     await new SheetTab({ sheetId: 'S', account, fetch: impl }, 'Xodimlar', {}).write([['a']]);
     expect(batches).toHaveLength(1);
   });
+
+  it('a save is one write over the old rows (a failed write never leaves the tab empty)', async () => {
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const account = {
+      client_email: 'x@test.iam.gserviceaccount.com',
+      private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+    };
+    let stored: unknown[][] = [
+      ['login', 'ism', 'rol'],
+      ['ali', 'Ali', 'manager'],
+      ['vali', 'Vali', 'operator'],
+    ];
+    let failPut = false;
+    const calls: string[] = [];
+    const impl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status });
+      if (url.startsWith('https://oauth2')) return json({ access_token: 'AT', expires_in: 3600 });
+      calls.push(`${method} ${url.split('?')[0]}`);
+      if (url.includes('?fields=sheets'))
+        return json({ sheets: [{ properties: { sheetId: 9, title: 'Xodimlar' } }] });
+      if (url.includes(':clear')) {
+        stored = [];
+        return json({});
+      }
+      if (method === 'PUT') {
+        if (failPut) return json({ error: 'x' }, 500);
+        stored = (JSON.parse(String(init?.body)) as R).values;
+        return json({});
+      }
+      if (method === 'GET') return json({ values: stored });
+      return json({});
+    }) as typeof fetch;
+
+    const tab = new SheetTab({ sheetId: 'S', account, fetch: impl }, 'Xodimlar');
+    await tab.write([
+      ['login', 'ism'],
+      ['ali', 'Ali'],
+    ]);
+    expect(calls.some((c) => c.includes(':clear'))).toBe(false);
+    // the rows and columns beyond the new content are written empty in the same request
+    expect(stored).toEqual([
+      ['login', 'ism', ''],
+      ['ali', 'Ali', ''],
+      ['', '', ''],
+    ]);
+
+    failPut = true;
+    const before = stored;
+    await expect(tab.write([['login']])).rejects.toThrow();
+    expect(stored).toBe(before);
+  });
 });
