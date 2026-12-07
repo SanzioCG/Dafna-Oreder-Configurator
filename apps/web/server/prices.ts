@@ -88,6 +88,25 @@ export class CachedPrices {
   }
 }
 
+/** the price list a customer's price is computed from */
+export interface PriceSource {
+  get(): Promise<{ list: PriceList; updatedAt: string | null }>;
+}
+
+/**
+ * Production: a customer is never priced from the DEMO list. CachedPrices falls back to it when
+ * the tab "Narxlar" holds no saved list (an empty or broken tab): that is now a failure, so the
+ * customer sees no price (quote 503) and the application is saved without one, never a wrong
+ * number. The manager page keeps the fallback (it shows a list to start from).
+ */
+export const savedPricesOnly = (prices: PriceSource): PriceSource => ({
+  async get() {
+    const r = await prices.get();
+    if (r.updatedAt === null) throw new Error('no saved price list (Narxlar)');
+    return r;
+  },
+});
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -105,7 +124,7 @@ export interface Quote {
 }
 
 export interface QuoteDeps {
-  prices: CachedPrices;
+  prices: PriceSource;
   /** D-38: a signed-in staff member gets the breakdown */
   auth?: AuthOf;
   /** dev server only: the breakdown without signing in */

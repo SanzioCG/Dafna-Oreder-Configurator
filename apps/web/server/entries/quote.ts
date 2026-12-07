@@ -2,7 +2,7 @@
  * Vercel Function entry: POST /api/quote (D-19: the price, computed on the server; customers
  * get the final number only). Bundled by scripts/build-api.mjs into api/quote.js.
  */
-import { authOfEnv, catalogFromEnv, pricesFromEnv } from '../config';
+import { authOfEnv, catalogFromEnv, customerPricesFromEnv } from '../config';
 import { handleQuote, QUOTE_LIMIT, type QuoteDeps } from '../prices';
 import { RateLimiter } from '../rateLimit';
 
@@ -18,7 +18,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   // module scope survives between invocations of a warm instance (the cached price list)
   deps ??= {
-    prices: pricesFromEnv(process.env).prices,
+    prices: customerPricesFromEnv(process.env),
     auth: authOfEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
     limiter: new RateLimiter(QUOTE_LIMIT.limit, QUOTE_LIMIT.windowMs),

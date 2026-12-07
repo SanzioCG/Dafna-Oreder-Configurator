@@ -3,7 +3,7 @@ import { giblabForLead } from './giblab';
 import { buildOrderPdf, orderPdfInput } from './orderPdf';
 import { CachedCatalog, GoogleSheetsCatalogStore } from './catalog';
 import { GoogleSheetsPriceStore } from './priceSheet';
-import { CachedPrices, tashkentMinute } from './prices';
+import { CachedPrices, savedPricesOnly, tashkentMinute, type PriceSource } from './prices';
 import {
   assignees,
   CachedStaff,
@@ -88,7 +88,7 @@ export function submitDepsFromEnv(env: Env): SubmitDeps {
     linkSecret: linkSecretFromEnv(env),
     log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
     // founder 2026-12-03: the application keeps the price the customer saw
-    prices: pricesFromEnv(env).prices,
+    prices: customerPricesFromEnv(env),
   };
 }
 
@@ -102,6 +102,15 @@ export function priceStoreFromEnv(env: Env): GoogleSheetsPriceStore {
 export function pricesFromEnv(env: Env): { store: GoogleSheetsPriceStore; prices: CachedPrices } {
   const store = priceStoreFromEnv(env);
   return { store, prices: new CachedPrices(store) };
+}
+
+/**
+ * The prices customers are given (quote, submit, the office's change of a product): in
+ * production only a saved price list, never the DEMO fallback (savedPricesOnly).
+ */
+export function customerPricesFromEnv(env: Env): PriceSource {
+  const { prices } = pricesFromEnv(env);
+  return env.VERCEL_ENV === 'production' ? savedPricesOnly(prices) : prices;
 }
 
 /** D-20: the catalog extension (tab "Katalog"); one cache per warm instance. */
