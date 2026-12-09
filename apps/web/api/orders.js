@@ -112339,10 +112339,31 @@ var TelegramNotifier = class {
 };
 
 // server/config.ts
+var MIN_SECRET_LENGTH = 32;
+function ownSecret(env, key) {
+  const v = env[key]?.trim();
+  if (!v) return void 0;
+  if (v.length >= MIN_SECRET_LENGTH) return v;
+  console.error(JSON.stringify({ event: "secret_too_short", key, min: MIN_SECRET_LENGTH }));
+  return void 0;
+}
+function legacyLinkSecret(env) {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  return account ? linkSecretFrom(account.private_key) : void 0;
+}
 function linkSecretFromEnv(env) {
+  const own = ownSecret(env, "ASSEMBLY_LINK_SECRET");
+  if (own) return own;
+  const legacy = legacyLinkSecret(env);
+  if (!legacy) throw new Error("google service account missing");
+  return legacy;
+}
+function sessionSecretFromEnv(env) {
+  const own = ownSecret(env, "SESSION_SECRET");
+  if (own) return own;
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account) throw new Error("google service account missing");
-  return linkSecretFrom(account.private_key);
+  return sessionSecretFrom(account.private_key);
 }
 function storeFromEnv(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
@@ -112400,7 +112421,7 @@ function authFromEnv(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
   authSingleton = {
-    secret: sessionSecretFrom(account.private_key),
+    secret: sessionSecretFromEnv(env),
     adminPassword: env.ADMIN_PASSWORD || void 0,
     staff: new CachedStaff(new GoogleSheetsStaffStore({ sheetId: env.GOOGLE_SHEET_ID, account })),
     // 10 sign-in attempts per IP per 10 minutes (per warm instance)

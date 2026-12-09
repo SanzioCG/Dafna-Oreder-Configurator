@@ -112213,10 +112213,24 @@ function missingEnv(env) {
   }
   return missing;
 }
-function linkSecretFromEnv(env) {
+var MIN_SECRET_LENGTH = 32;
+function ownSecret(env, key) {
+  const v = env[key]?.trim();
+  if (!v) return void 0;
+  if (v.length >= MIN_SECRET_LENGTH) return v;
+  console.error(JSON.stringify({ event: "secret_too_short", key, min: MIN_SECRET_LENGTH }));
+  return void 0;
+}
+function legacyLinkSecret(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
-  if (!account) throw new Error("google service account missing");
-  return linkSecretFrom(account.private_key);
+  return account ? linkSecretFrom(account.private_key) : void 0;
+}
+function linkSecretFromEnv(env) {
+  const own = ownSecret(env, "ASSEMBLY_LINK_SECRET");
+  if (own) return own;
+  const legacy = legacyLinkSecret(env);
+  if (!legacy) throw new Error("google service account missing");
+  return legacy;
 }
 function storeFromEnv(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);

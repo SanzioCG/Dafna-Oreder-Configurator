@@ -27,6 +27,10 @@ import { TelegramNotifier } from './telegram';
  * given to production sends its PDF + GibLab there; without it they go to TELEGRAM_CHAT_ID).
  * D-38: ADMIN_PASSWORD (the built-in "admin" staff account; other staff are added by the admin
  * on /manager, tab "Xodimlar"). The price list lives in the same Google Sheet (tab "Narxlar").
+ * ADR-029, optional but recommended (each at least 32 characters, see MIN_SECRET_LENGTH):
+ *   ASSEMBLY_LINK_SECRET (the QR links to the assembly PDF) and SESSION_SECRET (staff sign-in).
+ *   Without them both keys are derived from the service-account private key, so rotating that
+ *   key would break every printed QR link and sign every staff member out.
  */
 export const REQUIRED_ENV = [
   'TELEGRAM_BOT_TOKEN',
@@ -45,11 +49,56 @@ export function missingEnv(env: Env): string[] {
   return missing;
 }
 
-/** D-12: the assembly-link key, derived from the service-account key (no extra env var). */
+/** ADR-029: the dedicated keys (optional) and their least length */
+export const OWN_SECRETS = ['ASSEMBLY_LINK_SECRET', 'SESSION_SECRET'] as const;
+export const MIN_SECRET_LENGTH = 32;
+
+/**
+ * A dedicated key, if set and long enough. A too short one is never used (the derived key stays,
+ * so a typo never stops applications) and is logged by name, never by value.
+ */
+function ownSecret(env: Env, key: (typeof OWN_SECRETS)[number]): string | undefined {
+  const v = env[key]?.trim();
+  if (!v) return undefined;
+  if (v.length >= MIN_SECRET_LENGTH) return v;
+  console.error(JSON.stringify({ event: 'secret_too_short', key, min: MIN_SECRET_LENGTH }));
+  return undefined;
+}
+
+/** the key derived from the service-account private key (the pre-ADR-029 key) */
+function legacyLinkSecret(env: Env): string | undefined {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  return account ? linkSecretFrom(account.private_key) : undefined;
+}
+
+/**
+ * D-12 / ADR-029: the key new assembly links are signed with: ASSEMBLY_LINK_SECRET, or (not set)
+ * the key derived from the service-account private key.
+ */
 export function linkSecretFromEnv(env: Env): string {
+  const own = ownSecret(env, 'ASSEMBLY_LINK_SECRET');
+  if (own) return own;
+  const legacy = legacyLinkSecret(env);
+  if (!legacy) throw new Error('google service account missing');
+  return legacy;
+}
+
+/**
+ * ADR-029: the keys of links made before ASSEMBLY_LINK_SECRET was set (the derived one, while the
+ * service-account key is still the same), so no QR code already given to a customer breaks.
+ */
+export function olderLinkSecretsFromEnv(env: Env): string[] {
+  const legacy = legacyLinkSecret(env);
+  return legacy && legacy !== linkSecretFromEnv(env) ? [legacy] : [];
+}
+
+/** ADR-029: the staff session key: SESSION_SECRET, or the one derived from the service account */
+export function sessionSecretFromEnv(env: Env): string {
+  const own = ownSecret(env, 'SESSION_SECRET');
+  if (own) return own;
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account) throw new Error('google service account missing');
-  return linkSecretFrom(account.private_key);
+  return sessionSecretFrom(account.private_key);
 }
 
 export function storeFromEnv(env: Env): GoogleSheetsStore {
@@ -147,7 +196,7 @@ export function authFromEnv(env: Env): AuthDeps {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account || !env.GOOGLE_SHEET_ID) throw new Error('google sheets env missing');
   authSingleton = {
-    secret: sessionSecretFrom(account.private_key),
+    secret: sessionSecretFromEnv(env),
     adminPassword: env.ADMIN_PASSWORD || undefined,
     staff: new CachedStaff(new GoogleSheetsStaffStore({ sheetId: env.GOOGLE_SHEET_ID, account })),
     // 10 sign-in attempts per IP per 10 minutes (per warm instance)

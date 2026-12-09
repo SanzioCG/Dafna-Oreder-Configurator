@@ -7,12 +7,13 @@ import type { LeadStore } from './types';
  * D-12: the customer's link to the assembly instructions (QR on the "submitted" screen):
  * GET /api/assembly?id=DFN-…&t=<token>. The token is an HMAC of the application ID, so IDs
  * cannot be guessed into other customers' instructions. The PDF holds no personal data (only
- * the furniture), and the key is derived from a secret the server already has (no new env var).
+ * the furniture). ADR-029: the key is ASSEMBLY_LINK_SECRET; without it (and for links printed
+ * before it was set) the key derived from the Google service-account private key.
  */
 export const ASSEMBLY_PATH = '/api/assembly';
 const ID_RE = /^[A-Z]{2,5}-\d{6}-[A-Z0-9]{3,8}$/;
 
-/** HMAC key from an existing server secret (the Google service-account private key). */
+/** ADR-029: the legacy HMAC key, derived from the Google service-account private key. */
 export function linkSecretFrom(material: string): string {
   return createHash('sha256').update(`dafna-assembly-link:${material}`).digest('base64');
 }
@@ -31,9 +32,17 @@ function validToken(id: string, token: string, secret: string): boolean {
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
+/** a link is valid under the current key or any older one (every key is always checked) */
+function validUnderAny(id: string, token: string, secrets: readonly string[]): boolean {
+  return secrets.map((s) => validToken(id, token, s)).includes(true);
+}
+
 export interface AssemblyDeps {
   store: Pick<LeadStore, 'findById'>;
+  /** the key new links are signed with */
   secret: string;
+  /** ADR-029: older keys whose links (already printed as QR codes) stay valid */
+  olderSecrets?: readonly string[];
   log?: (event: string, detail?: Record<string, unknown>) => void;
 }
 
@@ -48,7 +57,8 @@ export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<
   const url = new URL(req.url);
   const id = url.searchParams.get('id') ?? '';
   const token = url.searchParams.get('t') ?? '';
-  if (!ID_RE.test(id) || !validToken(id, token, deps.secret)) return text(404, 'not found');
+  if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...(deps.olderSecrets ?? [])]))
+    return text(404, 'not found');
   let lead;
   try {
     lead = await deps.store.findById(id);

@@ -110782,6 +110782,9 @@ function validToken(id, token, secret) {
   const got = Buffer.from(token);
   return want.length === got.length && timingSafeEqual(want, got);
 }
+function validUnderAny(id, token, secrets) {
+  return secrets.map((s) => validToken(id, token, s)).includes(true);
+}
 var text = (status, body) => new Response(body, {
   status,
   headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
@@ -110791,7 +110794,8 @@ async function handleAssembly(req, deps) {
   const url = new URL(req.url);
   const id = url.searchParams.get("id") ?? "";
   const token = url.searchParams.get("t") ?? "";
-  if (!ID_RE.test(id) || !validToken(id, token, deps.secret)) return text(404, "not found");
+  if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...deps.olderSecrets ?? []]))
+    return text(404, "not found");
   let lead;
   try {
     lead = await deps.store.findById(id);
@@ -111920,10 +111924,28 @@ function missingEnv(env) {
   }
   return missing;
 }
-function linkSecretFromEnv(env) {
+var MIN_SECRET_LENGTH = 32;
+function ownSecret(env, key) {
+  const v = env[key]?.trim();
+  if (!v) return void 0;
+  if (v.length >= MIN_SECRET_LENGTH) return v;
+  console.error(JSON.stringify({ event: "secret_too_short", key, min: MIN_SECRET_LENGTH }));
+  return void 0;
+}
+function legacyLinkSecret(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
-  if (!account) throw new Error("google service account missing");
-  return linkSecretFrom(account.private_key);
+  return account ? linkSecretFrom(account.private_key) : void 0;
+}
+function linkSecretFromEnv(env) {
+  const own = ownSecret(env, "ASSEMBLY_LINK_SECRET");
+  if (own) return own;
+  const legacy = legacyLinkSecret(env);
+  if (!legacy) throw new Error("google service account missing");
+  return legacy;
+}
+function olderLinkSecretsFromEnv(env) {
+  const legacy = legacyLinkSecret(env);
+  return legacy && legacy !== linkSecretFromEnv(env) ? [legacy] : [];
 }
 function storeFromEnv(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
@@ -111956,6 +111978,7 @@ async function GET(request) {
   return handleAssembly(request, {
     store: storeFromEnv(process.env),
     secret: linkSecretFromEnv(process.env),
+    olderSecrets: olderLinkSecretsFromEnv(process.env),
     log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
   });
 }

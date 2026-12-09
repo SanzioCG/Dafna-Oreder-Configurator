@@ -152,7 +152,7 @@ function cookieOf(req: Request, name: string): string | null {
   return null;
 }
 
-/** the session key from the service-account key (production) */
+/** ADR-029: the legacy session key, from the service-account key (without SESSION_SECRET) */
 export function sessionSecretFrom(privateKey: string): string {
   return createHash('sha256').update(`dafna-staff-session|${privateKey}`).digest('hex');
 }
