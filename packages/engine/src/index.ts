@@ -1,3 +1,5 @@
+// D-8 / ADR-029: every generator registered, whatever a bundler keeps of the rest
+import './generators.js';
 export type * from './types.js';
 export {
   ORDER_SCHEMA_VERSION,
@@ -93,7 +95,8 @@ export { DESK_GENERATOR } from './desk.js';
 export { BAZIS_GENERATOR, bazisSize } from './bazisModel.js';
 export { BAZIS_PARAM_GENERATOR, KASHEMIR_BOARD } from './bazisParam.js';
 export { collectionHardware, collectionOf, type CollectionSettings } from './collections.js';
-export { BAZIS_ARCHIVE, FAMILY_BOARDS, FAMILY_MODELS, currentTemplate } from './families.js';
+export { BAZIS_ARCHIVE } from './bazisArchive.js';
+export { FAMILY_BOARDS, FAMILY_MODELS, currentTemplate } from './families.js';
 export { registerGenerator, generatorFor, type ProductGenerator } from './registry.js';
 export {
   boardPrice,

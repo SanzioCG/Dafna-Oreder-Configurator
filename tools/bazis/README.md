@@ -25,4 +25,6 @@ without a role), so a new family is reviewed, never guessed. Each family has an 
 (`docs/production/bazis/<FAMILY>/ANALIZ.md`).
 
 Templates are archived data (ADR-011): never overwrite a released version — raise `templateVersion` in the
-config, add the new file to `packages/engine/src/families.ts` and keep the old one.
+config, add the new file to `packages/engine/src/bazisArchive.ts` and keep the old one; point the model's
+entry in `packages/engine/src/families.ts` (the current models, the only ones the browser loads, ADR-029)
+at the new file, and add a fixture of the new version (`packages/engine/test/fixtures/applications/`).
