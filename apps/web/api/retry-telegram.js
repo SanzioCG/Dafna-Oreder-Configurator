@@ -110998,14 +110998,46 @@ var GoogleSheetsStore = class {
     );
     return (data.values ?? []).map((row, i) => ({ ...rowToLead(row), ref: i + 2 }));
   }
+  /** ADR-029: one column's data cells (row 2…), instead of the whole tab */
+  async column(key) {
+    await this.ready();
+    const col2 = columnLetter(COLUMNS.findIndex((c) => c.key === key));
+    const data = await this.api(
+      `/values/${this.range(`${col2}2:${col2}`)}`
+    );
+    return (data.values ?? []).map((row) => String(row[0] ?? ""));
+  }
+  /** ADR-029: one data row by its sheet row number (null for the header or an empty row) */
+  async findByRef(ref) {
+    if (!Number.isInteger(ref) || ref < 2) return null;
+    await this.ready();
+    const data = await this.api(
+      `/values/${this.range(`A${ref}:${LAST_COLUMN}${ref}`)}`
+    );
+    const row = data.values?.[0];
+    return row && row.length > 0 ? { ...rowToLead(row), ref } : null;
+  }
+  /**
+   * ADR-029: a lead by one column's value: that column, then that one row (two small reads; the
+   * tab grows with every application). Should the row have changed in between (someone sorted
+   * the sheet by hand), the whole tab is read as before.
+   */
+  async findBy(key, value) {
+    if (!value) return null;
+    const i = (await this.column(key)).indexOf(value);
+    if (i < 0) return null;
+    const row = await this.findByRef(i + 2);
+    if (row?.[key] === value) return row;
+    return (await this.rows()).find((r) => r[key] === value) ?? null;
+  }
   async findByKey(key) {
-    return (await this.rows()).find((r) => r.idempotencyKey === key) ?? null;
+    return this.findBy("idempotencyKey", key);
   }
   async findById(id) {
-    return (await this.rows()).find((r) => r.id === id) ?? null;
+    return this.findBy("id", id);
   }
   async hasId(id) {
-    return (await this.rows()).some((r) => r.id === id);
+    return (await this.column("id")).includes(id);
   }
   async append(lead) {
     await this.ready();

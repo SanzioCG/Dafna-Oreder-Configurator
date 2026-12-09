@@ -111244,14 +111244,46 @@ var GoogleSheetsStore = class {
     );
     return (data.values ?? []).map((row, i) => ({ ...rowToLead(row), ref: i + 2 }));
   }
+  /** ADR-029: one column's data cells (row 2…), instead of the whole tab */
+  async column(key) {
+    await this.ready();
+    const col2 = columnLetter(COLUMNS.findIndex((c) => c.key === key));
+    const data = await this.api(
+      `/values/${this.range(`${col2}2:${col2}`)}`
+    );
+    return (data.values ?? []).map((row) => String(row[0] ?? ""));
+  }
+  /** ADR-029: one data row by its sheet row number (null for the header or an empty row) */
+  async findByRef(ref) {
+    if (!Number.isInteger(ref) || ref < 2) return null;
+    await this.ready();
+    const data = await this.api(
+      `/values/${this.range(`A${ref}:${LAST_COLUMN}${ref}`)}`
+    );
+    const row = data.values?.[0];
+    return row && row.length > 0 ? { ...rowToLead(row), ref } : null;
+  }
+  /**
+   * ADR-029: a lead by one column's value: that column, then that one row (two small reads; the
+   * tab grows with every application). Should the row have changed in between (someone sorted
+   * the sheet by hand), the whole tab is read as before.
+   */
+  async findBy(key, value) {
+    if (!value) return null;
+    const i = (await this.column(key)).indexOf(value);
+    if (i < 0) return null;
+    const row = await this.findByRef(i + 2);
+    if (row?.[key] === value) return row;
+    return (await this.rows()).find((r) => r[key] === value) ?? null;
+  }
   async findByKey(key) {
-    return (await this.rows()).find((r) => r.idempotencyKey === key) ?? null;
+    return this.findBy("idempotencyKey", key);
   }
   async findById(id) {
-    return (await this.rows()).find((r) => r.id === id) ?? null;
+    return this.findBy("id", id);
   }
   async hasId(id) {
-    return (await this.rows()).some((r) => r.id === id);
+    return (await this.column("id")).includes(id);
   }
   async append(lead) {
     await this.ready();
@@ -112640,7 +112672,7 @@ async function handleOrders(req, deps2) {
     if (assignee !== "" && !(await deps2.people?.() ?? []).some((p) => p.login === assignee))
       return json(400, { error: { code: "invalid_assignee" } });
   }
-  const row = (await deps2.store.listAll()).find((r) => r.ref === ref);
+  const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: "row_moved" } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   const updated = {
@@ -112757,7 +112789,7 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
 }
 async function revertProduct(ref, id, user, operator, deps2) {
-  const row = (await deps2.store.listAll()).find((r) => r.ref === ref);
+  const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
@@ -112785,7 +112817,7 @@ async function revertProduct(ref, id, user, operator, deps2) {
   return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
 }
 async function orderPdfResponse(id, user, operator, deps2) {
-  const row = (await deps2.store.listAll()).find((r) => r.id === id && id !== "");
+  const row = id ? await deps2.store.findById(id) : null;
   if (!row) return json(404, { error: { code: "not_found" } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   let pdf = null;

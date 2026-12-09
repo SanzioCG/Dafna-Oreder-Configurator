@@ -20,6 +20,9 @@ export class MemoryLeadStore implements LeadStore {
   async findById(id: string) {
     return this.rows.find((r) => r.id === id) ?? null;
   }
+  async findByRef(ref: number) {
+    return this.rows.find((r) => r.ref === ref) ?? null;
+  }
   async hasId(id: string) {
     return this.rows.some((r) => r.id === id);
   }
