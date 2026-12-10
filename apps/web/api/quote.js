@@ -58596,1579 +58596,6 @@ var require_fontkit_umd = __commonJS({
   }
 });
 
-// ../../packages/engine/templates/wardrobe.v15.json
-var wardrobe_v15_default = {
-  templateId: "wardrobe",
-  templateVersion: "0.16.0",
-  productType: "wardrobe",
-  generator: "wardrobe-carcass-v4",
-  units: "mm",
-  parameters: [
-    {
-      key: "width",
-      type: "int",
-      default: 1500,
-      min: 600,
-      max: 2400,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.width",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "Overall product width, outer faces of the side panels. Customers choose only customerValues (staff: free min..max). Standard sizes (D-7): industry-common wardrobe sizes, unconfirmed until Dafna confirms its range.",
-      customerValues: [800, 1e3, 1200, 1500, 1600, 1800, 2e3, 2400]
-    },
-    {
-      key: "height",
-      type: "int",
-      default: 2100,
-      min: 1200,
-      max: 2200,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.height",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "Overall product height from the floor, plinth included. Customers choose only customerValues. Standard sizes (D-7): industry-common wardrobe sizes, unconfirmed until Dafna confirms its range. D-17 (founder, 2026-11-16): Dafna's maximum wardrobe height is 2200 mm; customer heights 2000 / 2100 / 2200.",
-      customerValues: [2e3, 2100, 2200]
-    },
-    {
-      key: "depth",
-      type: "int",
-      default: 600,
-      min: 350,
-      max: 650,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.depth",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "Overall outer depth: back panel + carcass + front door gap + door (ADR-003). Default 600 (D-1c, unconfirmed): carcass 579 with doors, so rail presets (>= 530 inner depth) are available at the default size. Customers choose 600 (hanging clothes: inner depth >= 560, GOST 13025.1-85) or 450 (shelves / drawers only). CONFIRMED (Dafna technologist, confirmation table 2026-11-23).",
-      customerValues: [450, 600]
-    },
-    {
-      key: "sections",
-      type: "enum",
-      default: "auto",
-      options: ["auto", 1, 2, 3, 4],
-      labelKey: "param.sections",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "auto = minimum section count that keeps each section inner width <= maxShelfSpanMm."
-    },
-    {
-      key: "corpusMaterial",
-      type: "enum",
-      default: "ldsp_white_16",
-      options: [
-        "ldsp_white_16",
-        "ldsp_white_moisture_16",
-        "egger_w1000_st9_18",
-        "egger_u104_st9_16",
-        "egger_u702_st9_16",
-        "egger_u707_st9_16",
-        "egger_u727_st9_16",
-        "egger_u788_st9_16",
-        "egger_f765_st20_16",
-        "ldsp_aluminium_16",
-        "egger_u963_st9_16",
-        "egger_u502_st9_16",
-        "egger_u665_st9_16",
-        "egger_u335_st9_16",
-        "ldsp_red_16",
-        "egger_h3860_st9_16",
-        "egger_h3730_st10_16",
-        "ldsp_oak_wotan_16",
-        "egger_h3710_st12_16",
-        "egger_h3133_st12_16",
-        "egger_h2033_st10_16",
-        "egger_h1199_st12_16"
-      ],
-      labelKey: "param.corpusMaterial",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: false,
-      control: "swatch",
-      materialKinds: ["ldsp", "mdf"],
-      note: "Carcass, partition and plinth board (LDSP only). Its thickness drives all carcass geometry. Decors = Dafna price list (catalog 1.0.0), colours unconfirmed."
-    },
-    {
-      key: "doorMaterial",
-      type: "enum",
-      default: "same_as_corpus",
-      options: [
-        "same_as_corpus",
-        "ldsp_white_16",
-        "ldsp_white_moisture_16",
-        "egger_w1000_st9_18",
-        "egger_u104_st9_16",
-        "egger_u702_st9_16",
-        "egger_u707_st9_16",
-        "egger_u727_st9_16",
-        "egger_u788_st9_16",
-        "egger_f765_st20_16",
-        "ldsp_aluminium_16",
-        "egger_u963_st9_16",
-        "egger_u502_st9_16",
-        "egger_u665_st9_16",
-        "egger_u335_st9_16",
-        "ldsp_red_16",
-        "egger_h3860_st9_16",
-        "egger_h3730_st10_16",
-        "ldsp_oak_wotan_16",
-        "egger_h3710_st12_16",
-        "egger_h3133_st12_16",
-        "egger_h2033_st10_16",
-        "egger_h1199_st12_16",
-        "lmdf_egger_h1367_st40_16",
-        "lmdf_egger_h1385_st40_16",
-        "lmdf_egger_h1344_st32_16_7",
-        "lmdf_egger_h3325_st28_16_7"
-      ],
-      labelKey: "param.doorMaterial",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: false,
-      control: "swatch",
-      materialKinds: ["ldsp", "mdf"],
-      note: "'same_as_corpus' = door decor follows corpusMaterial. Door thickness = this material's thickness (LMDF 16 / 16.7 mm: doors only)."
-    },
-    {
-      key: "backPanel",
-      type: "enum",
-      default: "hdf_overlay",
-      options: ["none", "hdf_overlay"],
-      labelKey: "param.backPanel",
-      uiStep: "size",
-      customerVisible: false,
-      unconfirmed: false,
-      note: "D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): HDF 3 mm in a groove backGrooveFromRearMm from the rear edge, entering every panel by backGrooveDepthMm (option id kept)."
-    },
-    {
-      key: "base",
-      type: "enum",
-      default: "feet",
-      options: ["feet", "plinth"],
-      labelKey: "param.base",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      note: `D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): feet = four 20 mm "Bingo" feet, the full-width bottom on them and the sides between bottom and top (no plinth); plinth = the D-3a.1 construction (sides to the floor, strips between them). "none" removed.`
-    },
-    {
-      key: "plinthHeight",
-      type: "int",
-      default: 100,
-      min: 60,
-      max: 150,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.plinthHeight",
-      uiStep: "size",
-      customerVisible: false,
-      unconfirmed: false,
-      note: "Assumed plinth height range and default. Used only when base = plinth. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "plinthRecess",
-      type: "int",
-      default: 0,
-      min: 0,
-      max: 60,
-      step: 5,
-      unit: "mm",
-      labelKey: "param.plinthRecess",
-      uiStep: "size",
-      customerVisible: false,
-      unconfirmed: false,
-      note: "Assumed: setback of the front plinth strip from the carcass front edge. Back strip is never recessed. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "doors",
-      type: "enum",
-      default: "auto",
-      options: ["none", "all_single", "auto"],
-      labelKey: "param.doors",
-      uiStep: "doors",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "Preset for all sections. auto: single door if the single-leaf width (coverage minus gaps) <= maxSingleLeafWidthMm, else double. Single doors hinge toward the outer side of their half (ADR-006 rev. D-1c)."
-    },
-    {
-      key: "doorMount",
-      type: "enum",
-      default: "inset",
-      options: ["overlay", "inset"],
-      labelKey: "param.doorMount",
-      uiStep: "doors",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "D-22 (Dafna technologist, confirmation table 2026-11-23): two door mountings to choose from. overlay (nakladnoy) = doors cover the carcass front; inset (vkladnoy) = doors sit inside the openings, flush with the carcass front, insetDoorGapMm all round and between leaves; the depth stack is then back + carcass (no door in front of the carcass). D-26: inset is the default (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right: every door in the Bazis models is inset). D-27: inset leaves span the partitions between doored sections (the partitions stand behind them)."
-    },
-    {
-      key: "doorSection1",
-      type: "enum",
-      default: "preset",
-      options: ["preset", "none", "single_left", "single_right", "double"],
-      labelKey: "param.doorSection",
-      uiStep: "doors",
-      customerVisible: false,
-      unconfirmed: false,
-      appliesToSection: 1,
-      note: "Staff override for section 1. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
-    },
-    {
-      key: "doorSection2",
-      type: "enum",
-      default: "preset",
-      options: ["preset", "none", "single_left", "single_right", "double"],
-      labelKey: "param.doorSection",
-      uiStep: "doors",
-      customerVisible: false,
-      unconfirmed: false,
-      appliesToSection: 2,
-      note: "Staff override for section 2. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
-    },
-    {
-      key: "doorSection3",
-      type: "enum",
-      default: "preset",
-      options: ["preset", "none", "single_left", "single_right", "double"],
-      labelKey: "param.doorSection",
-      uiStep: "doors",
-      customerVisible: false,
-      unconfirmed: false,
-      appliesToSection: 3,
-      note: "Staff override for section 3. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
-    },
-    {
-      key: "doorSection4",
-      type: "enum",
-      default: "preset",
-      options: ["preset", "none", "single_left", "single_right", "double"],
-      labelKey: "param.doorSection",
-      uiStep: "doors",
-      customerVisible: false,
-      unconfirmed: false,
-      appliesToSection: 4,
-      note: "Staff override for section 4. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
-    },
-    {
-      key: "interior1",
-      type: "enum",
-      default: "auto",
-      options: [
-        "auto",
-        "empty",
-        "shelves",
-        "long_hang",
-        "short_hang",
-        "drawers_shelves",
-        "short_hang_drawers",
-        "books_lower"
-      ],
-      labelKey: "param.interior",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: false,
-      appliesToSection: 1,
-      control: "presetCards",
-      note: "Interior fill of section 1 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
-    },
-    {
-      key: "interior2",
-      type: "enum",
-      default: "auto",
-      options: [
-        "auto",
-        "empty",
-        "shelves",
-        "long_hang",
-        "short_hang",
-        "drawers_shelves",
-        "short_hang_drawers",
-        "books_lower"
-      ],
-      labelKey: "param.interior",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: false,
-      appliesToSection: 2,
-      control: "presetCards",
-      note: "Interior fill of section 2 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
-    },
-    {
-      key: "interior3",
-      type: "enum",
-      default: "auto",
-      options: [
-        "auto",
-        "empty",
-        "shelves",
-        "long_hang",
-        "short_hang",
-        "drawers_shelves",
-        "short_hang_drawers",
-        "books_lower"
-      ],
-      labelKey: "param.interior",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: false,
-      appliesToSection: 3,
-      control: "presetCards",
-      note: "Interior fill of section 3 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
-    },
-    {
-      key: "interior4",
-      type: "enum",
-      default: "auto",
-      options: [
-        "auto",
-        "empty",
-        "shelves",
-        "long_hang",
-        "short_hang",
-        "drawers_shelves",
-        "short_hang_drawers",
-        "books_lower"
-      ],
-      labelKey: "param.interior",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: false,
-      appliesToSection: 4,
-      control: "presetCards",
-      note: "Interior fill of section 4 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
-    },
-    {
-      key: "hingeBrand",
-      type: "enum",
-      default: "samet",
-      options: ["samet"],
-      labelKey: "param.hingeBrand",
-      uiStep: "hardware",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet Master soft-close hinges; the hinge model follows each leaf's mounting (0 mm full overlay, 8 mm half overlay, 18 mm inset) plus one mounting plate per hinge (hardware catalog hingeByMount / hingePlate)."
-    },
-    {
-      key: "slideBrand",
-      type: "enum",
-      default: "samet_ball",
-      options: ["samet_ball", "samet_soft", "samet_smart", "samet_slidea"],
-      labelKey: "param.slideBrand",
-      uiStep: "hardware",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet slides - SO Class ball bearing (default, as in the Bazis pedestal), SO Class soft close, Smart Slide (hidden, full extension) and Slidea (hidden, single extension), one pair per drawer; Smart Slide and Slidea add their left + right locks (slideExtras)."
-    },
-    {
-      key: "lowerDoorHeight",
-      type: "int",
-      default: 800,
-      min: 400,
-      max: 1200,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.lowerDoorHeight",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: true,
-      customerValues: [600, 800, 1e3],
-      note: "D-14: door leaf height of a books_lower section (from the door bottom edge). Only used when a section has the books_lower interior. Customer sizes 60 / 80 / 100 cm, unconfirmed until Dafna confirms."
-    },
-    {
-      key: "carcasses",
-      type: "enum",
-      default: "auto",
-      options: ["auto", "1", "2"],
-      labelKey: "param.carcasses",
-      uiStep: "size",
-      customerVisible: false,
-      unconfirmed: false,
-      note: "D-15: 'auto' = two carcasses from splitCarcassFromWidthMm on; staff may force one ('1') or two ('2'). Two carcasses need at least 2 sections."
-    }
-  ],
-  constants: {
-    maxShelfSpanMm: {
-      value: 900,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed maximum section inner width before shelves sag (SHELF_SPAN warning, sections=auto)."
-    },
-    backMaterial: {
-      value: "hdf_white_3",
-      unconfirmed: true,
-      note: "Assumed back panel material (catalog id). Its thickness is the back thickness."
-    },
-    doorGapFrontMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed gap between the carcass front edge and the back face of the overlay door. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    doorGapBetweenMm: {
-      value: 3,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed gap between two adjacent door leaves. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    doorGapEdgeMm: {
-      value: 3,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed gap between a door leaf and the outer carcass edge (left, right, top, bottom). Also used next to a section without a door. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 3 mm"
-    },
-    maxSingleLeafWidthMm: {
-      value: 500,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed maximum width of one door leaf. Single source for doors=auto (single vs double) and DOOR_TOO_WIDE; measured on the leaf, not the section opening. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 500 mm"
-    },
-    doorLeafRoundingMm: {
-      value: 1,
-      unit: "mm",
-      unconfirmed: false,
-      note: 'Assumed rounding step for door leaf widths; the remainder goes to the leaves that lost most by rounding so leaves + gaps = covered width exactly. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): answer "0" (no half millimetres) = leaf widths in whole millimetres'
-    },
-    insetDoorGapMm: {
-      value: 3,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap around and between inset door leaves (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    maxDoorHeightMm: {
-      value: 2400,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed door height above which DOOR_TOO_HEIGHT warns (warping risk)."
-    },
-    shelfPitchTargetMm: {
-      value: 334,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed target pitch of removable shelves; the count is derived from the available height (compartments = round(height / pitch)), openings are equal."
-    },
-    shelfFrontSetbackMm: {
-      value: 20,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed setback of shelves from the carcass front (removable shelves); shelf depth = carcass inner depth - setback. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): shelves 20 mm behind the carcass front (inset doors: behind the door)"
-    },
-    insetShelfSetbackMm: {
-      value: 1,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Shelves behind an inset door: 1 mm behind the door (17 mm from the carcass front) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    openShelfSetbackMm: {
-      value: 5,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Shelves of an open section (no door): 5 mm from the carcass front (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    railTopShelfDropMm: {
-      value: 200,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed distance from the carcass top inner face down to the top face of the shelf above a rail (rail presets). CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 200 mm"
-    },
-    railAxisDropMm: {
-      value: 60,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed distance from the underside of the shelf/top above a rail down to the rail axis."
-    },
-    railDiameterMm: {
-      value: 25,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed hanging rail diameter."
-    },
-    drawerFrontHeightMm: {
-      value: 170,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed internal drawer front height. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    drawerCountPerSection: {
-      value: 2,
-      unconfirmed: true,
-      note: "Assumed number of internal drawers per drawer preset, stacked at the bottom of the section."
-    },
-    drawerGapMm: {
-      value: 3,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed vertical gap below, between and above internal drawer fronts (drawer zone = gap + count x (front + gap)). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    drawerFrontSetbackMm: {
-      value: 20,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Assumed setback of internal drawer fronts behind the carcass front edge (they sit behind the doors). CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 20 mm (inset doors: behind the door)"
-    },
-    drawerSlideClearanceMm: {
-      value: 13,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed slide clearance per side: drawer box width = section inner width - 2 x 13. Internal fronts are as wide as the box (simplified). Dafna technologist, confirmation table 2026-11-23: depends on the slide model - to come with the hardware list."
-    },
-    drawerBoxHeightReductionMm: {
-      value: 50,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Drawer box height is 120 mm (front 170 - 50) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    drawerBackClearanceMm: {
-      value: 20,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed free space behind a drawer box. Dafna technologist, confirmation table 2026-11-23: depends on the slide model - to come with the hardware list."
-    },
-    drawerSlideMinMm: {
-      value: 250,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed shortest slide; box depth = longest slide (250..550, 50 steps) that fits."
-    },
-    drawerSlideMaxMm: {
-      value: 550,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed longest slide."
-    },
-    drawerSlideStepMm: {
-      value: 50,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed slide length step."
-    },
-    railMinDepthMm: {
-      value: 560,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawings 1-2: clothing compartment depth >= 560 mm (RAIL_DEPTH_SHORT below). Was 530 (assumed) up to template 0.6.0."
-    },
-    railMinHangingHeightMm: {
-      value: 900,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed minimum clear hanging height under a rail (RAIL_HEIGHT_SHORT warning below)."
-    },
-    drawerMaxFrontWidthMm: {
-      value: 900,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Assumed maximum internal drawer front width (DRAWER_SECTION_TOO_WIDE warning above)."
-    },
-    edgeBandId: {
-      value: "pvc_1_19",
-      unconfirmed: false,
-      note: `Visible edges: PVC 1 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 1/19"): doors and fronts all round, top / bottom front and ends (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    edgeBandThicknessMm: {
-      value: 1,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Thick edge band thickness (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    edgeBandThinId: {
-      value: "pvc_0_4_19",
-      unconfirmed: false,
-      note: `Less visible edges: 0.4 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 19,04"): sides front and back, partitions and shelves (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    edgeBandThinMm: {
-      value: 0.4,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Thin edge band thickness (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    railTopMaxMm: {
-      value: 1900,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, cl. 2.3: rail top edge at most 1900 mm from the floor (higher only with a pull-down rail)."
-    },
-    railTopToShelfMm: {
-      value: 60,
-      unit: "mm",
-      unconfirmed: true,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawings 1-2: >= 50 mm from the rail top to the shelf above. 60 chosen for hanger hooks (unconfirmed)."
-    },
-    longHangMinMm: {
-      value: 1400,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawing 1 (coats, dresses): >= 1400 mm from the rail top to the element below."
-    },
-    shortHangMinMm: {
-      value: 900,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawing 2 (suits, jackets, shirts): >= 900 mm from the rail top to the element below."
-    },
-    shortHangClearMm: {
-      value: 1e3,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Short-clothes hanging zone actually planned above the shelves (>= 900 by GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB); 1000 = margin for longer jackets (unconfirmed)."
-    },
-    drawerTopMaxMm: {
-      value: 1250,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, cl. 7: top drawer edge at most 1250 mm from the floor (DRAWER_TOO_HIGH above)."
-    },
-    minShelfGapMm: {
-      value: 170,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, cl. 3.1: clear gap between shelves >= 170 mm; smaller leftovers get no shelf / antresol."
-    },
-    autoPresetDouble: {
-      value: "short_hang",
-      unconfirmed: true,
-      note: "'auto' fill behind a double door: short clothes + shelves (D-7, unconfirmed)."
-    },
-    autoPresetSingle: {
-      value: "shelves",
-      unconfirmed: true,
-      note: "'auto' fill behind a single door or without a door: shelves (unchanged)."
-    },
-    bookGapMinMm: {
-      value: 330,
-      unit: "mm",
-      unconfirmed: true,
-      note: "D-14: target clear gap of open book / document shelves, so an A4 folder stands upright (A4 = 297 mm, ISO 216; lever-arch files ~320 mm high). Inside the GOST 13025.1-85 table 2 range (180..390 mm)."
-    },
-    bookGapMaxMm: {
-      value: 390,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.1-85 table 2 (books): clear gap between shelves 180..390 mm; depth 140..440 mm."
-    },
-    splitCarcassFromWidthMm: {
-      value: 1600,
-      unit: "mm",
-      unconfirmed: false,
-      note: "D-15 (founder's decision, 2026-11-14): from this width the wardrobe is made as two carcasses side by side, split at the middle boundary (sections 1+1, 2+1, 2+2): each carcass has its own sides, top, bottom, back and plinth strips. Easier to carry and assemble; ~1 side panel more board."
-    },
-    feetHeightMm: {
-      value: 20,
-      unit: "mm",
-      unconfirmed: false,
-      note: `Bingo feet height (FN004 "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    feetInsetMm: {
-      value: 50,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Feet centre from the carcass corners (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    backGrooveFromRearMm: {
-      value: 12,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Back groove distance from the rear edge of sides, top and bottom (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    backGrooveDepthMm: {
-      value: 8,
-      unit: "mm",
-      unconfirmed: false,
-      note: "How far the back enters each panel (back = inner size + 2 x 8) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    insetPartitionBehindDoorMm: {
-      value: 1,
-      unit: "mm",
-      unconfirmed: false,
-      note: "A partition hidden behind inset doors: its front edge 1 mm behind the doors, as the shelves (Dafna's Bazis models (docs/production/bazis/ANALIZ.md: Offis 377.5 mm leaves, sectional pedestal 3 mm between leaves), founder 2026-11-23)."
-    },
-    sideInsetMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: `D-51: the sides stand 2 mm in from the ends of the top and bottom (each carcass; "shkaf garderob \u043B\u0435\u0441\u0442\u0435\u0440": sides X 2..18 / 474..490 under a 492 top) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    sideFrontShortMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: "D-51: the sides (and partitions) are 2 mm short of the top / bottom front edge (398 vs 400); inset doors are flush with the sides, shelves measured from them (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    }
-  },
-  constructionRules: [
-    {
-      id: "lester-carcass",
-      unconfirmed: false,
-      note: "D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): top and (on feet) bottom full width, sides between them; back HDF in a groove (partitions stop at its front face); removable shelves 1 mm short each side, banded all round; two edge bands (1 mm visible, 0.4 mm others); drawer boxes 120 mm high."
-    },
-    {
-      id: "inset-doors-hide-partitions",
-      unconfirmed: false,
-      note: "D-27 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md: Offis 377.5 mm leaves, sectional pedestal 3 mm between leaves), founder 2026-11-23): inset doors close a whole run of doored sections as one opening - the leaves meet with insetDoorGapMm between them and no partition shows between them. A partition between two doored sections stands behind the doors (door thickness + insetPartitionBehindDoorMm shorter at the front); next to an open section, a books_lower section or at a carcass split it stays full depth and frames the opening. A leaf hinging on a hidden partition is half overlay on it."
-    },
-    {
-      id: "sides-to-floor",
-      unconfirmed: false,
-      note: "CONFIRMED by Dafna (D-3a.1): side panels run the full product height to the floor (base = plinth or none). The carcass bottom rests on the plinth strips at plinthHeight; carcass height (top of bottom board to top) = height - plinthHeight. D-26: only with base = plinth; on feet the sides stand on the bottom."
-    },
-    {
-      id: "top-over-sides",
-      unconfirmed: false,
-      note: "D-22 CONFIRMED (Dafna technologist, confirmation table 2026-11-23): the top lies ON the side panels (length = carcass width, its ends are visible and banded); the bottom stays BETWEEN the sides (length = carcass width - 2 x panelThickness). Side height = height - panelThickness. Was: top and bottom between the sides (templates up to 0.11.0)."
-    },
-    {
-      id: "equal-sections-integer-mm",
-      unconfirmed: false,
-      note: "Sections share the inner width equally in whole millimetres; any remainder (< sections mm) goes +1 mm to the leftmost sections. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "plinth-strips-between-sides",
-      unconfirmed: false,
-      note: "CONFIRMED by Dafna (D-3a.1): plinth = front and back strips BETWEEN the side panels (length = width - 2 x panelThickness, height = plinthHeight, board thickness = panelThickness). Front strip set back by plinthRecess from the carcass front, back strip flush with the carcass back. plinthHeight / plinthRecess values stay unconfirmed."
-    },
-    {
-      id: "partitions-between-top-bottom",
-      unconfirmed: false,
-      note: "Vertical partitions are fitted between top and bottom and run the full carcass depth. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "depth-definition",
-      unconfirmed: false,
-      note: "depth = back + carcass + (doors ? doorGapFront + door : 0). carcassDepth = depth - back - (doors ? door + doorGapFront : 0). Decided in D-1a (ADR-003)."
-    },
-    {
-      id: "back-overlay-covers-carcass",
-      unconfirmed: false,
-      note: "The overlay back covers the carcass only (width x carcass height), not the plinth. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "plinth-front-under-carcass",
-      unconfirmed: false,
-      note: "The front plinth strip is set back from the carcass front (not from the door) by plinthRecess. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "doors-overlay",
-      unconfirmed: false,
-      note: "Doors are overlay (nakladnye): they cover the carcass front. Height = carcass height - 2 x doorGapEdge; the plinth stays visible. D-22: or inset (doorMount = inset): leaves inside the section opening, flush with the carcass front, height = carcass inner height - 2 x insetDoorGapMm. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "door-split-at-partition-centre",
-      unconfirmed: false,
-      note: "Door coverage of a section ends at the centre line of its partitions (outer carcass edge for the end sections); a double door splits its coverage in two leaves. Leaf widths are rounded to doorLeafRoundingMm (ADR-006). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "interior-default-rule",
-      unconfirmed: true,
-      note: "interior 'auto': single door -> shelves, double door -> rail_shelf, no door -> shelves; if that preset would produce a warning (e.g. rail in a shallow carcass), shelves instead."
-    },
-    {
-      id: "interior-layout",
-      unconfirmed: true,
-      note: "Drawers stack at the bottom of the section with a fixed shelf directly above; rail presets put a top shelf 400 mm below the top inner face and the rail axis 60 mm below the shelf (or the top); remaining free space without a rail gets evenly spaced removable shelves."
-    },
-    {
-      id: "edge-default-rule",
-      unconfirmed: false,
-      note: "Visible front edges are banded (sides, partitions, top, bottom, shelves: local front edge; doors and drawer fronts: all four edges); back, plinth, drawer box parts: no band. D-22: every visible edge is banded - with the top on the sides, also the top ends (not where two carcasses meet). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "grain-placeholder",
-      unconfirmed: true,
-      note: "grainDirection = 'length' for LDSP/MDF parts, null for HDF; real grain rules need Dafna data (oak decors). Dafna technologist, confirmation table 2026-11-23: grain is set by the manager per material."
-    },
-    {
-      id: "door-hinge-sides",
-      unconfirmed: true,
-      note: "Single doors hinge toward the outer side of their half of the wardrobe: 1: L, 2: L,R, 3: L,L,R, 4: L,L,R,R (middle of an odd count: left). Two leaves may hinge on the same partition (half-overlay hinges on both faces); they cannot both be fully open at once."
-    },
-    {
-      id: "door-hinge-mount",
-      unconfirmed: true,
-      note: "hingeMount per leaf: 'full_overlay' when hinged on an outer side panel, 'half_overlay' when hinged on a partition (each leaf covers half the partition). Data only, for later hardware / export."
-    },
-    {
-      id: "auto-sections-door-leaf",
-      unconfirmed: true,
-      note: "sections=auto picks the smallest count that keeps every section inner width <= maxShelfSpanMm and, unless doors=none, no single leaf wider than maxSingleLeafWidthMm (relevant for doors=all_single)."
-    },
-    {
-      id: "ergonomics-gost-13025",
-      unconfirmed: false,
-      note: "D-7: long_hang / short_hang / short_hang_drawers follow GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB: rail top <= 1900 from the floor and >= 50 below the shelf above; >= 1400 (long) / >= 900 (short) below the rail top; inner depth >= 560 for a rail; top drawer edge <= 1250; shelves >= 170 apart; space above the rail that fits a >= 170 compartment becomes an antresol (rarely used items, GOST table 6 note)."
-    },
-    {
-      id: "lester-side-inset",
-      unconfirmed: false,
-      note: "D-51 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): sides 2 mm in from the carcass ends and 2 mm short at the front; the inside, the back in its groove and the inset doors follow (the inside is 4 mm narrower per carcass; a 492 wide one-door Lester: back 472, door 450)."
-    }
-  ]
-};
-
-// ../../packages/engine/templates/pedestal.v7.json
-var pedestal_v7_default = {
-  templateId: "pedestal",
-  templateVersion: "0.7.0",
-  productType: "pedestal",
-  generator: "pedestal-v1",
-  units: "mm",
-  parameters: [
-    {
-      key: "width",
-      type: "int",
-      default: 430,
-      min: 300,
-      max: 600,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.width",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      customerValues: [430],
-      note: "Overall width. Standard 400 / 450 (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet): 300 / 400 / 410 wide), unconfirmed for Dafna. D-17: Dafna's mobile pedestal 430 x 550 x 550 (founder's drawing, 2026-11-16). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "height",
-      type: "int",
-      default: 550,
-      min: 450,
-      max: 760,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.height",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      customerValues: [550],
-      note: "Overall height incl. castors / plinth. \u2248 600 fits under a 740 mm desk (EN 527-1) with a 22\u201325 mm top (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet): 597). D-17: Dafna's mobile pedestal 430 x 550 x 550 (founder's drawing, 2026-11-16). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "depth",
-      type: "int",
-      default: 550,
-      min: 400,
-      max: 650,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.depth",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      customerValues: [550],
-      note: "Overall depth incl. fronts. 500 (desk depth 600\u2013700) / 600 (desk depth 800); unconfirmed. D-17: Dafna's mobile pedestal 430 x 550 x 550 (founder's drawing, 2026-11-16). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "layout",
-      type: "enum",
-      default: "drawers3",
-      options: ["drawers3", "door_shelf"],
-      labelKey: "param.layout",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "3 equal drawers; 2 small drawers + 1 A4 hanging-file drawer (box >= 330 \xD7 240, FILE_DRAWER_TOO_SMALL below); a door with one shelf. D-22 (Dafna technologist, confirmation table 2026-11-23): no A4 hanging-file drawer - A4 files go into the document wardrobe, not a drawer (drawers2_file removed; the smallest drawer front is 120 mm, so 2 small drawers + a file drawer no longer fit 550 mm)."
-    },
-    {
-      key: "base",
-      type: "enum",
-      default: "castors",
-      options: ["castors", "plinth"],
-      labelKey: "param.pedestalBase",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: true,
-      note: "Mobile (castors) or standing on a plinth strip (sides to the floor)."
-    },
-    {
-      key: "corpusMaterial",
-      type: "enum",
-      default: "ldsp_white_16",
-      options: [
-        "ldsp_white_16",
-        "ldsp_white_moisture_16",
-        "egger_w1000_st9_18",
-        "egger_u104_st9_16",
-        "egger_u702_st9_16",
-        "egger_u707_st9_16",
-        "egger_u727_st9_16",
-        "egger_u788_st9_16",
-        "egger_f765_st20_16",
-        "ldsp_aluminium_16",
-        "egger_u963_st9_16",
-        "egger_u502_st9_16",
-        "egger_u665_st9_16",
-        "egger_u335_st9_16",
-        "ldsp_red_16",
-        "egger_h3860_st9_16",
-        "egger_h3730_st10_16",
-        "ldsp_oak_wotan_16",
-        "egger_h3710_st12_16",
-        "egger_h3133_st12_16",
-        "egger_h2033_st10_16",
-        "egger_h1199_st12_16"
-      ],
-      labelKey: "param.corpusMaterial",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: false,
-      control: "swatch",
-      materialKinds: ["ldsp"],
-      note: "Carcass board (LDSP), catalog 1.1.0."
-    },
-    {
-      key: "doorMaterial",
-      type: "enum",
-      default: "same_as_corpus",
-      options: [
-        "same_as_corpus",
-        "ldsp_white_16",
-        "ldsp_white_moisture_16",
-        "egger_w1000_st9_18",
-        "egger_u104_st9_16",
-        "egger_u702_st9_16",
-        "egger_u707_st9_16",
-        "egger_u727_st9_16",
-        "egger_u788_st9_16",
-        "egger_f765_st20_16",
-        "ldsp_aluminium_16",
-        "egger_u963_st9_16",
-        "egger_u502_st9_16",
-        "egger_u665_st9_16",
-        "egger_u335_st9_16",
-        "ldsp_red_16",
-        "egger_h3860_st9_16",
-        "egger_h3730_st10_16",
-        "ldsp_oak_wotan_16",
-        "egger_h3710_st12_16",
-        "egger_h3133_st12_16",
-        "egger_h2033_st10_16",
-        "egger_h1199_st12_16",
-        "lmdf_egger_h1367_st40_16",
-        "lmdf_egger_h1385_st40_16",
-        "lmdf_egger_h1344_st32_16_7",
-        "lmdf_egger_h3325_st28_16_7"
-      ],
-      labelKey: "param.frontMaterial",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: false,
-      control: "swatch",
-      materialKinds: ["ldsp", "mdf"],
-      note: "Drawer fronts / door. 'same_as_corpus' follows the carcass decor."
-    },
-    {
-      key: "slideBrand",
-      type: "enum",
-      default: "samet_ball",
-      options: ["samet_ball", "samet_soft", "samet_smart", "samet_slidea"],
-      labelKey: "param.slideBrand",
-      uiStep: "hardware",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet slides - SO Class ball bearing (default, as in the Bazis pedestal), SO Class soft close, Smart Slide (hidden, full extension) and Slidea (hidden, single extension), one pair per drawer; Smart Slide and Slidea add their left + right locks (slideExtras)."
-    },
-    {
-      key: "hingeBrand",
-      type: "enum",
-      default: "samet",
-      options: ["samet"],
-      labelKey: "param.hingeBrand",
-      uiStep: "hardware",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet Master soft-close hinges; the hinge model follows each leaf's mounting (0 mm full overlay, 8 mm half overlay, 18 mm inset) plus one mounting plate per hinge (hardware catalog hingeByMount / hingePlate)."
-    }
-  ],
-  constants: {
-    backMaterial: {
-      value: "hdf_white_3",
-      unconfirmed: true,
-      note: "HDF back and drawer bottoms (as the wardrobe)."
-    },
-    castorHeightMm: {
-      value: 55,
-      unit: "mm",
-      unconfirmed: false,
-      note: `Castor height ("\u041D\u043E\u0436\u043A\u0430-\u0440\u043E\u043B\u0438\u043A" 108, set 3016) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    castorSizeMm: {
-      value: 40,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Castor footprint drawn in 3D (visual only)."
-    },
-    castorMaterial: {
-      value: "metal_black",
-      unconfirmed: true,
-      note: "Castor finish (visual / BOM)."
-    },
-    plinthHeightMm: {
-      value: 60,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Plinth strip height when standing (unconfirmed)."
-    },
-    frontGapMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap between the carcass front edge and the fronts (as the wardrobe doors). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    frontSideGapMm: {
-      value: 0,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap between a front and the outer side edge. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): fronts flush with the side panels"
-    },
-    frontEdgeGapMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap below the lowest front and under the top. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    drawerGapMm: {
-      value: 3,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap between fronts (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    fileFrontHeightMm: {
-      value: 300,
-      unit: "mm",
-      unconfirmed: false,
-      note: "A4 hanging-file drawer front: box 260 high >= 240 (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet): file drawer \u2248 330 \xD7 440 \xD7 240). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    fileDrawerMinBoxWidthMm: {
-      value: 330,
-      unit: "mm",
-      unconfirmed: false,
-      note: "A4 hanging-file frame needs >= 330 mm inside the box (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet))."
-    },
-    fileDrawerMinBoxHeightMm: {
-      value: 240,
-      unit: "mm",
-      unconfirmed: false,
-      note: "A4 hanging files need >= 240 mm box height (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet))."
-    },
-    underDeskMaxHeightMm: {
-      value: 700,
-      unit: "mm",
-      unconfirmed: true,
-      note: "An under-desk pedestal must stay below the desk top underside (740 \u2212 top \u2212 clearance); PEDESTAL_TOO_HIGH above."
-    },
-    drawerSlideClearanceMm: {
-      value: 13,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Side clearance per side for ball-bearing / roller slides (as the wardrobe). Dafna technologist, confirmation table 2026-11-23: depends on the hardware model - to come with the hardware list."
-    },
-    drawerBoxHeightReductionMm: {
-      value: 40,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Box height = front height \u2212 40 (as the wardrobe). Dafna technologist, confirmation table 2026-11-23: depends on the hardware model - to come with the hardware list."
-    },
-    drawerBoxLiftMm: {
-      value: 14,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Box bottom above the front's lower edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    drawerBackClearanceMm: {
-      value: 20,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Space behind the drawer box. Dafna technologist, confirmation table 2026-11-23: depends on the hardware model - to come with the hardware list."
-    },
-    drawerSlideMinMm: {
-      value: 250,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Shortest slide."
-    },
-    drawerSlideMaxMm: {
-      value: 550,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Longest slide."
-    },
-    drawerSlideStepMm: {
-      value: 50,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Slide length step."
-    },
-    edgeBandId: {
-      value: "pvc_1_19",
-      unconfirmed: false,
-      note: `PVC 1 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 1/19") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    edgeBandThicknessMm: {
-      value: 1,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Top, bottom and fronts: PVC 1 mm all round (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    smallFrontMinHeightMm: {
-      value: 120,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Smallest drawer front (pens, stationery) in the 2 + file layout; the file drawer shrinks only below this. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 120 mm"
-    },
-    castorInsetMm: {
-      value: 50,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Castor centre from the edges (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    sideInsetMm: {
-      value: 5,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Sides in from the ends of top and bottom (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    sideRearInsetMm: {
-      value: 15,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Sides in from the rear edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    backRearInsetMm: {
-      value: 16,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Board back in from the rear edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    frontOverhangMm: {
-      value: 4,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Top and bottom reach past the fronts (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    frontSideInsetMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Fronts in from the side's outer face (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    frontBottomGapMm: {
-      value: 4,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap above the bottom (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    frontTopGapMm: {
-      value: 3,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Gap under the top (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    drawerBoxHeightMm: {
-      value: 120,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Drawer box height, whatever the front (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    drawerBackLowerMm: {
-      value: 15,
-      unit: "mm",
-      unconfirmed: false,
-      note: "The box back is this much lower (it stands on the bottom) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    drawerBottomGrooveMm: {
-      value: 9,
-      unit: "mm",
-      unconfirmed: false,
-      note: "HDF bottom enters each box side groove (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    edgeBandMidMm: {
-      value: 0.6,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Sides and drawer boxes: 0.6 mm (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    edgeBandMidId: {
-      value: "pvc_0_6_19",
-      unconfirmed: false,
-      note: `0.6 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 19/0.6") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    drawerBottomUpMm: {
-      value: 10,
-      unit: "mm",
-      unconfirmed: false,
-      note: `D-51: the drawer's HDF bottom lies in the box sides' groove 10 mm above their lower edge ("Tum mobil": the groove ~11.5 mm up to its middle) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    drawerBottomRearGapMm: {
-      value: 2,
-      unit: "mm",
-      unconfirmed: false,
-      note: "D-51: the bottom ends 2 mm before the box rear (the back stands on it); with drawerBottomGrooveMm into the front the bottom is 450 - 2 + 9 = 457 long (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    }
-  },
-  constructionRules: [
-    {
-      id: "lester-pedestal",
-      unconfirmed: false,
-      note: `D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right, "Tum mobil"): top and bottom full size, sides between them (5 mm in from the ends, 15 mm from the rear), a board back between the sides 16 mm from the rear; fronts overlay the sides 2 mm in from their outer face, touch their front edges and stand between bottom and top (4 mm above, 3 mm below, 3 mm between); top and bottom reach 4 mm past the fronts; drawer box 120 mm high, 14 mm above the front edge, the front is its front wall; bands 1 mm (top, bottom, fronts all round) and 0.6 mm (sides front and back). Replaces top-flush-with-fronts (0.4.0).`
-    },
-    {
-      id: "pedestal-carcass",
-      unconfirmed: false,
-      note: "Top over the sides; bottom between the sides on the base; HDF back overlay; castors under the bottom corners, or sides to the floor with a plinth strip between them. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      id: "pedestal-fronts",
-      unconfirmed: true,
-      note: "Fronts overlay the sides (full overlay), equal 3 mm gaps; drawer boxes on side slides."
-    },
-    {
-      id: "drawer-bottom-in-grooves",
-      unconfirmed: false,
-      note: `D-51 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right, "Tum mobil" \u0414\u043D\u043E.\u044F\u0449 HDF 348 x 457): the drawer bottom in the side grooves above the box's lower edge and 9 mm into the front's groove (the front is the box front wall), 2 mm short of the rear.`
-    }
-  ]
-};
-
-// ../../packages/engine/templates/desk.v5.json
-var desk_v5_default = {
-  templateId: "desk",
-  templateVersion: "0.5.0",
-  productType: "desk",
-  generator: "desk-v1",
-  units: "mm",
-  parameters: [
-    {
-      key: "width",
-      type: "int",
-      default: 1500,
-      min: 800,
-      max: 2e3,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.width",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      customerValues: [1100, 1500, 1700],
-      note: "Work-top width. Writing desk work surface >= 800 \xD7 500 (GOST 13025.3-85); standard sizes unconfirmed. D-17: Dafna's own desk sizes (founder's drawings, 2026-11-16): 1100 x 600, 1500 x 700, 1700 x 700, height 750. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "depth",
-      type: "int",
-      default: 700,
-      min: 500,
-      max: 900,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.depth",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      customerValues: [600, 700],
-      note: "Work-top depth (>= 500, GOST 13025.3-85); 600 / 700 / 800 unconfirmed. D-17: Dafna's own desk sizes (founder's drawings, 2026-11-16): 1100 x 600, 1500 x 700, 1700 x 700, height 750. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
-    },
-    {
-      key: "height",
-      type: "int",
-      default: 750,
-      min: 650,
-      max: 1250,
-      step: 10,
-      unit: "mm",
-      labelKey: "param.height",
-      uiStep: "size",
-      customerVisible: true,
-      unconfirmed: false,
-      customerValues: [750, 1100],
-      note: "Work-top height. EN 527-1: fixed-height desks 740 \xB1 20 (DESK_HEIGHT_NOT_ERGONOMIC outside, so customers can pick 1100 only with the lift frame). Lift frame: 740 sitting / 1100 standing shown to the customer (standing height unconfirmed; the frame adjusts continuously on site). D-17: Dafna's own desk sizes (founder's drawings, 2026-11-16): 1100 x 600, 1500 x 700, 1700 x 700, height 750."
-    },
-    {
-      key: "legs",
-      type: "enum",
-      default: "ldsp",
-      options: ["ldsp", "metal_lift"],
-      labelKey: "param.legs",
-      uiStep: "interior",
-      customerVisible: true,
-      unconfirmed: false,
-      note: "Two desk types (Dafna, D-8): a board-made desk (LDSP side legs + modesty panel), or a desk on an electric height-adjustable steel frame (lift). No fixed metal legs."
-    },
-    {
-      key: "topMaterial",
-      type: "enum",
-      default: "ldsp_white_16",
-      options: [
-        "ldsp_white_16",
-        "ldsp_white_moisture_16",
-        "egger_w1000_st9_18",
-        "egger_u104_st9_16",
-        "egger_u702_st9_16",
-        "egger_u707_st9_16",
-        "egger_u727_st9_16",
-        "egger_u788_st9_16",
-        "egger_f765_st20_16",
-        "ldsp_aluminium_16",
-        "egger_u963_st9_16",
-        "egger_u502_st9_16",
-        "egger_u665_st9_16",
-        "egger_u335_st9_16",
-        "ldsp_red_16",
-        "egger_h3860_st9_16",
-        "egger_h3730_st10_16",
-        "ldsp_oak_wotan_16",
-        "egger_h3710_st12_16",
-        "egger_h3133_st12_16",
-        "egger_h2033_st10_16",
-        "egger_h1199_st12_16"
-      ],
-      labelKey: "param.topMaterial",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: false,
-      control: "swatch",
-      materialKinds: ["ldsp"],
-      note: "D-22 (Dafna technologist, confirmation table 2026-11-23): Dafna has no table-top boards now - the work top is a 16 / 18 mm laminated board, doubled underneath with a frame of strips (worktopFrameStripMm) and banded on the outer edges. Was: 22 / 25 mm table-top boards (up to 0.2.0). D-26: doubled with a full second sheet (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    {
-      key: "corpusMaterial",
-      type: "enum",
-      default: "ldsp_white_16",
-      options: [
-        "ldsp_white_16",
-        "ldsp_white_moisture_16",
-        "egger_w1000_st9_18",
-        "egger_u104_st9_16",
-        "egger_u702_st9_16",
-        "egger_u707_st9_16",
-        "egger_u727_st9_16",
-        "egger_u788_st9_16",
-        "egger_f765_st20_16",
-        "ldsp_aluminium_16",
-        "egger_u963_st9_16",
-        "egger_u502_st9_16",
-        "egger_u665_st9_16",
-        "egger_u335_st9_16",
-        "ldsp_red_16",
-        "egger_h3860_st9_16",
-        "egger_h3730_st10_16",
-        "ldsp_oak_wotan_16",
-        "egger_h3710_st12_16",
-        "egger_h3133_st12_16",
-        "egger_h2033_st10_16",
-        "egger_h1199_st12_16"
-      ],
-      labelKey: "param.legMaterial",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: false,
-      control: "swatch",
-      materialKinds: ["ldsp"],
-      note: "LDSP legs and modesty panel (legs = ldsp)."
-    },
-    {
-      key: "frameColor",
-      type: "enum",
-      default: "metal_black",
-      options: ["metal_black", "metal_white"],
-      labelKey: "param.frameColor",
-      uiStep: "color",
-      customerVisible: true,
-      unconfirmed: true,
-      control: "swatch",
-      materialKinds: ["metal"],
-      note: "Steel frame finish (legs = metal / metal_lift)."
-    }
-  ],
-  constants: {
-    fixedHeightMinMm: {
-      value: 720,
-      unit: "mm",
-      unconfirmed: false,
-      note: "EN 527-1:2011: fixed-height desks 740 \xB1 20 mm."
-    },
-    fixedHeightMaxMm: {
-      value: 760,
-      unit: "mm",
-      unconfirmed: false,
-      note: "EN 527-1:2011: fixed-height desks 740 \xB1 20 mm."
-    },
-    minWorkWidthMm: {
-      value: 800,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.3-85: writing desk work surface at least 800 \xD7 500 mm."
-    },
-    minWorkDepthMm: {
-      value: 500,
-      unit: "mm",
-      unconfirmed: false,
-      note: "GOST 13025.3-85: writing desk work surface at least 800 \xD7 500 mm."
-    },
-    legDepthInsetMm: {
-      value: 5,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Legs in from the ends, front and back (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    modestyHeightMm: {
-      value: 350,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Modesty panel height under the top (leaves knee room)."
-    },
-    modestyBackInsetMm: {
-      value: 35,
-      unit: "mm",
-      unconfirmed: false,
-      note: "The tallest modesty layer from the back edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    frameColumnMm: {
-      value: 60,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Steel column section (visual; purchased frame)."
-    },
-    liftColumnMm: {
-      value: 80,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Lift-frame telescopic column section (visual; purchased frame)."
-    },
-    frameFootHeightMm: {
-      value: 30,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Foot bar height (visual)."
-    },
-    frameFootInsetMm: {
-      value: 40,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Foot bar inset from the front / back edges."
-    },
-    frameArmHeightMm: {
-      value: 25,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Top arm under the work top (visual)."
-    },
-    frameEndInsetMm: {
-      value: 100,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Frame column centre from the work-top ends."
-    },
-    frameBeamMm: {
-      value: 40,
-      unit: "mm",
-      unconfirmed: true,
-      note: "Cross beam section (visual)."
-    },
-    edgeBandId: {
-      value: "pvc_1_35",
-      unconfirmed: false,
-      note: `PVC 1 x 35 mm ("\u041A\u0440\u043E\u043C\u043A\u0430 35,1") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    edgeBandThicknessMm: {
-      value: 1,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Work top: one 1 mm band over both sheets (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    edgeBandThinMm: {
-      value: 0.4,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Less visible edges: 0.4 mm (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    footPadMm: {
-      value: 5,
-      unit: "mm",
-      unconfirmed: false,
-      note: `Pads under the legs ("\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    },
-    modestyLayer1Mm: {
-      value: 466,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Modesty layer 1 (outermost) height (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    modestyLayer2Mm: {
-      value: 316,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Modesty layer 2 height (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    modestyLayer3Mm: {
-      value: 166,
-      unit: "mm",
-      unconfirmed: false,
-      note: "Modesty layer 3 (innermost) height (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
-    },
-    edgeBandThinId: {
-      value: "pvc_0_4_19",
-      unconfirmed: false,
-      note: `0.4 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 19,04") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
-    }
-  },
-  constructionRules: [
-    {
-      id: "lester-desk",
-      unconfirmed: false,
-      note: `D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right, "stol 1500"): the work top is two full sheets (16 + 16 mm), banded once over both with PVC 1 x 35 mm; each LDSP leg is two boards (32 mm), 5 mm in from the ends, front and back, on 5 mm pads, the band over both on the inner board; the modesty panel is three stepped layers (466 / 316 / 166 mm) hanging under the top, 35 mm from the back edge. Replaces desk-worktop-frame (0.3.0).`
-    },
-    {
-      id: "desk-modesty-front",
-      unconfirmed: false,
-      note: `D-36 (Dafna's Bazis model "stol 1500" re-read, founder 2026-11-24: the modesty panel was at the back): the modesty panel is on the FRONT side (Bazis Z max, the side the desk is shown from; the cable grommet is on that side too), its outer face modestyBackInsetMm from the front edge; the SHORTEST layer (166) is outermost, then 316, the tallest (466) innermost - so the three layers show as stripes from the front. Template 0.4.0 had it at the back edge with the tallest layer outermost.`
-    },
-    {
-      id: "desk-ldsp-legs",
-      unconfirmed: true,
-      note: "Work top on two LDSP side legs (full top width, flush ends) with a modesty panel between them at the back."
-    },
-    {
-      id: "desk-metal-frame",
-      unconfirmed: true,
-      note: "Lift desk: purchased electric height-adjustable steel frame: per side a foot bar, a telescopic column and a top arm; one cross beam. Drawn as boxes, not cut from board."
-    }
-  ]
-};
-
-// ../../packages/engine/src/template.ts
-var wardrobeTemplate = wardrobe_v15_default;
-var pedestalTemplate = pedestal_v7_default;
-var deskTemplate = desk_v5_default;
-var PRODUCT_TEMPLATES = {
-  wardrobe: wardrobeTemplate,
-  pedestal: pedestalTemplate,
-  desk: deskTemplate
-};
-function getParamDef(template, key) {
-  return template.parameters.find((p) => p.key === key);
-}
-function getNumberConstant(template, name) {
-  const c = template.constants[name];
-  if (!c || typeof c.value !== "number") {
-    throw new Error(`Template ${template.templateId} is missing numeric constant "${name}"`);
-  }
-  return c.value;
-}
-function getStringConstant(template, name) {
-  const c = template.constants[name];
-  if (!c || typeof c.value !== "string") {
-    throw new Error(`Template ${template.templateId} is missing string constant "${name}"`);
-  }
-  return c.value;
-}
-
 // ../../packages/engine/catalog/materials.v0.json
 var materials_v0_default = {
   catalogVersion: "0.1.0",
@@ -62015,6 +60442,1790 @@ function resolveParams(template, input) {
   return { params, issues };
 }
 
+// ../../packages/engine/src/registry.ts
+var REGISTRY = /* @__PURE__ */ new Map();
+function registerGenerator(id, generator) {
+  REGISTRY.set(id, generator);
+}
+function generatorFor(id) {
+  return REGISTRY.get(id);
+}
+
+// ../../packages/engine/src/bazisModel.ts
+var BAZIS_GENERATOR = "bazis-model-v1";
+function bazisSize(template, params) {
+  return template.bazis?.sizes.find((s) => s.id === params.size);
+}
+function validateBazis(params, template, catalog) {
+  if (!template.bazis) {
+    return [
+      issue("UNSUPPORTED_TEMPLATE", "error", void 0, { generator: template.generator })
+    ];
+  }
+  const resolved = resolveParams(template, params);
+  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
+  const issues = [...resolved.issues];
+  const size = bazisSize(template, resolved.params);
+  if (!size) {
+    issues.push(
+      issue("INVALID_OPTION", "error", "size", { value: String(resolved.params.size) })
+    );
+    return issues;
+  }
+  for (const id of new Set(size.panels.map((p) => p.material))) {
+    if (!getMaterial(catalog, id)) {
+      issues.push(issue("MATERIAL_UNKNOWN", "error", "size", { material: id }));
+    }
+  }
+  return issues;
+}
+var copy = (p) => JSON.parse(JSON.stringify(p));
+function generateBazis(template, params, catalog) {
+  const issues = validateBazis(params, template, catalog);
+  if (issues.some((i) => i.severity === "error")) {
+    return { panels: [], rails: [], sections: [], issues, dimensions: null };
+  }
+  const size = bazisSize(template, resolveParams(template, params).params);
+  const panels = size.panels.map(copy);
+  const bottomOf = (p) => p.position[1] - (p.rotation[2] === 90 ? p.lengthMm : p.rotation[0] === 90 ? p.widthMm : p.thicknessMm) / 2;
+  const floor = Math.min(...panels.map(bottomOf));
+  const back = panels.find((p) => p.role === "back");
+  const door = panels.find((p) => p.role === "door" || p.role === "drawer_front");
+  const dimensions = {
+    widthMm: size.widthMm,
+    heightMm: size.heightMm,
+    depthMm: size.depthMm,
+    carcassHeightMm: Math.round((size.heightMm - floor) * 10) / 10,
+    carcassDepthMm: size.depthMm,
+    backThicknessMm: back?.thicknessMm ?? 0,
+    doorThicknessMm: door?.thicknessMm ?? 0,
+    doorGapFrontMm: 0,
+    plinthHeightMm: 0
+  };
+  return {
+    panels,
+    rails: [],
+    sections: [],
+    issues,
+    dimensions,
+    hardware: size.hardware.map((h) => ({ ...h }))
+  };
+}
+registerGenerator(BAZIS_GENERATOR, { validate: validateBazis, generate: generateBazis });
+
+// ../../packages/engine/catalog/hardware.v1.json
+var hardware_v1_default = {
+  hardwareVersion: "1.2.1",
+  items: [
+    {
+      id: "slide_strax_ball",
+      kind: "slide",
+      brand: "Strax",
+      nameKey: "hw.slide_strax_ball",
+      softClose: false,
+      unit: "pair",
+      unconfirmed: true,
+      note: "Ball-bearing drawer slides (pair). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy",
+      slideMount: "side"
+    },
+    {
+      id: "slide_hettich_quadro",
+      kind: "slide",
+      brand: "Hettich",
+      nameKey: "hw.slide_hettich_quadro",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: true,
+      note: "Concealed soft-close drawer runners (pair). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy",
+      slideMount: "under"
+    },
+    {
+      id: "hinge_strax",
+      kind: "hinge",
+      brand: "Strax",
+      nameKey: "hw.hinge_strax",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Cup hinge 35 mm. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy"
+    },
+    {
+      id: "hinge_hettich_sensys",
+      kind: "hinge",
+      brand: "Hettich",
+      nameKey: "hw.hinge_hettich_sensys",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Cup hinge with integrated soft close. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "legacy"
+    },
+    {
+      id: "castor_standard",
+      kind: "castor",
+      brand: "Standard",
+      nameKey: "hw.castor_standard",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Office pedestal castor. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "lift_frame_2leg",
+      kind: "lift_frame",
+      brand: "Standard",
+      nameKey: "hw.lift_frame_2leg",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Electric 2-leg sit-stand desk frame. DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "rail_oval_25",
+      kind: "rail",
+      brand: "Standard",
+      nameKey: "hw.rail_oval_25",
+      softClose: false,
+      unit: "m",
+      unconfirmed: true,
+      note: "Wardrobe hanging rail (per metre). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "rail_holder",
+      kind: "rail_holder",
+      brand: "Standard",
+      nameKey: "hw.rail_holder",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      note: "Rail end holder (2 per rail). DEMO value until Dafna sends its hardware list (D-9).",
+      use: "kiosk"
+    },
+    {
+      id: "hinge_samet_master_0",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 0 mm",
+      model: "Master 0 mm",
+      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 0MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 0MM 48AX NI",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.944,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Full overlay (door on an outer side panel)."
+    },
+    {
+      id: "hinge_samet_master_18",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 18 mm",
+      model: "Master 18 mm",
+      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 18MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 18MM 48AX NI",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.943,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Inset (vkladnoy) door."
+    },
+    {
+      id: "hinge_samet_master_8",
+      kind: "hinge",
+      brand: "Samet",
+      nameKey: "Samet Master 8 mm",
+      model: "Master 8 mm",
+      erpName: "",
+      softClose: true,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Half overlay (door on a partition). NOT in the stock report - Dafna to confirm which hinge it uses; priced as the 0 mm hinge meanwhile."
+    },
+    {
+      id: "plate_samet_5",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka 5 mm",
+      model: "Montaj planka 5 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER/IMPRO/INVO 3D 5\u043C\u043C/5MM ADJUSTABLE MOUNTING PLATE",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.16,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). One per hinge (which plate per hinge: Dafna to confirm)."
+    },
+    {
+      id: "plate_samet_7",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka 7 mm",
+      model: "Montaj planka 7 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C/7MM ADJUSTABLE MOUNTING PLATE",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.18,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "plate_samet_euro_5",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka EURO 5 mm",
+      model: "Montaj planka EURO 5 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 5 \u043C\u043C 6,3x14/5MM ADJUSTABLE MOUNTING PLATE EURO",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.223,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "plate_samet_euro_7",
+      kind: "hinge_plate",
+      brand: "Samet",
+      nameKey: "Samet Montaj planka EURO 7 mm",
+      model: "Montaj planka EURO 7 mm",
+      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C 6,3x14/7MM ADJUSTABLE MOUNTING PLATE EURO",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.244,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "slide_samet_so_ball",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet SO Class",
+      model: "SO Class",
+      erpName: "\u0428\u0430\u0440\u0438\u043A. \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED 46-300\u2026450",
+      softClose: false,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 4.45,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "side"
+    },
+    {
+      id: "slide_samet_so_soft",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet SO Class Soft Close",
+      model: "SO Class Soft Close",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED SOFT CLOSE 46-300\u2026450",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 6.56,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing with soft close, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "side"
+    },
+    {
+      id: "slide_samet_smart",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Smart Slide",
+      model: "Smart Slide",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u0432\u044B\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F Smart Slide \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 350/400\u043C\u043C/SMSLD FULL OILB FULL EXTENSION SY",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 11.288,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, full extension, soft close, 350 / 400 mm; with the SmartLock left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "slide_samet_slidea",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Slidea",
+      model: "Slidea",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F LOCK FIX (18 \u043C\u043C) Slidea 450 \u043C\u043C/SLIDEA 450 MM SINGLE EXTENSION SOFT CLOSE LOCK-FIX 18MM",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 4.663,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, single extension, soft close, 435 / 450 mm; with the LOCK FIX left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "slide_samet_slidea_pin",
+      kind: "slide",
+      brand: "Camet",
+      nameKey: "Camet Slidea Pin Fix 435",
+      model: "Slidea Pin Fix 435",
+      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F PIN FIX (18 \u043C\u043C) Slidea 435 \u043C\u043C/SLIDEA 435 MM SINGLE EXTENSION SOFT CLOSE PIN-FIX 18MM",
+      softClose: true,
+      unit: "pair",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 4.765,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
+      slideMount: "under"
+    },
+    {
+      id: "smartlock_left",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet SmartLock chap",
+      model: "SmartLock chap",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043B\u0435\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, LEFT (120)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.47,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "smartlock_right",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet SmartLock o'ng",
+      model: "SmartLock o'ng",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043F\u0440\u0430\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, RIGHT (120)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.47,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "slidea_lock_left",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet Lock Fix chap",
+      model: "Lock Fix chap",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043B\u0435\u0432\u0430\u044F/SLIDEA LOCK L",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.355,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "slidea_lock_right",
+      kind: "slide_lock",
+      brand: "Camet",
+      nameKey: "Camet Lock Fix o'ng",
+      model: "Lock Fix o'ng",
+      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043F\u0440\u0430\u0432\u0430\u044F/SLIDEA LOCK R",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "kiosk",
+      costUsd: 0.355,
+      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
+    },
+    {
+      id: "sliding_samet_smt75_roller",
+      kind: "sliding",
+      brand: "Samet",
+      nameKey: "Samet SMT 75 T mexanizm (1 eshik)",
+      model: "SMT 75 T mexanizm (1 eshik)",
+      erpName: "SMT 75 T \u0420\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C/75 KG ADJUSTABLE SLIDING DOOR SYSTEM SINGLE ROLLER",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 3.81,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "sliding_samet_rail_3m",
+      kind: "sliding",
+      brand: "Samet",
+      nameKey: "Samet Alyumin profil 3 m (75 kg)",
+      model: "Alyumin profil 3 m (75 kg)",
+      erpName: "75 \u043A\u0433 - \u041D\u0438\u0436\u043D\u0438\u0439 \u0445\u043E\u0434\u043E\u0432\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0438\u0437 \u0430\u043B\u044E\u043C\u0438\u043D\u0438\u044F 10-12 3 M/75 KG ALU SINGLE LOWER/UPPER RAIL 10-12\xB5 3M",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.1,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_jetfix_34",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet JetFix 34 mm \xD88",
+      model: "JetFix 34 mm \xD88",
+      erpName: "JetFix, \u0434\u044E\u0431\u0435\u043B\u044C+\u043C\u0443\u0444\u0442\u0430 \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \xD88X11, \u0434\u043B\u0438\u043D\u043E\u0439 34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0446\u0438\u043D\u043A/Jetfix 34 mm \xD88 X11 + Bolt",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.042,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_bolt_zinc",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix bolt M6x34 (sink)",
+      model: "SamFix bolt M6x34 (sink)",
+      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0426\u0438\u043D\u043A/Sam-Fix Bolt M6X34 mm Milled ZINC",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.034,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_bolt",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix bolt M6x34",
+      model: "SamFix bolt M6x34",
+      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C,/Sam-Fix Bolt M6X34 mm Milled Not Plated",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.026,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_sleeve_10",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix plastik mufta \xD810x10",
+      model: "SamFix plastik mufta \xD810x10",
+      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD810x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X10X10 PLS. CH",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.012,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_sleeve_8",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix plastik mufta \xD88x10",
+      model: "SamFix plastik mufta \xD88x10",
+      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD88x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X 8 X 10 PLS. CH",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.011,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_cam",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix ekssentrik \xD815x12",
+      model: "SamFix ekssentrik \xD815x12",
+      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, /SAM-FIX CAM DIA 15 x 12",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.057,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_samet_samfix_cam_zinc",
+      kind: "connector",
+      brand: "Samet",
+      nameKey: "Samet SamFix ekssentrik \xD815x12 (sink)",
+      model: "SamFix ekssentrik \xD815x12 (sink)",
+      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, \u0446\u0438\u043D\u043A/SAM-FIX CAM DIA 15 x 12 ZINC",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.064,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "conn_mesan_dowel_m6",
+      kind: "connector",
+      brand: "Mesan",
+      nameKey: "Mesan Plastik dyubel M6 10x10",
+      model: "Plastik dyubel M6 10x10",
+      erpName: "\u0414\u044E\u0431\u0435\u043B\u044C \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u044B\u0439 \u041C6 10x10\u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 0.02,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
+    },
+    {
+      id: "screw_confirmat_6_2x50",
+      kind: "screw",
+      brand: "",
+      nameKey: "Konfirmat 6,2x50",
+      model: "Konfirmat 6,2x50",
+      erpName: "\u0412\u0438\u043D\u0442 \u043A\u043E\u043D\u0444\u0438\u0440\u043C\u0430\u0442 6,2x50\u043C\u043C \u0446\u0438\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.753,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "screw_4x16",
+      kind: "screw",
+      brand: "",
+      nameKey: "Mebel samorezi 4x16",
+      model: "Mebel samorezi 4x16",
+      erpName: "\u0421\u0430\u043C\u043E\u0440\u0435\u0437 \u043C\u0435\u0431\u0435\u043B\u044C\u043D\u044B\u0439 4x16\u043C\u043C \u0446\u044B\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 3.795,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "screw_3_5x30",
+      kind: "screw",
+      brand: "",
+      nameKey: "Shurup 3,5x30",
+      model: "Shurup 3,5x30",
+      erpName: "\u0428\u0443\u0440\u0443\u043F\u044B \u0434\u043B\u044F \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F 3,5x30\u043C\u043C \u0424\u043E\u0441\u0444\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: false,
+      use: "production",
+      costUsd: 2.38,
+      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
+    },
+    {
+      id: "foot_bingo_20",
+      kind: "foot",
+      brand: "",
+      nameKey: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
+      model: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "glide_white_5",
+      kind: "foot",
+      brand: "",
+      nameKey: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
+      model: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "handle_rim_160",
+      kind: "handle",
+      brand: "",
+      nameKey: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
+      model: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: `ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C" (12, 13: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C" FR014); one handle until the office says otherwise.`
+    },
+    {
+      id: "hanger_pullout_350",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "hanger_pullout_400",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 400 \u043C\u043C",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 400 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 400 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
+    },
+    {
+      id: "hanger_pullout_450",
+      kind: "hanger",
+      brand: "",
+      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 450 \u043C\u043C",
+      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 450 \u043C\u043C",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 450 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
+    },
+    {
+      id: "shelf_pin_kp003",
+      kind: "shelf_pin",
+      brand: "",
+      nameKey: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
+      model: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "production",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    },
+    {
+      id: "dowel_wood_8x40",
+      kind: "dowel",
+      brand: "",
+      nameKey: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
+      model: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "production",
+      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
+    }
+  ],
+  brands: {
+    slide: {
+      strax: "slide_strax_ball",
+      hettich: "slide_hettich_quadro",
+      samet_ball: "slide_samet_so_ball",
+      samet_soft: "slide_samet_so_soft",
+      samet_smart: "slide_samet_smart",
+      samet_slidea: "slide_samet_slidea"
+    },
+    hinge: {
+      strax: "hinge_strax",
+      hettich: "hinge_hettich_sensys",
+      samet: "hinge_samet_master_0"
+    }
+  },
+  hingeRule: [
+    {
+      maxDoorHeightMm: 900,
+      count: 2
+    },
+    {
+      maxDoorHeightMm: 1600,
+      count: 3
+    },
+    {
+      maxDoorHeightMm: 2e3,
+      count: 4
+    },
+    {
+      maxDoorHeightMm: 2600,
+      count: 5
+    }
+  ],
+  hingeRuleNote: "Hinges per leaf by height (fitting makers' usual table: <=900: 2, <=1600: 3, <=2000: 4, <=2600: 5). D-15: the count is the larger of the height rule and the weight rule.",
+  hingeWeightRule: [
+    {
+      maxDoorWeightKg: 6,
+      count: 2
+    },
+    {
+      maxDoorWeightKg: 12,
+      count: 3
+    },
+    {
+      maxDoorWeightKg: 17,
+      count: 4
+    },
+    {
+      maxDoorWeightKg: 22,
+      count: 5
+    }
+  ],
+  hingeWeightRuleNote: "D-15: hinges by door weight (handles included). Blum: 4-6 kg -> 2 hinges, 6-12 kg -> 3 (blum.com 'Number of hinges'); 17 / 22 kg steps follow the usual maker diagrams; Hettich Sensys: max. 22 kg door weight per hinge family table. A guide only - Dafna to confirm.",
+  hingeExtraAboveWidthMm: 600,
+  hingeExtraNote: "Blum: the weight values apply to doors up to 600 mm wide; wider (up to 650 mm) need one more hinge.",
+  boardDensityKgM3: {
+    ldsp: 680,
+    mdf: 760,
+    hdf: 850,
+    metal: 7850
+  },
+  boardDensityNote: "Assumed board densities for the door weight (chipboard ~650-700, MDF ~750-800 kg/m3); unconfirmed until Dafna's supplier data.",
+  hingeByMount: {
+    samet: {
+      full_overlay: "hinge_samet_master_0",
+      half_overlay: "hinge_samet_master_8",
+      inset: "hinge_samet_master_18"
+    }
+  },
+  hingePlate: {
+    samet: "plate_samet_5"
+  },
+  slideExtras: {
+    samet_smart: ["smartlock_left", "smartlock_right"],
+    samet_slidea: ["slidea_lock_left", "slidea_lock_right"]
+  },
+  hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
+};
+
+// ../../packages/engine/catalog/pricelist.demo.json
+var pricelist_demo_default = {
+  priceListVersion: "demo-2026-11",
+  currency: "UZS",
+  demo: true,
+  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm.",
+  boardPerM2: {
+    ldsp: 95e3,
+    mdf: 21e4,
+    hdf: 3e4
+  },
+  boardPerM2ByThickness: {
+    "22": 14e4,
+    "25": 155e3
+  },
+  boardPerM2ById: {},
+  edgePerM: 3500,
+  hardware: {
+    slide_strax_ball: 45e3,
+    slide_hettich_quadro: 18e4,
+    hinge_strax: 12e3,
+    hinge_hettich_sensys: 55e3,
+    castor_standard: 2e4,
+    lift_frame_2leg: 24e5,
+    rail_oval_25: 3e4,
+    rail_holder: 8e3,
+    hinge_samet_master_0: 12200,
+    hinge_samet_master_18: 12200,
+    hinge_samet_master_8: 12200,
+    plate_samet_5: 2100,
+    plate_samet_7: 2300,
+    plate_samet_euro_5: 2900,
+    plate_samet_euro_7: 3100,
+    slide_samet_so_ball: 57400,
+    slide_samet_so_soft: 84600,
+    slide_samet_smart: 145600,
+    slide_samet_slidea: 60200,
+    slide_samet_slidea_pin: 61500,
+    smartlock_left: 6100,
+    smartlock_right: 6100,
+    slidea_lock_left: 4600,
+    slidea_lock_right: 4600,
+    sliding_samet_smt75_roller: 49100,
+    sliding_samet_rail_3m: 27100,
+    conn_samet_jetfix_34: 500,
+    conn_samet_samfix_bolt_zinc: 400,
+    conn_samet_samfix_bolt: 300,
+    conn_samet_samfix_sleeve_10: 200,
+    conn_samet_samfix_sleeve_8: 100,
+    conn_samet_samfix_cam: 700,
+    conn_samet_samfix_cam_zinc: 800,
+    conn_mesan_dowel_m6: 300,
+    screw_confirmat_6_2x50: 35500,
+    screw_4x16: 49e3,
+    screw_3_5x30: 30700,
+    foot_bingo_20: 3e3,
+    glide_white_5: 1e3,
+    handle_rim_160: 15e3,
+    hanger_pullout_350: 6e4,
+    hanger_pullout_400: 65e3,
+    hanger_pullout_450: 7e4,
+    shelf_pin_kp003: 300,
+    dowel_wood_8x40: 200
+  },
+  laborPerM2: 35e3,
+  wasteFactor: 1.15,
+  markupPct: 25,
+  roundTo: 1e3,
+  usdRate: 12900
+};
+
+// ../../packages/engine/src/collections.ts
+var current = {};
+function setCollections(c) {
+  current = c ?? {};
+}
+function collectionOf(template) {
+  return template.bazis ? current[template.bazis.family] : void 0;
+}
+function collectionHardware(template, hardware) {
+  const map = collectionOf(template)?.hardware;
+  if (!map) return hardware;
+  return hardware.map((h) => ({ ...h, ref: map[h.ref] ?? h.ref }));
+}
+
+// ../../packages/engine/src/nesting.ts
+var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
+var DEFAULT_KERF_MM = 4;
+var DEFAULT_TRIM_MM = 10;
+var r3 = (v) => Math.round(v * 1e3) / 1e3;
+function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  const W = sheet.lengthMm - 2 * trimMm + kerfMm;
+  const H = sheet.widthMm - 2 * trimMm + kerfMm;
+  const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
+  const tooLarge = [];
+  const todo = parts.filter((p) => {
+    const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
+    if (!ok) tooLarge.push(p.id);
+    return ok;
+  }).sort(
+    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+  );
+  const sheets = [];
+  for (const p of todo) {
+    const ways = [[p.lengthMm, p.widthMm, false]];
+    if (p.turn && p.lengthMm !== p.widthMm) ways.push([p.widthMm, p.lengthMm, true]);
+    let best = null;
+    for (let s2 = 0; s2 < sheets.length && best === null; s2++) {
+      const free = sheets[s2].free;
+      for (let f2 = 0; f2 < free.length; f2++) {
+        const fr2 = free[f2];
+        for (const [l2, w2, turned2] of ways) {
+          if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
+          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
+        }
+      }
+    }
+    if (best === null) {
+      sheets.push({ free: [{ x: 0, y: 0, w: W, h: H }], placed: [] });
+      const [l2, w2, turned2] = ways.find(([l3, w3]) => l3 + kerfMm <= W && w3 + kerfMm <= H) ?? ways[0];
+      best = { s: sheets.length - 1, f: 0, l: l2, w: w2, turned: turned2, score: 0 };
+    }
+    const { s, f, l, w, turned } = best;
+    const sh = sheets[s];
+    const fr = sh.free[f];
+    sh.placed.push({ id: p.id, x: fr.x, y: fr.y, lengthMm: l, widthMm: w, turned });
+    const cl = l + kerfMm;
+    const cw = w + kerfMm;
+    const right = fr.w - cl;
+    const top = fr.h - cw;
+    const pieces = right < top ? [
+      { x: fr.x + cl, y: fr.y, w: right, h: cw },
+      { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
+    ] : [
+      { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
+      { x: fr.x, y: fr.y + cw, w: cl, h: top }
+    ];
+    sh.free.splice(f, 1, ...pieces.filter((r) => r.w > kerfMm && r.h > kerfMm));
+  }
+  const area = (ps) => ps.reduce((a, p) => a + p.lengthMm * p.widthMm, 0) / 1e6;
+  const sheetM2 = sheet.lengthMm * sheet.widthMm / 1e6;
+  const partsAreaM2 = sheets.reduce((a, s) => a + area(s.placed), 0);
+  const sheetsAreaM2 = sheets.length * sheetM2;
+  return {
+    sheet,
+    sheets: sheets.map((s) => s.placed),
+    tooLarge,
+    partsAreaM2: r3(partsAreaM2),
+    sheetsAreaM2: r3(sheetsAreaM2),
+    utilization: sheetsAreaM2 > 0 ? r3(partsAreaM2 / sheetsAreaM2) : 0,
+    lastSheetUse: sheets.length ? r3(area(sheets.at(-1).placed) / sheetM2) : 0
+  };
+}
+function panelPart(p, catalog = allMaterials) {
+  const m = getMaterial(catalog, p.material);
+  const plain = !p.grainDirection || m?.group === "plain" || m?.kind === "hdf";
+  return p.grainDirection === "width" && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
+}
+function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterials) {
+  const by = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const list = by.get(p.material) ?? [];
+    list.push(panelPart(p, catalog));
+    by.set(p.material, list);
+  }
+  return [...by].map(([material, parts]) => ({
+    material,
+    nest: nestParts(parts, sheetOf(material))
+  }));
+}
+var r4 = (v) => Math.round(v * 1e4) / 1e4;
+function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
+  const alone = pieces.map((p) => nestBoards(p.result, sheetOf, p.catalog));
+  const parts = /* @__PURE__ */ new Map();
+  pieces.forEach((p, i) => {
+    for (let c = 0; c < p.quantity; c++)
+      for (const panel of p.result.panels) {
+        if (panel.role === "frame") continue;
+        const part2 = panelPart(panel, p.catalog);
+        const list = parts.get(panel.material) ?? [];
+        list.push({ ...part2, id: `${i + 1}.${c + 1}/${part2.id}` });
+        parts.set(panel.material, list);
+      }
+  });
+  const own = (i, material) => alone[i].find((b) => b.material === material)?.nest;
+  const boards = [...parts].map(([material, list]) => {
+    const nest = nestParts(list, sheetOf(material));
+    const apart = pieces.reduce(
+      (n3, p, i) => n3 + p.quantity * (own(i, material)?.sheets.length ?? 0),
+      0
+    );
+    const sheets = Math.min(nest.sheets.length, apart);
+    const sheetM2 = nest.sheet.lengthMm * nest.sheet.widthMm / 1e6;
+    const utilization = sheets > 0 ? r3(nest.partsAreaM2 / (sheets * sheetM2)) : 0;
+    return { material, sheets, apart, utilization, nest };
+  });
+  const wasteOf = (n3) => {
+    const sheetM2 = n3.sheet.lengthMm * n3.sheet.widthMm / 1e6;
+    return Math.max(0, n3.sheets.length - n3.partsAreaM2 / sheetM2);
+  };
+  const shares = pieces.map(
+    (_, i) => Object.fromEntries(
+      alone[i].map(({ material, nest }) => {
+        const board = boards.find((b) => b.material === material);
+        const totalWaste = pieces.reduce((s, p, j) => {
+          const n3 = own(j, material);
+          return s + (n3 ? p.quantity * wasteOf(n3) : 0);
+        }, 0);
+        const saving = board.apart - board.sheets;
+        const share = totalWaste > 0 ? nest.sheets.length - wasteOf(nest) * saving / totalWaste : nest.sheets.length;
+        return [material, r4(share)];
+      })
+    )
+  );
+  return {
+    boards,
+    shares,
+    alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
+  };
+}
+
+// ../../packages/engine/src/bom.ts
+var hardwareV1 = hardware_v1_default;
+var priceListDemo = pricelist_demo_default;
+var r32 = (v) => Math.round(v * 1e3) / 1e3;
+function hingeCount(heightMm, hw = hardwareV1) {
+  const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
+  return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
+}
+function doorWeightKg(p, hw = hardwareV1) {
+  const kind = getMaterial(allMaterials, p.material)?.kind ?? "ldsp";
+  const density = hw.boardDensityKgM3?.[kind] ?? 700;
+  return p.lengthMm * p.widthMm * p.thicknessMm * density / 1e9;
+}
+function hingesForDoor(p, hw = hardwareV1) {
+  const byHeight = hingeCount(p.widthMm, hw);
+  const rule = hw.hingeWeightRule;
+  if (!rule || rule.length === 0) return byHeight;
+  const kg = doorWeightKg(p, hw);
+  const byWeight = rule.find((r) => kg <= r.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
+  const extra = hw.hingeExtraAboveWidthMm !== void 0 && p.lengthMm > hw.hingeExtraAboveWidthMm ? 1 : 0;
+  return Math.max(byHeight, byWeight) + extra;
+}
+function computeBom(template, params, result, hw = hardwareV1) {
+  const boards = /* @__PURE__ */ new Map();
+  const edges = /* @__PURE__ */ new Map();
+  const hardware = /* @__PURE__ */ new Map();
+  const addHw = (id, n3) => {
+    if (id && n3 > 0) hardware.set(id, (hardware.get(id) ?? 0) + n3);
+  };
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    boards.set(p.material, (boards.get(p.material) ?? 0) + p.lengthMm * p.widthMm / 1e6);
+    const along = { front: p.lengthMm, back: p.lengthMm, left: p.widthMm, right: p.widthMm };
+    for (const side of ["front", "back", "left", "right"]) {
+      const band = p.edges[side].bandId;
+      if (band) edges.set(band, (edges.get(band) ?? 0) + along[side] / 1e3);
+    }
+  }
+  if (result.hardware) {
+    for (const h of collectionHardware(template, result.hardware))
+      if (hw.items.find((i) => i.id === h.ref)?.use !== "production") addHw(h.ref, h.qty);
+  } else {
+    ruleHardware(template, params, result, hw, addHw, hardware);
+  }
+  const unitOf = (id) => hw.items.find((i) => i.id === id)?.unit ?? "pcs";
+  return [
+    ...[...boards].map(([ref, qty]) => ({
+      kind: "board",
+      ref,
+      qty: r32(qty),
+      unit: "m2"
+    })),
+    ...[...edges].map(([ref, qty]) => ({
+      kind: "edge",
+      ref,
+      qty: r32(qty),
+      unit: "m"
+    })),
+    ...[...hardware].map(([ref, qty]) => ({
+      kind: "hardware",
+      ref,
+      qty,
+      unit: unitOf(ref)
+    }))
+  ];
+}
+function ruleHardware(template, params, result, hw, addHw, hardware) {
+  const brand = (kind, key) => hw.brands[kind]?.[String(params[key] ?? "strax")] ?? hw.brands[kind]?.strax;
+  const hingeKey = String(params.hingeBrand ?? "strax");
+  const byMount = hw.hingeByMount?.[hingeKey];
+  for (const d of result.panels.filter((p) => p.role === "door")) {
+    const n3 = hingesForDoor(d, hw);
+    addHw(
+      byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : brand("hinge", "hingeBrand"),
+      n3
+    );
+    addHw(hw.hingePlate?.[hingeKey], n3);
+  }
+  const drawers = result.panels.filter((p) => p.role === "drawer_front").length;
+  addHw(brand("slide", "slideBrand"), drawers);
+  for (const extra of hw.slideExtras?.[String(params.slideBrand ?? "")] ?? [])
+    addHw(extra, drawers);
+  const railM = result.rails.reduce((m, r) => m + r.lengthMm / 1e3, 0);
+  if (railM > 0) {
+    hardware.set("rail_oval_25", r32(railM));
+    addHw("rail_holder", 2 * result.rails.length);
+  }
+  addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
+  if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
+}
+function boardPrice(id, catalog, list) {
+  const sheet = list.boardSheets?.[id];
+  if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
+    return sheet.price / (sheet.lengthMm * sheet.widthMm / 1e6);
+  if (list.boardPerM2ById[id] !== void 0) return list.boardPerM2ById[id];
+  const m = getMaterial(catalog, id);
+  if (!m) return void 0;
+  return list.boardPerM2ByThickness[String(m.thicknessMm)] ?? list.boardPerM2[m.kind];
+}
+function sheetSizeOf(id, list) {
+  const s = list.boardSheets?.[id];
+  return s && s.lengthMm > 0 && s.widthMm > 0 ? { lengthMm: s.lengthMm, widthMm: s.widthMm } : DEFAULT_SHEET;
+}
+function sheetCounts(result, list, catalog = allMaterials) {
+  return Object.fromEntries(
+    nestBoards(result, (id) => sheetSizeOf(id, list), catalog).map((b) => [
+      b.material,
+      b.nest.sheets.length
+    ])
+  );
+}
+function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
+  const missing = [];
+  const lines = bom.map((l) => {
+    if (l.kind === "board" && list.boardBilling === "sheets" && sheets?.[l.ref] !== void 0) {
+      const perM2 = boardPrice(l.ref, catalog, list);
+      if (perM2 === void 0) missing.push(l.ref);
+      const size = sheetSizeOf(l.ref, list);
+      const sheetPrice = list.boardSheets?.[l.ref]?.price || (perM2 ?? 0) * size.lengthMm * size.widthMm / 1e6;
+      const n3 = sheets[l.ref];
+      return {
+        ...l,
+        sheets: n3,
+        unitPrice: Math.round(sheetPrice),
+        cost: Math.round(n3 * sheetPrice)
+      };
+    }
+    const unitPrice = l.kind === "board" ? boardPrice(l.ref, catalog, list) : l.kind === "edge" ? list.edgePerM : list.hardware[l.ref];
+    if (unitPrice === void 0) missing.push(l.ref);
+    const qty = l.kind === "board" ? l.qty * list.wasteFactor : l.qty;
+    return {
+      ...l,
+      unitPrice: Math.round(unitPrice ?? 0),
+      cost: Math.round(qty * (unitPrice ?? 0))
+    };
+  });
+  const sum = (k) => lines.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
+  const area = bom.filter((l) => l.kind === "board").reduce((s, l) => s + l.qty, 0);
+  const boards = sum("board");
+  const edges = sum("edge");
+  const hardware = sum("hardware");
+  const labor = Math.round(area * list.laborPerM2);
+  const assembly = productType ? list.assembly?.[productType] ?? 0 : 0;
+  const edgeM = bom.filter((l) => l.kind === "edge").reduce((s, l) => s + l.qty, 0);
+  const applies = (sv) => sv.products.length === 0 || productType !== void 0 && sv.products.includes(productType);
+  const services = [];
+  for (const sv of (list.services ?? []).filter(
+    (x) => applies(x) && x.basis !== "pct" && x.basis !== "manual_m"
+  )) {
+    const qty = sv.basis === "m2" ? area : sv.basis === "edge_m" ? edgeM : 1;
+    services.push({ id: sv.id, name: sv.name, cost: Math.round(qty * sv.price) });
+  }
+  const base2 = boards + edges + hardware + labor + assembly + services.reduce((s, x) => s + x.cost, 0);
+  for (const sv of (list.services ?? []).filter((x) => applies(x) && x.basis === "pct"))
+    services.push({ id: sv.id, name: sv.name, cost: Math.round(base2 * sv.price / 100) });
+  const servicesTotal = services.reduce((s, x) => s + x.cost, 0);
+  const subtotal = boards + edges + hardware + labor + assembly + servicesTotal;
+  const markup = Math.round(subtotal * list.markupPct / 100);
+  const total = Math.round((subtotal + markup) / list.roundTo) * list.roundTo;
+  return {
+    priceListVersion: list.priceListVersion,
+    currency: list.currency,
+    demo: list.demo,
+    lines,
+    boards,
+    edges,
+    hardware,
+    labor,
+    assembly,
+    services,
+    servicesTotal,
+    subtotal,
+    markup,
+    total,
+    missing
+  };
+}
+
+// ../../packages/engine/src/bazisParam.ts
+var BAZIS_PARAM_GENERATOR = "bazis-param-v4";
+var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
+function fieldsOf(p) {
+  const [rx, ry, rz] = p.rotation;
+  if (rx === 0 && ry === 0 && rz === 0) return ["lengthMm", "thicknessMm", "widthMm"];
+  if (rx === 0 && ry === 0 && rz === 90) return ["thicknessMm", "lengthMm", "widthMm"];
+  if (rx === 90 && ry === 0 && rz === 0) return ["lengthMm", "widthMm", "thicknessMm"];
+  return null;
+}
+var scale = 1e3;
+var exact = true;
+var v3 = false;
+var v4 = false;
+var r1 = (v) => Math.round(v * scale) / scale;
+function extent(p, axis) {
+  const f = fieldsOf(p);
+  const size = f ? p[f[axis]] : 0;
+  const c = p.position[axis];
+  return [c - size / 2, c + size / 2];
+}
+function setExtent(p, axis, lo, hi) {
+  const f = fieldsOf(p);
+  if (f) p[f[axis]] = r1(hi - lo);
+  p.position[axis] = r1((lo + hi) / 2);
+}
+function stretch(panels, axis, cuts) {
+  const shift = (x) => cuts.reduce((s, c) => s + (c.at < x ? c.d : 0), 0);
+  for (const p of panels) {
+    const f = fieldsOf(p);
+    const [lo, hi] = extent(p, axis);
+    if (!f || f[axis] === "thicknessMm") {
+      p.position[axis] = r1(p.position[axis] + shift((lo + hi) / 2));
+      continue;
+    }
+    setExtent(p, axis, lo + shift(lo), hi + shift(hi));
+  }
+}
+var copy2 = (p) => JSON.parse(JSON.stringify(p));
+function migrateV1(input) {
+  const raw = input !== null && typeof input === "object" ? { ...input } : {};
+  const m = typeof raw.size === "string" ? /^(\d+)x(\d+)x(\d+)$/.exec(raw.size) : null;
+  if (m && raw.width === void 0) {
+    raw.width = Number(m[1]);
+    raw.height = Number(m[2]);
+    raw.depth = Number(m[3]);
+    delete raw.size;
+  }
+  if (raw.decor === "kashemir") raw.decor = KASHEMIR_BOARD;
+  return raw;
+}
+function prototypeFor(sizes, w, h, d) {
+  const away = (s) => Math.abs(s.widthMm - w) + Math.abs(s.heightMm - h) + Math.abs(s.depthMm - d);
+  return [...sizes].sort((a, b) => away(a) - away(b))[0];
+}
+var DRAWER_ID = /^(.+-drawer-)(\d+)(-.+)$/;
+var drawerNo = (p) => Number(DRAWER_ID.exec(p.id)?.[2] ?? 0);
+function wanted(template, params) {
+  const sizes = template.bazis.sizes;
+  const num2 = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
+  const first = sizes[0];
+  const w = num2("width", first.widthMm);
+  const h = num2("height", first.heightMm);
+  const d = num2("depth", first.depthMm);
+  const proto = prototypeFor(sizes, w, h, d);
+  const group = new Set(template.bazis.param?.shelfGroup ?? []);
+  const protoShelves = proto.panels.filter((p) => group.has(p.id)).length;
+  const protoDrawers = proto.panels.filter((p) => p.role === "drawer_front").length;
+  return {
+    proto,
+    w,
+    h,
+    d,
+    shelves: num2("shelves", protoShelves),
+    drawers: num2("drawers", protoDrawers),
+    decor: String(params.decor ?? KASHEMIR_BOARD)
+  };
+}
+function validateParam(params, template, catalog) {
+  if (!template.bazis?.param) {
+    return [
+      issue("UNSUPPORTED_TEMPLATE", "error", void 0, { generator: template.generator })
+    ];
+  }
+  const resolved = resolveParams(template, migrateV1(params));
+  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
+  const issues = [...resolved.issues];
+  const x = wanted(template, resolved.params);
+  const spec = template.bazis.param;
+  const axes = [
+    ["width", x.w, x.proto.widthMm, spec.x],
+    ["height", x.h, x.proto.heightMm, spec.y],
+    ["depth", x.d, x.proto.depthMm, spec.z]
+  ];
+  for (const [key, want, drawn, planes] of axes)
+    if (want !== drawn && planes.length === 0)
+      issues.push(issue("INVALID_OPTION", "error", key, { value: String(want) }));
+  const decor = getMaterial(catalog, x.decor);
+  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== 16)
+    issues.push(issue("MATERIAL_UNKNOWN", "error", "decor", { material: x.decor }));
+  for (const id of new Set(x.proto.panels.map((p) => p.material)))
+    if (!getMaterial(catalog, id))
+      issues.push(issue("MATERIAL_UNKNOWN", "error", "width", { material: id }));
+  return issues;
+}
+function keepKinds(group, count, freeId) {
+  const sorted = [...group].sort((a, b) => a.position[1] - b.position[1]);
+  const kind = (p) => JSON.stringify([p.edges, p.label, p.lengthMm, p.widthMm]);
+  const tally = /* @__PURE__ */ new Map();
+  for (const p of sorted) tally.set(kind(p), (tally.get(kind(p)) ?? 0) + 1);
+  const removable = [...tally].sort((a, b) => b[1] - a[1])[0][0];
+  const fixed = sorted.map((p, i) => ({ p, i })).filter(({ p }) => kind(p) !== removable);
+  const spare = sorted.filter((p) => kind(p) === removable);
+  const out = Array.from({ length: Math.max(count, fixed.length) });
+  for (const { p, i } of fixed) out[Math.min(i, out.length - 1)] = copy2(p);
+  let k = 0;
+  return out.map((p) => {
+    if (p) return p;
+    const s = copy2(spare[Math.min(k, spare.length - 1)]);
+    s.id = spare[k]?.id ?? freeId();
+    k++;
+    return s;
+  });
+}
+function layoutShelves(panels, ids, count) {
+  const group = panels.filter((p) => ids.includes(p.id));
+  const bottom = panels.find((p) => p.role === "bottom");
+  const top = panels.find((p) => p.role === "top");
+  if (group.length === 0 || !bottom || !top) return panels;
+  const tmpl = group[0];
+  const y0 = extent(bottom, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const t2 = tmpl.thicknessMm;
+  const gap = (y1 - y0 - count * t2) / (count + 1);
+  const taken = new Set(panels.map((p) => p.id));
+  let next = 1;
+  const freeId = () => {
+    while (taken.has(`shelf-${next}`)) next++;
+    taken.add(`shelf-${next}`);
+    return `shelf-${next}`;
+  };
+  const made = exact ? keepKinds(group, count, freeId) : Array.from({ length: count }, (_, i) => {
+    const s = copy2(tmpl);
+    s.id = ids[i] ?? freeId();
+    return s;
+  });
+  made.forEach((s, i) => s.position[1] = r1(y0 + (i + 1) * gap + i * t2 + t2 / 2));
+  const at = panels.indexOf(tmpl);
+  const rest = panels.filter((p) => !ids.includes(p.id));
+  rest.splice(Math.min(at, rest.length), 0, ...made);
+  return rest;
+}
+function layoutDrawers(panels, count) {
+  const parts = panels.filter((p) => DRAWER_ID.test(p.id));
+  const fronts = parts.filter((p) => p.role === "drawer_front").sort((a, b) => a.position[1] - b.position[1]);
+  if (fronts.length === 0 || count < 1) return panels;
+  const [lo] = extent(fronts[0], 1);
+  const hi = extent(fronts.at(-1), 1)[1];
+  const gap = fronts.length > 1 ? extent(fronts[1], 1)[0] - extent(fronts[0], 1)[1] : 3;
+  const first = drawerNo(fronts[0]);
+  const proto = parts.filter((p) => drawerNo(p) === first);
+  const front = proto.find((p) => p.role === "drawer_front");
+  const [f0, f1] = extent(front, 1);
+  const hf = (hi - lo - (count - 1) * gap) / count;
+  const made = [];
+  for (let i = 0; i < count; i++) {
+    const base2 = lo + i * (hf + gap);
+    for (const part2 of proto) {
+      const p = copy2(part2);
+      p.id = part2.id.replace(DRAWER_ID, `$1${i + 1}$3`);
+      const [a, b] = extent(part2, 1);
+      const bottom = base2 + (a - f0);
+      const f = fieldsOf(part2);
+      if (f && f[1] !== "thicknessMm") {
+        const height = part2.role === "drawer_front" ? hf : hf - (f1 - f0 - (b - a));
+        setExtent(p, 1, bottom, bottom + height);
+      } else {
+        p.position[1] = r1(bottom + (b - a) / 2);
+      }
+      made.push(p);
+    }
+  }
+  const at = panels.indexOf(parts[0]);
+  const rest = panels.filter((p) => !DRAWER_ID.test(p.id));
+  rest.splice(Math.min(at, rest.length), 0, ...made);
+  return rest;
+}
+var bandFor = (bandId, decor) => {
+  const m = /_(\d+(?:_\d+)?)_(\d+)$/.exec(bandId);
+  return m ? `pvc_${decor}_${m[1]}_${m[2]}` : bandId;
+};
+function hardwareFor(x, panels, perDrawer, group) {
+  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
+  const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
+  const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
+  const drawers = panels.filter((p) => p.role === "drawer_front").length;
+  const extra = drawers - protoDrawers;
+  return x.proto.hardware.map(({ ref, qty }) => {
+    switch (kind(ref)) {
+      case "hinge":
+      case "hinge_plate":
+        return { ref, qty: hinges };
+      case "slide":
+        return { ref, qty: drawers };
+      case "handle":
+        return { ref, qty: qty + extra };
+      case "shelf_pin":
+        return { ref, qty: Math.max(0, qty + 4 * (x.shelves - protoShelves)) };
+      default:
+        return { ref, qty: qty + (perDrawer[ref] ?? 0) * extra };
+    }
+  }).filter((h) => h.qty > 0);
+}
+var onPins = (p) => Object.values(p.edges).every((e) => e.bandId);
+function hardwareV3(x, panels, perDrawer, posted, hangers) {
+  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const count = (list, f) => list.filter(f).length;
+  const shelves = (list) => list.filter((p) => p.role === "shelf");
+  const extraDrawers = count(panels, (p) => p.role === "drawer_front") - count(x.proto.panels, (p) => p.role === "drawer_front");
+  const extraDoors = count(panels, (p) => p.role === "door") - count(x.proto.panels, (p) => p.role === "door");
+  const extraPinned = count(shelves(panels), onPins) - count(shelves(x.proto.panels), onPins);
+  const extraScrewed = count(shelves(panels), (p) => !onPins(p)) - count(shelves(x.proto.panels), (p) => !onPins(p));
+  const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
+  return x.proto.hardware.map(({ ref, qty }) => {
+    switch (kind(ref)) {
+      case "hinge":
+      case "hinge_plate":
+        return { ref, qty: hinges };
+      case "slide":
+        return { ref, qty: count(panels, (p) => p.role === "drawer_front") };
+      case "handle":
+        return { ref, qty: qty + extraDrawers + extraDoors };
+      case "shelf_pin":
+        return { ref, qty: Math.max(0, qty + 4 * extraPinned) };
+      case "screw":
+        return {
+          ref,
+          qty: Math.max(0, qty + (perDrawer[ref] ?? 0) * extraDrawers + 4 * extraScrewed)
+        };
+      case "connector":
+        return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
+      case "hanger":
+        return { ref, qty: hangers ? 0 : posted ? qty * 2 : qty };
+      case "rail":
+      case "rail_holder":
+        return { ref, qty: hangers ? 0 : qty };
+      default:
+        return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
+    }
+  }).concat(
+    // v4: the fills' hangers instead of the drawing's, put in the refs' order
+    hangers ?? []
+  ).filter((h) => h.qty > 0).sort((a, b) => !hangers ? 0 : a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0);
+}
+function layoutOpenShelves(panels, spec) {
+  const above = panels.find((p) => p.id === spec.above);
+  const top = panels.find((p) => p.role === "top");
+  const group = panels.filter((p) => spec.ids.includes(p.id));
+  if (!above || !top || group.length === 0) return panels;
+  const tmpl = group[0];
+  const y0 = extent(above, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const t2 = tmpl.thicknessMm;
+  const count = Math.max(1, Math.round((y1 - y0) / spec.pitchMm) - 1);
+  const gap = (y1 - y0 - count * t2) / (count + 1);
+  const taken = new Set(panels.map((p) => p.id));
+  let next = 1;
+  const made = Array.from({ length: count }, (_, i) => {
+    const s = copy2(tmpl);
+    if (spec.ids[i]) s.id = spec.ids[i];
+    else {
+      while (taken.has(`shelf-${next}`)) next++;
+      s.id = `shelf-${next}`;
+    }
+    taken.add(s.id);
+    s.position[1] = r1(y0 + (i + 1) * gap + i * t2 + t2 / 2);
+    return s;
+  });
+  const at = panels.indexOf(tmpl);
+  const rest = panels.filter((p) => !spec.ids.includes(p.id));
+  rest.splice(Math.min(at, rest.length), 0, ...made);
+  return rest;
+}
+function addPost(panels, width) {
+  const shelfFront = Math.max(
+    ...panels.filter((p) => p.role === "shelf").map((p) => extent(p, 2)[1])
+  );
+  if (panels.some((p) => p.role === "partition")) return false;
+  const side = panels.find((p) => p.role === "side");
+  if (!side) return false;
+  const back = panels.find((p) => p.role === "back");
+  const post = copy2(side);
+  post.id = "partition";
+  post.role = "partition";
+  post.label = "Stoyka";
+  const t2 = extent(side, 0)[1] - extent(side, 0)[0];
+  const lo = width / 2 - t2 / 2;
+  const hi = width / 2 + t2 / 2;
+  setExtent(post, 0, lo, hi);
+  const front = v4 && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
+  if (back) setExtent(post, 2, extent(back, 2)[1], front);
+  const sides = panels.filter((p) => p.role === "side").map((p) => extent(p, 0));
+  const inner = (x, dir) => dir < 0 ? Math.max(...sides.map(([, b]) => b).filter((b) => b <= x + 0.5)) : Math.min(...sides.map(([a]) => a).filter((a) => a >= x - 0.5));
+  const out = [];
+  for (const p of panels) {
+    const [a, b] = extent(p, 0);
+    if (p.role !== "shelf" || !(a < lo && b > hi)) {
+      out.push(p);
+      continue;
+    }
+    const left = copy2(p);
+    const right = copy2(p);
+    left.id = `${p.id}-left`;
+    right.id = `${p.id}-right`;
+    setExtent(left, 0, a, lo - (a - inner(a, -1)));
+    setExtent(right, 0, hi + (inner(b, 1) - b), b);
+    out.push(left, right);
+  }
+  const at = out.map((p) => p.role).lastIndexOf("side");
+  out.splice(at + 1, 0, post);
+  panels.length = 0;
+  panels.push(...out);
+  return true;
+}
+function splitDoor(panels, max) {
+  const doors = panels.filter((p) => p.role === "door");
+  if (doors.length !== 1) return panels;
+  const door = doors[0];
+  const [a, b] = extent(door, 0);
+  if (b - a <= max) return panels;
+  const mid = (a + b) / 2;
+  const one = copy2(door);
+  const two = copy2(door);
+  one.id = "door-1";
+  two.id = "door-2";
+  setExtent(one, 0, a, mid - DOOR_GAP / 2);
+  setExtent(two, 0, mid + DOOR_GAP / 2, b);
+  if (v4) {
+    one.hingeSide = "left";
+    two.hingeSide = "right";
+    one.sectionIndex = 0;
+    two.sectionIndex = 1;
+    if (door.label) {
+      one.label = door.label.replace("\u043F\u0440\u0430\u0432\u0430\u044F", "\u043B\u0435\u0432\u0430\u044F");
+      two.label = door.label.replace("\u043B\u0435\u0432\u0430\u044F", "\u043F\u0440\u0430\u0432\u0430\u044F");
+    }
+  }
+  const at = panels.indexOf(door);
+  return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
+}
+var BAZIS_FILLS = ["long_hang", "short_hang", "shelves"];
+var HANGING = /* @__PURE__ */ new Set(["long_hang", "short_hang"]);
+var HANGER_DIAMETER = 20;
+var RAIL_DIAMETER = 25;
+var RAIL_DROP = 50;
+var HANGER_DROP = 40;
+var HANGER_FRONT = 20;
+function shelfKinds(panels, spec) {
+  const shelves = panels.filter((p) => p.role === "shelf");
+  const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
+  if (!fixed) return null;
+  const removable = shelves.find(onPins) ?? fixed;
+  const hat = shelves.find((p) => p.id === spec.hatShelf) ?? fixed;
+  return { fixed: copy2(fixed), removable: copy2(removable), hat: copy2(hat) };
+}
+function compartmentsOf(panels) {
+  const walls = panels.filter((p) => p.role === "side" || p.role === "partition").map((p) => extent(p, 0)).sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (let i = 0; i + 1 < walls.length; i++) out.push([walls[i][1], walls[i + 1][0]]);
+  return out;
+}
+function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, depthMm) {
+  const bottom = panels.find((p) => p.role === "bottom");
+  const top = panels.find((p) => p.role === "top");
+  const comps = compartmentsOf(panels);
+  if (!bottom || !top || comps.length === 0)
+    return { panels, rails: [], sections: [], hangers: [], changed: false };
+  const y0 = extent(bottom, 1)[1];
+  const y1 = extent(top, 1)[0];
+  const inside = (p, [a, b]) => {
+    const c = p.position[0];
+    return p.role === "shelf" && c > a && c < b;
+  };
+  let out = panels;
+  const rails = [];
+  const sections = [];
+  const items = /* @__PURE__ */ new Map();
+  const add = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
+  let changed = false;
+  comps.forEach((comp, i) => {
+    const [a, b] = comp;
+    const drawn = spec.drawn[comps.length === spec.drawn.length ? i : 0] ?? spec.drawn[0];
+    const chosen = params[`interior${i + 1}`];
+    const fill = BAZIS_FILLS.includes(chosen) ? chosen : drawn;
+    const place = (kind, id, yTop) => {
+      const s = copy2(kind);
+      s.id = id;
+      setExtent(s, 0, a, b);
+      s.position[1] = r1(yTop - s.thicknessMm / 2);
+      return s;
+    };
+    const spread = (kind, from, to, n3, prefix) => {
+      const t2 = kind.thicknessMm;
+      const gap = (to - from - n3 * t2) / (n3 + 1);
+      return Array.from(
+        { length: n3 },
+        (_, k) => place(kind, `${prefix}-${k + 1}`, from + (k + 1) * gap + (k + 1) * t2)
+      );
+    };
+    const asDrawn = fill === drawn && (drawnHanger || !HANGING.has(fill));
+    if (!asDrawn) {
+      changed = true;
+      const at = out.findIndex((p) => inside(p, comp));
+      const made = [];
+      const c = `c${i + 1}-shelf`;
+      const hatTop = y1 - spec.hatGapMm;
+      if (fill === "shelves") made.push(...spread(kinds.removable, y0, y1, shelfCount, c));
+      else {
+        if (fill === "long_hang") made.push(place(kinds.fixed, `${c}-1`, y0 + spec.bottomShelfMm));
+        else {
+          const midTop = r1(y0 + (y1 - y0) / 2);
+          const mid = place(kinds.fixed, `${c}-mid`, midTop);
+          const below2 = extent(mid, 1)[0];
+          const n3 = Math.max(1, Math.round((below2 - y0) / spec.pitchMm) - 1);
+          made.push(...spread(kinds.removable, y0, below2, n3, c), mid);
+        }
+        made.push(place(kinds.hat, `${c}-hat`, hatTop));
+      }
+      const rest = out.filter((p) => !inside(p, comp));
+      const where = at < 0 ? rest.findIndex((p) => p.role === "door") : at;
+      rest.splice(where < 0 ? rest.length : Math.min(where, rest.length), 0, ...made);
+      out = rest;
+    }
+    const shelves = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
+    const summary = shelves.map((p) => ({
+      id: p.id,
+      yMm: r1(extent(p, 1)[0]),
+      kind: onPins(p) ? "removable" : "fixed",
+      lengthMm: p.lengthMm,
+      depthMm: p.widthMm
+    }));
+    const hanging = HANGING.has(fill);
+    const top2 = shelves.at(-1);
+    const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : void 0;
+    const railList = [];
+    if (hanging && hat) {
+      const [z0, z1] = extent(hat, 2);
+      const under = extent(hat, 1)[0];
+      let rail;
+      if (depthMm >= spec.rail.fromDepthMm) {
+        const length = r1(b - a);
+        add(spec.rail.ref, length / 1e3);
+        add(spec.rail.holder, 2);
+        rail = {
+          id: `rail-${i + 1}`,
+          sectionIndex: i,
+          lengthMm: length,
+          diameterMm: RAIL_DIAMETER,
+          position: [r1((a + b) / 2), r1(under - RAIL_DROP), r1((z0 + z1) / 2)],
+          axis: "x"
+        };
+      } else {
+        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
+        const hanger = fits.at(-1) ?? spec.pullOuts[0];
+        const length = hanger.lengthMm;
+        add(hanger.ref, 1);
+        rail = {
+          id: `hanger-${i + 1}`,
+          sectionIndex: i,
+          lengthMm: length,
+          diameterMm: HANGER_DIAMETER,
+          // its front end near the shelf's front, not in the middle
+          position: [
+            r1((a + b) / 2),
+            r1(under - HANGER_DROP),
+            r1(Math.max(z0 + length / 2, z1 - HANGER_FRONT - length / 2))
+          ],
+          axis: "z"
+        };
+      }
+      railList.push(rail);
+      rails.push(rail);
+    }
+    const doors = out.filter((p) => {
+      if (p.role !== "door") return false;
+      const [da, db] = extent(p, 0);
+      return Math.min(db, b) - Math.max(da, a) > (b - a) / 2 || da >= a - 1 && db <= b + 1;
+    });
+    const below = shelves.filter((p) => hat && p !== hat).at(-1);
+    sections.push({
+      index: i,
+      innerWidthMm: r1(b - a),
+      innerHeightMm: r1(y1 - y0),
+      innerDepthMm: shelves[0]?.widthMm ?? kinds.fixed.widthMm,
+      xStartMm: r1(a),
+      doorType: doors.length === 0 ? "none" : doors.length > 1 ? "double" : doors[0].hingeSide === "right" ? "single_right" : "single_left",
+      preset: fill,
+      presetSource: fill === drawn ? "auto" : "chosen",
+      shelves: summary,
+      rails: railList.map((r) => ({
+        id: r.id,
+        axisYMm: r.position[1],
+        lengthMm: r.lengthMm,
+        diameterMm: r.diameterMm,
+        zMm: r.position[2]
+      })),
+      drawers: [],
+      clearHangingHeightMm: railList[0] !== void 0 ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0)) : null
+    });
+  });
+  const hangers = [...items].map(([ref, qty]) => ({ ref, qty }));
+  return { panels: out, rails, sections, hangers, changed };
+}
+function hangersChanged(x, interior, posted) {
+  if (interior.changed) return true;
+  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
+  const key = (list) => JSON.stringify([...list].sort((a, b) => a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  const drawn = x.proto.hardware.filter((h) => ["hanger", "rail", "rail_holder"].includes(kind(h.ref) ?? "")).map((h) => ({ ref: h.ref, qty: kind(h.ref) === "hanger" && posted ? h.qty * 2 : h.qty }));
+  return key(drawn) !== key(interior.hangers);
+}
+var DOOR_GAP = 4;
+function generateParam(template, params, catalog) {
+  const issues = validateParam(params, template, catalog);
+  if (issues.some((i) => i.severity === "error")) {
+    return { panels: [], rails: [], sections: [], issues, dimensions: null };
+  }
+  const spec = template.bazis.param;
+  const resolvedParams = resolveParams(template, migrateV1(params)).params;
+  const x = wanted(template, resolvedParams);
+  let panels = x.proto.panels.map(copy2);
+  const drawn = [x.proto.widthMm, x.proto.heightMm, x.proto.depthMm];
+  const target = [x.w, x.h, x.d];
+  const planes = [spec.x, spec.y, spec.z];
+  for (let axis = 0; axis < 3; axis++) {
+    const delta = target[axis] - drawn[axis];
+    if (delta === 0) continue;
+    stretch(
+      panels,
+      axis,
+      planes[axis].map((pl) => ({ at: pl.at * drawn[axis], d: delta * pl.share }))
+    );
+  }
+  const group = spec.shelfGroup ?? [];
+  const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
+  if (group.length > 0 && (x.shelves !== protoShelves || x.h !== x.proto.heightMm))
+    panels = layoutShelves(panels, group, x.shelves);
+  const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
+  if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
+  let posted = false;
+  let interior = null;
+  if (v3) {
+    const kinds = v4 && spec.interior ? shelfKinds(panels, spec.interior) : null;
+    if (spec.openShelves) panels = layoutOpenShelves(panels, spec.openShelves);
+    if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
+    if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
+    if (kinds && spec.interior) {
+      const drawnHanger = x.h === x.proto.heightMm || x.proto.hardware.some(
+        (h) => hardwareV1.items.find((i) => i.id === h.ref)?.kind === "hanger"
+      );
+      interior = layoutInterior(
+        panels,
+        spec.interior,
+        kinds,
+        resolvedParams,
+        x.shelves,
+        drawnHanger,
+        x.d
+      );
+      panels = interior.panels;
+    }
+  }
+  const decor = getMaterial(catalog, x.decor);
+  const kashemir = getMaterial(catalog, KASHEMIR_BOARD)?.decorName;
+  if (decor.decorName !== kashemir) {
+    for (const p of panels) {
+      const m = getMaterial(catalog, p.material);
+      if (m?.kind !== "ldsp" || m.thicknessMm !== decor.thicknessMm) continue;
+      p.material = decor.id;
+      for (const e of Object.values(p.edges)) if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
+    }
+  }
+  const bottomOf = (p) => extent(p, 1)[0];
+  const floor = Math.min(...panels.map(bottomOf));
+  const back = panels.find((p) => p.role === "back");
+  const door = panels.find((p) => p.role === "door" || p.role === "drawer_front");
+  const dimensions = {
+    widthMm: x.w,
+    heightMm: x.h,
+    depthMm: x.d,
+    carcassHeightMm: r1(x.h - floor),
+    carcassDepthMm: x.d,
+    backThicknessMm: back?.thicknessMm ?? 0,
+    doorThicknessMm: door?.thicknessMm ?? 0,
+    doorGapFrontMm: 0,
+    plinthHeightMm: 0
+  };
+  return {
+    panels,
+    rails: interior?.rails ?? [],
+    sections: interior?.sections ?? [],
+    issues,
+    dimensions,
+    hardware: v3 ? hardwareV3(
+      x,
+      panels,
+      spec.drawers?.perDrawer ?? {},
+      posted,
+      interior && hangersChanged(x, interior, posted) ? interior.hangers : void 0
+    ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
+  };
+}
+var withScale = (s, rules = false, postInside = false) => (template, params, catalog) => {
+  const was = [scale, exact, v3, v4];
+  scale = s;
+  exact = s !== 10;
+  v3 = rules;
+  v4 = postInside;
+  try {
+    return generateParam(template, params, catalog);
+  } finally {
+    [scale, exact, v3, v4] = was;
+  }
+};
+registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
+registerGenerator("bazis-param-v2", { validate: validateParam, generate: withScale(1e3) });
+registerGenerator("bazis-param-v3", { validate: validateParam, generate: withScale(1e3, true) });
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: validateParam,
+  generate: withScale(1e3, true, true)
+});
+
 // ../../packages/engine/src/parts.ts
 var ROT_FLAT = [0, 0, 0];
 var ROT_SIDE = [0, 0, 90];
@@ -62060,14 +62271,2527 @@ function metalBox(id, material, size, centre) {
 }
 var half = (v) => Math.round(v * 2) / 2;
 
-// ../../packages/engine/src/registry.ts
-var REGISTRY = /* @__PURE__ */ new Map();
-function registerGenerator(id, generator) {
-  REGISTRY.set(id, generator);
+// ../../packages/engine/templates/wardrobe.v15.json
+var wardrobe_v15_default = {
+  templateId: "wardrobe",
+  templateVersion: "0.16.0",
+  productType: "wardrobe",
+  generator: "wardrobe-carcass-v4",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1500,
+      min: 600,
+      max: 2400,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "Overall product width, outer faces of the side panels. Customers choose only customerValues (staff: free min..max). Standard sizes (D-7): industry-common wardrobe sizes, unconfirmed until Dafna confirms its range.",
+      customerValues: [800, 1e3, 1200, 1500, 1600, 1800, 2e3, 2400]
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 2100,
+      min: 1200,
+      max: 2200,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "Overall product height from the floor, plinth included. Customers choose only customerValues. Standard sizes (D-7): industry-common wardrobe sizes, unconfirmed until Dafna confirms its range. D-17 (founder, 2026-11-16): Dafna's maximum wardrobe height is 2200 mm; customer heights 2000 / 2100 / 2200.",
+      customerValues: [2e3, 2100, 2200]
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 600,
+      min: 350,
+      max: 650,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "Overall outer depth: back panel + carcass + front door gap + door (ADR-003). Default 600 (D-1c, unconfirmed): carcass 579 with doors, so rail presets (>= 530 inner depth) are available at the default size. Customers choose 600 (hanging clothes: inner depth >= 560, GOST 13025.1-85) or 450 (shelves / drawers only). CONFIRMED (Dafna technologist, confirmation table 2026-11-23).",
+      customerValues: [450, 600]
+    },
+    {
+      key: "sections",
+      type: "enum",
+      default: "auto",
+      options: ["auto", 1, 2, 3, 4],
+      labelKey: "param.sections",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "auto = minimum section count that keeps each section inner width <= maxShelfSpanMm."
+    },
+    {
+      key: "corpusMaterial",
+      type: "enum",
+      default: "ldsp_white_16",
+      options: [
+        "ldsp_white_16",
+        "ldsp_white_moisture_16",
+        "egger_w1000_st9_18",
+        "egger_u104_st9_16",
+        "egger_u702_st9_16",
+        "egger_u707_st9_16",
+        "egger_u727_st9_16",
+        "egger_u788_st9_16",
+        "egger_f765_st20_16",
+        "ldsp_aluminium_16",
+        "egger_u963_st9_16",
+        "egger_u502_st9_16",
+        "egger_u665_st9_16",
+        "egger_u335_st9_16",
+        "ldsp_red_16",
+        "egger_h3860_st9_16",
+        "egger_h3730_st10_16",
+        "ldsp_oak_wotan_16",
+        "egger_h3710_st12_16",
+        "egger_h3133_st12_16",
+        "egger_h2033_st10_16",
+        "egger_h1199_st12_16"
+      ],
+      labelKey: "param.corpusMaterial",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp", "mdf"],
+      note: "Carcass, partition and plinth board (LDSP only). Its thickness drives all carcass geometry. Decors = Dafna price list (catalog 1.0.0), colours unconfirmed."
+    },
+    {
+      key: "doorMaterial",
+      type: "enum",
+      default: "same_as_corpus",
+      options: [
+        "same_as_corpus",
+        "ldsp_white_16",
+        "ldsp_white_moisture_16",
+        "egger_w1000_st9_18",
+        "egger_u104_st9_16",
+        "egger_u702_st9_16",
+        "egger_u707_st9_16",
+        "egger_u727_st9_16",
+        "egger_u788_st9_16",
+        "egger_f765_st20_16",
+        "ldsp_aluminium_16",
+        "egger_u963_st9_16",
+        "egger_u502_st9_16",
+        "egger_u665_st9_16",
+        "egger_u335_st9_16",
+        "ldsp_red_16",
+        "egger_h3860_st9_16",
+        "egger_h3730_st10_16",
+        "ldsp_oak_wotan_16",
+        "egger_h3710_st12_16",
+        "egger_h3133_st12_16",
+        "egger_h2033_st10_16",
+        "egger_h1199_st12_16",
+        "lmdf_egger_h1367_st40_16",
+        "lmdf_egger_h1385_st40_16",
+        "lmdf_egger_h1344_st32_16_7",
+        "lmdf_egger_h3325_st28_16_7"
+      ],
+      labelKey: "param.doorMaterial",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp", "mdf"],
+      note: "'same_as_corpus' = door decor follows corpusMaterial. Door thickness = this material's thickness (LMDF 16 / 16.7 mm: doors only)."
+    },
+    {
+      key: "backPanel",
+      type: "enum",
+      default: "hdf_overlay",
+      options: ["none", "hdf_overlay"],
+      labelKey: "param.backPanel",
+      uiStep: "size",
+      customerVisible: false,
+      unconfirmed: false,
+      note: "D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): HDF 3 mm in a groove backGrooveFromRearMm from the rear edge, entering every panel by backGrooveDepthMm (option id kept)."
+    },
+    {
+      key: "base",
+      type: "enum",
+      default: "feet",
+      options: ["feet", "plinth"],
+      labelKey: "param.base",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      note: `D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): feet = four 20 mm "Bingo" feet, the full-width bottom on them and the sides between bottom and top (no plinth); plinth = the D-3a.1 construction (sides to the floor, strips between them). "none" removed.`
+    },
+    {
+      key: "plinthHeight",
+      type: "int",
+      default: 100,
+      min: 60,
+      max: 150,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.plinthHeight",
+      uiStep: "size",
+      customerVisible: false,
+      unconfirmed: false,
+      note: "Assumed plinth height range and default. Used only when base = plinth. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "plinthRecess",
+      type: "int",
+      default: 0,
+      min: 0,
+      max: 60,
+      step: 5,
+      unit: "mm",
+      labelKey: "param.plinthRecess",
+      uiStep: "size",
+      customerVisible: false,
+      unconfirmed: false,
+      note: "Assumed: setback of the front plinth strip from the carcass front edge. Back strip is never recessed. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "doors",
+      type: "enum",
+      default: "auto",
+      options: ["none", "all_single", "auto"],
+      labelKey: "param.doors",
+      uiStep: "doors",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "Preset for all sections. auto: single door if the single-leaf width (coverage minus gaps) <= maxSingleLeafWidthMm, else double. Single doors hinge toward the outer side of their half (ADR-006 rev. D-1c)."
+    },
+    {
+      key: "doorMount",
+      type: "enum",
+      default: "inset",
+      options: ["overlay", "inset"],
+      labelKey: "param.doorMount",
+      uiStep: "doors",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "D-22 (Dafna technologist, confirmation table 2026-11-23): two door mountings to choose from. overlay (nakladnoy) = doors cover the carcass front; inset (vkladnoy) = doors sit inside the openings, flush with the carcass front, insetDoorGapMm all round and between leaves; the depth stack is then back + carcass (no door in front of the carcass). D-26: inset is the default (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right: every door in the Bazis models is inset). D-27: inset leaves span the partitions between doored sections (the partitions stand behind them)."
+    },
+    {
+      key: "doorSection1",
+      type: "enum",
+      default: "preset",
+      options: ["preset", "none", "single_left", "single_right", "double"],
+      labelKey: "param.doorSection",
+      uiStep: "doors",
+      customerVisible: false,
+      unconfirmed: false,
+      appliesToSection: 1,
+      note: "Staff override for section 1. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
+    },
+    {
+      key: "doorSection2",
+      type: "enum",
+      default: "preset",
+      options: ["preset", "none", "single_left", "single_right", "double"],
+      labelKey: "param.doorSection",
+      uiStep: "doors",
+      customerVisible: false,
+      unconfirmed: false,
+      appliesToSection: 2,
+      note: "Staff override for section 2. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
+    },
+    {
+      key: "doorSection3",
+      type: "enum",
+      default: "preset",
+      options: ["preset", "none", "single_left", "single_right", "double"],
+      labelKey: "param.doorSection",
+      uiStep: "doors",
+      customerVisible: false,
+      unconfirmed: false,
+      appliesToSection: 3,
+      note: "Staff override for section 3. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
+    },
+    {
+      key: "doorSection4",
+      type: "enum",
+      default: "preset",
+      options: ["preset", "none", "single_left", "single_right", "double"],
+      labelKey: "param.doorSection",
+      uiStep: "doors",
+      customerVisible: false,
+      unconfirmed: false,
+      appliesToSection: 4,
+      note: "Staff override for section 4. 'preset' = follow the doors preset. Ignored if the wardrobe has fewer sections."
+    },
+    {
+      key: "interior1",
+      type: "enum",
+      default: "auto",
+      options: [
+        "auto",
+        "empty",
+        "shelves",
+        "long_hang",
+        "short_hang",
+        "drawers_shelves",
+        "short_hang_drawers",
+        "books_lower"
+      ],
+      labelKey: "param.interior",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: false,
+      appliesToSection: 1,
+      control: "presetCards",
+      note: "Interior fill of section 1 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
+    },
+    {
+      key: "interior2",
+      type: "enum",
+      default: "auto",
+      options: [
+        "auto",
+        "empty",
+        "shelves",
+        "long_hang",
+        "short_hang",
+        "drawers_shelves",
+        "short_hang_drawers",
+        "books_lower"
+      ],
+      labelKey: "param.interior",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: false,
+      appliesToSection: 2,
+      control: "presetCards",
+      note: "Interior fill of section 2 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
+    },
+    {
+      key: "interior3",
+      type: "enum",
+      default: "auto",
+      options: [
+        "auto",
+        "empty",
+        "shelves",
+        "long_hang",
+        "short_hang",
+        "drawers_shelves",
+        "short_hang_drawers",
+        "books_lower"
+      ],
+      labelKey: "param.interior",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: false,
+      appliesToSection: 3,
+      control: "presetCards",
+      note: "Interior fill of section 3 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
+    },
+    {
+      key: "interior4",
+      type: "enum",
+      default: "auto",
+      options: [
+        "auto",
+        "empty",
+        "shelves",
+        "long_hang",
+        "short_hang",
+        "drawers_shelves",
+        "short_hang_drawers",
+        "books_lower"
+      ],
+      labelKey: "param.interior",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: false,
+      appliesToSection: 4,
+      control: "presetCards",
+      note: "Interior fill of section 4 (D-7, GOST 13025.1-85): long_hang = long clothes, short_hang = short clothes + shelves, shelves, drawers_shelves, short_hang_drawers, empty. 'auto' = autoPresetDouble / autoPresetSingle by door type, falls back to shelves if the default would warn. Ignored if the wardrobe has fewer sections. D-14: books_lower = door over the lower part only (lowerDoorHeight), open book / A4 folder shelves above."
+    },
+    {
+      key: "hingeBrand",
+      type: "enum",
+      default: "samet",
+      options: ["samet"],
+      labelKey: "param.hingeBrand",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet Master soft-close hinges; the hinge model follows each leaf's mounting (0 mm full overlay, 8 mm half overlay, 18 mm inset) plus one mounting plate per hinge (hardware catalog hingeByMount / hingePlate)."
+    },
+    {
+      key: "slideBrand",
+      type: "enum",
+      default: "samet_ball",
+      options: ["samet_ball", "samet_soft", "samet_smart", "samet_slidea"],
+      labelKey: "param.slideBrand",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet slides - SO Class ball bearing (default, as in the Bazis pedestal), SO Class soft close, Smart Slide (hidden, full extension) and Slidea (hidden, single extension), one pair per drawer; Smart Slide and Slidea add their left + right locks (slideExtras)."
+    },
+    {
+      key: "lowerDoorHeight",
+      type: "int",
+      default: 800,
+      min: 400,
+      max: 1200,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.lowerDoorHeight",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: true,
+      customerValues: [600, 800, 1e3],
+      note: "D-14: door leaf height of a books_lower section (from the door bottom edge). Only used when a section has the books_lower interior. Customer sizes 60 / 80 / 100 cm, unconfirmed until Dafna confirms."
+    },
+    {
+      key: "carcasses",
+      type: "enum",
+      default: "auto",
+      options: ["auto", "1", "2"],
+      labelKey: "param.carcasses",
+      uiStep: "size",
+      customerVisible: false,
+      unconfirmed: false,
+      note: "D-15: 'auto' = two carcasses from splitCarcassFromWidthMm on; staff may force one ('1') or two ('2'). Two carcasses need at least 2 sections."
+    }
+  ],
+  constants: {
+    maxShelfSpanMm: {
+      value: 900,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed maximum section inner width before shelves sag (SHELF_SPAN warning, sections=auto)."
+    },
+    backMaterial: {
+      value: "hdf_white_3",
+      unconfirmed: true,
+      note: "Assumed back panel material (catalog id). Its thickness is the back thickness."
+    },
+    doorGapFrontMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed gap between the carcass front edge and the back face of the overlay door. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    doorGapBetweenMm: {
+      value: 3,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed gap between two adjacent door leaves. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    doorGapEdgeMm: {
+      value: 3,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed gap between a door leaf and the outer carcass edge (left, right, top, bottom). Also used next to a section without a door. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 3 mm"
+    },
+    maxSingleLeafWidthMm: {
+      value: 500,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed maximum width of one door leaf. Single source for doors=auto (single vs double) and DOOR_TOO_WIDE; measured on the leaf, not the section opening. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 500 mm"
+    },
+    doorLeafRoundingMm: {
+      value: 1,
+      unit: "mm",
+      unconfirmed: false,
+      note: 'Assumed rounding step for door leaf widths; the remainder goes to the leaves that lost most by rounding so leaves + gaps = covered width exactly. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): answer "0" (no half millimetres) = leaf widths in whole millimetres'
+    },
+    insetDoorGapMm: {
+      value: 3,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap around and between inset door leaves (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    maxDoorHeightMm: {
+      value: 2400,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed door height above which DOOR_TOO_HEIGHT warns (warping risk)."
+    },
+    shelfPitchTargetMm: {
+      value: 334,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed target pitch of removable shelves; the count is derived from the available height (compartments = round(height / pitch)), openings are equal."
+    },
+    shelfFrontSetbackMm: {
+      value: 20,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed setback of shelves from the carcass front (removable shelves); shelf depth = carcass inner depth - setback. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): shelves 20 mm behind the carcass front (inset doors: behind the door)"
+    },
+    insetShelfSetbackMm: {
+      value: 1,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Shelves behind an inset door: 1 mm behind the door (17 mm from the carcass front) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    openShelfSetbackMm: {
+      value: 5,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Shelves of an open section (no door): 5 mm from the carcass front (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    railTopShelfDropMm: {
+      value: 200,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed distance from the carcass top inner face down to the top face of the shelf above a rail (rail presets). CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 200 mm"
+    },
+    railAxisDropMm: {
+      value: 60,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed distance from the underside of the shelf/top above a rail down to the rail axis."
+    },
+    railDiameterMm: {
+      value: 25,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed hanging rail diameter."
+    },
+    drawerFrontHeightMm: {
+      value: 170,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed internal drawer front height. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    drawerCountPerSection: {
+      value: 2,
+      unconfirmed: true,
+      note: "Assumed number of internal drawers per drawer preset, stacked at the bottom of the section."
+    },
+    drawerGapMm: {
+      value: 3,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed vertical gap below, between and above internal drawer fronts (drawer zone = gap + count x (front + gap)). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    drawerFrontSetbackMm: {
+      value: 20,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Assumed setback of internal drawer fronts behind the carcass front edge (they sit behind the doors). CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 20 mm (inset doors: behind the door)"
+    },
+    drawerSlideClearanceMm: {
+      value: 13,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed slide clearance per side: drawer box width = section inner width - 2 x 13. Internal fronts are as wide as the box (simplified). Dafna technologist, confirmation table 2026-11-23: depends on the slide model - to come with the hardware list."
+    },
+    drawerBoxHeightReductionMm: {
+      value: 50,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Drawer box height is 120 mm (front 170 - 50) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    drawerBackClearanceMm: {
+      value: 20,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed free space behind a drawer box. Dafna technologist, confirmation table 2026-11-23: depends on the slide model - to come with the hardware list."
+    },
+    drawerSlideMinMm: {
+      value: 250,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed shortest slide; box depth = longest slide (250..550, 50 steps) that fits."
+    },
+    drawerSlideMaxMm: {
+      value: 550,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed longest slide."
+    },
+    drawerSlideStepMm: {
+      value: 50,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed slide length step."
+    },
+    railMinDepthMm: {
+      value: 560,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawings 1-2: clothing compartment depth >= 560 mm (RAIL_DEPTH_SHORT below). Was 530 (assumed) up to template 0.6.0."
+    },
+    railMinHangingHeightMm: {
+      value: 900,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed minimum clear hanging height under a rail (RAIL_HEIGHT_SHORT warning below)."
+    },
+    drawerMaxFrontWidthMm: {
+      value: 900,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Assumed maximum internal drawer front width (DRAWER_SECTION_TOO_WIDE warning above)."
+    },
+    edgeBandId: {
+      value: "pvc_1_19",
+      unconfirmed: false,
+      note: `Visible edges: PVC 1 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 1/19"): doors and fronts all round, top / bottom front and ends (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    edgeBandThicknessMm: {
+      value: 1,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Thick edge band thickness (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    edgeBandThinId: {
+      value: "pvc_0_4_19",
+      unconfirmed: false,
+      note: `Less visible edges: 0.4 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 19,04"): sides front and back, partitions and shelves (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    edgeBandThinMm: {
+      value: 0.4,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Thin edge band thickness (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    railTopMaxMm: {
+      value: 1900,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, cl. 2.3: rail top edge at most 1900 mm from the floor (higher only with a pull-down rail)."
+    },
+    railTopToShelfMm: {
+      value: 60,
+      unit: "mm",
+      unconfirmed: true,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawings 1-2: >= 50 mm from the rail top to the shelf above. 60 chosen for hanger hooks (unconfirmed)."
+    },
+    longHangMinMm: {
+      value: 1400,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawing 1 (coats, dresses): >= 1400 mm from the rail top to the element below."
+    },
+    shortHangMinMm: {
+      value: 900,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, drawing 2 (suits, jackets, shirts): >= 900 mm from the rail top to the element below."
+    },
+    shortHangClearMm: {
+      value: 1e3,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Short-clothes hanging zone actually planned above the shelves (>= 900 by GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB); 1000 = margin for longer jackets (unconfirmed)."
+    },
+    drawerTopMaxMm: {
+      value: 1250,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, cl. 7: top drawer edge at most 1250 mm from the floor (DRAWER_TOO_HIGH above)."
+    },
+    minShelfGapMm: {
+      value: 170,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB, cl. 3.1: clear gap between shelves >= 170 mm; smaller leftovers get no shelf / antresol."
+    },
+    autoPresetDouble: {
+      value: "short_hang",
+      unconfirmed: true,
+      note: "'auto' fill behind a double door: short clothes + shelves (D-7, unconfirmed)."
+    },
+    autoPresetSingle: {
+      value: "shelves",
+      unconfirmed: true,
+      note: "'auto' fill behind a single door or without a door: shelves (unchanged)."
+    },
+    bookGapMinMm: {
+      value: 330,
+      unit: "mm",
+      unconfirmed: true,
+      note: "D-14: target clear gap of open book / document shelves, so an A4 folder stands upright (A4 = 297 mm, ISO 216; lever-arch files ~320 mm high). Inside the GOST 13025.1-85 table 2 range (180..390 mm)."
+    },
+    bookGapMaxMm: {
+      value: 390,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.1-85 table 2 (books): clear gap between shelves 180..390 mm; depth 140..440 mm."
+    },
+    splitCarcassFromWidthMm: {
+      value: 1600,
+      unit: "mm",
+      unconfirmed: false,
+      note: "D-15 (founder's decision, 2026-11-14): from this width the wardrobe is made as two carcasses side by side, split at the middle boundary (sections 1+1, 2+1, 2+2): each carcass has its own sides, top, bottom, back and plinth strips. Easier to carry and assemble; ~1 side panel more board."
+    },
+    feetHeightMm: {
+      value: 20,
+      unit: "mm",
+      unconfirmed: false,
+      note: `Bingo feet height (FN004 "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    feetInsetMm: {
+      value: 50,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Feet centre from the carcass corners (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    backGrooveFromRearMm: {
+      value: 12,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Back groove distance from the rear edge of sides, top and bottom (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    backGrooveDepthMm: {
+      value: 8,
+      unit: "mm",
+      unconfirmed: false,
+      note: "How far the back enters each panel (back = inner size + 2 x 8) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    insetPartitionBehindDoorMm: {
+      value: 1,
+      unit: "mm",
+      unconfirmed: false,
+      note: "A partition hidden behind inset doors: its front edge 1 mm behind the doors, as the shelves (Dafna's Bazis models (docs/production/bazis/ANALIZ.md: Offis 377.5 mm leaves, sectional pedestal 3 mm between leaves), founder 2026-11-23)."
+    },
+    sideInsetMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: `D-51: the sides stand 2 mm in from the ends of the top and bottom (each carcass; "shkaf garderob \u043B\u0435\u0441\u0442\u0435\u0440": sides X 2..18 / 474..490 under a 492 top) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    sideFrontShortMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: "D-51: the sides (and partitions) are 2 mm short of the top / bottom front edge (398 vs 400); inset doors are flush with the sides, shelves measured from them (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    }
+  },
+  constructionRules: [
+    {
+      id: "lester-carcass",
+      unconfirmed: false,
+      note: "D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): top and (on feet) bottom full width, sides between them; back HDF in a groove (partitions stop at its front face); removable shelves 1 mm short each side, banded all round; two edge bands (1 mm visible, 0.4 mm others); drawer boxes 120 mm high."
+    },
+    {
+      id: "inset-doors-hide-partitions",
+      unconfirmed: false,
+      note: "D-27 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md: Offis 377.5 mm leaves, sectional pedestal 3 mm between leaves), founder 2026-11-23): inset doors close a whole run of doored sections as one opening - the leaves meet with insetDoorGapMm between them and no partition shows between them. A partition between two doored sections stands behind the doors (door thickness + insetPartitionBehindDoorMm shorter at the front); next to an open section, a books_lower section or at a carcass split it stays full depth and frames the opening. A leaf hinging on a hidden partition is half overlay on it."
+    },
+    {
+      id: "sides-to-floor",
+      unconfirmed: false,
+      note: "CONFIRMED by Dafna (D-3a.1): side panels run the full product height to the floor (base = plinth or none). The carcass bottom rests on the plinth strips at plinthHeight; carcass height (top of bottom board to top) = height - plinthHeight. D-26: only with base = plinth; on feet the sides stand on the bottom."
+    },
+    {
+      id: "top-over-sides",
+      unconfirmed: false,
+      note: "D-22 CONFIRMED (Dafna technologist, confirmation table 2026-11-23): the top lies ON the side panels (length = carcass width, its ends are visible and banded); the bottom stays BETWEEN the sides (length = carcass width - 2 x panelThickness). Side height = height - panelThickness. Was: top and bottom between the sides (templates up to 0.11.0)."
+    },
+    {
+      id: "equal-sections-integer-mm",
+      unconfirmed: false,
+      note: "Sections share the inner width equally in whole millimetres; any remainder (< sections mm) goes +1 mm to the leftmost sections. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "plinth-strips-between-sides",
+      unconfirmed: false,
+      note: "CONFIRMED by Dafna (D-3a.1): plinth = front and back strips BETWEEN the side panels (length = width - 2 x panelThickness, height = plinthHeight, board thickness = panelThickness). Front strip set back by plinthRecess from the carcass front, back strip flush with the carcass back. plinthHeight / plinthRecess values stay unconfirmed."
+    },
+    {
+      id: "partitions-between-top-bottom",
+      unconfirmed: false,
+      note: "Vertical partitions are fitted between top and bottom and run the full carcass depth. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "depth-definition",
+      unconfirmed: false,
+      note: "depth = back + carcass + (doors ? doorGapFront + door : 0). carcassDepth = depth - back - (doors ? door + doorGapFront : 0). Decided in D-1a (ADR-003)."
+    },
+    {
+      id: "back-overlay-covers-carcass",
+      unconfirmed: false,
+      note: "The overlay back covers the carcass only (width x carcass height), not the plinth. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "plinth-front-under-carcass",
+      unconfirmed: false,
+      note: "The front plinth strip is set back from the carcass front (not from the door) by plinthRecess. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "doors-overlay",
+      unconfirmed: false,
+      note: "Doors are overlay (nakladnye): they cover the carcass front. Height = carcass height - 2 x doorGapEdge; the plinth stays visible. D-22: or inset (doorMount = inset): leaves inside the section opening, flush with the carcass front, height = carcass inner height - 2 x insetDoorGapMm. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "door-split-at-partition-centre",
+      unconfirmed: false,
+      note: "Door coverage of a section ends at the centre line of its partitions (outer carcass edge for the end sections); a double door splits its coverage in two leaves. Leaf widths are rounded to doorLeafRoundingMm (ADR-006). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "interior-default-rule",
+      unconfirmed: true,
+      note: "interior 'auto': single door -> shelves, double door -> rail_shelf, no door -> shelves; if that preset would produce a warning (e.g. rail in a shallow carcass), shelves instead."
+    },
+    {
+      id: "interior-layout",
+      unconfirmed: true,
+      note: "Drawers stack at the bottom of the section with a fixed shelf directly above; rail presets put a top shelf 400 mm below the top inner face and the rail axis 60 mm below the shelf (or the top); remaining free space without a rail gets evenly spaced removable shelves."
+    },
+    {
+      id: "edge-default-rule",
+      unconfirmed: false,
+      note: "Visible front edges are banded (sides, partitions, top, bottom, shelves: local front edge; doors and drawer fronts: all four edges); back, plinth, drawer box parts: no band. D-22: every visible edge is banded - with the top on the sides, also the top ends (not where two carcasses meet). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "grain-placeholder",
+      unconfirmed: true,
+      note: "grainDirection = 'length' for LDSP/MDF parts, null for HDF; real grain rules need Dafna data (oak decors). Dafna technologist, confirmation table 2026-11-23: grain is set by the manager per material."
+    },
+    {
+      id: "door-hinge-sides",
+      unconfirmed: true,
+      note: "Single doors hinge toward the outer side of their half of the wardrobe: 1: L, 2: L,R, 3: L,L,R, 4: L,L,R,R (middle of an odd count: left). Two leaves may hinge on the same partition (half-overlay hinges on both faces); they cannot both be fully open at once."
+    },
+    {
+      id: "door-hinge-mount",
+      unconfirmed: true,
+      note: "hingeMount per leaf: 'full_overlay' when hinged on an outer side panel, 'half_overlay' when hinged on a partition (each leaf covers half the partition). Data only, for later hardware / export."
+    },
+    {
+      id: "auto-sections-door-leaf",
+      unconfirmed: true,
+      note: "sections=auto picks the smallest count that keeps every section inner width <= maxShelfSpanMm and, unless doors=none, no single leaf wider than maxSingleLeafWidthMm (relevant for doors=all_single)."
+    },
+    {
+      id: "ergonomics-gost-13025",
+      unconfirmed: false,
+      note: "D-7: long_hang / short_hang / short_hang_drawers follow GOST 13025.1-85 \xAB\u041C\u0435\u0431\u0435\u043B\u044C \u0431\u044B\u0442\u043E\u0432\u0430\u044F. \u0424\u0443\u043D\u043A\u0446\u0438\u043E\u043D\u0430\u043B\u044C\u043D\u044B\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B \u043E\u0442\u0434\u0435\u043B\u0435\u043D\u0438\u0439 \u0434\u043B\u044F \u0445\u0440\u0430\u043D\u0435\u043D\u0438\u044F\xBB: rail top <= 1900 from the floor and >= 50 below the shelf above; >= 1400 (long) / >= 900 (short) below the rail top; inner depth >= 560 for a rail; top drawer edge <= 1250; shelves >= 170 apart; space above the rail that fits a >= 170 compartment becomes an antresol (rarely used items, GOST table 6 note)."
+    },
+    {
+      id: "lester-side-inset",
+      unconfirmed: false,
+      note: "D-51 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right): sides 2 mm in from the carcass ends and 2 mm short at the front; the inside, the back in its groove and the inset doors follow (the inside is 4 mm narrower per carcass; a 492 wide one-door Lester: back 472, door 450)."
+    }
+  ]
+};
+
+// ../../packages/engine/templates/pedestal.v7.json
+var pedestal_v7_default = {
+  templateId: "pedestal",
+  templateVersion: "0.7.0",
+  productType: "pedestal",
+  generator: "pedestal-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 430,
+      min: 300,
+      max: 600,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      customerValues: [430],
+      note: "Overall width. Standard 400 / 450 (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet): 300 / 400 / 410 wide), unconfirmed for Dafna. D-17: Dafna's mobile pedestal 430 x 550 x 550 (founder's drawing, 2026-11-16). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 550,
+      min: 450,
+      max: 760,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      customerValues: [550],
+      note: "Overall height incl. castors / plinth. \u2248 600 fits under a 740 mm desk (EN 527-1) with a 22\u201325 mm top (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet): 597). D-17: Dafna's mobile pedestal 430 x 550 x 550 (founder's drawing, 2026-11-16). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 550,
+      min: 400,
+      max: 650,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      customerValues: [550],
+      note: "Overall depth incl. fronts. 500 (desk depth 600\u2013700) / 600 (desk depth 800); unconfirmed. D-17: Dafna's mobile pedestal 430 x 550 x 550 (founder's drawing, 2026-11-16). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "layout",
+      type: "enum",
+      default: "drawers3",
+      options: ["drawers3", "door_shelf"],
+      labelKey: "param.layout",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "3 equal drawers; 2 small drawers + 1 A4 hanging-file drawer (box >= 330 \xD7 240, FILE_DRAWER_TOO_SMALL below); a door with one shelf. D-22 (Dafna technologist, confirmation table 2026-11-23): no A4 hanging-file drawer - A4 files go into the document wardrobe, not a drawer (drawers2_file removed; the smallest drawer front is 120 mm, so 2 small drawers + a file drawer no longer fit 550 mm)."
+    },
+    {
+      key: "base",
+      type: "enum",
+      default: "castors",
+      options: ["castors", "plinth"],
+      labelKey: "param.pedestalBase",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Mobile (castors) or standing on a plinth strip (sides to the floor)."
+    },
+    {
+      key: "corpusMaterial",
+      type: "enum",
+      default: "ldsp_white_16",
+      options: [
+        "ldsp_white_16",
+        "ldsp_white_moisture_16",
+        "egger_w1000_st9_18",
+        "egger_u104_st9_16",
+        "egger_u702_st9_16",
+        "egger_u707_st9_16",
+        "egger_u727_st9_16",
+        "egger_u788_st9_16",
+        "egger_f765_st20_16",
+        "ldsp_aluminium_16",
+        "egger_u963_st9_16",
+        "egger_u502_st9_16",
+        "egger_u665_st9_16",
+        "egger_u335_st9_16",
+        "ldsp_red_16",
+        "egger_h3860_st9_16",
+        "egger_h3730_st10_16",
+        "ldsp_oak_wotan_16",
+        "egger_h3710_st12_16",
+        "egger_h3133_st12_16",
+        "egger_h2033_st10_16",
+        "egger_h1199_st12_16"
+      ],
+      labelKey: "param.corpusMaterial",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "Carcass board (LDSP), catalog 1.1.0."
+    },
+    {
+      key: "doorMaterial",
+      type: "enum",
+      default: "same_as_corpus",
+      options: [
+        "same_as_corpus",
+        "ldsp_white_16",
+        "ldsp_white_moisture_16",
+        "egger_w1000_st9_18",
+        "egger_u104_st9_16",
+        "egger_u702_st9_16",
+        "egger_u707_st9_16",
+        "egger_u727_st9_16",
+        "egger_u788_st9_16",
+        "egger_f765_st20_16",
+        "ldsp_aluminium_16",
+        "egger_u963_st9_16",
+        "egger_u502_st9_16",
+        "egger_u665_st9_16",
+        "egger_u335_st9_16",
+        "ldsp_red_16",
+        "egger_h3860_st9_16",
+        "egger_h3730_st10_16",
+        "ldsp_oak_wotan_16",
+        "egger_h3710_st12_16",
+        "egger_h3133_st12_16",
+        "egger_h2033_st10_16",
+        "egger_h1199_st12_16",
+        "lmdf_egger_h1367_st40_16",
+        "lmdf_egger_h1385_st40_16",
+        "lmdf_egger_h1344_st32_16_7",
+        "lmdf_egger_h3325_st28_16_7"
+      ],
+      labelKey: "param.frontMaterial",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp", "mdf"],
+      note: "Drawer fronts / door. 'same_as_corpus' follows the carcass decor."
+    },
+    {
+      key: "slideBrand",
+      type: "enum",
+      default: "samet_ball",
+      options: ["samet_ball", "samet_soft", "samet_smart", "samet_slidea"],
+      labelKey: "param.slideBrand",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet slides - SO Class ball bearing (default, as in the Bazis pedestal), SO Class soft close, Smart Slide (hidden, full extension) and Slidea (hidden, single extension), one pair per drawer; Smart Slide and Slidea add their left + right locks (slideExtras)."
+    },
+    {
+      key: "hingeBrand",
+      type: "enum",
+      default: "samet",
+      options: ["samet"],
+      labelKey: "param.hingeBrand",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "D-28 (Dafna's stock report (Furniture.docx, founder 2026-11-23: Samet replaces the demo brands)): Samet Master soft-close hinges; the hinge model follows each leaf's mounting (0 mm full overlay, 8 mm half overlay, 18 mm inset) plus one mounting plate per hinge (hardware catalog hingeByMount / hingePlate)."
+    }
+  ],
+  constants: {
+    backMaterial: {
+      value: "hdf_white_3",
+      unconfirmed: true,
+      note: "HDF back and drawer bottoms (as the wardrobe)."
+    },
+    castorHeightMm: {
+      value: 55,
+      unit: "mm",
+      unconfirmed: false,
+      note: `Castor height ("\u041D\u043E\u0436\u043A\u0430-\u0440\u043E\u043B\u0438\u043A" 108, set 3016) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    castorSizeMm: {
+      value: 40,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Castor footprint drawn in 3D (visual only)."
+    },
+    castorMaterial: {
+      value: "metal_black",
+      unconfirmed: true,
+      note: "Castor finish (visual / BOM)."
+    },
+    plinthHeightMm: {
+      value: 60,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Plinth strip height when standing (unconfirmed)."
+    },
+    frontGapMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap between the carcass front edge and the fronts (as the wardrobe doors). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    frontSideGapMm: {
+      value: 0,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap between a front and the outer side edge. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): fronts flush with the side panels"
+    },
+    frontEdgeGapMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap below the lowest front and under the top. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    drawerGapMm: {
+      value: 3,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap between fronts (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    fileFrontHeightMm: {
+      value: 300,
+      unit: "mm",
+      unconfirmed: false,
+      note: "A4 hanging-file drawer front: box 260 high >= 240 (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet): file drawer \u2248 330 \xD7 440 \xD7 240). CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    fileDrawerMinBoxWidthMm: {
+      value: 330,
+      unit: "mm",
+      unconfirmed: false,
+      note: "A4 hanging-file frame needs >= 330 mm inside the box (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet))."
+    },
+    fileDrawerMinBoxHeightMm: {
+      value: 240,
+      unit: "mm",
+      unconfirmed: false,
+      note: "A4 hanging files need >= 240 mm box height (manufacturer data of BS EN 14073-2 certified office pedestals (e.g. Flexiform pedestal datasheet))."
+    },
+    underDeskMaxHeightMm: {
+      value: 700,
+      unit: "mm",
+      unconfirmed: true,
+      note: "An under-desk pedestal must stay below the desk top underside (740 \u2212 top \u2212 clearance); PEDESTAL_TOO_HIGH above."
+    },
+    drawerSlideClearanceMm: {
+      value: 13,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Side clearance per side for ball-bearing / roller slides (as the wardrobe). Dafna technologist, confirmation table 2026-11-23: depends on the hardware model - to come with the hardware list."
+    },
+    drawerBoxHeightReductionMm: {
+      value: 40,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Box height = front height \u2212 40 (as the wardrobe). Dafna technologist, confirmation table 2026-11-23: depends on the hardware model - to come with the hardware list."
+    },
+    drawerBoxLiftMm: {
+      value: 14,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Box bottom above the front's lower edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    drawerBackClearanceMm: {
+      value: 20,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Space behind the drawer box. Dafna technologist, confirmation table 2026-11-23: depends on the hardware model - to come with the hardware list."
+    },
+    drawerSlideMinMm: {
+      value: 250,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Shortest slide."
+    },
+    drawerSlideMaxMm: {
+      value: 550,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Longest slide."
+    },
+    drawerSlideStepMm: {
+      value: 50,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Slide length step."
+    },
+    edgeBandId: {
+      value: "pvc_1_19",
+      unconfirmed: false,
+      note: `PVC 1 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 1/19") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    edgeBandThicknessMm: {
+      value: 1,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Top, bottom and fronts: PVC 1 mm all round (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    smallFrontMinHeightMm: {
+      value: 120,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Smallest drawer front (pens, stationery) in the 2 + file layout; the file drawer shrinks only below this. CONFIRMED (Dafna technologist, confirmation table 2026-11-23): 120 mm"
+    },
+    castorInsetMm: {
+      value: 50,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Castor centre from the edges (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    sideInsetMm: {
+      value: 5,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Sides in from the ends of top and bottom (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    sideRearInsetMm: {
+      value: 15,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Sides in from the rear edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    backRearInsetMm: {
+      value: 16,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Board back in from the rear edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    frontOverhangMm: {
+      value: 4,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Top and bottom reach past the fronts (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    frontSideInsetMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Fronts in from the side's outer face (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    frontBottomGapMm: {
+      value: 4,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap above the bottom (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    frontTopGapMm: {
+      value: 3,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Gap under the top (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    drawerBoxHeightMm: {
+      value: 120,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Drawer box height, whatever the front (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    drawerBackLowerMm: {
+      value: 15,
+      unit: "mm",
+      unconfirmed: false,
+      note: "The box back is this much lower (it stands on the bottom) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    drawerBottomGrooveMm: {
+      value: 9,
+      unit: "mm",
+      unconfirmed: false,
+      note: "HDF bottom enters each box side groove (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    edgeBandMidMm: {
+      value: 0.6,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Sides and drawer boxes: 0.6 mm (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    edgeBandMidId: {
+      value: "pvc_0_6_19",
+      unconfirmed: false,
+      note: `0.6 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 19/0.6") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    drawerBottomUpMm: {
+      value: 10,
+      unit: "mm",
+      unconfirmed: false,
+      note: `D-51: the drawer's HDF bottom lies in the box sides' groove 10 mm above their lower edge ("Tum mobil": the groove ~11.5 mm up to its middle) (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    drawerBottomRearGapMm: {
+      value: 2,
+      unit: "mm",
+      unconfirmed: false,
+      note: "D-51: the bottom ends 2 mm before the box rear (the back stands on it); with drawerBottomGrooveMm into the front the bottom is 450 - 2 + 9 = 457 long (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    }
+  },
+  constructionRules: [
+    {
+      id: "lester-pedestal",
+      unconfirmed: false,
+      note: `D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right, "Tum mobil"): top and bottom full size, sides between them (5 mm in from the ends, 15 mm from the rear), a board back between the sides 16 mm from the rear; fronts overlay the sides 2 mm in from their outer face, touch their front edges and stand between bottom and top (4 mm above, 3 mm below, 3 mm between); top and bottom reach 4 mm past the fronts; drawer box 120 mm high, 14 mm above the front edge, the front is its front wall; bands 1 mm (top, bottom, fronts all round) and 0.6 mm (sides front and back). Replaces top-flush-with-fronts (0.4.0).`
+    },
+    {
+      id: "pedestal-carcass",
+      unconfirmed: false,
+      note: "Top over the sides; bottom between the sides on the base; HDF back overlay; castors under the bottom corners, or sides to the floor with a plinth strip between them. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      id: "pedestal-fronts",
+      unconfirmed: true,
+      note: "Fronts overlay the sides (full overlay), equal 3 mm gaps; drawer boxes on side slides."
+    },
+    {
+      id: "drawer-bottom-in-grooves",
+      unconfirmed: false,
+      note: `D-51 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right, "Tum mobil" \u0414\u043D\u043E.\u044F\u0449 HDF 348 x 457): the drawer bottom in the side grooves above the box's lower edge and 9 mm into the front's groove (the front is the box front wall), 2 mm short of the rear.`
+    }
+  ]
+};
+
+// ../../packages/engine/templates/desk.v5.json
+var desk_v5_default = {
+  templateId: "desk",
+  templateVersion: "0.5.0",
+  productType: "desk",
+  generator: "desk-v1",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1500,
+      min: 800,
+      max: 2e3,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      customerValues: [1100, 1500, 1700],
+      note: "Work-top width. Writing desk work surface >= 800 \xD7 500 (GOST 13025.3-85); standard sizes unconfirmed. D-17: Dafna's own desk sizes (founder's drawings, 2026-11-16): 1100 x 600, 1500 x 700, 1700 x 700, height 750. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 700,
+      min: 500,
+      max: 900,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      customerValues: [600, 700],
+      note: "Work-top depth (>= 500, GOST 13025.3-85); 600 / 700 / 800 unconfirmed. D-17: Dafna's own desk sizes (founder's drawings, 2026-11-16): 1100 x 600, 1500 x 700, 1700 x 700, height 750. CONFIRMED (Dafna technologist, confirmation table 2026-11-23)."
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 650,
+      max: 1250,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: false,
+      customerValues: [750, 1100],
+      note: "Work-top height. EN 527-1: fixed-height desks 740 \xB1 20 (DESK_HEIGHT_NOT_ERGONOMIC outside, so customers can pick 1100 only with the lift frame). Lift frame: 740 sitting / 1100 standing shown to the customer (standing height unconfirmed; the frame adjusts continuously on site). D-17: Dafna's own desk sizes (founder's drawings, 2026-11-16): 1100 x 600, 1500 x 700, 1700 x 700, height 750."
+    },
+    {
+      key: "legs",
+      type: "enum",
+      default: "ldsp",
+      options: ["ldsp", "metal_lift"],
+      labelKey: "param.legs",
+      uiStep: "interior",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "Two desk types (Dafna, D-8): a board-made desk (LDSP side legs + modesty panel), or a desk on an electric height-adjustable steel frame (lift). No fixed metal legs."
+    },
+    {
+      key: "topMaterial",
+      type: "enum",
+      default: "ldsp_white_16",
+      options: [
+        "ldsp_white_16",
+        "ldsp_white_moisture_16",
+        "egger_w1000_st9_18",
+        "egger_u104_st9_16",
+        "egger_u702_st9_16",
+        "egger_u707_st9_16",
+        "egger_u727_st9_16",
+        "egger_u788_st9_16",
+        "egger_f765_st20_16",
+        "ldsp_aluminium_16",
+        "egger_u963_st9_16",
+        "egger_u502_st9_16",
+        "egger_u665_st9_16",
+        "egger_u335_st9_16",
+        "ldsp_red_16",
+        "egger_h3860_st9_16",
+        "egger_h3730_st10_16",
+        "ldsp_oak_wotan_16",
+        "egger_h3710_st12_16",
+        "egger_h3133_st12_16",
+        "egger_h2033_st10_16",
+        "egger_h1199_st12_16"
+      ],
+      labelKey: "param.topMaterial",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "D-22 (Dafna technologist, confirmation table 2026-11-23): Dafna has no table-top boards now - the work top is a 16 / 18 mm laminated board, doubled underneath with a frame of strips (worktopFrameStripMm) and banded on the outer edges. Was: 22 / 25 mm table-top boards (up to 0.2.0). D-26: doubled with a full second sheet (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    {
+      key: "corpusMaterial",
+      type: "enum",
+      default: "ldsp_white_16",
+      options: [
+        "ldsp_white_16",
+        "ldsp_white_moisture_16",
+        "egger_w1000_st9_18",
+        "egger_u104_st9_16",
+        "egger_u702_st9_16",
+        "egger_u707_st9_16",
+        "egger_u727_st9_16",
+        "egger_u788_st9_16",
+        "egger_f765_st20_16",
+        "ldsp_aluminium_16",
+        "egger_u963_st9_16",
+        "egger_u502_st9_16",
+        "egger_u665_st9_16",
+        "egger_u335_st9_16",
+        "ldsp_red_16",
+        "egger_h3860_st9_16",
+        "egger_h3730_st10_16",
+        "ldsp_oak_wotan_16",
+        "egger_h3710_st12_16",
+        "egger_h3133_st12_16",
+        "egger_h2033_st10_16",
+        "egger_h1199_st12_16"
+      ],
+      labelKey: "param.legMaterial",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "LDSP legs and modesty panel (legs = ldsp)."
+    },
+    {
+      key: "frameColor",
+      type: "enum",
+      default: "metal_black",
+      options: ["metal_black", "metal_white"],
+      labelKey: "param.frameColor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["metal"],
+      note: "Steel frame finish (legs = metal / metal_lift)."
+    }
+  ],
+  constants: {
+    fixedHeightMinMm: {
+      value: 720,
+      unit: "mm",
+      unconfirmed: false,
+      note: "EN 527-1:2011: fixed-height desks 740 \xB1 20 mm."
+    },
+    fixedHeightMaxMm: {
+      value: 760,
+      unit: "mm",
+      unconfirmed: false,
+      note: "EN 527-1:2011: fixed-height desks 740 \xB1 20 mm."
+    },
+    minWorkWidthMm: {
+      value: 800,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.3-85: writing desk work surface at least 800 \xD7 500 mm."
+    },
+    minWorkDepthMm: {
+      value: 500,
+      unit: "mm",
+      unconfirmed: false,
+      note: "GOST 13025.3-85: writing desk work surface at least 800 \xD7 500 mm."
+    },
+    legDepthInsetMm: {
+      value: 5,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Legs in from the ends, front and back (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    modestyHeightMm: {
+      value: 350,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Modesty panel height under the top (leaves knee room)."
+    },
+    modestyBackInsetMm: {
+      value: 35,
+      unit: "mm",
+      unconfirmed: false,
+      note: "The tallest modesty layer from the back edge (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    frameColumnMm: {
+      value: 60,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Steel column section (visual; purchased frame)."
+    },
+    liftColumnMm: {
+      value: 80,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Lift-frame telescopic column section (visual; purchased frame)."
+    },
+    frameFootHeightMm: {
+      value: 30,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Foot bar height (visual)."
+    },
+    frameFootInsetMm: {
+      value: 40,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Foot bar inset from the front / back edges."
+    },
+    frameArmHeightMm: {
+      value: 25,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Top arm under the work top (visual)."
+    },
+    frameEndInsetMm: {
+      value: 100,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Frame column centre from the work-top ends."
+    },
+    frameBeamMm: {
+      value: 40,
+      unit: "mm",
+      unconfirmed: true,
+      note: "Cross beam section (visual)."
+    },
+    edgeBandId: {
+      value: "pvc_1_35",
+      unconfirmed: false,
+      note: `PVC 1 x 35 mm ("\u041A\u0440\u043E\u043C\u043A\u0430 35,1") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    edgeBandThicknessMm: {
+      value: 1,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Work top: one 1 mm band over both sheets (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    edgeBandThinMm: {
+      value: 0.4,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Less visible edges: 0.4 mm (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    footPadMm: {
+      value: 5,
+      unit: "mm",
+      unconfirmed: false,
+      note: `Pads under the legs ("\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    },
+    modestyLayer1Mm: {
+      value: 466,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Modesty layer 1 (outermost) height (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    modestyLayer2Mm: {
+      value: 316,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Modesty layer 2 height (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    modestyLayer3Mm: {
+      value: 166,
+      unit: "mm",
+      unconfirmed: false,
+      note: "Modesty layer 3 (innermost) height (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right)."
+    },
+    edgeBandThinId: {
+      value: "pvc_0_4_19",
+      unconfirmed: false,
+      note: `0.4 mm x 19 ("\u041A\u0440\u043E\u043C\u043A\u0430 19,04") (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right).`
+    }
+  },
+  constructionRules: [
+    {
+      id: "lester-desk",
+      unconfirmed: false,
+      note: `D-26 (Dafna's Bazis models (docs/production/bazis/ANALIZ.md), founder 2026-11-23: Bazis is right, "stol 1500"): the work top is two full sheets (16 + 16 mm), banded once over both with PVC 1 x 35 mm; each LDSP leg is two boards (32 mm), 5 mm in from the ends, front and back, on 5 mm pads, the band over both on the inner board; the modesty panel is three stepped layers (466 / 316 / 166 mm) hanging under the top, 35 mm from the back edge. Replaces desk-worktop-frame (0.3.0).`
+    },
+    {
+      id: "desk-modesty-front",
+      unconfirmed: false,
+      note: `D-36 (Dafna's Bazis model "stol 1500" re-read, founder 2026-11-24: the modesty panel was at the back): the modesty panel is on the FRONT side (Bazis Z max, the side the desk is shown from; the cable grommet is on that side too), its outer face modestyBackInsetMm from the front edge; the SHORTEST layer (166) is outermost, then 316, the tallest (466) innermost - so the three layers show as stripes from the front. Template 0.4.0 had it at the back edge with the tallest layer outermost.`
+    },
+    {
+      id: "desk-ldsp-legs",
+      unconfirmed: true,
+      note: "Work top on two LDSP side legs (full top width, flush ends) with a modesty panel between them at the back."
+    },
+    {
+      id: "desk-metal-frame",
+      unconfirmed: true,
+      note: "Lift desk: purchased electric height-adjustable steel frame: per side a foot bar, a telescopic column and a top arm; one cross beam. Drawn as boxes, not cut from board."
+    }
+  ]
+};
+
+// ../../packages/engine/src/template.ts
+var wardrobeTemplate = wardrobe_v15_default;
+var pedestalTemplate = pedestal_v7_default;
+var deskTemplate = desk_v5_default;
+var PRODUCT_TEMPLATES = {
+  wardrobe: wardrobeTemplate,
+  pedestal: pedestalTemplate,
+  desk: deskTemplate
+};
+function getParamDef(template, key) {
+  return template.parameters.find((p) => p.key === key);
 }
-function generatorFor(id) {
-  return REGISTRY.get(id);
+function getNumberConstant(template, name) {
+  const c = template.constants[name];
+  if (!c || typeof c.value !== "number") {
+    throw new Error(`Template ${template.templateId} is missing numeric constant "${name}"`);
+  }
+  return c.value;
 }
+function getStringConstant(template, name) {
+  const c = template.constants[name];
+  if (!c || typeof c.value !== "string") {
+    throw new Error(`Template ${template.templateId} is missing string constant "${name}"`);
+  }
+  return c.value;
+}
+
+// ../../packages/engine/src/desk.ts
+var DESK_GENERATOR = "desk-v1";
+function n(template, name) {
+  return getNumberConstant(template, name);
+}
+function materialIssues(template, p, catalog) {
+  const issues = [];
+  for (const def of template.parameters) {
+    if (!def.materialKinds) continue;
+    const m = getMaterial(catalog, p[def.key]);
+    if (!m || !def.materialKinds.includes(m.kind)) {
+      issues.push(
+        issue("MATERIAL_UNKNOWN", "error", def.key, { material: String(p[def.key]) })
+      );
+    }
+  }
+  return issues;
+}
+function build(template, p, catalog) {
+  const W = Number(p.width);
+  const D = Number(p.depth);
+  const H = Number(p.height);
+  const legs = p.legs ?? "ldsp";
+  const top = String(p.topMaterial);
+  const corpus = String(p.corpusMaterial);
+  const frame = String(p.frameColor);
+  const tt = getMaterial(catalog, top)?.thicknessMm ?? 22;
+  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
+  const band = {
+    bandId: getStringConstant(template, "edgeBandId"),
+    thicknessMm: n(template, "edgeBandThicknessMm")
+  };
+  const strip = template.constants.worktopFrameStripMm !== void 0 ? n(template, "worktopFrameStripMm") : 0;
+  const lester = template.constructionRules.some((r) => r.id === "lester-desk");
+  const under = H - tt - (strip > 0 || lester ? tt : 0);
+  const panels = [
+    part({
+      id: "worktop",
+      role: "worktop",
+      lengthMm: W,
+      widthMm: D,
+      thicknessMm: tt,
+      material: top,
+      position: [W / 2, H - tt / 2, D / 2],
+      rotation: ROT_FLAT,
+      // D-26: the band over both layers sits on the lower sheet
+      banding: lester ? "none" : "all",
+      band,
+      grain: true
+    })
+  ];
+  if (lester) {
+    panels.push(
+      part({
+        id: "worktop-under",
+        role: "worktop",
+        lengthMm: W,
+        widthMm: D,
+        thicknessMm: tt,
+        material: top,
+        position: [W / 2, H - tt - tt / 2, D / 2],
+        rotation: ROT_FLAT,
+        banding: "all",
+        band,
+        grain: true
+      })
+    );
+  }
+  if (strip > 0) {
+    const y = H - tt - tt / 2;
+    const frameStrip = (id, lengthMm, x, z, side) => part({
+      id,
+      role: "worktop",
+      lengthMm,
+      widthMm: strip,
+      thicknessMm: tt,
+      material: top,
+      position: [x, y, z],
+      rotation: side ? [0, 90, 0] : ROT_FLAT,
+      banding: "none",
+      band,
+      grain: true
+    });
+    panels.push(
+      frameStrip("worktop-frame-front", W, W / 2, D - strip / 2, false),
+      frameStrip("worktop-frame-back", W, W / 2, strip / 2, false),
+      frameStrip("worktop-frame-left", D - 2 * strip, strip / 2, D / 2, true),
+      frameStrip("worktop-frame-right", D - 2 * strip, W - strip / 2, D / 2, true)
+    );
+  }
+  if (legs === "ldsp" && lester) {
+    panels.push(...lesterLegs(template, W, D, t2, under, corpus));
+  } else if (legs === "ldsp") {
+    const inset = n(template, "legDepthInsetMm");
+    const legD = D - 2 * inset;
+    for (const [id, x] of [
+      ["leg-left", t2 / 2],
+      ["leg-right", W - t2 / 2]
+    ]) {
+      panels.push(
+        part({
+          id,
+          role: "leg",
+          lengthMm: under,
+          widthMm: legD,
+          thicknessMm: t2,
+          material: corpus,
+          position: [x, under / 2, D / 2],
+          rotation: ROT_SIDE,
+          banding: "front",
+          band,
+          grain: true
+        })
+      );
+    }
+    const mh = n(template, "modestyHeightMm");
+    const mz = n(template, "modestyBackInsetMm");
+    panels.push(
+      part({
+        id: "modesty",
+        role: "modesty",
+        lengthMm: W - 2 * t2,
+        widthMm: mh,
+        thicknessMm: t2,
+        material: corpus,
+        position: [W / 2, under - mh / 2, mz + t2 / 2],
+        rotation: ROT_FRONT,
+        banding: "front",
+        band,
+        grain: true
+      })
+    );
+  } else {
+    const lift = legs === "metal_lift";
+    const col = lift ? n(template, "liftColumnMm") : n(template, "frameColumnMm");
+    const foot = n(template, "frameFootHeightMm");
+    const arm = n(template, "frameArmHeightMm");
+    const endInset = n(template, "frameEndInsetMm");
+    const footD = D - 2 * n(template, "frameFootInsetMm");
+    for (const [side, x] of [
+      ["left", endInset],
+      ["right", W - endInset]
+    ]) {
+      panels.push(
+        metalBox(`frame-foot-${side}`, frame, [col, foot, footD], [x, foot / 2, D / 2]),
+        metalBox(
+          `frame-column-${side}`,
+          frame,
+          [col, under - foot - arm, col],
+          [x, foot + (under - foot - arm) / 2, D / 2]
+        ),
+        metalBox(`frame-arm-${side}`, frame, [col, arm, footD], [x, under - arm / 2, D / 2])
+      );
+    }
+    const beam = n(template, "frameBeamMm");
+    panels.push(
+      metalBox(
+        "frame-beam",
+        frame,
+        [W - 2 * endInset - col, beam, beam],
+        [W / 2, under - arm - beam / 2, D / 2]
+      )
+    );
+  }
+  const dimensions = {
+    widthMm: W,
+    heightMm: H,
+    depthMm: D,
+    carcassHeightMm: under,
+    carcassDepthMm: D,
+    backThicknessMm: 0,
+    doorThicknessMm: 0,
+    doorGapFrontMm: 0,
+    plinthHeightMm: 0
+  };
+  return { panels, dimensions, legs, under };
+}
+function lesterLegs(template, W, D, t2, under, corpus) {
+  const inset = n(template, "legDepthInsetMm");
+  const pad = n(template, "footPadMm");
+  const thin = {
+    bandId: getStringConstant(template, "edgeBandThinId"),
+    thicknessMm: n(template, "edgeBandThinMm")
+  };
+  const legH = under - pad;
+  const legD = D - 2 * inset;
+  const out = [];
+  for (const [side, x02, dir] of [
+    ["left", inset, 1],
+    ["right", W - inset, -1]
+  ]) {
+    for (const [k, layer] of [
+      ["", 0],
+      ["-2", 1]
+    ]) {
+      out.push(
+        part({
+          id: `leg-${side}${k}`,
+          role: "leg",
+          lengthMm: legH,
+          widthMm: legD,
+          thicknessMm: t2,
+          material: corpus,
+          position: [x02 + dir * (layer * t2 + t2 / 2), pad + legH / 2, D / 2],
+          rotation: ROT_SIDE,
+          // the thickening layer carries the band over both boards (front and back)
+          banding: layer === 1 ? "front" : "none",
+          band: layer === 1 ? { ...thin, ...wideBand(template) } : thin,
+          grain: true,
+          extra: layer === 1 ? {
+            edges: {
+              front: wideBand(template),
+              back: wideBand(template),
+              left: { bandId: null, thicknessMm: null },
+              right: { bandId: null, thicknessMm: null }
+            }
+          } : {}
+        })
+      );
+    }
+  }
+  const x0 = inset + 2 * t2;
+  const width = W - 2 * x0;
+  const back = n(template, "modestyBackInsetMm");
+  const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
+  const layers = 3;
+  [
+    n(template, "modestyLayer1Mm"),
+    n(template, "modestyLayer2Mm"),
+    n(template, "modestyLayer3Mm")
+  ].forEach(
+    (h, i) => out.push(
+      part({
+        id: `modesty${i === 0 ? "" : `-${i + 1}`}`,
+        role: "modesty",
+        lengthMm: width,
+        widthMm: h,
+        thicknessMm: t2,
+        material: corpus,
+        position: [
+          W / 2,
+          under - h / 2,
+          front ? D - back - (layers - 1 - i) * t2 - t2 / 2 : back + i * t2 + t2 / 2
+        ],
+        rotation: ROT_FRONT,
+        banding: "front",
+        band: thin,
+        grain: true
+      })
+    )
+  );
+  return out;
+}
+function wideBand(template) {
+  return {
+    bandId: getStringConstant(template, "edgeBandId"),
+    thicknessMm: n(template, "edgeBandThicknessMm")
+  };
+}
+function validateDesk(params, template, catalog) {
+  const resolved = resolveParams(template, params);
+  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
+  const mat = materialIssues(template, resolved.params, catalog);
+  if (mat.length > 0) return [...resolved.issues, ...mat];
+  const issues = [...resolved.issues];
+  const p = resolved.params;
+  const fixedMin = n(template, "fixedHeightMinMm");
+  const fixedMax = n(template, "fixedHeightMaxMm");
+  const H = Number(p.height);
+  if (p.legs !== "metal_lift" && (H < fixedMin || H > fixedMax)) {
+    issues.push(
+      issue("DESK_HEIGHT_NOT_ERGONOMIC", "warning", "height", {
+        heightMm: H,
+        minMm: fixedMin,
+        maxMm: fixedMax
+      })
+    );
+  }
+  if (Number(p.width) < n(template, "minWorkWidthMm") || Number(p.depth) < n(template, "minWorkDepthMm")) {
+    issues.push(
+      issue("DESK_TOO_SMALL", "warning", "width", {
+        widthMm: Number(p.width),
+        depthMm: Number(p.depth)
+      })
+    );
+  }
+  return issues;
+}
+function generateDesk(template, params, catalog) {
+  const issues = validateDesk(params, template, catalog);
+  if (issues.some((i) => i.severity === "error")) {
+    return { panels: [], rails: [], sections: [], issues, dimensions: null };
+  }
+  const { params: p } = resolveParams(template, params);
+  const { panels, dimensions } = build(template, p, catalog);
+  return { panels, rails: [], sections: [], issues, dimensions };
+}
+registerGenerator(DESK_GENERATOR, { validate: validateDesk, generate: generateDesk });
+
+// ../../packages/engine/src/pedestal.ts
+var PEDESTAL_GENERATOR = "pedestal-v1";
+var SAME = "same_as_corpus";
+function n2(template, name) {
+  return getNumberConstant(template, name);
+}
+function materialIssues2(template, p, catalog) {
+  const issues = [];
+  for (const def of template.parameters) {
+    if (!def.materialKinds) continue;
+    const v = p[def.key];
+    if (v === SAME) continue;
+    const m = getMaterial(catalog, v);
+    if (!m || !def.materialKinds.includes(m.kind)) {
+      issues.push(issue("MATERIAL_UNKNOWN", "error", def.key, { material: String(v) }));
+    }
+  }
+  return issues;
+}
+function layoutOf(template, p, catalog) {
+  const corpus = String(p.corpusMaterial);
+  const front = p.doorMaterial === SAME ? corpus : String(p.doorMaterial);
+  const back = getStringConstant(template, "backMaterial");
+  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
+  const frontT = getMaterial(catalog, front)?.thicknessMm ?? t2;
+  const backT = getMaterial(catalog, back)?.thicknessMm ?? 3;
+  const base2 = p.base === "plinth" ? "plinth" : "castors";
+  const baseH = base2 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
+  const D = Number(p.depth);
+  return {
+    W: Number(p.width),
+    H: Number(p.height),
+    D,
+    t: t2,
+    frontT,
+    backT,
+    baseH,
+    base: base2,
+    carcassDepth: D - backT - frontT - n2(template, "frontGapMm"),
+    corpus,
+    front,
+    back,
+    frontKind: getMaterial(catalog, front)?.kind ?? "ldsp",
+    layout: p.layout ?? "drawers3"
+  };
+}
+function frontPlan(template, L) {
+  const gap = n2(template, "drawerGapMm");
+  const edge = n2(template, "frontEdgeGapMm");
+  const y0 = L.baseH + edge;
+  const y1 = L.H - L.t - edge;
+  const zone = y1 - y0;
+  if (L.layout === "door_shelf") return [{ y: y0, h: zone }];
+  if (L.layout === "drawers2_file") {
+    const smallMin = n2(template, "smallFrontMinHeightMm");
+    const small = Math.max(smallMin, (zone - n2(template, "fileFrontHeightMm") - 2 * gap) / 2);
+    const file = zone - 2 * small - 2 * gap;
+    return [
+      { y: y0, h: half(file) },
+      { y: half(y0 + file + gap), h: half(small) },
+      { y: half(y0 + file + small + 2 * gap), h: half(small) }
+    ];
+  }
+  const h = (zone - 2 * gap) / 3;
+  return [0, 1, 2].map((i) => ({ y: half(y0 + i * (h + gap)), h: half(h) }));
+}
+function slide(template, depthAvailable) {
+  const step = n2(template, "drawerSlideStepMm");
+  const fit = Math.floor(depthAvailable / step) * step;
+  return Math.max(n2(template, "drawerSlideMinMm"), Math.min(n2(template, "drawerSlideMaxMm"), fit));
+}
+function build2(template, L) {
+  if (template.constructionRules.some((r) => r.id === "lester-pedestal")) {
+    return buildLester(template, L);
+  }
+  const band = {
+    bandId: getStringConstant(template, "edgeBandId"),
+    thicknessMm: n2(template, "edgeBandThicknessMm")
+  };
+  const zBack = L.backT;
+  const zFront = zBack + L.carcassDepth;
+  const zMid = zBack + L.carcassDepth / 2;
+  const innerW = L.W - 2 * L.t;
+  const sideY0 = L.base === "plinth" ? 0 : L.baseH;
+  const sideH = L.H - L.t - sideY0;
+  const topFlush = template.constructionRules.some((r) => r.id === "top-flush-with-fronts");
+  const topDepth = topFlush ? L.carcassDepth + n2(template, "frontGapMm") + L.frontT : L.carcassDepth;
+  const board = (x) => part({ ...x, band, grain: true });
+  const panels = [
+    board({
+      id: "side-left",
+      role: "side",
+      lengthMm: sideH,
+      widthMm: L.carcassDepth,
+      thicknessMm: L.t,
+      material: L.corpus,
+      position: [L.t / 2, sideY0 + sideH / 2, zMid],
+      rotation: ROT_SIDE,
+      banding: "front"
+    }),
+    board({
+      id: "side-right",
+      role: "side",
+      lengthMm: sideH,
+      widthMm: L.carcassDepth,
+      thicknessMm: L.t,
+      material: L.corpus,
+      position: [L.W - L.t / 2, sideY0 + sideH / 2, zMid],
+      rotation: ROT_SIDE,
+      banding: "front"
+    }),
+    board({
+      id: "bottom",
+      role: "bottom",
+      lengthMm: innerW,
+      widthMm: L.carcassDepth,
+      thicknessMm: L.t,
+      material: L.corpus,
+      position: [L.W / 2, L.baseH + L.t / 2, zMid],
+      rotation: ROT_FLAT,
+      banding: "front"
+    }),
+    board({
+      id: "top",
+      role: "top",
+      lengthMm: L.W,
+      widthMm: topDepth,
+      thicknessMm: L.t,
+      material: L.corpus,
+      position: [L.W / 2, L.H - L.t / 2, zBack + topDepth / 2],
+      rotation: ROT_FLAT,
+      banding: "all"
+    }),
+    part({
+      id: "back",
+      role: "back",
+      lengthMm: L.W,
+      widthMm: L.H - sideY0,
+      thicknessMm: L.backT,
+      material: L.back,
+      position: [L.W / 2, sideY0 + (L.H - sideY0) / 2, L.backT / 2],
+      rotation: ROT_FRONT,
+      banding: "none",
+      band,
+      grain: false
+    })
+  ];
+  if (L.base === "plinth") {
+    panels.push(
+      board({
+        id: "plinth-front",
+        role: "plinth",
+        lengthMm: innerW,
+        widthMm: L.baseH,
+        thicknessMm: L.t,
+        material: L.corpus,
+        position: [L.W / 2, L.baseH / 2, zFront - L.t / 2],
+        rotation: ROT_FRONT,
+        banding: "front"
+      })
+    );
+  } else {
+    const c = n2(template, "castorSizeMm");
+    const inset = c / 2 + L.t;
+    for (const [i, [x, z]] of [
+      [inset, zBack + inset],
+      [L.W - inset, zBack + inset],
+      [inset, zFront - inset],
+      [L.W - inset, zFront - inset]
+    ].entries()) {
+      panels.push(
+        metalBox(
+          `castor-${i + 1}`,
+          getStringConstant(template, "castorMaterial"),
+          [c, L.baseH, c],
+          [x, L.baseH / 2, z]
+        )
+      );
+    }
+  }
+  const edgeGap = n2(template, "frontSideGapMm");
+  const frontW = L.W - 2 * edgeGap;
+  const zFrontFace = zFront + n2(template, "frontGapMm") + L.frontT / 2;
+  const fronts = frontPlan(template, L);
+  const drawers = [];
+  const clearance = n2(template, "drawerSlideClearanceMm");
+  const boxW = innerW - 2 * clearance;
+  const depth = slide(template, L.carcassDepth - n2(template, "drawerBackClearanceMm"));
+  if (L.layout === "door_shelf") {
+    const f = fronts[0];
+    panels.push(
+      part({
+        id: "door-1",
+        role: "door",
+        lengthMm: frontW,
+        widthMm: f.h,
+        thicknessMm: L.frontT,
+        material: L.front,
+        position: [L.W / 2, f.y + f.h / 2, zFrontFace],
+        rotation: ROT_FRONT,
+        banding: "all",
+        band,
+        grain: true,
+        extra: { sectionIndex: 0, hingeSide: "left", hingeMount: "full_overlay" }
+      }),
+      board({
+        id: "s1-shelf-1",
+        role: "shelf",
+        lengthMm: innerW,
+        widthMm: L.carcassDepth - 4,
+        thicknessMm: L.t,
+        material: L.corpus,
+        position: [L.W / 2, half((L.baseH + L.t + L.H - L.t) / 2), zMid - 2],
+        rotation: ROT_FLAT,
+        banding: "front"
+      })
+    );
+  } else {
+    fronts.forEach((f, i) => {
+      const id = `s1-drawer-${i + 1}`;
+      const boxH = f.h - n2(template, "drawerBoxHeightReductionMm");
+      drawers.push({
+        id,
+        frontYMm: f.y,
+        frontHeightMm: f.h,
+        frontWidthMm: frontW,
+        boxWidthMm: boxW,
+        boxDepthMm: depth,
+        boxHeightMm: boxH
+      });
+      const boxY = f.y + n2(template, "drawerBoxLiftMm") + boxH / 2;
+      const zBox = zFront - depth / 2;
+      panels.push(
+        part({
+          id: `${id}-front`,
+          role: "drawer_front",
+          lengthMm: frontW,
+          widthMm: f.h,
+          thicknessMm: L.frontT,
+          material: L.front,
+          position: [L.W / 2, f.y + f.h / 2, zFrontFace],
+          rotation: ROT_FRONT,
+          banding: "all",
+          band,
+          grain: true
+        }),
+        board({
+          id: `${id}-side-left`,
+          role: "drawer_side",
+          lengthMm: boxH,
+          widthMm: depth,
+          thicknessMm: L.t,
+          material: L.corpus,
+          position: [L.t + clearance + L.t / 2, boxY, zBox],
+          rotation: ROT_SIDE,
+          banding: "front"
+        }),
+        board({
+          id: `${id}-side-right`,
+          role: "drawer_side",
+          lengthMm: boxH,
+          widthMm: depth,
+          thicknessMm: L.t,
+          material: L.corpus,
+          position: [L.t + clearance + boxW - L.t / 2, boxY, zBox],
+          rotation: ROT_SIDE,
+          banding: "front"
+        }),
+        board({
+          id: `${id}-back`,
+          role: "drawer_back",
+          lengthMm: boxW - 2 * L.t,
+          widthMm: boxH,
+          thicknessMm: L.t,
+          material: L.corpus,
+          position: [L.W / 2, boxY, zFront - depth + L.t / 2],
+          rotation: ROT_FRONT,
+          banding: "none"
+        }),
+        part({
+          id: `${id}-bottom`,
+          role: "drawer_bottom",
+          lengthMm: boxW,
+          widthMm: depth,
+          thicknessMm: L.backT,
+          material: L.back,
+          position: [L.W / 2, boxY - boxH / 2 - L.backT / 2, zBox],
+          rotation: ROT_FLAT,
+          banding: "none",
+          band,
+          grain: false
+        })
+      );
+    });
+  }
+  const section = {
+    index: 0,
+    innerWidthMm: innerW,
+    innerHeightMm: L.H - L.t - (L.baseH + L.t),
+    innerDepthMm: L.carcassDepth,
+    xStartMm: L.t,
+    doorType: L.layout === "door_shelf" ? "single_left" : "none",
+    preset: L.layout === "door_shelf" ? "shelves" : "drawers_shelves",
+    presetSource: "chosen",
+    shelves: [],
+    rails: [],
+    drawers,
+    clearHangingHeightMm: null
+  };
+  const dimensions = {
+    widthMm: L.W,
+    heightMm: L.H,
+    depthMm: L.D,
+    carcassHeightMm: sideH,
+    carcassDepthMm: L.carcassDepth,
+    backThicknessMm: L.backT,
+    doorThicknessMm: L.frontT,
+    doorGapFrontMm: n2(template, "frontGapMm"),
+    plinthHeightMm: L.baseH
+  };
+  return { panels, section, dimensions, drawers };
+}
+function buildLester(template, L) {
+  const thick = {
+    bandId: getStringConstant(template, "edgeBandId"),
+    thicknessMm: n2(template, "edgeBandThicknessMm")
+  };
+  const mid = {
+    bandId: getStringConstant(template, "edgeBandMidId"),
+    thicknessMm: n2(template, "edgeBandMidMm")
+  };
+  const none = { bandId: null, thicknessMm: null };
+  const { W, H, D, t: t2, frontT } = L;
+  const sideIn = n2(template, "sideInsetMm");
+  const sideRear = n2(template, "sideRearInsetMm");
+  const backRear = n2(template, "backRearInsetMm");
+  const over = n2(template, "frontOverhangMm");
+  const frontFace = D - over;
+  const zFront = frontFace - frontT;
+  const sideD = zFront - sideRear;
+  const y0 = L.baseH + t2;
+  const y1 = H - t2;
+  const sideH = y1 - y0;
+  const innerW = W - 2 * sideIn - 2 * t2;
+  const xIn = sideIn + t2;
+  const banded = (b, sides) => {
+    const e = { front: { ...none }, back: { ...none }, left: { ...none }, right: { ...none } };
+    for (const k of sides) e[k] = { ...b };
+    return e;
+  };
+  const board = (x, edges) => ({ ...part({ ...x, band: thick, grain: true, banding: "none" }), edges });
+  const all4 = banded(thick, ["front", "back", "left", "right"]);
+  const panels = [
+    board(
+      {
+        id: "bottom",
+        role: "bottom",
+        lengthMm: W,
+        widthMm: D,
+        thicknessMm: t2,
+        material: L.corpus,
+        position: [W / 2, L.baseH + t2 / 2, D / 2],
+        rotation: ROT_FLAT
+      },
+      all4
+    ),
+    board(
+      {
+        id: "top",
+        role: "top",
+        lengthMm: W,
+        widthMm: D,
+        thicknessMm: t2,
+        material: L.corpus,
+        position: [W / 2, H - t2 / 2, D / 2],
+        rotation: ROT_FLAT
+      },
+      all4
+    ),
+    ...["left", "right"].map(
+      (s) => board(
+        {
+          id: `side-${s}`,
+          role: "side",
+          lengthMm: sideH,
+          widthMm: sideD,
+          thicknessMm: t2,
+          material: L.corpus,
+          position: [
+            s === "left" ? sideIn + t2 / 2 : W - sideIn - t2 / 2,
+            y0 + sideH / 2,
+            sideRear + sideD / 2
+          ],
+          rotation: ROT_SIDE
+        },
+        banded(mid, ["front", "back"])
+      )
+    ),
+    board(
+      {
+        id: "back",
+        role: "back",
+        lengthMm: innerW,
+        widthMm: sideH,
+        thicknessMm: t2,
+        material: L.corpus,
+        position: [W / 2, y0 + sideH / 2, backRear + t2 / 2],
+        rotation: ROT_FRONT
+      },
+      banded(thick, [])
+    )
+  ];
+  if (L.base === "plinth") {
+    for (const [id, z] of [
+      ["plinth-front", zFront - 20 - t2 / 2],
+      ["plinth-back", sideRear + t2 / 2]
+    ]) {
+      panels.push(
+        board(
+          {
+            id,
+            role: "plinth",
+            lengthMm: innerW,
+            widthMm: L.baseH,
+            thicknessMm: t2,
+            material: L.corpus,
+            position: [W / 2, L.baseH / 2, z],
+            rotation: ROT_FRONT
+          },
+          id === "plinth-front" ? banded(mid, ["front"]) : banded(thick, [])
+        )
+      );
+    }
+  } else {
+    const c = n2(template, "castorSizeMm");
+    const inset = n2(template, "castorInsetMm");
+    for (const [i, [x, z]] of [
+      [inset, inset],
+      [W - inset, inset],
+      [inset, D - inset],
+      [W - inset, D - inset]
+    ].entries()) {
+      panels.push(
+        metalBox(
+          `castor-${i + 1}`,
+          getStringConstant(template, "castorMaterial"),
+          [c, L.baseH, c],
+          [x, L.baseH / 2, z]
+        )
+      );
+    }
+  }
+  const frontW = W - 2 * (sideIn + n2(template, "frontSideInsetMm"));
+  const fy0 = y0 + n2(template, "frontBottomGapMm");
+  const fy1 = y1 - n2(template, "frontTopGapMm");
+  const gap = n2(template, "drawerGapMm");
+  const zFrontC = frontFace - frontT / 2;
+  const drawers = [];
+  if (L.layout === "door_shelf") {
+    panels.push(
+      board(
+        {
+          id: "door-1",
+          role: "door",
+          lengthMm: frontW,
+          widthMm: fy1 - fy0,
+          thicknessMm: frontT,
+          material: L.front,
+          position: [W / 2, (fy0 + fy1) / 2, zFrontC],
+          rotation: ROT_FRONT,
+          extra: { sectionIndex: 0, hingeSide: "left", hingeMount: "full_overlay" }
+        },
+        all4
+      ),
+      board(
+        {
+          id: "s1-shelf-1",
+          role: "shelf",
+          lengthMm: innerW,
+          widthMm: zFront - 1 - (backRear + t2),
+          thicknessMm: t2,
+          material: L.corpus,
+          position: [W / 2, half((y0 + y1) / 2), (backRear + t2 + zFront - 1) / 2],
+          rotation: ROT_FLAT
+        },
+        banded(mid, ["front"])
+      )
+    );
+  } else {
+    const h = (fy1 - fy0 - 2 * gap) / 3;
+    const clearance = n2(template, "drawerSlideClearanceMm");
+    const boxW = innerW - 2 * clearance;
+    const boxH = n2(template, "drawerBoxHeightMm");
+    const len = slide(template, zFront - (backRear + t2) - n2(template, "drawerBackClearanceMm"));
+    const hdf = L.backT;
+    const grooved = template.constructionRules.some((r) => r.id === "drawer-bottom-in-grooves");
+    const bottom = grooved ? {
+      upMm: n2(template, "drawerBottomUpMm"),
+      depthMm: len - n2(template, "drawerBottomRearGapMm") + n2(template, "drawerBottomGrooveMm"),
+      zMm: zFront + (n2(template, "drawerBottomGrooveMm") - len + n2(template, "drawerBottomRearGapMm")) / 2
+    } : { upMm: 0, depthMm: len, zMm: zFront - len / 2 };
+    [0, 1, 2].forEach((i) => {
+      const id = `s1-drawer-${i + 1}`;
+      const fy = half(fy0 + i * (h + gap));
+      const fh = half(h);
+      drawers.push({
+        id,
+        frontYMm: fy,
+        frontHeightMm: fh,
+        frontWidthMm: frontW,
+        boxWidthMm: boxW,
+        boxDepthMm: len,
+        boxHeightMm: boxH
+      });
+      const by = fy + n2(template, "drawerBoxLiftMm") + boxH / 2;
+      const zBox = zFront - len / 2;
+      panels.push(
+        board(
+          {
+            id: `${id}-front`,
+            role: "drawer_front",
+            lengthMm: frontW,
+            widthMm: fh,
+            thicknessMm: frontT,
+            material: L.front,
+            position: [W / 2, fy + fh / 2, zFrontC],
+            rotation: ROT_FRONT
+          },
+          all4
+        ),
+        ...["left", "right"].map(
+          (s) => board(
+            {
+              id: `${id}-side-${s}`,
+              role: "drawer_side",
+              lengthMm: boxH,
+              widthMm: len,
+              thicknessMm: t2,
+              material: L.corpus,
+              position: [
+                s === "left" ? xIn + clearance + t2 / 2 : xIn + clearance + boxW - t2 / 2,
+                by,
+                zBox
+              ],
+              rotation: ROT_SIDE
+            },
+            banded(mid, ["front", "back"])
+          )
+        ),
+        board(
+          {
+            id: `${id}-back`,
+            role: "drawer_back",
+            lengthMm: boxW - 2 * t2,
+            widthMm: boxH - n2(template, "drawerBackLowerMm"),
+            thicknessMm: t2,
+            material: L.corpus,
+            position: [W / 2, by + n2(template, "drawerBackLowerMm") / 2, zFront - len + t2 / 2],
+            rotation: ROT_FRONT
+          },
+          banded(mid, ["front"])
+        ),
+        {
+          ...part({
+            id: `${id}-bottom`,
+            role: "drawer_bottom",
+            lengthMm: boxW - 2 * t2 + 2 * n2(template, "drawerBottomGrooveMm"),
+            widthMm: bottom.depthMm,
+            thicknessMm: hdf,
+            material: L.back,
+            position: [W / 2, by - boxH / 2 + bottom.upMm + hdf / 2, bottom.zMm],
+            rotation: ROT_FLAT,
+            banding: "none",
+            band: thick,
+            grain: false
+          })
+        }
+      );
+    });
+  }
+  const section = {
+    index: 0,
+    innerWidthMm: innerW,
+    innerHeightMm: sideH,
+    innerDepthMm: zFront - (backRear + t2),
+    xStartMm: xIn,
+    doorType: L.layout === "door_shelf" ? "single_left" : "none",
+    preset: L.layout === "door_shelf" ? "shelves" : "drawers_shelves",
+    presetSource: "chosen",
+    shelves: [],
+    rails: [],
+    drawers,
+    clearHangingHeightMm: null
+  };
+  const dimensions = {
+    widthMm: W,
+    heightMm: H,
+    depthMm: D,
+    carcassHeightMm: sideH,
+    carcassDepthMm: sideD,
+    backThicknessMm: t2,
+    doorThicknessMm: frontT,
+    doorGapFrontMm: 0,
+    plinthHeightMm: L.baseH
+  };
+  return { panels, section, dimensions, drawers };
+}
+function validatePedestal(params, template, catalog) {
+  const resolved = resolveParams(template, params);
+  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
+  const mat = materialIssues2(template, resolved.params, catalog);
+  if (mat.length > 0) return [...resolved.issues, ...mat];
+  const L = layoutOf(template, resolved.params, catalog);
+  const issues = [...resolved.issues];
+  const { drawers } = build2(template, L);
+  if (L.layout === "drawers2_file") {
+    const file = drawers[0];
+    const minW = n2(template, "fileDrawerMinBoxWidthMm");
+    const minH = n2(template, "fileDrawerMinBoxHeightMm");
+    if (file && (file.boxWidthMm - 2 * L.t < minW || file.boxHeightMm < minH)) {
+      issues.push(
+        issue("FILE_DRAWER_TOO_SMALL", "warning", "layout", {
+          boxWidthMm: file.boxWidthMm - 2 * L.t,
+          boxHeightMm: file.boxHeightMm,
+          minWidthMm: minW,
+          minHeightMm: minH
+        })
+      );
+    }
+  }
+  const maxUnder = n2(template, "underDeskMaxHeightMm");
+  if (L.H > maxUnder) {
+    issues.push(
+      issue("PEDESTAL_TOO_HIGH", "warning", "height", { heightMm: L.H, maxMm: maxUnder })
+    );
+  }
+  return issues;
+}
+function generatePedestal(template, params, catalog) {
+  const issues = validatePedestal(params, template, catalog);
+  if (issues.some((i) => i.severity === "error")) {
+    return { panels: [], rails: [], sections: [], issues, dimensions: null };
+  }
+  const { params: p } = resolveParams(template, params);
+  const L = layoutOf(template, p, catalog);
+  const { panels, section, dimensions } = build2(template, L);
+  return { panels, rails: [], sections: [section], issues, dimensions };
+}
+registerGenerator(PEDESTAL_GENERATOR, { validate: validatePedestal, generate: generatePedestal });
 
 // ../../packages/engine/src/doors.ts
 function doorKindForLeaf(singleLeafWidthMm, maxSingleLeafWidthMm) {
@@ -62841,7 +65565,7 @@ function requireMaterial(catalog, id) {
   if (!m) throw new Error(`Unknown material "${String(id)}"`);
   return m;
 }
-function materialIssues(template, params, catalog) {
+function materialIssues3(template, params, catalog) {
   const issues = [];
   for (const def of template.parameters) {
     if (!def.materialKinds) continue;
@@ -62944,7 +65668,7 @@ function validate(params, template = wardrobeTemplate, catalogIn) {
   if (templateIssue) return [templateIssue];
   const resolved = resolveParams(template, params);
   if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const matIssues = materialIssues(template, resolved.params, catalog);
+  const matIssues = materialIssues3(template, resolved.params, catalog);
   if (matIssues.length > 0) return [...resolved.issues, ...matIssues];
   return [...resolved.issues, ...layoutIssues(computeLayout(template, resolved.params, catalog))];
 }
@@ -75864,2730 +78588,6 @@ var desk_v4_default = {
     }
   ]
 };
-
-// ../../packages/engine/src/bazisModel.ts
-var BAZIS_GENERATOR = "bazis-model-v1";
-function bazisSize(template, params) {
-  return template.bazis?.sizes.find((s) => s.id === params.size);
-}
-function validateBazis(params, template, catalog) {
-  if (!template.bazis) {
-    return [
-      issue("UNSUPPORTED_TEMPLATE", "error", void 0, { generator: template.generator })
-    ];
-  }
-  const resolved = resolveParams(template, params);
-  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const issues = [...resolved.issues];
-  const size = bazisSize(template, resolved.params);
-  if (!size) {
-    issues.push(
-      issue("INVALID_OPTION", "error", "size", { value: String(resolved.params.size) })
-    );
-    return issues;
-  }
-  for (const id of new Set(size.panels.map((p) => p.material))) {
-    if (!getMaterial(catalog, id)) {
-      issues.push(issue("MATERIAL_UNKNOWN", "error", "size", { material: id }));
-    }
-  }
-  return issues;
-}
-var copy = (p) => JSON.parse(JSON.stringify(p));
-function generateBazis(template, params, catalog) {
-  const issues = validateBazis(params, template, catalog);
-  if (issues.some((i) => i.severity === "error")) {
-    return { panels: [], rails: [], sections: [], issues, dimensions: null };
-  }
-  const size = bazisSize(template, resolveParams(template, params).params);
-  const panels = size.panels.map(copy);
-  const bottomOf = (p) => p.position[1] - (p.rotation[2] === 90 ? p.lengthMm : p.rotation[0] === 90 ? p.widthMm : p.thicknessMm) / 2;
-  const floor = Math.min(...panels.map(bottomOf));
-  const back = panels.find((p) => p.role === "back");
-  const door = panels.find((p) => p.role === "door" || p.role === "drawer_front");
-  const dimensions = {
-    widthMm: size.widthMm,
-    heightMm: size.heightMm,
-    depthMm: size.depthMm,
-    carcassHeightMm: Math.round((size.heightMm - floor) * 10) / 10,
-    carcassDepthMm: size.depthMm,
-    backThicknessMm: back?.thicknessMm ?? 0,
-    doorThicknessMm: door?.thicknessMm ?? 0,
-    doorGapFrontMm: 0,
-    plinthHeightMm: 0
-  };
-  return {
-    panels,
-    rails: [],
-    sections: [],
-    issues,
-    dimensions,
-    hardware: size.hardware.map((h) => ({ ...h }))
-  };
-}
-registerGenerator(BAZIS_GENERATOR, { validate: validateBazis, generate: generateBazis });
-
-// ../../packages/engine/catalog/hardware.v1.json
-var hardware_v1_default = {
-  hardwareVersion: "1.2.1",
-  items: [
-    {
-      id: "slide_strax_ball",
-      kind: "slide",
-      brand: "Strax",
-      nameKey: "hw.slide_strax_ball",
-      softClose: false,
-      unit: "pair",
-      unconfirmed: true,
-      note: "Ball-bearing drawer slides (pair). DEMO value until Dafna sends its hardware list (D-9).",
-      use: "legacy",
-      slideMount: "side"
-    },
-    {
-      id: "slide_hettich_quadro",
-      kind: "slide",
-      brand: "Hettich",
-      nameKey: "hw.slide_hettich_quadro",
-      softClose: true,
-      unit: "pair",
-      unconfirmed: true,
-      note: "Concealed soft-close drawer runners (pair). DEMO value until Dafna sends its hardware list (D-9).",
-      use: "legacy",
-      slideMount: "under"
-    },
-    {
-      id: "hinge_strax",
-      kind: "hinge",
-      brand: "Strax",
-      nameKey: "hw.hinge_strax",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      note: "Cup hinge 35 mm. DEMO value until Dafna sends its hardware list (D-9).",
-      use: "legacy"
-    },
-    {
-      id: "hinge_hettich_sensys",
-      kind: "hinge",
-      brand: "Hettich",
-      nameKey: "hw.hinge_hettich_sensys",
-      softClose: true,
-      unit: "pcs",
-      unconfirmed: true,
-      note: "Cup hinge with integrated soft close. DEMO value until Dafna sends its hardware list (D-9).",
-      use: "legacy"
-    },
-    {
-      id: "castor_standard",
-      kind: "castor",
-      brand: "Standard",
-      nameKey: "hw.castor_standard",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      note: "Office pedestal castor. DEMO value until Dafna sends its hardware list (D-9).",
-      use: "kiosk"
-    },
-    {
-      id: "lift_frame_2leg",
-      kind: "lift_frame",
-      brand: "Standard",
-      nameKey: "hw.lift_frame_2leg",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      note: "Electric 2-leg sit-stand desk frame. DEMO value until Dafna sends its hardware list (D-9).",
-      use: "kiosk"
-    },
-    {
-      id: "rail_oval_25",
-      kind: "rail",
-      brand: "Standard",
-      nameKey: "hw.rail_oval_25",
-      softClose: false,
-      unit: "m",
-      unconfirmed: true,
-      note: "Wardrobe hanging rail (per metre). DEMO value until Dafna sends its hardware list (D-9).",
-      use: "kiosk"
-    },
-    {
-      id: "rail_holder",
-      kind: "rail_holder",
-      brand: "Standard",
-      nameKey: "hw.rail_holder",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      note: "Rail end holder (2 per rail). DEMO value until Dafna sends its hardware list (D-9).",
-      use: "kiosk"
-    },
-    {
-      id: "hinge_samet_master_0",
-      kind: "hinge",
-      brand: "Samet",
-      nameKey: "Samet Master 0 mm",
-      model: "Master 0 mm",
-      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 0MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 0MM 48AX NI",
-      softClose: true,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.944,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Full overlay (door on an outer side panel)."
-    },
-    {
-      id: "hinge_samet_master_18",
-      kind: "hinge",
-      brand: "Samet",
-      nameKey: "Samet Master 18 mm",
-      model: "Master 18 mm",
-      erpName: "\u041F\u0435\u0442\u043B\u044F Master \u0441\u043E \u0432\u0441\u0442\u0440\u043E\u0435\u043D\u043D\u044B\u043C \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 18MM 48 \u043C\u043C/MASTER SOFT CLOSE HINGE 18MM 48AX NI",
-      softClose: true,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.943,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Inset (vkladnoy) door."
-    },
-    {
-      id: "hinge_samet_master_8",
-      kind: "hinge",
-      brand: "Samet",
-      nameKey: "Samet Master 8 mm",
-      model: "Master 8 mm",
-      erpName: "",
-      softClose: true,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Half overlay (door on a partition). NOT in the stock report - Dafna to confirm which hinge it uses; priced as the 0 mm hinge meanwhile."
-    },
-    {
-      id: "plate_samet_5",
-      kind: "hinge_plate",
-      brand: "Samet",
-      nameKey: "Samet Montaj planka 5 mm",
-      model: "Montaj planka 5 mm",
-      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER/IMPRO/INVO 3D 5\u043C\u043C/5MM ADJUSTABLE MOUNTING PLATE",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.16,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). One per hinge (which plate per hinge: Dafna to confirm)."
-    },
-    {
-      id: "plate_samet_7",
-      kind: "hinge_plate",
-      brand: "Samet",
-      nameKey: "Samet Montaj planka 7 mm",
-      model: "Montaj planka 7 mm",
-      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C/7MM ADJUSTABLE MOUNTING PLATE",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.18,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "plate_samet_euro_5",
-      kind: "hinge_plate",
-      brand: "Samet",
-      nameKey: "Samet Montaj planka EURO 5 mm",
-      model: "Montaj planka EURO 5 mm",
-      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 5 \u043C\u043C 6,3x14/5MM ADJUSTABLE MOUNTING PLATE EURO",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.223,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "plate_samet_euro_7",
-      kind: "hinge_plate",
-      brand: "Samet",
-      nameKey: "Samet Montaj planka EURO 7 mm",
-      model: "Montaj planka EURO 7 mm",
-      erpName: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430 \u0434\u043B\u044F MASTER / IMPRO / INVO 3D 7 \u043C\u043C 6,3x14/7MM ADJUSTABLE MOUNTING PLATE EURO",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.244,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "slide_samet_so_ball",
-      kind: "slide",
-      brand: "Camet",
-      nameKey: "Camet SO Class",
-      model: "SO Class",
-      erpName: "\u0428\u0430\u0440\u0438\u043A. \u043D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED 46-300\u2026450",
-      softClose: false,
-      unit: "pair",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 4.45,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
-      slideMount: "side"
-    },
-    {
-      id: "slide_samet_so_soft",
-      kind: "slide",
-      brand: "Camet",
-      nameKey: "Camet SO Class Soft Close",
-      model: "SO Class Soft Close",
-      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 SO CLASS/ZINC COATED SOFT CLOSE 46-300\u2026450",
-      softClose: true,
-      unit: "pair",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 6.56,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Ball bearing with soft close, 300-450 mm (cost of the 400 mm pair). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
-      slideMount: "side"
-    },
-    {
-      id: "slide_samet_smart",
-      kind: "slide",
-      brand: "Camet",
-      nameKey: "Camet Smart Slide",
-      model: "Smart Slide",
-      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F \u043F\u043E\u043B\u043D\u043E\u0433\u043E \u0432\u044B\u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F Smart Slide \u0441 \u0434\u043E\u0432\u043E\u0434\u0447\u0438\u043A\u043E\u043C 350/400\u043C\u043C/SMSLD FULL OILB FULL EXTENSION SY",
-      softClose: true,
-      unit: "pair",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 11.288,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, full extension, soft close, 350 / 400 mm; with the SmartLock left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
-      slideMount: "under"
-    },
-    {
-      id: "slide_samet_slidea",
-      kind: "slide",
-      brand: "Camet",
-      nameKey: "Camet Slidea",
-      model: "Slidea",
-      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F LOCK FIX (18 \u043C\u043C) Slidea 450 \u043C\u043C/SLIDEA 450 MM SINGLE EXTENSION SOFT CLOSE LOCK-FIX 18MM",
-      softClose: true,
-      unit: "pair",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 4.663,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Hidden, single extension, soft close, 435 / 450 mm; with the LOCK FIX left + right per drawer. D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
-      slideMount: "under"
-    },
-    {
-      id: "slide_samet_slidea_pin",
-      kind: "slide",
-      brand: "Camet",
-      nameKey: "Camet Slidea Pin Fix 435",
-      model: "Slidea Pin Fix 435",
-      erpName: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0430\u044F PIN FIX (18 \u043C\u043C) Slidea 435 \u043C\u043C/SLIDEA 435 MM SINGLE EXTENSION SOFT CLOSE PIN-FIX 18MM",
-      softClose: true,
-      unit: "pair",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 4.765,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`,
-      slideMount: "under"
-    },
-    {
-      id: "smartlock_left",
-      kind: "slide_lock",
-      brand: "Camet",
-      nameKey: "Camet SmartLock chap",
-      model: "SmartLock chap",
-      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043B\u0435\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, LEFT (120)",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.47,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
-    },
-    {
-      id: "smartlock_right",
-      kind: "slide_lock",
-      brand: "Camet",
-      nameKey: "Camet SmartLock o'ng",
-      model: "SmartLock o'ng",
-      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F SmartLock, \u043F\u0440\u0430\u0432\u0430\u044F/SMARTSLIDE NEW LOCK, RIGHT (120)",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.47,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
-    },
-    {
-      id: "slidea_lock_left",
-      kind: "slide_lock",
-      brand: "Camet",
-      nameKey: "Camet Lock Fix chap",
-      model: "Lock Fix chap",
-      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043B\u0435\u0432\u0430\u044F/SLIDEA LOCK L",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.355,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
-    },
-    {
-      id: "slidea_lock_right",
-      kind: "slide_lock",
-      brand: "Camet",
-      nameKey: "Camet Lock Fix o'ng",
-      model: "Lock Fix o'ng",
-      erpName: "\u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F \u0441 \u0444\u0438\u043A\u0441\u0430\u0442\u043E\u0440\u0430\u043C\u0438 LOCK FIX, \u043F\u0440\u0430\u0432\u0430\u044F/SLIDEA LOCK R",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "kiosk",
-      costUsd: 0.355,
-      note: `D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). D-29: the slides are the Camet brand (founder 2026-11-24); ids keep "samet" (stored applications).`
-    },
-    {
-      id: "sliding_samet_smt75_roller",
-      kind: "sliding",
-      brand: "Samet",
-      nameKey: "Samet SMT 75 T mexanizm (1 eshik)",
-      model: "SMT 75 T mexanizm (1 eshik)",
-      erpName: "SMT 75 T \u0420\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C/75 KG ADJUSTABLE SLIDING DOOR SYSTEM SINGLE ROLLER",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 3.81,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "sliding_samet_rail_3m",
-      kind: "sliding",
-      brand: "Samet",
-      nameKey: "Samet Alyumin profil 3 m (75 kg)",
-      model: "Alyumin profil 3 m (75 kg)",
-      erpName: "75 \u043A\u0433 - \u041D\u0438\u0436\u043D\u0438\u0439 \u0445\u043E\u0434\u043E\u0432\u043E\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C \u0438\u0437 \u0430\u043B\u044E\u043C\u0438\u043D\u0438\u044F 10-12 3 M/75 KG ALU SINGLE LOWER/UPPER RAIL 10-12\xB5 3M",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 2.1,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_jetfix_34",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet JetFix 34 mm \xD88",
-      model: "JetFix 34 mm \xD88",
-      erpName: "JetFix, \u0434\u044E\u0431\u0435\u043B\u044C+\u043C\u0443\u0444\u0442\u0430 \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \xD88X11, \u0434\u043B\u0438\u043D\u043E\u0439 34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0446\u0438\u043D\u043A/Jetfix 34 mm \xD88 X11 + Bolt",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.042,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_samfix_bolt_zinc",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet SamFix bolt M6x34 (sink)",
-      model: "SamFix bolt M6x34 (sink)",
-      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C, \u0426\u0438\u043D\u043A/Sam-Fix Bolt M6X34 mm Milled ZINC",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.034,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_samfix_bolt",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet SamFix bolt M6x34",
-      model: "SamFix bolt M6x34",
-      erpName: "SamFix, \u0434\u044E\u0431\u0435\u043B\u044C \u0441 \u0440\u0435\u0437\u044C\u0431\u043E\u0439 \u0434\u043B\u044F \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439 M6X34 \u043C\u043C, \u0441\u0442\u0430\u043B\u044C,/Sam-Fix Bolt M6X34 mm Milled Not Plated",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.026,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_samfix_sleeve_10",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet SamFix plastik mufta \xD810x10",
-      model: "SamFix plastik mufta \xD810x10",
-      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD810x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X10X10 PLS. CH",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.012,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_samfix_sleeve_8",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet SamFix plastik mufta \xD88x10",
-      model: "SamFix plastik mufta \xD88x10",
-      erpName: "SamFix, \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u0430\u044F \u043C\u0443\u0444\u0442\u0430 \xD88x10 \u043C\u043C \u043F\u043E\u0434 \u0440\u0435\u0437\u044C\u0431\u0443 M6 (\u0432 \u043B\u0435\u043D\u0442\u0435)/SAM-FIX CHANNELED DIA M6 X 8 X 10 PLS. CH",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.011,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_samfix_cam",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet SamFix ekssentrik \xD815x12",
-      model: "SamFix ekssentrik \xD815x12",
-      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, /SAM-FIX CAM DIA 15 x 12",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.057,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_samet_samfix_cam_zinc",
-      kind: "connector",
-      brand: "Samet",
-      nameKey: "Samet SamFix ekssentrik \xD815x12 (sink)",
-      model: "SamFix ekssentrik \xD815x12 (sink)",
-      erpName: "SamFix, \u044D\u043A\u0441\u0446\u0435\u043D\u0442\u0440\u0438\u043A\u043E\u0432\u0430\u044F \u0441\u0442\u044F\u0436\u043A\u0430, \xD815x12, \u0446\u0438\u043D\u043A/SAM-FIX CAM DIA 15 x 12 ZINC",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.064,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "conn_mesan_dowel_m6",
-      kind: "connector",
-      brand: "Mesan",
-      nameKey: "Mesan Plastik dyubel M6 10x10",
-      model: "Plastik dyubel M6 10x10",
-      erpName: "\u0414\u044E\u0431\u0435\u043B\u044C \u043F\u043B\u0430\u0441\u0442\u0438\u043A\u043E\u0432\u044B\u0439 \u041C6 10x10\u043C\u043C",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 0.02,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23)."
-    },
-    {
-      id: "screw_confirmat_6_2x50",
-      kind: "screw",
-      brand: "",
-      nameKey: "Konfirmat 6,2x50",
-      model: "Konfirmat 6,2x50",
-      erpName: "\u0412\u0438\u043D\u0442 \u043A\u043E\u043D\u0444\u0438\u0440\u043C\u0430\u0442 6,2x50\u043C\u043C \u0446\u0438\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 2.753,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
-    },
-    {
-      id: "screw_4x16",
-      kind: "screw",
-      brand: "",
-      nameKey: "Mebel samorezi 4x16",
-      model: "Mebel samorezi 4x16",
-      erpName: "\u0421\u0430\u043C\u043E\u0440\u0435\u0437 \u043C\u0435\u0431\u0435\u043B\u044C\u043D\u044B\u0439 4x16\u043C\u043C \u0446\u044B\u043D\u043A\u043E\u0432\u044B\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 3.795,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
-    },
-    {
-      id: "screw_3_5x30",
-      kind: "screw",
-      brand: "",
-      nameKey: "Shurup 3,5x30",
-      model: "Shurup 3,5x30",
-      erpName: "\u0428\u0443\u0440\u0443\u043F\u044B \u0434\u043B\u044F \u043A\u0440\u0435\u043F\u043B\u0435\u043D\u0438\u044F 3,5x30\u043C\u043C \u0424\u043E\u0441\u0444\u0430\u0442\u043D\u043E\u0435 \u043F\u043E\u043A\u0440\u044B\u0442\u044B\u0435",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: false,
-      use: "production",
-      costUsd: 2.38,
-      note: "D-28: Dafna's stock report (Furniture.docx, founder 2026-11-23). Cost as in the report (probably per pack) - Dafna to confirm the unit."
-    },
-    {
-      id: "foot_bingo_20",
-      kind: "foot",
-      brand: "",
-      nameKey: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
-      model: "\u0411\u0438\u043D\u0433\u043E 2 \u0441\u043C (FN004)",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
-    },
-    {
-      id: "glide_white_5",
-      kind: "foot",
-      brand: "",
-      nameKey: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
-      model: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A \u0431\u0435\u043B\u044B\u0439 5 \u043C\u043C",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
-    },
-    {
-      id: "handle_rim_160",
-      kind: "handle",
-      brand: "",
-      nameKey: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
-      model: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160 \u043C\u043C (FR014)",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: `ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C" (12, 13: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C" FR014); one handle until the office says otherwise.`
-    },
-    {
-      id: "hanger_pullout_350",
-      kind: "hanger",
-      brand: "",
-      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
-      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 350 \u043C\u043C (FSH001)",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
-    },
-    {
-      id: "hanger_pullout_400",
-      kind: "hanger",
-      brand: "",
-      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 400 \u043C\u043C",
-      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 400 \u043C\u043C",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 400 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
-    },
-    {
-      id: "hanger_pullout_450",
-      kind: "hanger",
-      brand: "",
-      nameKey: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 450 \u043C\u043C",
-      model: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0433\u0430\u0440\u0434\u0435\u0440\u043E\u0431\u043D\u0430\u044F 450 \u043C\u043C",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "kiosk",
-      note: "Founder 2026-12-05: the pull-out hanger follows the depth (40 / 45 / 50 cm: 350 / 400 / 450 mm); 450 mm is not in Dafna's drawings - the office links its 1C article on the manager page."
-    },
-    {
-      id: "shelf_pin_kp003",
-      kind: "shelf_pin",
-      brand: "",
-      nameKey: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
-      model: "\u041F\u043E\u043B\u043A\u043E\u0434\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C (KP003)",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "production",
-      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
-    },
-    {
-      id: "dowel_wood_8x40",
-      kind: "dowel",
-      brand: "",
-      nameKey: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
-      model: "\u0428\u043A\u0430\u043D\u0442 8\xD740",
-      softClose: false,
-      unit: "pcs",
-      unconfirmed: true,
-      use: "production",
-      note: "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page."
-    }
-  ],
-  brands: {
-    slide: {
-      strax: "slide_strax_ball",
-      hettich: "slide_hettich_quadro",
-      samet_ball: "slide_samet_so_ball",
-      samet_soft: "slide_samet_so_soft",
-      samet_smart: "slide_samet_smart",
-      samet_slidea: "slide_samet_slidea"
-    },
-    hinge: {
-      strax: "hinge_strax",
-      hettich: "hinge_hettich_sensys",
-      samet: "hinge_samet_master_0"
-    }
-  },
-  hingeRule: [
-    {
-      maxDoorHeightMm: 900,
-      count: 2
-    },
-    {
-      maxDoorHeightMm: 1600,
-      count: 3
-    },
-    {
-      maxDoorHeightMm: 2e3,
-      count: 4
-    },
-    {
-      maxDoorHeightMm: 2600,
-      count: 5
-    }
-  ],
-  hingeRuleNote: "Hinges per leaf by height (fitting makers' usual table: <=900: 2, <=1600: 3, <=2000: 4, <=2600: 5). D-15: the count is the larger of the height rule and the weight rule.",
-  hingeWeightRule: [
-    {
-      maxDoorWeightKg: 6,
-      count: 2
-    },
-    {
-      maxDoorWeightKg: 12,
-      count: 3
-    },
-    {
-      maxDoorWeightKg: 17,
-      count: 4
-    },
-    {
-      maxDoorWeightKg: 22,
-      count: 5
-    }
-  ],
-  hingeWeightRuleNote: "D-15: hinges by door weight (handles included). Blum: 4-6 kg -> 2 hinges, 6-12 kg -> 3 (blum.com 'Number of hinges'); 17 / 22 kg steps follow the usual maker diagrams; Hettich Sensys: max. 22 kg door weight per hinge family table. A guide only - Dafna to confirm.",
-  hingeExtraAboveWidthMm: 600,
-  hingeExtraNote: "Blum: the weight values apply to doors up to 600 mm wide; wider (up to 650 mm) need one more hinge.",
-  boardDensityKgM3: {
-    ldsp: 680,
-    mdf: 760,
-    hdf: 850,
-    metal: 7850
-  },
-  boardDensityNote: "Assumed board densities for the door weight (chipboard ~650-700, MDF ~750-800 kg/m3); unconfirmed until Dafna's supplier data.",
-  hingeByMount: {
-    samet: {
-      full_overlay: "hinge_samet_master_0",
-      half_overlay: "hinge_samet_master_8",
-      inset: "hinge_samet_master_18"
-    }
-  },
-  hingePlate: {
-    samet: "plate_samet_5"
-  },
-  slideExtras: {
-    samet_smart: ["smartlock_left", "smartlock_right"],
-    samet_slidea: ["slidea_lock_left", "slidea_lock_right"]
-  },
-  hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
-};
-
-// ../../packages/engine/catalog/pricelist.demo.json
-var pricelist_demo_default = {
-  priceListVersion: "demo-2026-11",
-  currency: "UZS",
-  demo: true,
-  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm.",
-  boardPerM2: {
-    ldsp: 95e3,
-    mdf: 21e4,
-    hdf: 3e4
-  },
-  boardPerM2ByThickness: {
-    "22": 14e4,
-    "25": 155e3
-  },
-  boardPerM2ById: {},
-  edgePerM: 3500,
-  hardware: {
-    slide_strax_ball: 45e3,
-    slide_hettich_quadro: 18e4,
-    hinge_strax: 12e3,
-    hinge_hettich_sensys: 55e3,
-    castor_standard: 2e4,
-    lift_frame_2leg: 24e5,
-    rail_oval_25: 3e4,
-    rail_holder: 8e3,
-    hinge_samet_master_0: 12200,
-    hinge_samet_master_18: 12200,
-    hinge_samet_master_8: 12200,
-    plate_samet_5: 2100,
-    plate_samet_7: 2300,
-    plate_samet_euro_5: 2900,
-    plate_samet_euro_7: 3100,
-    slide_samet_so_ball: 57400,
-    slide_samet_so_soft: 84600,
-    slide_samet_smart: 145600,
-    slide_samet_slidea: 60200,
-    slide_samet_slidea_pin: 61500,
-    smartlock_left: 6100,
-    smartlock_right: 6100,
-    slidea_lock_left: 4600,
-    slidea_lock_right: 4600,
-    sliding_samet_smt75_roller: 49100,
-    sliding_samet_rail_3m: 27100,
-    conn_samet_jetfix_34: 500,
-    conn_samet_samfix_bolt_zinc: 400,
-    conn_samet_samfix_bolt: 300,
-    conn_samet_samfix_sleeve_10: 200,
-    conn_samet_samfix_sleeve_8: 100,
-    conn_samet_samfix_cam: 700,
-    conn_samet_samfix_cam_zinc: 800,
-    conn_mesan_dowel_m6: 300,
-    screw_confirmat_6_2x50: 35500,
-    screw_4x16: 49e3,
-    screw_3_5x30: 30700,
-    foot_bingo_20: 3e3,
-    glide_white_5: 1e3,
-    handle_rim_160: 15e3,
-    hanger_pullout_350: 6e4,
-    hanger_pullout_400: 65e3,
-    hanger_pullout_450: 7e4,
-    shelf_pin_kp003: 300,
-    dowel_wood_8x40: 200
-  },
-  laborPerM2: 35e3,
-  wasteFactor: 1.15,
-  markupPct: 25,
-  roundTo: 1e3,
-  usdRate: 12900
-};
-
-// ../../packages/engine/src/collections.ts
-var current = {};
-function setCollections(c) {
-  current = c ?? {};
-}
-function collectionOf(template) {
-  return template.bazis ? current[template.bazis.family] : void 0;
-}
-function collectionHardware(template, hardware) {
-  const map = collectionOf(template)?.hardware;
-  if (!map) return hardware;
-  return hardware.map((h) => ({ ...h, ref: map[h.ref] ?? h.ref }));
-}
-
-// ../../packages/engine/src/nesting.ts
-var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
-var DEFAULT_KERF_MM = 4;
-var DEFAULT_TRIM_MM = 10;
-var r3 = (v) => Math.round(v * 1e3) / 1e3;
-function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
-  const W = sheet.lengthMm - 2 * trimMm + kerfMm;
-  const H = sheet.widthMm - 2 * trimMm + kerfMm;
-  const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
-  const tooLarge = [];
-  const todo = parts.filter((p) => {
-    const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
-    if (!ok) tooLarge.push(p.id);
-    return ok;
-  }).sort(
-    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
-  );
-  const sheets = [];
-  for (const p of todo) {
-    const ways = [[p.lengthMm, p.widthMm, false]];
-    if (p.turn && p.lengthMm !== p.widthMm) ways.push([p.widthMm, p.lengthMm, true]);
-    let best = null;
-    for (let s2 = 0; s2 < sheets.length && best === null; s2++) {
-      const free = sheets[s2].free;
-      for (let f2 = 0; f2 < free.length; f2++) {
-        const fr2 = free[f2];
-        for (const [l2, w2, turned2] of ways) {
-          if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
-          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
-          if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
-        }
-      }
-    }
-    if (best === null) {
-      sheets.push({ free: [{ x: 0, y: 0, w: W, h: H }], placed: [] });
-      const [l2, w2, turned2] = ways.find(([l3, w3]) => l3 + kerfMm <= W && w3 + kerfMm <= H) ?? ways[0];
-      best = { s: sheets.length - 1, f: 0, l: l2, w: w2, turned: turned2, score: 0 };
-    }
-    const { s, f, l, w, turned } = best;
-    const sh = sheets[s];
-    const fr = sh.free[f];
-    sh.placed.push({ id: p.id, x: fr.x, y: fr.y, lengthMm: l, widthMm: w, turned });
-    const cl = l + kerfMm;
-    const cw = w + kerfMm;
-    const right = fr.w - cl;
-    const top = fr.h - cw;
-    const pieces = right < top ? [
-      { x: fr.x + cl, y: fr.y, w: right, h: cw },
-      { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
-    ] : [
-      { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
-      { x: fr.x, y: fr.y + cw, w: cl, h: top }
-    ];
-    sh.free.splice(f, 1, ...pieces.filter((r) => r.w > kerfMm && r.h > kerfMm));
-  }
-  const area = (ps) => ps.reduce((a, p) => a + p.lengthMm * p.widthMm, 0) / 1e6;
-  const sheetM2 = sheet.lengthMm * sheet.widthMm / 1e6;
-  const partsAreaM2 = sheets.reduce((a, s) => a + area(s.placed), 0);
-  const sheetsAreaM2 = sheets.length * sheetM2;
-  return {
-    sheet,
-    sheets: sheets.map((s) => s.placed),
-    tooLarge,
-    partsAreaM2: r3(partsAreaM2),
-    sheetsAreaM2: r3(sheetsAreaM2),
-    utilization: sheetsAreaM2 > 0 ? r3(partsAreaM2 / sheetsAreaM2) : 0,
-    lastSheetUse: sheets.length ? r3(area(sheets.at(-1).placed) / sheetM2) : 0
-  };
-}
-function panelPart(p, catalog = allMaterials) {
-  const m = getMaterial(catalog, p.material);
-  const plain = !p.grainDirection || m?.group === "plain" || m?.kind === "hdf";
-  return p.grainDirection === "width" && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
-}
-function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterials) {
-  const by = /* @__PURE__ */ new Map();
-  for (const p of result.panels) {
-    if (p.role === "frame") continue;
-    const list = by.get(p.material) ?? [];
-    list.push(panelPart(p, catalog));
-    by.set(p.material, list);
-  }
-  return [...by].map(([material, parts]) => ({
-    material,
-    nest: nestParts(parts, sheetOf(material))
-  }));
-}
-var r4 = (v) => Math.round(v * 1e4) / 1e4;
-function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
-  const alone = pieces.map((p) => nestBoards(p.result, sheetOf, p.catalog));
-  const parts = /* @__PURE__ */ new Map();
-  pieces.forEach((p, i) => {
-    for (let c = 0; c < p.quantity; c++)
-      for (const panel of p.result.panels) {
-        if (panel.role === "frame") continue;
-        const part2 = panelPart(panel, p.catalog);
-        const list = parts.get(panel.material) ?? [];
-        list.push({ ...part2, id: `${i + 1}.${c + 1}/${part2.id}` });
-        parts.set(panel.material, list);
-      }
-  });
-  const own = (i, material) => alone[i].find((b) => b.material === material)?.nest;
-  const boards = [...parts].map(([material, list]) => {
-    const nest = nestParts(list, sheetOf(material));
-    const apart = pieces.reduce(
-      (n3, p, i) => n3 + p.quantity * (own(i, material)?.sheets.length ?? 0),
-      0
-    );
-    const sheets = Math.min(nest.sheets.length, apart);
-    const sheetM2 = nest.sheet.lengthMm * nest.sheet.widthMm / 1e6;
-    const utilization = sheets > 0 ? r3(nest.partsAreaM2 / (sheets * sheetM2)) : 0;
-    return { material, sheets, apart, utilization, nest };
-  });
-  const wasteOf = (n3) => {
-    const sheetM2 = n3.sheet.lengthMm * n3.sheet.widthMm / 1e6;
-    return Math.max(0, n3.sheets.length - n3.partsAreaM2 / sheetM2);
-  };
-  const shares = pieces.map(
-    (_, i) => Object.fromEntries(
-      alone[i].map(({ material, nest }) => {
-        const board = boards.find((b) => b.material === material);
-        const totalWaste = pieces.reduce((s, p, j) => {
-          const n3 = own(j, material);
-          return s + (n3 ? p.quantity * wasteOf(n3) : 0);
-        }, 0);
-        const saving = board.apart - board.sheets;
-        const share = totalWaste > 0 ? nest.sheets.length - wasteOf(nest) * saving / totalWaste : nest.sheets.length;
-        return [material, r4(share)];
-      })
-    )
-  );
-  return {
-    boards,
-    shares,
-    alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
-  };
-}
-
-// ../../packages/engine/src/bom.ts
-var hardwareV1 = hardware_v1_default;
-var priceListDemo = pricelist_demo_default;
-var r32 = (v) => Math.round(v * 1e3) / 1e3;
-function hingeCount(heightMm, hw = hardwareV1) {
-  const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
-  return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
-}
-function doorWeightKg(p, hw = hardwareV1) {
-  const kind = getMaterial(allMaterials, p.material)?.kind ?? "ldsp";
-  const density = hw.boardDensityKgM3?.[kind] ?? 700;
-  return p.lengthMm * p.widthMm * p.thicknessMm * density / 1e9;
-}
-function hingesForDoor(p, hw = hardwareV1) {
-  const byHeight = hingeCount(p.widthMm, hw);
-  const rule = hw.hingeWeightRule;
-  if (!rule || rule.length === 0) return byHeight;
-  const kg = doorWeightKg(p, hw);
-  const byWeight = rule.find((r) => kg <= r.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
-  const extra = hw.hingeExtraAboveWidthMm !== void 0 && p.lengthMm > hw.hingeExtraAboveWidthMm ? 1 : 0;
-  return Math.max(byHeight, byWeight) + extra;
-}
-function computeBom(template, params, result, hw = hardwareV1) {
-  const boards = /* @__PURE__ */ new Map();
-  const edges = /* @__PURE__ */ new Map();
-  const hardware = /* @__PURE__ */ new Map();
-  const addHw = (id, n3) => {
-    if (id && n3 > 0) hardware.set(id, (hardware.get(id) ?? 0) + n3);
-  };
-  for (const p of result.panels) {
-    if (p.role === "frame") continue;
-    boards.set(p.material, (boards.get(p.material) ?? 0) + p.lengthMm * p.widthMm / 1e6);
-    const along = { front: p.lengthMm, back: p.lengthMm, left: p.widthMm, right: p.widthMm };
-    for (const side of ["front", "back", "left", "right"]) {
-      const band = p.edges[side].bandId;
-      if (band) edges.set(band, (edges.get(band) ?? 0) + along[side] / 1e3);
-    }
-  }
-  if (result.hardware) {
-    for (const h of collectionHardware(template, result.hardware))
-      if (hw.items.find((i) => i.id === h.ref)?.use !== "production") addHw(h.ref, h.qty);
-  } else {
-    ruleHardware(template, params, result, hw, addHw, hardware);
-  }
-  const unitOf = (id) => hw.items.find((i) => i.id === id)?.unit ?? "pcs";
-  return [
-    ...[...boards].map(([ref, qty]) => ({
-      kind: "board",
-      ref,
-      qty: r32(qty),
-      unit: "m2"
-    })),
-    ...[...edges].map(([ref, qty]) => ({
-      kind: "edge",
-      ref,
-      qty: r32(qty),
-      unit: "m"
-    })),
-    ...[...hardware].map(([ref, qty]) => ({
-      kind: "hardware",
-      ref,
-      qty,
-      unit: unitOf(ref)
-    }))
-  ];
-}
-function ruleHardware(template, params, result, hw, addHw, hardware) {
-  const brand = (kind, key) => hw.brands[kind]?.[String(params[key] ?? "strax")] ?? hw.brands[kind]?.strax;
-  const hingeKey = String(params.hingeBrand ?? "strax");
-  const byMount = hw.hingeByMount?.[hingeKey];
-  for (const d of result.panels.filter((p) => p.role === "door")) {
-    const n3 = hingesForDoor(d, hw);
-    addHw(
-      byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : brand("hinge", "hingeBrand"),
-      n3
-    );
-    addHw(hw.hingePlate?.[hingeKey], n3);
-  }
-  const drawers = result.panels.filter((p) => p.role === "drawer_front").length;
-  addHw(brand("slide", "slideBrand"), drawers);
-  for (const extra of hw.slideExtras?.[String(params.slideBrand ?? "")] ?? [])
-    addHw(extra, drawers);
-  const railM = result.rails.reduce((m, r) => m + r.lengthMm / 1e3, 0);
-  if (railM > 0) {
-    hardware.set("rail_oval_25", r32(railM));
-    addHw("rail_holder", 2 * result.rails.length);
-  }
-  addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
-  if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
-}
-function boardPrice(id, catalog, list) {
-  const sheet = list.boardSheets?.[id];
-  if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
-    return sheet.price / (sheet.lengthMm * sheet.widthMm / 1e6);
-  if (list.boardPerM2ById[id] !== void 0) return list.boardPerM2ById[id];
-  const m = getMaterial(catalog, id);
-  if (!m) return void 0;
-  return list.boardPerM2ByThickness[String(m.thicknessMm)] ?? list.boardPerM2[m.kind];
-}
-function sheetSizeOf(id, list) {
-  const s = list.boardSheets?.[id];
-  return s && s.lengthMm > 0 && s.widthMm > 0 ? { lengthMm: s.lengthMm, widthMm: s.widthMm } : DEFAULT_SHEET;
-}
-function sheetCounts(result, list, catalog = allMaterials) {
-  return Object.fromEntries(
-    nestBoards(result, (id) => sheetSizeOf(id, list), catalog).map((b) => [
-      b.material,
-      b.nest.sheets.length
-    ])
-  );
-}
-function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
-  const missing = [];
-  const lines = bom.map((l) => {
-    if (l.kind === "board" && list.boardBilling === "sheets" && sheets?.[l.ref] !== void 0) {
-      const perM2 = boardPrice(l.ref, catalog, list);
-      if (perM2 === void 0) missing.push(l.ref);
-      const size = sheetSizeOf(l.ref, list);
-      const sheetPrice = list.boardSheets?.[l.ref]?.price || (perM2 ?? 0) * size.lengthMm * size.widthMm / 1e6;
-      const n3 = sheets[l.ref];
-      return {
-        ...l,
-        sheets: n3,
-        unitPrice: Math.round(sheetPrice),
-        cost: Math.round(n3 * sheetPrice)
-      };
-    }
-    const unitPrice = l.kind === "board" ? boardPrice(l.ref, catalog, list) : l.kind === "edge" ? list.edgePerM : list.hardware[l.ref];
-    if (unitPrice === void 0) missing.push(l.ref);
-    const qty = l.kind === "board" ? l.qty * list.wasteFactor : l.qty;
-    return {
-      ...l,
-      unitPrice: Math.round(unitPrice ?? 0),
-      cost: Math.round(qty * (unitPrice ?? 0))
-    };
-  });
-  const sum = (k) => lines.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
-  const area = bom.filter((l) => l.kind === "board").reduce((s, l) => s + l.qty, 0);
-  const boards = sum("board");
-  const edges = sum("edge");
-  const hardware = sum("hardware");
-  const labor = Math.round(area * list.laborPerM2);
-  const assembly = productType ? list.assembly?.[productType] ?? 0 : 0;
-  const edgeM = bom.filter((l) => l.kind === "edge").reduce((s, l) => s + l.qty, 0);
-  const applies = (sv) => sv.products.length === 0 || productType !== void 0 && sv.products.includes(productType);
-  const services = [];
-  for (const sv of (list.services ?? []).filter(
-    (x) => applies(x) && x.basis !== "pct" && x.basis !== "manual_m"
-  )) {
-    const qty = sv.basis === "m2" ? area : sv.basis === "edge_m" ? edgeM : 1;
-    services.push({ id: sv.id, name: sv.name, cost: Math.round(qty * sv.price) });
-  }
-  const base2 = boards + edges + hardware + labor + assembly + services.reduce((s, x) => s + x.cost, 0);
-  for (const sv of (list.services ?? []).filter((x) => applies(x) && x.basis === "pct"))
-    services.push({ id: sv.id, name: sv.name, cost: Math.round(base2 * sv.price / 100) });
-  const servicesTotal = services.reduce((s, x) => s + x.cost, 0);
-  const subtotal = boards + edges + hardware + labor + assembly + servicesTotal;
-  const markup = Math.round(subtotal * list.markupPct / 100);
-  const total = Math.round((subtotal + markup) / list.roundTo) * list.roundTo;
-  return {
-    priceListVersion: list.priceListVersion,
-    currency: list.currency,
-    demo: list.demo,
-    lines,
-    boards,
-    edges,
-    hardware,
-    labor,
-    assembly,
-    services,
-    servicesTotal,
-    subtotal,
-    markup,
-    total,
-    missing
-  };
-}
-
-// ../../packages/engine/src/bazisParam.ts
-var BAZIS_PARAM_GENERATOR = "bazis-param-v4";
-var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
-function fieldsOf(p) {
-  const [rx, ry, rz] = p.rotation;
-  if (rx === 0 && ry === 0 && rz === 0) return ["lengthMm", "thicknessMm", "widthMm"];
-  if (rx === 0 && ry === 0 && rz === 90) return ["thicknessMm", "lengthMm", "widthMm"];
-  if (rx === 90 && ry === 0 && rz === 0) return ["lengthMm", "widthMm", "thicknessMm"];
-  return null;
-}
-var scale = 1e3;
-var exact = true;
-var v3 = false;
-var v4 = false;
-var r1 = (v) => Math.round(v * scale) / scale;
-function extent(p, axis) {
-  const f = fieldsOf(p);
-  const size = f ? p[f[axis]] : 0;
-  const c = p.position[axis];
-  return [c - size / 2, c + size / 2];
-}
-function setExtent(p, axis, lo, hi) {
-  const f = fieldsOf(p);
-  if (f) p[f[axis]] = r1(hi - lo);
-  p.position[axis] = r1((lo + hi) / 2);
-}
-function stretch(panels, axis, cuts) {
-  const shift = (x) => cuts.reduce((s, c) => s + (c.at < x ? c.d : 0), 0);
-  for (const p of panels) {
-    const f = fieldsOf(p);
-    const [lo, hi] = extent(p, axis);
-    if (!f || f[axis] === "thicknessMm") {
-      p.position[axis] = r1(p.position[axis] + shift((lo + hi) / 2));
-      continue;
-    }
-    setExtent(p, axis, lo + shift(lo), hi + shift(hi));
-  }
-}
-var copy2 = (p) => JSON.parse(JSON.stringify(p));
-function migrateV1(input) {
-  const raw = input !== null && typeof input === "object" ? { ...input } : {};
-  const m = typeof raw.size === "string" ? /^(\d+)x(\d+)x(\d+)$/.exec(raw.size) : null;
-  if (m && raw.width === void 0) {
-    raw.width = Number(m[1]);
-    raw.height = Number(m[2]);
-    raw.depth = Number(m[3]);
-    delete raw.size;
-  }
-  if (raw.decor === "kashemir") raw.decor = KASHEMIR_BOARD;
-  return raw;
-}
-function prototypeFor(sizes, w, h, d) {
-  const away = (s) => Math.abs(s.widthMm - w) + Math.abs(s.heightMm - h) + Math.abs(s.depthMm - d);
-  return [...sizes].sort((a, b) => away(a) - away(b))[0];
-}
-var DRAWER_ID = /^(.+-drawer-)(\d+)(-.+)$/;
-var drawerNo = (p) => Number(DRAWER_ID.exec(p.id)?.[2] ?? 0);
-function wanted(template, params) {
-  const sizes = template.bazis.sizes;
-  const num2 = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
-  const first = sizes[0];
-  const w = num2("width", first.widthMm);
-  const h = num2("height", first.heightMm);
-  const d = num2("depth", first.depthMm);
-  const proto = prototypeFor(sizes, w, h, d);
-  const group = new Set(template.bazis.param?.shelfGroup ?? []);
-  const protoShelves = proto.panels.filter((p) => group.has(p.id)).length;
-  const protoDrawers = proto.panels.filter((p) => p.role === "drawer_front").length;
-  return {
-    proto,
-    w,
-    h,
-    d,
-    shelves: num2("shelves", protoShelves),
-    drawers: num2("drawers", protoDrawers),
-    decor: String(params.decor ?? KASHEMIR_BOARD)
-  };
-}
-function validateParam(params, template, catalog) {
-  if (!template.bazis?.param) {
-    return [
-      issue("UNSUPPORTED_TEMPLATE", "error", void 0, { generator: template.generator })
-    ];
-  }
-  const resolved = resolveParams(template, migrateV1(params));
-  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const issues = [...resolved.issues];
-  const x = wanted(template, resolved.params);
-  const spec = template.bazis.param;
-  const axes = [
-    ["width", x.w, x.proto.widthMm, spec.x],
-    ["height", x.h, x.proto.heightMm, spec.y],
-    ["depth", x.d, x.proto.depthMm, spec.z]
-  ];
-  for (const [key, want, drawn, planes] of axes)
-    if (want !== drawn && planes.length === 0)
-      issues.push(issue("INVALID_OPTION", "error", key, { value: String(want) }));
-  const decor = getMaterial(catalog, x.decor);
-  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== 16)
-    issues.push(issue("MATERIAL_UNKNOWN", "error", "decor", { material: x.decor }));
-  for (const id of new Set(x.proto.panels.map((p) => p.material)))
-    if (!getMaterial(catalog, id))
-      issues.push(issue("MATERIAL_UNKNOWN", "error", "width", { material: id }));
-  return issues;
-}
-function keepKinds(group, count, freeId) {
-  const sorted = [...group].sort((a, b) => a.position[1] - b.position[1]);
-  const kind = (p) => JSON.stringify([p.edges, p.label, p.lengthMm, p.widthMm]);
-  const tally = /* @__PURE__ */ new Map();
-  for (const p of sorted) tally.set(kind(p), (tally.get(kind(p)) ?? 0) + 1);
-  const removable = [...tally].sort((a, b) => b[1] - a[1])[0][0];
-  const fixed = sorted.map((p, i) => ({ p, i })).filter(({ p }) => kind(p) !== removable);
-  const spare = sorted.filter((p) => kind(p) === removable);
-  const out = Array.from({ length: Math.max(count, fixed.length) });
-  for (const { p, i } of fixed) out[Math.min(i, out.length - 1)] = copy2(p);
-  let k = 0;
-  return out.map((p) => {
-    if (p) return p;
-    const s = copy2(spare[Math.min(k, spare.length - 1)]);
-    s.id = spare[k]?.id ?? freeId();
-    k++;
-    return s;
-  });
-}
-function layoutShelves(panels, ids, count) {
-  const group = panels.filter((p) => ids.includes(p.id));
-  const bottom = panels.find((p) => p.role === "bottom");
-  const top = panels.find((p) => p.role === "top");
-  if (group.length === 0 || !bottom || !top) return panels;
-  const tmpl = group[0];
-  const y0 = extent(bottom, 1)[1];
-  const y1 = extent(top, 1)[0];
-  const t2 = tmpl.thicknessMm;
-  const gap = (y1 - y0 - count * t2) / (count + 1);
-  const taken = new Set(panels.map((p) => p.id));
-  let next = 1;
-  const freeId = () => {
-    while (taken.has(`shelf-${next}`)) next++;
-    taken.add(`shelf-${next}`);
-    return `shelf-${next}`;
-  };
-  const made = exact ? keepKinds(group, count, freeId) : Array.from({ length: count }, (_, i) => {
-    const s = copy2(tmpl);
-    s.id = ids[i] ?? freeId();
-    return s;
-  });
-  made.forEach((s, i) => s.position[1] = r1(y0 + (i + 1) * gap + i * t2 + t2 / 2));
-  const at = panels.indexOf(tmpl);
-  const rest = panels.filter((p) => !ids.includes(p.id));
-  rest.splice(Math.min(at, rest.length), 0, ...made);
-  return rest;
-}
-function layoutDrawers(panels, count) {
-  const parts = panels.filter((p) => DRAWER_ID.test(p.id));
-  const fronts = parts.filter((p) => p.role === "drawer_front").sort((a, b) => a.position[1] - b.position[1]);
-  if (fronts.length === 0 || count < 1) return panels;
-  const [lo] = extent(fronts[0], 1);
-  const hi = extent(fronts.at(-1), 1)[1];
-  const gap = fronts.length > 1 ? extent(fronts[1], 1)[0] - extent(fronts[0], 1)[1] : 3;
-  const first = drawerNo(fronts[0]);
-  const proto = parts.filter((p) => drawerNo(p) === first);
-  const front = proto.find((p) => p.role === "drawer_front");
-  const [f0, f1] = extent(front, 1);
-  const hf = (hi - lo - (count - 1) * gap) / count;
-  const made = [];
-  for (let i = 0; i < count; i++) {
-    const base2 = lo + i * (hf + gap);
-    for (const part2 of proto) {
-      const p = copy2(part2);
-      p.id = part2.id.replace(DRAWER_ID, `$1${i + 1}$3`);
-      const [a, b] = extent(part2, 1);
-      const bottom = base2 + (a - f0);
-      const f = fieldsOf(part2);
-      if (f && f[1] !== "thicknessMm") {
-        const height = part2.role === "drawer_front" ? hf : hf - (f1 - f0 - (b - a));
-        setExtent(p, 1, bottom, bottom + height);
-      } else {
-        p.position[1] = r1(bottom + (b - a) / 2);
-      }
-      made.push(p);
-    }
-  }
-  const at = panels.indexOf(parts[0]);
-  const rest = panels.filter((p) => !DRAWER_ID.test(p.id));
-  rest.splice(Math.min(at, rest.length), 0, ...made);
-  return rest;
-}
-var bandFor = (bandId, decor) => {
-  const m = /_(\d+(?:_\d+)?)_(\d+)$/.exec(bandId);
-  return m ? `pvc_${decor}_${m[1]}_${m[2]}` : bandId;
-};
-function hardwareFor(x, panels, perDrawer, group) {
-  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
-  const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
-  const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
-  const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
-  const drawers = panels.filter((p) => p.role === "drawer_front").length;
-  const extra = drawers - protoDrawers;
-  return x.proto.hardware.map(({ ref, qty }) => {
-    switch (kind(ref)) {
-      case "hinge":
-      case "hinge_plate":
-        return { ref, qty: hinges };
-      case "slide":
-        return { ref, qty: drawers };
-      case "handle":
-        return { ref, qty: qty + extra };
-      case "shelf_pin":
-        return { ref, qty: Math.max(0, qty + 4 * (x.shelves - protoShelves)) };
-      default:
-        return { ref, qty: qty + (perDrawer[ref] ?? 0) * extra };
-    }
-  }).filter((h) => h.qty > 0);
-}
-var onPins = (p) => Object.values(p.edges).every((e) => e.bandId);
-function hardwareV3(x, panels, perDrawer, posted, hangers) {
-  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
-  const count = (list, f) => list.filter(f).length;
-  const shelves = (list) => list.filter((p) => p.role === "shelf");
-  const extraDrawers = count(panels, (p) => p.role === "drawer_front") - count(x.proto.panels, (p) => p.role === "drawer_front");
-  const extraDoors = count(panels, (p) => p.role === "door") - count(x.proto.panels, (p) => p.role === "door");
-  const extraPinned = count(shelves(panels), onPins) - count(shelves(x.proto.panels), onPins);
-  const extraScrewed = count(shelves(panels), (p) => !onPins(p)) - count(shelves(x.proto.panels), (p) => !onPins(p));
-  const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
-  return x.proto.hardware.map(({ ref, qty }) => {
-    switch (kind(ref)) {
-      case "hinge":
-      case "hinge_plate":
-        return { ref, qty: hinges };
-      case "slide":
-        return { ref, qty: count(panels, (p) => p.role === "drawer_front") };
-      case "handle":
-        return { ref, qty: qty + extraDrawers + extraDoors };
-      case "shelf_pin":
-        return { ref, qty: Math.max(0, qty + 4 * extraPinned) };
-      case "screw":
-        return {
-          ref,
-          qty: Math.max(0, qty + (perDrawer[ref] ?? 0) * extraDrawers + 4 * extraScrewed)
-        };
-      case "connector":
-        return { ref, qty: qty + (posted ? Math.round(qty / 2) : 0) };
-      case "hanger":
-        return { ref, qty: hangers ? 0 : posted ? qty * 2 : qty };
-      case "rail":
-      case "rail_holder":
-        return { ref, qty: hangers ? 0 : qty };
-      default:
-        return { ref, qty: qty + (perDrawer[ref] ?? 0) * extraDrawers };
-    }
-  }).concat(
-    // v4: the fills' hangers instead of the drawing's, put in the refs' order
-    hangers ?? []
-  ).filter((h) => h.qty > 0).sort((a, b) => !hangers ? 0 : a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0);
-}
-function layoutOpenShelves(panels, spec) {
-  const above = panels.find((p) => p.id === spec.above);
-  const top = panels.find((p) => p.role === "top");
-  const group = panels.filter((p) => spec.ids.includes(p.id));
-  if (!above || !top || group.length === 0) return panels;
-  const tmpl = group[0];
-  const y0 = extent(above, 1)[1];
-  const y1 = extent(top, 1)[0];
-  const t2 = tmpl.thicknessMm;
-  const count = Math.max(1, Math.round((y1 - y0) / spec.pitchMm) - 1);
-  const gap = (y1 - y0 - count * t2) / (count + 1);
-  const taken = new Set(panels.map((p) => p.id));
-  let next = 1;
-  const made = Array.from({ length: count }, (_, i) => {
-    const s = copy2(tmpl);
-    if (spec.ids[i]) s.id = spec.ids[i];
-    else {
-      while (taken.has(`shelf-${next}`)) next++;
-      s.id = `shelf-${next}`;
-    }
-    taken.add(s.id);
-    s.position[1] = r1(y0 + (i + 1) * gap + i * t2 + t2 / 2);
-    return s;
-  });
-  const at = panels.indexOf(tmpl);
-  const rest = panels.filter((p) => !spec.ids.includes(p.id));
-  rest.splice(Math.min(at, rest.length), 0, ...made);
-  return rest;
-}
-function addPost(panels, width) {
-  const shelfFront = Math.max(
-    ...panels.filter((p) => p.role === "shelf").map((p) => extent(p, 2)[1])
-  );
-  if (panels.some((p) => p.role === "partition")) return false;
-  const side = panels.find((p) => p.role === "side");
-  if (!side) return false;
-  const back = panels.find((p) => p.role === "back");
-  const post = copy2(side);
-  post.id = "partition";
-  post.role = "partition";
-  post.label = "Stoyka";
-  const t2 = extent(side, 0)[1] - extent(side, 0)[0];
-  const lo = width / 2 - t2 / 2;
-  const hi = width / 2 + t2 / 2;
-  setExtent(post, 0, lo, hi);
-  const front = v4 && Number.isFinite(shelfFront) ? shelfFront : extent(side, 2)[1];
-  if (back) setExtent(post, 2, extent(back, 2)[1], front);
-  const sides = panels.filter((p) => p.role === "side").map((p) => extent(p, 0));
-  const inner = (x, dir) => dir < 0 ? Math.max(...sides.map(([, b]) => b).filter((b) => b <= x + 0.5)) : Math.min(...sides.map(([a]) => a).filter((a) => a >= x - 0.5));
-  const out = [];
-  for (const p of panels) {
-    const [a, b] = extent(p, 0);
-    if (p.role !== "shelf" || !(a < lo && b > hi)) {
-      out.push(p);
-      continue;
-    }
-    const left = copy2(p);
-    const right = copy2(p);
-    left.id = `${p.id}-left`;
-    right.id = `${p.id}-right`;
-    setExtent(left, 0, a, lo - (a - inner(a, -1)));
-    setExtent(right, 0, hi + (inner(b, 1) - b), b);
-    out.push(left, right);
-  }
-  const at = out.map((p) => p.role).lastIndexOf("side");
-  out.splice(at + 1, 0, post);
-  panels.length = 0;
-  panels.push(...out);
-  return true;
-}
-function splitDoor(panels, max) {
-  const doors = panels.filter((p) => p.role === "door");
-  if (doors.length !== 1) return panels;
-  const door = doors[0];
-  const [a, b] = extent(door, 0);
-  if (b - a <= max) return panels;
-  const mid = (a + b) / 2;
-  const one = copy2(door);
-  const two = copy2(door);
-  one.id = "door-1";
-  two.id = "door-2";
-  setExtent(one, 0, a, mid - DOOR_GAP / 2);
-  setExtent(two, 0, mid + DOOR_GAP / 2, b);
-  if (v4) {
-    one.hingeSide = "left";
-    two.hingeSide = "right";
-    one.sectionIndex = 0;
-    two.sectionIndex = 1;
-    if (door.label) {
-      one.label = door.label.replace("\u043F\u0440\u0430\u0432\u0430\u044F", "\u043B\u0435\u0432\u0430\u044F");
-      two.label = door.label.replace("\u043B\u0435\u0432\u0430\u044F", "\u043F\u0440\u0430\u0432\u0430\u044F");
-    }
-  }
-  const at = panels.indexOf(door);
-  return [...panels.slice(0, at), one, two, ...panels.slice(at + 1)];
-}
-var BAZIS_FILLS = ["long_hang", "short_hang", "shelves"];
-var HANGING = /* @__PURE__ */ new Set(["long_hang", "short_hang"]);
-var HANGER_DIAMETER = 20;
-var RAIL_DIAMETER = 25;
-var RAIL_DROP = 50;
-var HANGER_DROP = 40;
-var HANGER_FRONT = 20;
-function shelfKinds(panels, spec) {
-  const shelves = panels.filter((p) => p.role === "shelf");
-  const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
-  if (!fixed) return null;
-  const removable = shelves.find(onPins) ?? fixed;
-  const hat = shelves.find((p) => p.id === spec.hatShelf) ?? fixed;
-  return { fixed: copy2(fixed), removable: copy2(removable), hat: copy2(hat) };
-}
-function compartmentsOf(panels) {
-  const walls = panels.filter((p) => p.role === "side" || p.role === "partition").map((p) => extent(p, 0)).sort((a, b) => a[0] - b[0]);
-  const out = [];
-  for (let i = 0; i + 1 < walls.length; i++) out.push([walls[i][1], walls[i + 1][0]]);
-  return out;
-}
-function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, depthMm) {
-  const bottom = panels.find((p) => p.role === "bottom");
-  const top = panels.find((p) => p.role === "top");
-  const comps = compartmentsOf(panels);
-  if (!bottom || !top || comps.length === 0)
-    return { panels, rails: [], sections: [], hangers: [], changed: false };
-  const y0 = extent(bottom, 1)[1];
-  const y1 = extent(top, 1)[0];
-  const inside = (p, [a, b]) => {
-    const c = p.position[0];
-    return p.role === "shelf" && c > a && c < b;
-  };
-  let out = panels;
-  const rails = [];
-  const sections = [];
-  const items = /* @__PURE__ */ new Map();
-  const add = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
-  let changed = false;
-  comps.forEach((comp, i) => {
-    const [a, b] = comp;
-    const drawn = spec.drawn[comps.length === spec.drawn.length ? i : 0] ?? spec.drawn[0];
-    const chosen = params[`interior${i + 1}`];
-    const fill = BAZIS_FILLS.includes(chosen) ? chosen : drawn;
-    const place = (kind, id, yTop) => {
-      const s = copy2(kind);
-      s.id = id;
-      setExtent(s, 0, a, b);
-      s.position[1] = r1(yTop - s.thicknessMm / 2);
-      return s;
-    };
-    const spread = (kind, from, to, n3, prefix) => {
-      const t2 = kind.thicknessMm;
-      const gap = (to - from - n3 * t2) / (n3 + 1);
-      return Array.from(
-        { length: n3 },
-        (_, k) => place(kind, `${prefix}-${k + 1}`, from + (k + 1) * gap + (k + 1) * t2)
-      );
-    };
-    const asDrawn = fill === drawn && (drawnHanger || !HANGING.has(fill));
-    if (!asDrawn) {
-      changed = true;
-      const at = out.findIndex((p) => inside(p, comp));
-      const made = [];
-      const c = `c${i + 1}-shelf`;
-      const hatTop = y1 - spec.hatGapMm;
-      if (fill === "shelves") made.push(...spread(kinds.removable, y0, y1, shelfCount, c));
-      else {
-        if (fill === "long_hang") made.push(place(kinds.fixed, `${c}-1`, y0 + spec.bottomShelfMm));
-        else {
-          const midTop = r1(y0 + (y1 - y0) / 2);
-          const mid = place(kinds.fixed, `${c}-mid`, midTop);
-          const below2 = extent(mid, 1)[0];
-          const n3 = Math.max(1, Math.round((below2 - y0) / spec.pitchMm) - 1);
-          made.push(...spread(kinds.removable, y0, below2, n3, c), mid);
-        }
-        made.push(place(kinds.hat, `${c}-hat`, hatTop));
-      }
-      const rest = out.filter((p) => !inside(p, comp));
-      const where = at < 0 ? rest.findIndex((p) => p.role === "door") : at;
-      rest.splice(where < 0 ? rest.length : Math.min(where, rest.length), 0, ...made);
-      out = rest;
-    }
-    const shelves = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
-    const summary = shelves.map((p) => ({
-      id: p.id,
-      yMm: r1(extent(p, 1)[0]),
-      kind: onPins(p) ? "removable" : "fixed",
-      lengthMm: p.lengthMm,
-      depthMm: p.widthMm
-    }));
-    const hanging = HANGING.has(fill);
-    const top2 = shelves.at(-1);
-    const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : void 0;
-    const railList = [];
-    if (hanging && hat) {
-      const [z0, z1] = extent(hat, 2);
-      const under = extent(hat, 1)[0];
-      let rail;
-      if (depthMm >= spec.rail.fromDepthMm) {
-        const length = r1(b - a);
-        add(spec.rail.ref, length / 1e3);
-        add(spec.rail.holder, 2);
-        rail = {
-          id: `rail-${i + 1}`,
-          sectionIndex: i,
-          lengthMm: length,
-          diameterMm: RAIL_DIAMETER,
-          position: [r1((a + b) / 2), r1(under - RAIL_DROP), r1((z0 + z1) / 2)],
-          axis: "x"
-        };
-      } else {
-        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
-        const hanger = fits.at(-1) ?? spec.pullOuts[0];
-        const length = hanger.lengthMm;
-        add(hanger.ref, 1);
-        rail = {
-          id: `hanger-${i + 1}`,
-          sectionIndex: i,
-          lengthMm: length,
-          diameterMm: HANGER_DIAMETER,
-          // its front end near the shelf's front, not in the middle
-          position: [
-            r1((a + b) / 2),
-            r1(under - HANGER_DROP),
-            r1(Math.max(z0 + length / 2, z1 - HANGER_FRONT - length / 2))
-          ],
-          axis: "z"
-        };
-      }
-      railList.push(rail);
-      rails.push(rail);
-    }
-    const doors = out.filter((p) => {
-      if (p.role !== "door") return false;
-      const [da, db] = extent(p, 0);
-      return Math.min(db, b) - Math.max(da, a) > (b - a) / 2 || da >= a - 1 && db <= b + 1;
-    });
-    const below = shelves.filter((p) => hat && p !== hat).at(-1);
-    sections.push({
-      index: i,
-      innerWidthMm: r1(b - a),
-      innerHeightMm: r1(y1 - y0),
-      innerDepthMm: shelves[0]?.widthMm ?? kinds.fixed.widthMm,
-      xStartMm: r1(a),
-      doorType: doors.length === 0 ? "none" : doors.length > 1 ? "double" : doors[0].hingeSide === "right" ? "single_right" : "single_left",
-      preset: fill,
-      presetSource: fill === drawn ? "auto" : "chosen",
-      shelves: summary,
-      rails: railList.map((r) => ({
-        id: r.id,
-        axisYMm: r.position[1],
-        lengthMm: r.lengthMm,
-        diameterMm: r.diameterMm,
-        zMm: r.position[2]
-      })),
-      drawers: [],
-      clearHangingHeightMm: railList[0] !== void 0 ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0)) : null
-    });
-  });
-  const hangers = [...items].map(([ref, qty]) => ({ ref, qty }));
-  return { panels: out, rails, sections, hangers, changed };
-}
-function hangersChanged(x, interior, posted) {
-  if (interior.changed) return true;
-  const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
-  const key = (list) => JSON.stringify([...list].sort((a, b) => a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
-  const drawn = x.proto.hardware.filter((h) => ["hanger", "rail", "rail_holder"].includes(kind(h.ref) ?? "")).map((h) => ({ ref: h.ref, qty: kind(h.ref) === "hanger" && posted ? h.qty * 2 : h.qty }));
-  return key(drawn) !== key(interior.hangers);
-}
-var DOOR_GAP = 4;
-function generateParam(template, params, catalog) {
-  const issues = validateParam(params, template, catalog);
-  if (issues.some((i) => i.severity === "error")) {
-    return { panels: [], rails: [], sections: [], issues, dimensions: null };
-  }
-  const spec = template.bazis.param;
-  const resolvedParams = resolveParams(template, migrateV1(params)).params;
-  const x = wanted(template, resolvedParams);
-  let panels = x.proto.panels.map(copy2);
-  const drawn = [x.proto.widthMm, x.proto.heightMm, x.proto.depthMm];
-  const target = [x.w, x.h, x.d];
-  const planes = [spec.x, spec.y, spec.z];
-  for (let axis = 0; axis < 3; axis++) {
-    const delta = target[axis] - drawn[axis];
-    if (delta === 0) continue;
-    stretch(
-      panels,
-      axis,
-      planes[axis].map((pl) => ({ at: pl.at * drawn[axis], d: delta * pl.share }))
-    );
-  }
-  const group = spec.shelfGroup ?? [];
-  const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
-  if (group.length > 0 && (x.shelves !== protoShelves || x.h !== x.proto.heightMm))
-    panels = layoutShelves(panels, group, x.shelves);
-  const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
-  if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
-  let posted = false;
-  let interior = null;
-  if (v3) {
-    const kinds = v4 && spec.interior ? shelfKinds(panels, spec.interior) : null;
-    if (spec.openShelves) panels = layoutOpenShelves(panels, spec.openShelves);
-    if (spec.post && x.w >= spec.post.fromWidthMm) posted = addPost(panels, x.w);
-    if (spec.doorMaxMm) panels = splitDoor(panels, spec.doorMaxMm);
-    if (kinds && spec.interior) {
-      const drawnHanger = x.h === x.proto.heightMm || x.proto.hardware.some(
-        (h) => hardwareV1.items.find((i) => i.id === h.ref)?.kind === "hanger"
-      );
-      interior = layoutInterior(
-        panels,
-        spec.interior,
-        kinds,
-        resolvedParams,
-        x.shelves,
-        drawnHanger,
-        x.d
-      );
-      panels = interior.panels;
-    }
-  }
-  const decor = getMaterial(catalog, x.decor);
-  const kashemir = getMaterial(catalog, KASHEMIR_BOARD)?.decorName;
-  if (decor.decorName !== kashemir) {
-    for (const p of panels) {
-      const m = getMaterial(catalog, p.material);
-      if (m?.kind !== "ldsp" || m.thicknessMm !== decor.thicknessMm) continue;
-      p.material = decor.id;
-      for (const e of Object.values(p.edges)) if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
-    }
-  }
-  const bottomOf = (p) => extent(p, 1)[0];
-  const floor = Math.min(...panels.map(bottomOf));
-  const back = panels.find((p) => p.role === "back");
-  const door = panels.find((p) => p.role === "door" || p.role === "drawer_front");
-  const dimensions = {
-    widthMm: x.w,
-    heightMm: x.h,
-    depthMm: x.d,
-    carcassHeightMm: r1(x.h - floor),
-    carcassDepthMm: x.d,
-    backThicknessMm: back?.thicknessMm ?? 0,
-    doorThicknessMm: door?.thicknessMm ?? 0,
-    doorGapFrontMm: 0,
-    plinthHeightMm: 0
-  };
-  return {
-    panels,
-    rails: interior?.rails ?? [],
-    sections: interior?.sections ?? [],
-    issues,
-    dimensions,
-    hardware: v3 ? hardwareV3(
-      x,
-      panels,
-      spec.drawers?.perDrawer ?? {},
-      posted,
-      interior && hangersChanged(x, interior, posted) ? interior.hangers : void 0
-    ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
-  };
-}
-var withScale = (s, rules = false, postInside = false) => (template, params, catalog) => {
-  const was = [scale, exact, v3, v4];
-  scale = s;
-  exact = s !== 10;
-  v3 = rules;
-  v4 = postInside;
-  try {
-    return generateParam(template, params, catalog);
-  } finally {
-    [scale, exact, v3, v4] = was;
-  }
-};
-registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
-registerGenerator("bazis-param-v2", { validate: validateParam, generate: withScale(1e3) });
-registerGenerator("bazis-param-v3", { validate: validateParam, generate: withScale(1e3, true) });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
-  validate: validateParam,
-  generate: withScale(1e3, true, true)
-});
-
-// ../../packages/engine/src/desk.ts
-var DESK_GENERATOR = "desk-v1";
-function n(template, name) {
-  return getNumberConstant(template, name);
-}
-function materialIssues2(template, p, catalog) {
-  const issues = [];
-  for (const def of template.parameters) {
-    if (!def.materialKinds) continue;
-    const m = getMaterial(catalog, p[def.key]);
-    if (!m || !def.materialKinds.includes(m.kind)) {
-      issues.push(
-        issue("MATERIAL_UNKNOWN", "error", def.key, { material: String(p[def.key]) })
-      );
-    }
-  }
-  return issues;
-}
-function build(template, p, catalog) {
-  const W = Number(p.width);
-  const D = Number(p.depth);
-  const H = Number(p.height);
-  const legs = p.legs ?? "ldsp";
-  const top = String(p.topMaterial);
-  const corpus = String(p.corpusMaterial);
-  const frame = String(p.frameColor);
-  const tt = getMaterial(catalog, top)?.thicknessMm ?? 22;
-  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
-  const band = {
-    bandId: getStringConstant(template, "edgeBandId"),
-    thicknessMm: n(template, "edgeBandThicknessMm")
-  };
-  const strip = template.constants.worktopFrameStripMm !== void 0 ? n(template, "worktopFrameStripMm") : 0;
-  const lester = template.constructionRules.some((r) => r.id === "lester-desk");
-  const under = H - tt - (strip > 0 || lester ? tt : 0);
-  const panels = [
-    part({
-      id: "worktop",
-      role: "worktop",
-      lengthMm: W,
-      widthMm: D,
-      thicknessMm: tt,
-      material: top,
-      position: [W / 2, H - tt / 2, D / 2],
-      rotation: ROT_FLAT,
-      // D-26: the band over both layers sits on the lower sheet
-      banding: lester ? "none" : "all",
-      band,
-      grain: true
-    })
-  ];
-  if (lester) {
-    panels.push(
-      part({
-        id: "worktop-under",
-        role: "worktop",
-        lengthMm: W,
-        widthMm: D,
-        thicknessMm: tt,
-        material: top,
-        position: [W / 2, H - tt - tt / 2, D / 2],
-        rotation: ROT_FLAT,
-        banding: "all",
-        band,
-        grain: true
-      })
-    );
-  }
-  if (strip > 0) {
-    const y = H - tt - tt / 2;
-    const frameStrip = (id, lengthMm, x, z, side) => part({
-      id,
-      role: "worktop",
-      lengthMm,
-      widthMm: strip,
-      thicknessMm: tt,
-      material: top,
-      position: [x, y, z],
-      rotation: side ? [0, 90, 0] : ROT_FLAT,
-      banding: "none",
-      band,
-      grain: true
-    });
-    panels.push(
-      frameStrip("worktop-frame-front", W, W / 2, D - strip / 2, false),
-      frameStrip("worktop-frame-back", W, W / 2, strip / 2, false),
-      frameStrip("worktop-frame-left", D - 2 * strip, strip / 2, D / 2, true),
-      frameStrip("worktop-frame-right", D - 2 * strip, W - strip / 2, D / 2, true)
-    );
-  }
-  if (legs === "ldsp" && lester) {
-    panels.push(...lesterLegs(template, W, D, t2, under, corpus));
-  } else if (legs === "ldsp") {
-    const inset = n(template, "legDepthInsetMm");
-    const legD = D - 2 * inset;
-    for (const [id, x] of [
-      ["leg-left", t2 / 2],
-      ["leg-right", W - t2 / 2]
-    ]) {
-      panels.push(
-        part({
-          id,
-          role: "leg",
-          lengthMm: under,
-          widthMm: legD,
-          thicknessMm: t2,
-          material: corpus,
-          position: [x, under / 2, D / 2],
-          rotation: ROT_SIDE,
-          banding: "front",
-          band,
-          grain: true
-        })
-      );
-    }
-    const mh = n(template, "modestyHeightMm");
-    const mz = n(template, "modestyBackInsetMm");
-    panels.push(
-      part({
-        id: "modesty",
-        role: "modesty",
-        lengthMm: W - 2 * t2,
-        widthMm: mh,
-        thicknessMm: t2,
-        material: corpus,
-        position: [W / 2, under - mh / 2, mz + t2 / 2],
-        rotation: ROT_FRONT,
-        banding: "front",
-        band,
-        grain: true
-      })
-    );
-  } else {
-    const lift = legs === "metal_lift";
-    const col = lift ? n(template, "liftColumnMm") : n(template, "frameColumnMm");
-    const foot = n(template, "frameFootHeightMm");
-    const arm = n(template, "frameArmHeightMm");
-    const endInset = n(template, "frameEndInsetMm");
-    const footD = D - 2 * n(template, "frameFootInsetMm");
-    for (const [side, x] of [
-      ["left", endInset],
-      ["right", W - endInset]
-    ]) {
-      panels.push(
-        metalBox(`frame-foot-${side}`, frame, [col, foot, footD], [x, foot / 2, D / 2]),
-        metalBox(
-          `frame-column-${side}`,
-          frame,
-          [col, under - foot - arm, col],
-          [x, foot + (under - foot - arm) / 2, D / 2]
-        ),
-        metalBox(`frame-arm-${side}`, frame, [col, arm, footD], [x, under - arm / 2, D / 2])
-      );
-    }
-    const beam = n(template, "frameBeamMm");
-    panels.push(
-      metalBox(
-        "frame-beam",
-        frame,
-        [W - 2 * endInset - col, beam, beam],
-        [W / 2, under - arm - beam / 2, D / 2]
-      )
-    );
-  }
-  const dimensions = {
-    widthMm: W,
-    heightMm: H,
-    depthMm: D,
-    carcassHeightMm: under,
-    carcassDepthMm: D,
-    backThicknessMm: 0,
-    doorThicknessMm: 0,
-    doorGapFrontMm: 0,
-    plinthHeightMm: 0
-  };
-  return { panels, dimensions, legs, under };
-}
-function lesterLegs(template, W, D, t2, under, corpus) {
-  const inset = n(template, "legDepthInsetMm");
-  const pad = n(template, "footPadMm");
-  const thin = {
-    bandId: getStringConstant(template, "edgeBandThinId"),
-    thicknessMm: n(template, "edgeBandThinMm")
-  };
-  const legH = under - pad;
-  const legD = D - 2 * inset;
-  const out = [];
-  for (const [side, x02, dir] of [
-    ["left", inset, 1],
-    ["right", W - inset, -1]
-  ]) {
-    for (const [k, layer] of [
-      ["", 0],
-      ["-2", 1]
-    ]) {
-      out.push(
-        part({
-          id: `leg-${side}${k}`,
-          role: "leg",
-          lengthMm: legH,
-          widthMm: legD,
-          thicknessMm: t2,
-          material: corpus,
-          position: [x02 + dir * (layer * t2 + t2 / 2), pad + legH / 2, D / 2],
-          rotation: ROT_SIDE,
-          // the thickening layer carries the band over both boards (front and back)
-          banding: layer === 1 ? "front" : "none",
-          band: layer === 1 ? { ...thin, ...wideBand(template) } : thin,
-          grain: true,
-          extra: layer === 1 ? {
-            edges: {
-              front: wideBand(template),
-              back: wideBand(template),
-              left: { bandId: null, thicknessMm: null },
-              right: { bandId: null, thicknessMm: null }
-            }
-          } : {}
-        })
-      );
-    }
-  }
-  const x0 = inset + 2 * t2;
-  const width = W - 2 * x0;
-  const back = n(template, "modestyBackInsetMm");
-  const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
-  const layers = 3;
-  [
-    n(template, "modestyLayer1Mm"),
-    n(template, "modestyLayer2Mm"),
-    n(template, "modestyLayer3Mm")
-  ].forEach(
-    (h, i) => out.push(
-      part({
-        id: `modesty${i === 0 ? "" : `-${i + 1}`}`,
-        role: "modesty",
-        lengthMm: width,
-        widthMm: h,
-        thicknessMm: t2,
-        material: corpus,
-        position: [
-          W / 2,
-          under - h / 2,
-          front ? D - back - (layers - 1 - i) * t2 - t2 / 2 : back + i * t2 + t2 / 2
-        ],
-        rotation: ROT_FRONT,
-        banding: "front",
-        band: thin,
-        grain: true
-      })
-    )
-  );
-  return out;
-}
-function wideBand(template) {
-  return {
-    bandId: getStringConstant(template, "edgeBandId"),
-    thicknessMm: n(template, "edgeBandThicknessMm")
-  };
-}
-function validateDesk(params, template, catalog) {
-  const resolved = resolveParams(template, params);
-  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const mat = materialIssues2(template, resolved.params, catalog);
-  if (mat.length > 0) return [...resolved.issues, ...mat];
-  const issues = [...resolved.issues];
-  const p = resolved.params;
-  const fixedMin = n(template, "fixedHeightMinMm");
-  const fixedMax = n(template, "fixedHeightMaxMm");
-  const H = Number(p.height);
-  if (p.legs !== "metal_lift" && (H < fixedMin || H > fixedMax)) {
-    issues.push(
-      issue("DESK_HEIGHT_NOT_ERGONOMIC", "warning", "height", {
-        heightMm: H,
-        minMm: fixedMin,
-        maxMm: fixedMax
-      })
-    );
-  }
-  if (Number(p.width) < n(template, "minWorkWidthMm") || Number(p.depth) < n(template, "minWorkDepthMm")) {
-    issues.push(
-      issue("DESK_TOO_SMALL", "warning", "width", {
-        widthMm: Number(p.width),
-        depthMm: Number(p.depth)
-      })
-    );
-  }
-  return issues;
-}
-function generateDesk(template, params, catalog) {
-  const issues = validateDesk(params, template, catalog);
-  if (issues.some((i) => i.severity === "error")) {
-    return { panels: [], rails: [], sections: [], issues, dimensions: null };
-  }
-  const { params: p } = resolveParams(template, params);
-  const { panels, dimensions } = build(template, p, catalog);
-  return { panels, rails: [], sections: [], issues, dimensions };
-}
-registerGenerator(DESK_GENERATOR, { validate: validateDesk, generate: generateDesk });
-
-// ../../packages/engine/src/pedestal.ts
-var PEDESTAL_GENERATOR = "pedestal-v1";
-var SAME = "same_as_corpus";
-function n2(template, name) {
-  return getNumberConstant(template, name);
-}
-function materialIssues3(template, p, catalog) {
-  const issues = [];
-  for (const def of template.parameters) {
-    if (!def.materialKinds) continue;
-    const v = p[def.key];
-    if (v === SAME) continue;
-    const m = getMaterial(catalog, v);
-    if (!m || !def.materialKinds.includes(m.kind)) {
-      issues.push(issue("MATERIAL_UNKNOWN", "error", def.key, { material: String(v) }));
-    }
-  }
-  return issues;
-}
-function layoutOf(template, p, catalog) {
-  const corpus = String(p.corpusMaterial);
-  const front = p.doorMaterial === SAME ? corpus : String(p.doorMaterial);
-  const back = getStringConstant(template, "backMaterial");
-  const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
-  const frontT = getMaterial(catalog, front)?.thicknessMm ?? t2;
-  const backT = getMaterial(catalog, back)?.thicknessMm ?? 3;
-  const base2 = p.base === "plinth" ? "plinth" : "castors";
-  const baseH = base2 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
-  const D = Number(p.depth);
-  return {
-    W: Number(p.width),
-    H: Number(p.height),
-    D,
-    t: t2,
-    frontT,
-    backT,
-    baseH,
-    base: base2,
-    carcassDepth: D - backT - frontT - n2(template, "frontGapMm"),
-    corpus,
-    front,
-    back,
-    frontKind: getMaterial(catalog, front)?.kind ?? "ldsp",
-    layout: p.layout ?? "drawers3"
-  };
-}
-function frontPlan(template, L) {
-  const gap = n2(template, "drawerGapMm");
-  const edge = n2(template, "frontEdgeGapMm");
-  const y0 = L.baseH + edge;
-  const y1 = L.H - L.t - edge;
-  const zone = y1 - y0;
-  if (L.layout === "door_shelf") return [{ y: y0, h: zone }];
-  if (L.layout === "drawers2_file") {
-    const smallMin = n2(template, "smallFrontMinHeightMm");
-    const small = Math.max(smallMin, (zone - n2(template, "fileFrontHeightMm") - 2 * gap) / 2);
-    const file = zone - 2 * small - 2 * gap;
-    return [
-      { y: y0, h: half(file) },
-      { y: half(y0 + file + gap), h: half(small) },
-      { y: half(y0 + file + small + 2 * gap), h: half(small) }
-    ];
-  }
-  const h = (zone - 2 * gap) / 3;
-  return [0, 1, 2].map((i) => ({ y: half(y0 + i * (h + gap)), h: half(h) }));
-}
-function slide(template, depthAvailable) {
-  const step = n2(template, "drawerSlideStepMm");
-  const fit = Math.floor(depthAvailable / step) * step;
-  return Math.max(n2(template, "drawerSlideMinMm"), Math.min(n2(template, "drawerSlideMaxMm"), fit));
-}
-function build2(template, L) {
-  if (template.constructionRules.some((r) => r.id === "lester-pedestal")) {
-    return buildLester(template, L);
-  }
-  const band = {
-    bandId: getStringConstant(template, "edgeBandId"),
-    thicknessMm: n2(template, "edgeBandThicknessMm")
-  };
-  const zBack = L.backT;
-  const zFront = zBack + L.carcassDepth;
-  const zMid = zBack + L.carcassDepth / 2;
-  const innerW = L.W - 2 * L.t;
-  const sideY0 = L.base === "plinth" ? 0 : L.baseH;
-  const sideH = L.H - L.t - sideY0;
-  const topFlush = template.constructionRules.some((r) => r.id === "top-flush-with-fronts");
-  const topDepth = topFlush ? L.carcassDepth + n2(template, "frontGapMm") + L.frontT : L.carcassDepth;
-  const board = (x) => part({ ...x, band, grain: true });
-  const panels = [
-    board({
-      id: "side-left",
-      role: "side",
-      lengthMm: sideH,
-      widthMm: L.carcassDepth,
-      thicknessMm: L.t,
-      material: L.corpus,
-      position: [L.t / 2, sideY0 + sideH / 2, zMid],
-      rotation: ROT_SIDE,
-      banding: "front"
-    }),
-    board({
-      id: "side-right",
-      role: "side",
-      lengthMm: sideH,
-      widthMm: L.carcassDepth,
-      thicknessMm: L.t,
-      material: L.corpus,
-      position: [L.W - L.t / 2, sideY0 + sideH / 2, zMid],
-      rotation: ROT_SIDE,
-      banding: "front"
-    }),
-    board({
-      id: "bottom",
-      role: "bottom",
-      lengthMm: innerW,
-      widthMm: L.carcassDepth,
-      thicknessMm: L.t,
-      material: L.corpus,
-      position: [L.W / 2, L.baseH + L.t / 2, zMid],
-      rotation: ROT_FLAT,
-      banding: "front"
-    }),
-    board({
-      id: "top",
-      role: "top",
-      lengthMm: L.W,
-      widthMm: topDepth,
-      thicknessMm: L.t,
-      material: L.corpus,
-      position: [L.W / 2, L.H - L.t / 2, zBack + topDepth / 2],
-      rotation: ROT_FLAT,
-      banding: "all"
-    }),
-    part({
-      id: "back",
-      role: "back",
-      lengthMm: L.W,
-      widthMm: L.H - sideY0,
-      thicknessMm: L.backT,
-      material: L.back,
-      position: [L.W / 2, sideY0 + (L.H - sideY0) / 2, L.backT / 2],
-      rotation: ROT_FRONT,
-      banding: "none",
-      band,
-      grain: false
-    })
-  ];
-  if (L.base === "plinth") {
-    panels.push(
-      board({
-        id: "plinth-front",
-        role: "plinth",
-        lengthMm: innerW,
-        widthMm: L.baseH,
-        thicknessMm: L.t,
-        material: L.corpus,
-        position: [L.W / 2, L.baseH / 2, zFront - L.t / 2],
-        rotation: ROT_FRONT,
-        banding: "front"
-      })
-    );
-  } else {
-    const c = n2(template, "castorSizeMm");
-    const inset = c / 2 + L.t;
-    for (const [i, [x, z]] of [
-      [inset, zBack + inset],
-      [L.W - inset, zBack + inset],
-      [inset, zFront - inset],
-      [L.W - inset, zFront - inset]
-    ].entries()) {
-      panels.push(
-        metalBox(
-          `castor-${i + 1}`,
-          getStringConstant(template, "castorMaterial"),
-          [c, L.baseH, c],
-          [x, L.baseH / 2, z]
-        )
-      );
-    }
-  }
-  const edgeGap = n2(template, "frontSideGapMm");
-  const frontW = L.W - 2 * edgeGap;
-  const zFrontFace = zFront + n2(template, "frontGapMm") + L.frontT / 2;
-  const fronts = frontPlan(template, L);
-  const drawers = [];
-  const clearance = n2(template, "drawerSlideClearanceMm");
-  const boxW = innerW - 2 * clearance;
-  const depth = slide(template, L.carcassDepth - n2(template, "drawerBackClearanceMm"));
-  if (L.layout === "door_shelf") {
-    const f = fronts[0];
-    panels.push(
-      part({
-        id: "door-1",
-        role: "door",
-        lengthMm: frontW,
-        widthMm: f.h,
-        thicknessMm: L.frontT,
-        material: L.front,
-        position: [L.W / 2, f.y + f.h / 2, zFrontFace],
-        rotation: ROT_FRONT,
-        banding: "all",
-        band,
-        grain: true,
-        extra: { sectionIndex: 0, hingeSide: "left", hingeMount: "full_overlay" }
-      }),
-      board({
-        id: "s1-shelf-1",
-        role: "shelf",
-        lengthMm: innerW,
-        widthMm: L.carcassDepth - 4,
-        thicknessMm: L.t,
-        material: L.corpus,
-        position: [L.W / 2, half((L.baseH + L.t + L.H - L.t) / 2), zMid - 2],
-        rotation: ROT_FLAT,
-        banding: "front"
-      })
-    );
-  } else {
-    fronts.forEach((f, i) => {
-      const id = `s1-drawer-${i + 1}`;
-      const boxH = f.h - n2(template, "drawerBoxHeightReductionMm");
-      drawers.push({
-        id,
-        frontYMm: f.y,
-        frontHeightMm: f.h,
-        frontWidthMm: frontW,
-        boxWidthMm: boxW,
-        boxDepthMm: depth,
-        boxHeightMm: boxH
-      });
-      const boxY = f.y + n2(template, "drawerBoxLiftMm") + boxH / 2;
-      const zBox = zFront - depth / 2;
-      panels.push(
-        part({
-          id: `${id}-front`,
-          role: "drawer_front",
-          lengthMm: frontW,
-          widthMm: f.h,
-          thicknessMm: L.frontT,
-          material: L.front,
-          position: [L.W / 2, f.y + f.h / 2, zFrontFace],
-          rotation: ROT_FRONT,
-          banding: "all",
-          band,
-          grain: true
-        }),
-        board({
-          id: `${id}-side-left`,
-          role: "drawer_side",
-          lengthMm: boxH,
-          widthMm: depth,
-          thicknessMm: L.t,
-          material: L.corpus,
-          position: [L.t + clearance + L.t / 2, boxY, zBox],
-          rotation: ROT_SIDE,
-          banding: "front"
-        }),
-        board({
-          id: `${id}-side-right`,
-          role: "drawer_side",
-          lengthMm: boxH,
-          widthMm: depth,
-          thicknessMm: L.t,
-          material: L.corpus,
-          position: [L.t + clearance + boxW - L.t / 2, boxY, zBox],
-          rotation: ROT_SIDE,
-          banding: "front"
-        }),
-        board({
-          id: `${id}-back`,
-          role: "drawer_back",
-          lengthMm: boxW - 2 * L.t,
-          widthMm: boxH,
-          thicknessMm: L.t,
-          material: L.corpus,
-          position: [L.W / 2, boxY, zFront - depth + L.t / 2],
-          rotation: ROT_FRONT,
-          banding: "none"
-        }),
-        part({
-          id: `${id}-bottom`,
-          role: "drawer_bottom",
-          lengthMm: boxW,
-          widthMm: depth,
-          thicknessMm: L.backT,
-          material: L.back,
-          position: [L.W / 2, boxY - boxH / 2 - L.backT / 2, zBox],
-          rotation: ROT_FLAT,
-          banding: "none",
-          band,
-          grain: false
-        })
-      );
-    });
-  }
-  const section = {
-    index: 0,
-    innerWidthMm: innerW,
-    innerHeightMm: L.H - L.t - (L.baseH + L.t),
-    innerDepthMm: L.carcassDepth,
-    xStartMm: L.t,
-    doorType: L.layout === "door_shelf" ? "single_left" : "none",
-    preset: L.layout === "door_shelf" ? "shelves" : "drawers_shelves",
-    presetSource: "chosen",
-    shelves: [],
-    rails: [],
-    drawers,
-    clearHangingHeightMm: null
-  };
-  const dimensions = {
-    widthMm: L.W,
-    heightMm: L.H,
-    depthMm: L.D,
-    carcassHeightMm: sideH,
-    carcassDepthMm: L.carcassDepth,
-    backThicknessMm: L.backT,
-    doorThicknessMm: L.frontT,
-    doorGapFrontMm: n2(template, "frontGapMm"),
-    plinthHeightMm: L.baseH
-  };
-  return { panels, section, dimensions, drawers };
-}
-function buildLester(template, L) {
-  const thick = {
-    bandId: getStringConstant(template, "edgeBandId"),
-    thicknessMm: n2(template, "edgeBandThicknessMm")
-  };
-  const mid = {
-    bandId: getStringConstant(template, "edgeBandMidId"),
-    thicknessMm: n2(template, "edgeBandMidMm")
-  };
-  const none = { bandId: null, thicknessMm: null };
-  const { W, H, D, t: t2, frontT } = L;
-  const sideIn = n2(template, "sideInsetMm");
-  const sideRear = n2(template, "sideRearInsetMm");
-  const backRear = n2(template, "backRearInsetMm");
-  const over = n2(template, "frontOverhangMm");
-  const frontFace = D - over;
-  const zFront = frontFace - frontT;
-  const sideD = zFront - sideRear;
-  const y0 = L.baseH + t2;
-  const y1 = H - t2;
-  const sideH = y1 - y0;
-  const innerW = W - 2 * sideIn - 2 * t2;
-  const xIn = sideIn + t2;
-  const banded = (b, sides) => {
-    const e = { front: { ...none }, back: { ...none }, left: { ...none }, right: { ...none } };
-    for (const k of sides) e[k] = { ...b };
-    return e;
-  };
-  const board = (x, edges) => ({ ...part({ ...x, band: thick, grain: true, banding: "none" }), edges });
-  const all4 = banded(thick, ["front", "back", "left", "right"]);
-  const panels = [
-    board(
-      {
-        id: "bottom",
-        role: "bottom",
-        lengthMm: W,
-        widthMm: D,
-        thicknessMm: t2,
-        material: L.corpus,
-        position: [W / 2, L.baseH + t2 / 2, D / 2],
-        rotation: ROT_FLAT
-      },
-      all4
-    ),
-    board(
-      {
-        id: "top",
-        role: "top",
-        lengthMm: W,
-        widthMm: D,
-        thicknessMm: t2,
-        material: L.corpus,
-        position: [W / 2, H - t2 / 2, D / 2],
-        rotation: ROT_FLAT
-      },
-      all4
-    ),
-    ...["left", "right"].map(
-      (s) => board(
-        {
-          id: `side-${s}`,
-          role: "side",
-          lengthMm: sideH,
-          widthMm: sideD,
-          thicknessMm: t2,
-          material: L.corpus,
-          position: [
-            s === "left" ? sideIn + t2 / 2 : W - sideIn - t2 / 2,
-            y0 + sideH / 2,
-            sideRear + sideD / 2
-          ],
-          rotation: ROT_SIDE
-        },
-        banded(mid, ["front", "back"])
-      )
-    ),
-    board(
-      {
-        id: "back",
-        role: "back",
-        lengthMm: innerW,
-        widthMm: sideH,
-        thicknessMm: t2,
-        material: L.corpus,
-        position: [W / 2, y0 + sideH / 2, backRear + t2 / 2],
-        rotation: ROT_FRONT
-      },
-      banded(thick, [])
-    )
-  ];
-  if (L.base === "plinth") {
-    for (const [id, z] of [
-      ["plinth-front", zFront - 20 - t2 / 2],
-      ["plinth-back", sideRear + t2 / 2]
-    ]) {
-      panels.push(
-        board(
-          {
-            id,
-            role: "plinth",
-            lengthMm: innerW,
-            widthMm: L.baseH,
-            thicknessMm: t2,
-            material: L.corpus,
-            position: [W / 2, L.baseH / 2, z],
-            rotation: ROT_FRONT
-          },
-          id === "plinth-front" ? banded(mid, ["front"]) : banded(thick, [])
-        )
-      );
-    }
-  } else {
-    const c = n2(template, "castorSizeMm");
-    const inset = n2(template, "castorInsetMm");
-    for (const [i, [x, z]] of [
-      [inset, inset],
-      [W - inset, inset],
-      [inset, D - inset],
-      [W - inset, D - inset]
-    ].entries()) {
-      panels.push(
-        metalBox(
-          `castor-${i + 1}`,
-          getStringConstant(template, "castorMaterial"),
-          [c, L.baseH, c],
-          [x, L.baseH / 2, z]
-        )
-      );
-    }
-  }
-  const frontW = W - 2 * (sideIn + n2(template, "frontSideInsetMm"));
-  const fy0 = y0 + n2(template, "frontBottomGapMm");
-  const fy1 = y1 - n2(template, "frontTopGapMm");
-  const gap = n2(template, "drawerGapMm");
-  const zFrontC = frontFace - frontT / 2;
-  const drawers = [];
-  if (L.layout === "door_shelf") {
-    panels.push(
-      board(
-        {
-          id: "door-1",
-          role: "door",
-          lengthMm: frontW,
-          widthMm: fy1 - fy0,
-          thicknessMm: frontT,
-          material: L.front,
-          position: [W / 2, (fy0 + fy1) / 2, zFrontC],
-          rotation: ROT_FRONT,
-          extra: { sectionIndex: 0, hingeSide: "left", hingeMount: "full_overlay" }
-        },
-        all4
-      ),
-      board(
-        {
-          id: "s1-shelf-1",
-          role: "shelf",
-          lengthMm: innerW,
-          widthMm: zFront - 1 - (backRear + t2),
-          thicknessMm: t2,
-          material: L.corpus,
-          position: [W / 2, half((y0 + y1) / 2), (backRear + t2 + zFront - 1) / 2],
-          rotation: ROT_FLAT
-        },
-        banded(mid, ["front"])
-      )
-    );
-  } else {
-    const h = (fy1 - fy0 - 2 * gap) / 3;
-    const clearance = n2(template, "drawerSlideClearanceMm");
-    const boxW = innerW - 2 * clearance;
-    const boxH = n2(template, "drawerBoxHeightMm");
-    const len = slide(template, zFront - (backRear + t2) - n2(template, "drawerBackClearanceMm"));
-    const hdf = L.backT;
-    const grooved = template.constructionRules.some((r) => r.id === "drawer-bottom-in-grooves");
-    const bottom = grooved ? {
-      upMm: n2(template, "drawerBottomUpMm"),
-      depthMm: len - n2(template, "drawerBottomRearGapMm") + n2(template, "drawerBottomGrooveMm"),
-      zMm: zFront + (n2(template, "drawerBottomGrooveMm") - len + n2(template, "drawerBottomRearGapMm")) / 2
-    } : { upMm: 0, depthMm: len, zMm: zFront - len / 2 };
-    [0, 1, 2].forEach((i) => {
-      const id = `s1-drawer-${i + 1}`;
-      const fy = half(fy0 + i * (h + gap));
-      const fh = half(h);
-      drawers.push({
-        id,
-        frontYMm: fy,
-        frontHeightMm: fh,
-        frontWidthMm: frontW,
-        boxWidthMm: boxW,
-        boxDepthMm: len,
-        boxHeightMm: boxH
-      });
-      const by = fy + n2(template, "drawerBoxLiftMm") + boxH / 2;
-      const zBox = zFront - len / 2;
-      panels.push(
-        board(
-          {
-            id: `${id}-front`,
-            role: "drawer_front",
-            lengthMm: frontW,
-            widthMm: fh,
-            thicknessMm: frontT,
-            material: L.front,
-            position: [W / 2, fy + fh / 2, zFrontC],
-            rotation: ROT_FRONT
-          },
-          all4
-        ),
-        ...["left", "right"].map(
-          (s) => board(
-            {
-              id: `${id}-side-${s}`,
-              role: "drawer_side",
-              lengthMm: boxH,
-              widthMm: len,
-              thicknessMm: t2,
-              material: L.corpus,
-              position: [
-                s === "left" ? xIn + clearance + t2 / 2 : xIn + clearance + boxW - t2 / 2,
-                by,
-                zBox
-              ],
-              rotation: ROT_SIDE
-            },
-            banded(mid, ["front", "back"])
-          )
-        ),
-        board(
-          {
-            id: `${id}-back`,
-            role: "drawer_back",
-            lengthMm: boxW - 2 * t2,
-            widthMm: boxH - n2(template, "drawerBackLowerMm"),
-            thicknessMm: t2,
-            material: L.corpus,
-            position: [W / 2, by + n2(template, "drawerBackLowerMm") / 2, zFront - len + t2 / 2],
-            rotation: ROT_FRONT
-          },
-          banded(mid, ["front"])
-        ),
-        {
-          ...part({
-            id: `${id}-bottom`,
-            role: "drawer_bottom",
-            lengthMm: boxW - 2 * t2 + 2 * n2(template, "drawerBottomGrooveMm"),
-            widthMm: bottom.depthMm,
-            thicknessMm: hdf,
-            material: L.back,
-            position: [W / 2, by - boxH / 2 + bottom.upMm + hdf / 2, bottom.zMm],
-            rotation: ROT_FLAT,
-            banding: "none",
-            band: thick,
-            grain: false
-          })
-        }
-      );
-    });
-  }
-  const section = {
-    index: 0,
-    innerWidthMm: innerW,
-    innerHeightMm: sideH,
-    innerDepthMm: zFront - (backRear + t2),
-    xStartMm: xIn,
-    doorType: L.layout === "door_shelf" ? "single_left" : "none",
-    preset: L.layout === "door_shelf" ? "shelves" : "drawers_shelves",
-    presetSource: "chosen",
-    shelves: [],
-    rails: [],
-    drawers,
-    clearHangingHeightMm: null
-  };
-  const dimensions = {
-    widthMm: W,
-    heightMm: H,
-    depthMm: D,
-    carcassHeightMm: sideH,
-    carcassDepthMm: sideD,
-    backThicknessMm: t2,
-    doorThicknessMm: frontT,
-    doorGapFrontMm: 0,
-    plinthHeightMm: L.baseH
-  };
-  return { panels, section, dimensions, drawers };
-}
-function validatePedestal(params, template, catalog) {
-  const resolved = resolveParams(template, params);
-  if (resolved.issues.some((i) => i.severity === "error")) return resolved.issues;
-  const mat = materialIssues3(template, resolved.params, catalog);
-  if (mat.length > 0) return [...resolved.issues, ...mat];
-  const L = layoutOf(template, resolved.params, catalog);
-  const issues = [...resolved.issues];
-  const { drawers } = build2(template, L);
-  if (L.layout === "drawers2_file") {
-    const file = drawers[0];
-    const minW = n2(template, "fileDrawerMinBoxWidthMm");
-    const minH = n2(template, "fileDrawerMinBoxHeightMm");
-    if (file && (file.boxWidthMm - 2 * L.t < minW || file.boxHeightMm < minH)) {
-      issues.push(
-        issue("FILE_DRAWER_TOO_SMALL", "warning", "layout", {
-          boxWidthMm: file.boxWidthMm - 2 * L.t,
-          boxHeightMm: file.boxHeightMm,
-          minWidthMm: minW,
-          minHeightMm: minH
-        })
-      );
-    }
-  }
-  const maxUnder = n2(template, "underDeskMaxHeightMm");
-  if (L.H > maxUnder) {
-    issues.push(
-      issue("PEDESTAL_TOO_HIGH", "warning", "height", { heightMm: L.H, maxMm: maxUnder })
-    );
-  }
-  return issues;
-}
-function generatePedestal(template, params, catalog) {
-  const issues = validatePedestal(params, template, catalog);
-  if (issues.some((i) => i.severity === "error")) {
-    return { panels: [], rails: [], sections: [], issues, dimensions: null };
-  }
-  const { params: p } = resolveParams(template, params);
-  const L = layoutOf(template, p, catalog);
-  const { panels, section, dimensions } = build2(template, L);
-  return { panels, rails: [], sections: [section], issues, dimensions };
-}
-registerGenerator(PEDESTAL_GENERATOR, { validate: validatePedestal, generate: generatePedestal });
 
 // ../../packages/engine/templates/bazis/modest-combined.v1.json
 var modest_combined_v1_default = {
@@ -108314,7 +108314,7 @@ var modest_workdesk_2_v5_default = {
   }
 };
 
-// ../../packages/engine/src/families.ts
+// ../../packages/engine/src/bazisArchive.ts
 var t = (json2) => json2;
 var BAZIS_ARCHIVE = [
   modest_desk_v1_default,
@@ -108371,26 +108371,6 @@ var BAZIS_ARCHIVE = [
   (all[x.templateId] ??= {})[x.templateVersion] = x;
   return all;
 }, {});
-var FAMILY_MODELS = [
-  "modest-desk",
-  "modest-workdesk-1",
-  "modest-workdesk-2",
-  "modest-pedestal-3",
-  "modest-pedestal-2",
-  "modest-wardrobe",
-  "modest-office",
-  "modest-office-open",
-  "modest-combined"
-].map((id) => {
-  const versions = BAZIS_ARCHIVE[id];
-  return versions[Object.keys(versions).sort().at(-1)];
-});
-var FAMILY_BOARDS = /* @__PURE__ */ new Set([
-  ...FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material))),
-  ...FAMILY_MODELS.flatMap(
-    (m) => (m.parameters.find((p) => p.key === "decor")?.options ?? []).map(String)
-  )
-]);
 
 // ../../packages/engine/src/regenerate.ts
 var TEMPLATE_ARCHIVE = {
@@ -108458,6 +108438,25 @@ var TEMPLATE_CATALOG = {
   "0.15.0": materialsV1_1.catalogVersion,
   "0.16.0": materialsV1_1.catalogVersion
 };
+
+// ../../packages/engine/src/families.ts
+var FAMILY_MODELS = [
+  modest_desk_v5_default,
+  modest_workdesk_1_v5_default,
+  modest_workdesk_2_v5_default,
+  modest_pedestal_3_v5_default,
+  modest_pedestal_2_v5_default,
+  modest_wardrobe_v5_default,
+  modest_office_v5_default,
+  modest_office_open_v5_default,
+  modest_combined_v5_default
+].map((json2) => json2);
+var FAMILY_BOARDS = /* @__PURE__ */ new Set([
+  ...FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material))),
+  ...FAMILY_MODELS.flatMap(
+    (m) => (m.parameters.find((p) => p.key === "decor")?.options ?? []).map(String)
+  )
+]);
 
 // ../../packages/engine/src/orderPrice.ts
 function priceOrder(items, list = priceListDemo) {
@@ -109164,6 +109163,21 @@ var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
+// server/conflict.ts
+import { createHash } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current3, expected) {
+  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -109577,14 +109591,22 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows) {
+  async write(rows, expectVersion) {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -109644,8 +109666,12 @@ var GoogleSheetsPriceStore = class {
   async load() {
     return rowsToPriceList(await this.tab.read());
   }
-  async save(list, updatedAt) {
-    await this.tab.write(priceListToRows(list, updatedAt));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
   }
 };
 
@@ -109854,8 +109880,12 @@ var GoogleSheetsCatalogStore = class {
   async load() {
     return rowsToCatalog(await this.tab.read());
   }
-  async save(ext) {
-    await this.tab.write(catalogToRows(ext));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext, expectVersion) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
 
@@ -109899,7 +109929,7 @@ var RateLimiter = class {
 };
 
 // server/staffAuth.ts
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var ADMIN_LOGIN = "admin";
@@ -109916,7 +109946,7 @@ function hashPassword(password) {
   return `s1$${b64(salt)}$${b64(hash)}`;
 }
 var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash("sha256").update(s).digest("base64url").slice(0, 12);
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
@@ -109940,7 +109970,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -110000,8 +110030,12 @@ var GoogleSheetsStaffStore = class {
   async load() {
     return rowsToStaff(await this.tab.read());
   }
-  async save(list) {
-    await this.tab.write(staffToRows(list));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
   }
 };
 var CachedStaff = class {
@@ -110016,13 +110050,17 @@ var CachedStaff = class {
   cached = null;
   async get() {
     const t2 = this.now();
-    if (!this.cached || t2 - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t2 };
+    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t2 };
+    }
     return this.cached.list;
   }
+  /** `list` is a change of what get() returned */
   async save(list) {
-    await this.store.save(list);
-    this.cached = { list, at: this.now() };
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
   }
 };
 function resendMailer(apiKey, from, fetchImpl = fetch) {
@@ -110201,6 +110239,21 @@ function tashkentMinute(d) {
 }
 
 // server/config.ts
+var MIN_SECRET_LENGTH = 32;
+function ownSecret(env, key) {
+  const v = env[key]?.trim();
+  if (!v) return void 0;
+  if (v.length >= MIN_SECRET_LENGTH) return v;
+  console.error(JSON.stringify({ event: "secret_too_short", key, min: MIN_SECRET_LENGTH }));
+  return void 0;
+}
+function sessionSecretFromEnv(env) {
+  const own = ownSecret(env, "SESSION_SECRET");
+  if (own) return own;
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if (!account) throw new Error("google service account missing");
+  return sessionSecretFrom(account.private_key);
+}
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
 var KIOSK_LIMIT = { limit: 10, windowMs: 10 * 60 * 1e3 };
 function priceStoreFromEnv(env) {
@@ -110231,7 +110284,7 @@ function authFromEnv(env) {
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
   authSingleton = {
-    secret: sessionSecretFrom(account.private_key),
+    secret: sessionSecretFromEnv(env),
     adminPassword: env.ADMIN_PASSWORD || void 0,
     staff: new CachedStaff(new GoogleSheetsStaffStore({ sheetId: env.GOOGLE_SHEET_ID, account })),
     // 10 sign-in attempts per IP per 10 minutes (per warm instance)

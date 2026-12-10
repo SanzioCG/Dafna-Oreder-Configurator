@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
 import { SheetTab, type PriceSheetConfig } from './priceSheet';
 import type { RateLimiter } from './rateLimit';
 
@@ -152,7 +153,7 @@ function cookieOf(req: Request, name: string): string | null {
   return null;
 }
 
-/** the session key from the service-account key (production) */
+/** ADR-029: the legacy session key, from the service-account key (without SESSION_SECRET) */
 export function sessionSecretFrom(privateKey: string): string {
   return createHash('sha256').update(`dafna-staff-session|${privateKey}`).digest('hex');
 }
@@ -161,7 +162,10 @@ export function sessionSecretFrom(privateKey: string): string {
 
 export interface StaffStore {
   load(): Promise<StaffAccount[]>;
-  save(list: StaffAccount[]): Promise<void>;
+  /** ADR-030: the same, with the version a save can name */
+  loadVersioned(): Promise<Versioned<StaffAccount[]>>;
+  /** ADR-030: with `expectVersion`, throws TabConflict if someone saved since that version */
+  save(list: StaffAccount[], expectVersion?: string): Promise<void>;
 }
 
 export class MemoryStaffStore implements StaffStore {
@@ -169,7 +173,11 @@ export class MemoryStaffStore implements StaffStore {
   async load() {
     return this.saved;
   }
-  async save(list: StaffAccount[]) {
+  async loadVersioned() {
+    return { value: this.saved, version: versionOf(this.saved) };
+  }
+  async save(list: StaffAccount[], expectVersion?: string) {
+    checkVersion(STAFF_TAB, versionOf(this.saved), expectVersion);
     this.saved = list;
   }
 }
@@ -236,14 +244,22 @@ export class GoogleSheetsStaffStore implements StaffStore {
   async load() {
     return rowsToStaff(await this.tab.read());
   }
-  async save(list: StaffAccount[]) {
-    await this.tab.write(staffToRows(list));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list: StaffAccount[], expectVersion?: string) {
+    await this.tab.write(staffToRows(list), expectVersion);
   }
 }
 
-/** the accounts, read at most once per `ttlMs` per warm instance */
+/**
+ * The accounts, read at most once per `ttlMs` per warm instance. ADR-030: a change is saved
+ * against the version that was read, so a list cached by this instance never undoes a change
+ * made on another one (TabConflict: the cache is dropped, the request answers 409 "conflict").
+ */
 export class CachedStaff {
-  private cached: { list: StaffAccount[]; at: number } | null = null;
+  private cached: { list: StaffAccount[]; version: string; at: number } | null = null;
   constructor(
     readonly store: StaffStore,
     private readonly ttlMs = 30_000,
@@ -251,13 +267,18 @@ export class CachedStaff {
   ) {}
   async get(): Promise<StaffAccount[]> {
     const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t };
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t };
+    }
     return this.cached.list;
   }
+  /** `list` is a change of what get() returned */
   async save(list: StaffAccount[]) {
-    await this.store.save(list);
-    this.cached = { list, at: this.now() };
+    const base = this.cached?.version;
+    // the next get() reads the tab again: the version of what was written is the tab's own
+    this.cached = null;
+    await this.store.save(list, base);
   }
 }
 
@@ -396,6 +417,16 @@ const sessionFor = (deps: AuthDeps, login: string, v: string) =>
   );
 
 export async function handleAuth(req: Request, deps: AuthDeps): Promise<Response> {
+  try {
+    return await authRequest(req, deps);
+  } catch (e) {
+    // ADR-030: the list changed since this instance read it; nothing was written
+    if (e instanceof TabConflict) return json(409, { error: { code: 'conflict' } });
+    throw e;
+  }
+}
+
+async function authRequest(req: Request, deps: AuthDeps): Promise<Response> {
   if (req.method === 'GET') {
     const user = await sessionUser(req, deps);
     return user ? json(200, { user }) : json(401, { error: { code: 'unauthorized' } });

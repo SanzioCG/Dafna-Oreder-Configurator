@@ -1,5 +1,6 @@
 import { allMaterials, getMaterial, priceListDemo, type PriceList } from '@dafna/engine';
 import { uz } from '../src/i18n/uz';
+import { checkVersion, versionOf, type Versioned } from './conflict';
 import type { PriceStore } from './prices';
 import { serviceAccountJwt, type ServiceAccount } from './sheets';
 import {
@@ -279,14 +280,23 @@ export class SheetTab {
     return data.values ?? [];
   }
 
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned(): Promise<Versioned<unknown[][]>> {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
+
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows: (string | number | boolean)[][]): Promise<void> {
+  async write(rows: (string | number | boolean)[][], expectVersion?: string): Promise<void> {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -358,7 +368,11 @@ export class GoogleSheetsPriceStore implements PriceStore {
   async load() {
     return rowsToPriceList(await this.tab.read());
   }
-  async save(list: PriceList, updatedAt: string) {
-    await this.tab.write(priceListToRows(list, updatedAt));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list: PriceList, updatedAt: string, expectVersion?: string) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
   }
 }

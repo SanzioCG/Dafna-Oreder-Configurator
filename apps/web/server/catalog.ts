@@ -15,6 +15,7 @@ import {
   type CustomMaterial,
   type MaterialUsage,
 } from '@dafna/engine';
+import { checkVersion, versionOf, type Versioned } from './conflict';
 import { SheetTab, type PriceSheetConfig } from './priceSheet';
 
 /**
@@ -27,7 +28,10 @@ import { SheetTab, type PriceSheetConfig } from './priceSheet';
  */
 export interface CatalogStore {
   load(): Promise<CatalogExtension>;
-  save(ext: CatalogExtension): Promise<void>;
+  /** ADR-030: the same, with the version a save can name */
+  loadVersioned(): Promise<Versioned<CatalogExtension>>;
+  /** ADR-030: with `expectVersion`, throws TabConflict if someone saved since that version */
+  save(ext: CatalogExtension, expectVersion?: string): Promise<void>;
 }
 
 export class MemoryCatalogStore implements CatalogStore {
@@ -35,7 +39,11 @@ export class MemoryCatalogStore implements CatalogStore {
   async load() {
     return this.saved;
   }
-  async save(ext: CatalogExtension) {
+  async loadVersioned() {
+    return { value: this.saved, version: versionOf(this.saved) };
+  }
+  async save(ext: CatalogExtension, expectVersion?: string) {
+    checkVersion('Katalog', versionOf(this.saved), expectVersion);
     this.saved = ext;
   }
 }
@@ -554,8 +562,12 @@ export class GoogleSheetsCatalogStore implements CatalogStore {
   async load() {
     return rowsToCatalog(await this.tab.read());
   }
-  async save(ext: CatalogExtension) {
-    await this.tab.write(catalogToRows(ext));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext: CatalogExtension, expectVersion?: string) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
   }
 }
 

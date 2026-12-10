@@ -189,6 +189,8 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const [list, setList] = useState<PriceList | null>(null);
   const [draft, setDraftState] = useState<CatalogDraft>(EMPTY_EXTENSION);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  /** ADR-030: the version of "Narxlar" the page's list started from */
+  const [version, setVersion] = useState<string | undefined>(undefined);
   const [dirty, setDirty] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [section, setSection] = useState<Section>('home');
@@ -225,6 +227,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     takeCatalog(r.catalog ?? EMPTY_EXTENSION);
     setList(toServiceModel(r.list));
     setUpdatedAt(r.updatedAt);
+    setVersion(r.version);
     setUser(who);
   };
 
@@ -274,12 +277,17 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     if (!list) return;
     setBusy(true);
     setError(null);
-    const r = await managerSave(list, draft, fetchImpl);
+    const r = await managerSave(list, draft, version, fetchImpl);
     setBusy(false);
-    if (!r.ok) return setError(errorText(r));
+    if (!r.ok) {
+      // ADR-030: the edits stay on the page; a second "Saqlash" knowingly writes over the change
+      if (r.code === 'conflict') setVersion(r.version);
+      return setError(errorText(r));
+    }
     if (r.catalog) takeCatalog(r.catalog);
     setList(toServiceModel(r.list));
     setUpdatedAt(r.updatedAt);
+    setVersion(r.version);
     setDirty(false);
     setJustSaved(true);
   };

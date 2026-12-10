@@ -35,11 +35,8 @@ import {
   materialsV1_3,
 } from './catalog.js';
 // D-8: the pedestal and desk generators register themselves on import (ADR-025: and Bazis models)
-import './bazisModel.js';
-import './bazisParam.js';
-import './desk.js';
-import './pedestal.js';
-import { BAZIS_ARCHIVE } from './families.js';
+import './generators.js';
+import { BAZIS_ARCHIVE } from './bazisArchive.js';
 import { toOrderDraft } from './order.js';
 import type { GenerateResult, MaterialCatalog, OrderDraft, Template } from './types.js';
 import { generate } from './wardrobe.js';

@@ -72,6 +72,20 @@ export default defineConfig({
   build: {
     // three.js + drei are large; a single chunk is fine for a kiosk served from the LAN.
     chunkSizeWarningLimit: 2000,
+    rolldownOptions: {
+      output: {
+        // ADR-029: the libraries (3D, React) in their own file, which a browser keeps cached
+        // across deploys; a release of the site then downloads only its own small chunk
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](three|three-stdlib|@react-three|react|react-dom|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

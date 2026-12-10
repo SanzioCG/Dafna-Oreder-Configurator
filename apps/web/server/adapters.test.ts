@@ -307,9 +307,22 @@ describe('Google Sheets store', () => {
           },
         };
       }
-      if (c.method === 'GET') return { json: { values: rows } };
+      if (c.method === 'GET') return { json: { values: rangeOf(rows, c.url) } };
       return { json: {} };
     });
+  }
+
+  /** ADR-029: the fake answers a column or a single row as the API does, not always every row */
+  function rangeOf(rows: unknown[][], url: string): unknown[][] {
+    const m = /!([A-Z]+)(\d+):([A-Z]+)(\d*)/.exec(decodeURIComponent(url));
+    if (!m) return rows;
+    const [, from, top, to, bottom] = m;
+    const index = (letters: string) =>
+      [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    const first = Number(top) - 2;
+    const picked = bottom ? rows.slice(first, Number(bottom) - 1) : rows.slice(first);
+    if (from === to) return picked.map((r) => [r[index(from!)] ?? '']);
+    return picked;
   }
 
   it('service account JSON: parsed, escaped newlines in the key restored', () => {
@@ -484,6 +497,14 @@ describe('Google Sheets store', () => {
     expect((await store.findByKey('k2-0123456789abcd'))?.ref).toBe(3);
     expect(await store.findByKey('nope-0123456789ab')).toBeNull();
     expect(await store.hasId('DFN-261105-AAAA')).toBe(true);
+    expect(await store.hasId('DFN-261105-ZZZZ')).toBe(false);
+    expect((await store.findById('DFN-261105-DDDD'))?.ref).toBe(5);
+    expect((await store.findByRef(4))?.id).toBe('DFN-261105-CCCC');
+    expect(await store.findByRef(1)).toBeNull();
+    expect(await store.findByRef(99)).toBeNull();
+    // ADR-029: a lookup reads one column and one row, never the whole tab
+    const reads = f.calls.filter((c) => c.method === 'GET' && c.url.includes('/values/'));
+    expect(reads.some((c) => decodeURIComponent(c.url).includes(`!A2:${LAST_COLUMN}`))).toBe(false);
     // failed with attempts left + pending stuck > 2 min; not exhausted, not fresh pending
     expect((await store.listForRetry()).map((l) => l.id)).toEqual([
       'DFN-261105-BBBB',

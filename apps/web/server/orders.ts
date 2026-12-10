@@ -290,7 +290,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
       return json(400, { error: { code: 'invalid_assignee' } });
   }
   // the row must still be the same application (someone may have sorted the sheet by hand)
-  const row = (await deps.store.listAll()).find((r) => r.ref === ref);
+  const row = await deps.store.findByRef(ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: 'row_moved' } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   const updated: StoredLead = {
@@ -447,7 +447,7 @@ async function revertProduct(
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
-  const row = (await deps.store.listAll()).find((r) => r.ref === ref);
+  const row = await deps.store.findByRef(ref);
   if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: 'in_production' } });
@@ -486,7 +486,7 @@ async function orderPdfResponse(
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
-  const row = (await deps.store.listAll()).find((r) => r.id === id && id !== '');
+  const row = id ? await deps.store.findById(id) : null;
   if (!row) return json(404, { error: { code: 'not_found' } });
   if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   let pdf: Uint8Array | null = null;

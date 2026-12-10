@@ -7,6 +7,14 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "sideEffects": [
+    "./src/generators.ts",
+    "./src/bazisModel.ts",
+    "./src/bazisParam.ts",
+    "./src/desk.ts",
+    "./src/pedestal.ts",
+    "./src/registry.ts"
+  ],
   "files": [
     "src",
     "templates",

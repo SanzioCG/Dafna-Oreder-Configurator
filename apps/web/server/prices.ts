@@ -17,6 +17,7 @@ import {
 } from '@dafna/engine';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
+import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
 import { clientIp, type RateLimiter } from './rateLimit';
 import { isOperator, type StaffUser } from './staffAuth';
 
@@ -41,7 +42,10 @@ export type AuthOf = (req: Request) => Promise<StaffUser | null>;
 export interface PriceStore {
   /** null: nothing saved yet */
   load(): Promise<{ list: PriceList; updatedAt: string } | null>;
-  save(list: PriceList, updatedAt: string): Promise<void>;
+  /** ADR-030: the same, with the version a save can name */
+  loadVersioned(): Promise<Versioned<{ list: PriceList; updatedAt: string } | null>>;
+  /** ADR-030: with `expectVersion`, throws TabConflict if someone saved since that version */
+  save(list: PriceList, updatedAt: string, expectVersion?: string): Promise<void>;
 }
 
 export class MemoryPriceStore implements PriceStore {
@@ -49,7 +53,11 @@ export class MemoryPriceStore implements PriceStore {
   async load() {
     return this.saved;
   }
-  async save(list: PriceList, updatedAt: string) {
+  async loadVersioned() {
+    return { value: this.saved, version: versionOf(this.saved) };
+  }
+  async save(list: PriceList, updatedAt: string, expectVersion?: string) {
+    checkVersion('Narxlar', versionOf(this.saved), expectVersion);
     this.saved = { list, updatedAt };
   }
 }
@@ -462,10 +470,33 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
   }
   if (req.method === 'GET') {
     const catalog = await deps.catalog?.get();
+    // ADR-030: the tab itself (not the cache), so the page saves against its true version
+    const fresh = await deps.store.loadVersioned();
+    if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
     const { list, updatedAt } = await deps.prices.get();
-    return json(200, { list, updatedAt, catalog });
+    return json(200, { list, updatedAt, catalog, version: fresh.version });
   }
-  let body: { list?: unknown; catalog?: unknown };
+  try {
+    return await saveManager(req, deps);
+  } catch (e) {
+    // ADR-030: "Narxlar" / "Katalog" changed meanwhile (the 1C cron, another manager): nothing
+    // was written; the page gets the current list to start again from
+    if (!(e instanceof TabConflict)) throw e;
+    const fresh = await deps.store.loadVersioned();
+    if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
+    const { list, updatedAt } = await deps.prices.get();
+    return json(409, {
+      error: { code: 'conflict', tab: e.tab },
+      list,
+      updatedAt,
+      catalog: await deps.catalog?.get(),
+      version: fresh.version,
+    });
+  }
+}
+
+async function saveManager(req: Request, deps: ManagerDeps): Promise<Response> {
+  let body: { list?: unknown; catalog?: unknown; version?: unknown };
   try {
     const text = await req.text();
     if (text.length > (deps.allowDataUrls ? 30_000_000 : MAX_BODY * 5))
@@ -474,17 +505,33 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
   } catch {
     return json(400, { error: { code: 'invalid_request' } });
   }
+  // ADR-030: a page that loaded an older "Narxlar" is told so before anything is written
+  const base = typeof body.version === 'string' ? body.version : undefined;
+  if (base !== undefined && body.list !== undefined) {
+    const now = await deps.store.loadVersioned();
+    checkVersion('Narxlar', now.version, base);
+  }
   // D-20: the catalog first (append-only merge on the stored one), then the prices
   let catalog = deps.catalog ? await deps.catalog.get() : undefined;
   let links: ErpLink[] = [];
   if (body.catalog !== undefined) {
     if (!deps.catalogStore || !deps.catalog)
       return json(503, { error: { code: 'not_configured' } });
-    const merged = mergeCatalog(await deps.catalogStore.load(), body.catalog, {
-      allowDataUrls: deps.allowDataUrls,
-    });
+    // ADR-030: merged into what the tab holds now and saved against that version; another save
+    // in between (a second manager) is merged again once, never undone
+    let merged: ReturnType<typeof mergeCatalog> | undefined;
+    for (let attempt = 0; ; attempt++) {
+      const stored = await deps.catalogStore.loadVersioned();
+      merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps.allowDataUrls });
+      if (!merged.ok) break;
+      try {
+        await deps.catalogStore.save(merged.ext, stored.version);
+        break;
+      } catch (e) {
+        if (!(e instanceof TabConflict) || attempt >= 1) throw e;
+      }
+    }
     if (!merged.ok) return json(400, { error: { code: 'invalid_catalog', field: merged.field } });
-    await deps.catalogStore.save(merged.ext);
     deps.catalog.set(merged.ext);
     catalog = merged.ext;
     links = merged.links;
@@ -493,6 +540,8 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     const { list, updatedAt } = await deps.prices.get();
     return json(200, { ok: true, list, updatedAt, catalog });
   }
+  // ADR-030: saved against the version the page loaded (GET), checked once more at the write; a
+  // page without one (opened before this release) saves as before
   const updatedAt = tashkentMinute(deps.now());
   const parsed = parsePriceList(body.list, `live-${updatedAt}`);
   if (!parsed.ok) return json(400, { error: { code: 'invalid_price', field: parsed.field } });
@@ -507,7 +556,8 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
         [l.id]: { price: l.price, lengthMm: l.sheet.lengthMm, widthMm: l.sheet.widthMm },
       };
   }
-  await deps.store.save(parsed.list, updatedAt);
+  await deps.store.save(parsed.list, updatedAt, base);
   deps.prices.set(parsed.list, updatedAt);
-  return json(200, { ok: true, list: parsed.list, updatedAt, catalog });
+  const { version } = await deps.store.loadVersioned();
+  return json(200, { ok: true, list: parsed.list, updatedAt, catalog, version });
 }

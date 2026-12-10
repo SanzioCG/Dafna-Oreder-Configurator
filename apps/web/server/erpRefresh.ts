@@ -1,4 +1,5 @@
-import type { ErpSync } from '@dafna/engine';
+import type { ErpSync, PriceList } from '@dafna/engine';
+import { TabConflict } from './conflict';
 import { applyErpPrices } from '../src/manager/erpApply';
 import { erpPrices, type ErpConfig, type ErpPrice } from './erp1c';
 import { parsePriceList, tashkentMinute, type PriceStore } from './prices';
@@ -24,16 +25,41 @@ export type ErpRefreshReport =
   | { status: 'refreshed' | 'erp_unavailable'; sync: ErpSync; changed: boolean };
 
 export async function refreshErpPrices(deps: ErpRefreshDeps): Promise<ErpRefreshReport> {
-  const saved = await deps.store.load();
-  if (!saved) return { status: 'nothing_to_do', reason: 'no_list' };
-  const articles = [...new Set(Object.values(saved.list.erpCodes ?? {}).filter(Boolean))];
+  const first = await deps.store.loadVersioned();
+  if (!first.value) return { status: 'nothing_to_do', reason: 'no_list' };
+  const articles = [...new Set(Object.values(first.value.list.erpCodes ?? {}).filter(Boolean))];
   if (articles.length === 0) return { status: 'nothing_to_do', reason: 'nothing_linked' };
   const at = tashkentMinute(deps.now());
-  let prices: Record<string, ErpPrice>;
+  let prices: Record<string, ErpPrice> | null;
   try {
     prices = await (deps.prices ?? erpPrices)(deps.erp, articles);
   } catch {
     // never echo 1C's answer; the list keeps its prices, the report says 1C did not answer
+    prices = null;
+  }
+  // ADR-030: 1C may take seconds; a manager who saved meanwhile is never undone. The prices are
+  // applied to the list as it is now and saved against that version; a second save in between
+  // gets one more try, then the run gives up (the next day's run catches up).
+  let saved = first;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await applyAndSave(deps, saved.value!, saved.version, prices, at);
+    } catch (e) {
+      if (!(e instanceof TabConflict) || attempt >= 1) throw e;
+      saved = await deps.store.loadVersioned();
+      if (!saved.value) return { status: 'nothing_to_do', reason: 'no_list' };
+    }
+  }
+}
+
+async function applyAndSave(
+  deps: ErpRefreshDeps,
+  saved: { list: PriceList; updatedAt: string },
+  version: string,
+  prices: Record<string, ErpPrice> | null,
+  at: string,
+): Promise<ErpRefreshReport> {
+  if (!prices) {
     const sync: ErpSync = {
       at,
       updated: 0,
@@ -42,7 +68,7 @@ export async function refreshErpPrices(deps: ErpRefreshDeps): Promise<ErpRefresh
       currency: [],
       failed: true,
     };
-    await save(deps, { ...saved.list, erpSync: sync }, saved.updatedAt);
+    await save(deps, { ...saved.list, erpSync: sync }, saved.updatedAt, version);
     return { status: 'erp_unavailable', sync, changed: false };
   }
   const applied = applyErpPrices(saved.list, prices);
@@ -58,13 +84,13 @@ export async function refreshErpPrices(deps: ErpRefreshDeps): Promise<ErpRefresh
     JSON.stringify({ ...l, erpSync: undefined, priceListVersion: undefined });
   const changed = pricesOf(applied.list) !== pricesOf(saved.list);
   // a changed price list is a new version (its time); unchanged keeps the manager's time
-  await save(deps, { ...applied.list, erpSync: sync }, changed ? at : saved.updatedAt);
+  await save(deps, { ...applied.list, erpSync: sync }, changed ? at : saved.updatedAt, version);
   return { status: 'refreshed', sync, changed };
 }
 
-async function save(deps: ErpRefreshDeps, list: unknown, updatedAt: string) {
+async function save(deps: ErpRefreshDeps, list: unknown, updatedAt: string, version: string) {
   const parsed = parsePriceList(list, `live-${updatedAt}`);
   // a list the manager page saved always parses; never write anything else
   if (!parsed.ok) throw new Error(`erp_refresh_invalid_${parsed.field}`);
-  await deps.store.save(parsed.list, updatedAt);
+  await deps.store.save(parsed.list, updatedAt, version);
 }

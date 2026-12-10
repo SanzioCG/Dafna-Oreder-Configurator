@@ -307,6 +307,21 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
     expect(CATALOG_ARCHIVE['1.2.0']).toBe(materialsV1_2);
   });
 
+  it('ADR-029: every current model is the newest version in the archive (the very same object)', () => {
+    const semver = (v: string) => v.split('.').map(Number);
+    const newer = (a: string, b: string) => {
+      const [x, y] = [semver(a), semver(b)];
+      const i = x.findIndex((n, k) => n !== y[k]);
+      return i >= 0 && x[i]! > y[i]!;
+    };
+    expect(FAMILY_MODELS).toHaveLength(Object.keys(BAZIS_ARCHIVE).length);
+    for (const m of FAMILY_MODELS) {
+      const versions = Object.keys(BAZIS_ARCHIVE[m.templateId]!);
+      const newest = versions.reduce((a, b) => (newer(b, a) ? b : a));
+      expect(m).toBe(BAZIS_ARCHIVE[m.templateId]![newest]);
+    }
+  });
+
   it.each([
     ['modest-wardrobe 550x1800x400', modestWardrobe],
     ['modest-pedestal-3 default', modestPedestal3],
