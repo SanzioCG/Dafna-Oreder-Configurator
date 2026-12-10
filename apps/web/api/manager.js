@@ -70118,6 +70118,21 @@ var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
+// server/conflict.ts
+import { createHash } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current3, expected) {
+  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -70531,14 +70546,22 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows) {
+  async write(rows, expectVersion) {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -70598,8 +70621,12 @@ var GoogleSheetsPriceStore = class {
   async load() {
     return rowsToPriceList(await this.tab.read());
   }
-  async save(list, updatedAt) {
-    await this.tab.write(priceListToRows(list, updatedAt));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
   }
 };
 
@@ -71024,8 +71051,12 @@ var GoogleSheetsCatalogStore = class {
   async load() {
     return rowsToCatalog(await this.tab.read());
   }
-  async save(ext) {
-    await this.tab.write(catalogToRows(ext));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext, expectVersion) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
 
@@ -71065,7 +71096,7 @@ var RateLimiter = class {
 };
 
 // server/staffAuth.ts
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var ADMIN_LOGIN = "admin";
@@ -71082,7 +71113,7 @@ function hashPassword(password) {
   return `s1$${b64(salt)}$${b64(hash)}`;
 }
 var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash("sha256").update(s).digest("base64url").slice(0, 12);
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
@@ -71106,7 +71137,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -71166,8 +71197,12 @@ var GoogleSheetsStaffStore = class {
   async load() {
     return rowsToStaff(await this.tab.read());
   }
-  async save(list) {
-    await this.tab.write(staffToRows(list));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
   }
 };
 var CachedStaff = class {
@@ -71182,13 +71217,17 @@ var CachedStaff = class {
   cached = null;
   async get() {
     const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t };
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t };
+    }
     return this.cached.list;
   }
+  /** `list` is a change of what get() returned */
   async save(list) {
-    await this.store.save(list);
-    this.cached = { list, at: this.now() };
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
   }
 };
 function resendMailer(apiKey, from, fetchImpl = fetch) {
@@ -71405,18 +71444,37 @@ async function handleManager(req, deps2) {
     const type = (req.headers.get("content-type") ?? "").split(";")[0].trim();
     if (!/^[a-z0-9_]{1,40}$/.test(id) || !TEXTURE_TYPES.includes(type))
       return json(400, { error: { code: "invalid_texture" } });
-    const body2 = await req.arrayBuffer();
-    if (body2.byteLength === 0 || body2.byteLength > TEXTURE_MAX_BYTES)
+    const body = await req.arrayBuffer();
+    if (body.byteLength === 0 || body.byteLength > TEXTURE_MAX_BYTES)
       return json(413, { error: { code: "too_large" } });
     const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
-    const url = await deps2.putTexture(`textures/${id}.${ext}`, body2, type);
+    const url = await deps2.putTexture(`textures/${id}.${ext}`, body, type);
     return json(200, { ok: true, url });
   }
   if (req.method === "GET") {
-    const catalog2 = await deps2.catalog?.get();
-    const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
-    return json(200, { list, updatedAt: updatedAt2, catalog: catalog2 });
+    const catalog = await deps2.catalog?.get();
+    const fresh = await deps2.store.loadVersioned();
+    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
+    const { list, updatedAt } = await deps2.prices.get();
+    return json(200, { list, updatedAt, catalog, version: fresh.version });
   }
+  try {
+    return await saveManager(req, deps2);
+  } catch (e) {
+    if (!(e instanceof TabConflict)) throw e;
+    const fresh = await deps2.store.loadVersioned();
+    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
+    const { list, updatedAt } = await deps2.prices.get();
+    return json(409, {
+      error: { code: "conflict", tab: e.tab },
+      list,
+      updatedAt,
+      catalog: await deps2.catalog?.get(),
+      version: fresh.version
+    });
+  }
+}
+async function saveManager(req, deps2) {
   let body;
   try {
     const text2 = await req.text();
@@ -71426,16 +71484,29 @@ async function handleManager(req, deps2) {
   } catch {
     return json(400, { error: { code: "invalid_request" } });
   }
+  const base2 = typeof body.version === "string" ? body.version : void 0;
+  if (base2 !== void 0 && body.list !== void 0) {
+    const now = await deps2.store.loadVersioned();
+    checkVersion("Narxlar", now.version, base2);
+  }
   let catalog = deps2.catalog ? await deps2.catalog.get() : void 0;
   let links = [];
   if (body.catalog !== void 0) {
     if (!deps2.catalogStore || !deps2.catalog)
       return json(503, { error: { code: "not_configured" } });
-    const merged = mergeCatalog(await deps2.catalogStore.load(), body.catalog, {
-      allowDataUrls: deps2.allowDataUrls
-    });
+    let merged;
+    for (let attempt = 0; ; attempt++) {
+      const stored = await deps2.catalogStore.loadVersioned();
+      merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps2.allowDataUrls });
+      if (!merged.ok) break;
+      try {
+        await deps2.catalogStore.save(merged.ext, stored.version);
+        break;
+      } catch (e) {
+        if (!(e instanceof TabConflict) || attempt >= 1) throw e;
+      }
+    }
     if (!merged.ok) return json(400, { error: { code: "invalid_catalog", field: merged.field } });
-    await deps2.catalogStore.save(merged.ext);
     deps2.catalog.set(merged.ext);
     catalog = merged.ext;
     links = merged.links;
@@ -71457,9 +71528,10 @@ async function handleManager(req, deps2) {
         [l.id]: { price: l.price, lengthMm: l.sheet.lengthMm, widthMm: l.sheet.widthMm }
       };
   }
-  await deps2.store.save(parsed.list, updatedAt);
+  await deps2.store.save(parsed.list, updatedAt, base2);
   deps2.prices.set(parsed.list, updatedAt);
-  return json(200, { ok: true, list: parsed.list, updatedAt, catalog });
+  const { version } = await deps2.store.loadVersioned();
+  return json(200, { ok: true, list: parsed.list, updatedAt, catalog, version });
 }
 
 // server/config.ts

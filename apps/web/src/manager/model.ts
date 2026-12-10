@@ -223,6 +223,9 @@ export const ERRORS: Record<string, string> = {
     'Rasm saqlash joyi ulanmagan (Vercel: Storage → Blob, BLOB_READ_WRITE_TOKEN)',
   invalid_texture: 'Rasm JPG, PNG yoki WebP bo‘lishi kerak',
   too_large: 'Rasm juda katta',
+  // ADR-030: someone saved the list after this page loaded it (the 1C refresh, another manager)
+  conflict:
+    "Narxlar siz ochgandan keyin o'zgardi (1C yangilanishi yoki boshqa xodim) — o'zgarishlaringiz saqlanmadi. Sahifani yangilab qayta kiriting yoki «Saqlash» ni yana bossangiz, sizning ro'yxatingiz ustidan yoziladi",
   network: "Server bilan aloqa yo'q",
 };
 

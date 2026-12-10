@@ -62218,6 +62218,21 @@ var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
+// server/conflict.ts
+import { createHash as createHash2 } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash2("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current, expected) {
+  if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -62631,14 +62646,22 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows) {
+  async write(rows, expectVersion) {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -62698,8 +62721,12 @@ var GoogleSheetsPriceStore = class {
   async load() {
     return rowsToPriceList(await this.tab.read());
   }
-  async save(list, updatedAt) {
-    await this.tab.write(priceListToRows(list, updatedAt));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
   }
 };
 
@@ -62735,7 +62762,7 @@ var RateLimiter = class {
 };
 
 // server/staffAuth.ts
-import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var ADMIN_LOGIN = "admin";
@@ -62752,7 +62779,7 @@ function hashPassword(password) {
   return `s1$${b64(salt)}$${b64(hash)}`;
 }
 var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
+var fingerprint = (s) => createHash3("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
@@ -62776,7 +62803,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash3("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -62836,8 +62863,12 @@ var GoogleSheetsStaffStore = class {
   async load() {
     return rowsToStaff(await this.tab.read());
   }
-  async save(list) {
-    await this.tab.write(staffToRows(list));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
   }
 };
 var CachedStaff = class {
@@ -62852,13 +62883,17 @@ var CachedStaff = class {
   cached = null;
   async get() {
     const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t };
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t };
+    }
     return this.cached.list;
   }
+  /** `list` is a change of what get() returned */
   async save(list) {
-    await this.store.save(list);
-    this.cached = { list, at: this.now() };
+    const base = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base);
   }
 };
 function resendMailer(apiKey, from, fetchImpl = fetch) {
@@ -63607,15 +63642,30 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
 
 // server/erpRefresh.ts
 async function refreshErpPrices(deps) {
-  const saved = await deps.store.load();
-  if (!saved) return { status: "nothing_to_do", reason: "no_list" };
-  const articles = [...new Set(Object.values(saved.list.erpCodes ?? {}).filter(Boolean))];
+  const first = await deps.store.loadVersioned();
+  if (!first.value) return { status: "nothing_to_do", reason: "no_list" };
+  const articles = [...new Set(Object.values(first.value.list.erpCodes ?? {}).filter(Boolean))];
   if (articles.length === 0) return { status: "nothing_to_do", reason: "nothing_linked" };
   const at = tashkentMinute(deps.now());
   let prices;
   try {
     prices = await (deps.prices ?? erpPrices)(deps.erp, articles);
   } catch {
+    prices = null;
+  }
+  let saved = first;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await applyAndSave(deps, saved.value, saved.version, prices, at);
+    } catch (e) {
+      if (!(e instanceof TabConflict) || attempt >= 1) throw e;
+      saved = await deps.store.loadVersioned();
+      if (!saved.value) return { status: "nothing_to_do", reason: "no_list" };
+    }
+  }
+}
+async function applyAndSave(deps, saved, version, prices, at) {
+  if (!prices) {
     const sync2 = {
       at,
       updated: 0,
@@ -63624,7 +63674,7 @@ async function refreshErpPrices(deps) {
       currency: [],
       failed: true
     };
-    await save(deps, { ...saved.list, erpSync: sync2 }, saved.updatedAt);
+    await save(deps, { ...saved.list, erpSync: sync2 }, saved.updatedAt, version);
     return { status: "erp_unavailable", sync: sync2, changed: false };
   }
   const applied = applyErpPrices(saved.list, prices);
@@ -63637,13 +63687,13 @@ async function refreshErpPrices(deps) {
   };
   const pricesOf2 = (l) => JSON.stringify({ ...l, erpSync: void 0, priceListVersion: void 0 });
   const changed = pricesOf2(applied.list) !== pricesOf2(saved.list);
-  await save(deps, { ...applied.list, erpSync: sync }, changed ? at : saved.updatedAt);
+  await save(deps, { ...applied.list, erpSync: sync }, changed ? at : saved.updatedAt, version);
   return { status: "refreshed", sync, changed };
 }
-async function save(deps, list, updatedAt) {
+async function save(deps, list, updatedAt, version) {
   const parsed = parsePriceList(list, `live-${updatedAt}`);
   if (!parsed.ok) throw new Error(`erp_refresh_invalid_${parsed.field}`);
-  await deps.store.save(parsed.list, updatedAt);
+  await deps.store.save(parsed.list, updatedAt, version);
 }
 
 // server/entries/erp.ts

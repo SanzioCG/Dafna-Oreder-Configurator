@@ -350,6 +350,7 @@ describe('D-19 "Narxlar" sheet tab', () => {
         loads++;
         return store.load();
       },
+      loadVersioned: store.loadVersioned.bind(store),
       save: store.save.bind(store),
     };
     let t = 0;

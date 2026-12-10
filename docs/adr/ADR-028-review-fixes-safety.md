@@ -54,3 +54,8 @@ code change by us:
 ADR-029 closes four of the open items: own keys for QR links and sessions, a fixture for every
 Bazis version, lookups by one column and one row, and the lighter browser bundle. Still open:
 the optimistic check between the 1C cron and a manager's save.
+
+## Update (2026-12-10)
+
+ADR-030 closes the last open item: the 1C cron, the manager page and the staff list save
+against the version they read, so no save silently undoes another one.

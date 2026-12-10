@@ -58635,6 +58635,21 @@ var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
+// server/conflict.ts
+import { createHash } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current, expected) {
+  if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -58891,14 +58906,22 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows) {
+  async write(rows, expectVersion) {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -58981,7 +59004,7 @@ var RateLimiter = class {
 };
 
 // server/staffAuth.ts
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var ADMIN_LOGIN = "admin";
 var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
@@ -59005,7 +59028,7 @@ function verifyPassword(password, stored) {
   return want.length === got.length && timingSafeEqual(want, got);
 }
 var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash("sha256").update(s).digest("base64url").slice(0, 12);
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
 var okPassword = (p) => typeof p === "string" && p.length >= MIN_PASSWORD && p.length <= 200;
 function signSession(s, secret) {
   const body = Buffer.from(JSON.stringify(s)).toString("base64url");
@@ -59034,7 +59057,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -59094,8 +59117,12 @@ var GoogleSheetsStaffStore = class {
   async load() {
     return rowsToStaff(await this.tab.read());
   }
-  async save(list) {
-    await this.tab.write(staffToRows(list));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
   }
 };
 var CachedStaff = class {
@@ -59110,13 +59137,17 @@ var CachedStaff = class {
   cached = null;
   async get() {
     const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t };
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t };
+    }
     return this.cached.list;
   }
+  /** `list` is a change of what get() returned */
   async save(list) {
-    await this.store.save(list);
-    this.cached = { list, at: this.now() };
+    const base = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base);
   }
 };
 function resendMailer(apiKey, from, fetchImpl = fetch) {
@@ -59188,6 +59219,14 @@ var sessionFor = (deps, login, v) => cookie(
   deps.secure
 );
 async function handleAuth(req, deps) {
+  try {
+    return await authRequest(req, deps);
+  } catch (e) {
+    if (e instanceof TabConflict) return json(409, { error: { code: "conflict" } });
+    throw e;
+  }
+}
+async function authRequest(req, deps) {
   if (req.method === "GET") {
     const user = await sessionUser(req, deps);
     return user ? json(200, { user }) : json(401, { error: { code: "unauthorized" } });
@@ -59208,8 +59247,8 @@ async function handleAuth(req, deps) {
     const password = typeof body.password === "string" ? body.password.slice(0, 200) : "";
     if (login === ADMIN_LOGIN) {
       const ok = deps.adminPassword && password.length > 0 && timingSafeEqual(
-        createHash("sha256").update(password).digest(),
-        createHash("sha256").update(deps.adminPassword).digest()
+        createHash2("sha256").update(password).digest(),
+        createHash2("sha256").update(deps.adminPassword).digest()
       );
       if (!ok) return json(401, { error: { code: "wrong_login" } });
       return json(

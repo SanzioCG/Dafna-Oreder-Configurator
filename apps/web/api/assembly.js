@@ -74660,6 +74660,21 @@ async function handleAssembly(req, deps) {
   });
 }
 
+// server/conflict.ts
+import { createHash as createHash2 } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash2("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current3, expected) {
+  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -75495,14 +75510,22 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows) {
+  async write(rows, expectVersion) {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -75758,13 +75781,17 @@ var GoogleSheetsCatalogStore = class {
   async load() {
     return rowsToCatalog(await this.tab.read());
   }
-  async save(ext) {
-    await this.tab.write(catalogToRows(ext));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext, expectVersion) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
 
 // server/staffAuth.ts
-import { createHash as createHash2, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
 var SCRYPT = { N: 16384, r: 8, p: 1 };

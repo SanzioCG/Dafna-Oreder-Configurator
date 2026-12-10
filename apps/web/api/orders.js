@@ -74517,6 +74517,21 @@ function giblabForLead(lead) {
   );
 }
 
+// server/conflict.ts
+import { createHash as createHash3 } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash3("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current3, expected) {
+  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -75520,14 +75535,22 @@ var SheetTab = class {
     const data = await this.api(`/values/${this.range("A1:Z")}`);
     return data.values ?? [];
   }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
   /**
    * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
    * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
    * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
    */
-  async write(rows) {
+  async write(rows, expectVersion) {
     await this.ensureTab();
     const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
     const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
@@ -75587,8 +75610,12 @@ var GoogleSheetsPriceStore = class {
   async load() {
     return rowsToPriceList(await this.tab.read());
   }
-  async save(list, updatedAt) {
-    await this.tab.write(priceListToRows(list, updatedAt));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
   }
 };
 
@@ -75797,8 +75824,12 @@ var GoogleSheetsCatalogStore = class {
   async load() {
     return rowsToCatalog(await this.tab.read());
   }
-  async save(ext) {
-    await this.tab.write(catalogToRows(ext));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext, expectVersion) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
 
@@ -75837,7 +75868,7 @@ var RateLimiter = class {
 };
 
 // server/staffAuth.ts
-import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var assignees = (list) => list.filter((a) => a.active && (a.role === "operator" || a.role === "manager")).map((a) => ({ login: a.login, name: a.name, role: a.role }));
@@ -75855,7 +75886,7 @@ function hashPassword(password) {
   return `s1$${b64(salt)}$${b64(hash)}`;
 }
 var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash3("sha256").update(s).digest("base64url").slice(0, 12);
+var fingerprint = (s) => createHash4("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
@@ -75879,7 +75910,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash3("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash4("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -75939,8 +75970,12 @@ var GoogleSheetsStaffStore = class {
   async load() {
     return rowsToStaff(await this.tab.read());
   }
-  async save(list) {
-    await this.tab.write(staffToRows(list));
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
   }
 };
 var CachedStaff = class {
@@ -75955,13 +75990,17 @@ var CachedStaff = class {
   cached = null;
   async get() {
     const t3 = this.now();
-    if (!this.cached || t3 - this.cached.at >= this.ttlMs)
-      this.cached = { list: await this.store.load(), at: t3 };
+    if (!this.cached || t3 - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t3 };
+    }
     return this.cached.list;
   }
+  /** `list` is a change of what get() returned */
   async save(list) {
-    await this.store.save(list);
-    this.cached = { list, at: this.now() };
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
   }
 };
 function resendMailer(apiKey, from, fetchImpl = fetch) {

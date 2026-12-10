@@ -131,6 +131,8 @@ export const AUTH_ERRORS: Record<string, string> = {
   mail_not_configured: 'Pochta hali ulanmagan — yangi parolni admin beradi',
   mismatch: 'Ikki parol bir xil emas',
   server_misconfigured: 'Server sozlanmagan (Vercel: GOOGLE_* va ADMIN_PASSWORD)',
+  // ADR-030: the staff list changed on another server instance meanwhile; nothing was saved
+  conflict: "Xodimlar ro'yxati shu payt o'zgardi — hech narsa saqlanmadi. Qayta urinib ko'ring",
   network: "Server bilan aloqa yo'q. Qayta urinib ko'ring",
 };
 export const authError = (code: string) => AUTH_ERRORS[code] ?? AUTH_ERRORS.network!;
