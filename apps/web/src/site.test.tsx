@@ -265,14 +265,3 @@ describe('self-test 2026-12-11: the 3D behind a models list is that product', ()
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
   });
 });
-
-describe("the site's own 404 page (public/404.html)", () => {
-  it('has the uz and ru text, the logo and the phone of site.ts', async () => {
-    const html = (await import('../public/404.html?raw')).default;
-    expect(html).toContain('Sahifa topilmadi');
-    expect(html).toContain('Страница не найдена');
-    expect(html).toContain('/brand/dafna-logo.svg');
-    expect(html).toContain(DAFNA_CONTACT.phone);
-    expect(html).toContain(`href="${DAFNA_CONTACT.tel}"`);
-  });
-});

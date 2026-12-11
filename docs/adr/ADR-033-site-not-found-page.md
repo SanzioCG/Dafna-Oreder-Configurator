@@ -1,6 +1,7 @@
 # ADR-033: The site's own "page not found" (404)
 
-- Status: accepted (2026-12-11)
+- Status: superseded by ADR-034 (2026-12-11) before it shipped: the designer's Figma 404 page
+  (PR 9) is the one `public/404.html`; this simpler version was dropped from PR 8
 - Builds on: ADR-027 (the website is the channel), D-43 (site contacts, `src/site.ts`)
 
 ## Context
