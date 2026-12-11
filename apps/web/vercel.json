@@ -27,6 +27,9 @@
     },
     "api/erp.js": {
       "maxDuration": 60
+    },
+    "api/stats.js": {
+      "maxDuration": 15
     }
   },
   "rewrites": [

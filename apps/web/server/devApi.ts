@@ -21,6 +21,7 @@ import {
 } from './staffAuth';
 import { handleSubmit, type SubmitDeps } from './submit';
 import { handleOrders } from './orders';
+import { MemoryStatsStore, handleStats } from './stats';
 
 /**
  * `vite dev` only (loaded by vite.config.ts through server.ssrLoadModule): POST /api/submit with
@@ -222,5 +223,21 @@ export function createDevOrdersHandler() {
         engineVersion: 'dev',
       }),
     '/api/orders',
+  );
+}
+
+/** ADR-031 `vite dev`: the funnel beacons and the report, in memory. */
+export function createDevStatsHandler() {
+  const store = new MemoryStatsStore();
+  return adapt(
+    (r) =>
+      handleStats(r, {
+        store,
+        auth: devAuthOf,
+        limiter: new RateLimiter(1000, 60_000),
+        now: () => new Date(),
+        log: (event, detail) => console.warn('[dev api]', event, detail ?? ''),
+      }),
+    '/api/stats',
   );
 }
