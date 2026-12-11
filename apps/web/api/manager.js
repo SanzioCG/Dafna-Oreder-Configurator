@@ -71097,8 +71097,9 @@ var RateLimiter = class {
 
 // server/staffAuth.ts
 import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-var ROLES = ["admin", "manager", "operator"];
-var isOperator = (u) => u?.role === "operator";
+var ROLES = ["admin", "manager", "assistant", "operator"];
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var worksCatalogue = (u) => !!u && u.role !== "operator";
 var ADMIN_LOGIN = "admin";
 var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
 var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
@@ -71431,13 +71432,49 @@ var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
+function listWithoutMoney(list) {
+  const zero = (r) => Object.fromEntries(Object.keys(r ?? {}).map((k) => [k, 0]));
+  const { assembly, boardSheets } = list;
+  const rest = { ...list };
+  delete rest.usdRate;
+  delete rest.services;
+  return {
+    ...rest,
+    ...boardSheets ? {
+      boardSheets: Object.fromEntries(
+        Object.entries(boardSheets).map(([k, v]) => [k, { ...v, price: 0 }])
+      )
+    } : {},
+    boardPerM2: zero(list.boardPerM2),
+    boardPerM2ByThickness: zero(list.boardPerM2ByThickness),
+    boardPerM2ById: zero(list.boardPerM2ById),
+    edgePerM: 0,
+    hardware: zero(list.hardware),
+    laborPerM2: 0,
+    ...assembly ? { assembly: zero(assembly) } : {},
+    markupPct: 0
+  };
+}
+function assistantSave(stored, sent) {
+  const boardSheets = { ...stored.boardSheets };
+  for (const [id, s] of Object.entries(sent.boardSheets ?? {})) {
+    const was = boardSheets[id];
+    if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
+  }
+  return {
+    ...stored,
+    ...stored.boardSheets || sent.boardSheets ? { boardSheets } : {},
+    erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    ...sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}
+  };
+}
 async function handleManager(req, deps2) {
   if (req.method !== "GET" && req.method !== "PUT" && req.method !== "POST")
     return json(405, { error: { code: "method_not_allowed" } });
   if (!deps2.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
   const user = await deps2.auth(req);
   if (!user) return json(401, { error: { code: "unauthorized" } });
-  if (isOperator(user)) return json(403, { error: { code: "forbidden" } });
+  if (!worksCatalogue(user)) return json(403, { error: { code: "forbidden" } });
   if (req.method === "POST") {
     if (!deps2.putTexture) return json(503, { error: { code: "storage_not_configured" } });
     const id = req.headers.get("x-material-id") ?? "";
@@ -71456,10 +71493,10 @@ async function handleManager(req, deps2) {
     const fresh = await deps2.store.loadVersioned();
     if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
     const { list, updatedAt } = await deps2.prices.get();
-    return json(200, { list, updatedAt, catalog, version: fresh.version });
+    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
   }
   try {
-    return await saveManager(req, deps2);
+    return await saveManager(req, deps2, user);
   } catch (e) {
     if (!(e instanceof TabConflict)) throw e;
     const fresh = await deps2.store.loadVersioned();
@@ -71467,14 +71504,15 @@ async function handleManager(req, deps2) {
     const { list, updatedAt } = await deps2.prices.get();
     return json(409, {
       error: { code: "conflict", tab: e.tab },
-      list,
+      list: moneyFor(user, list),
       updatedAt,
       catalog: await deps2.catalog?.get(),
       version: fresh.version
     });
   }
 }
-async function saveManager(req, deps2) {
+var moneyFor = (user, list) => seesMoney(user) ? list : listWithoutMoney(list);
+async function saveManager(req, deps2, user) {
   let body;
   try {
     const text2 = await req.text();
@@ -71509,15 +71547,23 @@ async function saveManager(req, deps2) {
     if (!merged.ok) return json(400, { error: { code: "invalid_catalog", field: merged.field } });
     deps2.catalog.set(merged.ext);
     catalog = merged.ext;
-    links = merged.links;
+    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0 }));
   }
   if (body.list === void 0) {
     const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
-    return json(200, { ok: true, list, updatedAt: updatedAt2, catalog });
+    return json(200, { ok: true, list: moneyFor(user, list), updatedAt: updatedAt2, catalog });
   }
   const updatedAt = tashkentMinute(deps2.now());
   const parsed = parsePriceList(body.list, `live-${updatedAt}`);
   if (!parsed.ok) return json(400, { error: { code: "invalid_price", field: parsed.field } });
+  if (!seesMoney(user)) {
+    const stored = (await deps2.store.loadVersioned()).value;
+    if (!stored) return json(403, { error: { code: "forbidden" } });
+    parsed.list = {
+      ...assistantSave(stored.list, parsed.list),
+      priceListVersion: parsed.list.priceListVersion
+    };
+  }
   for (const l of links) {
     parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
     if (l.price === void 0) continue;
@@ -71531,7 +71577,7 @@ async function saveManager(req, deps2) {
   await deps2.store.save(parsed.list, updatedAt, base2);
   deps2.prices.set(parsed.list, updatedAt);
   const { version } = await deps2.store.loadVersioned();
-  return json(200, { ok: true, list: parsed.list, updatedAt, catalog, version });
+  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
 }
 
 // server/config.ts
