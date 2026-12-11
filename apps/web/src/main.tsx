@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { ErrorBoundary, PageFailed } from './ui/ErrorBoundary';
+import { isWebGLError } from './viewer/webgl';
 import './styles.css';
 
 const root = document.getElementById('root');
@@ -14,7 +15,14 @@ const ManagerPage = lazy(() =>
   import('./manager/ManagerPage').then((m) => ({ default: m.ManagerPage })),
 );
 const manager = window.location.pathname.replace(/\/+$/, '') === '/manager';
-createRoot(root).render(
+// 2026-12-11: a browser without WebGL is handled by the 3D's ErrorBoundary (friendly note);
+// React's default "caught error" console dump is skipped for it, everything else is logged
+createRoot(root, {
+  onCaughtError: (error, info) => {
+    if (isWebGLError(error)) return;
+    console.error(error, info.componentStack);
+  },
+}).render(
   <StrictMode>
     <ErrorBoundary fallback={<PageFailed />}>
       {manager ? (

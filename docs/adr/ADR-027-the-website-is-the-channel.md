@@ -109,3 +109,20 @@ The founder approved the designer's spec (Figma file `gErGwocfQC7txAvUJvbztt`) f
   ustun", "Eshik ikki tavaqali", "Kiyim chiqib-kiruvchi ilgichda" and a new one, "Kiyim flanetsli
   trubada osiladi". The new note shows from 55 cm deep on a cabinet with hanging clothes; it was
   missing until now. The Russian pull-out note now says "вешалке", not "штанге".
+
+## Update 2026-12-11: a browser with WebGL turned off
+
+A production log showed a visitor whose browser could not create a WebGL context
+("GL_VENDOR = Disabled, Sandboxed = yes": hardware acceleration off or a sandboxed browser).
+The 3D boundary already kept the steps and the form working, but three.js threw first and the
+console showed `render_failed` plus React's error dump, and the visitor was not told why.
+
+- `viewer/webgl.ts` probes once (`webgl2`, then `webgl`; the test context is released) and
+  `<Scene>` throws `WebGLUnavailableError` before mounting `<Canvas>` when it fails.
+- The 3D fallback now also tells the visitor how to fix it (uz/ru `viewer.noWebgl`: turn on
+  graphics acceleration in the browser settings, or open the site in another browser). It shows
+  for our probe error and for three.js' own "Error creating WebGL context".
+- No WebGL is the visitor's setting, not our bug: one `console.warn('webgl_unavailable')`, no
+  `render_failed`, and `createRoot`'s `onCaughtError` skips React's dump for it.
+- The `THREE.Clock` deprecation warning comes from @react-three/fiber 9.8 itself, not our code;
+  it goes away with a fiber release that uses `THREE.Timer`.

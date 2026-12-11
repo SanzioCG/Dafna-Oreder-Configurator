@@ -18,6 +18,7 @@ import { RenderCapture, type CaptureFn } from './renderCapture';
 import { SoftFloorShadow } from './SoftFloorShadow';
 import type { MechanismView } from './mechanisms';
 import { Wardrobe3D } from './Wardrobe3D';
+import { WebGLUnavailableError, webglAvailable } from './webgl';
 
 export const MM = 0.001;
 
@@ -106,6 +107,9 @@ export function Scene({
   reveal = null,
   capture,
 }: SceneProps) {
+  // no WebGL (hardware acceleration off, sandboxed browser): the surrounding ErrorBoundary
+  // shows the "enable graphics acceleration" note instead of letting three.js throw
+  if (!webglAvailable()) throw new WebGLUnavailableError();
   const { widthMm: W, depthMm: D } = view;
   // Single-layer layout: the canvas is transparent and sits on the page background
   // (tokens.css --bg); there is no floor plane, so no visible floor edge.

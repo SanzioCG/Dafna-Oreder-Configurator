@@ -232,6 +232,8 @@ export const uz = {
     "Sichqoncha — aylantirish · G'ildirak — yaqinlashtirish · Ikki marta bosing — markazlash",
   'viewer.failed':
     "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring — ariza odatdagidek yuboriladi.",
+  'viewer.noWebgl':
+    "Brauzeringizda grafik tezlashtirish (WebGL) o'chirilgan. Chrome: Sozlamalar → Tizim → «Grafik tezlashtirishdan foydalanish»ni yoqing va brauzerni qayta oching yoki boshqa brauzerda oching.",
   'viewer.reframe': 'Markazlash',
   'viewer.invalid': "Model eskirgan — parametrlarni to'g'rilang",
   'viewer.doorsOpen': 'Eshiklarni ochish',
