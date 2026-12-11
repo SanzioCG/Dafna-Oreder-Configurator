@@ -33,6 +33,7 @@ import { IdleWarning } from './ui/IdleWarning';
 import { StaffLogin } from './ui/StaffLogin';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { deviceKind, useVisitStats, type Screen } from './stats/visit';
+import { isWebGLError } from './viewer/webgl';
 
 /** prefers-reduced-motion: the reveal shows its final state directly. */
 export function prefersReducedMotion(): boolean {
@@ -317,11 +318,14 @@ function Configurator({
         )}
         {/* the website: a 3D failure (no WebGL, out of GPU memory) keeps the steps and the form */}
         <ErrorBoundary
-          fallback={
-            <div className="viewer viewer-failed" role="note">
-              <p>{t('viewer.failed')}</p>
+          fallback={(error) => (
+            <div className="viewer viewer-failed" role="note" data-testid="viewer-failed">
+              <div>
+                <p>{t('viewer.failed')}</p>
+                {isWebGLError(error) && <p className="viewer-failed-hint">{t('viewer.noWebgl')}</p>}
+              </div>
             </div>
-          }
+          )}
         >
           <Viewer
             view={config.view}

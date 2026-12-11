@@ -1,26 +1,31 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { DAFNA_CONTACT } from '../site';
+import { isWebGLError } from '../viewer/webgl';
 
 /**
  * The website (2026-12-05): an error in one part (the 3D: no WebGL, a phone out of GPU memory)
  * must not blank the page. The part shows `fallback`; the rest keeps working.
  */
 export class ErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
+  { fallback: ReactNode | ((error: unknown) => ReactNode); children: ReactNode },
+  { failed: boolean; error: unknown }
 > {
-  override state = { failed: false };
+  override state: { failed: boolean; error: unknown } = { failed: false, error: null };
 
-  static getDerivedStateFromError() {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown) {
+    return { failed: true, error };
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('render_failed', error, info.componentStack);
+    // 2026-12-11: no WebGL is the visitor's browser setting, not our bug - one quiet line
+    if (isWebGLError(error)) console.warn('webgl_unavailable', error.message);
+    else console.error('render_failed', error, info.componentStack);
   }
 
   override render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    if (!this.state.failed) return this.props.children;
+    const { fallback } = this.props;
+    return typeof fallback === 'function' ? fallback(this.state.error) : fallback;
   }
 }
 

@@ -61859,6 +61859,7 @@ var uz = {
   // the website on a computer (2026-12-05): a mouse, not fingers
   "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
   "viewer.failed": "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring \u2014 ariza odatdagidek yuboriladi.",
+  "viewer.noWebgl": "Brauzeringizda grafik tezlashtirish (WebGL) o'chirilgan. Chrome: Sozlamalar \u2192 Tizim \u2192 \xABGrafik tezlashtirishdan foydalanish\xBBni yoqing va brauzerni qayta oching yoki boshqa brauzerda oching.",
   "viewer.reframe": "Markazlash",
   "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
   "viewer.doorsOpen": "Eshiklarni ochish",
