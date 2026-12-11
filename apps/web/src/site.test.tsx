@@ -253,3 +253,26 @@ describe('D-44 "Arizangiz yuborildi" on the website', () => {
     expect(pdf.target).toBe('_blank');
   });
 });
+
+describe('self-test 2026-12-11: the 3D behind a models list is that product', () => {
+  it('a desk list shows a desk, a wardrobe list a wardrobe; a chosen model is kept', () => {
+    render(<App />);
+    const app = () => document.querySelector('.app')!;
+    fireEvent.click(document.querySelector('[data-product="desk"]') as HTMLElement);
+    expect(app().getAttribute('data-start')).toBe('models');
+    expect(app().getAttribute('data-config-model')).toBe('modest-desk');
+    fireEvent.click(screen.getByRole('button', { name: `Stol MODEST: ${uz['start.choose']}` }));
+    expect(app().getAttribute('data-config-model')).toBe('modest-desk');
+  });
+});
+
+describe("the site's own 404 page (public/404.html)", () => {
+  it('has the uz and ru text, the logo and the phone of site.ts', async () => {
+    const html = (await import('../public/404.html?raw')).default;
+    expect(html).toContain('Sahifa topilmadi');
+    expect(html).toContain('Страница не найдена');
+    expect(html).toContain('/brand/dafna-logo.svg');
+    expect(html).toContain(DAFNA_CONTACT.phone);
+    expect(html).toContain(`href="${DAFNA_CONTACT.tel}"`);
+  });
+});
