@@ -13,7 +13,7 @@ import { assemblyPath } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
 import { buildOrderPdf, orderPdfInput } from './orderPdf';
 import type { AuthOf } from './prices';
-import { isOperator, type Assignee } from './staffAuth';
+import { isOperator, seesMoney, type Assignee, type StaffUser } from './staffAuth';
 import {
   LEAD_STATUSES,
   CANCELLED_STATUS,
@@ -39,8 +39,9 @@ import {
  * nothing (the manager page is the way to production).
  *
  * D-54: the admin and managers see every application and give it to someone ("Mas'ul": an
- * operator or a manager, by login; `people` = who can take one). An operator sees only the
- * applications given to them and changes their status / note - never who has them.
+ * operator or a manager, by login; `people` = who can take one). ADR-031 (founder 2026-12-11):
+ * an operator works on every application too (status, note, product) - never who has it, never
+ * a price; the sheet link only for those who see money.
  *
  * ADR-026 update: POST {ref, id, edit: {values, quantity}} changes the product as agreed with the
  * customer on the phone - a collection model's sizes, shelves / drawers, decor and count, only
@@ -227,6 +228,25 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   ...(canRevert(r) ? { canRevert: true as const } : {}),
 });
 
+/**
+ * ADR-031: an application for someone without "Moliya": the same, with no money in it (the
+ * price, its price list and the price the customer first saw are left out on the server).
+ */
+export const withoutMoney = (o: OrderRow): OrderRow => ({
+  ...o,
+  price: null,
+  priceList: '',
+  ...(o.original ? { original: { ...o.original, price: null, priceList: '' } } : {}),
+});
+
+/** ADR-031: the rows a staff member is given */
+const rowOf =
+  (user: StaffUser, linkSecret?: string) =>
+  (r: StoredLead): OrderRow => {
+    const o = toOrderRow(r, linkSecret);
+    return seesMoney(user) ? o : withoutMoney(o);
+  };
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -236,22 +256,21 @@ const json = (status: number, body: unknown) =>
 export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Response> {
   const user = await deps.auth(req);
   if (!user) return json(401, { error: { code: 'unauthorized' } });
-  // D-54: an operator works only on what was given to them
+  // D-54: an operator never gives applications out; ADR-031: but works on every one of them
   const operator = isOperator(user);
 
   if (req.method === 'GET') {
     const pdfId = new URL(req.url).searchParams.get('pdf');
     if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps);
-    const rows = (await deps.store.listAll()).filter(
-      (r) => r.id && (!operator || r.assignee === user.login),
-    );
+    const rows = (await deps.store.listAll()).filter((r) => r.id);
     // newest first
     const orders = rows
-      .map((r) => toOrderRow(r, deps.linkSecret))
+      .map(rowOf(user, deps.linkSecret))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    // the sheet holds every application: not an operator's link
-    if (operator) return json(200, { orders, sheetUrl: null, people: [] });
-    return json(200, { orders, sheetUrl: deps.sheetUrl, people: (await deps.people?.()) ?? [] });
+    // ADR-031: the sheet holds the prices: no link for those who see no money
+    const sheetUrl = seesMoney(user) ? deps.sheetUrl : null;
+    if (operator) return json(200, { orders, sheetUrl, people: [] });
+    return json(200, { orders, sheetUrl, people: (await deps.people?.()) ?? [] });
   }
   if (req.method !== 'POST') return json(405, { error: { code: 'method_not_allowed' } });
 
@@ -292,7 +311,6 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   // the row must still be the same application (someone may have sorted the sheet by hand)
   const row = await deps.store.findByRef(ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: 'row_moved' } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   const updated: StoredLead = {
     ...row,
     ...(status !== undefined ? { status } : {}),
@@ -317,7 +335,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   }
   await deps.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
   return json(200, {
-    order: toOrderRow(updated, deps.linkSecret),
+    order: rowOf(user, deps.linkSecret)(updated),
     ...(workshop ? { workshop } : {}),
   });
 }
@@ -327,7 +345,7 @@ async function editProduct(
   ref: number,
   id: string,
   edit: unknown,
-  user: { login: string; name: string },
+  user: StaffUser,
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
@@ -348,7 +366,6 @@ async function editProduct(
   const rows = await deps.store.listAll();
   const row = rows.find((r) => r.ref === ref);
   if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   // the workshop already has the files: a change now would never reach it
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: 'in_production' } });
   // a cancelled order is not worked on (the office first sets another status, if it comes back)
@@ -397,8 +414,9 @@ async function editProduct(
   if (e.preview === true)
     return json(200, {
       preview: {
-        price: priced?.lines[mine] ?? null,
-        priceList: priced?.priceList ?? '',
+        // ADR-031: the new price only for staff who see money
+        price: seesMoney(user) ? (priced?.lines[mine] ?? null) : null,
+        priceList: seesMoney(user) ? (priced?.priceList ?? '') : '',
         quantity,
         sizeMm: summary.sizeMm,
       },
@@ -433,7 +451,7 @@ async function editProduct(
     ...(row.original ? {} : { original: JSON.stringify(original) }),
   };
   await deps.store.updateApplication(ref, patch);
-  return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
+  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
 }
 
 /**
@@ -443,13 +461,12 @@ async function editProduct(
 async function revertProduct(
   ref: number,
   id: string,
-  user: { login: string; name: string },
+  user: StaffUser,
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
   const row = await deps.store.findByRef(ref);
   if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: 'in_production' } });
   // a cancelled order is not worked on (the office first sets another status, if it comes back)
   if (row.status === CANCELLED_STATUS) return json(409, { error: { code: 'cancelled' } });
@@ -473,12 +490,12 @@ async function revertProduct(
     manager: user.name,
   };
   await deps.store.updateApplication(ref, patch);
-  return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
+  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
 }
 
 /**
  * ADR-026 update: the order PDF the workshop would get if the application went to production now
- * (the office checks it before the hand-off); an operator only their own.
+ * (the office checks it before the hand-off); ADR-031: an operator any application too.
  */
 async function orderPdfResponse(
   id: string,
@@ -488,7 +505,6 @@ async function orderPdfResponse(
 ): Promise<Response> {
   const row = id ? await deps.store.findById(id) : null;
   if (!row) return json(404, { error: { code: 'not_found' } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: 'not_yours' } });
   let pdf: Uint8Array | null = null;
   try {
     pdf = await (deps.orderPdf ?? defaultOrderPdf)(row);

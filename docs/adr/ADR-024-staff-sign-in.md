@@ -74,3 +74,9 @@ Founder: "I am the admin, then the manager; the manager gives the applications t
   an operator (403) and `/api/quote` gives an operator no cost breakdown.
 - The page shows an operator only "Bosh sahifa" and "Buyurtmalar"; the price list is not loaded.
 - Accounts are still added by the admin only.
+
+## Update ADR-031 (2026-12-11): a manager without money
+
+A fourth role **assistant** ("Menejer (narxsiz)"): a manager's applications and catalogue, but
+no prices, services or profit %; operators no longer see application prices either. The server
+leaves the money out of every answer. See ADR-031.

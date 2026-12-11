@@ -12,6 +12,7 @@ import {
   type EditPreview,
   type OrderRow,
 } from './ordersApi';
+import { useMoney } from './money';
 
 /** the rows of a collection model's choices, in the site's order ("Joy", then "Rang") */
 const ROWS: [key: string, label: string][] = [
@@ -45,6 +46,7 @@ export function OrderEditor({
   onSaved: (o: OrderRow) => void;
   onCancel: () => void;
 }) {
+  const showMoney = useMoney();
   const template = currentTemplate(order.choice.templateId);
   const [values, setValues] = useState(order.choice.values);
   const [quantity, setQuantity] = useState(order.quantity);
@@ -163,20 +165,25 @@ export function OrderEditor({
       </div>
       {changed && (
         <dl className="mgr-facts mgr-order-edit-preview" data-testid="order-edit-preview">
-          <div>
-            <dt>Hozirgi narx</dt>
-            <dd>{orderPrice(order) ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>Yangi narx</dt>
-            <dd data-testid="order-edit-new-price">
-              {preview
-                ? (orderPrice(preview) ?? 'hisoblanmadi')
-                : previewError
-                  ? '—'
-                  : 'hisoblanmoqda…'}
-            </dd>
-          </div>
+          {/* ADR-031: the prices only for those who see money */}
+          {showMoney && (
+            <>
+              <div>
+                <dt>Hozirgi narx</dt>
+                <dd>{orderPrice(order) ?? '—'}</dd>
+              </div>
+              <div>
+                <dt>Yangi narx</dt>
+                <dd data-testid="order-edit-new-price">
+                  {preview
+                    ? (orderPrice(preview) ?? 'hisoblanmadi')
+                    : previewError
+                      ? '—'
+                      : 'hisoblanmoqda…'}
+                </dd>
+              </div>
+            </>
+          )}
           {preview && (
             <div>
               <dt>Yangi o&apos;lcham, mm</dt>

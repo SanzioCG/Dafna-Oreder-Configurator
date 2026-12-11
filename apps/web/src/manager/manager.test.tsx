@@ -40,6 +40,11 @@ const STAFF: Record<
     password: 'dilnoza-pass-1',
     user: { login: 'dilnoza', name: 'Dilnoza', role: 'operator' },
   },
+  // ADR-031: a manager without money
+  nodira: {
+    password: 'nodira-pass-1',
+    user: { login: 'nodira', name: 'Nodira', role: 'assistant' },
+  },
 };
 const PEOPLE = [
   { login: 'dilnoza', name: 'Dilnoza', role: 'operator' },
@@ -849,6 +854,32 @@ describe('D-54 roles: a manager gives applications to operators', () => {
     // the drawer gives it too
     fireEvent.click(screen.getByTestId('orders-row-DFN-251101-BBBB'));
     expect((screen.getByTestId('order-assignee') as HTMLSelectElement).value).toBe('dilnoza');
+  });
+
+  it('ADR-031: an assistant has the catalogue and orders, no services, profit % or prices', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('nodira-pass-1', 'nodira');
+    await screen.findByTestId('mgr-home');
+    expect(screen.getByTestId('mgr-user').textContent).toContain('Menejer (narxsiz)');
+    const tabs = screen.getAllByTestId(/^mgr-tab-/).map((b) => b.dataset.testid);
+    expect(tabs).toContain('mgr-tab-materials');
+    expect(tabs).toContain('mgr-tab-hardware');
+    expect(tabs).not.toContain('mgr-tab-services');
+    expect(tabs).not.toContain('mgr-tab-profit');
+    expect(tabs).not.toContain('mgr-tab-staff');
+    fireEvent.click(screen.getByTestId('mgr-tab-materials'));
+    await screen.findByTestId('mgr-edge-band');
+    expect(screen.queryByTestId('mgr-edge-price')).toBeNull();
+    expect(screen.queryByTestId('mgr-erp-pull')).toBeNull();
+    fireEvent.click(screen.getByTestId('mgr-tab-orders'));
+    await screen.findByTestId('orders-row-DFN-251101-BBBB');
+    expect(screen.queryByTestId('orders-price-DFN-251101-BBBB')).toBeNull();
+    expect(screen.queryByText("Narx, so'm")).toBeNull();
   });
 
   it('an operator sees only "Bosh sahifa" and "Buyurtmalar", only their own, never prices', async () => {

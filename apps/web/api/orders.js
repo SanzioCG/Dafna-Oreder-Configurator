@@ -74300,12 +74300,12 @@ function grainAcross(p) {
 }
 function giblabParts(result) {
   const rows = cutList(result);
-  const rowOf = /* @__PURE__ */ new Map();
-  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf.set(id, i)));
+  const rowOf2 = /* @__PURE__ */ new Map();
+  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf2.set(id, i)));
   const parts = /* @__PURE__ */ new Map();
   const bands = /* @__PURE__ */ new Map();
   for (const p of result.panels) {
-    const row = rowOf.get(p.id);
+    const row = rowOf2.get(p.id);
     if (row === void 0) continue;
     if (getMaterial(allMaterials, p.material)?.kind === "metal") continue;
     const turned = grainAcross(p);
@@ -75871,9 +75871,10 @@ var RateLimiter = class {
 
 // server/staffAuth.ts
 import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var ROLES = ["admin", "manager", "operator"];
+var ROLES = ["admin", "manager", "assistant", "operator"];
 var isOperator = (u) => u?.role === "operator";
-var assignees = (list) => list.filter((a) => a.active && (a.role === "operator" || a.role === "manager")).map((a) => ({ login: a.login, name: a.name, role: a.role }));
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var assignees = (list) => list.filter((a) => a.active && a.role !== "admin").map((a) => ({ login: a.login, name: a.name, role: a.role }));
 var ADMIN_LOGIN = "admin";
 var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
 var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
@@ -76509,6 +76510,16 @@ var toOrderRow = (r, linkSecret) => ({
   ...choiceOf(r) ? { choice: choiceOf(r) } : {},
   ...canRevert(r) ? { canRevert: true } : {}
 });
+var withoutMoney = (o) => ({
+  ...o,
+  price: null,
+  priceList: "",
+  ...o.original ? { original: { ...o.original, price: null, priceList: "" } } : {}
+});
+var rowOf = (user, linkSecret) => (r) => {
+  const o = toOrderRow(r, linkSecret);
+  return seesMoney(user) ? o : withoutMoney(o);
+};
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -76520,12 +76531,11 @@ async function handleOrders(req, deps2) {
   if (req.method === "GET") {
     const pdfId = new URL(req.url).searchParams.get("pdf");
     if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps2);
-    const rows = (await deps2.store.listAll()).filter(
-      (r) => r.id && (!operator || r.assignee === user.login)
-    );
-    const orders = rows.map((r) => toOrderRow(r, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    if (operator) return json(200, { orders, sheetUrl: null, people: [] });
-    return json(200, { orders, sheetUrl: deps2.sheetUrl, people: await deps2.people?.() ?? [] });
+    const rows = (await deps2.store.listAll()).filter((r) => r.id);
+    const orders = rows.map(rowOf(user, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const sheetUrl = seesMoney(user) ? deps2.sheetUrl : null;
+    if (operator) return json(200, { orders, sheetUrl, people: [] });
+    return json(200, { orders, sheetUrl, people: await deps2.people?.() ?? [] });
   }
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
   let body;
@@ -76553,7 +76563,6 @@ async function handleOrders(req, deps2) {
   }
   const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: "row_moved" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   const updated = {
     ...row,
     ...status !== void 0 ? { status } : {},
@@ -76575,7 +76584,7 @@ async function handleOrders(req, deps2) {
   }
   await deps2.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
   return json(200, {
-    order: toOrderRow(updated, deps2.linkSecret),
+    order: rowOf(user, deps2.linkSecret)(updated),
     ...workshop ? { workshop } : {}
   });
 }
@@ -76588,7 +76597,6 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   const rows = await deps2.store.listAll();
   const row = rows.find((r) => r.ref === ref);
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
   if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
   const template = editableTemplate(row);
@@ -76630,8 +76638,9 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   if (e.preview === true)
     return json(200, {
       preview: {
-        price: priced?.lines[mine] ?? null,
-        priceList: priced?.priceList ?? "",
+        // ADR-031: the new price only for staff who see money
+        price: seesMoney(user) ? priced?.lines[mine] ?? null : null,
+        priceList: seesMoney(user) ? priced?.priceList ?? "" : "",
         quantity,
         sizeMm: summary.sizeMm
       }
@@ -76665,12 +76674,11 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
     ...row.original ? {} : { original: JSON.stringify(original) }
   };
   await deps2.store.updateApplication(ref, patch);
-  return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
+  return json(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch }) });
 }
 async function revertProduct(ref, id, user, operator, deps2) {
   const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
   if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
   const o = storedOriginal(row);
@@ -76693,12 +76701,11 @@ async function revertProduct(ref, id, user, operator, deps2) {
     manager: user.name
   };
   await deps2.store.updateApplication(ref, patch);
-  return json(200, { order: toOrderRow({ ...row, ...patch }, deps2.linkSecret) });
+  return json(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch }) });
 }
 async function orderPdfResponse(id, user, operator, deps2) {
   const row = id ? await deps2.store.findById(id) : null;
   if (!row) return json(404, { error: { code: "not_found" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   let pdf = null;
   try {
     pdf = await (deps2.orderPdf ?? defaultOrderPdf)(row);

@@ -5,13 +5,18 @@
  */
 export const AUTH_URL = '/api/auth';
 
-/** D-54: admin (everything), manager (every application, the catalogue), operator (own applications) */
-export type Role = 'admin' | 'manager' | 'operator';
+/** D-54: admin (everything), manager (every application, the catalogue), operator (own applications);
+ * ADR-031: assistant (a manager without money) */
+export type Role = 'admin' | 'manager' | 'assistant' | 'operator';
 export const ROLE_LABEL: Record<Role, string> = {
   admin: 'Admin',
   manager: 'Menejer',
+  // ADR-031: everything a manager has, without prices, services and the profit %
+  assistant: 'Menejer (narxsiz)',
   operator: 'Operator',
 };
+/** ADR-031: who sees money (the server gives the others no prices) */
+export const seesMoney = (role: Role) => role === 'admin' || role === 'manager';
 export interface StaffUser {
   login: string;
   name: string;

@@ -11,6 +11,7 @@ import {
   authError,
   getMe,
   signIn,
+  seesMoney,
   signOut,
   type Role,
   type StaffUser,
@@ -48,6 +49,7 @@ import { ERP_ERRORS, ErpContext, applyErpPrices, erpApi } from './erp';
 import { ErpCatalogSection } from './ErpCatalogSection';
 import { managerLoad, managerSave, managerUploadTexture, type ManagerOutcome } from './managerApi';
 import { ERRORS, fieldText, toServiceModel, type CatalogDraft } from './model';
+import { MoneyContext } from './money';
 
 export type { CatalogDraft } from './model';
 
@@ -63,7 +65,7 @@ export type { CatalogDraft } from './model';
  * - Foyda va narx: the overall profit % and the resulting price of each product.
  * The kiosk price is computed from these on the server; customers only see the final number.
  * D-54 roles: the admin sees everything; a manager everything but "Xodimlar"; an operator only
- * "Bosh sahifa" and "Buyurtmalar" with the applications given to them (no catalogue, no prices).
+ * "Bosh sahifa" and "Buyurtmalar" (ADR-031: every application; no catalogue, no prices).
  * Nothing in the catalog is ever deleted (only hidden), so stored applications regenerate.
  * Board prices will come from Dafna's 1C (by the 1C code); until then they are typed here.
  * An internal page for Dafna's office: Uzbek only.
@@ -87,8 +89,10 @@ interface NavItem {
   /** D-38 / D-54: who sees it (unset = every role) */
   roles?: Role[];
 }
-/** D-54: the catalogue and prices are the office's, not an operator's */
-const OFFICE: Role[] = ['admin', 'manager'];
+/** D-54: the catalogue is the office's, not an operator's (ADR-031: the assistant's too) */
+const OFFICE: Role[] = ['admin', 'manager', 'assistant'];
+/** ADR-031: services and the profit % are money: the admin and the manager only */
+const MONEY: Role[] = ['admin', 'manager'];
 /** D-42: the admin panel's menu (Figma "Admin"): D-47 orders, catalogue, then settings */
 const NAV: { group: string; items: NavItem[] }[] = [
   {
@@ -106,13 +110,13 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
-      { id: 'services', label: 'Xizmatlar', icon: Scissors, roles: OFFICE },
+      { id: 'services', label: 'Xizmatlar', icon: Scissors, roles: MONEY },
     ],
   },
   {
     group: 'Sozlamalar',
     items: [
-      { id: 'profit', label: 'Foyda va narx', icon: Percent, roles: OFFICE },
+      { id: 'profit', label: 'Foyda va narx', icon: Percent, roles: MONEY },
       { id: 'staff', label: 'Xodimlar', icon: Users, roles: ['admin'] },
     ],
   },
@@ -427,171 +431,182 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
 
   return (
     <ErpContext.Provider value={erp}>
-      <div className="mgr-shell">
-        <aside className="mgr-side">
-          <div className="mgr-brand">
-            <img src={logoUrl} alt="Dafna" draggable={false} />
-            <span>Admin</span>
-            <ThemeSwitch />
-          </div>
-          <nav aria-label="Bo'limlar">
-            {NAV.map((g) => ({
-              ...g,
-              items: g.items.filter((i) => !i.roles || i.roles.includes(user.role)),
-            }))
-              .filter((g) => g.items.length > 0)
-              .map((g) => (
-                <div className="mgr-nav-group" key={g.group}>
-                  <p className="mgr-nav-title">{g.group}</p>
-                  {g.items.map(({ id, label, icon: Icon }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      className={section === id ? 'mgr-nav active' : 'mgr-nav'}
-                      aria-current={section === id ? 'page' : undefined}
-                      onClick={() => setSection(id)}
-                      data-testid={`mgr-tab-${id}`}
-                    >
-                      <Icon className="mgr-icon" aria-hidden />
-                      <span>{label}</span>
-                    </button>
-                  ))}
-                </div>
-              ))}
-          </nav>
-          <div className="mgr-user" data-testid="mgr-user">
-            <div className="mgr-user-who">
-              <span className="mgr-avatar" aria-hidden="true">
-                {initials(user.name)}
-              </span>
-              <span>
-                <strong>{user.name}</strong>
-                <small>{ROLE_LABEL[user.role]}</small>
-              </span>
+      <MoneyContext.Provider value={seesMoney(user.role)}>
+        <div className="mgr-shell">
+          <aside className="mgr-side">
+            <div className="mgr-brand">
+              <img src={logoUrl} alt="Dafna" draggable={false} />
+              <span>Admin</span>
+              <ThemeSwitch />
             </div>
-            {user.login !== 'admin' && (
+            <nav aria-label="Bo'limlar">
+              {NAV.map((g) => ({
+                ...g,
+                items: g.items.filter((i) => !i.roles || i.roles.includes(user.role)),
+              }))
+                .filter((g) => g.items.length > 0)
+                .map((g) => (
+                  <div className="mgr-nav-group" key={g.group}>
+                    <p className="mgr-nav-title">{g.group}</p>
+                    {g.items.map(({ id, label, icon: Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={section === id ? 'mgr-nav active' : 'mgr-nav'}
+                        aria-current={section === id ? 'page' : undefined}
+                        onClick={() => setSection(id)}
+                        data-testid={`mgr-tab-${id}`}
+                      >
+                        <Icon className="mgr-icon" aria-hidden />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+            </nav>
+            <div className="mgr-user" data-testid="mgr-user">
+              <div className="mgr-user-who">
+                <span className="mgr-avatar" aria-hidden="true">
+                  {initials(user.name)}
+                </span>
+                <span>
+                  <strong>{user.name}</strong>
+                  <small>{ROLE_LABEL[user.role]}</small>
+                </span>
+              </div>
+              {user.login !== 'admin' && (
+                <button
+                  type="button"
+                  className="mgr-nav"
+                  onClick={() => setChanging(true)}
+                  data-testid="mgr-change-password"
+                >
+                  <Lock className="mgr-icon" aria-hidden />
+                  <span>Parolni o&apos;zgartirish</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="mgr-nav"
-                onClick={() => setChanging(true)}
-                data-testid="mgr-change-password"
+                onClick={() => void logout()}
+                data-testid="mgr-logout"
               >
-                <Lock className="mgr-icon" aria-hidden />
-                <span>Parolni o&apos;zgartirish</span>
+                <LogOut className="mgr-icon" aria-hidden />
+                <span>Chiqish</span>
               </button>
-            )}
-            <button
-              type="button"
-              className="mgr-nav"
-              onClick={() => void logout()}
-              data-testid="mgr-logout"
-            >
-              <LogOut className="mgr-icon" aria-hidden />
-              <span>Chiqish</span>
-            </button>
-          </div>
-        </aside>
-        <div className="mgr-main">
-          <header className="mgr-head">
-            <nav className="mgr-breadcrumb" aria-label="Yo'l">
-              <span>{GROUP[section]}</span>
-              <span aria-hidden="true">›</span>
-              <strong>{LABEL[section]}</strong>
-            </nav>
-            {/* D-47: the catalogue's buttons (an unsaved change still shows on the other pages) */}
-            {list && (!OWN_SAVE.includes(section) || dirty) && (
-              <>
-                <p className={dirty ? 'mgr-status dirty' : 'mgr-status'} data-testid="mgr-updated">
-                  {status}
-                </p>
-                {/* founder 2026-12-01: the daily automatic 1C refresh and what it could not price */}
-                {list.erpSync && (
-                  <p className="mgr-status" data-testid="mgr-erp-sync">
-                    {erpSyncLine(list.erpSync)}
-                  </p>
-                )}
-                {!OWN_SAVE.includes(section) && (
-                  <Button
-                    variant="secondary"
-                    icon={<RefreshCw className="mgr-icon" aria-hidden />}
-                    onClick={() => void pullErp()}
-                    disabled={busy}
-                    data-testid="mgr-erp-pull"
+            </div>
+          </aside>
+          <div className="mgr-main">
+            <header className="mgr-head">
+              <nav className="mgr-breadcrumb" aria-label="Yo'l">
+                <span>{GROUP[section]}</span>
+                <span aria-hidden="true">›</span>
+                <strong>{LABEL[section]}</strong>
+              </nav>
+              {/* D-47: the catalogue's buttons (an unsaved change still shows on the other pages) */}
+              {list && (!OWN_SAVE.includes(section) || dirty) && (
+                <>
+                  <p
+                    className={dirty ? 'mgr-status dirty' : 'mgr-status'}
+                    data-testid="mgr-updated"
                   >
-                    1C narxlarini olish
+                    {status}
+                  </p>
+                  {/* founder 2026-12-01: the daily automatic 1C refresh and what it could not price */}
+                  {list.erpSync && (
+                    <p className="mgr-status" data-testid="mgr-erp-sync">
+                      {erpSyncLine(list.erpSync)}
+                    </p>
+                  )}
+                  {!OWN_SAVE.includes(section) && seesMoney(user.role) && (
+                    <Button
+                      variant="secondary"
+                      icon={<RefreshCw className="mgr-icon" aria-hidden />}
+                      onClick={() => void pullErp()}
+                      disabled={busy}
+                      data-testid="mgr-erp-pull"
+                    >
+                      1C narxlarini olish
+                    </Button>
+                  )}
+                  <Button
+                    variant="primary"
+                    onClick={() => void save()}
+                    disabled={busy || (!dirty && !list.demo)}
+                    data-testid="mgr-save"
+                  >
+                    {busy ? 'Saqlanmoqda…' : justSaved ? 'Saqlandi' : 'Saqlash'}
                   </Button>
-                )}
-                <Button
-                  variant="primary"
-                  onClick={() => void save()}
-                  disabled={busy || (!dirty && !list.demo)}
-                  data-testid="mgr-save"
-                >
-                  {busy ? 'Saqlanmoqda…' : justSaved ? 'Saqlandi' : 'Saqlash'}
-                </Button>
-              </>
-            )}
-          </header>
-          <main className="mgr-page">
-            {error && (
-              <p className="mgr-error" role="alert">
-                {error}
-              </p>
-            )}
-            {erpNote && (
-              <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-erp-note">
-                {erpNote}
-              </p>
-            )}
-            {section === 'home' && (
-              <HomeSection
-                userName={user.name}
-                fetchImpl={fetchImpl}
-                onOpenOrders={(id) => {
-                  setOpenOrder(id ?? null);
-                  setSection('orders');
-                }}
-              />
-            )}
-            {section === 'orders' && (
-              <OrdersSection
-                fetchImpl={fetchImpl}
-                role={user.role}
-                openId={openOrder}
-                onOpened={() => setOpenOrder(null)}
-              />
-            )}
-            {section === 'materials' && list && (
-              <MaterialsSection
-                list={list}
-                edit={edit}
-                draft={draft}
-                setDraft={setDraft}
-                uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
-                onFromErp={() => setSection('erp')}
-              />
-            )}
-            {section === 'erp' && list && (
-              <ErpCatalogSection list={list} draft={draft} setDraft={setDraft} />
-            )}
-            {section === 'hardware' && list && (
-              <HardwareSection
-                list={list}
-                edit={edit}
-                draft={draft}
-                setDraft={setDraft}
-                uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
-              />
-            )}
-            {section === 'collections' && list && (
-              <CollectionsSection list={list} draft={draft} setDraft={setDraft} />
-            )}
-            {section === 'services' && list && <ServicesSection list={list} edit={edit} />}
-            {section === 'profit' && list && <ProfitSection list={list} edit={edit} />}
-            {section === 'staff' && user.role === 'admin' && <StaffSection fetchImpl={fetchImpl} />}
-          </main>
+                </>
+              )}
+            </header>
+            <main className="mgr-page">
+              {error && (
+                <p className="mgr-error" role="alert">
+                  {error}
+                </p>
+              )}
+              {erpNote && (
+                <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-erp-note">
+                  {erpNote}
+                </p>
+              )}
+              {section === 'home' && (
+                <HomeSection
+                  userName={user.name}
+                  fetchImpl={fetchImpl}
+                  onOpenOrders={(id) => {
+                    setOpenOrder(id ?? null);
+                    setSection('orders');
+                  }}
+                />
+              )}
+              {section === 'orders' && (
+                <OrdersSection
+                  fetchImpl={fetchImpl}
+                  role={user.role}
+                  openId={openOrder}
+                  onOpened={() => setOpenOrder(null)}
+                />
+              )}
+              {section === 'materials' && list && (
+                <MaterialsSection
+                  list={list}
+                  edit={edit}
+                  draft={draft}
+                  setDraft={setDraft}
+                  uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
+                  onFromErp={() => setSection('erp')}
+                />
+              )}
+              {section === 'erp' && list && (
+                <ErpCatalogSection list={list} draft={draft} setDraft={setDraft} />
+              )}
+              {section === 'hardware' && list && (
+                <HardwareSection
+                  list={list}
+                  edit={edit}
+                  draft={draft}
+                  setDraft={setDraft}
+                  uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
+                />
+              )}
+              {section === 'collections' && list && (
+                <CollectionsSection list={list} draft={draft} setDraft={setDraft} />
+              )}
+              {section === 'services' && list && seesMoney(user.role) && (
+                <ServicesSection list={list} edit={edit} />
+              )}
+              {section === 'profit' && list && seesMoney(user.role) && (
+                <ProfitSection list={list} edit={edit} />
+              )}
+              {section === 'staff' && user.role === 'admin' && (
+                <StaffSection fetchImpl={fetchImpl} />
+              )}
+            </main>
+          </div>
         </div>
-      </div>
+      </MoneyContext.Provider>
     </ErpContext.Provider>
   );
 }

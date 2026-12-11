@@ -93,8 +93,13 @@ export function StaffSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               narxlar.
             </li>
             <li>
-              <strong>Operator</strong> — faqat o&apos;ziga berilgan arizalar: mijozga
-              qo&apos;ng&apos;iroq, holat va izoh. Narx va katalogni ko&apos;rmaydi.
+              <strong>Menejer (narxsiz)</strong> — menejer kabi: barcha arizalar va katalog, lekin
+              narxlar, xizmatlar va foizlarni ko&apos;rmaydi.
+            </li>
+            <li>
+              <strong>Operator</strong> — faqat buyurtmalar: barcha arizalar bilan ishlaydi (mijozga
+              qo&apos;ng&apos;iroq, holat, izoh). Narx va katalogni ko&apos;rmaydi, arizani boshqaga
+              bermaydi.
             </li>
           </ul>
         </div>
