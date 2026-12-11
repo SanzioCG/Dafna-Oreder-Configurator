@@ -262,7 +262,7 @@ function Configurator({
   };
 
   const inPresentation = flow !== 'configurator';
-  // ADR-031: the anonymous funnel (customers only; staff mode is never counted)
+  // ADR-032: the anonymous funnel (customers only; staff mode is never counted)
   const screen: Screen =
     flow === 'submitted'
       ? 'submitted'

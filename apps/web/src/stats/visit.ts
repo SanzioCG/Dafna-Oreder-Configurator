@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * ADR-031: an anonymous summary of one customer visit (which screens, how long, back and forth,
+ * ADR-032: an anonymous summary of one customer visit (which screens, how long, back and forth,
  * help presses, invalid configurations, sent or not), sent to /api/stats with
  * navigator.sendBeacon when the page is hidden or closed, the session ends or the application
  * is sent. Nothing personal: no phone, no name, no stored id (a new random id per page load /

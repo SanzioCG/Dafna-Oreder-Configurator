@@ -34,7 +34,7 @@ function devSubmitApi(): Plugin {
         ['/api/auth', 'createDevAuthHandler'],
         // D-47: "Buyurtmalar" (the dev submit handler's in-memory applications)
         ['/api/orders', 'createDevOrdersHandler'],
-        // ADR-031: the configurator funnel (in memory)
+        // ADR-032: the configurator funnel (in memory)
         ['/api/stats', 'createDevStatsHandler'],
       ] as const) {
         let h: ((req: IncomingMessage, res: ServerResponse) => void) | null = null;

@@ -99,7 +99,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { id: 'home', label: 'Bosh sahifa', icon: Home },
       { id: 'orders', label: 'Buyurtmalar', icon: ClipboardList },
-      // ADR-031: how far the site's visitors get
+      // ADR-032: how far the site's visitors get
       { id: 'stats', label: 'Statistika', icon: ChartColumn, roles: OFFICE },
     ],
   },

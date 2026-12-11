@@ -1,7 +1,7 @@
-# ADR-031: Anonymous configurator funnel ("Statistika")
+# ADR-032: Anonymous configurator funnel ("Statistika")
 
 - Status: accepted (2026-12-11, founder chose "our own Google Sheet" over Vercel Web Analytics)
-- Builds on: ADR-010 (customer flow), ADR-027 (the website is the channel), D-54 (roles)
+- Builds on: ADR-031 (staff roles; every office role but the operator sees the report), ADR-010 (customer flow), ADR-027 (the website is the channel), D-54 (roles)
 
 ## Context
 

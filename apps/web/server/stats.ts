@@ -4,7 +4,7 @@ import { clientIp } from './rateLimit';
 import { isOperator, type StaffUser } from './staffAuth';
 
 /**
- * ADR-031: how far visitors get through the configurator, anonymously.
+ * ADR-032: how far visitors get through the configurator, anonymously.
  *
  * The page keeps one small summary of the visit (screens in order, seconds on each, help
  * presses, invalid configurations) and sends it with navigator.sendBeacon when the tab is

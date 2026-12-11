@@ -226,7 +226,7 @@ export function createDevOrdersHandler() {
   );
 }
 
-/** ADR-031 `vite dev`: the funnel beacons and the report, in memory. */
+/** ADR-032 `vite dev`: the funnel beacons and the report, in memory. */
 export function createDevStatsHandler() {
   const store = new MemoryStatsStore();
   return adapt(

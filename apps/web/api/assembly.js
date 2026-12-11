@@ -75539,7 +75539,7 @@ var SheetTab = class {
     await this.ensureFormat(rows[0]?.length ?? 1);
   }
   /**
-   * ADR-031: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
    * ("Statistika"). Never rewrites what is there.
    */
   async append(rows) {

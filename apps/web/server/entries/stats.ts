@@ -1,5 +1,5 @@
 /**
- * Vercel Function entry: POST / GET /api/stats (ADR-031: the anonymous configurator funnel).
+ * Vercel Function entry: POST / GET /api/stats (ADR-032: the anonymous configurator funnel).
  * Bundled by scripts/build-api.mjs into api/stats.js.
  */
 import { authOfEnv } from '../config';

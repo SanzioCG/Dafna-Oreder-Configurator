@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { uz } from '../i18n/uz';
 
 /**
- * ADR-031 "Statistika" (admin, manager): how far the site's visitors get, where they leave,
+ * ADR-032 "Statistika" (admin, manager): how far the site's visitors get, where they leave,
  * where they spend long, go back or see a red (invalid) configuration. Anonymous: one row per
  * visit in the Google Sheet tab "Statistika" (no phone, name or IP). Staff mode is not counted.
  */
