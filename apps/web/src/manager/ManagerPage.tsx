@@ -65,7 +65,7 @@ export type { CatalogDraft } from './model';
  * - Foyda va narx: the overall profit % and the resulting price of each product.
  * The kiosk price is computed from these on the server; customers only see the final number.
  * D-54 roles: the admin sees everything; a manager everything but "Xodimlar"; an operator only
- * "Bosh sahifa" and "Buyurtmalar" with the applications given to them (no catalogue, no prices).
+ * "Bosh sahifa" and "Buyurtmalar" (ADR-031: every application; no catalogue, no prices).
  * Nothing in the catalog is ever deleted (only hidden), so stored applications regenerate.
  * Board prices will come from Dafna's 1C (by the 1C code); until then they are typed here.
  * An internal page for Dafna's office: Uzbek only.

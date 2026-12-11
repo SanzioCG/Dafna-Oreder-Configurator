@@ -76531,12 +76531,11 @@ async function handleOrders(req, deps2) {
   if (req.method === "GET") {
     const pdfId = new URL(req.url).searchParams.get("pdf");
     if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps2);
-    const rows = (await deps2.store.listAll()).filter(
-      (r) => r.id && (!operator || r.assignee === user.login)
-    );
+    const rows = (await deps2.store.listAll()).filter((r) => r.id);
     const orders = rows.map(rowOf(user, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    if (operator) return json(200, { orders, sheetUrl: null, people: [] });
-    return json(200, { orders, sheetUrl: deps2.sheetUrl, people: await deps2.people?.() ?? [] });
+    const sheetUrl = seesMoney(user) ? deps2.sheetUrl : null;
+    if (operator) return json(200, { orders, sheetUrl, people: [] });
+    return json(200, { orders, sheetUrl, people: await deps2.people?.() ?? [] });
   }
   if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
   let body;
@@ -76564,7 +76563,6 @@ async function handleOrders(req, deps2) {
   }
   const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== body.id) return json(409, { error: { code: "row_moved" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   const updated = {
     ...row,
     ...status !== void 0 ? { status } : {},
@@ -76599,7 +76597,6 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   const rows = await deps2.store.listAll();
   const row = rows.find((r) => r.ref === ref);
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
   if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
   const template = editableTemplate(row);
@@ -76682,7 +76679,6 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
 async function revertProduct(ref, id, user, operator, deps2) {
   const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
   if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
   const o = storedOriginal(row);
@@ -76710,7 +76706,6 @@ async function revertProduct(ref, id, user, operator, deps2) {
 async function orderPdfResponse(id, user, operator, deps2) {
   const row = id ? await deps2.store.findById(id) : null;
   if (!row) return json(404, { error: { code: "not_found" } });
-  if (operator && row.assignee !== user.login) return json(403, { error: { code: "not_yours" } });
   let pdf = null;
   try {
     pdf = await (deps2.orderPdf ?? defaultOrderPdf)(row);

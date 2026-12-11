@@ -19,12 +19,12 @@ but still saw each application's price; a manager saw all money.
 
 Four roles (column "rol" of "Xodimlar"; only the admin adds or changes them, as before):
 
-| Role              | Label             | Applications        | Catalogue (Kolleksiyalar, 1C, Materiallar, Furnitura) | Xizmatlar, Foyda va narx | Prices / money   |
-| ----------------- | ----------------- | ------------------- | ----------------------------------------------------- | ------------------------ | ---------------- |
-| `admin`           | Admin             | all                 | yes                                                   | yes                      | yes (+ Xodimlar) |
-| `manager`         | Menejer           | all, gives them out | yes                                                   | yes                      | yes              |
-| `assistant` (new) | Menejer (narxsiz) | all, gives them out | yes, without prices                                   | no                       | **no**           |
-| `operator`        | Operator          | only their own      | no                                                    | no                       | **no** (new)     |
+| Role              | Label             | Applications               | Catalogue (Kolleksiyalar, 1C, Materiallar, Furnitura) | Xizmatlar, Foyda va narx | Prices / money   |
+| ----------------- | ----------------- | -------------------------- | ----------------------------------------------------- | ------------------------ | ---------------- |
+| `admin`           | Admin             | all                        | yes                                                   | yes                      | yes (+ Xodimlar) |
+| `manager`         | Menejer           | all, gives them out        | yes                                                   | yes                      | yes              |
+| `assistant` (new) | Menejer (narxsiz) | all, gives them out        | yes, without prices                                   | no                       | **no**           |
+| `operator`        | Operator          | all (never gives them out) | no                                                    | no                       | **no** (new)     |
 
 "Money" = the price of an application (and the price the customer first saw), the price list
 ("Narxlar": board sheet prices, per-m² prices, edge band, hardware, labour, assembly), the
@@ -47,6 +47,10 @@ services, the profit %, the USD rate, 1C prices and the quote's cost breakdown.
 - `POST /api/erp`: an assistant gets names, units and stock, `price` / `currency` = `null`.
 - `POST /api/quote`: the cost breakdown only for the admin and managers.
 - An assistant can be chosen as "Mas'ul" like a manager or an operator.
+- Founder, 2026-12-11 ("hamma buyurtmani boshqaradi"): an **operator works on every
+  application** (status, note, product change, order PDF), no longer only those given to them;
+  an operator still never gives one out ("Mas'ul") and gets no staff list. The Google Sheet link
+  (it holds the prices) only for the admin and managers.
 
 The page hides the empty price fields and columns (`MoneyContext`), the "Xizmatlar" and
 "Foyda va narx" sections and the "1C narxlarini olish" button for an assistant, and the price
@@ -56,7 +60,8 @@ column / facts of the orders for an assistant or operator.
 
 - No new sheet column and no migration: existing staff keep their roles; the admin moves a
   person to "Menejer (narxsiz)" on the "Xodimlar" page.
-- Operators lose the price they saw in their applications (intended: "only the order itself").
+- Operators lose the price they saw in their applications (intended: "only the order itself"),
+  and see every application instead of only those given to them.
 - The built-in hardware catalogue's USD cost (`costUsd`, part of the public engine bundle) is only
   hidden on the page, not secret; it is a reference cost, not Dafna's price list.
 - Still open: a finer per-person switch (e.g. an operator who may see prices), if asked.

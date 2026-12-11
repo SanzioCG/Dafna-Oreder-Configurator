@@ -244,8 +244,9 @@ describe('D-54 roles: the office gives applications to operators', () => {
     ]);
     expect(ast.people).toEqual(people);
     expect(JSON.stringify(ast)).not.toContain('900000');
-    // an operator: their own, no price either
-    expect((await list(deps, 'op1')).orders.map((o) => o.price)).toEqual([null]);
+    // an operator: no price either, and no sheet link (the sheet holds the prices)
+    expect((await list(deps, 'op1')).orders.map((o) => o.price)).toEqual([null, null]);
+    expect((await list(deps, 'ast')).sheetUrl).toBeNull();
     // the answer to a change carries no price either
     const r = await handleOrders(
       req('POST', { ref: 3, id: 'DFN-2', managerNote: 'qo‘ng‘iroq' }, 'ast'),
@@ -255,12 +256,16 @@ describe('D-54 roles: the office gives applications to operators', () => {
     expect(((await r.json()) as { order: OrderRow }).order.price).toBeNull();
   });
 
-  it('an operator sees only what was given to them - no sheet link, no staff list', async () => {
+  it('ADR-031: an operator sees every application - no sheet link, no staff list', async () => {
     const { deps } = await roles();
-    const aziz = await list(deps, 'op1');
-    expect(aziz.orders.map((o) => o.id)).toEqual(['DFN-1']);
-    expect(aziz).toMatchObject({ sheetUrl: null, people: [] });
-    expect((await list(deps, 'op2')).orders).toEqual([]);
+    for (const key of ['op1', 'op2']) {
+      const body = await list(deps, key);
+      expect(body.orders.map((o) => [o.id, o.assignee])).toEqual([
+        ['DFN-2', ''],
+        ['DFN-1', 'aziz'],
+      ]);
+      expect(body).toMatchObject({ sheetUrl: null, people: [] });
+    }
   });
 
   it('a manager gives an application to an operator (written to the sheet), or takes it back', async () => {
@@ -275,7 +280,6 @@ describe('D-54 roles: the office gives applications to operators', () => {
       manager: 'Malika',
     });
     expect(store.rows[1]).toMatchObject({ assignee: 'dilnoza', manager: 'Malika' });
-    expect((await list(deps, 'op2')).orders.map((o) => o.id)).toEqual(['DFN-2']);
     // back to nobody
     await handleOrders(req('POST', { ref: 3, id: 'DFN-2', assignee: '' }, 'adm'), deps);
     expect(store.rows[1]!.assignee).toBe('');
@@ -289,7 +293,7 @@ describe('D-54 roles: the office gives applications to operators', () => {
       ).toBe(400);
   });
 
-  it('an operator changes the status / note of their own applications only, never who has them', async () => {
+  it('ADR-031: an operator changes the status / note of any application, never who has it', async () => {
     const { store, deps } = await roles();
     const own = await handleOrders(
       req(
@@ -306,12 +310,13 @@ describe('D-54 roles: the office gives applications to operators', () => {
       manager: 'Aziz',
       assignee: 'aziz',
     });
+    // ADR-031: also one given to nobody (or to someone else)
     const other = await handleOrders(
       req('POST', { ref: 3, id: 'DFN-2', status: 'Tasdiqlandi' }, 'op1'),
       deps,
     );
-    expect(other.status).toBe(403);
-    expect(store.rows[1]!.status).toBe('Yangi');
+    expect(other.status).toBe(200);
+    expect(store.rows[1]!.status).toBe('Tasdiqlandi');
     const pass = await handleOrders(
       req('POST', { ref: 2, id: 'DFN-1', assignee: 'dilnoza' }, 'op1'),
       deps,
@@ -464,7 +469,7 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
     expect(store.rows[0]).toMatchObject({ price: null, priceList: '' });
   });
 
-  it('an operator changes only the applications given to them', async () => {
+  it('ADR-031: an operator changes the product of any application', async () => {
     const { deps } = await modest({ assignee: 'aziz' });
     const auth = usersAuth({
       a: { login: 'aziz', name: 'Aziz', role: 'operator' as const },
@@ -477,7 +482,7 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
           { ...deps, auth },
         )
       ).status,
-    ).toBe(403);
+    ).toBe(200);
     expect(
       (
         await handleOrders(
@@ -571,7 +576,7 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
     expect(((await r.json()) as { error: { code: string } }).error.code).toBe('in_production');
   });
 
-  it("the workshop's order PDF to check before the hand-off (an operator: their own only)", async () => {
+  it("the workshop's order PDF to check before the hand-off (ADR-031: an operator too)", async () => {
     const { deps } = await modest({ assignee: 'aziz' });
     const seen: string[] = [];
     const orderPdf = async (l: LeadRecord) => {
@@ -603,7 +608,8 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
       new Request(get('DFN-1'), { headers: { 'x-test-staff': 'd' } }),
       { ...deps, auth, orderPdf },
     );
-    expect(other.status).toBe(403);
+    // ADR-031: an operator checks any application's PDF
+    expect(other.status).toBe(200);
   });
 
   it("the real order PDF builds from a collection model's application", async () => {

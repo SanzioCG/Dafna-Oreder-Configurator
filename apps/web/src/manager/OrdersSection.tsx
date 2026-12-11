@@ -123,7 +123,7 @@ export function useOrders(fetchImpl?: typeof fetch) {
  * drawer with the details, the status and the manager's note (saved to the sheet with the
  * manager's name). The sheet stays the store: nothing is copied anywhere else.
  * D-54: the admin and managers give each application to an operator ("Mas'ul", in the row or the
- * drawer); an operator sees only the applications given to them.
+ * drawer); ADR-031: an operator works on every application, but never gives one out.
  */
 export function OrdersSection({
   fetchImpl,
@@ -139,7 +139,7 @@ export function OrdersSection({
   onOpened?: () => void;
 }) {
   const { orders, sheetUrl, people, error, loading, reload, replace } = useOrders(fetchImpl);
-  /** D-54: the admin / a manager (gives applications out); an operator sees their own */
+  /** D-54: the admin / a manager (gives applications out); an operator never does */
   const office = role !== 'operator';
   /** ADR-031: the price column (the server gives no prices to the others) */
   const showMoney = useMoney();
@@ -234,13 +234,12 @@ export function OrdersSection({
           {office ? (
             <p className="mgr-note">
               Saytdan va kiosklardan kelgan arizalar (Google Sheet «Arizalar»). Har arizani
-              «Mas&apos;ul» ustunida operatorga bering — operator faqat o&apos;ziga berilganlarini
-              ko&apos;radi. Holat va izoh jadvalga kim o&apos;zgartirgani bilan yoziladi.
+              «Mas&apos;ul» ustunida kimga berilganini belgilang. Holat va izoh jadvalga kim
+              o&apos;zgartirgani bilan yoziladi.
             </p>
           ) : (
             <p className="mgr-note">
-              Sizga berilgan arizalar. Mijozga qo&apos;ng&apos;iroq qilib, holat va izohni shu yerda
-              yozing.
+              Barcha arizalar. Mijozga qo&apos;ng&apos;iroq qilib, holat va izohni shu yerda yozing.
             </p>
           )}
         </div>
