@@ -177,5 +177,8 @@ describe('handleStats', () => {
     const res = await handleStats(get, deps({ login: 'm', name: 'M', role: 'manager' }, store));
     expect(res.status).toBe(200);
     expect(((await res.json()) as { visits: number }).visits).toBe(1);
+    // ADR-031: the manager without money sees the report too (it holds no prices)
+    const assistant = { login: 'a', name: 'A', role: 'assistant' } as const;
+    expect((await handleStats(get, deps(assistant, store))).status).toBe(200);
   });
 });

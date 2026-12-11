@@ -26,7 +26,7 @@ the Pro plan and are counted one by one (no per-visit path, no time per step).
 - **Stored in the existing Google Sheet**, tab "Statistika", one appended row per beacon
   (`SheetTab.append`, never a rewrite); the header goes in when the tab is empty. The body is
   validated strictly (`parseVisit`); a bad, oversized or rate-limited beacon is dropped with 204. The IP is used only for the in-memory rate limit (60 per 10 min), never stored.
-- **The report** (`GET /api/stats?days=7|30|90`, admin and manager; operators 403) keeps the
+- **The report** (`GET /api/stats?days=7|30|90`, admin, manager and "Menejer (narxsiz)"; operators 403) keeps the
   last beacon of each visit and gives: visits, applications, conversion, visits that went back,
   median time; per screen: reached (this or a later screen), left (last screen of a visit that
   did not send), median time, returns to it, invalid; the most common "from → to" returns;
