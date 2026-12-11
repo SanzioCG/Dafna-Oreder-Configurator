@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { buildAssemblyPdf } from './assemblyPdf';
+import { NOT_FOUND_HTML } from './notFoundPage';
 import { orderPdfInput } from './orderPdf';
 import type { LeadStore } from './types';
 
@@ -52,13 +53,27 @@ const text = (status: number, body: string) =>
     headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+/**
+ * ADR-034: a bad, expired or unknown link gets the site's own 404 page (the designer's Figma,
+ * public/404.html): uz/ru, the shop's phone, no order data. Still status 404 and never cached.
+ */
+const notFound = () =>
+  new Response(NOT_FOUND_HTML, {
+    status: 404,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex',
+    },
+  });
+
 export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<Response> {
   if (req.method !== 'GET') return text(405, 'method not allowed');
   const url = new URL(req.url);
   const id = url.searchParams.get('id') ?? '';
   const token = url.searchParams.get('t') ?? '';
   if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...(deps.olderSecrets ?? [])]))
-    return text(404, 'not found');
+    return notFound();
   let lead;
   try {
     lead = await deps.store.findById(id);
@@ -67,7 +82,7 @@ export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<
     return text(503, 'try again later');
   }
   const input = lead ? orderPdfInput(lead) : null;
-  if (!lead || !input) return text(404, 'not found');
+  if (!lead || !input) return notFound();
   const pdf = await buildAssemblyPdf({
     id: lead.id,
     lang: lead.lang === 'ru' ? 'ru' : 'uz',

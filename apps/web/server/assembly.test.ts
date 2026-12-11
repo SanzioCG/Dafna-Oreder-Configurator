@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { NOT_FOUND_HTML } from './notFoundPage';
 import {
   FAMILY_MODELS,
   PRODUCT_TEMPLATES,
@@ -323,6 +324,24 @@ describe('D-12 assembly link', () => {
     expect((await get('/api/assembly?id=DFN-261113-AB12&t=nope')).status).toBe(404);
     expect((await get(assemblyPath('DFN-261113-ZZ99', secret))).status).toBe(404);
     expect((await get('/api/assembly?id=../../etc&t=x')).status).toBe(404);
+  });
+
+  it('ADR-034: a bad or unknown link gets the 404 page (html, uncached, no order data)', async () => {
+    const store = new MemoryLeadStore();
+    await store.append(lead('wardrobe', { lang: 'ru' }));
+    const get = (path: string) => handleAssembly(new Request(`http://x${path}`), { store, secret });
+    for (const path of [
+      '/api/assembly?id=DFN-261113-AB12&t=nope',
+      assemblyPath('DFN-261113-ZZ99', secret),
+    ]) {
+      const res = await get(path);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8');
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      const body = await res.text();
+      expect(body).toBe(NOT_FOUND_HTML);
+      expect(body).not.toContain('DFN-');
+    }
   });
 });
 

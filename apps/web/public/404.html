@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Havola eskirgan yoki noto'g'ri — Dafna</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <meta name="theme-color" content="#F5F6F8" />
+    <!--
+      ADR-034: the one "not found" page, from the designer's Figma ("Dafna Konfigurator — 404
+      sahifa"). Vercel serves it for every unknown address, and /api/assembly answers a bad or
+      expired QR link with the same page (server/notFoundPage.ts is generated from this file by
+      scripts/build-404.mjs; a test checks they match). Static and self-contained: no app JS, no
+      order data. The phone is DAFNA_CONTACT in src/site.ts (a test checks it).
+    -->
+    <style>
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 400;
+        font-display: swap;
+        src: url(/fonts/inter-latin-400-normal.woff2) format('woff2');
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+          U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 500;
+        font-display: swap;
+        src: url(/fonts/inter-latin-500-normal.woff2) format('woff2');
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+          U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 600;
+        font-display: swap;
+        src: url(/fonts/inter-latin-600-normal.woff2) format('woff2');
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+          U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 700;
+        font-display: swap;
+        src: url(/fonts/inter-latin-700-normal.woff2) format('woff2');
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+          U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 400;
+        font-display: swap;
+        src: url(/fonts/inter-cyrillic-400-normal.woff2) format('woff2');
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 500;
+        font-display: swap;
+        src: url(/fonts/inter-cyrillic-500-normal.woff2) format('woff2');
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 600;
+        font-display: swap;
+        src: url(/fonts/inter-cyrillic-600-normal.woff2) format('woff2');
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 700;
+        font-display: swap;
+        src: url(/fonts/inter-cyrillic-700-normal.woff2) format('woff2');
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+
+      /* colours: src/theme/tokens.css (Bold Bento) */
+      :root {
+        --bg: #f5f6f8;
+        --ink: #191d24;
+        --text-2: #646a73;
+        --paper: #ffffff;
+        --primary: #009fe3;
+        --mint: #b9f0d3;
+        --peach: #fdcdbd;
+        --yellow: #ffe680;
+        --outline: 2.5px solid var(--ink);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          400 16px/1.45 'Inter',
+          system-ui,
+          'Segoe UI',
+          Roboto,
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: 3px;
+      }
+      svg.icon {
+        display: block;
+        flex: none;
+      }
+
+      /* header — mobile first (Figma "404 / Mobile": 56px) */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 56px;
+        padding: 0 16px;
+      }
+      .logo img {
+        display: block;
+        height: 28px;
+        width: auto;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .lang {
+        display: flex;
+        padding: 3px;
+        border: var(--outline);
+        border-radius: 999px;
+        background: var(--paper);
+      }
+      .lang button {
+        width: 44px;
+        height: 32px;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .lang button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .contact-pill {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 16px;
+        border: var(--outline);
+        border-radius: 999px;
+        background: var(--peach);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 8px 16px 24px;
+      }
+      .art {
+        position: relative;
+        flex: none;
+        height: 180px;
+        overflow: hidden;
+        border: var(--outline);
+        border-radius: 28px;
+        background: var(--mint);
+      }
+      .art .code {
+        position: absolute;
+        z-index: 1;
+        left: 21.5px;
+        top: 44px;
+        margin: 0;
+        font-size: 72px;
+        font-weight: 700;
+        line-height: normal;
+        letter-spacing: -2.88px;
+      }
+      .art img {
+        position: absolute;
+        left: calc(100% - 228.5px);
+        top: 20px;
+        width: 266px;
+        height: 161.5px;
+      }
+      .content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .chip {
+        padding: 6px 14px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--yellow);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.26px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.33px;
+      }
+      .lead {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .shop {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        align-self: stretch;
+        padding: 20px 24px;
+        border: var(--outline);
+        border-radius: 28px;
+        background: var(--peach);
+      }
+      .shop-name {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .shop-phone {
+        display: block;
+        margin-top: 4px;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.12px;
+        white-space: nowrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: var(--outline);
+        border-radius: 999px;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+      .btn-primary {
+        align-self: flex-start;
+        height: 64px;
+        padding: 0 32px;
+        background: var(--primary);
+      }
+      .btn-secondary {
+        height: 48px;
+        padding: 0 24px;
+        background: var(--paper);
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 0 var(--ink);
+      }
+      .note {
+        margin: 0;
+        color: var(--text-2);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      /* Figma "404 / Desktop" (1440 wide): the picture card beside the text */
+      @media (min-width: 1100px) {
+        header {
+          height: 64px;
+          padding: 0 24px;
+        }
+        .logo img {
+          height: 36px;
+        }
+        .contact-pill {
+          display: flex;
+        }
+        main {
+          flex-direction: row;
+          align-items: center;
+          justify-content: center;
+          gap: 64px;
+          max-width: none;
+          padding: 0 80px 64px;
+        }
+        .art {
+          width: 480px;
+          height: 520px;
+        }
+        .art .code {
+          left: 72.5px;
+          top: 53.5px;
+          font-size: 168px;
+          letter-spacing: -6.72px;
+        }
+        .art img {
+          left: 20.5px;
+          top: 230px;
+          width: 434px;
+          height: 263.5px;
+        }
+        .content {
+          flex: 0 1 600px;
+          gap: 20px;
+        }
+        h1 {
+          font-size: 48px;
+          letter-spacing: -0.528px;
+        }
+        .lead {
+          font-size: 18px;
+        }
+        .shop {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          padding: 24px;
+        }
+        .shop-phone {
+          font-size: 28px;
+          letter-spacing: -0.14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/" aria-label="Dafna"
+        ><img src="/brand/dafna-logo.svg" alt="Dafna"
+      /></a>
+      <span class="spacer"></span>
+      <div class="lang" role="group" aria-label="Til / Язык">
+        <button type="button" data-lang="uz" aria-pressed="true">UZ</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+      <a class="contact-pill" href="tel:+998785553355">
+        <svg
+          class="icon"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+          />
+        </svg>
+        <span data-t="contact">Bog'lanish</span>
+      </a>
+    </header>
+    <main>
+      <div class="art" aria-hidden="true">
+        <p class="code">404</p>
+        <img src="/illustrations/wardrobe.svg" alt="" />
+      </div>
+      <div class="content">
+        <span class="chip" data-t="chip">Xato 404</span>
+        <h1 data-t="title">Havola eskirgan yoki noto'g'ri</h1>
+        <p class="lead" data-t="lead">
+          Bu sahifa topilmadi yoki havolaning muddati tugagan. Buyurtmangiz bo'yicha savol bo'lsa,
+          do'kon bilan bog'laning: menejerimiz yordam beradi.
+        </p>
+        <div class="shop">
+          <div>
+            <span class="shop-name" data-t="shop">Dafna do'koni</span>
+            <span class="shop-phone">+998 78 555 33 55</span>
+          </div>
+          <a class="btn btn-primary" href="tel:+998785553355">
+            <svg
+              class="icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
+              />
+            </svg>
+            <span data-t="call">Qo'ng'iroq qilish</span>
+          </a>
+        </div>
+        <a class="btn btn-secondary" href="/">
+          <svg
+            class="icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+            <path
+              d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+            />
+          </svg>
+          <span data-t="home">Yangi mebel tanlash</span>
+        </a>
+        <p class="note" data-t="note">
+          Xavfsizlik uchun bu sahifada hech qanday buyurtma ma'lumoti ko'rsatilmaydi.
+        </p>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var T = {
+          uz: {
+            doc: "Havola eskirgan yoki noto'g'ri — Dafna",
+            contact: "Bog'lanish",
+            chip: 'Xato 404',
+            title: "Havola eskirgan yoki noto'g'ri",
+            lead: "Bu sahifa topilmadi yoki havolaning muddati tugagan. Buyurtmangiz bo'yicha savol bo'lsa, do'kon bilan bog'laning: menejerimiz yordam beradi.",
+            shop: "Dafna do'koni",
+            call: "Qo'ng'iroq qilish",
+            home: 'Yangi mebel tanlash',
+            note: "Xavfsizlik uchun bu sahifada hech qanday buyurtma ma'lumoti ko'rsatilmaydi.",
+          },
+          ru: {
+            doc: 'Ссылка устарела или неверна — Dafna',
+            contact: 'Связаться',
+            chip: 'Ошибка 404',
+            title: 'Ссылка устарела или неверна',
+            lead: 'Страница не найдена или срок действия ссылки истёк. Если у вас вопрос по заказу, свяжитесь с магазином: менеджер поможет.',
+            shop: 'Магазин Dafna',
+            call: 'Позвонить',
+            home: 'Выбрать новую мебель',
+            note: 'В целях безопасности на этой странице не показываются данные заказов.',
+          },
+        };
+        var KEY = 'dafna.404.lang';
+        function set(lang) {
+          var t = T[lang];
+          document.documentElement.lang = lang;
+          document.title = t.doc;
+          document.querySelectorAll('[data-t]').forEach(function (el) {
+            el.textContent = t[el.getAttribute('data-t')];
+          });
+          document.querySelectorAll('[data-lang]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+          });
+        }
+        var saved = null;
+        try {
+          saved = localStorage.getItem(KEY);
+        } catch (e) {}
+        var nav = (navigator.language || '').toLowerCase();
+        set(saved === 'ru' || saved === 'uz' ? saved : nav.indexOf('ru') === 0 ? 'ru' : 'uz');
+        document.querySelectorAll('[data-lang]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var lang = b.getAttribute('data-lang');
+            set(lang);
+            try {
+              localStorage.setItem(KEY, lang);
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
