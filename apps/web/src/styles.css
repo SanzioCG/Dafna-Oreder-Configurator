@@ -3817,6 +3817,11 @@ html[lang='ru'] .step-tab.done .step-label {
   text-align: center;
   color: var(--text-2);
 }
+.viewer-failed-hint {
+  margin-inline: auto;
+  max-width: 36rem;
+  font-size: var(--fs-sm);
+}
 /* the whole page failed: both languages, the phone, a reload */
 .page-failed {
   max-width: 32rem;
