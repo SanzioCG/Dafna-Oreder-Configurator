@@ -55,6 +55,10 @@ describe('VisitTracker', () => {
     const b = JSON.parse(v.report({ ...INFO, product: 'desk', model: 'modest-desk' })!);
     expect(b).toMatchObject({ seq: 2, helps: 1, cart: 1, invalid: ['size'], done: true });
     expect(b.product).toBe('desk');
+    expect(b.steps).toBeUndefined();
+    v.enter('size');
+    const steps = ['size', 'interior', 'color', 'review'] as const;
+    expect(JSON.parse(v.report({ ...INFO, steps: [...steps] })!).steps).toEqual(steps);
   });
 
   it('carries nothing personal', () => {

@@ -18,13 +18,16 @@ import { isOperator, type StaffUser } from './staffAuth';
  * "Statistika"; a visit sends a few (seq 1, 2, …) and the report keeps the last one.
  */
 
-/** the screens, in the order of the funnel */
+/**
+ * the screens, in the order of the funnel: the site's collection models go Joy → Ichki → Rang
+ * (src/steps.ts stepsFor). A visit that sends its model's own steps (`steps`) is ranked by them.
+ */
 export const SCREENS = [
   'products',
   'models',
   'size',
-  'color',
   'interior',
+  'color',
   'hardware',
   'review',
   'contact',
@@ -33,6 +36,22 @@ export const SCREENS = [
 export type Screen = (typeof SCREENS)[number];
 const RANK = new Map<string, number>(SCREENS.map((s, i) => [s, i]));
 export const isScreen = (s: unknown): s is Screen => typeof s === 'string' && RANK.has(s);
+/** the configurator's steps (src/steps.ts keys); a model has some of them, in its own order */
+const STEP_SCREENS = new Set<string>(['size', 'color', 'interior', 'hardware', 'review']);
+const isStepScreen = (s: unknown): s is Screen => typeof s === 'string' && STEP_SCREENS.has(s);
+type Rank = ReadonlyMap<string, number>;
+
+/**
+ * The funnel order of one visit: SCREENS, with the model's own steps in the order the model
+ * shows them (they take the places those steps have in SCREENS). No steps: SCREENS.
+ */
+export function rankOf(steps: readonly Screen[] | undefined): Rank {
+  if (!steps || steps.length === 0) return RANK;
+  const slots = SCREENS.map((s, i) => (steps.includes(s) ? i : -1)).filter((i) => i >= 0);
+  const order: string[] = [...SCREENS];
+  slots.forEach((slot, k) => (order[slot] = steps[k]!));
+  return new Map(order.map((s, i) => [s, i]));
+}
 
 export const STATS_TAB = 'Statistika';
 export const STATS_HEADER = [
@@ -53,6 +72,8 @@ export const STATS_HEADER = [
   'Savatga',
   'Xato qadamlar',
   "Yo'l",
+  // appended (never inserted): the model's steps in its order; rows before it have none
+  'Qadamlar',
 ];
 
 export const MAX_PATH = 80;
@@ -80,6 +101,8 @@ export interface VisitReport {
   /** screens where the configuration became invalid (red) */
   invalid: Screen[];
   done: boolean;
+  /** the chosen model's configurator steps, in its order (size, interior, color, …) */
+  steps?: Screen[];
 }
 
 const SAFE = /^[a-z0-9._-]{1,64}$/i;
@@ -114,6 +137,14 @@ export function parseVisit(body: unknown): VisitReport | null {
   if (!Array.isArray(b.invalid) || b.invalid.length > SCREENS.length || !b.invalid.every(isScreen))
     return null;
   if (typeof b.done !== 'boolean') return null;
+  if (
+    b.steps !== undefined &&
+    (!Array.isArray(b.steps) ||
+      b.steps.length > STEP_SCREENS.size ||
+      !b.steps.every(isStepScreen) ||
+      new Set(b.steps).size !== b.steps.length)
+  )
+    return null;
   return {
     v: 1,
     sid: b.sid,
@@ -128,20 +159,21 @@ export function parseVisit(body: unknown): VisitReport | null {
     cart,
     invalid: [...new Set(b.invalid as Screen[])],
     done: b.done,
+    ...(Array.isArray(b.steps) && b.steps.length > 0 ? { steps: b.steps as Screen[] } : {}),
   };
 }
 
 /** the furthest screen of the funnel the visit reached */
-export const furthest = (path: [Screen, number][]): Screen =>
+export const furthest = (path: [Screen, number][], rank: Rank = RANK): Screen =>
   path.reduce<Screen>(
-    (best, [s]) => ((RANK.get(s) ?? 0) > (RANK.get(best) ?? 0) ? s : best),
+    (best, [s]) => ((rank.get(s) ?? 0) > (rank.get(best) ?? 0) ? s : best),
     path[0]![0],
   );
 
 /** moves to an earlier screen of the funnel ("went back") */
-export const backs = (path: [Screen, number][]): [from: Screen, to: Screen][] =>
+export const backs = (path: [Screen, number][], rank: Rank = RANK): [from: Screen, to: Screen][] =>
   path.flatMap(([s], i) =>
-    i > 0 && (RANK.get(s) ?? 0) < (RANK.get(path[i - 1]![0]) ?? 0)
+    i > 0 && (rank.get(s) ?? 0) < (rank.get(path[i - 1]![0]) ?? 0)
       ? [[path[i - 1]![0], s] as [Screen, Screen]]
       : [],
   );
@@ -159,6 +191,7 @@ function parsePathText(text: string): [Screen, number][] {
 
 export function visitToRow(v: VisitReport, at: string): (string | number)[] {
   const last = v.path.at(-1)![0];
+  const rank = rankOf(v.steps);
   return [
     at,
     v.sid,
@@ -168,15 +201,16 @@ export function visitToRow(v: VisitReport, at: string): (string | number)[] {
     v.lang,
     v.product ?? '',
     v.model ?? '',
-    furthest(v.path),
+    furthest(v.path, rank),
     last,
     v.done ? 'ha' : '',
     v.path.reduce((n, [, s]) => n + s, 0),
-    backs(v.path).length,
+    backs(v.path, rank).length,
     v.helps,
     v.cart,
     v.invalid.join(' '),
     pathText(v.path),
+    (v.steps ?? []).join(' '),
   ];
 }
 
@@ -193,6 +227,8 @@ export interface StoredVisit {
   helps: number;
   invalid: Screen[];
   done: boolean;
+  /** the visit's funnel order (its model's steps; SCREENS for rows without them) */
+  rank: Rank;
 }
 
 export function rowToVisit(row: unknown[]): StoredVisit | null {
@@ -212,6 +248,7 @@ export function rowToVisit(row: unknown[]): StoredVisit | null {
     helps: Number(cell(13)) || 0,
     invalid: cell(15).split(/\s+/).filter(isScreen),
     done: cell(10) === 'ha',
+    rank: rankOf(cell(17).split(/\s+/).filter(isStepScreen)),
   };
 }
 
@@ -280,23 +317,26 @@ export function summarize(rows: unknown[][], since: Date, until: Date): StatsRep
     }
     return out;
   };
-  const screens: ScreenStats[] = SCREENS.map((screen, rank) => {
+  const screens: ScreenStats[] = SCREENS.map((screen) => {
     const on = visits.filter((v) => v.path.some(([s]) => s === screen));
     return {
       screen,
-      reached: visits.filter((v) => (RANK.get(furthest(v.path)) ?? 0) >= rank).length,
+      reached: visits.filter(
+        (v) => (v.rank.get(furthest(v.path, v.rank)) ?? 0) >= (v.rank.get(screen) ?? 0),
+      ).length,
       visited: on.length,
       left: visits.filter((v) => !v.done && v.path.at(-1)![0] === screen).length,
       medianS: median(
         on.map((v) => v.path.reduce((n, [s, sec]) => (s === screen ? n + sec : n), 0)),
       ),
-      returnedTo: visits.filter((v) => backs(v.path).some(([, to]) => to === screen)).length,
+      returnedTo: visits.filter((v) => backs(v.path, v.rank).some(([, to]) => to === screen))
+        .length,
       invalid: visits.filter((v) => v.invalid.includes(screen)).length,
     };
   });
   const backCounts = new Map<string, number>();
   for (const v of visits) {
-    for (const key of new Set(backs(v.path).map(([f, t]) => `${f}>${t}`)))
+    for (const key of new Set(backs(v.path, v.rank).map(([f, t]) => `${f}>${t}`)))
       backCounts.set(key, (backCounts.get(key) ?? 0) + 1);
   }
   const topBacks = [...backCounts.entries()]
@@ -313,7 +353,7 @@ export function summarize(rows: unknown[][], since: Date, until: Date): StatsRep
     until: until.toISOString(),
     visits: visits.length,
     submitted: visits.filter((v) => v.done).length,
-    wentBack: visits.filter((v) => backs(v.path).length > 0).length,
+    wentBack: visits.filter((v) => backs(v.path, v.rank).length > 0).length,
     askedHelp: visits.filter((v) => v.helps > 0).length,
     medianTotalS: median(visits.map((v) => v.path.reduce((n, [, s]) => n + s, 0))),
     screens,
@@ -360,7 +400,7 @@ export class GoogleSheetsStatsStore implements StatsStore {
     await this.tab.append(rows);
   }
   read() {
-    return this.tab.read('A1:Q');
+    return this.tab.read('A1:R');
   }
 }
 

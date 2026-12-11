@@ -42,3 +42,19 @@ the Pro plan and are counted one by one (no per-visit path, no time per step).
   one reload is a new visit.
 - On a kiosk the model list is internal to the step panel, so kiosk visits show "products" for
   both the product and the model screens.
+
+## Update 2026-12-11: the model's own step order, product names
+
+The live self-test found that the funnel ranked the steps size → color → interior, while the
+site's collection cabinets go Joy → Ichki → Rang (`src/steps.ts` `stepsFor`). A normal move
+Ichki → Rang was counted as "went back" and the hints were wrong.
+
+- `SCREENS` (the report's order and the default rank) is now products, models, size,
+  **interior, color**, hardware, review, contact, submitted — the site's order.
+- The beacon carries `steps`: the chosen model's configurator steps in its own order (the keys
+  of `stepsFor`). Back / furthest / reached are computed with that visit's order (`rankOf`), so
+  a model with another order is never miscounted. The steps are stored in a new **last** column
+  R "Qadamlar" (appended, never inserted; the report reads `A1:R`); rows without it use the
+  default order. The header cell R1 of the existing tab is empty until typed by hand — the
+  report does not need it. Old rows are recounted with the new order (the path is stored raw).
+- The "Mahsulot" split shows a model's name on the site ("Stol MODEST"), not its id.
