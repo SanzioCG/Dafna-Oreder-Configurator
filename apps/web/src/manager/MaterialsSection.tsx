@@ -23,6 +23,7 @@ import {
   type UploadTexture,
 } from './model';
 import { shrinkImage } from './image';
+import { useMoney } from './money';
 
 /**
  * D-20 "Materiallar": every board (the built-in catalog and the ones added here) with all its
@@ -128,6 +129,7 @@ export function MaterialsSection({
   /** D-35: "+ Yangi material" opens 1C (the materials of "1C katalogi") */
   onFromErp?: () => void;
 }) {
+  const showMoney = useMoney();
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -197,18 +199,20 @@ export function MaterialsSection({
 
       <div className="mgr-card mgr-edge" data-testid="mgr-edge-band">
         <strong>Kromka lentasi</strong>
-        <Field label="Narxi, 1 metr">
-          <span className="mgr-input">
-            <input
-              type="number"
-              min={0}
-              value={list.edgePerM}
-              onChange={(e) => edit({ ...list, edgePerM: Number(e.target.value) })}
-              data-testid="mgr-edge-price"
-            />
-            <em>so&apos;m</em>
-          </span>
-        </Field>
+        {showMoney && (
+          <Field label="Narxi, 1 metr">
+            <span className="mgr-input">
+              <input
+                type="number"
+                min={0}
+                value={list.edgePerM}
+                onChange={(e) => edit({ ...list, edgePerM: Number(e.target.value) })}
+                data-testid="mgr-edge-price"
+              />
+              <em>so&apos;m</em>
+            </span>
+          </Field>
+        )}
         <Field label="1C kodi">
           <ErpCodeInput
             value={list.erpCodes?.[EDGE_BAND_KEY] ?? ''}
@@ -249,8 +253,8 @@ export function MaterialsSection({
               <th>Tekstura</th>
               <th>1C kodi</th>
               <th>List, mm</th>
-              <th>1 list narxi</th>
-              <th>1 m²</th>
+              {showMoney && <th>1 list narxi</th>}
+              {showMoney && <th>1 m²</th>}
               <th>Holati</th>
             </tr>
           </thead>
@@ -294,8 +298,8 @@ export function MaterialsSection({
                   </td>
                   <td>{(r.id && list.erpCodes?.[r.id]) || '—'}</td>
                   <td>{s ? `${s.lengthMm} × ${s.widthMm}` : '—'}</td>
-                  <td>{s && s.price > 0 ? money(s.price) : '—'}</td>
-                  <td>{perM2 > 0 ? money(perM2) : '—'}</td>
+                  {showMoney && <td>{s && s.price > 0 ? money(s.price) : '—'}</td>}
+                  {showMoney && <td>{perM2 > 0 ? money(perM2) : '—'}</td>}
                   <td>
                     {r.visible ? (
                       <span className="mgr-yes">Sotuvda</span>
@@ -400,6 +404,7 @@ function MaterialCard({
   erp: string;
   putErp: (v: string) => void;
 }) {
+  const showMoney = useMoney();
   const locked = row.builtIn || draft?.id !== undefined;
   const perM2 =
     sheet && sheet.price > 0 ? sheet.price / ((sheet.lengthMm * sheet.widthMm) / 1e6) : 0;
@@ -555,7 +560,7 @@ function MaterialCard({
       </div>
 
       <div className="mgr-detail-col">
-        <h3>Narx va 1C</h3>
+        <h3>{showMoney ? 'Narx va 1C' : '1C'}</h3>
         {sheet ? (
           <>
             <Field label="1C kodi (artikul)">
@@ -567,18 +572,20 @@ function MaterialCard({
                 scope={{ group: 'material' }}
               />
             </Field>
-            <Field label="1 list narxi">
-              <span className="mgr-input">
-                <input
-                  type="number"
-                  min={0}
-                  value={sheet.price}
-                  onChange={(e) => putSheet({ price: Number(e.target.value) })}
-                  data-testid={`mgr-sheet-${row.id}`}
-                />
-                <em>so&apos;m</em>
-              </span>
-            </Field>
+            {showMoney && (
+              <Field label="1 list narxi">
+                <span className="mgr-input">
+                  <input
+                    type="number"
+                    min={0}
+                    value={sheet.price}
+                    onChange={(e) => putSheet({ price: Number(e.target.value) })}
+                    data-testid={`mgr-sheet-${row.id}`}
+                  />
+                  <em>so&apos;m</em>
+                </span>
+              </Field>
+            )}
             <Field label="List o'lchami, mm">
               <span className="mgr-size">
                 <input
@@ -598,9 +605,11 @@ function MaterialCard({
                 />
               </span>
             </Field>
-            <p className="mgr-big">
-              1 m²: <strong>{perM2 > 0 ? `${money(perM2)} so'm` : 'sinov narxi'}</strong>
-            </p>
+            {showMoney && (
+              <p className="mgr-big">
+                1 m²: <strong>{perM2 > 0 ? `${money(perM2)} so'm` : 'sinov narxi'}</strong>
+              </p>
+            )}
           </>
         ) : (
           <p className="mgr-note">

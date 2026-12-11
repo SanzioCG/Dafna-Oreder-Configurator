@@ -4,6 +4,7 @@ import { Button } from '../ui/Button';
 import { ErpCodeInput } from './erp';
 import { HardwareFromErp } from './HardwareFromErp';
 import { shrinkImage } from './image';
+import { useMoney } from './money';
 import {
   ERRORS,
   HW_KIND,
@@ -38,6 +39,7 @@ export function HardwareSection({
   /** D-33: uploads a photo (the same store as the decor photos) */
   uploadTexture?: UploadTexture;
 }) {
+  const showMoney = useMoney();
   const [query, setQuery] = useState('');
   /** D-33: "+ Yangi furnitura" picks from 1C first */
   const [fromErp, setFromErp] = useState(false);
@@ -193,18 +195,18 @@ export function HardwareSection({
             <tr>
               <th>Nomi</th>
               <th>Turi</th>
-              <th>Tannarx, $</th>
+              {showMoney && <th>Tannarx, $</th>}
               <th>Birlik</th>
               <th>Yumshoq yopiladi</th>
               <th>1C kodi</th>
-              <th>Narxi, so&apos;m</th>
+              {showMoney && <th>Narxi, so&apos;m</th>}
               <th>Holati</th>
             </tr>
           </thead>
           {brands.map((b) => (
             <tbody key={b} data-testid={`mgr-hw-brand-${b}`}>
               <tr className="mgr-group-row">
-                <th colSpan={8}>
+                <th colSpan={showMoney ? 8 : 6}>
                   {b} <small>({sorted.filter((h) => brandOf(h) === b).length} ta)</small>
                 </th>
               </tr>
@@ -231,7 +233,7 @@ export function HardwareSection({
                         </span>
                       </td>
                       <td>{HW_KIND[h.kind] ?? h.kind}</td>
-                      <td>{h.costUsd !== undefined ? `$${h.costUsd}` : '—'}</td>
+                      {showMoney && <td>{h.costUsd !== undefined ? `$${h.costUsd}` : '—'}</td>}
                       <td>{UNIT_LABEL[h.unit] ?? h.unit}</td>
                       <td>{h.softClose ? 'Ha' : "Yo'q"}</td>
                       <td>
@@ -249,22 +251,24 @@ export function HardwareSection({
                           }}
                         />
                       </td>
-                      <td>
-                        <input
-                          type="number"
-                          min={0}
-                          value={price}
-                          onChange={(e) =>
-                            edit({
-                              ...list,
-                              hardware: { ...list.hardware, [h.id]: Number(e.target.value) },
-                            })
-                          }
-                          aria-label={`${name}: narxi`}
-                          data-testid={`mgr-hw-${h.id}`}
-                        />
-                        {price > 0 && <small className="mgr-sub">{money(price)}</small>}
-                      </td>
+                      {showMoney && (
+                        <td>
+                          <input
+                            type="number"
+                            min={0}
+                            value={price}
+                            onChange={(e) =>
+                              edit({
+                                ...list,
+                                hardware: { ...list.hardware, [h.id]: Number(e.target.value) },
+                              })
+                            }
+                            aria-label={`${name}: narxi`}
+                            data-testid={`mgr-hw-${h.id}`}
+                          />
+                          {price > 0 && <small className="mgr-sub">{money(price)}</small>}
+                        </td>
+                      )}
                       <td>
                         {added ? (
                           <span className="mgr-inline">

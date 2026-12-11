@@ -14,6 +14,7 @@ import {
 import type { Role } from '../auth/staffSession';
 import { Button } from '../ui/Button';
 import { money } from './model';
+import { useMoney } from './money';
 import { OrderEditor } from './OrderEditor';
 import {
   ORDER_STATUSES,
@@ -65,6 +66,7 @@ function AssigneeOptions({ people, current }: { people: Person[]; current: strin
   const groups: [Role, string][] = [
     ['operator', 'Operatorlar'],
     ['manager', 'Menejerlar'],
+    ['assistant', 'Menejerlar (narxsiz)'],
   ];
   return (
     <>
@@ -139,6 +141,8 @@ export function OrdersSection({
   const { orders, sheetUrl, people, error, loading, reload, replace } = useOrders(fetchImpl);
   /** D-54: the admin / a manager (gives applications out); an operator sees their own */
   const office = role !== 'operator';
+  /** ADR-031: the price column (the server gives no prices to the others) */
+  const showMoney = useMoney();
   /** D-54: "Mas'ul" filter: 'all', 'none' (nobody yet) or a login */
   const [who, setWho] = useState('all');
   /** D-54: the row being given to someone right now, and why it failed */
@@ -220,7 +224,7 @@ export function OrdersSection({
     if (!r.ok) return setAssignError(orderError(r.code));
     replace(r.value.order);
   };
-  const cols = office ? 10 : 9;
+  const cols = (office ? 10 : 9) - (showMoney ? 0 : 1);
 
   return (
     <section className="mgr-section" data-testid="mgr-orders">
@@ -377,7 +381,7 @@ export function OrdersSection({
               <th>Mijoz</th>
               <th>Mahsulot</th>
               <th>O&apos;lcham, mm</th>
-              <th className="mgr-num">Narx, so&apos;m</th>
+              {showMoney && <th className="mgr-num">Narx, so&apos;m</th>}
               <th>Holat</th>
               {office && <th>Mas&apos;ul</th>}
               <th>Manba</th>
@@ -422,18 +426,20 @@ export function OrdersSection({
                     {o.quantity > 1 && <small className="mgr-dim"> × {o.quantity}</small>}
                   </td>
                   <td className="mgr-dim">{o.sizeMm}</td>
-                  <td className="mgr-num" data-testid={`orders-price-${o.id}`}>
-                    {o.price === null ? (
-                      <span className="mgr-dim">—</span>
-                    ) : (
-                      <>
-                        {money(o.price)}
-                        {o.priceList.startsWith('demo') && (
-                          <small className="mgr-dim mgr-price-demo">sinov narxi</small>
-                        )}
-                      </>
-                    )}
-                  </td>
+                  {showMoney && (
+                    <td className="mgr-num" data-testid={`orders-price-${o.id}`}>
+                      {o.price === null ? (
+                        <span className="mgr-dim">—</span>
+                      ) : (
+                        <>
+                          {money(o.price)}
+                          {o.priceList.startsWith('demo') && (
+                            <small className="mgr-dim mgr-price-demo">sinov narxi</small>
+                          )}
+                        </>
+                      )}
+                    </td>
+                  )}
                   <td>
                     <StatusPill status={o.status} />
                   </td>
@@ -559,6 +565,7 @@ function OrderDrawer({
   onClose: () => void;
   onSaved: (o: OrderRow) => void;
 }) {
+  const showMoney = useMoney();
   const [status, setStatus] = useState(order.status);
   const [note, setNote] = useState(order.managerNote);
   const [assignee, setAssignee] = useState(order.assignee);
@@ -615,8 +622,10 @@ function OrderDrawer({
 
   const facts: [string, string][] = [
     ['Mahsulot', order.quantity > 1 ? `${order.product} × ${order.quantity}` : order.product],
-    // founder 2026-12-03: what the customer saw when sending
-    ['Narx', orderPrice(order) ?? '— (narx saqlanmagan)'],
+    // founder 2026-12-03: what the customer saw when sending (ADR-031: who sees money)
+    ...(showMoney
+      ? ([['Narx', orderPrice(order) ?? '— (narx saqlanmagan)']] as [string, string][])
+      : []),
     ["O'lcham, mm", order.sizeMm],
     ['Korpus', order.corpus],
     ['Eshik / fasad', order.door],
@@ -646,7 +655,7 @@ function OrderDrawer({
               order.original && order.original.quantity > 1
                 ? `${order.original.quantity} dona`
                 : '',
-              order.original ? (orderPrice(order.original) ?? 'narxsiz') : '',
+              order.original && showMoney ? (orderPrice(order.original) ?? 'narxsiz') : '',
             ]
               .filter(Boolean)
               .join(' · '),
@@ -708,8 +717,14 @@ function OrderDrawer({
           )}
           {edited && (
             <p className="mgr-note" role="status" data-testid="order-edit-done">
-              Mahsulot o&apos;zgartirildi, narx qayta hisoblandi:{' '}
-              {orderPrice(order) ?? 'narx hisoblanmadi'}
+              {showMoney ? (
+                <>
+                  Mahsulot o&apos;zgartirildi, narx qayta hisoblandi:{' '}
+                  {orderPrice(order) ?? 'narx hisoblanmadi'}
+                </>
+              ) : (
+                <>Mahsulot o&apos;zgartirildi.</>
+              )}
             </p>
           )}
           {order.canRevert && !editing && revert !== 'confirm' && revert !== 'busy' && (

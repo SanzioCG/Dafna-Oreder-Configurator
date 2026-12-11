@@ -17,6 +17,7 @@ import { useState, type ReactNode } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
 import { money, type CatalogDraft } from './model';
+import { useMoney } from './money';
 
 /** the size / count parameters a manager may change, in the site's order */
 const SIZE_KEYS: [string, string, string][] = [
@@ -442,6 +443,7 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
 function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
   const swap = c.settings.hardware ?? {};
   const price = (id: string) => list.hardware[id];
+  const showMoney = useMoney();
   return (
     <div data-testid="mgr-col-hardware" className="mgr-col-view">
       <p className="mgr-sub">
@@ -456,7 +458,7 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
               <th>Turi</th>
               <th>Bazis faylida</th>
               <th>Kolleksiyada ishlatiladi</th>
-              <th>Narxi</th>
+              {showMoney && <th>Narxi</th>}
             </tr>
           </thead>
           <tbody>
@@ -493,9 +495,11 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
                       <span className="mgr-sub">faylidagidek</span>
                     )}
                   </td>
-                  <td className="mgr-col-price">
-                    {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
-                  </td>
+                  {showMoney && (
+                    <td className="mgr-col-price">
+                      {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
+                    </td>
+                  )}
                 </tr>
               );
             })}
