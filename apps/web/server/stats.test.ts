@@ -7,6 +7,8 @@ import {
   furthest,
   handleStats,
   parseVisit,
+  rankOf,
+  rowToVisit,
   summarize,
   visitToRow,
   type StatsDeps,
@@ -87,6 +89,70 @@ describe('path helpers', () => {
       ['color', 'size'],
       ['review', 'color'],
     ]);
+  });
+});
+
+describe("the funnel follows the model's own step order", () => {
+  // a collection cabinet on the site: Joy -> Ichki -> Rang (src/steps.ts stepsFor)
+  const cabinet = visit({
+    path: [
+      ['models', 3],
+      ['size', 10],
+      ['interior', 20],
+      ['color', 15],
+      ['hardware', 5],
+      ['review', 9],
+    ],
+  }).path;
+  it('a cabinet going forward never "goes back"', () => {
+    expect(backs(cabinet)).toEqual([]);
+    expect(furthest(cabinet)).toBe('review');
+    const steps = ['size', 'interior', 'color', 'hardware', 'review'] as const;
+    expect(backs(cabinet, rankOf([...steps]))).toEqual([]);
+    // Rang -> Ichki is a real return
+    const back = [...cabinet, ['interior', 4] as ['interior', number]];
+    expect(backs(back)).toEqual([['review', 'interior']]);
+    expect(backs([cabinet[2]!, cabinet[3]!, ['interior', 1]])).toEqual([['color', 'interior']]);
+  });
+  it('a model with another order (size, color, interior) is ranked by the steps it sent', () => {
+    const steps = ['size', 'color', 'interior', 'review'] as const;
+    const path = visit({
+      path: [
+        ['size', 1],
+        ['color', 1],
+        ['interior', 1],
+      ],
+    }).path;
+    expect(backs(path, rankOf([...steps]))).toEqual([]);
+    expect(furthest(path, rankOf([...steps]))).toBe('interior');
+    // without its steps the site's order applies: Rang -> Ichki would be a return
+    expect(backs(path)).toEqual([['color', 'interior']]);
+  });
+  it('the steps are validated, stored in the last column and read back', () => {
+    const steps = ['size', 'color', 'interior', 'review'] as const;
+    const v = parseVisit({ ...visit(), steps: [...steps] })!;
+    expect(v.steps).toEqual(steps);
+    expect(parseVisit({ ...visit(), steps: ['contact'] })).toBeNull();
+    expect(parseVisit({ ...visit(), steps: ['size', 'size'] })).toBeNull();
+    const row = visitToRow(
+      {
+        ...v,
+        path: [
+          ['size', 1],
+          ['color', 1],
+          ['interior', 1],
+        ],
+      },
+      '2026-12-10T08:00:00.000Z',
+    );
+    expect(STATS_HEADER.at(-1)).toBe('Qadamlar');
+    expect(row).toHaveLength(STATS_HEADER.length);
+    expect(row.at(-1)).toBe('size color interior review');
+    expect(row[12]).toBe(0);
+    const back = rowToVisit(row)!;
+    expect(backs(back.path, back.rank)).toEqual([]);
+    // a row from before the column: the site's order
+    expect(rowToVisit(row.slice(0, 17))!.rank).toBe(rankOf(undefined));
   });
 });
 

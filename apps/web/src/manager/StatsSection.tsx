@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { uz } from '../i18n/uz';
+import { currentTemplate } from '@dafna/engine';
+import { modelName } from '../state/models';
 
 /**
  * ADR-032 "Statistika" (admin, manager): how far the site's visitors get, where they leave,
@@ -10,8 +11,8 @@ type Screen =
   | 'products'
   | 'models'
   | 'size'
-  | 'color'
   | 'interior'
+  | 'color'
   | 'hardware'
   | 'review'
   | 'contact'
@@ -318,12 +319,7 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               <Split
                 title="Mahsulot"
                 tally={Object.fromEntries(r.byProduct.map((p) => [p.product, p]))}
-                names={{
-                  '—': 'tanlanmagan',
-                  wardrobe: uz['product.wardrobe'],
-                  pedestal: uz['product.pedestal'],
-                  desk: uz['product.desk'],
-                }}
+                names={productNames(r.byProduct.map((p) => p.product))}
               />
               {r.askedHelp > 0 && <p className="mgr-note">Konsultant chaqirgan: {r.askedHelp}</p>}
             </div>
@@ -332,6 +328,16 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
       )}
     </section>
   );
+}
+
+/** a stored product id ('modest-desk', 'wardrobe', …) -> its name on the site ("Stol MODEST") */
+export function productNames(ids: string[]): Record<string, string> {
+  const out: Record<string, string> = { '—': 'tanlanmagan' };
+  for (const id of ids) {
+    const t = currentTemplate(id);
+    if (t) out[id] = modelName(t, 'uz');
+  }
+  return out;
 }
 
 function Split({
