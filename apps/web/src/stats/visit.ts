@@ -39,6 +39,8 @@ export interface VisitInfo {
   lang: 'uz' | 'ru';
   product?: string;
   model?: string;
+  /** the chosen model's configurator steps in its order (src/steps.ts stepsFor keys) */
+  steps?: Screen[];
 }
 
 export function newVisitId(): string {
@@ -132,6 +134,7 @@ export class VisitTracker {
       lang: info.lang,
       ...(info.product ? { product: info.product } : {}),
       ...(info.model ? { model: info.model } : {}),
+      ...(info.steps?.length ? { steps: info.steps } : {}),
       path,
       helps: this.helps,
       cart: this.cart,

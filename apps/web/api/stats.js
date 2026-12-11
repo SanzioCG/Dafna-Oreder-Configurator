@@ -59243,8 +59243,8 @@ var SCREENS = [
   "products",
   "models",
   "size",
-  "color",
   "interior",
+  "color",
   "hardware",
   "review",
   "contact",
@@ -59252,6 +59252,15 @@ var SCREENS = [
 ];
 var RANK = new Map(SCREENS.map((s, i) => [s, i]));
 var isScreen = (s) => typeof s === "string" && RANK.has(s);
+var STEP_SCREENS = /* @__PURE__ */ new Set(["size", "color", "interior", "hardware", "review"]);
+var isStepScreen = (s) => typeof s === "string" && STEP_SCREENS.has(s);
+function rankOf(steps) {
+  if (!steps || steps.length === 0) return RANK;
+  const slots = SCREENS.map((s, i) => steps.includes(s) ? i : -1).filter((i) => i >= 0);
+  const order = [...SCREENS];
+  slots.forEach((slot, k) => order[slot] = steps[k]);
+  return new Map(order.map((s, i) => [s, i]));
+}
 var STATS_TAB = "Statistika";
 var STATS_HEADER = [
   "Vaqt",
@@ -59270,7 +59279,9 @@ var STATS_HEADER = [
   "Yordam",
   "Savatga",
   "Xato qadamlar",
-  "Yo'l"
+  "Yo'l",
+  // appended (never inserted): the model's steps in its order; rows before it have none
+  "Qadamlar"
 ];
 var MAX_PATH = 80;
 var MAX_STAY_S = 30 * 60;
@@ -59304,6 +59315,8 @@ function parseVisit(body) {
   if (!Array.isArray(b.invalid) || b.invalid.length > SCREENS.length || !b.invalid.every(isScreen))
     return null;
   if (typeof b.done !== "boolean") return null;
+  if (b.steps !== void 0 && (!Array.isArray(b.steps) || b.steps.length > STEP_SCREENS.size || !b.steps.every(isStepScreen) || new Set(b.steps).size !== b.steps.length))
+    return null;
   return {
     v: 1,
     sid: b.sid,
@@ -59317,15 +59330,16 @@ function parseVisit(body) {
     helps,
     cart,
     invalid: [...new Set(b.invalid)],
-    done: b.done
+    done: b.done,
+    ...Array.isArray(b.steps) && b.steps.length > 0 ? { steps: b.steps } : {}
   };
 }
-var furthest = (path) => path.reduce(
-  (best, [s]) => (RANK.get(s) ?? 0) > (RANK.get(best) ?? 0) ? s : best,
+var furthest = (path, rank = RANK) => path.reduce(
+  (best, [s]) => (rank.get(s) ?? 0) > (rank.get(best) ?? 0) ? s : best,
   path[0][0]
 );
-var backs = (path) => path.flatMap(
-  ([s], i) => i > 0 && (RANK.get(s) ?? 0) < (RANK.get(path[i - 1][0]) ?? 0) ? [[path[i - 1][0], s]] : []
+var backs = (path, rank = RANK) => path.flatMap(
+  ([s], i) => i > 0 && (rank.get(s) ?? 0) < (rank.get(path[i - 1][0]) ?? 0) ? [[path[i - 1][0], s]] : []
 );
 var pathText = (path) => path.map(([s, n]) => `${s}:${n}`).join(" ");
 function parsePathText(text) {
@@ -59336,6 +59350,7 @@ function parsePathText(text) {
 }
 function visitToRow(v, at) {
   const last = v.path.at(-1)[0];
+  const rank = rankOf(v.steps);
   return [
     at,
     v.sid,
@@ -59345,15 +59360,16 @@ function visitToRow(v, at) {
     v.lang,
     v.product ?? "",
     v.model ?? "",
-    furthest(v.path),
+    furthest(v.path, rank),
     last,
     v.done ? "ha" : "",
     v.path.reduce((n, [, s]) => n + s, 0),
-    backs(v.path).length,
+    backs(v.path, rank).length,
     v.helps,
     v.cart,
     v.invalid.join(" "),
-    pathText(v.path)
+    pathText(v.path),
+    (v.steps ?? []).join(" ")
   ];
 }
 function rowToVisit(row) {
@@ -59372,7 +59388,8 @@ function rowToVisit(row) {
     path,
     helps: Number(cell(13)) || 0,
     invalid: cell(15).split(/\s+/).filter(isScreen),
-    done: cell(10) === "ha"
+    done: cell(10) === "ha",
+    rank: rankOf(cell(17).split(/\s+/).filter(isStepScreen))
   };
 }
 function median(xs) {
@@ -59401,23 +59418,25 @@ function summarize(rows, since, until) {
     }
     return out;
   };
-  const screens = SCREENS.map((screen, rank) => {
+  const screens = SCREENS.map((screen) => {
     const on = visits.filter((v) => v.path.some(([s]) => s === screen));
     return {
       screen,
-      reached: visits.filter((v) => (RANK.get(furthest(v.path)) ?? 0) >= rank).length,
+      reached: visits.filter(
+        (v) => (v.rank.get(furthest(v.path, v.rank)) ?? 0) >= (v.rank.get(screen) ?? 0)
+      ).length,
       visited: on.length,
       left: visits.filter((v) => !v.done && v.path.at(-1)[0] === screen).length,
       medianS: median(
         on.map((v) => v.path.reduce((n, [s, sec]) => s === screen ? n + sec : n, 0))
       ),
-      returnedTo: visits.filter((v) => backs(v.path).some(([, to]) => to === screen)).length,
+      returnedTo: visits.filter((v) => backs(v.path, v.rank).some(([, to]) => to === screen)).length,
       invalid: visits.filter((v) => v.invalid.includes(screen)).length
     };
   });
   const backCounts = /* @__PURE__ */ new Map();
   for (const v of visits) {
-    for (const key of new Set(backs(v.path).map(([f, t]) => `${f}>${t}`)))
+    for (const key of new Set(backs(v.path, v.rank).map(([f, t]) => `${f}>${t}`)))
       backCounts.set(key, (backCounts.get(key) ?? 0) + 1);
   }
   const topBacks = [...backCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, count]) => {
@@ -59431,7 +59450,7 @@ function summarize(rows, since, until) {
     until: until.toISOString(),
     visits: visits.length,
     submitted: visits.filter((v) => v.done).length,
-    wentBack: visits.filter((v) => backs(v.path).length > 0).length,
+    wentBack: visits.filter((v) => backs(v.path, v.rank).length > 0).length,
     askedHelp: visits.filter((v) => v.helps > 0).length,
     medianTotalS: median(visits.map((v) => v.path.reduce((n, [, s]) => n + s, 0))),
     screens,
@@ -59457,7 +59476,7 @@ var GoogleSheetsStatsStore = class {
     await this.tab.append(rows);
   }
   read() {
-    return this.tab.read("A1:Q");
+    return this.tab.read("A1:R");
   }
 };
 var MAX_DAYS = 365;
