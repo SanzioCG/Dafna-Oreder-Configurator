@@ -17,7 +17,8 @@ import { ConsultantModal } from './ui/ConsultantModal';
 import { nextFlow, type FlowEvent, type FlowState } from './state/flow';
 import { useConfigurator } from './state/useConfigurator';
 import { TemplateContext } from './state/templateContext';
-import { isBazis, kindOf, modelName, templateFor, type ProductId } from './state/models';
+import { isBazis, kindOf, modelName, modelsOf, templateFor, type ProductId } from './state/models';
+import { stepsFor } from './steps';
 import { priceVisible, usePrice } from './ui/PriceTag';
 import { useOrderQuote, type OrderLine } from './state/priceSource';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
@@ -262,6 +263,16 @@ function Configurator({
     if (events.includes('doorsClosed')) dispatch('doorsClosed');
   };
 
+  // the models list of a product: the 3D behind it shows that product (its first model), not the
+  // model held before (the default wardrobe behind a desk list); same product: kept as it is
+  const switchProduct = config.switchProduct;
+  const heldKind = kindOf(config.template);
+  useEffect(() => {
+    if (step !== 'start' || !startProduct || heldKind === startProduct) return;
+    const first = modelsOf(startProduct)[0];
+    if (first) switchProduct(first.templateId);
+  }, [step, startProduct, heldKind, switchProduct]);
+
   const inPresentation = flow !== 'configurator';
   // ADR-032: the anonymous funnel (customers only; staff mode is never counted)
   const screen: Screen =
@@ -276,9 +287,14 @@ function Configurator({
               ? 'models'
               : 'products'
             : (step as Screen);
-  const chosenModel = useRef<{ product: string; model: string } | null>(null);
+  const chosenModel = useRef<{ product: string; model: string; steps: Screen[] } | null>(null);
   if (screen !== 'products' && screen !== 'models')
-    chosenModel.current = { product: config.product, model: config.template.templateId };
+    chosenModel.current = {
+      product: config.product,
+      model: config.template.templateId,
+      // the model's own step order (a collection cabinet: Joy → Ichki → Rang)
+      steps: stepsFor(config.template, config.view.result).map((s) => s.key as Screen),
+    };
   const visit = useVisitStats(mode === 'customer', screen, config.hasErrors, {
     channel: kiosk ? 'kiosk' : 'site',
     device: deviceKind(),
@@ -306,6 +322,7 @@ function Configurator({
         className={`app mode-${mode} ${kiosk ? 'kiosk' : 'site'}${inPresentation ? ' presenting' : ''}`}
         data-flow={flow}
         data-start={step === 'start' ? (startProduct ? 'models' : 'products') : undefined}
+        data-config-model={config.template.templateId}
       >
         {!kiosk && (
           <SiteHeader
