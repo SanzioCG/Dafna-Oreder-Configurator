@@ -57,7 +57,7 @@ export const uz = {
   'contact.consentMore': 'Batafsil',
   'contact.consentTitle': "Shaxsiy ma'lumotlarni qayta ishlash",
   'contact.consentText':
-    "Ismingiz va telefon raqamingiz faqat shu arizani ko'rib chiqish va siz bilan bog'lanish uchun Dafna tomonidan ishlatiladi. (Matn yuristimiz tomonidan tasdiqlanadi.)",
+    "Ismingiz va telefon raqamingiz faqat shu arizani ko'rib chiqish va siz bilan bog'lanish uchun Dafna tomonidan ishlatiladi.",
   'contact.close': 'Yopish',
   'contact.submit': 'Arizani yuborish',
   'contact.submitting': 'Yuborilmoqda…',
