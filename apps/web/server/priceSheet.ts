@@ -274,9 +274,9 @@ export class SheetTab {
     return encodeURIComponent(`${this.title}!${a1}`);
   }
 
-  async read(): Promise<unknown[][]> {
+  async read(a1 = 'A1:Z'): Promise<unknown[][]> {
     await this.ensureTab();
-    const data = await this.api<{ values?: unknown[][] }>(`/values/${this.range('A1:Z')}`);
+    const data = await this.api<{ values?: unknown[][] }>(`/values/${this.range(a1)}`);
     return data.values ?? [];
   }
 
@@ -308,6 +308,18 @@ export class SheetTab {
       body: { values: grid },
     });
     await this.ensureFormat(rows[0]?.length ?? 1);
+  }
+
+  /**
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ("Statistika"). Never rewrites what is there.
+   */
+  async append(rows: (string | number | boolean)[][]): Promise<void> {
+    await this.ensureTab();
+    await this.api(
+      `/values/${this.range('A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: 'POST', body: { values: rows } },
+    );
   }
 
   /**

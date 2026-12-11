@@ -58901,9 +58901,9 @@ var SheetTab = class {
   range(a1) {
     return encodeURIComponent(`${this.title}!${a1}`);
   }
-  async read() {
+  async read(a1 = "A1:Z") {
     await this.ensureTab();
-    const data = await this.api(`/values/${this.range("A1:Z")}`);
+    const data = await this.api(`/values/${this.range(a1)}`);
     return data.values ?? [];
   }
   /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
@@ -58933,6 +58933,17 @@ var SheetTab = class {
       body: { values: grid }
     });
     await this.ensureFormat(rows[0]?.length ?? 1);
+  }
+  /**
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ("Statistika"). Never rewrites what is there.
+   */
+  async append(rows) {
+    await this.ensureTab();
+    await this.api(
+      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: "POST", body: { values: rows } }
+    );
   }
   /**
    * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is

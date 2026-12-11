@@ -17,6 +17,7 @@ import {
   type StaffUser,
 } from '../auth/staffSession';
 import {
+  ChartColumn,
   ClipboardList,
   Database,
   Home,
@@ -44,6 +45,7 @@ import { MaterialsSection } from './MaterialsSection';
 import { ProfitSection } from './ProfitSection';
 import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
+import { StatsSection } from './StatsSection';
 import { ChangePasswordForm, ForgotForm, ResetForm } from './PasswordForms';
 import { ERP_ERRORS, ErpContext, applyErpPrices, erpApi } from './erp';
 import { ErpCatalogSection } from './ErpCatalogSection';
@@ -79,9 +81,10 @@ type Section =
   | 'hardware'
   | 'services'
   | 'profit'
-  | 'staff';
+  | 'staff'
+  | 'stats';
 /** D-47: the sections without the catalogue's "Saqlash" / "1C narxlarini olish" */
-const OWN_SAVE: Section[] = ['home', 'orders', 'staff'];
+const OWN_SAVE: Section[] = ['home', 'orders', 'staff', 'stats'];
 interface NavItem {
   id: Section;
   label: string;
@@ -100,6 +103,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { id: 'home', label: 'Bosh sahifa', icon: Home },
       { id: 'orders', label: 'Buyurtmalar', icon: ClipboardList },
+      // ADR-032: how far the site's visitors get
+      { id: 'stats', label: 'Statistika', icon: ChartColumn, roles: OFFICE },
     ],
   },
   {
@@ -602,6 +607,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               )}
               {section === 'staff' && user.role === 'admin' && (
                 <StaffSection fetchImpl={fetchImpl} />
+              )}
+              {section === 'stats' && user.role !== 'operator' && (
+                <StatsSection fetchImpl={fetchImpl} />
               )}
             </main>
           </div>

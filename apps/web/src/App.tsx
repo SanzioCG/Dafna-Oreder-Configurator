@@ -32,6 +32,7 @@ import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
 import { IdleWarning } from './ui/IdleWarning';
 import { StaffLogin } from './ui/StaffLogin';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { deviceKind, useVisitStats, type Screen } from './stats/visit';
 import { isWebGLError } from './viewer/webgl';
 
 /** prefers-reduced-motion: the reveal shows its final state directly. */
@@ -165,6 +166,7 @@ function Configurator({
         price: price ? { total: price.total, demo: price.demo, currency: price.currency } : null,
       },
     ]);
+    visit.addedToCart();
     edit('start');
   };
   const canAddMore = cart.length + 1 < MAX_ORDER_ITEMS;
@@ -261,6 +263,28 @@ function Configurator({
   };
 
   const inPresentation = flow !== 'configurator';
+  // ADR-032: the anonymous funnel (customers only; staff mode is never counted)
+  const screen: Screen =
+    flow === 'submitted'
+      ? 'submitted'
+      : flow === 'contact'
+        ? 'contact'
+        : inPresentation
+          ? 'review'
+          : step === 'start'
+            ? startProduct
+              ? 'models'
+              : 'products'
+            : (step as Screen);
+  const chosenModel = useRef<{ product: string; model: string } | null>(null);
+  if (screen !== 'products' && screen !== 'models')
+    chosenModel.current = { product: config.product, model: config.template.templateId };
+  const visit = useVisitStats(mode === 'customer', screen, config.hasErrors, {
+    channel: kiosk ? 'kiosk' : 'site',
+    device: deviceKind(),
+    lang,
+    ...(chosenModel.current ?? {}),
+  });
   // D-13: idle reset. Customers: 2 min (20 s warning), never on the untouched start screen and
   // not on the submitted screen (it has its own countdown). Staff: 5 min, then back to customer.
   const idle = useIdle({
@@ -272,6 +296,7 @@ function Configurator({
   // D-2a will deliver to staff. Never touches the configuration, never fakes a confirmation.
   const [consultantOpen, setConsultantOpen] = useState(false);
   const callConsultant = () => {
+    visit.help();
     requestConsultant(inPresentation ? flow : step, JSON.stringify(config.params));
     setConsultantOpen(true);
   };
