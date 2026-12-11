@@ -59020,7 +59020,7 @@ var RateLimiter = class {
 
 // server/staffAuth.ts
 import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-var ROLES = ["admin", "manager", "operator"];
+var ROLES = ["admin", "manager", "assistant", "operator"];
 var isOperator = (u) => u?.role === "operator";
 var ADMIN_LOGIN = "admin";
 var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;

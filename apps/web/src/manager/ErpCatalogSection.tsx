@@ -21,6 +21,7 @@ import {
   type HardwareDraft,
   type MaterialDraft,
 } from './model';
+import { useMoney } from './money';
 
 /**
  * D-31 "1C katalogi": the whole of Dafna's 1C (eman_materials) by kind (ЛДСП, ЛМДФ, Кромка, …),
@@ -200,6 +201,7 @@ export function ErpCatalogSection({
   setDraft: (d: CatalogDraft) => void;
 }) {
   const api = useContext(ErpContext);
+  const showMoney = useMoney();
   const groupOfKind = (k: ErpKind): KindGroup => list.erpKindGroups?.[k.key] ?? k.group ?? 'other';
   /** the tree: kinds under each loaded kind ('' = the top), which folders are open */
   const [children, setChildren] = useState<Record<string, ErpKind[]>>({});
@@ -579,7 +581,7 @@ export function ErpCatalogSection({
                     </th>
                     <th>Nomi (1C)</th>
                     <th>Artikul</th>
-                    <th className="mgr-num">Narxi</th>
+                    {showMoney && <th className="mgr-num">Narxi</th>}
                     <th className="mgr-num">Qoldiq</th>
                     <th>Saytda ko&apos;rinadi</th>
                   </tr>
@@ -618,9 +620,11 @@ export function ErpCatalogSection({
                           </span>
                         </td>
                         <td>{r.article || '—'}</td>
-                        <td className="mgr-num">
-                          {r.price !== null ? `${money(r.price)} ${r.currency ?? ''}` : '—'}
-                        </td>
+                        {showMoney && (
+                          <td className="mgr-num">
+                            {r.price !== null ? `${money(r.price)} ${r.currency ?? ''}` : '—'}
+                          </td>
+                        )}
                         <td className="mgr-num">{r.stock ?? '—'}</td>
                         <td>
                           <span className="mgr-inline">

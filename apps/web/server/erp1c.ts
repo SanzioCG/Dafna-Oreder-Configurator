@@ -1,6 +1,6 @@
 import { copyPicture, emanPicture } from './emanSite';
 import type { AuthOf } from './prices';
-import { isOperator } from './staffAuth';
+import { seesMoney, worksCatalogue } from './staffAuth';
 import type { RateLimiter } from './rateLimit';
 
 /**
@@ -449,8 +449,8 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
   if (!deps.limiter.take(clientIp(req))) return json(429, { error: { code: 'rate_limited' } });
   const user = await deps.auth(req);
   if (!user) return json(401, { error: { code: 'unauthorized' } });
-  // D-54: 1C is read by the office (admin, manager), not by operators
-  if (isOperator(user)) return json(403, { error: { code: 'forbidden' } });
+  // D-54: 1C is read by the office, not by operators; ADR-031: an assistant gets no 1C prices
+  if (!worksCatalogue(user)) return json(403, { error: { code: 'forbidden' } });
   if (!deps.erp) return json(503, { error: { code: 'erp_not_configured' } });
   let body: {
     action?: unknown;
@@ -532,7 +532,12 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
       const b = body as { kind?: unknown; skip?: unknown };
       const skip = Number.isInteger(b.skip) && (b.skip as number) >= 0 ? (b.skip as number) : 0;
       const kind = typeof b.kind === 'string' ? b.kind : '';
-      return json(200, await erpItemsOfKind(deps.erp, kind, Math.min(skip, 100_000)));
+      const page = await erpItemsOfKind(deps.erp, kind, Math.min(skip, 100_000));
+      if (seesMoney(user)) return json(200, page);
+      return json(200, {
+        ...page,
+        items: page.items.map((i) => ({ ...i, price: null, currency: null })),
+      });
     }
     if (body.action === 'prices') {
       const articles = Array.isArray(body.articles)
@@ -540,7 +545,12 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
         : null;
       if (!articles || articles.length > 300)
         return json(400, { error: { code: 'invalid_request' } });
-      return json(200, { prices: await erpPrices(deps.erp, articles) });
+      const prices = await erpPrices(deps.erp, articles);
+      // ADR-031: an assistant sees the name, unit and stock - never the price
+      if (!seesMoney(user))
+        for (const k of Object.keys(prices))
+          prices[k] = { ...prices[k]!, price: null, currency: null };
+      return json(200, { prices });
     }
     return json(400, { error: { code: 'invalid_request' } });
   } catch (e) {

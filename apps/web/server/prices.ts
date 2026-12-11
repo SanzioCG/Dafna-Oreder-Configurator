@@ -19,7 +19,7 @@ import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
 import { clientIp, type RateLimiter } from './rateLimit';
-import { isOperator, type StaffUser } from './staffAuth';
+import { seesMoney, worksCatalogue, type StaffUser } from './staffAuth';
 
 /** D-38: the signed-in staff member of a request (session cookie), or null */
 export type AuthOf = (req: Request) => Promise<StaffUser | null>;
@@ -222,10 +222,10 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
   } catch {
     return json(400, { error: { code: 'invalid_request' } });
   }
-  // D-54: the cost breakdown is for the office (admin, manager), never an operator
+  // D-54 / ADR-031: the cost breakdown is for staff who see money (admin, manager) only
   const office = async () => {
     const who = deps.auth ? await deps.auth(req) : null;
-    return deps.breakdownWithoutPin || (who !== null && !isOperator(who));
+    return deps.breakdownWithoutPin || seesMoney(who);
   };
 
   if (body.items !== undefined) {
@@ -445,14 +445,65 @@ export function tashkentMinute(d: Date): string {
   return new Date(d.getTime() + 5 * 3600_000).toISOString().slice(0, 16).replace('T', ' ');
 }
 
+/**
+ * ADR-031: the price list as an assistant gets it - the same shape, every amount 0, no
+ * services, no profit %, no USD rate. What is not money stays: the 1C articles, the 1C groups,
+ * the sheet sizes, the waste factor, how boards are billed, the last 1C refresh.
+ */
+export function listWithoutMoney(list: PriceList): PriceList {
+  const zero = (r: Record<string, number> | undefined) =>
+    Object.fromEntries(Object.keys(r ?? {}).map((k) => [k, 0]));
+  const { assembly, boardSheets } = list;
+  const rest: PriceList = { ...list };
+  delete rest.usdRate;
+  delete rest.services;
+  return {
+    ...rest,
+    ...(boardSheets
+      ? {
+          boardSheets: Object.fromEntries(
+            Object.entries(boardSheets).map(([k, v]) => [k, { ...v, price: 0 }]),
+          ),
+        }
+      : {}),
+    boardPerM2: zero(list.boardPerM2),
+    boardPerM2ByThickness: zero(list.boardPerM2ByThickness),
+    boardPerM2ById: zero(list.boardPerM2ById),
+    edgePerM: 0,
+    hardware: zero(list.hardware),
+    laborPerM2: 0,
+    ...(assembly ? { assembly: zero(assembly) } : {}),
+    markupPct: 0,
+  };
+}
+
+/**
+ * ADR-031: an assistant's save of the price list: only what is not money is taken (the 1C
+ * articles and groups, the sheet sizes of boards already priced); every amount, the services
+ * and the profit % stay as stored - whatever the request says.
+ */
+export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
+  const boardSheets = { ...stored.boardSheets };
+  for (const [id, s] of Object.entries(sent.boardSheets ?? {})) {
+    const was = boardSheets[id];
+    if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
+  }
+  return {
+    ...stored,
+    ...(stored.boardSheets || sent.boardSheets ? { boardSheets } : {}),
+    erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    ...(sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}),
+  };
+}
+
 export async function handleManager(req: Request, deps: ManagerDeps): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'PUT' && req.method !== 'POST')
     return json(405, { error: { code: 'method_not_allowed' } });
   if (!deps.limiter.take(clientIp(req))) return json(429, { error: { code: 'rate_limited' } });
   const user = await deps.auth(req);
   if (!user) return json(401, { error: { code: 'unauthorized' } });
-  // D-54: the catalogue and prices are the office's (admin, manager)
-  if (isOperator(user)) return json(403, { error: { code: 'forbidden' } });
+  // D-54: the catalogue is the office's (admin, manager, ADR-031 assistant), not an operator's
+  if (!worksCatalogue(user)) return json(403, { error: { code: 'forbidden' } });
 
   if (req.method === 'POST') {
     // D-21: POST /api/manager (x-material-id, image body) -> {url}; saved with the catalog later
@@ -474,10 +525,10 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     const fresh = await deps.store.loadVersioned();
     if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
     const { list, updatedAt } = await deps.prices.get();
-    return json(200, { list, updatedAt, catalog, version: fresh.version });
+    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
   }
   try {
-    return await saveManager(req, deps);
+    return await saveManager(req, deps, user);
   } catch (e) {
     // ADR-030: "Narxlar" / "Katalog" changed meanwhile (the 1C cron, another manager): nothing
     // was written; the page gets the current list to start again from
@@ -487,7 +538,7 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     const { list, updatedAt } = await deps.prices.get();
     return json(409, {
       error: { code: 'conflict', tab: e.tab },
-      list,
+      list: moneyFor(user, list),
       updatedAt,
       catalog: await deps.catalog?.get(),
       version: fresh.version,
@@ -495,7 +546,11 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
   }
 }
 
-async function saveManager(req: Request, deps: ManagerDeps): Promise<Response> {
+/** ADR-031: the price list a staff member is given */
+const moneyFor = (user: StaffUser, list: PriceList) =>
+  seesMoney(user) ? list : listWithoutMoney(list);
+
+async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Promise<Response> {
   let body: { list?: unknown; catalog?: unknown; version?: unknown };
   try {
     const text = await req.text();
@@ -534,17 +589,27 @@ async function saveManager(req: Request, deps: ManagerDeps): Promise<Response> {
     if (!merged.ok) return json(400, { error: { code: 'invalid_catalog', field: merged.field } });
     deps.catalog.set(merged.ext);
     catalog = merged.ext;
-    links = merged.links;
+    // ADR-031: an assistant's new 1C item brings no price (whatever the request says)
+    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: undefined }));
   }
   if (body.list === undefined) {
     const { list, updatedAt } = await deps.prices.get();
-    return json(200, { ok: true, list, updatedAt, catalog });
+    return json(200, { ok: true, list: moneyFor(user, list), updatedAt, catalog });
   }
   // ADR-030: saved against the version the page loaded (GET), checked once more at the write; a
   // page without one (opened before this release) saves as before
   const updatedAt = tashkentMinute(deps.now());
   const parsed = parsePriceList(body.list, `live-${updatedAt}`);
   if (!parsed.ok) return json(400, { error: { code: 'invalid_price', field: parsed.field } });
+  // ADR-031: an assistant changes nothing that is money: the stored amounts are kept
+  if (!seesMoney(user)) {
+    const stored = (await deps.store.loadVersioned()).value;
+    if (!stored) return json(403, { error: { code: 'forbidden' } });
+    parsed.list = {
+      ...assistantSave(stored.list, parsed.list),
+      priceListVersion: parsed.list.priceListVersion,
+    };
+  }
   // D-31: an item just taken from 1C keeps its 1C article and price under its new id
   for (const l of links) {
     parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
@@ -559,5 +624,5 @@ async function saveManager(req: Request, deps: ManagerDeps): Promise<Response> {
   await deps.store.save(parsed.list, updatedAt, base);
   deps.prices.set(parsed.list, updatedAt);
   const { version } = await deps.store.loadVersioned();
-  return json(200, { ok: true, list: parsed.list, updatedAt, catalog, version });
+  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
 }
