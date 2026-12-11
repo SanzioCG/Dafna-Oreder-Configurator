@@ -13,7 +13,7 @@ import { assemblyPath } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
 import { buildOrderPdf, orderPdfInput } from './orderPdf';
 import type { AuthOf } from './prices';
-import { isOperator, type Assignee } from './staffAuth';
+import { isOperator, seesMoney, type Assignee, type StaffUser } from './staffAuth';
 import {
   LEAD_STATUSES,
   CANCELLED_STATUS,
@@ -227,6 +227,25 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   ...(canRevert(r) ? { canRevert: true as const } : {}),
 });
 
+/**
+ * ADR-031: an application for someone without "Moliya": the same, with no money in it (the
+ * price, its price list and the price the customer first saw are left out on the server).
+ */
+export const withoutMoney = (o: OrderRow): OrderRow => ({
+  ...o,
+  price: null,
+  priceList: '',
+  ...(o.original ? { original: { ...o.original, price: null, priceList: '' } } : {}),
+});
+
+/** ADR-031: the rows a staff member is given */
+const rowOf =
+  (user: StaffUser, linkSecret?: string) =>
+  (r: StoredLead): OrderRow => {
+    const o = toOrderRow(r, linkSecret);
+    return seesMoney(user) ? o : withoutMoney(o);
+  };
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -247,7 +266,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     );
     // newest first
     const orders = rows
-      .map((r) => toOrderRow(r, deps.linkSecret))
+      .map(rowOf(user, deps.linkSecret))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     // the sheet holds every application: not an operator's link
     if (operator) return json(200, { orders, sheetUrl: null, people: [] });
@@ -317,7 +336,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   }
   await deps.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
   return json(200, {
-    order: toOrderRow(updated, deps.linkSecret),
+    order: rowOf(user, deps.linkSecret)(updated),
     ...(workshop ? { workshop } : {}),
   });
 }
@@ -327,7 +346,7 @@ async function editProduct(
   ref: number,
   id: string,
   edit: unknown,
-  user: { login: string; name: string },
+  user: StaffUser,
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
@@ -397,8 +416,9 @@ async function editProduct(
   if (e.preview === true)
     return json(200, {
       preview: {
-        price: priced?.lines[mine] ?? null,
-        priceList: priced?.priceList ?? '',
+        // ADR-031: the new price only for staff who see money
+        price: seesMoney(user) ? (priced?.lines[mine] ?? null) : null,
+        priceList: seesMoney(user) ? (priced?.priceList ?? '') : '',
         quantity,
         sizeMm: summary.sizeMm,
       },
@@ -433,7 +453,7 @@ async function editProduct(
     ...(row.original ? {} : { original: JSON.stringify(original) }),
   };
   await deps.store.updateApplication(ref, patch);
-  return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
+  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
 }
 
 /**
@@ -443,7 +463,7 @@ async function editProduct(
 async function revertProduct(
   ref: number,
   id: string,
-  user: { login: string; name: string },
+  user: StaffUser,
   operator: boolean,
   deps: OrdersDeps,
 ): Promise<Response> {
@@ -473,7 +493,7 @@ async function revertProduct(
     manager: user.name,
   };
   await deps.store.updateApplication(ref, patch);
-  return json(200, { order: toOrderRow({ ...row, ...patch }, deps.linkSecret) });
+  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
 }
 
 /**

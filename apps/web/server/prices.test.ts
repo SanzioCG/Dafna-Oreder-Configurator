@@ -4,6 +4,7 @@ import {
   defaultParams,
   priceListDemo,
   wardrobeTemplate as W,
+  type PriceList,
 } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
@@ -164,6 +165,64 @@ describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {
       403,
     );
     const r = await handleQuote(quoteReq(wardrobe, { 'x-test-staff': 'op' }), { ...quote, auth });
+    const body = (await r.json()) as QuoteBody;
+    expect(body.total).toBeGreaterThan(0);
+    expect(body.breakdown).toBeUndefined();
+  });
+
+  it('ADR-031: an assistant gets the catalogue without money and can change no amount', async () => {
+    const { manager, quote, store } = setup();
+    expect((await handleManager(managerReq('PUT', '9137', { list: live }), manager)).status).toBe(
+      200,
+    );
+    const saved = store.saved!.list;
+    const auth = usersAuth({ as: { login: 'nodira', name: 'Nodira', role: 'assistant' } });
+    const asAssistant = { ...manager, auth };
+    const got = (await (await handleManager(managerReq('GET', 'as'), asAssistant)).json()) as {
+      list: PriceList;
+      version: string;
+    };
+    expect(got.list.markupPct).toBe(0);
+    expect(got.list.laborPerM2).toBe(0);
+    expect(got.list.edgePerM).toBe(0);
+    expect(got.list.hardware.hinge_strax).toBe(0);
+    expect(Object.values(got.list.hardware).every((v) => v === 0)).toBe(true);
+    expect(got.list.boardSheets?.ldsp_white_16).toEqual({
+      price: 0,
+      lengthMm: 2800,
+      widthMm: 2070,
+    });
+    expect(Object.values(got.list.assembly ?? {}).every((v) => v === 0)).toBe(true);
+    expect(got.list.services).toBeUndefined();
+    expect(JSON.stringify(got.list)).not.toContain('579600');
+    // a save with every amount changed: only the 1C article and the sheet size are taken
+    const sent = {
+      ...got.list,
+      markupPct: 90,
+      hardware: { hinge_strax: 1 },
+      boardSheets: { ldsp_white_16: { price: 1, lengthMm: 2750, widthMm: 1830 } },
+      services: [{ id: 's_1', name: 'X', basis: 'product', products: [], price: 5 }],
+      erpCodes: { hinge_strax: 'A-1' },
+    };
+    const put = await handleManager(
+      managerReq('PUT', 'as', { list: sent, version: got.version }),
+      asAssistant,
+    );
+    expect(put.status).toBe(200);
+    const now = store.saved!.list;
+    expect(now.markupPct).toBe(saved.markupPct);
+    expect(now.hardware).toEqual(saved.hardware);
+    expect(now.assembly).toEqual(saved.assembly);
+    expect(now.services ?? []).toEqual(saved.services ?? []);
+    expect(now.boardSheets?.ldsp_white_16).toEqual({
+      price: 579600,
+      lengthMm: 2750,
+      widthMm: 1830,
+    });
+    expect(now.erpCodes?.hinge_strax).toBe('A-1');
+    expect(((await put.json()) as { list: PriceList }).list.markupPct).toBe(0);
+    // no cost breakdown either
+    const r = await handleQuote(quoteReq(wardrobe, { 'x-test-staff': 'as' }), { ...quote, auth });
     const body = (await r.json()) as QuoteBody;
     expect(body.total).toBeGreaterThan(0);
     expect(body.breakdown).toBeUndefined();

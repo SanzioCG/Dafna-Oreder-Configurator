@@ -33,14 +33,29 @@ import type { RateLimiter } from './rateLimit';
  * D-54 roles: the admin (everything, the staff list), the manager (every application, gives
  * them to operators; the catalogue and prices) and the operator (only the applications given to
  * them: status and note - no catalogue, no prices, no costs).
+ * ADR-031: the assistant - like the manager (every application, the catalogue), but never money:
+ * no prices, no services, no profit %; the server leaves them out of every answer.
  */
-export type Role = 'admin' | 'manager' | 'operator';
-export const ROLES: Role[] = ['admin', 'manager', 'operator'];
+export type Role = 'admin' | 'manager' | 'assistant' | 'operator';
+export const ROLES: Role[] = ['admin', 'manager', 'assistant', 'operator'];
 
 /** D-54: an operator works only on the applications given to them */
 export const isOperator = (u: Pick<StaffUser, 'role'> | null | undefined) => u?.role === 'operator';
 
-/** D-54: who an application can be given to (Mas'ul): active managers and operators */
+/**
+ * ADR-031: who sees money - the price of each application, the price list ("Narxlar": board,
+ * hardware, edge and work prices), services, the profit %, 1C prices and the cost breakdown.
+ * The admin and the manager; never the assistant or the operator.
+ */
+export const seesMoney = (u: Pick<StaffUser, 'role'> | null | undefined) =>
+  u?.role === 'admin' || u?.role === 'manager';
+
+/** ADR-031: the catalogue pages (/api/manager, /api/erp): everyone but the operator */
+export const worksCatalogue = (u: Pick<StaffUser, 'role'> | null | undefined) =>
+  !!u && u.role !== 'operator';
+
+/** D-54: who an application can be given to (Mas'ul): active managers and operators (and, ADR-031,
+ * assistants) */
 export interface Assignee {
   login: string;
   name: string;
@@ -48,7 +63,7 @@ export interface Assignee {
 }
 export const assignees = (list: StaffAccount[]): Assignee[] =>
   list
-    .filter((a) => a.active && (a.role === 'operator' || a.role === 'manager'))
+    .filter((a) => a.active && a.role !== 'admin')
     .map((a) => ({ login: a.login, name: a.name, role: a.role }));
 
 export interface StaffUser {

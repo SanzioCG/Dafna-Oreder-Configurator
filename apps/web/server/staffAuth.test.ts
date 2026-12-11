@@ -186,10 +186,14 @@ describe('D-38 staff sign-in', () => {
     expect((await add('aziz', 'operator')).status).toBe(200);
     expect((await add('malika', 'manager')).status).toBe(200);
     expect((await add('boss', 'admin')).status).toBe(200);
+    // ADR-031: a manager without money
+    expect((await add('nodira', 'assistant')).status).toBe(200);
+    expect((await add('zz9', 'boss')).status).toBe(400);
     expect(rowsToStaff(staffToRows(store.saved)).map((a) => a.role)).toEqual([
       'operator',
       'manager',
       'admin',
+      'assistant',
     ]);
     // the operator sets their own password, then still cannot see the staff list
     const temp = (await signIn(deps, 'aziz', 'long-enough'))!;
@@ -202,7 +206,10 @@ describe('D-38 staff sign-in', () => {
     expect((await handleAuth(post({ action: 'staff' }, aziz), deps)).status).toBe(403);
     // who an application can be given to: active managers and operators (not admins, not blocked)
     await handleAuth(post({ action: 'updateStaff', login: 'malika', active: false }, admin), deps);
-    expect(assignees(store.saved)).toEqual([{ login: 'aziz', name: 'aziz', role: 'operator' }]);
+    expect(assignees(store.saved)).toEqual([
+      { login: 'aziz', name: 'aziz', role: 'operator' },
+      { login: 'nodira', name: 'nodira', role: 'assistant' },
+    ]);
   });
 
   it('the "Xodimlar" tab round-trips; broken rows are skipped', () => {

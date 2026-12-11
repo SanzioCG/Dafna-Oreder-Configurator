@@ -105,6 +105,25 @@ describe('D-30 /api/erp (1C for the manager page)', () => {
     );
   });
 
+  it('ADR-031: an assistant gets 1C names and stock, never the price', async () => {
+    const { fetchImpl } = fake1C();
+    const r = await handleErp(req({ action: 'prices', articles: ['10100432Y'] }, 'as'), {
+      ...deps(cfg(fetchImpl)),
+      auth: usersAuth({ as: { login: 'nodira', name: 'Nodira', role: 'assistant' } }),
+    });
+    expect(await r.json()).toEqual({
+      prices: {
+        '10100432Y': {
+          name: 'Петля Master 18ММ',
+          unit: 'шт',
+          price: null,
+          currency: null,
+          stock: 9461,
+        },
+      },
+    });
+  });
+
   it('prices: price, currency name and stock summed over the warehouses', async () => {
     const { fetchImpl } = fake1C();
     const r = await handleErp(

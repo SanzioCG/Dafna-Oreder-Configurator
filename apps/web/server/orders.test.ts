@@ -183,6 +183,7 @@ describe('D-54 roles: the office gives applications to operators', () => {
   const users = {
     adm: { login: 'admin', name: 'Admin', role: 'admin' as const },
     man: { login: 'malika', name: 'Malika', role: 'manager' as const },
+    ast: { login: 'nodira', name: 'Nodira', role: 'assistant' as const },
     op1: { login: 'aziz', name: 'Aziz', role: 'operator' as const },
     op2: { login: 'dilnoza', name: 'Dilnoza', role: 'operator' as const },
   };
@@ -193,8 +194,16 @@ describe('D-54 roles: the office gives applications to operators', () => {
   ];
   async function roles() {
     const store = new MemoryLeadStore();
-    await store.append(lead('DFN-1', '2026-11-24 10:00:00', { assignee: 'aziz' }));
-    await store.append(lead('DFN-2', '2026-11-25 09:30:00'));
+    await store.append(
+      lead('DFN-1', '2026-11-24 10:00:00', {
+        assignee: 'aziz',
+        price: 1_200_000,
+        priceList: 'live-1',
+      }),
+    );
+    await store.append(
+      lead('DFN-2', '2026-11-25 09:30:00', { price: 900_000, priceList: 'live-1' }),
+    );
     const deps = {
       store,
       auth: usersAuth(users),
@@ -221,6 +230,29 @@ describe('D-54 roles: the office gives applications to operators', () => {
       expect(body.people).toEqual(people);
       expect(body.sheetUrl).toBe('https://docs.google.com/x');
     }
+  });
+
+  it('ADR-031: the price of an application only for the admin and managers', async () => {
+    const { deps } = await roles();
+    for (const key of ['adm', 'man'])
+      expect((await list(deps, key)).orders.map((o) => o.price)).toEqual([900_000, 1_200_000]);
+    // an assistant: every application, as a manager - with no money in it
+    const ast = await list(deps, 'ast');
+    expect(ast.orders.map((o) => [o.id, o.price, o.priceList])).toEqual([
+      ['DFN-2', null, ''],
+      ['DFN-1', null, ''],
+    ]);
+    expect(ast.people).toEqual(people);
+    expect(JSON.stringify(ast)).not.toContain('900000');
+    // an operator: their own, no price either
+    expect((await list(deps, 'op1')).orders.map((o) => o.price)).toEqual([null]);
+    // the answer to a change carries no price either
+    const r = await handleOrders(
+      req('POST', { ref: 3, id: 'DFN-2', managerNote: 'qo‘ng‘iroq' }, 'ast'),
+      deps,
+    );
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { order: OrderRow }).order.price).toBeNull();
   });
 
   it('an operator sees only what was given to them - no sheet link, no staff list', async () => {
