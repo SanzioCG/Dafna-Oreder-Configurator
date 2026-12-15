@@ -2089,17 +2089,11 @@
   gap: 8px;
 }
 .st-select select {
-  width: auto;
+  width: 240px;
   min-width: 180px;
 }
 .st-card .mgr-card-head {
   padding: 0;
-}
-.st-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
 }
 /* tooltips: text inks on the surface, never the series color */
 .st-tip {
@@ -2323,16 +2317,6 @@
   bottom: auto;
   top: 0;
 }
-.st-table summary {
-  padding: 14px 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-@media (max-width: 1100px) {
-  .st-grid {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 640px) {
   .st-funnel-row {
     grid-template-columns: 96px minmax(0, 1fr) 70px;
@@ -2355,4 +2339,14 @@
   left: auto;
   right: 96px;
   transform: none;
+}
+.st-who {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+@media (max-width: 1100px) {
+  .st-who {
+    grid-template-columns: 1fr;
+  }
 }

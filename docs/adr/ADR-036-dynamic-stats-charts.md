@@ -21,7 +21,10 @@ one channel, device or product at a time.
   - "Kunlar bo'yicha": visits and applications per day (Tashkent dates, empty days as 0), one
     axis, crosshair and tooltip.
   - "Qaysi soatlarda kirishadi": visits by the hour they started (Tashkent).
-  - The old table stays under "Jadval ko'rinishida" (table view for reading exact numbers).
+  - "Orqaga qaytishlar", "Kanal, qurilma, mahsulot" and "Jadval" (the old table, exact numbers).
+- **One chart at a time** (founder, 2026-12-15: "not so many, one chart and a dropdown"): a
+  single card with a "Ko'rinish" list: Qayergacha borishdi (default), Qayerda to'xtab qolishdi,
+  Kunlar bo'yicha, Soatlar bo'yicha, Orqaga qaytishlar, Kanal/qurilma/mahsulot, Jadval.
 - **Dynamic.** Bars grow from their baseline on first show and glide to new values; the totals
   count up. The report reloads itself every 60 s while the tab is visible and on "Yangilash";
   the old report stays on screen while the new one loads. All motion is off under

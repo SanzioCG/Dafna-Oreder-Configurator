@@ -61,8 +61,11 @@ describe('Statistika', () => {
       return new Response(JSON.stringify(REPORT), { status: 200 });
     }) as unknown as typeof fetch;
     render(<StatsSection fetchImpl={fetchImpl} />);
-    await waitFor(() => expect(screen.getByTestId('stats-funnel')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('stats-funnel-chart')).toBeTruthy());
     expect(asked[0]).toBe('/api/stats?days=30');
+    const view = (v: string) =>
+      fireEvent.change(screen.getByTestId('stats-view'), { target: { value: v } });
+    view('table');
     expect(screen.getByTestId('stats-submitted').textContent).toContain('20%');
     expect(screen.getByTestId('stats-row-size').textContent).toContain('40');
     const tips = screen.getByTestId('stats-hints').textContent ?? '';
@@ -76,7 +79,8 @@ describe('Statistika', () => {
       'stats-row-color',
     ]);
     // products by their names on the site, not their ids
-    const side = document.querySelector('.mgr-home-side')!.textContent ?? '';
+    view('who');
+    const side = screen.getByTestId('stats-who').textContent ?? '';
     expect(side).not.toContain('modest-desk');
     expect(side).toContain(productNames(['modest-desk'])['modest-desk']);
   });
@@ -103,10 +107,19 @@ describe('Statistika', () => {
       new Response(JSON.stringify(REPORT), { status: 200 })) as unknown as typeof fetch;
     render(<StatsSection fetchImpl={fetchImpl} />);
     await waitFor(() => expect(screen.getByTestId('stats-funnel-chart')).toBeTruthy());
-    expect(screen.getByTestId('stats-exits')).toBeTruthy();
-    expect(screen.getByTestId('stats-trend')).toBeTruthy();
-    expect(screen.getByTestId('stats-hours')).toBeTruthy();
+    // one chart at a time, picked from the list
+    const view = (v: string) =>
+      fireEvent.change(screen.getByTestId('stats-view'), { target: { value: v } });
+    view('exits');
+    expect(screen.queryByTestId('stats-funnel-chart')).toBeNull();
     expect(screen.getByTestId('stats-worst').textContent).toContain("O'lcham");
+    view('days');
+    expect(screen.getByTestId('stats-trend')).toBeTruthy();
+    view('hours');
+    expect(screen.getByTestId('stats-hours')).toBeTruthy();
+    view('backs');
+    expect(screen.getByTestId('stats-backs').textContent).toContain('Rang');
+    view('funnel');
     fireEvent.mouseEnter(screen.getByTestId('stats-step-size'));
     const tip = screen.getByRole('tooltip').textContent ?? '';
     expect(tip).toContain("Shu yerda to'xtagan: 40");

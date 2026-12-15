@@ -79,6 +79,17 @@ const PERIODS = [
   { value: 30, label: '30 kun' },
   { value: 90, label: '90 kun' },
 ];
+/** ADR-036: one chart, its view picked from a list (founder 2026-12-15: not many charts) */
+const VIEWS = [
+  { id: 'funnel', label: 'Qayergacha borishdi', title: 'Qayergacha borishdi' },
+  { id: 'exits', label: "Qayerda to'xtab qolishdi", title: "Qayerda to'xtab qolishdi" },
+  { id: 'days', label: "Kunlar bo'yicha", title: "Kunlar bo'yicha" },
+  { id: 'hours', label: "Soatlar bo'yicha", title: 'Qaysi soatlarda kirishadi' },
+  { id: 'backs', label: 'Orqaga qaytishlar', title: 'Qayerdan qayerga qaytishadi' },
+  { id: 'who', label: 'Kanal, qurilma, mahsulot', title: 'Kim kirgan' },
+  { id: 'table', label: 'Jadval', title: "Qadamlar bo'yicha jadval" },
+] as const;
+type View = (typeof VIEWS)[number]['id'];
 /** ADR-036: the report reloads itself this often while the tab is open */
 export const REFRESH_MS = 60_000;
 
@@ -200,6 +211,7 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const [updated, setUpdated] = useState<Date | null>(null);
   const [tick, setTick] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [view, setView] = useState<View>('funnel');
   /** product ids seen in any report of this page, so the list does not shrink when filtered */
   const [knownProducts, setKnownProducts] = useState<string[]>([]);
 
@@ -414,53 +426,60 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               </ul>
             </div>
           )}
-          <div className="mgr-card st-card">
+          <div className="mgr-card st-card" data-testid="stats-chart" data-view={view}>
             <header className="mgr-card-head">
-              <h3>Qayergacha borishdi</h3>
-              <span className="mgr-note">Qadamni bosing yoki ustiga olib boring</span>
+              <h3>{VIEWS.find((v) => v.id === view)!.title}</h3>
+              <label className="st-select">
+                <span className="mgr-note">Ko&apos;rinish</span>
+                <select
+                  className="mgr-input"
+                  value={view}
+                  onChange={(e) => setView(e.target.value as View)}
+                  data-testid="stats-view"
+                >
+                  {VIEWS.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </header>
-            <FunnelChart
-              steps={steps}
-              total={r.visits}
-              selected={selected}
-              onSelect={setSelected}
-            />
-          </div>
-          <div className="st-grid">
-            <div className="mgr-card st-card">
-              <header className="mgr-card-head">
-                <h3>Qayerda to&apos;xtab qolishdi</h3>
-              </header>
-              {worst && worst.left > 0 && (
-                <p className="mgr-note" data-testid="stats-worst">
-                  Eng ko&apos;p: «{SCREEN_LABEL[worst.screen]}» — {worst.left} tashrif (
-                  {pct(worst.left, r.visits)})
-                </p>
-              )}
-              <ColumnChart
-                data={exits}
-                testId="stats-exits"
-                tone="warn"
-                emptyText="Hamma ariza yuborgan."
-              />
-            </div>
-            <div className="mgr-card st-card">
-              <header className="mgr-card-head">
-                <h3>Kunlar bo&apos;yicha</h3>
-              </header>
-              <TrendChart days={fillDays(r.days, r.since, r.until)} />
-            </div>
-          </div>
-          <div className="mgr-home-grid">
-            <div className="mgr-card st-card">
-              <header className="mgr-card-head">
-                <h3>Qaysi soatlarda kirishadi</h3>
-                <span className="mgr-note">Toshkent vaqti</span>
-              </header>
-              <ColumnChart data={hours} testId="stats-hours" emptyText="Ma'lumot yo'q." />
-              <header className="mgr-card-head">
-                <h3>Qayerdan qayerga qaytishadi</h3>
-              </header>
+            {view === 'funnel' && (
+              <>
+                <p className="mgr-note">Qadamni bosing yoki ustiga olib boring</p>
+                <FunnelChart
+                  steps={steps}
+                  total={r.visits}
+                  selected={selected}
+                  onSelect={setSelected}
+                />
+              </>
+            )}
+            {view === 'exits' && (
+              <>
+                {worst && worst.left > 0 && (
+                  <p className="mgr-note" data-testid="stats-worst">
+                    Eng ko&apos;p: «{SCREEN_LABEL[worst.screen]}» — {worst.left} tashrif (
+                    {pct(worst.left, r.visits)})
+                  </p>
+                )}
+                <ColumnChart
+                  data={exits}
+                  testId="stats-exits"
+                  tone="warn"
+                  emptyText="Hamma ariza yuborgan."
+                />
+              </>
+            )}
+            {view === 'days' && <TrendChart days={fillDays(r.days, r.since, r.until)} />}
+            {view === 'hours' && (
+              <>
+                <p className="mgr-note">Toshkent vaqti, tashrif boshlangan soat</p>
+                <ColumnChart data={hours} testId="stats-hours" emptyText="Ma'lumot yo'q." />
+              </>
+            )}
+            {view === 'backs' && (
               <table className="mgr-table" data-testid="stats-backs">
                 <tbody>
                   {r.topBacks.length === 0 ? (
@@ -479,55 +498,55 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   )}
                 </tbody>
               </table>
-            </div>
-            <div className="mgr-card mgr-home-side">
-              <header className="mgr-card-head">
-                <h3>Kim kirgan</h3>
-              </header>
-              <Split title="Kanal" tally={r.byChannel} names={CHANNEL} />
-              <Split title="Qurilma" tally={r.byDevice} names={DEVICE} />
-              <Split
-                title="Mahsulot"
-                tally={Object.fromEntries(r.byProduct.map((p) => [p.product, p]))}
-                names={productNames(r.byProduct.map((p) => p.product))}
-              />
-              {r.askedHelp > 0 && <p className="mgr-note">Konsultant chaqirgan: {r.askedHelp}</p>}
-            </div>
+            )}
+            {view === 'who' && (
+              <div className="st-who" data-testid="stats-who">
+                <Split title="Kanal" tally={r.byChannel} names={CHANNEL} />
+                <Split title="Qurilma" tally={r.byDevice} names={DEVICE} />
+                <Split
+                  title="Mahsulot"
+                  tally={Object.fromEntries(r.byProduct.map((p) => [p.product, p]))}
+                  names={productNames(r.byProduct.map((p) => p.product))}
+                />
+                {r.askedHelp > 0 && <p className="mgr-note">Konsultant chaqirgan: {r.askedHelp}</p>}
+              </div>
+            )}
+            {view === 'table' && (
+              <div className="mgr-table-wrap">
+                <table className="mgr-table" data-testid="stats-funnel">
+                  <thead>
+                    <tr>
+                      <th>Qadam</th>
+                      <th className="mgr-num">Yetib kelgan</th>
+                      <th className="mgr-num">To&apos;xtab qolgan</th>
+                      <th className="mgr-num">Vaqt (mediana)</th>
+                      <th className="mgr-num">Qaytib kelgan</th>
+                      <th className="mgr-num">Xato (qizil)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.screens.map((s) => (
+                      <tr key={s.screen} data-testid={`stats-row-${s.screen}`}>
+                        <td>{SCREEN_LABEL[s.screen]}</td>
+                        <td className="mgr-num">
+                          {s.reached} ({pct(s.reached, r.visits)})
+                        </td>
+                        <td className="mgr-num">{s.screen === 'submitted' ? '—' : s.left}</td>
+                        <td className="mgr-num">{s.visited ? duration(s.medianS) : '—'}</td>
+                        <td className="mgr-num">{s.returnedTo}</td>
+                        <td className="mgr-num">{s.invalid}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mgr-note">
+                  «Yetib kelgan» — shu qadamga yoki undan keyingisiga yetgan tashriflar (Ichki va
+                  Mexanizmlar faqat ba&apos;zi modellarda bor). «To&apos;xtab qolgan» — ariza
+                  yubormay, oxirgi marta shu qadamda bo&apos;lganlar.
+                </p>
+              </div>
+            )}
           </div>
-          <details className="mgr-card mgr-table-wrap st-table">
-            <summary>Jadval ko&apos;rinishida</summary>
-            <table className="mgr-table" data-testid="stats-funnel">
-              <thead>
-                <tr>
-                  <th>Qadam</th>
-                  <th className="mgr-num">Yetib kelgan</th>
-                  <th className="mgr-num">To&apos;xtab qolgan</th>
-                  <th className="mgr-num">Vaqt (mediana)</th>
-                  <th className="mgr-num">Qaytib kelgan</th>
-                  <th className="mgr-num">Xato (qizil)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.screens.map((s) => (
-                  <tr key={s.screen} data-testid={`stats-row-${s.screen}`}>
-                    <td>{SCREEN_LABEL[s.screen]}</td>
-                    <td className="mgr-num">
-                      {s.reached} ({pct(s.reached, r.visits)})
-                    </td>
-                    <td className="mgr-num">{s.screen === 'submitted' ? '—' : s.left}</td>
-                    <td className="mgr-num">{s.visited ? duration(s.medianS) : '—'}</td>
-                    <td className="mgr-num">{s.returnedTo}</td>
-                    <td className="mgr-num">{s.invalid}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mgr-note">
-              «Yetib kelgan» — shu qadamga yoki undan keyingisiga yetgan tashriflar (Ichki va
-              Mexanizmlar faqat ba&apos;zi modellarda bor). «To&apos;xtab qolgan» — ariza yubormay,
-              oxirgi marta shu qadamda bo&apos;lganlar.
-            </p>
-          </details>
         </>
       )}
     </section>
