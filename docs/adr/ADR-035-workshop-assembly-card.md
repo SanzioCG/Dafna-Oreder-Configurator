@@ -1,0 +1,47 @@
+# ADR-035: The assemblers get an assembly card with every application given to production
+
+- Status: proposed (founder approval needed: a workshop file, CLAUDE.md)
+- Builds on: ADR-026 (workshop hand-off), D-57 (the customer's assembly PDF), ADR-025 (MODEST
+  from Bazis)
+
+## Context
+
+The founder (2026-12-15): the production workers who assemble (yig'uvchilar) need detailed
+instructions in the system. The workshop gets the order PDF (cut list, hardware) and the GibLab
+file; the customer gets an IKEA-style assembly PDF. Nothing tells an assembler the order of work,
+where each part goes in mm, what to check and how to pack. The founder: a product is assembled
+in the workshop **and** at the customer's home, so one card serves both.
+
+## Decision
+
+- **"Sex uchun yig'ish kartasi"**, a PDF in Uzbek, built per application by the engine
+  (`server/workshopAssemblyPdf.ts`), with no customer name, phone or price.
+  - Page 1: ID, model, size in mm, decor, count, the manager's note and "changed on the phone";
+    where it is assembled (two boxes ticked by hand), assembler / start / end; tools; the parts
+    table (letter, role and Bazis name, L × W × T, banded edges, decor, count per product and
+    for the whole count, a box to tick); every hardware line with its 1C name, **the fasteners
+    included** (SamFix, confirmats, dowels, shelf pins: the Bazis file's counts, D-28 keeps them
+    out of the BOM and the price, not out of the workshop).
+  - One card per step, the same steps, letters and drawings as the customer's PDF (D-57), plus
+    "O'lchamlar va joylashuv" measured from the engine's geometry: what stands on what, partition
+    offsets, the carcass diagonal, shelf and hanger heights over the bottom, drawer box size,
+    slide length, fronts' height from the floor and the gaps between them, each door's size,
+    mounting, hinge model × count and side; and "Tekshiring", the checks to tick.
+  - Last page: the quality check (OTK), the packing for assembly at home (stickers with ID +
+    letter, fronts wrapped apart, fasteners counted in one bag, "Quti N / M", the customer's QR
+    instructions; a wardrobe is fixed to the wall), signatures.
+- **Never invented.** Drilling and hinge-cup positions are not in the engine (`Operation` is a
+  placeholder). The founder (2026-12-15): every hole is drilled on the CNC, so the card says to
+  join the parts by their holes, never drill by hand, and stop for the technologist on a misfit. The diagonal
+  tolerance (2 mm) is marked "tasdiqlanmagan" until production confirms it.
+- **Where.** The manager page: "Sex uchun yig'ish kartasi (PDF)" in the application's drawer,
+  `GET /api/orders?assembly=<ID>` (whoever works the applications, an operator too, as the order
+  PDF). The hand-off ("Ishlab chiqarishga berildi") sends it to the workshop chat after the order
+  PDF and the GibLab file; a card that cannot be built is named in the message, the hand-off goes
+  on.
+- The customer's PDF does not change (its helpers are only exported).
+
+## Open (founder)
+
+- Hinge and slide position rules of the workshop (if any beyond the CNC holes).
+- Whether the workshop's staff sign in themselves (a role without money and customer data).
