@@ -41,3 +41,12 @@ one channel, device or product at a time.
 - No new service, env var, sheet column or secret; the sheet format is unchanged.
 - Clearing old rows of the "Statistika" tab is an operation on the sheet, not a code change: it
   is done only with the founder's explicit approval, after copying the rows to an archive tab.
+
+## Update (2026-12-15): "Demo" switch
+
+The founder cleared the old rows and wanted to look at the charts before real visits come in.
+"Statistika" has a "Demo" button: the report is then made up in the browser
+(`src/manager/statsDemo.ts`, numbers that look like a real month, filters change them,
+"Yangilash" moves them a little). Nothing is read from or written to the sheet; a dashed
+"DEMO" banner stays on while it is on, and "Demoni yopish" brings the real report back. It is
+off on every page load.

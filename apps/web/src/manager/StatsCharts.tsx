@@ -249,8 +249,8 @@ export const dayLabel = (day: string) =>
  * tooltip for the day under the pointer. The lines draw themselves in on first show.
  */
 export function TrendChart({ days }: { days: DayDatum[] }) {
-  const W = 640;
-  const H = 200;
+  const W = 1000;
+  const H = 280;
   const pad = { l: 32, r: 12, t: 12, b: 24 };
   const [hover, setHover] = useState<number | null>(null);
   const grown = useGrown();

@@ -2350,3 +2350,12 @@
     grid-template-columns: 1fr;
   }
 }
+.st-demo {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--adm-warning);
+  border-radius: var(--adm-radius);
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
+  font-weight: 600;
+}
