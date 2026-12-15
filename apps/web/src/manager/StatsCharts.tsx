@@ -249,9 +249,21 @@ export const dayLabel = (day: string) =>
  * tooltip for the day under the pointer. The lines draw themselves in on first show.
  */
 export function TrendChart({ days }: { days: DayDatum[] }) {
-  const W = 1000;
-  const H = 280;
-  const pad = { l: 32, r: 12, t: 12, b: 24 };
+  // drawn at the plot's real width, so text and lines keep their size on any screen
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(720);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = Math.round(e?.contentRect.width ?? 0);
+      if (w > 0) setW(w);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const H = 200;
+  const pad = { l: 28, r: 8, t: 10, b: 22 };
   const [hover, setHover] = useState<number | null>(null);
   const grown = useGrown();
   const max = Math.max(1, ...days.map((d) => d.visits));
@@ -264,7 +276,7 @@ export function TrendChart({ days }: { days: DayDatum[] }) {
     days.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`).join(' ');
   const area = `${line('visits')} L${x(days.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`;
   const ticks = [0, top / 2, top];
-  const every = Math.max(1, Math.ceil(days.length / 7));
+  const every = Math.max(1, Math.ceil(days.length / Math.max(2, Math.floor(W / 90))));
   const pick = (clientX: number, el: SVGSVGElement) => {
     const box = el.getBoundingClientRect();
     if (box.width === 0) return;
@@ -283,9 +295,11 @@ export function TrendChart({ days }: { days: DayDatum[] }) {
           <i data-tone="violet" /> Arizalar
         </span>
       </div>
-      <div className="st-trend-plot">
+      <div className="st-trend-plot" ref={box}>
         <svg
           viewBox={`0 0 ${W} ${H}`}
+          width={W}
+          height={H}
           role="img"
           aria-label="Kunlar bo'yicha tashriflar va arizalar"
           onMouseMove={(e) => pick(e.clientX, e.currentTarget)}
@@ -325,13 +339,13 @@ export function TrendChart({ days }: { days: DayDatum[] }) {
           {h && hover !== null && (
             <g>
               <line className="st-cross" x1={x(hover)} x2={x(hover)} y1={pad.t} y2={y(0)} />
-              <circle className="st-dot" data-tone="accent" cx={x(hover)} cy={y(h.visits)} r={4} />
+              <circle className="st-dot" data-tone="accent" cx={x(hover)} cy={y(h.visits)} r={3} />
               <circle
                 className="st-dot"
                 data-tone="violet"
                 cx={x(hover)}
                 cy={y(h.submitted)}
-                r={4}
+                r={3}
               />
             </g>
           )}
