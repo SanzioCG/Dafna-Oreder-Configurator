@@ -6,6 +6,7 @@ import {
   backs,
   furthest,
   handleStats,
+  parseFilter,
   parseVisit,
   rankOf,
   rowToVisit,
@@ -212,6 +213,26 @@ describe('summarize', () => {
     });
     expect(r.byProduct[0]).toEqual({ product: 'wardrobe', visits: 2, submitted: 1 });
     expect(r.days).toEqual([{ day: '2026-12-10', visits: 3, submitted: 1 }]);
+  });
+  it('ADR-036: counts visits by the hour they started (Tashkent) and filters', () => {
+    expect(r.byHour).toHaveLength(24);
+    const busy = r.byHour.filter((h) => h.visits > 0);
+    expect(busy.reduce((n, h) => n + h.visits, 0)).toBe(3);
+    const mobile = summarize(rows, new Date('2026-12-01T00:00:00Z'), NOW, { device: 'mobile' });
+    expect(mobile.visits).toBe(2);
+    expect(mobile.filter).toEqual({ device: 'mobile' });
+    const none = summarize(rows, new Date('2026-12-01T00:00:00Z'), NOW, { product: '—' });
+    expect(none.visits).toBe(1);
+    expect(none.screens.find((x) => x.screen === 'products')!.left).toBe(1);
+  });
+  it('ADR-036: reads only known filters from the query', () => {
+    const q = (s: string) => parseFilter(new URLSearchParams(s));
+    expect(q('channel=kiosk&device=tablet&product=wardrobe')).toEqual({
+      channel: 'kiosk',
+      device: 'tablet',
+      product: 'wardrobe',
+    });
+    expect(q('channel=tv&device=watch&product=a%20b')).toEqual({});
   });
 });
 

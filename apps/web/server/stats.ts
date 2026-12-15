@@ -286,6 +286,29 @@ export interface StatsReport {
   byProduct: { product: string; visits: number; submitted: number }[];
   /** visits per day (Tashkent date) */
   days: { day: string; visits: number; submitted: number }[];
+  /** visits by the hour they started, Tashkent time (24 entries, 0..23) */
+  byHour: { hour: number; visits: number; submitted: number }[];
+  /** the filters this report was made with (ADR-036) */
+  filter: StatsFilter;
+}
+
+/** ADR-036: the report of one channel, device or product only; an empty field means all */
+export interface StatsFilter {
+  channel?: string;
+  device?: string;
+  product?: string;
+}
+
+/** the filters of GET /api/stats (?channel=&device=&product=); unknown values are dropped */
+export function parseFilter(params: URLSearchParams): StatsFilter {
+  const out: StatsFilter = {};
+  const channel = params.get('channel');
+  if (channel === 'site' || channel === 'kiosk') out.channel = channel;
+  const device = params.get('device');
+  if (device === 'mobile' || device === 'tablet' || device === 'desktop') out.device = device;
+  const product = params.get('product');
+  if (product && (product === '—' || SAFE.test(product))) out.product = product;
+  return out;
 }
 
 function median(xs: number[]): number {
@@ -296,17 +319,37 @@ function median(xs: number[]): number {
 }
 
 const tashkentDay = (d: Date) => new Date(d.getTime() + 5 * 3600_000).toISOString().slice(0, 10);
+const tashkentHour = (d: Date) => new Date(d.getTime() + 5 * 3600_000).getUTCHours();
 
 /** The report of the visits between `since` and `until` (the last beacon of each visit). */
-export function summarize(rows: unknown[][], since: Date, until: Date): StatsReport {
+export function summarize(
+  rows: unknown[][],
+  since: Date,
+  until: Date,
+  filter: StatsFilter = {},
+): StatsReport {
   const latest = new Map<string, StoredVisit>();
+  const first = new Map<string, Date>();
   for (const row of rows) {
     const v = rowToVisit(row);
     if (!v || v.at < since || v.at > until) continue;
     const had = latest.get(v.sid);
     if (!had || v.seq > had.seq) latest.set(v.sid, v);
+    const start = first.get(v.sid);
+    if (!start || v.at < start) first.set(v.sid, v.at);
   }
-  const visits = [...latest.values()];
+  const visits = [...latest.values()].filter(
+    (v) =>
+      (!filter.channel || v.channel === filter.channel) &&
+      (!filter.device || v.device === filter.device) &&
+      (!filter.product || (v.product || '—') === filter.product),
+  );
+  const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, visits: 0, submitted: 0 }));
+  for (const v of visits) {
+    const h = hours[tashkentHour(first.get(v.sid) ?? v.at)]!;
+    h.visits += 1;
+    if (v.done) h.submitted += 1;
+  }
   const tally = (key: (v: StoredVisit) => string) => {
     const out: Record<string, { visits: number; submitted: number }> = {};
     for (const v of visits) {
@@ -366,6 +409,8 @@ export function summarize(rows: unknown[][], since: Date, until: Date): StatsRep
     days: Object.entries(days)
       .map(([day, t]) => ({ day, ...t }))
       .sort((a, b) => a.day.localeCompare(b.day)),
+    byHour: hours,
+    filter,
   };
 }
 
@@ -446,15 +491,13 @@ export async function handleStats(req: Request, deps: StatsDeps): Promise<Respon
     const user = await deps.auth(req);
     if (!user) return json(401, { error: { code: 'unauthorized' } });
     if (isOperator(user)) return json(403, { error: { code: 'forbidden' } });
-    const days = Math.max(
-      1,
-      Math.min(MAX_DAYS, Number(new URL(req.url).searchParams.get('days')) || 30),
-    );
+    const params = new URL(req.url).searchParams;
+    const days = Math.max(1, Math.min(MAX_DAYS, Number(params.get('days')) || 30));
     const until = deps.now();
     const since = new Date(until.getTime() - days * 24 * 3600_000);
     try {
       const rows = await deps.store.read();
-      return json(200, summarize(rows, since, until));
+      return json(200, summarize(rows, since, until, parseFilter(params)));
     } catch (e) {
       deps.log?.('stats_read_failed', { message: (e as Error).message });
       return json(502, { error: { code: 'storage_failed' } });
