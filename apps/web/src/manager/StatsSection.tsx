@@ -11,6 +11,7 @@ import {
   type ColumnDatum,
   type FunnelStep,
 } from './StatsCharts';
+import { demoReport } from './statsDemo';
 
 /**
  * ADR-032 "Statistika" (admin, manager): how far the site's visitors get, where they leave,
@@ -212,12 +213,25 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const [tick, setTick] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<View>('funnel');
+  /** ADR-036 update: made-up numbers to look at the charts; nothing is read or written */
+  const [demo, setDemo] = useState(false);
   /** product ids seen in any report of this page, so the list does not shrink when filtered */
   const [knownProducts, setKnownProducts] = useState<string[]>([]);
 
   const refresh = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
+    if (demo) {
+      const value = demoReport(days, { channel, device, product }, tick);
+      setReport(value);
+      setError(null);
+      setUpdated(new Date());
+      setKnownProducts((had) => {
+        const ids = value.byProduct.map((p) => p.product).filter((p) => !had.includes(p));
+        return ids.length ? [...had, ...ids] : had;
+      });
+      return;
+    }
     let live = true;
     setLoading(true);
     void loadStats(days, fetchImpl, { channel, device, product }).then((r) => {
@@ -240,7 +254,7 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     return () => {
       live = false;
     };
-  }, [days, channel, device, product, fetchImpl, tick]);
+  }, [days, channel, device, product, fetchImpl, tick, demo]);
 
   // live: reload every minute while this tab is visible
   useEffect(() => {
@@ -310,6 +324,15 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
           </span>
           <button
             type="button"
+            className={demo ? 'btn btn-primary' : 'btn btn-secondary'}
+            aria-pressed={demo}
+            onClick={() => setDemo((d) => !d)}
+            data-testid="stats-demo"
+          >
+            {demo ? 'Demoni yopish' : 'Demo'}
+          </button>
+          <button
+            type="button"
             className="btn btn-secondary"
             onClick={refresh}
             disabled={loading}
@@ -372,6 +395,12 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
           </button>
         )}
       </div>
+      {demo && (
+        <p className="st-demo" role="status" data-testid="stats-demo-banner">
+          DEMO: bu raqamlar o&apos;ylab topilgan, faqat ko&apos;rinishni tekshirish uchun. Haqiqiy
+          statistika «Demoni yopish» bosilganda chiqadi.
+        </p>
+      )}
       {error && (
         <p className="mgr-error" role="alert">
           {error}

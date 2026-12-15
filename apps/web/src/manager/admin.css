@@ -2137,8 +2137,8 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 36px;
-  padding: 4px 6px;
+  min-height: 28px;
+  padding: 2px 6px;
   border: 0;
   border-radius: var(--adm-radius);
   background: transparent;
@@ -2155,15 +2155,15 @@
   font-size: 13px;
 }
 .st-funnel-track {
-  height: 22px;
-  border-radius: var(--adm-radius-sm);
+  height: 10px;
+  border-radius: 999px;
   background: var(--adm-surface-2);
   overflow: hidden;
 }
 .st-funnel-bar {
   display: block;
   height: 100%;
-  border-radius: 0 4px 4px 0;
+  border-radius: 999px;
   background: var(--adm-accent);
   transform-origin: left center;
   transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -2184,17 +2184,17 @@
 }
 .st-funnel-loss {
   display: block;
-  padding: 0 6px 2px 158px;
-  color: var(--adm-danger);
+  padding: 0 6px 4px 158px;
+  color: var(--adm-text-3);
   font-size: 11px;
 }
 /* columns (where visits ended, visits by hour) */
 .st-columns-plot {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
-  height: 160px;
-  border-bottom: 1px solid var(--adm-border-strong);
+  gap: 6px;
+  height: 140px;
+  border-bottom: 1px solid var(--adm-border);
 }
 .st-column {
   position: relative;
@@ -2213,6 +2213,8 @@
 .st-column-bar {
   display: block;
   width: 100%;
+  max-width: 28px;
+  margin: 0 auto;
   height: 100%;
   border-radius: 4px 4px 0 0;
   background: var(--adm-accent);
@@ -2227,7 +2229,7 @@
 }
 .st-columns-axis {
   display: flex;
-  gap: 2px;
+  gap: 6px;
   margin-top: 6px;
 }
 .st-columns-axis span {
@@ -2270,7 +2272,7 @@
 .st-trend svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 200px;
   overflow: visible;
 }
 .st-gridline {
@@ -2282,12 +2284,12 @@
   font-size: 11px;
 }
 .st-area {
-  fill: color-mix(in srgb, var(--adm-accent) 12%, transparent);
+  fill: color-mix(in srgb, var(--adm-accent) 7%, transparent);
   stroke: none;
 }
 .st-line {
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
   stroke-dasharray: 1;
@@ -2307,7 +2309,7 @@
 }
 .st-dot {
   fill: var(--adm-surface);
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 .st-cross {
   stroke: var(--adm-border-strong);
@@ -2349,4 +2351,13 @@
   .st-who {
     grid-template-columns: 1fr;
   }
+}
+.st-demo {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--adm-warning);
+  border-radius: var(--adm-radius);
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
+  font-weight: 600;
 }

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it } from 'vitest';
 import { StatsSection, duration, hints, productNames, type StatsReport } from './StatsSection';
 import { dayLabel, fillDays, niceTop } from './StatsCharts';
+import { demoReport } from './statsDemo';
 
 afterEach(cleanup);
 
@@ -165,5 +166,37 @@ describe('Statistika', () => {
     expect(niceTop(7)).toBe(8);
     expect(niceTop(13)).toBe(15);
     expect(niceTop(140)).toBe(150);
+  });
+
+  it('ADR-036: the demo switch shows made-up numbers without reading or writing anything', async () => {
+    const asked: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      asked.push(url);
+      return new Response(JSON.stringify({ ...REPORT, visits: 0 }), { status: 200 });
+    }) as unknown as typeof fetch;
+    render(<StatsSection fetchImpl={fetchImpl} />);
+    await waitFor(() => expect(screen.getByTestId('stats-empty')).toBeTruthy());
+    const before = asked.length;
+    fireEvent.click(screen.getByTestId('stats-demo'));
+    await waitFor(() => expect(screen.getByTestId('stats-funnel-chart')).toBeTruthy());
+    expect(screen.getByTestId('stats-demo-banner').textContent).toContain('DEMO');
+    fireEvent.click(screen.getByTestId('stats-device-mobile'));
+    fireEvent.click(screen.getByTestId('stats-refresh'));
+    expect(asked.length).toBe(before);
+    fireEvent.click(screen.getByTestId('stats-demo'));
+    await waitFor(() => expect(asked.length).toBe(before + 1));
+    expect(screen.queryByTestId('stats-demo-banner')).toBeNull();
+  });
+
+  it('ADR-036: demo numbers make a sane funnel', () => {
+    const r = demoReport(30, {}, 0, new Date('2026-12-15T10:00:00Z'));
+    expect(r.days).toHaveLength(30);
+    expect(r.visits).toBe(r.days.reduce((n, d) => n + d.visits, 0));
+    const reached = r.screens.map((s) => s.reached);
+    expect([...reached].sort((a, b) => b - a)).toEqual(reached);
+    expect(r.submitted).toBe(reached.at(-1));
+    expect(
+      demoReport(30, { channel: 'kiosk' }, 0, new Date('2026-12-15T10:00:00Z')).visits,
+    ).toBeLessThan(r.visits);
   });
 });
