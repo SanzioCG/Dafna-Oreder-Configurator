@@ -1,6 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { currentTemplate } from '@dafna/engine';
 import { modelName } from '../state/models';
+import {
+  Chips,
+  ColumnChart,
+  FunnelChart,
+  TrendChart,
+  fillDays,
+  useCountUp,
+  type ColumnDatum,
+  type FunnelStep,
+} from './StatsCharts';
 
 /**
  * ADR-032 "Statistika" (admin, manager): how far the site's visitors get, where they leave,
@@ -42,6 +52,8 @@ export interface StatsReport {
   byDevice: Tally;
   byProduct: { product: string; visits: number; submitted: number }[];
   days: { day: string; visits: number; submitted: number }[];
+  /** ADR-036: visits by the hour they started (Tashkent); older servers leave it out */
+  byHour?: { hour: number; visits: number; submitted: number }[];
 }
 
 export const SCREEN_LABEL: Record<Screen, string> = {
@@ -61,7 +73,14 @@ const DEVICE: Record<string, string> = {
   tablet: 'Planshet',
   desktop: 'Kompyuter',
 };
-const PERIODS = [7, 30, 90];
+const PERIODS = [
+  { value: 1, label: 'Bugun' },
+  { value: 7, label: '7 kun' },
+  { value: 30, label: '30 kun' },
+  { value: 90, label: '90 kun' },
+];
+/** ADR-036: the report reloads itself this often while the tab is open */
+export const REFRESH_MS = 60_000;
 
 /** 75 -> "1 daq 15 s" */
 export function duration(s: number): string {
@@ -72,12 +91,22 @@ export function duration(s: number): string {
 }
 const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : '—');
 
+/** ADR-036: the report of one channel, device or product; an empty field means all */
+export interface StatsFilter {
+  channel?: string;
+  device?: string;
+  product?: string;
+}
+
 export async function loadStats(
   days: number,
   fetchImpl: typeof fetch = fetch,
+  filter: StatsFilter = {},
 ): Promise<{ ok: true; value: StatsReport } | { ok: false; status: number }> {
+  const q = new URLSearchParams({ days: String(days) });
+  for (const k of ['channel', 'device', 'product'] as const) if (filter[k]) q.set(k, filter[k]);
   try {
-    const res = await fetchImpl(`/api/stats?days=${days}`, { credentials: 'same-origin' });
+    const res = await fetchImpl(`/api/stats?${q.toString()}`, { credentials: 'same-origin' });
     if (!res.ok) return { ok: false, status: res.status };
     return { ok: true, value: (await res.json()) as StatsReport };
   } catch {
@@ -129,59 +158,128 @@ export function hints(r: StatsReport): string[] {
   return out;
 }
 
+/** "14:05" in Tashkent time */
+const clock = (d: Date) => new Date(d.getTime() + 5 * 3600_000).toISOString().slice(11, 16);
+
+function Kpi({
+  id,
+  label,
+  value,
+  format = String,
+  sub,
+  tone,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  format?: (n: number) => string;
+  sub: string;
+  tone: string;
+}) {
+  const shown = useCountUp(value);
+  return (
+    <div className="mgr-card mgr-stat" data-testid={`stats-${id}`}>
+      <span className="mgr-stat-label">
+        <i data-tone={tone} aria-hidden="true" />
+        {label}
+      </span>
+      <strong>{format(shown)}</strong>
+      <small>{sub}</small>
+    </div>
+  );
+}
+
 export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const [days, setDays] = useState(30);
+  const [channel, setChannel] = useState('');
+  const [device, setDevice] = useState('');
+  const [product, setProduct] = useState('');
   const [report, setReport] = useState<StatsReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [updated, setUpdated] = useState<Date | null>(null);
+  const [tick, setTick] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  /** product ids seen in any report of this page, so the list does not shrink when filtered */
+  const [knownProducts, setKnownProducts] = useState<string[]>([]);
+
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
 
   useEffect(() => {
     let live = true;
-    setReport(null);
-    setError(null);
-    void loadStats(days, fetchImpl).then((r) => {
+    setLoading(true);
+    void loadStats(days, fetchImpl, { channel, device, product }).then((r) => {
       if (!live) return;
-      if (r.ok) setReport(r.value);
-      else setError(ERROR[r.status] ?? "Statistikani o'qib bo'lmadi. Keyinroq urinib ko'ring.");
+      setLoading(false);
+      if (r.ok) {
+        // the old report stays on screen while the new one loads: the charts glide to it
+        setReport(r.value);
+        setError(null);
+        setUpdated(new Date());
+        setKnownProducts((had) => {
+          const ids = r.value.byProduct.map((p) => p.product).filter((p) => !had.includes(p));
+          return ids.length ? [...had, ...ids] : had;
+        });
+      } else {
+        setReport(null);
+        setError(ERROR[r.status] ?? "Statistikani o'qib bo'lmadi. Keyinroq urinib ko'ring.");
+      }
     });
     return () => {
       live = false;
     };
-  }, [days, fetchImpl]);
+  }, [days, channel, device, product, fetchImpl, tick]);
+
+  // live: reload every minute while this tab is visible
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') refresh();
+    }, REFRESH_MS);
+    return () => clearInterval(id);
+  }, [refresh]);
 
   const r = report;
-  const cards = r
-    ? [
-        {
-          id: 'visits',
-          label: 'Tashriflar',
-          value: String(r.visits),
-          sub: 'konfiguratorni ochgan',
-          tone: 'info',
-        },
-        {
-          id: 'submitted',
-          label: 'Ariza yuborgan',
-          value: String(r.submitted),
-          sub: `konversiya ${pct(r.submitted, r.visits)}`,
-          tone: 'ok',
-        },
-        {
-          id: 'back',
-          label: 'Orqaga qaytgan',
-          value: String(r.wentBack),
-          sub: `${pct(r.wentBack, r.visits)} tashrif`,
-          tone: 'warn',
-        },
-        {
-          id: 'time',
-          label: "O'rtacha vaqt",
-          value: duration(r.medianTotalS),
-          sub: 'bitta tashrif (mediana)',
-          tone: 'accent',
-        },
-      ]
-    : [];
   const tips = r ? hints(r) : [];
+  const filtered = Boolean(channel || device || product);
+  const names = productNames(knownProducts);
+  const steps: FunnelStep[] = r
+    ? r.screens.map((s) => ({
+        id: s.screen,
+        label: SCREEN_LABEL[s.screen],
+        reached: s.reached,
+        detail: [
+          `Yetib kelgan: ${s.reached} (${pct(s.reached, r.visits)})`,
+          ...(s.screen === 'submitted' ? [] : [`Shu yerda to'xtagan: ${s.left}`]),
+          `Vaqt (mediana): ${s.visited ? duration(s.medianS) : '—'}`,
+          `Qaytib kelgan: ${s.returnedTo}`,
+          `Xato (qizil): ${s.invalid}`,
+        ],
+      }))
+    : [];
+  const exits: ColumnDatum[] = r
+    ? r.screens
+        .filter((s) => s.screen !== 'submitted')
+        .map((s) => ({
+          id: s.screen,
+          label: SCREEN_LABEL[s.screen],
+          short: SCREEN_LABEL[s.screen].split(' ')[0]!,
+          value: s.left,
+          tip: [
+            `To'xtab qolgan: ${s.left}`,
+            `shu qadamda bo'lganlarning ${pct(s.left, s.visited)}`,
+          ],
+        }))
+    : [];
+  const hours: ColumnDatum[] = (r?.byHour ?? []).map((h) => ({
+    id: String(h.hour),
+    label: `${String(h.hour).padStart(2, '0')}:00–${String(h.hour).padStart(2, '0')}:59`,
+    short: h.hour % 3 === 0 ? String(h.hour) : '',
+    value: h.visits,
+    tip: [`Tashriflar: ${h.visits}`, `Arizalar: ${h.submitted}`],
+  }));
+  const worst = r
+    ? [...r.screens].filter((s) => s.screen !== 'submitted').sort((a, b) => b.left - a.left)[0]
+    : undefined;
 
   return (
     <section className="mgr-section" data-testid="mgr-stats">
@@ -189,25 +287,79 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
         <div>
           <h2>Statistika</h2>
           <p className="mgr-note">
-            Saytga kirganlar qaysi qadamgacha yetgani, qayerda chiqib ketgani va qayerda qiynalgani.
-            Anonim: telefon, ism yoki IP yozilmaydi; xodim rejimi hisobga olinmaydi.
+            Saytga kirganlar qaysi qadamgacha yetgani, qayerda to&apos;xtab qolgani va qayerda
+            qiynalgani. Anonim: telefon, ism yoki IP yozilmaydi; xodim rejimi hisobga olinmaydi.
           </p>
         </div>
-        <div className="mgr-status-tabs" role="group" aria-label="Davr">
-          {PERIODS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              className={d === days ? 'active' : undefined}
-              aria-pressed={d === days}
-              onClick={() => setDays(d)}
-              data-testid={`stats-days-${d}`}
-            >
-              {d} kun
-            </button>
-          ))}
+        <div className="st-live">
+          <span className="st-live-dot" data-loading={loading || undefined} aria-hidden="true" />
+          <span className="mgr-note" data-testid="stats-updated">
+            {updated ? `Yangilandi ${clock(updated)}` : 'Yuklanmoqda…'}
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={refresh}
+            disabled={loading}
+            data-testid="stats-refresh"
+          >
+            Yangilash
+          </button>
         </div>
       </header>
+      <div className="st-filters">
+        <Chips label="Davr" value={days} options={PERIODS} onChange={setDays} testId="stats-days" />
+        <Chips
+          label="Kanal"
+          value={channel}
+          options={[
+            { value: '', label: 'Hammasi' },
+            { value: 'site', label: CHANNEL.site },
+            { value: 'kiosk', label: CHANNEL.kiosk },
+          ]}
+          onChange={setChannel}
+          testId="stats-channel"
+        />
+        <Chips
+          label="Qurilma"
+          value={device}
+          options={[
+            { value: '', label: 'Hammasi' },
+            ...Object.entries(DEVICE).map(([value, label]) => ({ value, label })),
+          ]}
+          onChange={setDevice}
+          testId="stats-device"
+        />
+        <label className="st-select">
+          <span className="mgr-note">Mahsulot</span>
+          <select
+            className="mgr-input"
+            value={product}
+            onChange={(e) => setProduct(e.target.value)}
+            data-testid="stats-product"
+          >
+            <option value="">Hammasi</option>
+            {knownProducts.map((p) => (
+              <option key={p} value={p}>
+                {names[p] ?? p}
+              </option>
+            ))}
+          </select>
+        </label>
+        {filtered && (
+          <button
+            type="button"
+            className="mgr-link"
+            onClick={() => {
+              setChannel('');
+              setDevice('');
+              setProduct('');
+            }}
+          >
+            Filtrni tozalash
+          </button>
+        )}
+      </div>
       {error && (
         <p className="mgr-error" role="alert">
           {error}
@@ -216,22 +368,41 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
       {!r && !error && <p className="mgr-note">Yuklanmoqda…</p>}
       {r && r.visits === 0 && (
         <p className="mgr-note" data-testid="stats-empty">
-          Bu davrda hali tashrif yozilmagan.
+          Bu davrda{filtered ? ' (shu filtr bilan)' : ''} hali tashrif yozilmagan.
         </p>
       )}
       {r && r.visits > 0 && (
         <>
           <div className="mgr-stats">
-            {cards.map((c) => (
-              <div key={c.id} className="mgr-card mgr-stat" data-testid={`stats-${c.id}`}>
-                <span className="mgr-stat-label">
-                  <i data-tone={c.tone} aria-hidden="true" />
-                  {c.label}
-                </span>
-                <strong>{c.value}</strong>
-                <small>{c.sub}</small>
-              </div>
-            ))}
+            <Kpi
+              id="visits"
+              label="Tashriflar"
+              value={r.visits}
+              sub="konfiguratorni ochgan"
+              tone="info"
+            />
+            <Kpi
+              id="submitted"
+              label="Ariza yuborgan"
+              value={r.submitted}
+              sub={`konversiya ${pct(r.submitted, r.visits)}`}
+              tone="ok"
+            />
+            <Kpi
+              id="back"
+              label="Orqaga qaytgan"
+              value={r.wentBack}
+              sub={`${pct(r.wentBack, r.visits)} tashrif`}
+              tone="warn"
+            />
+            <Kpi
+              id="time"
+              label="O'rtacha vaqt"
+              value={r.medianTotalS}
+              format={duration}
+              sub="bitta tashrif (mediana)"
+              tone="accent"
+            />
           </div>
           {tips.length > 0 && (
             <div className="mgr-card" data-testid="stats-hints">
@@ -243,54 +414,50 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               </ul>
             </div>
           )}
-          <div className="mgr-card mgr-table-wrap">
+          <div className="mgr-card st-card">
             <header className="mgr-card-head">
-              <h3>Qadamlar bo&apos;yicha</h3>
+              <h3>Qayergacha borishdi</h3>
+              <span className="mgr-note">Qadamni bosing yoki ustiga olib boring</span>
             </header>
-            <table className="mgr-table" data-testid="stats-funnel">
-              <thead>
-                <tr>
-                  <th>Qadam</th>
-                  <th>Yetib kelgan</th>
-                  <th className="mgr-num">Chiqib ketgan</th>
-                  <th className="mgr-num">Vaqt (mediana)</th>
-                  <th className="mgr-num">Qaytib kelgan</th>
-                  <th className="mgr-num">Xato (qizil)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.screens.map((s) => (
-                  <tr key={s.screen} data-testid={`stats-row-${s.screen}`}>
-                    <td>{SCREEN_LABEL[s.screen]}</td>
-                    <td>
-                      <div className="mgr-bar">
-                        <span>{pct(s.reached, r.visits)}</span>
-                        <span className="mgr-bar-track" aria-hidden="true">
-                          <span
-                            style={{
-                              width: `${r.visits ? Math.round((s.reached / r.visits) * 100) : 0}%`,
-                            }}
-                          />
-                        </span>
-                        <strong>{s.reached}</strong>
-                      </div>
-                    </td>
-                    <td className="mgr-num">{s.screen === 'submitted' ? '—' : s.left}</td>
-                    <td className="mgr-num">{s.visited ? duration(s.medianS) : '—'}</td>
-                    <td className="mgr-num">{s.returnedTo}</td>
-                    <td className="mgr-num">{s.invalid}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mgr-note">
-              «Yetib kelgan» — shu qadamga yoki undan keyingisiga yetgan tashriflar (Ichki va
-              Mexanizmlar faqat ba&apos;zi modellarda bor). «Chiqib ketgan» — ariza yubormay, oxirgi
-              marta shu qadamda bo&apos;lganlar.
-            </p>
+            <FunnelChart
+              steps={steps}
+              total={r.visits}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          </div>
+          <div className="st-grid">
+            <div className="mgr-card st-card">
+              <header className="mgr-card-head">
+                <h3>Qayerda to&apos;xtab qolishdi</h3>
+              </header>
+              {worst && worst.left > 0 && (
+                <p className="mgr-note" data-testid="stats-worst">
+                  Eng ko&apos;p: «{SCREEN_LABEL[worst.screen]}» — {worst.left} tashrif (
+                  {pct(worst.left, r.visits)})
+                </p>
+              )}
+              <ColumnChart
+                data={exits}
+                testId="stats-exits"
+                tone="warn"
+                emptyText="Hamma ariza yuborgan."
+              />
+            </div>
+            <div className="mgr-card st-card">
+              <header className="mgr-card-head">
+                <h3>Kunlar bo&apos;yicha</h3>
+              </header>
+              <TrendChart days={fillDays(r.days, r.since, r.until)} />
+            </div>
           </div>
           <div className="mgr-home-grid">
-            <div className="mgr-card mgr-table-wrap">
+            <div className="mgr-card st-card">
+              <header className="mgr-card-head">
+                <h3>Qaysi soatlarda kirishadi</h3>
+                <span className="mgr-note">Toshkent vaqti</span>
+              </header>
+              <ColumnChart data={hours} testId="stats-hours" emptyText="Ma'lumot yo'q." />
               <header className="mgr-card-head">
                 <h3>Qayerdan qayerga qaytishadi</h3>
               </header>
@@ -314,6 +481,9 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               </table>
             </div>
             <div className="mgr-card mgr-home-side">
+              <header className="mgr-card-head">
+                <h3>Kim kirgan</h3>
+              </header>
               <Split title="Kanal" tally={r.byChannel} names={CHANNEL} />
               <Split title="Qurilma" tally={r.byDevice} names={DEVICE} />
               <Split
@@ -324,6 +494,40 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               {r.askedHelp > 0 && <p className="mgr-note">Konsultant chaqirgan: {r.askedHelp}</p>}
             </div>
           </div>
+          <details className="mgr-card mgr-table-wrap st-table">
+            <summary>Jadval ko&apos;rinishida</summary>
+            <table className="mgr-table" data-testid="stats-funnel">
+              <thead>
+                <tr>
+                  <th>Qadam</th>
+                  <th className="mgr-num">Yetib kelgan</th>
+                  <th className="mgr-num">To&apos;xtab qolgan</th>
+                  <th className="mgr-num">Vaqt (mediana)</th>
+                  <th className="mgr-num">Qaytib kelgan</th>
+                  <th className="mgr-num">Xato (qizil)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.screens.map((s) => (
+                  <tr key={s.screen} data-testid={`stats-row-${s.screen}`}>
+                    <td>{SCREEN_LABEL[s.screen]}</td>
+                    <td className="mgr-num">
+                      {s.reached} ({pct(s.reached, r.visits)})
+                    </td>
+                    <td className="mgr-num">{s.screen === 'submitted' ? '—' : s.left}</td>
+                    <td className="mgr-num">{s.visited ? duration(s.medianS) : '—'}</td>
+                    <td className="mgr-num">{s.returnedTo}</td>
+                    <td className="mgr-num">{s.invalid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mgr-note">
+              «Yetib kelgan» — shu qadamga yoki undan keyingisiga yetgan tashriflar (Ichki va
+              Mexanizmlar faqat ba&apos;zi modellarda bor). «To&apos;xtab qolgan» — ariza yubormay,
+              oxirgi marta shu qadamda bo&apos;lganlar.
+            </p>
+          </details>
         </>
       )}
     </section>
