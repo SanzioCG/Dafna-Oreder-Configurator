@@ -175,6 +175,36 @@ describe('Telegram notifier', () => {
     expect(doc.name).toBe('Dafna-DFN-261105-K7QM.pdf');
   });
 
+  it("ADR-035: the assemblers' card goes with the hand-off; a card that fails is named", async () => {
+    const f = fakeFetch(() => ({ json: { ok: true } }));
+    await new TelegramNotifier({
+      token: 'T',
+      chatId: '-100sales',
+      workshopChatId: '-100workshop',
+      fetch: f.impl,
+      orderPdf: async () => new Uint8Array([0x25]),
+      assemblyPdf: async () => new Uint8Array([0x25, 0x50]),
+    }).sendToWorkshop(LEAD, 'Malika');
+    expect(f.calls.map((c) => c.url.split('/').pop())).toEqual([
+      'sendMessage',
+      'sendDocument',
+      'sendDocument',
+    ]);
+    const card = f.calls[2]!.body as FormData;
+    expect(card.get('caption')).toContain("yig'ish kartasi");
+    expect((card.get('document') as File).name).toBe('Dafna-DFN-261105-K7QM-yigish.pdf');
+    const g = fakeFetch(() => ({ json: { ok: true } }));
+    await new TelegramNotifier({
+      token: 'T',
+      chatId: '-100sales',
+      fetch: g.impl,
+      assemblyPdf: async () => null,
+    }).sendToWorkshop(LEAD, 'Malika');
+    expect((g.calls[0]!.body as { text: string }).text).toContain(
+      "yig'ish kartasi fayli yaratilmadi",
+    );
+  });
+
   it('founder 2026-12-03: given to production -> message, PDF and GibLab in the workshop chat', async () => {
     const f = fakeFetch(() => ({ json: { ok: true } }));
     const n = new TelegramNotifier({

@@ -88,10 +88,10 @@ function __rest(s, e) {
   return t3;
 }
 function __decorate(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
+  var c = arguments.length, r2 = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r2 = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r2 = (c < 3 ? d(r2) : c > 3 ? d(target, key, r2) : d(target, key)) || r2;
+  return c > 3 && r2 && Object.defineProperty(target, key, r2), r2;
 }
 function __param(paramIndex, decorator) {
   return function(target, key) {
@@ -218,14 +218,14 @@ function __values(o) {
 function __read(o, n3) {
   var m = typeof Symbol === "function" && o[Symbol.iterator];
   if (!m) return o;
-  var i = m.call(o), r, ar = [], e;
+  var i = m.call(o), r2, ar = [], e;
   try {
-    while ((n3 === void 0 || n3-- > 0) && !(r = i.next()).done) ar.push(r.value);
+    while ((n3 === void 0 || n3-- > 0) && !(r2 = i.next()).done) ar.push(r2.value);
   } catch (error) {
     e = { error };
   } finally {
     try {
-      if (r && !r.done && (m = i["return"])) m.call(i);
+      if (r2 && !r2.done && (m = i["return"])) m.call(i);
     } finally {
       if (e) throw e.error;
     }
@@ -239,10 +239,10 @@ function __spread() {
 }
 function __spreadArrays() {
   for (var s = 0, i = 0, il = arguments.length; i < il; i++) s += arguments[i].length;
-  for (var r = Array(s), k = 0, i = 0; i < il; i++)
+  for (var r2 = Array(s), k = 0, i = 0; i < il; i++)
     for (var a = arguments[i], j = 0, jl = a.length; j < jl; j++, k++)
-      r[k] = a[j];
-  return r;
+      r2[k] = a[j];
+  return r2;
 }
 function __await(v) {
   return this instanceof __await ? (this.v = v, this) : new __await(v);
@@ -267,8 +267,8 @@ function __asyncGenerator(thisArg, _arguments, generator) {
       settle(q[0][3], e);
     }
   }
-  function step(r) {
-    r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle(q[0][2], r);
+  function step(r2) {
+    r2.value instanceof __await ? Promise.resolve(r2.value.v).then(fulfill, reject) : settle(q[0][2], r2);
   }
   function fulfill(value) {
     resume("next", value);
@@ -542,10 +542,10 @@ var require_strings = __commonJS({
       var words = exports.cleanText(text).match(regex);
       var currLine = "";
       var currWidth = 0;
-      var lines = [];
+      var lines2 = [];
       var pushCurrLine = function() {
         if (currLine !== "")
-          lines.push(currLine);
+          lines2.push(currLine);
         currLine = "";
         currWidth = 0;
       };
@@ -562,7 +562,7 @@ var require_strings = __commonJS({
         }
       }
       pushCurrLine();
-      return lines;
+      return lines2;
     };
     var dateRegex = /^D:(\d\d\d\d)(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?([+\-Z])?(\d\d)?'?(\d\d)?'?$/;
     exports.parseDate = function(dateStr) {
@@ -3684,7 +3684,7 @@ var require_inflate = __commonJS({
     var Z_MEM_ERROR = -4;
     var Z_BUF_ERROR = -5;
     var Z_DEFLATED = 8;
-    var HEAD = 1;
+    var HEAD2 = 1;
     var FLAGS = 2;
     var TIME = 3;
     var OS = 4;
@@ -3710,7 +3710,7 @@ var require_inflate = __commonJS({
     var DISTEXT = 24;
     var MATCH = 25;
     var LIT = 26;
-    var CHECK = 27;
+    var CHECK2 = 27;
     var LENGTH = 28;
     var DONE = 29;
     var BAD = 30;
@@ -3771,7 +3771,7 @@ var require_inflate = __commonJS({
       if (state.wrap) {
         strm.adler = state.wrap & 1;
       }
-      state.mode = HEAD;
+      state.mode = HEAD2;
       state.last = 0;
       state.havedict = 0;
       state.dmax = 32768;
@@ -3954,7 +3954,7 @@ var require_inflate = __commonJS({
       inf_leave:
         for (; ; ) {
           switch (state.mode) {
-            case HEAD:
+            case HEAD2:
               if (state.wrap === 0) {
                 state.mode = TYPEDO;
                 break;
@@ -4260,7 +4260,7 @@ var require_inflate = __commonJS({
               if (state.last) {
                 hold >>>= bits & 7;
                 bits -= bits & 7;
-                state.mode = CHECK;
+                state.mode = CHECK2;
                 break;
               }
               while (bits < 3) {
@@ -4747,7 +4747,7 @@ var require_inflate = __commonJS({
               left--;
               state.mode = LEN;
               break;
-            case CHECK:
+            case CHECK2:
               if (state.wrap) {
                 while (bits < 32) {
                   if (have === 0) {
@@ -4815,7 +4815,7 @@ var require_inflate = __commonJS({
       strm.avail_in = have;
       state.hold = hold;
       state.bits = bits;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK2 || flush !== Z_FINISH)) {
         if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
           state.mode = MEM;
           return Z_MEM_ERROR;
@@ -9974,7 +9974,7 @@ var require_UPNG = __commonJS({
       var H = {};
       H.H = {};
       H.H.N = function(N, W) {
-        var R = Uint8Array, i = 0, m = 0, J = 0, h = 0, Q = 0, X = 0, u = 0, w = 0, d = 0, v, C;
+        var R = Uint8Array, i = 0, m = 0, J = 0, h = 0, Q = 0, X = 0, u = 0, w = 0, d = 0, v, C2;
         if (N[0] == 3 && N[1] == 0) return W ? W : new R(0);
         var V = H.H, n3 = V.b, A = V.e, l = V.R, M = V.n, I = V.A, e = V.Z, b = V.m, Z = W == null;
         if (Z) W = new R(N.length >>> 2 << 3);
@@ -9994,7 +9994,7 @@ var require_UPNG = __commonJS({
           if (Z) W = H.H.W(W, w + (1 << 17));
           if (m == 1) {
             v = b.J;
-            C = b.h;
+            C2 = b.h;
             X = (1 << 9) - 1;
             u = (1 << 5) - 1;
           }
@@ -10017,16 +10017,16 @@ var require_UPNG = __commonJS({
             M(b.Q, j);
             I(b.Q, j, b.u);
             v = b.w;
-            C = b.d;
+            C2 = b.d;
             d = l(b.u, (1 << j) - 1, J + h, N, d, b.v);
-            var r = V.V(b.v, 0, J, b.C);
-            X = (1 << r) - 1;
+            var r2 = V.V(b.v, 0, J, b.C);
+            X = (1 << r2) - 1;
             var S2 = V.V(b.v, J, h, b.D);
             u = (1 << S2) - 1;
-            M(b.C, r);
-            I(b.C, r, v);
+            M(b.C, r2);
+            I(b.C, r2, v);
             M(b.D, S2);
-            I(b.D, S2, C);
+            I(b.D, S2, C2);
           }
           while (true) {
             var T = v[e(N, d) & X];
@@ -10043,7 +10043,7 @@ var require_UPNG = __commonJS({
                 z = w + (_ >>> 3) + A(N, d, _ & 7);
                 d += _ & 7;
               }
-              var $ = C[e(N, d) & u];
+              var $ = C2[e(N, d) & u];
               d += $ & 15;
               var s = $ >>> 4, Y = b.c[s], a = (Y >>> 4) + n3(N, d, Y & 15);
               d += Y & 15;
@@ -10568,8 +10568,8 @@ var require_UPNG = __commonJS({
         wAs(data, offset, "PLTE");
         offset += 4;
         for (var i = 0; i < dl; i++) {
-          var ti = i * 3, c = nimg.plte[i], r = c & 255, g = c >>> 8 & 255, b = c >>> 16 & 255;
-          data[offset + ti + 0] = r;
+          var ti = i * 3, c = nimg.plte[i], r2 = c & 255, g = c >>> 8 & 255, b = c >>> 16 & 255;
+          data[offset + ti + 0] = r2;
           data[offset + ti + 1] = g;
           data[offset + ti + 2] = b;
         }
@@ -10810,15 +10810,15 @@ var require_UPNG = __commonJS({
         var r0 = frm.rect, r12 = frms[j - 1].rect;
         var miX = Math.min(r0.x, r12.x), miY = Math.min(r0.y, r12.y);
         var maX = Math.max(r0.x + r0.width, r12.x + r12.width), maY = Math.max(r0.y + r0.height, r12.y + r12.height);
-        var r = {
+        var r2 = {
           x: miX,
           y: miY,
           width: maX - miX,
           height: maY - miY
         };
         frms[j - 1].dispose = 1;
-        if (j - 1 != 0) UPNG.encode._updateFrame(bufs, w, h, frms, j - 1, r, evenCrd);
-        UPNG.encode._updateFrame(bufs, w, h, frms, j, r, evenCrd);
+        if (j - 1 != 0) UPNG.encode._updateFrame(bufs, w, h, frms, j - 1, r2, evenCrd);
+        UPNG.encode._updateFrame(bufs, w, h, frms, j, r2, evenCrd);
       }
       var area = 0;
       if (bufs.length != 1) for (var i = 0; i < frms.length; i++) {
@@ -10827,13 +10827,13 @@ var require_UPNG = __commonJS({
       }
       return frms;
     };
-    UPNG.encode._updateFrame = function(bufs, w, h, frms, i, r, evenCrd) {
+    UPNG.encode._updateFrame = function(bufs, w, h, frms, i, r2, evenCrd) {
       var U8 = Uint8Array, U32 = Uint32Array;
       var pimg = new U8(bufs[i - 1]), pimg32 = new U32(bufs[i - 1]), nimg = i + 1 < bufs.length ? new U8(bufs[i + 1]) : null;
       var cimg = new U8(bufs[i]), cimg32 = new U32(cimg.buffer);
       var mix = w, miy = h, max = -1, may = -1;
-      for (var y = 0; y < r.height; y++) for (var x = 0; x < r.width; x++) {
-        var cx = r.x + x, cy = r.y + y;
+      for (var y = 0; y < r2.height; y++) for (var x = 0; x < r2.width; x++) {
+        var cx = r2.x + x, cy = r2.y + y;
         var j = cy * w + cx, cc = cimg32[j];
         if (cc == 0 || frms[i - 1].dispose == 0 && pimg32[j] == cc && (nimg == null || nimg[j * 4 + 3] != 0)) {
         } else {
@@ -10848,20 +10848,20 @@ var require_UPNG = __commonJS({
         if ((mix & 1) == 1) mix--;
         if ((miy & 1) == 1) miy--;
       }
-      r = {
+      r2 = {
         x: mix,
         y: miy,
         width: max - mix + 1,
         height: may - miy + 1
       };
       var fr = frms[i];
-      fr.rect = r;
+      fr.rect = r2;
       fr.blend = 1;
-      fr.img = new Uint8Array(r.width * r.height * 4);
+      fr.img = new Uint8Array(r2.width * r2.height * 4);
       if (frms[i - 1].dispose == 0) {
-        UPNG._copyTile(pimg, w, h, fr.img, r.width, r.height, -r.x, -r.y, 0);
-        UPNG.encode._prepareDiff(cimg, w, h, fr.img, r);
-      } else UPNG._copyTile(cimg, w, h, fr.img, r.width, r.height, -r.x, -r.y, 0);
+        UPNG._copyTile(pimg, w, h, fr.img, r2.width, r2.height, -r2.x, -r2.y, 0);
+        UPNG.encode._prepareDiff(cimg, w, h, fr.img, r2);
+      } else UPNG._copyTile(cimg, w, h, fr.img, r2.width, r2.height, -r2.x, -r2.y, 0);
     };
     UPNG.encode._prepareDiff = function(cimg, w, h, nimg, rec) {
       UPNG._copyTile(cimg, w, h, nimg, rec.width, rec.height, -rec.x, -rec.y, 2);
@@ -10944,8 +10944,8 @@ var require_UPNG = __commonJS({
       var sb = oimg, tb = nimg32, len = sb.length;
       var inds = new Uint8Array(oimg.length >> 2);
       for (var i = 0; i < len; i += 4) {
-        var r = sb[i] * (1 / 255), g = sb[i + 1] * (1 / 255), b = sb[i + 2] * (1 / 255), a = sb[i + 3] * (1 / 255);
-        var nd = UPNG.quantize.getNearest(root, r, g, b, a);
+        var r2 = sb[i] * (1 / 255), g = sb[i + 1] * (1 / 255), b = sb[i + 2] * (1 / 255), a = sb[i + 3] * (1 / 255);
+        var nd = UPNG.quantize.getNearest(root, r2, g, b, a);
         inds[i >> 2] = nd.ind;
         tb[i >> 2] = nd.est.rgba;
       }
@@ -11023,28 +11023,28 @@ var require_UPNG = __commonJS({
       for (var i = 0; i < leafs.length; i++) leafs[i].ind = i;
       return [root, leafs];
     };
-    UPNG.quantize.getNearest = function(nd, r, g, b, a) {
+    UPNG.quantize.getNearest = function(nd, r2, g, b, a) {
       if (nd.left == null) {
-        nd.tdst = UPNG.quantize.dist(nd.est.q, r, g, b, a);
+        nd.tdst = UPNG.quantize.dist(nd.est.q, r2, g, b, a);
         return nd;
       }
-      var planeDst = UPNG.quantize.planeDst(nd.est, r, g, b, a);
+      var planeDst = UPNG.quantize.planeDst(nd.est, r2, g, b, a);
       var node0 = nd.left, node1 = nd.right;
       if (planeDst > 0) {
         node0 = nd.right;
         node1 = nd.left;
       }
-      var ln = UPNG.quantize.getNearest(node0, r, g, b, a);
+      var ln = UPNG.quantize.getNearest(node0, r2, g, b, a);
       if (ln.tdst <= planeDst * planeDst) return ln;
-      var rn = UPNG.quantize.getNearest(node1, r, g, b, a);
+      var rn = UPNG.quantize.getNearest(node1, r2, g, b, a);
       return rn.tdst < ln.tdst ? rn : ln;
     };
-    UPNG.quantize.planeDst = function(est, r, g, b, a) {
+    UPNG.quantize.planeDst = function(est, r2, g, b, a) {
       var e = est.e;
-      return e[0] * r + e[1] * g + e[2] * b + e[3] * a - est.eMq;
+      return e[0] * r2 + e[1] * g + e[2] * b + e[3] * a - est.eMq;
     };
-    UPNG.quantize.dist = function(q, r, g, b, a) {
-      var d0 = r - q[0], d1 = g - q[1], d2 = b - q[2], d3 = a - q[3];
+    UPNG.quantize.dist = function(q, r2, g, b, a) {
+      var d0 = r2 - q[0], d1 = g - q[1], d2 = b - q[2], d3 = a - q[3];
       return d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3;
     };
     UPNG.quantize.splitPixels = function(nimg, nimg32, i0, i1, e, eMq) {
@@ -11072,15 +11072,15 @@ var require_UPNG = __commonJS({
       var m = [0, 0, 0, 0];
       var N = i1 - i0 >> 2;
       for (var i = i0; i < i1; i += 4) {
-        var r = nimg[i] * (1 / 255), g = nimg[i + 1] * (1 / 255), b = nimg[i + 2] * (1 / 255), a = nimg[i + 3] * (1 / 255);
-        m[0] += r;
+        var r2 = nimg[i] * (1 / 255), g = nimg[i + 1] * (1 / 255), b = nimg[i + 2] * (1 / 255), a = nimg[i + 3] * (1 / 255);
+        m[0] += r2;
         m[1] += g;
         m[2] += b;
         m[3] += a;
-        R[0] += r * r;
-        R[1] += r * g;
-        R[2] += r * b;
-        R[3] += r * a;
+        R[0] += r2 * r2;
+        R[1] += r2 * g;
+        R[2] += r2 * b;
+        R[3] += r2 * a;
         R[5] += g * g;
         R[6] += g * b;
         R[7] += g * a;
@@ -11143,9 +11143,9 @@ var require_UPNG = __commonJS({
       for (var i = 0; i < bufs.length; i++) {
         var img = new Uint8Array(bufs[i]), il = img.length;
         for (var j = 0; j < il; j += 4) {
-          var r = img[j], g = img[j + 1], b = img[j + 2], a = img[j + 3];
-          if (a == 0) r = g = b = 0;
-          nimg[noff + j] = r;
+          var r2 = img[j], g = img[j + 1], b = img[j + 2], a = img[j + 3];
+          if (a == 0) r2 = g = b = 0;
+          nimg[noff + j] = r2;
           nimg[noff + j + 1] = g;
           nimg[noff + j + 2] = b;
           nimg[noff + j + 3] = a;
@@ -16330,15 +16330,15 @@ var require_rotations = __commonJS({
         degreeAngle = 0;
       }
       var x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height;
-      var r = exports.reduceRotation(degreeAngle);
+      var r2 = exports.reduceRotation(degreeAngle);
       var b = borderWidth / 2;
-      if (r === 0)
+      if (r2 === 0)
         return { x: x - b, y: y - b, width: w, height: h };
-      else if (r === 90)
+      else if (r2 === 90)
         return { x: x - h + b, y: y - b, width: h, height: w };
-      else if (r === 180)
+      else if (r2 === 180)
         return { x: x - w + b, y: y - h + b, width: w, height: h };
-      else if (r === 270)
+      else if (r2 === 270)
         return { x: x - b, y: y - w + b, width: h, height: w };
       else
         return { x: x - b, y: y - b, width: w, height: h };
@@ -17031,7 +17031,7 @@ var require_operations = __commonJS({
         operators_1.popGraphicsState()
       ].filter(Boolean);
     };
-    exports.drawLinesOfText = function(lines, options) {
+    exports.drawLinesOfText = function(lines2, options) {
       var operators = [
         operators_1.pushGraphicsState(),
         options.graphicsState && operators_1.setGraphicsState(options.graphicsState),
@@ -17041,8 +17041,8 @@ var require_operations = __commonJS({
         operators_1.setLineHeight(options.lineHeight),
         operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), options.x, options.y)
       ].filter(Boolean);
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        operators.push(operators_1.showText(lines[idx]), operators_1.nextLine());
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        operators.push(operators_1.showText(lines2[idx]), operators_1.nextLine());
       }
       operators.push(operators_1.endText(), operators_1.popGraphicsState());
       return operators;
@@ -17309,7 +17309,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines = exports.drawTextLines(options.textLines, {
+      var lines2 = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17317,16 +17317,16 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines, [operators_1.popGraphicsState()]);
+      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines2, [operators_1.popGraphicsState()]);
     };
-    exports.drawTextLines = function(lines, options) {
+    exports.drawTextLines = function(lines2, options) {
       var operators = [
         operators_1.beginText(),
         colors_1.setFillingColor(options.color),
         operators_1.setFontAndSize(options.font, options.size)
       ];
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        var _a = lines[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        var _a = lines2[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
         operators.push(operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), x, y), operators_1.showText(encoded));
       }
       operators.push(operators_1.endText());
@@ -17364,7 +17364,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines = exports.drawTextLines(options.textLines, {
+      var lines2 = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17375,7 +17375,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines, [
+      ], lines2, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17434,7 +17434,7 @@ var require_operations = __commonJS({
           ySkew: rotations_1.degrees(0)
         }));
       }
-      var lines = exports.drawTextLines(options.textLines, {
+      var lines2 = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17445,7 +17445,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines, [
+      ], lines2, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17693,16 +17693,16 @@ var require_layout = __commonJS({
     var utils_1 = require_utils2();
     var MIN_FONT_SIZE = 4;
     var MAX_FONT_SIZE = 500;
-    var computeFontSize = function(lines, font, bounds, multiline) {
+    var computeFontSize = function(lines2, font, bounds, multiline) {
       if (multiline === void 0) {
         multiline = false;
       }
       var fontSize = MIN_FONT_SIZE;
       while (fontSize < MAX_FONT_SIZE) {
         var linesUsed = 0;
-        for (var lineIdx = 0, lineLen = lines.length; lineIdx < lineLen; lineIdx++) {
+        for (var lineIdx = 0, lineLen = lines2.length; lineIdx < lineLen; lineIdx++) {
           linesUsed += 1;
-          var line = lines[lineIdx];
+          var line = lines2[lineIdx];
           var words = line.split(" ");
           var spaceInLineRemaining = bounds.width;
           for (var idx = 0, len = words.length; idx < len; idx++) {
@@ -17716,7 +17716,7 @@ var require_layout = __commonJS({
             }
           }
         }
-        if (!multiline && linesUsed > lines.length)
+        if (!multiline && linesUsed > lines2.length)
           return fontSize - 1;
         var height = font.heightAtSize(fontSize);
         var lineHeight = height + height * 0.2;
@@ -17775,9 +17775,9 @@ var require_layout = __commonJS({
     };
     exports.layoutMultilineText = function(text, _a) {
       var alignment = _a.alignment, fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds;
-      var lines = utils_1.lineSplit(utils_1.cleanText(text));
+      var lines2 = utils_1.lineSplit(utils_1.cleanText(text));
       if (fontSize === void 0 || fontSize === 0) {
-        fontSize = computeFontSize(lines, font, bounds, true);
+        fontSize = computeFontSize(lines2, font, bounds, true);
       }
       var height = font.heightAtSize(fontSize);
       var lineHeight = height + height * 0.2;
@@ -17787,8 +17787,8 @@ var require_layout = __commonJS({
       var maxX = bounds.x + bounds.width;
       var maxY = bounds.y + bounds.height;
       var y = bounds.y + bounds.height;
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        var prevRemainder = lines[idx];
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        var prevRemainder = lines2[idx];
         while (prevRemainder !== void 0) {
           var _b = splitOutLines(prevRemainder, bounds.width, font, fontSize), line = _b.line, encoded = _b.encoded, width = _b.width, remainder = _b.remainder;
           var x = alignment === alignment_1.TextAlignment.Left ? bounds.x : alignment === alignment_1.TextAlignment.Center ? bounds.x + bounds.width / 2 - width / 2 : alignment === alignment_1.TextAlignment.Right ? bounds.x + bounds.width - width : bounds.x;
@@ -18250,10 +18250,10 @@ var require_appearances = __commonJS({
         fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
         font,
         bounds
-      }), lines = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
+      }), lines2 = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
       var selectedLines = [];
-      for (var idx = 0, len = lines.length; idx < len; idx++) {
-        var line = lines[idx];
+      for (var idx = 0, len = lines2.length; idx < len; idx++) {
+        var line = lines2[idx];
         if (selected.includes(line.text))
           selectedLines.push(idx);
       }
@@ -18275,7 +18275,7 @@ var require_appearances = __commonJS({
         font: font.name,
         fontSize,
         color: normalBackgroundColor,
-        textLines: lines,
+        textLines: lines2,
         lineHeight,
         selectedColor: blue,
         selectedLines,
@@ -20407,10 +20407,10 @@ var require_PDFDocument = __commonJS({
     var PDFEmbeddedFile_1 = tslib_1.__importDefault(require_PDFEmbeddedFile());
     var PDFJavaScript_1 = tslib_1.__importDefault(require_PDFJavaScript());
     var JavaScriptEmbedder_1 = tslib_1.__importDefault(require_JavaScriptEmbedder());
-    var PDFDocument4 = (
+    var PDFDocument5 = (
       /** @class */
       (function() {
-        function PDFDocument5(context, ignoreEncryption, updateMetadata) {
+        function PDFDocument6(context, ignoreEncryption, updateMetadata) {
           var _this = this;
           this.defaultWordBreaks = [" "];
           this.computePages = function() {
@@ -20449,7 +20449,7 @@ var require_PDFDocument = __commonJS({
           if (updateMetadata)
             this.updateInfoDict();
         }
-        PDFDocument5.load = function(pdf, options) {
+        PDFDocument6.load = function(pdf, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20467,12 +20467,12 @@ var require_PDFDocument = __commonJS({
                   return [4, core_1.PDFParser.forBytesWithOptions(bytes, parseSpeed, throwOnInvalidObject, capNumbers).parseDocument()];
                 case 1:
                   context = _f.sent();
-                  return [2, new PDFDocument5(context, ignoreEncryption, updateMetadata)];
+                  return [2, new PDFDocument6(context, ignoreEncryption, updateMetadata)];
               }
             });
           });
         };
-        PDFDocument5.create = function(options) {
+        PDFDocument6.create = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -20485,14 +20485,14 @@ var require_PDFDocument = __commonJS({
               pageTreeRef = context.register(pageTree);
               catalog = core_1.PDFCatalog.withContextAndPages(context, pageTreeRef);
               context.trailerInfo.Root = context.register(catalog);
-              return [2, new PDFDocument5(context, false, updateMetadata)];
+              return [2, new PDFDocument6(context, false, updateMetadata)];
             });
           });
         };
-        PDFDocument5.prototype.registerFontkit = function(fontkit2) {
+        PDFDocument6.prototype.registerFontkit = function(fontkit2) {
           this.fontkit = fontkit2;
         };
-        PDFDocument5.prototype.getForm = function() {
+        PDFDocument6.prototype.getForm = function() {
           var form = this.formCache.access();
           if (form.hasXFA()) {
             console.warn("Removing XFA form data as pdf-lib does not support reading or writing XFA");
@@ -20500,63 +20500,63 @@ var require_PDFDocument = __commonJS({
           }
           return form;
         };
-        PDFDocument5.prototype.getTitle = function() {
+        PDFDocument6.prototype.getTitle = function() {
           var title = this.getInfoDict().lookup(core_1.PDFName.Title);
           if (!title)
             return void 0;
           assertIsLiteralOrHexString(title);
           return title.decodeText();
         };
-        PDFDocument5.prototype.getAuthor = function() {
+        PDFDocument6.prototype.getAuthor = function() {
           var author = this.getInfoDict().lookup(core_1.PDFName.Author);
           if (!author)
             return void 0;
           assertIsLiteralOrHexString(author);
           return author.decodeText();
         };
-        PDFDocument5.prototype.getSubject = function() {
+        PDFDocument6.prototype.getSubject = function() {
           var subject = this.getInfoDict().lookup(core_1.PDFName.Subject);
           if (!subject)
             return void 0;
           assertIsLiteralOrHexString(subject);
           return subject.decodeText();
         };
-        PDFDocument5.prototype.getKeywords = function() {
+        PDFDocument6.prototype.getKeywords = function() {
           var keywords = this.getInfoDict().lookup(core_1.PDFName.Keywords);
           if (!keywords)
             return void 0;
           assertIsLiteralOrHexString(keywords);
           return keywords.decodeText();
         };
-        PDFDocument5.prototype.getCreator = function() {
+        PDFDocument6.prototype.getCreator = function() {
           var creator = this.getInfoDict().lookup(core_1.PDFName.Creator);
           if (!creator)
             return void 0;
           assertIsLiteralOrHexString(creator);
           return creator.decodeText();
         };
-        PDFDocument5.prototype.getProducer = function() {
+        PDFDocument6.prototype.getProducer = function() {
           var producer = this.getInfoDict().lookup(core_1.PDFName.Producer);
           if (!producer)
             return void 0;
           assertIsLiteralOrHexString(producer);
           return producer.decodeText();
         };
-        PDFDocument5.prototype.getCreationDate = function() {
+        PDFDocument6.prototype.getCreationDate = function() {
           var creationDate = this.getInfoDict().lookup(core_1.PDFName.CreationDate);
           if (!creationDate)
             return void 0;
           assertIsLiteralOrHexString(creationDate);
           return creationDate.decodeDate();
         };
-        PDFDocument5.prototype.getModificationDate = function() {
+        PDFDocument6.prototype.getModificationDate = function() {
           var modificationDate = this.getInfoDict().lookup(core_1.PDFName.ModDate);
           if (!modificationDate)
             return void 0;
           assertIsLiteralOrHexString(modificationDate);
           return modificationDate.decodeDate();
         };
-        PDFDocument5.prototype.setTitle = function(title, options) {
+        PDFDocument6.prototype.setTitle = function(title, options) {
           utils_1.assertIs(title, "title", ["string"]);
           var key = core_1.PDFName.of("Title");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(title));
@@ -20565,63 +20565,63 @@ var require_PDFDocument = __commonJS({
             prefs.setDisplayDocTitle(true);
           }
         };
-        PDFDocument5.prototype.setAuthor = function(author) {
+        PDFDocument6.prototype.setAuthor = function(author) {
           utils_1.assertIs(author, "author", ["string"]);
           var key = core_1.PDFName.of("Author");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(author));
         };
-        PDFDocument5.prototype.setSubject = function(subject) {
+        PDFDocument6.prototype.setSubject = function(subject) {
           utils_1.assertIs(subject, "author", ["string"]);
           var key = core_1.PDFName.of("Subject");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(subject));
         };
-        PDFDocument5.prototype.setKeywords = function(keywords) {
+        PDFDocument6.prototype.setKeywords = function(keywords) {
           utils_1.assertIs(keywords, "keywords", [Array]);
           var key = core_1.PDFName.of("Keywords");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(keywords.join(" ")));
         };
-        PDFDocument5.prototype.setCreator = function(creator) {
+        PDFDocument6.prototype.setCreator = function(creator) {
           utils_1.assertIs(creator, "creator", ["string"]);
           var key = core_1.PDFName.of("Creator");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(creator));
         };
-        PDFDocument5.prototype.setProducer = function(producer) {
+        PDFDocument6.prototype.setProducer = function(producer) {
           utils_1.assertIs(producer, "creator", ["string"]);
           var key = core_1.PDFName.of("Producer");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(producer));
         };
-        PDFDocument5.prototype.setLanguage = function(language) {
+        PDFDocument6.prototype.setLanguage = function(language) {
           utils_1.assertIs(language, "language", ["string"]);
           var key = core_1.PDFName.of("Lang");
           this.catalog.set(key, core_1.PDFString.of(language));
         };
-        PDFDocument5.prototype.setCreationDate = function(creationDate) {
+        PDFDocument6.prototype.setCreationDate = function(creationDate) {
           utils_1.assertIs(creationDate, "creationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("CreationDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(creationDate));
         };
-        PDFDocument5.prototype.setModificationDate = function(modificationDate) {
+        PDFDocument6.prototype.setModificationDate = function(modificationDate) {
           utils_1.assertIs(modificationDate, "modificationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("ModDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(modificationDate));
         };
-        PDFDocument5.prototype.getPageCount = function() {
+        PDFDocument6.prototype.getPageCount = function() {
           if (this.pageCount === void 0)
             this.pageCount = this.getPages().length;
           return this.pageCount;
         };
-        PDFDocument5.prototype.getPages = function() {
+        PDFDocument6.prototype.getPages = function() {
           return this.pageCache.access();
         };
-        PDFDocument5.prototype.getPage = function(index) {
+        PDFDocument6.prototype.getPage = function(index) {
           var pages = this.getPages();
           utils_1.assertRange(index, "index", 0, pages.length - 1);
           return pages[index];
         };
-        PDFDocument5.prototype.getPageIndices = function() {
+        PDFDocument6.prototype.getPageIndices = function() {
           return utils_1.range(0, this.getPageCount());
         };
-        PDFDocument5.prototype.removePage = function(index) {
+        PDFDocument6.prototype.removePage = function(index) {
           var pageCount = this.getPageCount();
           if (this.pageCount === 0)
             throw new errors_1.RemovePageFromEmptyDocumentError();
@@ -20629,11 +20629,11 @@ var require_PDFDocument = __commonJS({
           this.catalog.removeLeafNode(index);
           this.pageCount = pageCount - 1;
         };
-        PDFDocument5.prototype.addPage = function(page) {
+        PDFDocument6.prototype.addPage = function(page) {
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
           return this.insertPage(this.getPageCount(), page);
         };
-        PDFDocument5.prototype.insertPage = function(index, page) {
+        PDFDocument6.prototype.insertPage = function(index, page) {
           var pageCount = this.getPageCount();
           utils_1.assertRange(index, "index", 0, pageCount);
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
@@ -20651,13 +20651,13 @@ var require_PDFDocument = __commonJS({
           this.pageCount = pageCount + 1;
           return page;
         };
-        PDFDocument5.prototype.copyPages = function(srcDoc, indices) {
+        PDFDocument6.prototype.copyPages = function(srcDoc, indices) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var copier, srcPages, copiedPages, idx, len, srcPage, copiedPage, ref;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument5, "PDFDocument"]]);
+                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument6, "PDFDocument"]]);
                   utils_1.assertIs(indices, "indices", [Array]);
                   return [4, srcDoc.flush()];
                 case 1:
@@ -20676,13 +20676,13 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.copy = function() {
+        PDFDocument6.prototype.copy = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var pdfCopy, contentPages, idx, len;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  return [4, PDFDocument5.create()];
+                  return [4, PDFDocument6.create()];
                 case 1:
                   pdfCopy = _a.sent();
                   return [4, pdfCopy.copyPages(this, this.getPageIndices())];
@@ -20718,7 +20718,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.addJavaScript = function(name, script) {
+        PDFDocument6.prototype.addJavaScript = function(name, script) {
           utils_1.assertIs(name, "name", ["string"]);
           utils_1.assertIs(script, "script", ["string"]);
           var embedder = JavaScriptEmbedder_1.default.for(script, name);
@@ -20726,7 +20726,7 @@ var require_PDFDocument = __commonJS({
           var javaScript = PDFJavaScript_1.default.of(ref, this, embedder);
           this.javaScripts.push(javaScript);
         };
-        PDFDocument5.prototype.attach = function(attachment, name, options) {
+        PDFDocument6.prototype.attach = function(attachment, name, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20754,7 +20754,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedFont = function(font, options) {
+        PDFDocument6.prototype.embedFont = function(font, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20797,7 +20797,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedStandardFont = function(font, customName) {
+        PDFDocument6.prototype.embedStandardFont = function(font, customName) {
           utils_1.assertIs(font, "font", ["string"]);
           if (!utils_1.isStandardFont(font)) {
             throw new TypeError("`font` must be one of type `StandardFonts`");
@@ -20808,7 +20808,7 @@ var require_PDFDocument = __commonJS({
           this.fonts.push(pdfFont);
           return pdfFont;
         };
-        PDFDocument5.prototype.embedJpg = function(jpg) {
+        PDFDocument6.prototype.embedJpg = function(jpg) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20827,7 +20827,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPng = function(png) {
+        PDFDocument6.prototype.embedPng = function(png) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20846,7 +20846,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPdf = function(pdf, indices) {
+        PDFDocument6.prototype.embedPdf = function(pdf, indices) {
           if (indices === void 0) {
             indices = [0];
           }
@@ -20859,14 +20859,14 @@ var require_PDFDocument = __commonJS({
                     "string",
                     Uint8Array,
                     ArrayBuffer,
-                    [PDFDocument5, "PDFDocument"]
+                    [PDFDocument6, "PDFDocument"]
                   ]);
                   utils_1.assertIs(indices, "indices", [Array]);
-                  if (!(pdf instanceof PDFDocument5)) return [3, 1];
+                  if (!(pdf instanceof PDFDocument6)) return [3, 1];
                   _a = pdf;
                   return [3, 3];
                 case 1:
-                  return [4, PDFDocument5.load(pdf)];
+                  return [4, PDFDocument6.load(pdf)];
                 case 2:
                   _a = _b.sent();
                   _b.label = 3;
@@ -20878,7 +20878,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
+        PDFDocument6.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var embeddedPage;
             return tslib_1.__generator(this, function(_a) {
@@ -20893,7 +20893,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
+        PDFDocument6.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
           if (boundingBoxes === void 0) {
             boundingBoxes = [];
           }
@@ -20943,7 +20943,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.flush = function() {
+        PDFDocument6.prototype.flush = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
@@ -20971,7 +20971,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.save = function(options) {
+        PDFDocument6.prototype.save = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21001,7 +21001,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.saveAsBase64 = function(options) {
+        PDFDocument6.prototype.saveAsBase64 = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21021,7 +21021,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.findPageForAnnotationRef = function(ref) {
+        PDFDocument6.prototype.findPageForAnnotationRef = function(ref) {
           var pages = this.getPages();
           for (var idx = 0, len = pages.length; idx < len; idx++) {
             var page = pages[idx];
@@ -21032,7 +21032,7 @@ var require_PDFDocument = __commonJS({
           }
           return void 0;
         };
-        PDFDocument5.prototype.embedAll = function(embeddables) {
+        PDFDocument6.prototype.embedAll = function(embeddables) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var idx, len;
             return tslib_1.__generator(this, function(_a) {
@@ -21058,7 +21058,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.updateInfoDict = function() {
+        PDFDocument6.prototype.updateInfoDict = function() {
           var pdfLib = "pdf-lib (https://github.com/Hopding/pdf-lib)";
           var now = /* @__PURE__ */ new Date();
           var info = this.getInfoDict();
@@ -21069,7 +21069,7 @@ var require_PDFDocument = __commonJS({
           if (!info.get(core_1.PDFName.of("CreationDate")))
             this.setCreationDate(now);
         };
-        PDFDocument5.prototype.getInfoDict = function() {
+        PDFDocument6.prototype.getInfoDict = function() {
           var existingInfo = this.context.lookup(this.context.trailerInfo.Info);
           if (existingInfo instanceof core_1.PDFDict)
             return existingInfo;
@@ -21077,15 +21077,15 @@ var require_PDFDocument = __commonJS({
           this.context.trailerInfo.Info = this.context.register(newInfo);
           return newInfo;
         };
-        PDFDocument5.prototype.assertFontkit = function() {
+        PDFDocument6.prototype.assertFontkit = function() {
           if (!this.fontkit)
             throw new errors_1.FontkitNotRegisteredError();
           return this.fontkit;
         };
-        return PDFDocument5;
+        return PDFDocument6;
       })()
     );
-    exports.default = PDFDocument4;
+    exports.default = PDFDocument5;
     function assertIsLiteralOrHexString(pdfObject) {
       if (!(pdfObject instanceof core_1.PDFHexString) && !(pdfObject instanceof core_1.PDFString)) {
         throw new core_1.UnexpectedObjectTypeError([core_1.PDFHexString, core_1.PDFString], pdfObject);
@@ -21397,10 +21397,10 @@ var require_PDFPage = __commonJS({
           var textWidth = function(t3) {
             return newFont.widthOfTextAtSize(t3, fontSize);
           };
-          var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
-          var encodedLines = new Array(lines.length);
-          for (var idx = 0, len = lines.length; idx < len; idx++) {
-            encodedLines[idx] = newFont.encodeText(lines[idx]);
+          var lines2 = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
+          var encodedLines = new Array(lines2.length);
+          for (var idx = 0, len = lines2.length; idx < len; idx++) {
+            encodedLines[idx] = newFont.encodeText(lines2[idx]);
           }
           var graphicsStateKey = this.maybeEmbedGraphicsState({
             opacity: options.opacity,
@@ -24468,12 +24468,12 @@ var require_fontkit_umd = __commonJS({
       function log() {
         console.log("%s - %s", timestamp(), format.apply(null, arguments));
       }
-      function _extend(origin, add) {
-        if (!add || !isObject2(add)) return origin;
-        var keys2 = Object.keys(add);
+      function _extend(origin, add2) {
+        if (!add2 || !isObject2(add2)) return origin;
+        var keys2 = Object.keys(add2);
         var i2 = keys2.length;
         while (i2--) {
-          origin[keys2[i2]] = add[keys2[i2]];
+          origin[keys2[i2]] = add2[keys2[i2]];
         }
         return origin;
       }
@@ -27322,11 +27322,11 @@ var require_fontkit_umd = __commonJS({
       };
       function findIdx(table, val) {
         if (table[0] > val) return -1;
-        var l = 0, r = table.length;
-        while (l < r - 1) {
-          var mid = l + Math.floor((r - l + 1) / 2);
+        var l = 0, r2 = table.length;
+        while (l < r2 - 1) {
+          var mid = l + Math.floor((r2 - l + 1) / 2);
           if (table[mid] <= val) l = mid;
-          else r = mid;
+          else r2 = mid;
         }
         return l;
       }
@@ -45386,7 +45386,7 @@ var require_fontkit_umd = __commonJS({
       var Z_MEM_ERROR = -4;
       var Z_BUF_ERROR$1 = -5;
       var Z_DEFLATED$2 = 8;
-      var HEAD = 1;
+      var HEAD2 = 1;
       var FLAGS = 2;
       var TIME = 3;
       var OS = 4;
@@ -45412,7 +45412,7 @@ var require_fontkit_umd = __commonJS({
       var DISTEXT = 24;
       var MATCH = 25;
       var LIT = 26;
-      var CHECK = 27;
+      var CHECK2 = 27;
       var LENGTH = 28;
       var DONE = 29;
       var BAD$1 = 30;
@@ -45473,7 +45473,7 @@ var require_fontkit_umd = __commonJS({
         if (state.wrap) {
           strm.adler = state.wrap & 1;
         }
-        state.mode = HEAD;
+        state.mode = HEAD2;
         state.last = 0;
         state.havedict = 0;
         state.dmax = 32768;
@@ -45659,7 +45659,7 @@ var require_fontkit_umd = __commonJS({
         inf_leave:
           for (; ; ) {
             switch (state.mode) {
-              case HEAD:
+              case HEAD2:
                 if (state.wrap === 0) {
                   state.mode = TYPEDO;
                   break;
@@ -45968,7 +45968,7 @@ var require_fontkit_umd = __commonJS({
                 if (state.last) {
                   hold >>>= bits2 & 7;
                   bits2 -= bits2 & 7;
-                  state.mode = CHECK;
+                  state.mode = CHECK2;
                   break;
                 }
                 while (bits2 < 3) {
@@ -46467,7 +46467,7 @@ var require_fontkit_umd = __commonJS({
                 left--;
                 state.mode = LEN;
                 break;
-              case CHECK:
+              case CHECK2:
                 if (state.wrap) {
                   while (bits2 < 32) {
                     if (have === 0) {
@@ -46535,7 +46535,7 @@ var require_fontkit_umd = __commonJS({
         strm.avail_in = have;
         state.hold = hold;
         state.bits = bits2;
-        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK || flush !== Z_FINISH$2)) {
+        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK2 || flush !== Z_FINISH$2)) {
           if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) ;
         }
         _in -= strm.avail_in;
@@ -48148,12 +48148,12 @@ var require_fontkit_umd = __commonJS({
       function mapOTToAAT(features2) {
         var res = {};
         for (var k in features2) {
-          var r = void 0;
-          if (r = OTMapping[k]) {
-            if (res[r[0]] == null) {
-              res[r[0]] = {};
+          var r2 = void 0;
+          if (r2 = OTMapping[k]) {
+            if (res[r2[0]] == null) {
+              res[r2[0]] = {};
             }
-            res[r[0]][r[1]] = features2[k];
+            res[r2[0]][r2[1]] = features2[k];
           }
         }
         return res;
@@ -48176,10 +48176,10 @@ var require_fontkit_umd = __commonJS({
         var res = {};
         if (Array.isArray(features2)) {
           for (var k = 0; k < features2.length; k++) {
-            var r = void 0;
+            var r2 = void 0;
             var f = mapFeatureStrings(features2[k]);
-            if (r = AATMapping[f[0]] && AATMapping[f[0]][f[1]]) {
-              res[r] = true;
+            if (r2 = AATMapping[f[0]] && AATMapping[f[0]][f[1]]) {
+              res[r2] = true;
             }
           }
         } else if (typeof features2 === "object") {
@@ -48969,7 +48969,7 @@ var require_fontkit_umd = __commonJS({
             }
           }
         };
-        _proto.add = function add(arg, global2) {
+        _proto.add = function add2(arg, global2) {
           if (global2 === void 0) {
             global2 = true;
           }
@@ -61334,7 +61334,7 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
       { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
       { x: fr.x, y: fr.y + cw, w: cl, h: top }
     ];
-    sh.free.splice(f, 1, ...pieces.filter((r) => r.w > kerfMm && r.h > kerfMm));
+    sh.free.splice(f, 1, ...pieces.filter((r2) => r2.w > kerfMm && r2.h > kerfMm));
   }
   const area = (ps) => ps.reduce((a, p) => a + p.lengthMm * p.widthMm, 0) / 1e6;
   const sheetM2 = sheet.lengthMm * sheet.widthMm / 1e6;
@@ -61424,7 +61424,7 @@ var hardwareV1 = hardware_v1_default;
 var priceListDemo = pricelist_demo_default;
 var r32 = (v) => Math.round(v * 1e3) / 1e3;
 function hingeCount(heightMm, hw = hardwareV1) {
-  const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
+  const rule = hw.hingeRule.find((r2) => heightMm <= r2.maxDoorHeightMm);
   return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
 }
 function doorWeightKg(p, hw = hardwareV1) {
@@ -61437,7 +61437,7 @@ function hingesForDoor(p, hw = hardwareV1) {
   const rule = hw.hingeWeightRule;
   if (!rule || rule.length === 0) return byHeight;
   const kg = doorWeightKg(p, hw);
-  const byWeight = rule.find((r) => kg <= r.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
+  const byWeight = rule.find((r2) => kg <= r2.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
   const extra = hw.hingeExtraAboveWidthMm !== void 0 && p.lengthMm > hw.hingeExtraAboveWidthMm ? 1 : 0;
   return Math.max(byHeight, byWeight) + extra;
 }
@@ -61501,7 +61501,7 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw(brand("slide", "slideBrand"), drawers);
   for (const extra of hw.slideExtras?.[String(params.slideBrand ?? "")] ?? [])
     addHw(extra, drawers);
-  const railM = result.rails.reduce((m, r) => m + r.lengthMm / 1e3, 0);
+  const railM = result.rails.reduce((m, r2) => m + r2.lengthMm / 1e3, 0);
   if (railM > 0) {
     hardware.set("rail_oval_25", r32(railM));
     addHw("rail_holder", 2 * result.rails.length);
@@ -61524,7 +61524,7 @@ function sheetSizeOf(id, list) {
 }
 function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
   const missing = [];
-  const lines = bom.map((l) => {
+  const lines2 = bom.map((l) => {
     if (l.kind === "board" && list.boardBilling === "sheets" && sheets?.[l.ref] !== void 0) {
       const perM2 = boardPrice(l.ref, catalog, list);
       if (perM2 === void 0) missing.push(l.ref);
@@ -61547,7 +61547,7 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
       cost: Math.round(qty * (unitPrice ?? 0))
     };
   });
-  const sum = (k) => lines.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
+  const sum = (k) => lines2.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
   const area = bom.filter((l) => l.kind === "board").reduce((s, l) => s + l.qty, 0);
   const boards = sum("board");
   const edges = sum("edge");
@@ -61574,7 +61574,7 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     priceListVersion: list.priceListVersion,
     currency: list.currency,
     demo: list.demo,
-    lines,
+    lines: lines2,
     boards,
     edges,
     hardware,
@@ -61977,7 +61977,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
   const rails = [];
   const sections = [];
   const items = /* @__PURE__ */ new Map();
-  const add = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
+  const add2 = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
   let changed = false;
   comps.forEach((comp, i) => {
     const [a, b] = comp;
@@ -62041,8 +62041,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       let rail;
       if (depthMm >= spec.rail.fromDepthMm) {
         const length = r1(b - a);
-        add(spec.rail.ref, length / 1e3);
-        add(spec.rail.holder, 2);
+        add2(spec.rail.ref, length / 1e3);
+        add2(spec.rail.holder, 2);
         rail = {
           id: `rail-${i + 1}`,
           sectionIndex: i,
@@ -62055,7 +62055,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
         const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
         const hanger = fits.at(-1) ?? spec.pullOuts[0];
         const length = hanger.lengthMm;
-        add(hanger.ref, 1);
+        add2(hanger.ref, 1);
         rail = {
           id: `hanger-${i + 1}`,
           sectionIndex: i,
@@ -62089,12 +62089,12 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       preset: fill,
       presetSource: fill === drawn ? "auto" : "chosen",
       shelves: summary,
-      rails: railList.map((r) => ({
-        id: r.id,
-        axisYMm: r.position[1],
-        lengthMm: r.lengthMm,
-        diameterMm: r.diameterMm,
-        zMm: r.position[2]
+      rails: railList.map((r2) => ({
+        id: r2.id,
+        axisYMm: r2.position[1],
+        lengthMm: r2.lengthMm,
+        diameterMm: r2.diameterMm,
+        zMm: r2.position[2]
       })),
       drawers: [],
       clearHangingHeightMm: railList[0] !== void 0 ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0)) : null
@@ -62249,7 +62249,7 @@ function part(p) {
     ...p.extra
   };
 }
-function metalBox(id, material, size, centre) {
+function metalBox(id, material, size, centre2) {
   return part({
     id,
     role: "frame",
@@ -62257,7 +62257,7 @@ function metalBox(id, material, size, centre) {
     thicknessMm: size[1],
     widthMm: size[2],
     material,
-    position: centre,
+    position: centre2,
     rotation: ROT_FLAT,
     banding: "none",
     band: NO_BAND,
@@ -63872,7 +63872,7 @@ function build(template, p, catalog) {
     thicknessMm: n(template, "edgeBandThicknessMm")
   };
   const strip = template.constants.worktopFrameStripMm !== void 0 ? n(template, "worktopFrameStripMm") : 0;
-  const lester = template.constructionRules.some((r) => r.id === "lester-desk");
+  const lester = template.constructionRules.some((r2) => r2.id === "lester-desk");
   const under = H - tt - (strip > 0 || lester ? tt : 0);
   const panels = [
     part({
@@ -64063,7 +64063,7 @@ function lesterLegs(template, W, D, t3, under, corpus) {
   const x0 = inset + 2 * t3;
   const width = W - 2 * x0;
   const back = n(template, "modestyBackInsetMm");
-  const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
+  const front = template.constructionRules.some((r2) => r2.id === "desk-modesty-front");
   const layers = 3;
   [
     n(template, "modestyLayer1Mm"),
@@ -64210,7 +64210,7 @@ function slide(template, depthAvailable) {
   return Math.max(n2(template, "drawerSlideMinMm"), Math.min(n2(template, "drawerSlideMaxMm"), fit));
 }
 function build2(template, L) {
-  if (template.constructionRules.some((r) => r.id === "lester-pedestal")) {
+  if (template.constructionRules.some((r2) => r2.id === "lester-pedestal")) {
     return buildLester(template, L);
   }
   const band = {
@@ -64223,7 +64223,7 @@ function build2(template, L) {
   const innerW = L.W - 2 * L.t;
   const sideY0 = L.base === "plinth" ? 0 : L.baseH;
   const sideH = L.H - L.t - sideY0;
-  const topFlush = template.constructionRules.some((r) => r.id === "top-flush-with-fronts");
+  const topFlush = template.constructionRules.some((r2) => r2.id === "top-flush-with-fronts");
   const topDepth = topFlush ? L.carcassDepth + n2(template, "frontGapMm") + L.frontT : L.carcassDepth;
   const board = (x) => part({ ...x, band, grain: true });
   const panels = [
@@ -64633,7 +64633,7 @@ function buildLester(template, L) {
     const boxH = n2(template, "drawerBoxHeightMm");
     const len = slide(template, zFront - (backRear + t3) - n2(template, "drawerBackClearanceMm"));
     const hdf = L.backT;
-    const grooved = template.constructionRules.some((r) => r.id === "drawer-bottom-in-grooves");
+    const grooved = template.constructionRules.some((r2) => r2.id === "drawer-bottom-in-grooves");
     const bottom = grooved ? {
       upMm: n2(template, "drawerBottomUpMm"),
       depthMm: len - n2(template, "drawerBottomRearGapMm") + n2(template, "drawerBottomGrooveMm"),
@@ -65285,7 +65285,7 @@ var ROT_VERTICAL_YZ = [0, 0, 90];
 var ROT_VERTICAL_XY = [90, 0, 0];
 var SAME_AS_CORPUS = "same_as_corpus";
 function sideInset(template) {
-  if (!template.constructionRules.some((r) => r.id === "lester-side-inset"))
+  if (!template.constructionRules.some((r2) => r2.id === "lester-side-inset"))
     return { endMm: 0, frontMm: 0 };
   return {
     endMm: getNumberConstant(template, "sideInsetMm"),
@@ -65344,7 +65344,7 @@ function doorPlanFor(template, params, widthMm, t3, innerWidths, splitAfter = nu
   });
 }
 function spansPartitions(template) {
-  return template.constructionRules.some((r) => r.id === "inset-doors-hide-partitions");
+  return template.constructionRules.some((r2) => r2.id === "inset-doors-hide-partitions");
 }
 function lowerOnlyFor(params, count) {
   return Array.from({ length: count }, (_, i) => params[`interior${i + 1}`] === "books_lower");
@@ -65417,7 +65417,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
   const hasPlinth = params.base === "plinth";
   const feetHeightMm = params.base === "feet" ? getNumberConstant(template, "feetHeightMm") : 0;
   const plinthHeightMm = hasPlinth ? Number(params.plinthHeight) : feetHeightMm;
-  const lester = template.constructionRules.some((r) => r.id === "lester-carcass");
+  const lester = template.constructionRules.some((r2) => r2.id === "lester-carcass");
   const plinthRecessMm = hasPlinth ? Number(params.plinthRecess) : 0;
   const hasBack = params.backPanel === "hdf_overlay";
   const backThicknessMm = hasBack ? backMaterial.thicknessMm : 0;
@@ -65526,7 +65526,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
       (_, i) => insetDoors && spansPartitions(template) && i < sectionCount - 1 && partitionHidden(i, doors.types, lowerOnlyFor(params, sectionCount), splitAfter)
     ),
     partitionBehindDoorMm: template.constants.insetPartitionBehindDoorMm !== void 0 ? getNumberConstant(template, "insetPartitionBehindDoorMm") : 0,
-    topOverSides: template.constructionRules.some((r) => r.id === "top-over-sides"),
+    topOverSides: template.constructionRules.some((r2) => r2.id === "top-over-sides"),
     lester,
     bottomFull: lester && !hasPlinth,
     feetHeightMm,
@@ -65987,11 +65987,11 @@ function withProductionFields(p, layout) {
 function lesterBands(p, edges, thick, layout) {
   const thin = { ...layout.thinBand };
   const none = { ...NO_BAND2 };
-  const set = (f, b, l, r) => {
+  const set = (f, b, l, r2) => {
     edges.front = { ...f };
     edges.back = { ...b };
     edges.left = { ...l };
-    edges.right = { ...r };
+    edges.right = { ...r2 };
   };
   if (p.role === "top" || p.role === "bottom" && layout.bottomFull) {
     const base2 = p.id.replace(/-\d$/, "");
@@ -66007,13 +66007,13 @@ function lesterBands(p, edges, thick, layout) {
 function buildRails(layout, sections) {
   const rails = [];
   for (const s of sections) {
-    for (const r of layout.interior[s.index]?.rails ?? []) {
+    for (const r2 of layout.interior[s.index]?.rails ?? []) {
       rails.push({
-        id: r.id,
+        id: r2.id,
         sectionIndex: s.index,
-        lengthMm: r.lengthMm,
-        diameterMm: r.diameterMm,
-        position: [s.xStartMm + s.innerWidthMm / 2, r.axisYMm, r.zMm]
+        lengthMm: r2.lengthMm,
+        diameterMm: r2.diameterMm,
+        position: [s.xStartMm + s.innerWidthMm / 2, r2.axisYMm, r2.zMm]
       });
     }
   }
@@ -73533,6 +73533,125 @@ var INTER_700 = [
   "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"
 ];
 
+// server/pdfLogo.ts
+var LOGO_VIEWBOX = { width: 3969, height: 1287 };
+var LOGO_PATHS = [
+  {
+    d: "M0 0 C112.8290625 -0.061875 112.8290625 -0.061875 227.9375 -0.125 C251.65230225 -0.14320801 275.36710449 -0.16141602 299.80053711 -0.18017578 C328.85070801 -0.18920898 328.85070801 -0.18920898 342.46803284 -0.19088745 C351.93992619 -0.19274408 361.41179565 -0.20004444 370.88368225 -0.21115112 C381.83343125 -0.22397153 392.78315752 -0.22965113 403.73291406 -0.2268899 C409.32224565 -0.2256961 414.91152659 -0.22745516 420.50084865 -0.23843026 C450.30573583 -0.29412414 480.06004084 0.04484495 509.6875 3.6875 C510.35881958 3.76859009 511.03013916 3.84968018 511.72180176 3.93322754 C585.14199342 12.89597073 659.4535135 36.32640133 718.21044922 82.59570312 C720.00389397 84.00305568 721.81381945 85.38633511 723.62890625 86.765625 C730.80616337 92.25710675 737.52968923 98.09234302 744.10546875 104.2890625 C746.4251534 106.46161466 748.77133366 108.56230088 751.1875 110.625 C757.95045652 116.48908255 764.24326446 122.90556416 770.05078125 129.71484375 C771.55048008 131.47300771 773.07319016 133.2115625 774.60546875 134.94140625 C831.69504079 199.71425909 858.79241043 285.03454373 865 370 C865.08685059 371.13937012 865.17370117 372.27874023 865.26318359 373.45263672 C866.2084244 386.83043885 866.24235105 400.21908174 866.25 413.625 C866.25100708 414.85488647 866.25201416 416.08477295 866.25305176 417.35192871 C866.24111709 439.02317871 865.39812848 460.46050523 863 482 C862.86078125 483.25441895 862.7215625 484.50883789 862.578125 485.80126953 C853.37281107 564.54718995 824.31822102 641.46380209 771 701 C770.1440625 701.96679688 769.288125 702.93359375 768.40625 703.9296875 C757.8964714 715.6107366 746.9704644 727.27808326 734.578125 736.98046875 C731.79423539 739.16118228 729.12313649 741.44959825 726.4375 743.75 C693.24533771 771.38161964 654.41556114 791.30752053 614 806 C613.10877441 806.32597168 612.21754883 806.65194336 611.29931641 806.98779297 C579.85051872 818.35694913 546.7402717 825.04602376 513.625 829.25 C511.84814819 829.47671387 511.84814819 829.47671387 510.03540039 829.70800781 C506.82365043 830.09169425 503.61055326 830.43546922 500.39222884 830.75858521 C498.80370353 830.91889325 497.21562408 831.08368587 495.62804055 831.25306678 C473.49029963 833.54933516 451.32534094 833.27436222 429.09869286 833.23214546 C423.24355888 833.22331603 417.38842779 833.22634093 411.53328896 833.2277813 C400.20400062 833.22883807 388.87474438 833.21966765 377.54546425 833.20677864 C364.42133835 833.19229883 351.29723134 833.19078479 338.1730957 833.18920898 C303.57372543 833.17873625 268.97436222 833.15081377 234.375 833.125 C157.03125 833.08375 79.6875 833.0425 0 833 C0 558.11 0 283.22 0 0 Z M345 176 C345 335.06 345 494.12 345 658 C463.32828974 662.07138469 463.32828974 662.07138469 570 617 C570.87398437 616.33484375 571.74796875 615.6696875 572.6484375 614.984375 C578.68181685 610.26905698 584.40109432 605.22084453 590 600 C591.10988281 598.97132813 591.10988281 598.97132813 592.2421875 597.921875 C598.89938971 591.52527501 604.4702379 584.36565196 610 577 C610.62777344 576.16726563 611.25554687 575.33453125 611.90234375 574.4765625 C641.55330871 533.59311434 654.00634493 480.4551573 654.203125 430.52734375 C654.20882507 429.36537979 654.21452515 428.20341583 654.22039795 427.00624084 C654.22978809 424.5548695 654.2363579 422.10348587 654.24023438 419.65209961 C654.24983846 415.99894536 654.28087853 412.34637971 654.3125 408.69335938 C654.4939487 368.44249975 648.07475829 327.69589704 631 291 C630.67386719 290.29407715 630.34773438 289.5881543 630.01171875 288.86083984 C620.71525546 268.95770454 608.10700602 251.86350252 593 236 C592.34644531 235.29359375 591.69289063 234.5871875 591.01953125 233.859375 C554.74695002 195.80796782 501.71566145 180.61051468 451 176 C416.02 176 381.04 176 345 176 Z",
+    fill: "#2A2A29",
+    tx: 0,
+    ty: 0
+  },
+  {
+    d: "M0 0 C68.97 0 137.94 0 209 0 C214.2354481 8.50760316 219.42325401 17.02445573 224.5 25.625 C225.19258664 26.79629593 225.8852981 27.96751805 226.578125 29.13867188 C228.00959166 31.55863759 229.44053484 33.97891163 230.87109375 36.39941406 C234.2423842 42.10257774 237.62169819 47.8009879 241 53.5 C242.33336906 55.74997883 243.66670232 57.99997887 245 60.25 C245.66 61.36375 246.32 62.4775 247 63.625 C253 73.75 253 73.75 254.99926758 77.1237793 C256.33502448 79.37785888 257.67079927 81.63192786 259.0065918 83.88598633 C262.30299001 89.44848272 265.59909547 95.01115212 268.89453125 100.57421875 C276.0898942 112.71999141 283.29143391 124.86206012 290.5 137 C298.35741085 150.23047875 306.20570773 163.46632039 314.04833984 176.70556641 C317.36495653 182.30406848 320.68253312 187.90200169 324 193.5 C325.33333779 195.74999736 326.66667113 197.99999736 328 200.25 C328.66 201.36375 329.32 202.4775 330 203.625 C351.99999999 240.74999998 351.99999999 240.74999998 353.99926758 244.1237793 C355.33502448 246.37785888 356.67079927 248.63192786 358.0065918 250.88598633 C361.30299001 256.44848272 364.59909547 262.01115212 367.89453125 267.57421875 C375.0898942 279.71999141 382.29143391 291.86206012 389.5 304 C395.40021407 313.93490838 401.29738015 323.87160296 407.1875 333.8125 C408.15248413 335.44106934 408.15248413 335.44106934 409.13696289 337.10253906 C412.14748604 342.18381445 415.15740656 347.2654457 418.16601562 352.34785461 C418.87549225 353.54618066 419.58512644 354.74441343 420.29492188 355.94255066 C422.02810748 358.86822914 423.75941131 361.79498152 425.48632812 364.72436523 C429.43215619 371.41785059 429.43215619 371.41785059 433.546875 378.0078125 C440.40902705 388.80192759 445.2832588 400.48904075 450.41378784 412.16627502 C453.44803333 419.05293343 456.61842247 425.87382149 459.8125 432.6875 C460.24227142 433.60557938 460.24227142 433.60557938 460.6807251 434.54220581 C465.7947933 445.46515158 470.9388521 456.37409032 476.08001709 467.28430176 C481.27024311 478.29879864 486.42111669 489.33070699 491.53027344 500.38305664 C493.92362117 505.554858 496.33288066 510.71673026 498.8046875 515.8515625 C499.23144775 516.73980713 499.65820801 517.62805176 500.09790039 518.54321289 C500.88091884 520.16732693 501.66880718 521.78910647 502.46264648 523.40795898 C505 528.67050628 505 528.67050628 505 532 C506.32 532 507.64 532 509 532 C508.8697644 531.20961838 508.73952881 530.41923676 508.60534668 529.60490417 C507.36112719 521.82864 506.44598585 514.08367238 505.78125 506.23828125 C505.67784302 505.04994186 505.57443604 503.86160248 505.46789551 502.63725281 C505.25069588 500.12725035 505.03568046 497.61705801 504.82275391 495.10668945 C504.50694027 491.39408751 504.18175522 487.68239739 503.85546875 483.97070312 C501.04697644 451.58047548 499.698762 419.45982066 499.76786876 386.95391226 C499.77666882 381.73837438 499.77357166 376.52283999 499.77206421 371.30729675 C499.7710256 362.31369188 499.77719351 353.32011647 499.78853989 344.32651901 C499.80493311 331.32397997 499.81001687 318.32145488 499.81251587 305.31890662 C499.81687154 284.2129219 499.83012227 263.10695282 499.84912109 242.00097656 C499.86753541 221.52278723 499.88164161 201.0446022 499.89013672 180.56640625 C499.89067271 179.28704437 499.89120871 178.00768249 499.89176095 176.68955207 C499.89592084 166.6811343 499.89983432 156.67271643 499.90367007 146.66429853 C499.9224694 97.77618466 499.96272194 48.88811002 500 0 C567.32 0 634.64 0 704 0 C704 274.89 704 549.78 704 833 C636.02 833 568.04 833 498 833 C488.32211039 817.05994652 478.65461988 801.13272834 469.1796875 785.07421875 C464.54817432 777.23002656 459.90033879 769.39554267 455.25 761.5625 C454.84170959 760.87466431 454.43341919 760.18682861 454.01275635 759.47814941 C448.90985233 750.88252904 443.78947567 742.29793497 438.63574219 733.73266602 C433.46854687 725.13521508 428.35794138 716.50419896 423.24072266 707.87695312 C418.51267064 699.90654496 413.7780371 691.94058966 409 684 C403.86040924 675.45844166 398.77246424 666.88663648 393.6875 658.3125 C387.98279376 648.69350141 382.26309217 639.08418738 376.5 629.5 C370.31826821 619.21960293 364.18837668 608.90907839 358.06933594 598.59130859 C352.94863644 589.95747679 347.81148759 581.33428715 342.63598633 572.7331543 C337.46882939 564.13546802 332.35803434 555.50435569 327.24072266 546.87695312 C322.51267064 538.90654496 317.7780371 530.94058966 313 523 C307.86040866 514.4584407 302.77256175 505.88657948 297.6875 497.3125 C291.83477578 487.44485864 285.96838622 477.58595143 280.0625 467.75 C279.45535156 466.7384082 278.84820313 465.72681641 278.22265625 464.68457031 C275.40898344 459.99971314 272.58914496 455.31873771 269.7578125 450.64453125 C263.2548831 439.89341598 256.99002576 429.04524815 251 418 C250.60635254 417.28118652 250.21270508 416.56237305 249.80712891 415.82177734 C243.55796642 404.38414867 237.98399964 392.68339427 232.54338074 380.84259033 C228.10723994 371.19097281 223.55907244 361.59404994 219 352 C211.57886066 336.37344494 204.2476541 320.70779902 197 305 C197.4972792 315.14540804 198.24448077 325.25928597 199.12109375 335.37890625 C199.22636383 336.60040375 199.33163391 337.82190125 199.44009399 339.08041382 C199.87810533 344.14785112 200.31782401 349.21510574 200.76782227 354.28149414 C203.92668486 389.97452461 205.31190633 425.56199023 205.23213124 461.38979363 C205.22328369 466.40481501 205.22643151 471.41983322 205.22793579 476.43486023 C205.22897155 485.0714952 205.22283453 493.70809935 205.21146011 502.34472656 C205.19502667 514.83098423 205.18997914 527.31722739 205.18748413 539.80349469 C205.18313458 560.07424574 205.16990093 580.34498045 205.15087891 600.61572266 C205.13244842 620.27685467 205.11835027 639.93798218 205.10986328 659.59912109 C205.10932729 660.82859494 205.10879129 662.05806879 205.10823905 663.32479942 C205.10407886 672.94375666 205.10016548 682.562714 205.09632993 692.18167138 C205.07754997 739.12112926 205.037293 786.06054612 205 833 C137.35 833 69.7 833 0 833 C0 558.11 0 283.22 0 0 Z",
+    fill: "#2A2928",
+    tx: 2399,
+    ty: 0
+  },
+  {
+    d: "M0 0 C1.29715294 0.00436926 1.29715294 0.00436926 2.620511 0.00882679 C3.5319976 0.00797237 4.4434842 0.00711794 5.38259161 0.00623763 C8.46126144 0.00458003 11.53987773 0.01010875 14.61854261 0.01555592 C16.8157065 0.01583776 19.01287048 0.01568012 21.21003431 0.01511341 C27.19532958 0.0148253 33.180605 0.02072418 39.16589564 0.02768737 C45.41328879 0.0339187 51.66068235 0.03452453 57.90807813 0.03571278 C68.40059952 0.03847247 78.89311473 0.04472796 89.38563246 0.05364186 C100.19487687 0.0628153 111.00411931 0.06989646 121.81336683 0.07414967 C122.81212277 0.07454375 122.81212277 0.07454375 123.83105559 0.0749458 C127.17123283 0.0762508 130.51141009 0.07751226 133.85158736 0.0787577 C161.57916804 0.08922358 189.30674055 0.10682429 217.0343141 0.12908131 C217.3725048 1.14383754 217.71069551 2.15859377 218.05913442 3.20410019 C219.33790691 7.04106359 220.61675394 10.87800214 221.89562124 14.71493393 C222.44461403 16.36208694 222.99358774 18.00924631 223.54254049 19.65641266 C226.98076868 29.97297591 230.42272869 40.28827661 233.8702516 50.60173756 C235.00974454 54.01305776 236.14902719 57.42444809 237.28822035 60.83586842 C238.03149013 63.06066005 238.77529919 65.2852716 239.51966566 67.50969654 C244.96586023 83.78752873 250.31253121 100.09577506 255.61737531 116.42010266 C260.13501477 130.32009782 264.68197669 144.21008219 269.2608766 158.09001881 C269.71032573 159.45244615 269.71032573 159.45244615 270.16885465 160.84239727 C271.70077152 165.48539409 273.23337021 170.12816549 274.76636976 174.77080494 C278.0533316 184.72539758 281.33680112 194.68114254 284.6202516 204.63689381 C284.94495435 205.6213599 285.26965711 206.605826 285.60419935 207.6201244 C291.18247426 224.53382514 296.74177056 241.45363804 302.2843141 258.37908131 C309.82556434 281.40693683 317.39357445 304.42587685 324.9718141 327.44158131 C332.83839976 351.33335344 340.69674594 375.22777396 348.5343141 399.12908131 C356.31043112 422.84254087 364.10549056 446.54972554 371.9093141 470.25408131 C374.1216228 476.97411064 376.33389743 483.69415118 378.54603285 490.41423756 C378.95496621 491.6565064 378.95496621 491.6565064 379.37216085 492.92387158 C385.1613984 510.51113065 390.94300169 528.10089436 396.7218141 545.69158131 C396.95644739 546.40579369 397.19108068 547.12000607 397.43282408 547.85586125 C400.02607249 555.74961195 402.6191126 563.64343106 405.21204847 571.53728443 C409.72544737 585.27769888 414.23982783 599.01779085 418.75431913 612.75784642 C419.47130451 614.94003035 420.18828043 617.12221739 420.90525526 619.3044048 C427.5260476 639.45534954 434.14919741 659.60551825 440.77422708 679.75507027 C442.52533573 685.08095891 444.27632019 690.40688838 446.02723402 695.73284107 C446.77509357 698.00767319 447.52295433 700.2825049 448.27081579 702.55733639 C448.76924227 704.07344267 449.26766681 705.58954959 449.76608938 707.10565716 C452.55478014 715.5882678 455.34388839 724.07074085 458.13392347 732.55290943 C464.17091306 750.90662563 470.20400082 769.26161129 476.22655481 787.62007004 C477.54846638 791.64935267 478.87181444 795.67816091 480.19593519 799.70671803 C481.70119036 804.28741087 483.20234329 808.86942025 484.69898695 813.45293385 C485.20601269 815.00364298 485.71450823 816.55387247 486.22462171 818.10356861 C486.89317856 820.13549287 487.55637111 822.16908157 488.21790785 824.20330006 C488.57425306 825.29215504 488.93059828 826.38101002 489.29774183 827.50286061 C490.0343141 830.12908131 490.0343141 830.12908131 490.0343141 833.12908131 C421.3943141 833.12908131 352.7543141 833.12908131 282.0343141 833.12908131 C274.0068849 807.90001813 274.0068849 807.90001813 270.9327516 797.07439381 C270.38733604 795.1707523 269.84191695 793.26711179 269.29637045 791.36350781 C268.7243977 789.36568637 268.15391509 787.36744512 267.58387464 785.36907154 C265.7458629 778.92674754 263.89725785 772.48745955 262.04880232 766.0481258 C261.61609112 764.54070287 261.18347956 763.03325133 260.75096601 761.52577168 C255.62860321 743.67470139 250.4355837 725.84432752 245.23134321 708.01698261 C244.53775117 705.64085613 243.84443643 703.2646489 243.15119642 700.88841969 C242.05672536 697.13710687 240.96173879 693.38594497 239.86624998 689.63492924 C239.4648314 688.26043964 239.06349411 686.88592629 238.6622476 685.51138645 C238.10892556 683.61625932 237.55502804 681.72130024 237.00111097 679.82634693 C236.66651869 678.67883961 236.3319264 677.53133229 235.98719496 676.34905201 C234.88330112 672.61877895 233.72706051 668.90607828 232.54224867 665.20073658 C232.0343141 663.12908131 232.0343141 663.12908131 232.0343141 659.12908131 C147.2243141 659.12908131 62.4143141 659.12908131 -24.9656859 659.12908131 C-25.6256859 662.09908131 -26.2856859 665.06908131 -26.9656859 668.12908131 C-27.55721506 670.19695193 -28.17827611 672.25670798 -28.83482653 674.30486256 C-29.19769762 675.44374424 -29.56056872 676.58262593 -29.9344359 677.75601918 C-30.3263109 678.97225468 -30.7181859 680.18849018 -31.1219359 681.44158131 C-31.54092439 682.75205614 -31.95953425 684.06265207 -32.37779528 685.37335926 C-33.27052574 688.1685509 -34.16560782 690.96297358 -35.06260973 693.75679737 C-36.48421094 698.18486094 -37.9003549 702.61465695 -39.31529528 707.04485279 C-39.55333628 707.79011565 -39.79137728 708.53537852 -40.03663164 709.3032251 C-40.52004116 710.81670157 -41.00343701 712.33018241 -41.48681933 713.84366757 C-42.21861845 716.13435454 -42.95092133 718.42487994 -43.68333727 720.71536976 C-47.93600096 734.01754834 -52.14998608 747.33167858 -56.34926134 760.65080982 C-57.45821538 764.16788834 -58.56812046 767.68466531 -59.67833239 771.20134693 C-62.78019787 781.02752797 -65.8798277 790.854402 -68.9727965 800.68338734 C-70.2033161 804.59179124 -71.4362375 808.49943442 -72.66978747 812.40688282 C-73.23652473 814.20414999 -73.80213997 816.0017714 -74.36656481 817.79976612 C-75.12729535 820.22292443 -75.8917172 822.64488674 -76.65709215 825.06658131 C-76.99004038 826.13222561 -76.99004038 826.13222561 -77.32971483 827.21939808 C-78.85165213 832.01504753 -78.85165213 832.01504753 -79.9656859 833.12908131 C-82.5580897 833.22686673 -85.12383287 833.25902892 -87.71667773 833.24933583 C-88.53832617 833.25019025 -89.35997462 833.25104468 -90.20652151 833.25192499 C-92.98116371 833.25358231 -95.75574647 833.24805433 -98.53038317 833.2426067 C-100.51080104 833.24232486 -102.49121902 833.24248251 -104.47163683 833.2430492 C-109.86604275 833.24333729 -115.26042664 833.23743879 -120.65482742 833.23047525 C-126.28562169 833.22424353 -131.91641642 833.22363806 -137.54721361 833.22244984 C-148.21801615 833.21933598 -158.88880851 833.21112187 -169.55960655 833.20110035 C-181.70450009 833.18994089 -193.8493941 833.18442919 -205.99429148 833.17940491 C-230.98476195 833.1689393 -255.97522336 833.15133881 -280.9656859 833.12908131 C-279.76824698 827.31132914 -278.29859846 821.70179452 -276.39049059 816.07878834 C-276.13928359 815.3263129 -275.88807659 814.57383745 -275.62925726 813.79855973 C-274.80289983 811.32657259 -273.97022383 808.85676335 -273.1375609 806.38689381 C-272.55065227 804.63467504 -271.96419002 802.88230669 -271.37814623 801.12979847 C-270.13799489 797.42366546 -268.89524865 793.71841775 -267.65034777 790.01387745 C-264.73259387 781.33053444 -261.82848025 772.64262675 -258.92368418 763.95494229 C-258.28760951 762.05276598 -257.65137013 760.15064474 -257.01496607 758.24857861 C-252.49842797 744.74959451 -248.02300722 731.23888519 -243.6531859 717.69158131 C-237.46634456 698.52842984 -231.07957277 679.43276457 -224.6987868 660.33357197 C-218.74600704 642.51463897 -212.80671338 624.69299326 -207.0281859 606.81658131 C-200.53951288 586.74364932 -193.8483872 566.7390946 -187.16445452 546.73057514 C-180.74793893 527.52165897 -174.35506022 508.30746133 -168.12584215 489.03679615 C-162.10665643 470.42897759 -155.89662389 451.88511677 -149.69959551 433.33599812 C-143.74654116 415.51625809 -137.80697556 397.69380434 -132.0281859 379.81658131 C-125.79877793 360.54569461 -119.38255024 341.33813548 -112.9656859 322.12908131 C-103.37167378 293.41008771 -103.37167378 293.41008771 -93.9656859 264.62908131 C-87.49844121 244.61823253 -80.82737635 224.67620768 -74.16425234 204.72996861 C-67.74780538 185.52125421 -61.35499467 166.30725855 -55.12584215 147.03679615 C-49.10940805 128.43748402 -42.90241239 109.90203098 -36.70807558 91.36143833 C-29.53397094 69.88730465 -22.41470827 48.3976281 -15.44609362 26.85570484 C-14.28877071 23.27924693 -13.12874374 19.70367832 -11.9656859 16.12908131 C-11.72902209 15.40136524 -11.49235827 14.67364918 -11.24852282 13.92388111 C-10.55624222 11.80098909 -9.85943038 9.6796439 -9.1609984 7.55876881 C-8.76155016 6.34173268 -8.36210192 5.12469654 -7.95054919 3.87078053 C-6.27990576 -0.7800191 -4.72744944 0.01208619 0 0 Z M109.0343141 191.12908131 C108.85481214 191.94731373 108.67531019 192.76554615 108.49036878 193.6085735 C102.43100572 221.1737706 96.17077266 248.69201775 89.7265138 276.16979176 C89.09942205 278.85073205 88.4775703 281.53281038 87.85804456 284.21550709 C80.33518222 316.6867664 70.50176617 348.52399104 60.93665785 380.4366985 C56.74278306 394.42911467 52.58412874 408.43201451 48.42330259 422.4342857 C47.03294376 427.11265788 45.64077994 431.79048678 44.24658674 436.46771771 C43.36670381 439.41985998 42.4876513 442.37224922 41.60868543 445.32466465 C41.03049087 447.26579663 40.45126709 449.20662195 39.87196058 451.14742237 C35.51577924 465.78622054 31.29296952 480.46037931 27.0343141 495.12908131 C80.8243141 495.12908131 134.6143141 495.12908131 190.0343141 495.12908131 C187.47096432 484.87568222 184.85527092 474.69135767 181.9718141 464.53142506 C181.5842052 463.15933592 181.19680645 461.78718741 180.80959791 460.41498524 C179.98448657 457.49234063 179.15796716 454.57009911 178.33048719 451.64812428 C176.99986522 446.94775764 175.67594382 442.24551573 174.35242933 437.54314381 C170.15332398 422.63264589 165.93026495 407.73001456 161.62151808 392.85080105 C148.67878354 348.11678188 137.49899868 303.05033494 126.82558531 257.72517067 C124.7649679 248.97748186 122.68382693 240.23471804 120.60072035 231.49236256 C117.39712721 218.04142452 114.20824775 204.58705152 111.0343141 191.12908131 C110.3743141 191.12908131 109.7143141 191.12908131 109.0343141 191.12908131 Z",
+    fill: "#2A2928",
+    tx: 3478.965685904026,
+    ty: -0.12908130884170532
+  },
+  {
+    d: "M0 0 C73.59 0 147.18 0 223 0 C225.67180939 6.67952347 228.17905488 13.26981898 230.41308594 20.08813477 C230.72934433 21.04476517 231.04560272 22.00139557 231.3714447 22.98701477 C232.41212051 26.13748716 233.44829194 29.28942077 234.484375 32.44140625 C235.22478203 34.68635819 235.96544916 36.93122437 236.70635986 39.17601013 C238.66265177 45.10576611 240.6150393 51.0368008 242.56671143 56.96807861 C244.11080302 61.65849477 245.65768833 66.34798695 247.20473862 71.0374279 C255.25821099 95.44991167 263.27481956 119.87419938 271.2454071 144.31386757 C277.6093501 163.82622061 284.02322599 183.3218493 290.45541382 202.8117981 C293.59863598 212.33609289 296.73882817 221.861387 299.87890625 231.38671875 C300.1898353 232.32986372 300.50076435 233.27300869 300.82111549 234.24473381 C306.29348257 250.84513564 311.74736494 267.45150781 317.1875 284.0625 C324.74985803 307.15276336 332.33870166 330.23420791 339.9375 353.3125 C347.80406483 377.20427901 355.66243184 401.09869262 363.5 425 C371.27611702 448.71345956 379.07117646 472.42064423 386.875 496.125 C389.0873087 502.84502933 391.29958334 509.56506987 393.51171875 516.28515625 C393.92065211 517.52742509 393.92065211 517.52742509 394.33784676 518.79479027 C400.1270843 536.38204934 405.9086876 553.97181305 411.6875 571.5625 C411.92213329 572.27671238 412.15676659 572.99092476 412.39850998 573.72677994 C414.99175839 581.62053064 417.58479851 589.51434975 420.17773438 597.40820312 C424.69113327 611.14861757 429.20551374 624.88870954 433.72000504 638.62876511 C434.43699041 640.81094904 435.15396633 642.99313608 435.87094116 645.17532349 C443.74089809 669.12820692 451.61445389 693.07990619 459.48983765 717.03100586 C464.88639114 733.44333724 470.28187911 749.85601707 475.67356873 766.26994705 C476.47803602 768.71898351 477.28253249 771.16801039 478.08703613 773.61703491 C480.38259113 780.60510684 482.67804485 787.59321191 484.97286606 794.58152485 C485.90405749 797.41706953 486.83546116 800.25254446 487.76691437 803.08800316 C488.39571906 805.00239946 489.02425095 806.91688535 489.652771 808.83137512 C490.03644836 809.99924057 490.42012573 811.16710602 490.81542969 812.37036133 C491.17809937 813.47546051 491.54076904 814.58055969 491.91442871 815.71914673 C492.65865133 817.96836356 493.41180072 820.21464064 494.17248535 822.45834351 C494.53998901 823.54289825 494.90749268 824.627453 495.28613281 825.74487305 C495.61607239 826.709832 495.94601196 827.67479095 496.28594971 828.66899109 C497 831 497 831 497 833 C428.03 833 359.06 833 288 833 C280.41 806.93 272.82 780.86 265 754 C262.47730469 745.35039063 259.95460938 736.70078125 257.35546875 727.7890625 C254.18945312 716.92578125 254.18945312 716.92578125 252.69360352 711.79150391 C251.65324239 708.22146023 250.61138068 704.65185823 249.56860352 701.08251953 C248.24281241 696.54420609 246.9197969 692.00509198 245.59871864 687.46540451 C245.11294456 685.79789561 244.62619861 684.13066944 244.13835716 682.46376419 C243.47523592 680.19747477 242.81569655 677.93017132 242.15698242 675.66259766 C241.96653854 675.01490417 241.77609467 674.36721069 241.57987976 673.69989014 C240.16739682 668.81670094 239.10925142 663.99163138 238 659 C153.52 659.33 69.04 659.66 -18 660 C-39.83900685 728.53114347 -39.83900685 728.53114347 -61.41796875 797.14453125 C-61.7709906 798.276026 -62.12401245 799.40752075 -62.48773193 800.57330322 C-64.15997858 805.93483628 -65.82979708 811.29710762 -67.49560547 816.66064453 C-68.08168473 818.54330081 -68.66778378 820.42595092 -69.25390625 822.30859375 C-69.51962936 823.1670137 -69.78535248 824.02543365 -70.05912781 824.90986633 C-71.88692887 830.77385774 -71.88692887 830.77385774 -73 833 C-139.66 833 -206.32 833 -275 833 C-260.08542661 785.96173006 -260.08542661 785.96173006 -254.44140625 769.1640625 C-253.79817121 767.24069951 -253.15527411 765.31722348 -252.51268005 763.39364624 C-250.86210421 758.45483632 -249.20815077 753.51716616 -247.55297852 748.57989502 C-244.59494175 739.75518256 -241.64198452 730.92877122 -238.69140625 722.1015625 C-238.3692728 721.13817711 -238.04713936 720.17479172 -237.71524429 719.18221283 C-232.6938483 704.15827286 -227.75838676 689.10778302 -222.86940193 674.04028702 C-217.63509932 657.90983536 -212.3023215 641.81416281 -206.91726685 625.73348999 C-204.42791577 618.29932775 -201.94557005 610.86282535 -199.46484375 603.42578125 C-199.0999072 602.33179488 -199.0999072 602.33179488 -198.72759819 601.21570778 C-194.78427997 589.39063789 -190.89653977 577.54845847 -187.0625 565.6875 C-180.57382698 545.61456801 -173.8827013 525.61001329 -167.19876862 505.60149384 C-160.78225302 486.39257766 -154.38937431 467.17838002 -148.16015625 447.90771484 C-142.14097052 429.29989628 -135.93093798 410.75603546 -129.73390961 392.20691681 C-123.78085526 374.38717678 -117.84128966 356.56472303 -112.0625 338.6875 C-105.83309202 319.4166133 -99.41686434 300.20905417 -93 281 C-83.40598788 252.28100641 -83.40598788 252.28100641 -74 223.5 C-67.53275531 203.48915122 -60.86169045 183.54712637 -54.19856644 163.6008873 C-48.04909841 145.19141931 -41.90773123 126.7810824 -35.9375 108.3125 C-27.0134877 80.70817365 -17.76546177 53.20996173 -8.5703125 25.69506836 C-5.70983088 17.13128416 -2.85518397 8.5655519 0 0 Z M115 191 C114.81446564 191.88581253 114.81446564 191.88581253 114.62518311 192.78952026 C108.97805845 219.72020595 103.23999478 246.61834904 96.8125 273.375 C96.58518188 274.32646912 96.35786377 275.27793823 96.12365723 276.25823975 C89.11989686 305.49770153 81.153093 334.42864797 72.49794769 363.21747208 C71.31703711 367.1498821 70.14240521 371.08416704 68.96728516 375.01831055 C67.4924523 379.95460501 66.0170956 384.89073998 64.53912354 389.82609558 C60.94955776 401.81312151 57.37787321 413.8053784 53.81640625 425.80078125 C53.56502459 426.64733654 53.31364292 427.49389183 53.05464363 428.36610031 C51.56849971 433.37087872 50.08266774 438.37574971 48.59692001 443.38064575 C48.35868641 444.18315765 48.1204528 444.98566956 47.875 445.8125 C47.63829716 446.60985565 47.40159431 447.4072113 47.15771866 448.22872925 C45.79273631 452.82647497 44.42711379 457.42402967 43.060606 462.02132225 C42.64936276 463.40526542 42.23834722 464.78927629 41.82759285 466.17336464 C41.2604881 468.08425717 40.69251162 469.99489093 40.12451172 471.90551758 C39.77338318 473.08683258 39.42225464 474.26814758 39.06048584 475.48526001 C37.65818914 480.13285462 36.1956176 484.7609749 34.7192688 489.38554382 C33.86737147 492.03015694 33.86737147 492.03015694 34 495 C87.46 495 140.92 495 196 495 C194.46688841 486.29759829 194.46688841 486.29759829 192.37792969 477.83862305 C192.0678447 476.746772 191.7577597 475.65492096 191.4382782 474.52998352 C191.10286514 473.36895615 190.76745209 472.20792877 190.421875 471.01171875 C189.87014325 469.07695528 189.31841381 467.14219115 188.76676464 465.20740414 C188.17521466 463.13631065 187.58112565 461.06596035 186.98635864 458.99578857 C185.72385657 454.60012669 184.47047701 450.20189376 183.21850586 445.80322266 C181.42203473 439.49393143 179.62327662 433.18529886 177.82177734 426.87744141 C177.59067922 426.06825886 177.35958109 425.25907631 177.12147999 424.42537308 C175.93989839 420.28874514 174.75769566 416.15229548 173.57476807 412.01605225 C151.73401927 335.64349314 151.73401927 335.64349314 144.22558594 303.69262695 C143.68892666 301.41391559 143.15218142 299.13522446 142.61535645 296.85655212 C142.34568558 295.71138563 142.07601471 294.56621914 141.798172 293.38635063 C140.57662255 288.20376497 139.3497166 283.0224529 138.12207031 277.84130859 C137.88553395 276.84282143 137.64899759 275.84433426 137.40529346 274.8155899 C136.14869405 269.51187333 134.89132441 264.20833966 133.6335907 258.90489197 C133.09807999 256.64664021 132.56258304 254.38838518 132.02709961 252.13012695 C131.62900353 250.45135357 131.62900353 250.45135357 131.2228651 248.73866558 C129.62089911 241.98062971 128.02343613 235.22154857 126.42996025 228.46150589 C125.42853477 224.21401425 124.42529167 219.96695301 123.42182159 215.719944 C122.94702 213.70822888 122.47310087 211.69630527 122.00008392 209.68416977 C121.3470965 206.90683399 120.69110714 204.13022361 120.03442383 201.35375977 C119.74545022 200.11930886 119.74545022 200.11930886 119.45063877 198.85991955 C118.53194859 194.8250187 118.53194859 194.8250187 117 191 C116.34 191 115.68 191 115 191 Z",
+    fill: "#2A2928",
+    tx: 1171,
+    ty: 0
+  },
+  {
+    d: "M0 0 C168.3 0 336.6 0 510 0 C510 58.08 510 116.16 510 176 C409.02 176 308.04 176 204 176 C204 233.09 204 290.18 204 349 C287.82 349 371.64 349 458 349 C458 407.08 458 465.16 458 525 C374.18 525 290.36 525 204 525 C204 626.64 204 728.28 204 833 C136.68 833 69.36 833 0 833 C0 558.11 0 283.22 0 0 Z",
+    fill: "#2A2928",
+    tx: 1767,
+    ty: 0
+  },
+  {
+    d: "M0 0 C46.2 0 92.4 0 140 0 C140 274.89 140 549.78 140 833 C93.8 833 47.6 833 0 833 C0 558.11 0 283.22 0 0 Z",
+    fill: "#009FE2",
+    tx: 0,
+    ty: 0
+  },
+  {
+    d: "M0 0 C46.53 0 93.06 0 141 0 C141 70.62 141 141.24 141 214 C94.47 214 47.94 214 0 214 C0 143.38 0 72.76 0 0 Z",
+    fill: "#009FE2",
+    tx: 0,
+    ty: 1013
+  },
+  {
+    d: "M0 0 C4.71915548 4.44454945 8.57071108 9.08987747 11.8125 14.70703125 C12.34617187 14.06636719 12.87984375 13.42570312 13.4296875 12.765625 C24.26297181 0.189269 36.64455195 -7.15080001 53.29296875 -9.078125 C67.88979007 -9.96916293 80.18744037 -6.72618312 91.78515625 2.23046875 C100.91208768 10.45473663 105.19733207 23.24926628 105.97906876 35.26790619 C106.23689347 42.7104893 106.15671841 50.15602696 106.10546875 57.6015625 C106.09986459 60.00436639 106.09559837 62.40717374 106.09260559 64.8099823 C106.08122141 71.09487587 106.05181014 77.37955721 106.01849365 83.66436768 C105.98221896 91.22614406 105.96860101 98.78799191 105.95113373 106.34983063 C105.9221686 117.80237786 105.86463613 129.2544606 105.8125 140.70703125 C89.6425 140.70703125 73.4725 140.70703125 56.8125 140.70703125 C56.76351562 134.31457031 56.71453125 127.92210937 56.6640625 121.3359375 C56.62865838 117.27537523 56.59268818 113.21483365 56.5546875 109.15429688 C56.49448443 102.71560703 56.43632682 96.276946 56.390625 89.83813477 C56.35362925 84.64442646 56.30723105 79.45087795 56.25443649 74.25730705 C56.23596827 72.28031162 56.22083267 70.30328203 56.20915604 68.32623482 C56.19216339 65.54748452 56.16309808 62.76909418 56.13134766 59.99047852 C56.12918747 59.18126953 56.12702728 58.37206055 56.12480164 57.53833008 C56.03304526 51.21235497 55.51546349 44.74274878 52.375 39.14453125 C47.98263507 36.68052166 43.70564309 36.987642 38.8125 37.70703125 C32.78264262 39.42368593 28.79413563 42.043319 25.375 47.33203125 C20.5326952 56.49684542 18.7352371 66.62442371 18.60717773 76.90576172 C18.59727814 77.59914139 18.58737854 78.29252106 18.57717896 79.00691223 C18.54580674 81.27931402 18.52090353 83.55173666 18.49609375 85.82421875 C18.4755032 87.40748613 18.4545062 88.99074828 18.43312073 90.57400513 C18.37811691 94.72660054 18.32861265 98.87924376 18.28027344 103.03192139 C18.22103138 108.02222891 18.15492358 113.01244968 18.08997345 118.00268555 C17.99223711 125.57074748 17.90319447 133.1388669 17.8125 140.70703125 C1.3125 140.70703125 -15.1875 140.70703125 -32.1875 140.70703125 C-32.22488281 133.91882812 -32.26226563 127.130625 -32.30078125 120.13671875 C-32.33105953 115.83461008 -32.36220651 111.53254286 -32.39648438 107.23046875 C-32.45080103 100.40301603 -32.50191151 93.57564529 -32.53393555 86.74804688 C-32.55995723 81.24307773 -32.60035206 75.73838401 -32.65068626 70.23358536 C-32.66736257 68.13409986 -32.67887208 66.03456671 -32.68511391 63.93502426 C-32.69474649 60.99268516 -32.72279635 58.05105192 -32.75512695 55.10888672 C-32.75369186 54.24213821 -32.75225677 53.37538971 -32.7507782 52.4823761 C-32.84339406 46.51691003 -33.80403572 42.09049553 -38.1875 37.70703125 C-45.52450575 36.73628895 -52.15931059 37.21047971 -58.1875 41.70703125 C-66.6474801 49.7824668 -69.11571365 62.12738054 -69.46358967 73.43887138 C-69.53952738 77.17659197 -69.57409127 80.9139986 -69.6015625 84.65234375 C-69.62030572 86.27473907 -69.6398814 87.89712497 -69.6602478 89.51950073 C-69.71124229 93.75751144 -69.75104132 97.99555363 -69.78839111 102.23370361 C-69.83573289 107.33594841 -69.89718862 112.43804097 -69.95623779 117.54016113 C-70.04405086 125.2623886 -70.11410014 132.98459282 -70.1875 140.70703125 C-86.6875 140.70703125 -103.1875 140.70703125 -120.1875 140.70703125 C-120.1875 92.52703125 -120.1875 44.34703125 -120.1875 -5.29296875 C-104.3475 -5.29296875 -88.5075 -5.29296875 -72.1875 -5.29296875 C-72.1875 1.30703125 -72.1875 7.90703125 -72.1875 14.70703125 C-70.90875 13.03640625 -69.63 11.36578125 -68.3125 9.64453125 C-59.40672263 -1.21549193 -48.45565066 -7.24631308 -34.58203125 -9.0390625 C-22.34522595 -9.95435864 -9.69886183 -7.98135505 0 0 Z",
+    fill: "#2A2928",
+    tx: 797.1875,
+    ty: 1086.29296875
+  },
+  {
+    d: "M0 0 C0.33 -2.97 0.66 -5.94 1 -9 C16.51 -9 32.02 -9 48 -9 C48.06793557 9.10779147 48.12310834 27.21547277 48.15543652 45.32335663 C48.17085149 53.73270762 48.1918372 62.14197332 48.22631836 70.55126953 C48.25638634 77.88782612 48.27561393 85.2243209 48.28226548 92.5609374 C48.28614854 96.43926754 48.29515961 100.31742094 48.31719017 104.19569397 C48.44829047 128.23064189 48.55490026 150.16091111 33 170 C31.83984375 171.48886719 31.83984375 171.48886719 30.65625 173.0078125 C18.24056963 187.75026253 -3.89606958 194.38910491 -22.2421875 196.6875 C-44.32706869 198.52408056 -69.57761585 196.52663748 -89 185 C-90.72124861 180.60666317 -88.8739805 177.12158222 -87.25390625 172.953125 C-86.96394272 172.18192322 -86.67397919 171.41072144 -86.37522888 170.6161499 C-85.44784304 168.15676657 -84.50541973 165.70346417 -83.5625 163.25 C-82.93064088 161.58240972 -82.29976943 159.91444484 -81.66992188 158.24609375 C-80.12470325 154.15962944 -78.56597466 150.07855301 -77 146 C-76.43369873 146.19190918 -75.86739746 146.38381836 -75.28393555 146.58154297 C-70.48590568 148.19610536 -65.67952782 149.72813552 -60.8125 151.125 C-59.66394531 151.45757813 -58.51539063 151.79015625 -57.33203125 152.1328125 C-50.41446609 153.93316357 -43.86565045 154.21336859 -36.75 154.25 C-35.76386719 154.270625 -34.77773437 154.29125 -33.76171875 154.3125 C-25.0114365 154.35861479 -16.55177799 153.02337254 -9.46875 147.52734375 C-4.06961298 141.91281563 -2.84670708 134.79244018 -2.9375 127.3125 C-2.94201172 126.61060547 -2.94652344 125.90871094 -2.95117188 125.18554688 C-2.96293073 123.45699462 -2.98086546 121.72848635 -3 120 C-3.94875 120.886875 -4.8975 121.77375 -5.875 122.6875 C-17.75001395 132.81478004 -31.541128 133.86941227 -46.515625 133.19970703 C-61.58002168 131.98875219 -73.48539675 125.47902084 -84 115 C-84.94166016 114.09314453 -84.94166016 114.09314453 -85.90234375 113.16796875 C-101.55378083 96.8776975 -104.43189747 74.7828146 -104.21484375 53.23828125 C-103.75949411 34.29177646 -96.08379266 16.96390735 -83.23046875 3.06640625 C-61.96608682 -16.63387053 -22.21193317 -19.99073985 0 0 Z M-48.4921875 36.953125 C-55.09832871 45.92104726 -55.09787021 56.28841365 -54 67 C-52.44355736 75.74526211 -48.73835972 82.19326956 -42 88 C-35.54008108 91.9003284 -27.21673648 92.90540321 -19.8125 91.375 C-13.43795366 89.42467679 -7.46258092 85.7709682 -4 80 C0.78917276 70.06920455 0.57574738 55.88187614 -2.0625 45.3125 C-4.32793879 39.33048882 -7.86148875 34.74965824 -13.48046875 31.6171875 C-25.23825639 26.7647672 -39.61127214 26.9569319 -48.4921875 36.953125 Z",
+    fill: "#2A2928",
+    tx: 1665,
+    ty: 1090
+  },
+  {
+    d: "M0 0 C16.17 0 32.34 0 49 0 C49 66.99 49 133.98 49 203 C33.49 203 17.98 203 2 203 C2 197.72 2 192.44 2 187 C1.01 188.19625 0.02 189.3925 -1 190.625 C-9.58662488 200.36453844 -20.09651848 205.50177283 -33 207 C-52.0329487 208.15205742 -68.50378063 203.66072685 -83 191 C-99.71089661 175.45160055 -104.69231912 154.1978682 -106.18359375 132.3046875 C-106.25448845 129.84422441 -106.16424899 127.45659366 -106 125 C-105.92007813 123.7625 -105.84015625 122.525 -105.7578125 121.25 C-104.07989006 100.88102405 -96.90083257 83.32955465 -82 69 C-67.52117515 56.75529649 -51.32957797 51.99534131 -32.484375 53.24609375 C-22.35612463 54.11274442 -12.76602903 55.49415761 -4.34643555 61.58081055 C-3.71891891 62.03320602 -3.09140228 62.4856015 -2.44487 62.95170593 C-1.9680629 63.29764297 -1.4912558 63.64358002 -1 64 C-1.00222061 63.21295181 -1.00444122 62.42590363 -1.00672913 61.61500549 C-1.02673113 54.2130967 -1.04197366 46.81120092 -1.05181217 39.40927219 C-1.0570402 35.60348423 -1.06413638 31.79771852 -1.07543945 27.99194336 C-1.0862712 24.32207456 -1.09227744 20.65222722 -1.09487724 16.98234367 C-1.09673097 15.57925008 -1.1003506 14.17615771 -1.10573006 12.7730732 C-1.11294419 10.8143032 -1.11340809 8.8555118 -1.11352539 6.89672852 C-1.115746 5.77976089 -1.11796661 4.66279327 -1.12025452 3.51197815 C-1 1 -1 1 0 0 Z M-48.46484375 105.09375 C-54.85076227 113.02333839 -57.0787884 123.96555548 -56 134 C-54.34237695 145.72872778 -51.09186805 154.40072171 -41.64453125 161.8515625 C-35.79601823 165.93579724 -28.42383707 166.63585642 -21.5 165.4375 C-13.19602728 163.23470095 -7.54722324 158.43056491 -3.1484375 151.1640625 C2.25594445 140.98029515 2.45371744 128.23492078 -0.625 117.3125 C-3.56292321 108.73499693 -7.16424646 102.42149314 -15.16796875 97.875 C-27.04673633 92.20155877 -39.92573048 95.91274439 -48.46484375 105.09375 Z",
+    fill: "#2A2928",
+    tx: 333,
+    ty: 1024
+  },
+  {
+    d: "M0 0 C16.5 0 33 0 50 0 C50 22.44 50 44.88 50 68 C52.31 66.02 54.62 64.04 57 62 C71.94276579 52.53154935 89.07351815 51.80795194 106 55 C123.5040153 59.59013701 135.76857417 70.88421501 145 86 C151.20806076 96.99442822 154.56576183 110.40709305 155 123 C155.03996094 124.13824219 155.07992188 125.27648438 155.12109375 126.44921875 C155.52859375 149.77260089 149.81335987 171.3855587 133.49853516 188.51318359 C120.69979333 201.21183751 104.29332954 206.87538433 86.4375 207.375 C71.42542549 206.9334684 57.94423033 202.44676532 47 192 C46.67 195.63 46.34 199.26 46 203 C30.82 203 15.64 203 0 203 C0 136.01 0 69.02 0 0 Z M61 100 C60.113125 100.5775 59.22625 101.155 58.3125 101.75 C50.3783142 109.46974834 47.99661655 119.87296137 47.6875 130.75 C48.14965992 141.16785478 51.20408235 152.6254833 59 160 C66.53173061 164.78919827 73.64358612 166.9110108 82.5 165.4375 C90.80397272 163.23470095 96.45277676 158.43056491 100.8515625 151.1640625 C106.42844247 140.65524787 106.35479705 127.23507554 103 116 C99.83479939 107.75316872 95.42803365 101.85977173 88 97.0625 C79.37422678 93.93296777 68.47439995 94.6318524 61 100 Z",
+    fill: "#2A2928",
+    tx: 1187,
+    ty: 1024
+  },
+  {
+    d: "M0 0 C0.82628906 0.44085937 1.65257812 0.88171875 2.50390625 1.3359375 C20.57705536 11.57456032 33.25699834 27.04286792 38.9375 47.0625 C44.10612135 68.18196603 40.92229122 89.87724905 29.875 108.5625 C17.61881141 126.98666202 -1.98102531 138.32521489 -23.37109375 142.6875 C-47.2590045 146.59199393 -73.40064224 143.59890531 -93.4609375 129.23828125 C-95.68201671 127.53742159 -97.84416897 125.78237998 -100 124 C-101.5159375 122.8553125 -101.5159375 122.8553125 -103.0625 121.6875 C-116.73409315 109.17944669 -124.38138989 91.81728862 -125.37890625 73.43359375 C-126.07656781 51.0601814 -120.66996096 31.70577194 -105 15 C-78.64171164 -12.08776128 -33.10619769 -17.88676084 0 0 Z M-68 44 C-74.4473533 54.46507241 -76.58443787 64.53365511 -74.5390625 76.75390625 C-71.93411225 86.54545456 -66.88236452 92.94993559 -58.5625 98.58984375 C-50.44507182 103.05690407 -41.04355928 103.35110361 -32.08203125 101.34765625 C-22.87726104 98.02252221 -16.39819338 91.63547724 -12 83 C-7.42295812 72.93050786 -8.52045531 61.21144732 -12 51 C-16.25258861 42.67435159 -22.5186506 36.54504119 -31.25 33.125 C-44.99610426 29.18067111 -58.81945549 32.96552028 -68 44 Z",
+    fill: "#2A2928",
+    tx: 1051,
+    ty: 1087
+  },
+  {
+    d: "M0 0 C0.82628906 0.44085937 1.65257812 0.88171875 2.50390625 1.3359375 C20.57705536 11.57456032 33.25699834 27.04286792 38.9375 47.0625 C44.10612135 68.18196603 40.92229122 89.87724905 29.875 108.5625 C17.61881141 126.98666202 -1.98102531 138.32521489 -23.37109375 142.6875 C-47.2590045 146.59199393 -73.40064224 143.59890531 -93.4609375 129.23828125 C-95.68201671 127.53742159 -97.84416897 125.78237998 -100 124 C-101.5159375 122.8553125 -101.5159375 122.8553125 -103.0625 121.6875 C-116.73409315 109.17944669 -124.38138989 91.81728862 -125.37890625 73.43359375 C-126.07656781 51.0601814 -120.66996096 31.70577194 -105 15 C-78.64171164 -12.08776128 -33.10619769 -17.88676084 0 0 Z M-68 44 C-74.4473533 54.46507241 -76.58443787 64.53365511 -74.5390625 76.75390625 C-71.93411225 86.54545456 -66.88236452 92.94993559 -58.5625 98.58984375 C-50.44507182 103.05690407 -41.04355928 103.35110361 -32.08203125 101.34765625 C-22.87726104 98.02252221 -16.39819338 91.63547724 -12 83 C-7.42295812 72.93050786 -8.52045531 61.21144732 -12 51 C-16.25258861 42.67435159 -22.5186506 36.54504119 -31.25 33.125 C-44.99610426 29.18067111 -58.81945549 32.96552028 -68 44 Z",
+    fill: "#2A2928",
+    tx: 531,
+    ty: 1087
+  },
+  {
+    d: "M0 0 C11.08186919 11.92930624 15.16865095 26.013814 15.10571289 42.00537109 C15.10585892 42.98160431 15.10600494 43.95783752 15.1061554 44.96365356 C15.10546095 48.17761488 15.09769047 51.39151761 15.08984375 54.60546875 C15.08797791 56.83891773 15.08655479 59.07236712 15.08555603 61.30581665 C15.08174394 67.1747959 15.07192483 73.04375028 15.06085205 78.91271973 C15.04880796 85.95958441 15.04422946 93.00645743 15.03839874 100.05332947 C15.02871238 110.75041401 15.00954664 121.44744401 14.9921875 132.14453125 C0.1421875 132.14453125 -14.7078125 132.14453125 -30.0078125 132.14453125 C-30.5028125 124.71953125 -30.5028125 124.71953125 -31.0078125 117.14453125 C-32.1215625 118.34078125 -33.2353125 119.53703125 -34.3828125 120.76953125 C-44.90869556 131.22154846 -58.40247134 135.88286237 -73.0703125 136.39453125 C-86.65553351 136.20817705 -98.64363968 132.32062733 -108.7578125 123.14453125 C-118.35203899 112.99811907 -121.54340375 100.97925606 -121.28125 87.29296875 C-120.81566825 77.23916875 -116.80034884 69.40019507 -110.0078125 62.14453125 C-109.16476562 61.22220703 -109.16476562 61.22220703 -108.3046875 60.28125 C-91.71157866 44.01278894 -62.88116694 40.85259976 -41.00024414 41.04174805 C-39.00266163 41.06919134 -37.00520863 41.10583036 -35.0078125 41.14453125 C-35.69495899 33.78554023 -35.69495899 33.78554023 -39.2578125 27.58203125 C-50.3059518 21.80686753 -62.62850293 23.35055505 -74.2109375 26.72265625 C-79.78796405 28.6632517 -84.86525105 31.5891255 -89.9609375 34.53515625 C-93.0078125 36.14453125 -93.0078125 36.14453125 -96.0078125 36.14453125 C-98.32013131 31.66819232 -100.61657892 27.18420182 -102.89868164 22.69238281 C-103.67724335 21.16543494 -104.46009923 19.64066868 -105.24731445 18.11816406 C-106.37806754 15.9294256 -107.49315021 13.73330843 -108.60546875 11.53515625 C-108.9606105 10.85584045 -109.31575226 10.17652466 -109.68165588 9.47662354 C-112.04694135 4.74939807 -112.04694135 4.74939807 -111.85546875 1.78955078 C-108.03025286 -5.63392407 -92.81242186 -9.7002301 -85.18017578 -12.19433594 C-57.05633212 -20.75349177 -22.64961571 -21.69551102 0 0 Z M-69.8203125 78.70703125 C-72.62926841 82.1073463 -72.36210618 85.96386577 -72.0078125 90.14453125 C-69.98115012 93.84843146 -68.52736734 95.79816136 -65.0078125 98.14453125 C-58.52701719 99.69992213 -52.6591649 99.20292381 -46.83203125 95.91796875 C-40.46040146 91.4302295 -35.74236734 85.87118463 -34.0078125 78.14453125 C-33.96205695 76.74807182 -33.94908137 75.35024492 -33.96484375 73.953125 C-33.97902344 72.69628906 -33.99320313 71.43945312 -34.0078125 70.14453125 C-47.17147627 69.69349201 -59.36206378 69.6912996 -69.8203125 78.70703125 Z",
+    fill: "#2A2928",
+    tx: 1855.0078125,
+    ty: 1094.85546875
+  },
+  {
+    d: "M0 0 C0 16.17 0 32.34 0 49 C-6.27 49 -12.54 49 -19 49 C-29.14959918 51.11914708 -36.99159467 55.39868165 -43 64 C-49.29448411 74.12500897 -49.3216134 84.98087238 -49.4140625 96.53515625 C-49.43280476 98.02446021 -49.45238037 99.51375388 -49.4727478 101.0030365 C-49.52375254 104.89417419 -49.56354611 108.78534619 -49.60089111 112.67663574 C-49.64822473 117.36086672 -49.70968495 122.04493171 -49.76873779 126.72902679 C-49.85656342 133.81928301 -49.92660352 140.90951368 -50 148 C-66.5 148 -83 148 -100 148 C-100 99.82 -100 51.64 -100 2 C-84.16 2 -68.32 2 -52 2 C-52 11.9 -52 21.8 -52 32 C-50.35 28.7 -48.7 25.4 -47 22 C-38.504884 10.41997874 -27.33473396 2.20248429 -13.1875 -0.8125 C-4.05 -1.35 -4.05 -1.35 0 0 Z",
+    fill: "#2A2928",
+    tx: 1547,
+    ty: 1079
+  },
+  {
+    d: "M0 0 C16.5 0 33 0 50 0 C50 48.18 50 96.36 50 146 C33.5 146 17 146 0 146 C0 97.82 0 49.64 0 0 Z",
+    fill: "#2A2928",
+    tx: 1366,
+    ty: 1081
+  },
+  {
+    d: "M0 0 C16.5 0 33 0 50 0 C50 48.18 50 96.36 50 146 C33.5 146 17 146 0 146 C0 97.82 0 49.64 0 0 Z",
+    fill: "#2A2928",
+    tx: 596,
+    ty: 1081
+  },
+  {
+    d: "M0 0 C15.84 0 31.68 0 48 0 C48 12.87 48 25.74 48 39 C32.16 39 16.32 39 0 39 C0 26.13 0 13.26 0 0 Z",
+    fill: "#2A2928",
+    tx: 1367,
+    ty: 1024
+  },
+  {
+    d: "M0 0 C15.84 0 31.68 0 48 0 C48 12.87 48 25.74 48 39 C32.16 39 16.32 39 0 39 C0 26.13 0 13.26 0 0 Z",
+    fill: "#2A2928",
+    tx: 597,
+    ty: 1024
+  }
+];
+
 // server/pdfKit.ts
 function rotate(v, [rx, ry, rz]) {
   const c = (d) => Math.round(Math.cos(d * Math.PI / 180));
@@ -73551,8 +73670,8 @@ function boardBox(p) {
     [0, 0, p.widthMm / 2]
   ];
   for (const h of half3) {
-    const r = rotate(h, p.rotation);
-    for (let i = 0; i < 3; i++) ext[i] += Math.abs(r[i]);
+    const r2 = rotate(h, p.rotation);
+    for (let i = 0; i < 3; i++) ext[i] += Math.abs(r2[i]);
   }
   const [x, y, z] = p.position;
   return {
@@ -73604,7 +73723,7 @@ var Writer = class _Writer {
   }
   width(text, size, bold = false) {
     return runs(text, bold ? this.fonts.bold : this.fonts.regular).reduce(
-      (w, r) => w + r.font.widthOfTextAtSize(r.text, size),
+      (w, r2) => w + r2.font.widthOfTextAtSize(r2.text, size),
       0
     );
   }
@@ -73616,9 +73735,9 @@ var Writer = class _Writer {
     }
     const w = this.width(s, size, o.bold);
     let cx = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x;
-    for (const r of runs(s, o.bold ? this.fonts.bold : this.fonts.regular)) {
-      this.page.drawText(r.text, { x: cx, y, size, font: r.font, color: o.color ?? INK });
-      cx += r.font.widthOfTextAtSize(r.text, size);
+    for (const r2 of runs(s, o.bold ? this.fonts.bold : this.fonts.regular)) {
+      this.page.drawText(r2.text, { x: cx, y, size, font: r2.font, color: o.color ?? INK });
+      cx += r2.font.widthOfTextAtSize(r2.text, size);
     }
   }
   line(x1, y1, x2, y2, color = INK, thickness = 0.6, dash) {
@@ -73668,9 +73787,505 @@ async function loadFonts(doc) {
   const embed = (list) => Promise.all(list.map((b642) => doc.embedFont(Buffer.from(b642, "base64"), { subset: true })));
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
+function drawLogo(w, x, yTop, width, white = false) {
+  const k = width / LOGO_VIEWBOX.width;
+  for (const p of LOGO_PATHS) {
+    const c = white && p.fill !== "#009FE2" ? "#FFFFFF" : p.fill;
+    const n3 = parseInt(c.slice(1), 16);
+    w.page.drawSvgPath(p.d, {
+      x: x + p.tx * k,
+      y: yTop - p.ty * k,
+      scale: k,
+      color: (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
+    });
+  }
+}
+var logoHeight = (width) => width * LOGO_VIEWBOX.height / LOGO_VIEWBOX.width;
+function polygon(w, pts, o) {
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${(-y).toFixed(2)}`).join(" ");
+  w.page.drawSvgPath(`${d} Z`, {
+    x: 0,
+    y: 0,
+    color: o.fill,
+    borderColor: o.stroke,
+    borderWidth: o.stroke ? o.width ?? 0.6 : 0
+  });
+}
+
+// server/pdfPictograms.ts
+var PICTOGRAM_SIZE = 48;
+var PICTOGRAM_LINE = 2;
+var PICTOGRAMS = {
+  castor: [
+    "M11 7H37C37.5523 7 38 7.44772 38 8V11C38 11.5523 37.5523 12 37 12H11C10.4477 12 10 11.5523 10 11V8C10 7.44772 10.4477 7 11 7Z",
+    "M18 12L15 24M30 12L33 24",
+    "M33 32C33 36.9706 28.9706 41 24 41C19.0294 41 15 36.9706 15 32C15 27.0294 19.0294 23 24 23C28.9706 23 33 27.0294 33 32Z",
+    "M26 32C26 33.1046 25.1046 34 24 34C22.8954 34 22 33.1046 22 32C22 30.8954 22.8954 30 24 30C25.1046 30 26 30.8954 26 32Z"
+  ],
+  confirmat: [
+    "M14 5H34C35.1046 5 36 5.89543 36 7V10C36 11.1046 35.1046 12 34 12H14C12.8954 12 12 11.1046 12 10V7C12 5.89543 12.8954 5 14 5Z",
+    "M21 8H27",
+    "M19 12V38L24 44L29 38V12",
+    "M19 17L29 15M19 22L29 20M19 27L29 25M19 32L29 30"
+  ],
+  dowel: [
+    "M23 6H25C27.7614 6 30 8.23858 30 11V37C30 39.7614 27.7614 42 25 42H23C20.2386 42 18 39.7614 18 37V11C18 8.23858 20.2386 6 23 6Z",
+    "M21 12V36M24 10V38M27 12V36"
+  ],
+  foot: [
+    "M20 6H28C29.1046 6 30 6.89543 30 8V28C30 29.1046 29.1046 30 28 30H20C18.8954 30 18 29.1046 18 28V8C18 6.89543 18.8954 6 20 6Z",
+    "M24 30V36",
+    "M21 32H27",
+    "M15 36H33C34.6569 36 36 37.3431 36 39C36 40.6569 34.6569 42 33 42H15C13.3431 42 12 40.6569 12 39C12 37.3431 13.3431 36 15 36Z"
+  ],
+  handle: [
+    "M8 30V24C8 22.6739 8.52678 21.4021 9.46447 20.4645C10.4021 19.5268 11.6739 19 13 19H35C36.3261 19 37.5979 19.5268 38.5355 20.4645C39.4732 21.4021 40 22.6739 40 24V30",
+    "M5 30H13M35 30H43"
+  ],
+  hinge: [
+    "M21 24C21 28.4183 17.4183 32 13 32C8.58172 32 5 28.4183 5 24C5 19.5817 8.58172 16 13 16C17.4183 16 21 19.5817 21 24Z",
+    "M17 24C17 26.2091 15.2091 28 13 28C10.7909 28 9 26.2091 9 24C9 21.7909 10.7909 20 13 20C15.2091 20 17 21.7909 17 24Z",
+    "M23 20H33C34.1046 20 35 20.8954 35 22V26C35 27.1046 34.1046 28 33 28H23C21.8954 28 21 27.1046 21 26V22C21 20.8954 21.8954 20 23 20Z",
+    "M35 13H40C41.1046 13 42 13.8954 42 15V33C42 34.1046 41.1046 35 40 35H35C33.8954 35 33 34.1046 33 33V15C33 13.8954 33.8954 13 35 13Z",
+    "M39 18C39 18.8284 38.3284 19.5 37.5 19.5C36.6716 19.5 36 18.8284 36 18C36 17.1716 36.6716 16.5 37.5 16.5C38.3284 16.5 39 17.1716 39 18Z",
+    "M39 30C39 30.8284 38.3284 31.5 37.5 31.5C36.6716 31.5 36 30.8284 36 30C36 29.1716 36.6716 28.5 37.5 28.5C38.3284 28.5 39 29.1716 39 30Z"
+  ],
+  minifix: [
+    "M36 18C36 24.6274 30.6274 30 24 30C17.3726 30 12 24.6274 12 18C12 11.3726 17.3726 6 24 6C30.6274 6 36 11.3726 36 18Z",
+    "M18 18H30",
+    "M24 30V42",
+    "M22 38H26C26.5523 38 27 38.4477 27 39V43C27 43.5523 26.5523 44 26 44H22C21.4477 44 21 43.5523 21 43V39C21 38.4477 21.4477 38 22 38Z"
+  ],
+  rail: [
+    "M8 20H40C42.2091 20 44 21.7909 44 24C44 26.2091 42.2091 28 40 28H8C5.79086 28 4 26.2091 4 24C4 21.7909 5.79086 20 8 20Z",
+    "M10 20V28M38 20V28"
+  ],
+  rail_holder: [
+    "M36 28C36 34.6274 30.6274 40 24 40C17.3726 40 12 34.6274 12 28C12 21.3726 17.3726 16 24 16C30.6274 16 36 21.3726 36 28Z",
+    "M21.5 32C21.5 32.8284 20.8284 33.5 20 33.5C19.1716 33.5 18.5 32.8284 18.5 32C18.5 31.1716 19.1716 30.5 20 30.5C20.8284 30.5 21.5 31.1716 21.5 32Z",
+    "M29.5 32C29.5 32.8284 28.8284 33.5 28 33.5C27.1716 33.5 26.5 32.8284 26.5 32C26.5 31.1716 27.1716 30.5 28 30.5C28.8284 30.5 29.5 31.1716 29.5 32Z",
+    "M17 22C17 20.1435 17.7375 18.363 19.0503 17.0503C20.363 15.7375 22.1435 15 24 15C25.8565 15 27.637 15.7375 28.9497 17.0503C30.2625 18.363 31 20.1435 31 22V26H17V22Z"
+  ],
+  screw: [
+    "M16 6H32C33.1046 6 34 6.89543 34 8V10C34 11.1046 33.1046 12 32 12H16C14.8954 12 14 11.1046 14 10V8C14 6.89543 14.8954 6 16 6Z",
+    "M20 12V36L24 43L28 36V12",
+    "M20 18L28 15M20 24L28 21M20 30L28 27"
+  ],
+  screwdriver: [
+    "M10 18H18C20.2091 18 22 19.7909 22 22V26C22 28.2091 20.2091 30 18 30H10C7.79086 30 6 28.2091 6 26V22C6 19.7909 7.79086 18 10 18Z",
+    "M22 24H40",
+    "M40 21V27"
+  ],
+  shelf_pin: [
+    "M6 24H24",
+    "M8 24C8 25.1046 7.10457 26 6 26C4.89543 26 4 25.1046 4 24C4 22.8954 4.89543 22 6 22C7.10457 22 8 22.8954 8 24Z",
+    "M24 16V32H40",
+    "M24 16H28"
+  ],
+  slide: [
+    "M5.5 15H42.5C43.3284 15 44 15.6716 44 16.5V21.5C44 22.3284 43.3284 23 42.5 23H5.5C4.67157 23 4 22.3284 4 21.5V16.5C4 15.6716 4.67157 15 5.5 15Z",
+    "M11.5 25H42.5C43.3284 25 44 25.6716 44 26.5V30.5C44 31.3284 43.3284 32 42.5 32H11.5C10.6716 32 10 31.3284 10 30.5V26.5C10 25.6716 10.6716 25 11.5 25Z",
+    "M13.5 19C13.5 19.8284 12.8284 20.5 12 20.5C11.1716 20.5 10.5 19.8284 10.5 19C10.5 18.1716 11.1716 17.5 12 17.5C12.8284 17.5 13.5 18.1716 13.5 19Z",
+    "M37.5 19C37.5 19.8284 36.8284 20.5 36 20.5C35.1716 20.5 34.5 19.8284 34.5 19C34.5 18.1716 35.1716 17.5 36 17.5C36.8284 17.5 37.5 18.1716 37.5 19Z",
+    "M16 28.5H20M26 28.5H30"
+  ],
+  wall_plug: ["M8 20H32L40 24L32 28H8V20Z", "M14 20V28M20 20V28M26 20V28", "M4 24H8"]
+};
 
 // server/assemblyPdf.ts
+var ROLE = {
+  uz: {
+    side: "Yon devor",
+    top: "Yuqori qopqoq",
+    bottom: "Pastki taglik",
+    partition: "Oraliq devor",
+    back: "Orqa devor",
+    plinth: "Tsokol",
+    door: "Eshik",
+    shelf: "Polka",
+    drawer_front: "Tortma oldi",
+    drawer_side: "Tortma yoni",
+    drawer_back: "Tortma orqasi",
+    drawer_bottom: "Tortma tagi",
+    worktop: "Stoleshnitsa",
+    leg: "Oyoq",
+    modesty: "Old to'siq"
+  },
+  ru: {
+    side: "\u0411\u043E\u043A\u043E\u0432\u0438\u043D\u0430",
+    top: "\u041A\u0440\u044B\u0448\u0430",
+    bottom: "\u0414\u043D\u043E",
+    partition: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430",
+    back: "\u0417\u0430\u0434\u043D\u044F\u044F \u0441\u0442\u0435\u043D\u043A\u0430",
+    plinth: "\u0426\u043E\u043A\u043E\u043B\u044C",
+    door: "\u0414\u0432\u0435\u0440\u044C",
+    shelf: "\u041F\u043E\u043B\u043A\u0430",
+    drawer_front: "\u0424\u0430\u0441\u0430\u0434 \u044F\u0449\u0438\u043A\u0430",
+    drawer_side: "\u0411\u043E\u043A \u044F\u0449\u0438\u043A\u0430",
+    drawer_back: "\u0417\u0430\u0434\u043D\u0438\u043A \u044F\u0449\u0438\u043A\u0430",
+    drawer_bottom: "\u0414\u043D\u043E \u044F\u0449\u0438\u043A\u0430",
+    worktop: "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
+    leg: "\u041E\u043F\u043E\u0440\u0430",
+    modesty: "\u0426\u0430\u0440\u0433\u0430"
+  }
+};
+var LEGACY_HW = {
+  uz: {
+    hinge_strax: "Petlya Strax",
+    hinge_hettich_sensys: "Petlya Hettich Sensys",
+    slide_strax_ball: "Yo'naltiruvchi Strax",
+    slide_hettich_quadro: "Yo'naltiruvchi Hettich Quadro",
+    rail_oval_25: "Kiyim trubasi",
+    rail_holder: "Truba ushlagichi",
+    castor_standard: "G'ildirakcha",
+    lift_frame_2leg: "Ko'tariluvchi rama"
+  },
+  ru: {
+    hinge_strax: "\u041F\u0435\u0442\u043B\u044F Strax",
+    hinge_hettich_sensys: "\u041F\u0435\u0442\u043B\u044F Hettich Sensys",
+    slide_strax_ball: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 Strax",
+    slide_hettich_quadro: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 Hettich Quadro",
+    rail_oval_25: "\u0428\u0442\u0430\u043D\u0433\u0430",
+    rail_holder: "\u0414\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u0448\u0442\u0430\u043D\u0433\u0438",
+    castor_standard: "\u041A\u043E\u043B\u0451\u0441\u0438\u043A\u043E",
+    lift_frame_2leg: "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u0430\u044F \u0440\u0430\u043C\u0430"
+  }
+};
+var PSEUDO_HW = {
+  uz: { foot: "Tayanch oyoqcha Bingo 20 mm", desk_frame: "Metall rama" },
+  ru: { foot: "\u041E\u043F\u043E\u0440\u0430 Bingo 20 \u043C\u043C", desk_frame: "\u041C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0440\u0430\u043C\u0430" }
+};
+var KIND = {
+  uz: {
+    hinge: "Petlya",
+    hinge_plate: "Montaj planka",
+    slide: "Yo'naltiruvchi",
+    slide_lock: "Fiksator",
+    rail: "Kiyim trubasi",
+    rail_holder: "Truba ushlagichi",
+    castor: "G'ildirakcha",
+    lift_frame: "Ko'tariluvchi rama",
+    sliding: "Kupe mexanizmi"
+  },
+  ru: {
+    hinge: "\u041F\u0435\u0442\u043B\u044F",
+    hinge_plate: "\u041C\u043E\u043D\u0442\u0430\u0436\u043D\u0430\u044F \u043F\u043B\u0430\u043D\u043A\u0430",
+    slide: "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435",
+    slide_lock: "\u0424\u0438\u043A\u0441\u0430\u0442\u043E\u0440",
+    rail: "\u0428\u0442\u0430\u043D\u0433\u0430",
+    rail_holder: "\u0414\u0435\u0440\u0436\u0430\u0442\u0435\u043B\u044C \u0448\u0442\u0430\u043D\u0433\u0438",
+    castor: "\u041A\u043E\u043B\u0451\u0441\u0438\u043A\u043E",
+    lift_frame: "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u0430\u044F \u0440\u0430\u043C\u0430",
+    sliding: "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043A\u0443\u043F\u0435"
+  }
+};
+var SPECIAL_HW = {
+  uz: {
+    sliding_samet_rail_3m: "Alyumin profil Samet 3 m (75 kg)",
+    sliding_samet_smt75_roller: "Kupe mexanizmi Samet SMT 75 T (1 eshik uchun)",
+    // ADR-025: the MODEST items
+    foot_bingo_20: "Tayanch oyoqcha Bingo 20 mm",
+    glide_white_5: "Podpyatnik (oyoq tagligi)",
+    handle_rim_160: "Dastak \xABRim\xBB 160 mm",
+    hanger_pullout_350: "Tortma kiyim ilgichi 350 mm"
+  },
+  ru: {
+    sliding_samet_rail_3m: "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0435\u0432\u044B\u0439 \u043F\u0440\u043E\u0444\u0438\u043B\u044C Samet 3 \u043C (75 \u043A\u0433)",
+    sliding_samet_smt75_roller: "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C \u043A\u0443\u043F\u0435 Samet SMT 75 T (\u043D\u0430 1 \u0434\u0432\u0435\u0440\u044C)",
+    foot_bingo_20: "\u041E\u043F\u043E\u0440\u0430 Bingo 20 \u043C\u043C",
+    glide_white_5: "\u041F\u043E\u0434\u043F\u044F\u0442\u043D\u0438\u043A",
+    handle_rim_160: "\u0420\u0443\u0447\u043A\u0430 \xAB\u0420\u0438\u043C\xBB 160 \u043C\u043C",
+    hanger_pullout_350: "\u0412\u044B\u0434\u0432\u0438\u0436\u043D\u0430\u044F \u0432\u0435\u0448\u0430\u043B\u043A\u0430 350 \u043C\u043C"
+  }
+};
+var MODEL_WORDS = [
+  [/^Montaj planka\s*/i, { uz: "", ru: "" }],
+  [/\bchap$/i, { uz: "chap", ru: "\u043B\u0435\u0432\u044B\u0439" }],
+  [/\bo'ng$/i, { uz: "o'ng", ru: "\u043F\u0440\u0430\u0432\u044B\u0439" }]
+];
+function hardwareLabel(ref, lang) {
+  const fixed = LEGACY_HW[lang][ref] ?? PSEUDO_HW[lang][ref] ?? SPECIAL_HW[lang][ref];
+  if (fixed) return fixed;
+  const item = hardwareV1.items.find((i) => i.id === ref);
+  if (!item) return ref;
+  let model = item.model ?? "";
+  for (const [re, words] of MODEL_WORDS) model = model.replace(re, words[lang] ?? "");
+  return [KIND[lang][item.kind] ?? "", item.brand, model.trim()].filter(Boolean).join(" ");
+}
+function pictogramOf(ref) {
+  if (ref === "foot") return "foot";
+  const item = hardwareV1.items.find((i) => i.id === ref);
+  switch (item?.kind) {
+    case "hinge":
+    case "hinge_plate":
+      return "hinge";
+    case "slide":
+    case "slide_lock":
+      return "slide";
+    case "castor":
+      return "castor";
+    // ADR-025: the wardrobe's pull-out hanger (FSH001) is drawn as the rail
+    case "rail":
+    case "hanger":
+      return "rail";
+    case "rail_holder":
+      return "rail_holder";
+    case "screw":
+      return ref.includes("confirmat") ? "confirmat" : "screw";
+    case "connector":
+      return ref.includes("dowel") ? "wall_plug" : "minifix";
+    // ADR-025: the MODEST items (feet, glides, handles, shelf pins, wooden dowels)
+    case "foot":
+      return "foot";
+    case "handle":
+      return "handle";
+    case "shelf_pin":
+      return "shelf_pin";
+    case "dowel":
+      return "dowel";
+    default:
+      return null;
+  }
+}
+function drawPictogram(w, name, x, yTop, size) {
+  const k = size / PICTOGRAM_SIZE;
+  for (const d of PICTOGRAMS[name])
+    w.page.drawSvgPath(d, {
+      x,
+      y: yTop,
+      scale: k,
+      borderColor: INK,
+      borderWidth: PICTOGRAM_LINE,
+      borderLineCap: import_pdf_lib2.LineCapStyle.Round
+    });
+}
+var LAYERED = /* @__PURE__ */ new Set(["worktop", "leg", "modesty"]);
+var layerBase = (id) => id.replace(/-under$/, "").replace(/-\d+$/, "");
+function assemblyParts(result, rank = () => 0) {
+  const pieces = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const key = LAYERED.has(p.role) ? `${p.role}:${layerBase(p.id)}` : p.id;
+    pieces.set(key, [...pieces.get(key) ?? [], p]);
+  }
+  const rows = /* @__PURE__ */ new Map();
+  for (const boards of pieces.values()) {
+    const p = boards[0];
+    const edge = (q) => ["front", "back", "left", "right"].map((s) => q.edges[s].bandId ?? "-").join(",");
+    const part2 = {
+      role: p.role,
+      lengthMm: Math.max(...boards.map((b) => b.lengthMm)),
+      widthMm: Math.max(...boards.map((b) => b.widthMm)),
+      thicknessMm: boards.reduce((s, b) => s + b.thicknessMm, 0),
+      material: p.material,
+      layers: boards.length
+    };
+    const key = [...Object.values(part2), boards.map(edge).sort().join("|")].join("#");
+    const row = rows.get(key);
+    if (row) {
+      row.count += 1;
+      row.panelIds.push(...boards.map((b) => b.id));
+    } else rows.set(key, { ...part2, count: 1, panelIds: boards.map((b) => b.id) });
+  }
+  return [...rows.values()].sort(
+    (a, b) => rank(a.panelIds[0]) - rank(b.panelIds[0]) || a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.role.localeCompare(b.role)
+  ).map((r2, i) => ({ ...r2, letter: String.fromCharCode(65 + i % 26) }));
+}
+var isDrawer = (p) => p.role.startsWith("drawer_");
+var isCastor = (p) => p.role === "frame" && p.id.startsWith("castor-");
+var isFoot = (p) => p.role === "frame" && /^foot/.test(p.id);
+var drawerOf = (p) => p.id.replace(/-(front|side-left|side-right|back|bottom)$/, "");
+var PLANS = {
+  wardrobe: [
+    // D-26: the feet go under the bottom first
+    ["base", (p) => p.role === "bottom" || p.role === "plinth" || isFoot(p)],
+    ["sides", (p) => p.role === "side"],
+    ["partitions", (p) => p.role === "partition"],
+    ["top", (p) => p.role === "top"],
+    ["back", (p) => p.role === "back", "backTip"],
+    ["shelves", (p) => p.role === "shelf"],
+    ["drawers", isDrawer],
+    ["doors", (p) => p.role === "door", "doorsTip"]
+  ],
+  pedestal: [
+    ["base", (p) => p.role === "bottom" || p.role === "plinth"],
+    ["sides", (p) => p.role === "side" || p.role === "partition"],
+    ["top", (p) => p.role === "top"],
+    ["back", (p) => p.role === "back", "backTip"],
+    ["castors", isCastor],
+    ["drawers", isDrawer],
+    ["doors", (p) => p.role === "door", "doorsTip"]
+  ],
+  desk: [
+    ["legs", (p) => p.role === "leg" || p.role === "frame"],
+    ["modesty", (p) => p.role === "modesty"],
+    ["worktop", (p) => p.role === "worktop"]
+  ],
+  // ADR-025: a collection's desk may carry a pedestal or a hanging drawer unit (MODEST work desks)
+  bazisDesk: [
+    ["legs", (p) => p.role === "leg" || p.role === "frame"],
+    ["base", (p) => p.role === "bottom"],
+    ["sides", (p) => p.role === "side" || p.role === "partition"],
+    ["back", (p) => p.role === "back", "backTip"],
+    ["shelves", (p) => p.role === "shelf"],
+    ["drawers", isDrawer],
+    ["doors", (p) => p.role === "door", "doorsTip"],
+    ["modesty", (p) => p.role === "modesty"],
+    ["worktop", (p) => p.role === "worktop"]
+  ]
+};
+var planOf = (template) => (template.bazis ? PLANS[template.productType === "desk" ? "bazisDesk" : "wardrobe"] : PLANS[template.templateId]) ?? PLANS.wardrobe;
+var STEP_KINDS = {
+  base: ["foot"],
+  shelves: ["rail", "rail_holder", "hanger"],
+  castors: ["castor"],
+  drawersIn: ["slide", "slide_lock", "handle"],
+  doors: ["hinge", "hinge_plate", "sliding", "handle"],
+  legs: ["lift_frame", "foot"]
+};
+function assemblySteps(template, params, result) {
+  const plan = planOf(template);
+  const left = new Set(result.panels.map((p) => p.id));
+  const steps = [];
+  const bomHw = computeBom(template, params, result).filter((b) => b.kind === "hardware").map((b) => b.ref);
+  const kindOf = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind ?? "";
+  const given = /* @__PURE__ */ new Set();
+  const hwFor = (key) => {
+    const kinds = STEP_KINDS[key] ?? [];
+    const out = bomHw.filter((ref) => kinds.includes(kindOf(ref)) && !given.has(ref)).sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b)));
+    for (const ref of out) given.add(ref);
+    return out;
+  };
+  const take = (pred) => {
+    const out = result.panels.filter((p) => left.has(p.id) && pred(p));
+    for (const p of out) left.delete(p.id);
+    return out;
+  };
+  const push = (s) => steps.push({ ...s, base: steps.length === 0 });
+  for (const [key, pred, tipKey] of plan) {
+    if (key === "drawers") {
+      const all = take(pred);
+      if (all.length === 0) continue;
+      const box = all.filter((p) => p.role !== "drawer_bottom");
+      const bottoms = all.filter((p) => p.role === "drawer_bottom");
+      push({ key: "drawerBox", panels: box, rails: [], hardware: [], view: "drawer-box" });
+      if (bottoms.length > 0) {
+        const grooved = bottoms.every((b) => {
+          const sides = all.filter((p) => p.role === "drawer_side" && drawerOf(p) === drawerOf(b));
+          return sides.some((s) => boardBox(b).min[1] > boardBox(s).min[1] + 1);
+        });
+        push({
+          key: "drawerBottom",
+          tipKey: grooved ? "drawerBottomTip" : "drawerBottomBelowTip",
+          panels: bottoms,
+          rails: [],
+          hardware: [],
+          view: "drawer-bottom"
+        });
+      }
+      push({
+        key: "drawersIn",
+        tipKey: "drawersTip",
+        panels: [],
+        rails: [],
+        hardware: hwFor("drawersIn"),
+        view: "drawers-in"
+      });
+      continue;
+    }
+    const panels = take(pred);
+    const rails = key === "shelves" ? result.rails : [];
+    if (panels.length === 0 && rails.length === 0) continue;
+    const hardware = hwFor(key);
+    if (panels.some(isFoot)) hardware.push("foot");
+    if (key === "legs" && panels.some((p) => p.role === "frame") && !hardware.some((r2) => kindOf(r2) === "lift_frame"))
+      hardware.push("desk_frame");
+    push({ key, tipKey, panels, rails, hardware });
+    if (key === "back" && result.panels.filter((p) => p.role === "bottom").length > 1)
+      push({ key: "join", tipKey: "joinTip", panels: [], rails: [], hardware: [], view: "join" });
+  }
+  const rest = result.panels.filter((p) => left.has(p.id));
+  if (rest.length > 0)
+    steps.push({ key: "rest", panels: rest, rails: [], hardware: [], base: steps.length === 0 });
+  return steps;
+}
+function doorHinges(params, result) {
+  const listed = result.hardware;
+  const key = listed ? "samet" : String(params.hingeBrand ?? "strax");
+  const byMount = hardwareV1.hingeByMount?.[key];
+  const plain = hardwareV1.brands.hinge?.[key] ?? hardwareV1.brands.hinge?.strax ?? "";
+  const doors = result.panels.filter((p) => p.role === "door").sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1]);
+  const hingeOf = (d) => byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : plain;
+  const fromFile = (d) => {
+    const total = listed?.find((h) => h.ref === hingeOf(d))?.qty;
+    const leaves = doors.filter((x) => hingeOf(x) === hingeOf(d)).length;
+    return total !== void 0 && leaves > 0 ? Math.round(total / leaves) : void 0;
+  };
+  return doors.map((d) => ({
+    panel: d,
+    // as computeBom: the model follows the leaf's mounting
+    hinge: hingeOf(d),
+    plate: hardwareV1.hingePlate?.[key],
+    count: fromFile(d) ?? hingesForDoor(d),
+    side: d.hingeSide
+  }));
+}
+var C = Math.SQRT1_2;
 var S = 1 / Math.sqrt(6);
+var iso = (p) => [(p[0] - p[2]) * C, (2 * p[1] - p[0] - p[2]) * S];
+var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+var moved = (b, o) => ({ min: add(b.min, o), max: add(b.max, o) });
+var centre = (b) => [
+  (b.min[0] + b.max[0]) / 2,
+  (b.min[1] + b.max[1]) / 2,
+  (b.min[2] + b.max[2]) / 2
+];
+var union = (boxes) => ({
+  min: [0, 1, 2].map((k) => Math.min(...boxes.map((b) => b.min[k]))),
+  max: [0, 1, 2].map((k) => Math.max(...boxes.map((b) => b.max[k])))
+});
+function railBox(r2) {
+  const h = r2.diameterMm / 2;
+  const [x, y, z] = r2.position;
+  return { min: [x - r2.lengthMm / 2, y - h, z - h], max: [x + r2.lengthMm / 2, y + h, z + h] };
+}
+function paintOrder(items) {
+  const boxes = items.map((i) => moved(i.box, i.off));
+  const eps = 0.01;
+  const behind = (a, b) => [0, 1, 2].some((k) => boxes[a].max[k] <= boxes[b].min[k] + eps);
+  const n3 = items.length;
+  const indeg = new Array(n3).fill(0);
+  const after = items.map(() => []);
+  for (let a = 0; a < n3; a++)
+    for (let b = 0; b < n3; b++)
+      if (a !== b && behind(a, b) && !behind(b, a)) {
+        after[a].push(b);
+        indeg[b] += 1;
+      }
+  const sum = (i) => {
+    const c = centre(boxes[i]);
+    return c[0] + c[1] + c[2];
+  };
+  const out = [];
+  const ready = items.map((_, i) => i).filter((i) => indeg[i] === 0);
+  const done = /* @__PURE__ */ new Set();
+  while (out.length < n3) {
+    if (ready.length === 0) {
+      const i2 = items.map((_, j) => j).filter((j) => !done.has(j)).sort((x, y) => sum(x) - sum(y))[0];
+      ready.push(i2);
+    }
+    ready.sort((x, y) => sum(x) - sum(y));
+    const i = ready.shift();
+    if (done.has(i)) continue;
+    done.add(i);
+    out.push(items[i]);
+    for (const j of after[i]) {
+      indeg[j] -= 1;
+      if (indeg[j] === 0 && !done.has(j)) ready.push(j);
+    }
+  }
+  return out;
+}
 var OLD = {
   top: (0, import_pdf_lib2.rgb)(0.98, 0.98, 0.99),
   front: (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95),
@@ -73691,6 +74306,122 @@ var CHIP = (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95);
 var AMBER = (0, import_pdf_lib2.rgb)(1, 0.93, 0.8);
 var TIP = (0, import_pdf_lib2.rgb)(1, 0.96, 0.88);
 var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
+function drawIso(w, items, frame, arrows = true, fit = []) {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const b of [...fit, ...items.flatMap((it) => [it.box, moved(it.box, it.off)])])
+    for (const cx of [b.min[0], b.max[0]])
+      for (const cy of [b.min[1], b.max[1]])
+        for (const cz of [b.min[2], b.max[2]]) {
+          const [u, v] = iso([cx, cy, cz]);
+          x0 = Math.min(x0, u);
+          x1 = Math.max(x1, u);
+          y0 = Math.min(y0, v);
+          y1 = Math.max(y1, v);
+        }
+  const k = Math.min(frame.w / (x1 - x0), frame.h / (y1 - y0));
+  const ox = frame.x + (frame.w - (x1 - x0) * k) / 2 - x0 * k;
+  const oy = frame.y + (frame.h - (y1 - y0) * k) / 2 - y0 * k;
+  const P = (p) => {
+    const [u, v] = iso(p);
+    return [ox + u * k, oy + v * k];
+  };
+  const face = (b, fresh2) => {
+    const [a, c] = [b.min, b.max];
+    const s = fresh2 ? NEW : OLD;
+    const o = { stroke: s.stroke, width: s.width };
+    polygon(
+      w,
+      [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
+      { fill: s.top, ...o }
+    );
+    polygon(
+      w,
+      [P([a[0], a[1], c[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
+      { fill: s.front, ...o }
+    );
+    polygon(
+      w,
+      [P([c[0], a[1], a[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([c[0], c[1], a[2]])],
+      { fill: s.right, ...o }
+    );
+  };
+  const old = items.filter((i) => !i.fresh);
+  const builtMinZ = old.length ? Math.min(...old.map((i) => i.box.min[2])) : -Infinity;
+  const isBehind = (it) => old.length > 0 && centre(moved(it.box, it.off))[2] <= builtMinZ + 1;
+  const fresh = paintOrder(items.filter((i) => i.fresh));
+  const arrow = (it) => {
+    if (!arrows || !it.off.some((v) => v !== 0) || it.arrow === false) return;
+    const [ax, ay] = P(centre(moved(it.box, it.off)));
+    const [bx, by] = P(centre(it.box));
+    w.line(ax, ay, bx, by, INK, 0.8, [3, 2]);
+    const ang = Math.atan2(by - ay, bx - ax);
+    polygon(
+      w,
+      [
+        [bx, by],
+        [bx - 7 * Math.cos(ang - 0.4), by - 7 * Math.sin(ang - 0.4)],
+        [bx - 7 * Math.cos(ang + 0.4), by - 7 * Math.sin(ang + 0.4)]
+      ],
+      { fill: INK }
+    );
+  };
+  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true);
+  for (const it of paintOrder(old)) face(it.box, false);
+  for (const it of fresh) arrow(it);
+  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true);
+  const seen = /* @__PURE__ */ new Set();
+  const placed = [];
+  for (const it of fresh) {
+    if (!it.label || !it.number && seen.has(it.label)) continue;
+    seen.add(it.label);
+    const b = moved(it.box, it.off);
+    const at = P([(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]]);
+    const cy = at[1];
+    let cx = at[0];
+    while (placed.some(([px, py]) => Math.hypot(px - cx, py - cy) < 18)) cx += 20;
+    placed.push([cx, cy]);
+    w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
+    w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: "center" });
+  }
+}
+function pullOut(p, product, reach) {
+  const b = boardBox(p);
+  const c = centre(b);
+  const pc = centre(product);
+  const sign = (v) => v < 0 ? -1 : 1;
+  switch (p.role) {
+    case "side":
+    case "leg":
+      return [sign(c[0] - pc[0]) * reach * 0.6, 0, 0];
+    case "top":
+    case "worktop":
+    case "partition":
+      return [0, reach * 0.6, 0];
+    case "back":
+      return [0, 0, -reach * 0.5];
+    case "door":
+      return [0, 0, reach * 0.35];
+    case "frame":
+      return [0, -reach * 0.3, 0];
+    case "modesty":
+      return [0, 0, sign(c[2] - pc[2]) * reach * 0.5];
+    default:
+      return [0, 0, reach * 0.7];
+  }
+}
+function lines(w, text, width, size, bold = false) {
+  const out = [];
+  for (const word of text.split(" ")) {
+    const last = out.at(-1);
+    if (last !== void 0 && w.width(`${last} ${word}`, size, bold) <= width)
+      out[out.length - 1] = `${last} ${word}`;
+    else out.push(word);
+  }
+  return out;
+}
 
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
@@ -73715,7 +74446,7 @@ function summarizeResult(params, result, lang, template = wardrobeTemplate) {
   const h = Number(p.height);
   const d = Number(p.depth);
   const product = template.templateId;
-  const role = (r) => result.panels.find((x) => x.role === r)?.material;
+  const role = (r2) => result.panels.find((x) => x.role === r2)?.material;
   let mainId;
   let secondId;
   let mainLabel = t3("present.corpus");
@@ -73936,10 +74667,10 @@ async function buildOrderPdf({
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const bom = computeBom(template, params, result);
   const hwLine = (kind) => {
-    const lines = bom.filter(
+    const lines2 = bom.filter(
       (b) => b.kind === "hardware" && hardwareV1.items.find((i) => i.id === b.ref)?.kind === kind
     );
-    return lines.length > 0 ? lines.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
+    return lines2.length > 0 ? lines2.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
   };
   const [mainLabel, secondLabel] = template.bazis ? ["Plita (rang)", ""] : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const info = [
@@ -73956,14 +74687,14 @@ async function buildOrderPdf({
   ];
   for (const [k, v] of info) {
     w.text(k, M, w.y, { size: 9, color: MUTED });
-    const lines = [];
+    const lines2 = [];
     for (const word of v.split(" ")) {
-      const last = lines.at(-1);
+      const last = lines2.at(-1);
       if (last !== void 0 && w.width(`${last} ${word}`, 9.5, true) <= right - M - 120)
-        lines[lines.length - 1] = `${last} ${word}`;
-      else lines.push(word);
+        lines2[lines2.length - 1] = `${last} ${word}`;
+      else lines2.push(word);
     }
-    for (const line of lines) {
+    for (const line of lines2) {
       w.text(line, M + 120, w.y, { size: 9.5, bold: true, maxWidth: right - M - 120 });
       w.y -= 13;
     }
@@ -74004,20 +74735,20 @@ async function buildOrderPdf({
   };
   head();
   const rows = cutList(result);
-  rows.forEach((r, i) => {
+  rows.forEach((r2, i) => {
     if (w.y < M + 40) {
       w.newPage();
       head();
     }
     const cells = [
       String(i + 1),
-      r.name,
-      String(r.lengthMm),
-      String(r.widthMm),
-      String(r.thicknessMm),
-      String(r.count),
-      `${r.edgeLength} / ${r.edgeWidth}`,
-      r.material
+      r2.name,
+      String(r2.lengthMm),
+      String(r2.widthMm),
+      String(r2.thicknessMm),
+      String(r2.count),
+      `${r2.edgeLength} / ${r2.edgeWidth}`,
+      r2.material
     ];
     cols.forEach(
       (c, j) => w.text(cells[j], c.x, w.y, {
@@ -74040,12 +74771,12 @@ async function buildOrderPdf({
       color: MUTED
     }
   );
-  const section = (title, lines) => {
-    if (w.y < M + 60 + lines.length * 15) w.newPage();
+  const section = (title, lines2) => {
+    if (w.y < M + 60 + lines2.length * 15) w.newPage();
     else w.y -= 26;
     w.text(title, M, w.y, { size: 12, bold: true });
     w.y -= 18;
-    for (const [k, v] of lines) {
+    for (const [k, v] of lines2) {
       w.text(k, M, w.y, { size: 9, maxWidth: 330 });
       w.text(v, right, w.y, { size: 9, bold: true, align: "right" });
       w.line(M - 4, w.y - 5, right + 4, w.y - 5, LINE, 0.4);
@@ -74128,9 +74859,9 @@ function drawViews(w, result, area) {
       width: 0.5
     });
   }
-  for (const r of result.rails) {
-    const y = fy(r.position[1]);
-    w.line(fx(r.position[0] - r.lengthMm / 2), y, fx(r.position[0] + r.lengthMm / 2), y, INK, 1.6);
+  for (const r2 of result.rails) {
+    const y = fy(r2.position[1]);
+    w.line(fx(r2.position[0] - r2.lengthMm / 2), y, fx(r2.position[0] + r2.lengthMm / 2), y, INK, 1.6);
   }
   for (const { p, b } of boxes) {
     if (p.role !== "drawer_front") continue;
@@ -74304,7 +75035,7 @@ function grainAcross(p) {
 function giblabParts(result) {
   const rows = cutList(result);
   const rowOf = /* @__PURE__ */ new Map();
-  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf.set(id, i)));
+  rows.forEach((r2, i) => r2.panelIds.forEach((id) => rowOf.set(id, i)));
   const parts = /* @__PURE__ */ new Map();
   const bands = /* @__PURE__ */ new Map();
   for (const p of result.panels) {
@@ -74520,6 +75251,693 @@ function giblabForLead(lead) {
   return new TextEncoder().encode(
     buildGiblab({ id: lead.id, createdAt: lead.createdAt, result: input.result })
   );
+}
+
+// server/workshopAssemblyPdf.ts
+var import_pdf_lib4 = __toESM(require_cjs(), 1);
+function workshopAssemblyInput(lead) {
+  const input = orderPdfInput(lead);
+  if (!input) return null;
+  return {
+    id: lead.id,
+    template: input.template,
+    params: input.params,
+    result: input.result,
+    quantity: Math.max(1, Number(lead.quantity) || 1),
+    managerNote: lead.managerNote,
+    edited: lead.edited
+  };
+}
+var UNCONFIRMED = "tasdiqlanmagan";
+var TITLE = {
+  base: "Pastki qism",
+  sides: "Yon devorlar",
+  partitions: "Oraliq devorlar",
+  top: "Yuqori qopqoq",
+  back: "Orqa devor",
+  join: "Korpuslarni birlashtirish",
+  shelves: "Polkalar va kiyim ilgichi",
+  castors: "G'ildirakchalar",
+  drawerBox: "Tortma qutisi",
+  drawerBottom: "Tortma tagi",
+  drawersIn: "Yo'naltiruvchilar va tortmalar",
+  doors: "Eshiklar",
+  legs: "Oyoqlar",
+  modesty: "Old to'siq",
+  worktop: "Stoleshnitsa",
+  rest: "Qolgan detallar"
+};
+var CHECKS = {
+  base: ["Taglik tekis yotadi, oyoqlar bir xil balandlikda, qimirlamaydi"],
+  sides: [
+    "Yon devorlar taglikka 90\xB0 (go'niya bilan tekshiring)",
+    "Kromkali qirralar oldinga qaragan, old qirralar bir tekislikda"
+  ],
+  partitions: ["Oraliq devor tik (daraja bilan), o'lchami bo'yicha joyida"],
+  top: ["Yuqori qopqoq qirralari yon devorlar bilan tekis, tirqish yo'q"],
+  back: [
+    "Ikkala diagonal teng (yuqoridagi qiymat)",
+    "Orqa devor butun perimetri bo'yicha mahkamlangan, to'lqinlanmaydi"
+  ],
+  join: ["Korpuslarning old va yuqori qirralari bir tekislikda, oraliq yo'q"],
+  shelves: ["Polkalar gorizontal (daraja bilan), qimirlamaydi", "Ilgich mahkam, erkin tortiladi"],
+  castors: ["G'ildirakchalar erkin aylanadi, tormozi ishlaydi"],
+  drawerBox: ["Quti burchaklari 90\xB0, diagonallari teng", "Yo'naltiruvchi tomonlari bir xil"],
+  drawerBottom: ["Tag oxirigacha kirgan, qiyshaymagan, quti to'g'ri burchakli qoldi"],
+  drawersIn: [
+    "Har bir tortma oxirigacha ravon yuradi, qisilmaydi, o'zi chiqib ketmaydi",
+    "Fasadlar orasidagi tirqishlar teng, fasadlar bir tekislikda"
+  ],
+  doors: [
+    "Eshik yopilganda atrofidagi tirqishlar teng (petlya vintlari bilan sozlang)",
+    "Eshik ochilganda boshqa detalga tegmaydi, yumshoq yopilish ishlaydi"
+  ],
+  legs: ["Oyoqlar tik, bir xil balandlikda"],
+  modesty: ["Old to'siq oyoqlar orasida tekis, mahkam"],
+  worktop: ["Stoleshnitsa oyoqlar bilan tekis, stol qimirlamaydi", "Ustki sirt tirnalmagan"],
+  rest: ["Detal o'z joyida, mahkam"]
+};
+var OTK = [
+  "Jadvaldagi har bir detal ishlatildi, ortiqcha detal qolmadi",
+  "Har bir furnitura o'rnatildi; biriktiruvchilar soni jadvalga mos",
+  "Kromka butun, ko'chmagan; sirtlarda tirnalish, skol, yelim izi yo'q",
+  "Mahsulot qimirlamaydi, diagonallar teng, polga tekis turadi",
+  "Eshiklar va tortmalar sozlangan: tirqishlar teng, ravon ochiladi, yumshoq yopiladi",
+  "Dastaklar mahkam, bir chiziqda",
+  "Himoya plyonkasi olindi, mahsulot changdan tozalandi",
+  "Mahsulotga ariza raqami yozilgan yorliq yopishtirildi"
+];
+var PACKING = [
+  "Har bir detalga stiker: ariza raqami + detal harfi (jadvaldagidek)",
+  "Fasadlar (eshik, tortma oldi) alohida o'raladi, burchaklari himoyalanadi",
+  "Furnitura va biriktiruvchilar bitta paketda, soni jadval bo'yicha sanalgan",
+  `Har bir qutiga: ariza raqami, "Quti N / M", ehtiyot bo'ling belgisi`,
+  "Mijozning yig'ish ko'rsatmasi (QR) va shu karta yig'uvchi bilan birga"
+];
+var EDGE_WORDS = {
+  front: "old",
+  back: "orqa",
+  left: "chap",
+  right: "o'ng"
+};
+var MOUNT = {
+  inset: "ichki (korpus ichida)",
+  half_overlay: "yarim ustma",
+  full_overlay: "to'liq ustma"
+};
+var BLUE2 = (0, import_pdf_lib4.rgb)(0, 0.624, 0.89);
+var WHITE2 = (0, import_pdf_lib4.rgb)(1, 1, 1);
+var HEAD = (0, import_pdf_lib4.rgb)(0.93, 0.94, 0.95);
+var NOTE = (0, import_pdf_lib4.rgb)(1, 0.96, 0.88);
+var CHECK = (0, import_pdf_lib4.rgb)(0.9, 0.97, 0.93);
+var r = (mm) => Math.round(mm);
+async function buildWorkshopAssemblyPdf(input) {
+  const { id, template, params, result } = input;
+  const quantity = Math.max(1, input.quantity);
+  const doc = await import_pdf_lib4.PDFDocument.create();
+  doc.setTitle(`Dafna \u2014 sex uchun yig'ish kartasi ${id}`);
+  doc.setProducer("Dafna configurator");
+  const w = new Writer(doc, await loadFonts(doc));
+  const M = Writer.M;
+  const right = Writer.W - M;
+  const CW = right - M;
+  const bottomY = M + 14;
+  let y = 0;
+  const ensure = (h) => {
+    if (y - h < bottomY) {
+      w.newPage();
+      y = Writer.H - M;
+    }
+  };
+  const productName = template.bazis ? template.bazis.names.uz ?? template.templateId : translate("uz", `product.${template.templateId}`);
+  const dims = result.dimensions;
+  const size = dims ? `${r(dims.widthMm)} \xD7 ${r(dims.depthMm)} \xD7 ${r(dims.heightMm)} mm` : `${params.width} \xD7 ${params.depth} \xD7 ${params.height} mm`;
+  const steps = assemblySteps(template, params, result);
+  const stepOf = /* @__PURE__ */ new Map();
+  steps.forEach((s, i) => s.panels.forEach((p, k) => stepOf.set(p.id, i * 1e3 + k)));
+  const parts = assemblyParts(result, (pid) => stepOf.get(pid) ?? 1e9);
+  const letterOf = /* @__PURE__ */ new Map();
+  for (const part2 of parts) for (const pid of part2.panelIds) letterOf.set(pid, part2.letter);
+  const panelById = new Map(result.panels.map((p) => [p.id, p]));
+  const all = result.panels.map(boardBox);
+  const product = union(all);
+  const reach = Math.max(...[0, 1, 2].map((k) => product.max[k] - product.min[k]));
+  const bom = computeBom(template, params, result);
+  const doors = doorHinges(params, result);
+  const feet = result.panels.filter(isFoot).length;
+  const decorOf = (material) => {
+    const m = getMaterial(allMaterials, material);
+    if (!m) return material;
+    return m.code ? `${translate("uz", m.decorName)} (${m.code})` : translate("uz", m.decorName);
+  };
+  const partName = (p) => {
+    const label = panelById.get(p.panelIds[0])?.label;
+    const name = ROLE.uz[p.role] ?? p.role;
+    return label ? `${name} \u2014 ${label}` : name;
+  };
+  const edgesOf = (p) => {
+    const board = panelById.get(p.panelIds[0]);
+    if (!board) return "";
+    const banded = ["front", "back", "left", "right"].filter(
+      (s) => board.edges[s].bandId
+    );
+    if (banded.length === 0) return "yo'q";
+    if (banded.length === 4) return "4 tomon";
+    return banded.map((s) => EDGE_WORDS[s]).join(", ");
+  };
+  const qty = (n3, unit) => `${unit === "m" ? n3.toFixed(2) : n3} ${unit === "pair" ? "juft" : unit === "m" ? "m" : "dona"}`;
+  w.newPage();
+  drawLogo(w, M, Writer.H - M, 80);
+  w.text(`Ariza ${id}`, right, Writer.H - M - 15, { size: 11, bold: true, align: "right" });
+  y = Writer.H - M - logoHeight(80) - 28;
+  w.text("Sex uchun yig'ish kartasi", M, y, { size: 21, bold: true });
+  y -= 22;
+  w.text(`${productName} \xB7 ${size}`, M, y, { size: 11.5, color: MUTED });
+  y -= 18;
+  const decors = [...new Set(parts.map((p) => decorOf(p.material)))];
+  const info = [
+    ["Mahsulot", productName],
+    ["Gabarit (en \xD7 chuqurlik \xD7 bo'y)", size],
+    ["Dekor", decors.join("; ")],
+    ["Soni", `${quantity} dona`]
+  ];
+  for (const [k, v] of info) {
+    w.text(k, M, y, { size: 9, color: MUTED });
+    w.text(v, M + 160, y, { size: 9.5, bold: true, maxWidth: CW - 160 });
+    y -= 14;
+  }
+  const notes = [
+    ...input.managerNote?.trim() ? [`Menejer izohi: ${input.managerNote.trim()}`] : [],
+    ...input.edited ? [`Telefonda o'zgartirilgan (${input.edited}): karta yangi holat bo'yicha`] : []
+  ].flatMap((n3) => lines(w, n3, CW - 20, 9));
+  if (notes.length) {
+    y -= 4;
+    const h = notes.length * 12 + 10;
+    w.rect(M, y - h + 10, CW, h, { fill: NOTE });
+    notes.forEach((l, k) => w.text(l, M + 10, y - k * 12, { size: 9, bold: k === 0 }));
+    y -= h + 2;
+  }
+  y -= 8;
+  const box = (x, yy) => w.rect(x, yy - 1.5, 9, 9, { stroke: INK, width: 0.8 });
+  w.text("Qayerda yig'iladi:", M, y, { size: 9.5, bold: true });
+  box(M + 108, y);
+  w.text("Sexda to'liq yig'iladi", M + 122, y, { size: 9.5 });
+  box(M + 260, y);
+  w.text("Mijoz uyida (qadoqlanadi, oxirgi sahifa)", M + 274, y, { size: 9.5 });
+  y -= 20;
+  const sig = (label, x, width) => {
+    w.text(label, x, y, { size: 9, color: MUTED });
+    w.line(x + w.width(label, 9) + 4, y - 2, x + width - 10, y - 2, LINE, 0.6);
+  };
+  sig("Yig'uvchi:", M, CW * 0.4);
+  sig("Boshlandi:", M + CW * 0.4, CW * 0.3);
+  sig("Tugadi:", M + CW * 0.7, CW * 0.3);
+  y -= 26;
+  const tools = "Teshiklar CNC'da ochilgan (asoschi, 2026-12-15): detallarni teshiklari bo'yicha biriktiring. Asboblar: shurupovert, bitalar PH2 va olti qirrali 4 mm (konfirmat), ruletka, go'niya, daraja (uroven), rezina bolg'a. Yumshoq, toza stolda / polda ishlang.";
+  const toolLines = lines(w, tools, CW - 20, 9);
+  const th = toolLines.length * 12 + 10;
+  w.rect(M, y - th + 10, CW, th, { fill: CHECK });
+  toolLines.forEach((l, k) => w.text(l, M + 10, y - k * 12, { size: 9 }));
+  y -= th + 14;
+  w.text("Detallar", M, y, { size: 15, bold: true });
+  w.text(`1 ta mahsulot uchun${quantity > 1 ? `; jami \xD7 ${quantity}` : ""}`, right, y, {
+    size: 9,
+    color: MUTED,
+    align: "right"
+  });
+  y -= 8;
+  const cols = [
+    { t: "", x: M + 2 },
+    { t: "Harf", x: M + 18 },
+    { t: "Nomi", x: M + 46 },
+    { t: "O'lcham, mm", x: M + 218 },
+    { t: "Kromka", x: M + 316 },
+    { t: "Dekor", x: M + 392 },
+    { t: "Soni", x: right - 4, align: "right" }
+  ];
+  const tableHead = () => {
+    w.rect(M, y - 16, CW, 16, { fill: HEAD });
+    for (const c of cols)
+      if (c.t) w.text(c.t, c.x, y - 11, { size: 8, bold: true, align: c.align ?? "left" });
+    y -= 16;
+  };
+  tableHead();
+  for (const p of parts) {
+    if (y - 17 < bottomY) {
+      w.newPage();
+      y = Writer.H - M;
+      tableHead();
+    }
+    const yy = y - 12;
+    box(M + 3, yy + 1);
+    w.page.drawCircle({ x: M + 26, y: yy + 3, size: 6.5, color: INK });
+    w.text(p.letter, M + 26, yy, { size: 7.5, bold: true, color: WHITE2, align: "center" });
+    w.text(partName(p), M + 46, yy, { size: 8, bold: true, maxWidth: 168 });
+    w.text(
+      `${p.lengthMm} \xD7 ${p.widthMm} \xD7 ${p.thicknessMm}${p.layers > 1 ? ` (${p.layers} qatlam)` : ""}`,
+      M + 218,
+      yy,
+      { size: 8, maxWidth: 94 }
+    );
+    w.text(edgesOf(p), M + 316, yy, { size: 8, maxWidth: 72 });
+    w.text(decorOf(p.material), M + 392, yy, {
+      size: 7.5,
+      color: MUTED,
+      maxWidth: right - M - 392 - 40
+    });
+    w.text(quantity > 1 ? `${p.count} / ${p.count * quantity}` : String(p.count), right - 4, yy, {
+      size: 9,
+      bold: true,
+      align: "right"
+    });
+    w.line(M, y - 17, right, y - 17, LINE, 0.4);
+    y -= 17;
+  }
+  y -= 6;
+  w.text(
+    "Kromka: detalning qaysi qirrasi kromkalangan (old/orqa \u2014 uzun tomonlar, chap/o'ng \u2014 qisqa tomonlar).",
+    M,
+    y - 4,
+    { size: 7.5, color: MUTED }
+  );
+  y -= 26;
+  const hw = bom.filter((b) => b.kind === "hardware");
+  const hwRows = hw.map(
+    (b) => ({
+      ref: b.ref,
+      name: hardwareLabel(b.ref, "uz"),
+      erp: hardwareV1.items.find((i) => i.id === b.ref)?.erpName ?? "",
+      n: b.qty,
+      unit: b.unit
+    })
+  );
+  for (const h of result.hardware ?? [])
+    if (!hwRows.some((x) => x.ref === h.ref)) {
+      const item = hardwareV1.items.find((i) => i.id === h.ref);
+      hwRows.push({
+        ref: h.ref,
+        name: hardwareLabel(h.ref, "uz"),
+        erp: item?.erpName ?? "",
+        n: h.qty,
+        unit: item?.unit ?? "pcs"
+      });
+    }
+  if (feet > 0 && !hw.some((b) => hardwareV1.items.find((i) => i.id === b.ref)?.kind === "foot"))
+    hwRows.push({ ref: "foot", name: hardwareLabel("foot", "uz"), erp: "", n: feet, unit: "pcs" });
+  if (result.rails.length > 0 && !hwRows.some((h) => h.ref.startsWith("hanger")))
+    for (const rail of result.rails)
+      hwRows.push({
+        ref: "rail_oval_25",
+        name: `Kiyim trubasi, ${r(rail.lengthMm)} mm ga kesilgan`,
+        erp: "",
+        n: 1,
+        unit: "pcs"
+      });
+  if (hwRows.length > 0) {
+    ensure(40 + Math.min(hwRows.length, 6) * 24);
+    w.text("Furnitura va biriktiruvchilar", M, y, { size: 15, bold: true });
+    w.text(quantity > 1 ? `1 ta uchun / jami \xD7 ${quantity}` : "1 ta mahsulot uchun", right, y, {
+      size: 9,
+      color: MUTED,
+      align: "right"
+    });
+    y -= 22;
+    for (const h of hwRows) {
+      const rowH = h.erp ? 24 : 16;
+      ensure(rowH + 2);
+      box(M + 3, y + 1);
+      const icon = pictogramOf(h.ref);
+      if (icon) drawPictogram(w, icon, M + 18, y + 10, 12);
+      w.text(h.name, M + 36, y, { size: 9, bold: true, maxWidth: CW - 150 });
+      if (h.erp) w.text(h.erp, M + 36, y - 10, { size: 7, color: MUTED, maxWidth: CW - 150 });
+      w.text(
+        quantity > 1 ? `${qty(h.n, h.unit)} / ${qty(h.n * quantity, h.unit)}` : qty(h.n, h.unit),
+        right,
+        y,
+        { size: 9.5, bold: true, align: "right" }
+      );
+      y -= rowH;
+    }
+    y -= 4;
+    w.text(
+      "Biriktiruvchilar (konfirmat, ekssentrik, shkant) soni \u2014 Dafnaning Bazis faylidan.",
+      M,
+      y,
+      { size: 7.5, color: MUTED }
+    );
+    y -= 12;
+  }
+  w.text(
+    "Barcha teshiklar CNC'da ochilgan: qo'lda teshik ochmang. Teshik mos kelmasa, yig'ishni to'xtatib texnologga ayting.",
+    M,
+    y,
+    { size: 7.5, color: MUTED }
+  );
+  w.newPage();
+  y = Writer.H - M;
+  const built = [];
+  const builtRails = [];
+  const PAD = 12;
+  const DRAW_H = 170;
+  const drawers = [...new Set(result.panels.filter(isDrawer).map(drawerOf))];
+  const boxes = (pred) => result.panels.filter(pred).map(boardBox);
+  const bottoms = boxes((p) => p.role === "bottom");
+  const floorUnder = (b) => {
+    const below = bottoms.filter(
+      (x) => x.max[1] <= b.min[1] + 1 && x.min[0] < b.max[0] && x.max[0] > b.min[0]
+    );
+    return below.length ? Math.max(...below.map((x) => x.max[1])) : 0;
+  };
+  const carcass = (() => {
+    const c = boxes((p) => ["side", "top", "bottom"].includes(p.role));
+    return c.length ? union(c) : null;
+  })();
+  const measures = (st) => {
+    const out = [];
+    const L = (p) => letterOf.get(p.id) ?? "";
+    switch (st.key) {
+      case "base": {
+        for (const p of st.panels.filter((q) => q.role === "bottom"))
+          out.push(`${L(p)} \u2014 taglik ${p.lengthMm} \xD7 ${p.widthMm} mm`);
+        const footRef = (result.hardware ?? []).find(
+          (h) => hardwareV1.items.find((i) => i.id === h.ref)?.kind === "foot"
+        );
+        const nFeet = feet || footRef?.qty || 0;
+        if (nFeet) out.push(`Oyoqchalar: ${nFeet} dona, taglik ostiga`);
+        break;
+      }
+      case "sides": {
+        const sides = st.panels.filter((q) => q.role === "side");
+        const bottom = bottoms[0];
+        for (const p of sides) {
+          const b = boardBox(p);
+          const on = bottom && b.min[1] >= bottom.max[1] - 1;
+          out.push(
+            `${L(p)} \u2014 ${p.label ?? "yon devor"} ${p.lengthMm} \xD7 ${p.widthMm} mm: ${on ? "taglik ustiga qo\u2018yiladi" : "taglik uning ichki tomoniga kiradi"}`
+          );
+        }
+        break;
+      }
+      case "partitions": {
+        for (const p of st.panels) {
+          const b = boardBox(p);
+          out.push(
+            `${L(p)} \u2014 chap tashqi qirradan oraliq devorning chap yuzigacha ${r(b.min[0] - product.min[0])} mm`
+          );
+        }
+        break;
+      }
+      case "top": {
+        for (const p of st.panels) out.push(`${L(p)} \u2014 ${p.lengthMm} \xD7 ${p.widthMm} mm`);
+        break;
+      }
+      case "back": {
+        if (carcass) {
+          const W = carcass.max[0] - carcass.min[0];
+          const H = carcass.max[1] - carcass.min[1];
+          out.push(
+            `Korpus old tomoni ${r(W)} \xD7 ${r(H)} mm \u2014 diagonal ${r(Math.hypot(W, H))} mm; farqi 2 mm dan oshmasin (${UNCONFIRMED})`
+          );
+        }
+        for (const p of st.panels)
+          out.push(`${L(p)} \u2014 orqa devor ${p.lengthMm} \xD7 ${p.widthMm} \xD7 ${p.thicknessMm} mm`);
+        break;
+      }
+      case "shelves": {
+        const shelves = st.panels.filter((q) => q.role === "shelf").sort((a, b) => boardBox(a).min[1] - boardBox(b).min[1]);
+        for (const p of shelves) {
+          const b = boardBox(p);
+          out.push(
+            `${L(p)} \u2014 ${p.label ?? "polka"}: tagi taglik ustidan ${r(b.min[1] - floorUnder(b))} mm${p.id.endsWith("-fixed") ? ", qo\u2018zg\u2018almas (vint bilan)" : ""}`
+          );
+        }
+        for (const rail of st.rails) {
+          const b = railBox(rail);
+          out.push(
+            `${rail.axis === "z" ? "Tortma ilgich" : "Kiyim trubasi"} ${r(rail.lengthMm)} mm: o'qi taglik ustidan ${r(
+              rail.position[1] - floorUnder(b)
+            )} mm${rail.axis === "z" ? ", oldinga tortiladi (yuqori polka tagiga)" : ""}`
+          );
+        }
+        break;
+      }
+      case "drawerBox": {
+        const first = drawers[0];
+        const own = result.panels.filter(
+          (p) => isDrawer(p) && drawerOf(p) === first && p.role !== "drawer_front"
+        );
+        if (own.length) {
+          const b = union(own.map(boardBox));
+          out.push(
+            `Quti tashqi o'lchami: ${r(b.max[0] - b.min[0])} \xD7 ${r(b.max[2] - b.min[2])} \xD7 ${r(
+              b.max[1] - b.min[1]
+            )} mm (en \xD7 chuqurlik \xD7 bo'y)${drawers.length > 1 ? ` \u2014 ${drawers.length} ta bir xil` : ""}`
+          );
+        }
+        break;
+      }
+      case "drawersIn": {
+        const side = result.panels.find((p) => p.role === "drawer_side");
+        const slide2 = st.hardware.find(
+          (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind === "slide"
+        );
+        if (side && slide2)
+          out.push(
+            `${hardwareLabel(slide2, "uz")}: uzunligi ${r(boardBox(side).max[2] - boardBox(side).min[2])} mm (tortma yonining chuqurligi), har tortmaga 1 juft`
+          );
+        const fronts = result.panels.filter((p) => p.role === "drawer_front").map((p) => ({ p, b: boardBox(p) })).sort((a, b) => a.b.min[1] - b.b.min[1]);
+        for (const { p, b } of fronts)
+          out.push(
+            `${L(p)} \u2014 fasad ${p.lengthMm} \xD7 ${p.widthMm} mm: pastki qirrasi poldan ${r(b.min[1])} mm`
+          );
+        const gaps = fronts.slice(1).map((f, k) => f.b.min[1] - fronts[k].b.max[1]).filter((g) => g > 0.1 && g < 20).map((g) => Math.round(g * 10) / 10);
+        if (gaps.length)
+          out.push(`Fasadlar orasidagi tirqish: ${[...new Set(gaps)].join(" / ")} mm`);
+        break;
+      }
+      case "doors": {
+        doors.forEach((d, k) => {
+          const side = d.side === "left" ? "chap tomonda" : d.side === "right" ? "o'ng tomonda" : "";
+          out.push(
+            `${k + 1}-eshik (${L(d.panel)}) ${d.panel.lengthMm} \xD7 ${d.panel.widthMm} mm, ${MOUNT[d.panel.hingeMount ?? ""] ?? ""}: ${hardwareLabel(d.hinge, "uz")} \xD7 ${d.count}${side ? `, petlyalar ${side}` : ""}`.replace(
+              ", :",
+              ":"
+            )
+          );
+        });
+        const plate = doors.find((d) => d.plate)?.plate;
+        if (plate) out.push(`Har bir petlyaga bitta ${hardwareLabel(plate, "uz")}`);
+        break;
+      }
+      case "legs":
+      case "modesty":
+      case "worktop": {
+        const seen = /* @__PURE__ */ new Set();
+        for (const p of st.panels) {
+          if (LAYERED.has(p.role) && seen.has(layerBase(p.id))) continue;
+          seen.add(layerBase(p.id));
+          out.push(
+            `${L(p)} \u2014 ${p.label ?? ROLE.uz[p.role] ?? p.role} ${p.lengthMm} \xD7 ${p.widthMm} mm`
+          );
+        }
+        break;
+      }
+      default:
+        break;
+    }
+    return out;
+  };
+  steps.forEach((st, i) => {
+    const counts = /* @__PURE__ */ new Map();
+    for (const p of st.panels) {
+      const l = letterOf.get(p.id);
+      if (l) counts.set(l, (counts.get(l) ?? 0) + 1);
+    }
+    for (const part2 of parts)
+      if (part2.layers > 1 && counts.has(part2.letter))
+        counts.set(part2.letter, Math.round(counts.get(part2.letter) / part2.layers));
+    const chips = [
+      ...[...counts].sort().map(([l, n3]) => `${l} \xD7 ${n3}`),
+      ...st.hardware.map((ref) => hardwareLabel(ref, "uz"))
+    ];
+    const title = TITLE[st.key] ?? st.key;
+    const chipLine = lines(w, chips.join("   \xB7   "), CW - 2 * PAD, 8.5, true);
+    const meas = measures(st).flatMap((m) => lines(w, `\u2022  ${m}`, CW - 2 * PAD - 10, 8.5));
+    const checks = (CHECKS[st.key] ?? []).flatMap((c) => lines(w, c, CW - 2 * PAD - 24, 8.5));
+    const headH = 26 + chipLine.length * 11;
+    const measH = meas.length ? 16 + meas.length * 11.5 : 0;
+    const checkH = checks.length ? 16 + checks.length * 12 : 0;
+    const cardH = PAD + headH + DRAW_H + measH + checkH + PAD;
+    if (y - cardH < bottomY) {
+      w.newPage();
+      y = Writer.H - M;
+    }
+    const top = y;
+    w.rect(M, top - cardH, CW, cardH, { stroke: LINE, width: 0.7 });
+    w.page.drawCircle({ x: M + PAD + 11, y: top - PAD - 11, size: 11, color: BLUE2 });
+    w.text(String(i + 1), M + PAD + 11, top - PAD - 15, {
+      size: 11,
+      bold: true,
+      color: WHITE2,
+      align: "center"
+    });
+    w.text(title, M + PAD + 30, top - PAD - 15, { size: 13, bold: true });
+    chipLine.forEach(
+      (l, k) => w.text(l, M + PAD, top - PAD - 34 - k * 11, { size: 8.5, bold: true, color: MUTED })
+    );
+    let yy = top - PAD - headH;
+    drawStep(st, { x: M + PAD + 40, y: yy - DRAW_H + 8, w: CW - 2 * PAD - 80, h: DRAW_H - 16 });
+    yy -= DRAW_H;
+    if (meas.length) {
+      w.text("O'lchamlar va joylashuv", M + PAD, yy - 10, { size: 9.5, bold: true });
+      meas.forEach((l, k) => w.text(l, M + PAD + 4, yy - 24 - k * 11.5, { size: 8.5 }));
+      yy -= measH;
+    }
+    if (checks.length) {
+      w.rect(M + PAD, yy - checkH + 4, CW - 2 * PAD, checkH - 4, { fill: CHECK });
+      w.text("Tekshiring", M + PAD + 8, yy - 10, { size: 9.5, bold: true });
+      checks.forEach((l, k) => {
+        box(M + PAD + 8, yy - 24 - k * 12);
+        w.text(l, M + PAD + 24, yy - 24 - k * 12, { size: 8.5 });
+      });
+    }
+    y = top - cardH - 12;
+    if (st.view !== "join") {
+      built.push(...st.panels);
+      builtRails.push(...st.rails);
+    }
+  });
+  function drawStep(st, frame) {
+    const old = (ps) => ps.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] }));
+    const oldRails = builtRails.map((rl) => ({
+      box: railBox(rl),
+      fresh: false,
+      off: [0, 0, 0]
+    }));
+    if (st.view === "drawer-box" || st.view === "drawer-bottom") {
+      const own = result.panels.filter((p) => isDrawer(p) && drawerOf(p) === drawers[0]);
+      const b = union(own.map(boardBox));
+      const rr = Math.max(...[0, 1, 2].map((k) => b.max[k] - b.min[k]));
+      const items = st.view === "drawer-box" ? own.filter((p) => p.role !== "drawer_bottom").map((p) => ({
+        box: boardBox(p),
+        fresh: true,
+        label: letterOf.get(p.id),
+        off: p.role === "drawer_side" ? [(centre(boardBox(p))[0] < centre(b)[0] ? -1 : 1) * rr * 0.3, 0, 0] : p.role === "drawer_back" ? [0, 0, -rr * 0.35] : [0, 0, 0]
+      })) : [
+        ...old(own.filter((p) => p.role !== "drawer_bottom")),
+        ...own.filter((p) => p.role === "drawer_bottom").map((p) => ({
+          box: boardBox(p),
+          fresh: true,
+          label: letterOf.get(p.id),
+          off: st.tipKey === "drawerBottomTip" ? [0, 0, -rr * 1.05] : [0, -rr * 0.4, 0]
+        }))
+      ];
+      drawIso(w, items, frame, true);
+      return;
+    }
+    if (st.view === "drawers-in") {
+      drawIso(
+        w,
+        [
+          ...old(built.filter((p) => !isDrawer(p))),
+          ...oldRails,
+          ...result.panels.filter(isDrawer).map((p) => ({
+            box: boardBox(p),
+            fresh: true,
+            off: [0, 0, reach * 0.55],
+            label: p.role === "drawer_front" ? letterOf.get(p.id) : void 0,
+            arrow: p.role === "drawer_front"
+          }))
+        ],
+        frame,
+        true,
+        all
+      );
+      return;
+    }
+    if (st.view === "join") {
+      const bx = built.filter((p) => p.role === "bottom").map(boardBox);
+      const split = Math.max(...bx.map((b) => b.min[0]));
+      const second = (p) => centre(boardBox(p))[0] >= split;
+      drawIso(
+        w,
+        [
+          ...old(built.filter((p) => !second(p))),
+          ...built.filter(second).map((p) => ({
+            box: boardBox(p),
+            fresh: true,
+            off: [reach * 0.18, 0, 0],
+            arrow: p.role === "bottom"
+          }))
+        ],
+        frame,
+        true,
+        all
+      );
+      return;
+    }
+    const doorNo = new Map(doors.map((d, k) => [d.panel.id, String(k + 1)]));
+    drawIso(
+      w,
+      [
+        ...old(built),
+        ...oldRails,
+        ...st.panels.map((p) => ({
+          box: boardBox(p),
+          fresh: true,
+          off: st.base ? isFoot(p) ? [0, -reach * 0.12, 0] : [0, 0, 0] : pullOut(p, product, reach),
+          label: p.role === "door" ? doorNo.get(p.id) : letterOf.get(p.id),
+          number: p.role === "door",
+          arrow: !LAYERED.has(p.role) || layerBase(p.id) === p.id
+        })),
+        ...st.rails.map((rl) => ({
+          box: railBox(rl),
+          fresh: true,
+          off: [0, 0, reach * 0.7]
+        }))
+      ],
+      frame,
+      true,
+      st.base ? [] : all
+    );
+  }
+  const otk = OTK.flatMap((c) => lines(w, c, CW - 40, 9));
+  const wardrobe = template.productType === "wardrobe";
+  const pack = [
+    ...PACKING,
+    ...wardrobe ? ["Shkaf mijoz uyida devorga albatta mahkamlanadi (ag'darilmasin)"] : []
+  ].flatMap((c) => lines(w, c, CW - 40, 9));
+  const finalH = 30 + otk.length * 14 + 40 + pack.length * 14 + 90;
+  ensure(finalH);
+  w.text("Sifat nazorati (OTK)", M, y - 6, { size: 15, bold: true });
+  y -= 26;
+  for (const l of otk) {
+    box(M + 4, y);
+    w.text(l, M + 20, y, { size: 9 });
+    y -= 14;
+  }
+  y -= 18;
+  w.text("Qadoqlash (mijoz uyida yig'ilsa)", M, y, { size: 15, bold: true });
+  y -= 20;
+  for (const l of pack) {
+    box(M + 4, y);
+    w.text(l, M + 20, y, { size: 9 });
+    y -= 14;
+  }
+  y -= 30;
+  sig("Yig'uvchi:", M, CW * 0.36);
+  sig("OTK:", M + CW * 0.36, CW * 0.34);
+  sig("Sana:", M + CW * 0.7, CW * 0.3);
+  w.pages.forEach((p, i) => {
+    w.page = p;
+    w.text(`Sex uchun \xB7 ${productName} \xB7 ${size} \xB7 ${id}`, M, M - 20, { size: 7.5, color: MUTED });
+    w.text(`${i + 1} / ${w.pages.length}`, right, M - 20, {
+      size: 7.5,
+      color: MUTED,
+      align: "right"
+    });
+  });
+  return doc.save();
 }
 
 // server/conflict.ts
@@ -75140,7 +76558,7 @@ var GoogleSheetsStore = class {
     if (i < 0) return null;
     const row = await this.findByRef(i + 2);
     if (row?.[key] === value) return row;
-    return (await this.rows()).find((r) => r[key] === value) ?? null;
+    return (await this.rows()).find((r2) => r2[key] === value) ?? null;
   }
   async findByKey(key) {
     return this.findBy("idempotencyKey", key);
@@ -75213,11 +76631,11 @@ var GoogleSheetsStore = class {
   }
   async listForRetry() {
     const now = this.now().getTime();
-    return (await this.rows()).filter((r) => {
-      if (!r.id || r.telegramAttempts >= MAX_TELEGRAM_ATTEMPTS) return false;
-      if (r.telegram === "failed") return true;
-      if (r.telegram !== "pending") return false;
-      const created = parseTashkentTimestamp(r.createdAt).getTime();
+    return (await this.rows()).filter((r2) => {
+      if (!r2.id || r2.telegramAttempts >= MAX_TELEGRAM_ATTEMPTS) return false;
+      if (r2.telegram === "failed") return true;
+      if (r2.telegram !== "pending") return false;
+      const created = parseTashkentTimestamp(r2.createdAt).getTime();
       return Number.isFinite(created) && now - created > STUCK_PENDING_MS;
     });
   }
@@ -75405,8 +76823,8 @@ function rowsToPriceList(rows) {
     erpKindGroups: {}
   };
   const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
-  for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
+  for (const r2 of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode] = r2;
     if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
     const v = num2(value);
     const id = String(code ?? "");
@@ -75564,7 +76982,7 @@ var SheetTab = class {
     await this.ensureTab();
     const old = await this.read();
     checkVersion(this.title, versionOf(old), expectVersion);
-    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const width = Math.max(1, ...rows.map((r2) => r2.length), ...old.map((r2) => r2.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
       const row = rows[i] ?? [];
@@ -75771,8 +77189,8 @@ function rowsToCatalog(rows) {
   const textures = {};
   const collections = {};
   const s = (v) => String(v ?? "").trim();
-  for (const r of rows.slice(1)) {
-    const c = (i) => s(r[i]);
+  for (const r2 of rows.slice(1)) {
+    const c = (i) => s(r2[i]);
     const [type, id, name, code, kind, thick, color, group, usage, visible] = [
       c(0),
       c(1),
@@ -75939,9 +77357,9 @@ var CachedPrices = class {
 };
 var savedPricesOnly = (prices) => ({
   async get() {
-    const r = await prices.get();
-    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
-    return r;
+    const r2 = await prices.get();
+    if (r2.updatedAt === null) throw new Error("no saved price list (Narxlar)");
+    return r2;
   }
 });
 var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
@@ -75988,7 +77406,11 @@ function telegramText(lead) {
   ].join("\n");
 }
 function workshopText(lead, by, missing) {
-  const gone = [missing.pdf ? "PDF" : "", missing.giblab ? "GibLab" : ""].filter(Boolean);
+  const gone = [
+    missing.pdf ? "PDF" : "",
+    missing.giblab ? "GibLab" : "",
+    missing.assembly ? "yig'ish kartasi" : ""
+  ].filter(Boolean);
   return [
     `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
     ...orderLines(lead),
@@ -76046,15 +77468,18 @@ var TelegramNotifier = class {
     const chatId = this.config.workshopChatId || this.config.chatId;
     const pdf = await build3(this.config.orderPdf, lead);
     const giblab = await build3(this.config.giblab, lead);
+    const assembly = await build3(this.config.assemblyPdf, lead);
     const text = workshopText(lead, by, {
       pdf: Boolean(this.config.orderPdf) && !pdf,
-      giblab: Boolean(this.config.giblab) && !giblab
+      giblab: Boolean(this.config.giblab) && !giblab,
+      assembly: Boolean(this.config.assemblyPdf) && !assembly
     });
     await this.call("sendMessage", JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }), {
       "content-type": "application/json"
     });
     if (pdf) await this.sendDocument(chatId, lead, pdf, "pdf");
     if (giblab) await this.sendDocument(chatId, lead, giblab, "giblab");
+    if (assembly) await this.sendDocument(chatId, lead, assembly, "assembly");
   }
   /** D-11 order PDF / D-16 GibLab file as a Telegram document */
   async sendDocument(chatId, lead, file, kind) {
@@ -76062,14 +77487,14 @@ var TelegramNotifier = class {
     form.append("chat_id", chatId);
     form.append(
       "caption",
-      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : kind === "assembly" ? `\u{1F527} ${lead.id}: yig'ish kartasi \u2014 qadamlar, o'lchamlar, OTK` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
     );
     form.append(
       "document",
       new Blob([file], {
-        type: kind === "pdf" ? "application/pdf" : "application/xml"
+        type: kind === "giblab" ? "application/xml" : "application/pdf"
       }),
-      `Dafna-${lead.id}.${kind === "pdf" ? "pdf" : "project"}`
+      kind === "pdf" ? `Dafna-${lead.id}.pdf` : kind === "assembly" ? `Dafna-${lead.id}-yigish.pdf` : `Dafna-${lead.id}.project`
     );
     await this.call("sendDocument", form);
   }
@@ -76161,6 +77586,11 @@ function notifierFromEnv(env) {
       return input ? buildOrderPdf(input) : null;
     },
     giblab: async (lead) => giblabForLead(lead),
+    // ADR-035: the assemblers' card goes with the order PDF and the GibLab file
+    assemblyPdf: async (lead) => {
+      const input = workshopAssemblyInput(lead);
+      return input ? buildWorkshopAssemblyPdf(input) : null;
+    },
     // founder 2026-12-03: optional; without it the workshop's files go to the sales chat
     workshopChatId: env.TELEGRAM_WORKSHOP_CHAT_ID || void 0
   });
@@ -76345,9 +77775,9 @@ function readItems(b, bad) {
   const raw = multi ? Array.isArray(b.items) ? b.items : [] : [{ product: b.product ?? "wardrobe", params: b.params, renderPng: b.renderPng }];
   if (raw.length === 0 || raw.length > MAX_ORDER_ITEMS) bad.push("items");
   const out = [];
-  raw.slice(0, MAX_ORDER_ITEMS).forEach((r, i) => {
+  raw.slice(0, MAX_ORDER_ITEMS).forEach((r2, i) => {
     const field = (name) => multi ? `items.${i}.${name}` : name;
-    const it = isObject(r) ? r : {};
+    const it = isObject(r2) ? r2 : {};
     const template = currentTemplate(typeof it.product === "string" ? it.product : "");
     if (!template) bad.push(field("product"));
     if (!isObject(it.params) || JSON.stringify(it.params).length > MAX_PARAMS_CHARS) {

@@ -3684,7 +3684,7 @@ var require_inflate = __commonJS({
     var Z_MEM_ERROR = -4;
     var Z_BUF_ERROR = -5;
     var Z_DEFLATED = 8;
-    var HEAD = 1;
+    var HEAD2 = 1;
     var FLAGS = 2;
     var TIME = 3;
     var OS = 4;
@@ -3710,7 +3710,7 @@ var require_inflate = __commonJS({
     var DISTEXT = 24;
     var MATCH = 25;
     var LIT = 26;
-    var CHECK = 27;
+    var CHECK2 = 27;
     var LENGTH = 28;
     var DONE = 29;
     var BAD = 30;
@@ -3771,7 +3771,7 @@ var require_inflate = __commonJS({
       if (state.wrap) {
         strm.adler = state.wrap & 1;
       }
-      state.mode = HEAD;
+      state.mode = HEAD2;
       state.last = 0;
       state.havedict = 0;
       state.dmax = 32768;
@@ -3954,7 +3954,7 @@ var require_inflate = __commonJS({
       inf_leave:
         for (; ; ) {
           switch (state.mode) {
-            case HEAD:
+            case HEAD2:
               if (state.wrap === 0) {
                 state.mode = TYPEDO;
                 break;
@@ -4260,7 +4260,7 @@ var require_inflate = __commonJS({
               if (state.last) {
                 hold >>>= bits & 7;
                 bits -= bits & 7;
-                state.mode = CHECK;
+                state.mode = CHECK2;
                 break;
               }
               while (bits < 3) {
@@ -4747,7 +4747,7 @@ var require_inflate = __commonJS({
               left--;
               state.mode = LEN;
               break;
-            case CHECK:
+            case CHECK2:
               if (state.wrap) {
                 while (bits < 32) {
                   if (have === 0) {
@@ -4815,7 +4815,7 @@ var require_inflate = __commonJS({
       strm.avail_in = have;
       state.hold = hold;
       state.bits = bits;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK2 || flush !== Z_FINISH)) {
         if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
           state.mode = MEM;
           return Z_MEM_ERROR;
@@ -20407,10 +20407,10 @@ var require_PDFDocument = __commonJS({
     var PDFEmbeddedFile_1 = tslib_1.__importDefault(require_PDFEmbeddedFile());
     var PDFJavaScript_1 = tslib_1.__importDefault(require_PDFJavaScript());
     var JavaScriptEmbedder_1 = tslib_1.__importDefault(require_JavaScriptEmbedder());
-    var PDFDocument4 = (
+    var PDFDocument5 = (
       /** @class */
       (function() {
-        function PDFDocument5(context, ignoreEncryption, updateMetadata) {
+        function PDFDocument6(context, ignoreEncryption, updateMetadata) {
           var _this = this;
           this.defaultWordBreaks = [" "];
           this.computePages = function() {
@@ -20449,7 +20449,7 @@ var require_PDFDocument = __commonJS({
           if (updateMetadata)
             this.updateInfoDict();
         }
-        PDFDocument5.load = function(pdf, options) {
+        PDFDocument6.load = function(pdf, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20467,12 +20467,12 @@ var require_PDFDocument = __commonJS({
                   return [4, core_1.PDFParser.forBytesWithOptions(bytes, parseSpeed, throwOnInvalidObject, capNumbers).parseDocument()];
                 case 1:
                   context = _f.sent();
-                  return [2, new PDFDocument5(context, ignoreEncryption, updateMetadata)];
+                  return [2, new PDFDocument6(context, ignoreEncryption, updateMetadata)];
               }
             });
           });
         };
-        PDFDocument5.create = function(options) {
+        PDFDocument6.create = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -20485,14 +20485,14 @@ var require_PDFDocument = __commonJS({
               pageTreeRef = context.register(pageTree);
               catalog = core_1.PDFCatalog.withContextAndPages(context, pageTreeRef);
               context.trailerInfo.Root = context.register(catalog);
-              return [2, new PDFDocument5(context, false, updateMetadata)];
+              return [2, new PDFDocument6(context, false, updateMetadata)];
             });
           });
         };
-        PDFDocument5.prototype.registerFontkit = function(fontkit2) {
+        PDFDocument6.prototype.registerFontkit = function(fontkit2) {
           this.fontkit = fontkit2;
         };
-        PDFDocument5.prototype.getForm = function() {
+        PDFDocument6.prototype.getForm = function() {
           var form = this.formCache.access();
           if (form.hasXFA()) {
             console.warn("Removing XFA form data as pdf-lib does not support reading or writing XFA");
@@ -20500,63 +20500,63 @@ var require_PDFDocument = __commonJS({
           }
           return form;
         };
-        PDFDocument5.prototype.getTitle = function() {
+        PDFDocument6.prototype.getTitle = function() {
           var title = this.getInfoDict().lookup(core_1.PDFName.Title);
           if (!title)
             return void 0;
           assertIsLiteralOrHexString(title);
           return title.decodeText();
         };
-        PDFDocument5.prototype.getAuthor = function() {
+        PDFDocument6.prototype.getAuthor = function() {
           var author = this.getInfoDict().lookup(core_1.PDFName.Author);
           if (!author)
             return void 0;
           assertIsLiteralOrHexString(author);
           return author.decodeText();
         };
-        PDFDocument5.prototype.getSubject = function() {
+        PDFDocument6.prototype.getSubject = function() {
           var subject = this.getInfoDict().lookup(core_1.PDFName.Subject);
           if (!subject)
             return void 0;
           assertIsLiteralOrHexString(subject);
           return subject.decodeText();
         };
-        PDFDocument5.prototype.getKeywords = function() {
+        PDFDocument6.prototype.getKeywords = function() {
           var keywords = this.getInfoDict().lookup(core_1.PDFName.Keywords);
           if (!keywords)
             return void 0;
           assertIsLiteralOrHexString(keywords);
           return keywords.decodeText();
         };
-        PDFDocument5.prototype.getCreator = function() {
+        PDFDocument6.prototype.getCreator = function() {
           var creator = this.getInfoDict().lookup(core_1.PDFName.Creator);
           if (!creator)
             return void 0;
           assertIsLiteralOrHexString(creator);
           return creator.decodeText();
         };
-        PDFDocument5.prototype.getProducer = function() {
+        PDFDocument6.prototype.getProducer = function() {
           var producer = this.getInfoDict().lookup(core_1.PDFName.Producer);
           if (!producer)
             return void 0;
           assertIsLiteralOrHexString(producer);
           return producer.decodeText();
         };
-        PDFDocument5.prototype.getCreationDate = function() {
+        PDFDocument6.prototype.getCreationDate = function() {
           var creationDate = this.getInfoDict().lookup(core_1.PDFName.CreationDate);
           if (!creationDate)
             return void 0;
           assertIsLiteralOrHexString(creationDate);
           return creationDate.decodeDate();
         };
-        PDFDocument5.prototype.getModificationDate = function() {
+        PDFDocument6.prototype.getModificationDate = function() {
           var modificationDate = this.getInfoDict().lookup(core_1.PDFName.ModDate);
           if (!modificationDate)
             return void 0;
           assertIsLiteralOrHexString(modificationDate);
           return modificationDate.decodeDate();
         };
-        PDFDocument5.prototype.setTitle = function(title, options) {
+        PDFDocument6.prototype.setTitle = function(title, options) {
           utils_1.assertIs(title, "title", ["string"]);
           var key = core_1.PDFName.of("Title");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(title));
@@ -20565,63 +20565,63 @@ var require_PDFDocument = __commonJS({
             prefs.setDisplayDocTitle(true);
           }
         };
-        PDFDocument5.prototype.setAuthor = function(author) {
+        PDFDocument6.prototype.setAuthor = function(author) {
           utils_1.assertIs(author, "author", ["string"]);
           var key = core_1.PDFName.of("Author");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(author));
         };
-        PDFDocument5.prototype.setSubject = function(subject) {
+        PDFDocument6.prototype.setSubject = function(subject) {
           utils_1.assertIs(subject, "author", ["string"]);
           var key = core_1.PDFName.of("Subject");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(subject));
         };
-        PDFDocument5.prototype.setKeywords = function(keywords) {
+        PDFDocument6.prototype.setKeywords = function(keywords) {
           utils_1.assertIs(keywords, "keywords", [Array]);
           var key = core_1.PDFName.of("Keywords");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(keywords.join(" ")));
         };
-        PDFDocument5.prototype.setCreator = function(creator) {
+        PDFDocument6.prototype.setCreator = function(creator) {
           utils_1.assertIs(creator, "creator", ["string"]);
           var key = core_1.PDFName.of("Creator");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(creator));
         };
-        PDFDocument5.prototype.setProducer = function(producer) {
+        PDFDocument6.prototype.setProducer = function(producer) {
           utils_1.assertIs(producer, "creator", ["string"]);
           var key = core_1.PDFName.of("Producer");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(producer));
         };
-        PDFDocument5.prototype.setLanguage = function(language) {
+        PDFDocument6.prototype.setLanguage = function(language) {
           utils_1.assertIs(language, "language", ["string"]);
           var key = core_1.PDFName.of("Lang");
           this.catalog.set(key, core_1.PDFString.of(language));
         };
-        PDFDocument5.prototype.setCreationDate = function(creationDate) {
+        PDFDocument6.prototype.setCreationDate = function(creationDate) {
           utils_1.assertIs(creationDate, "creationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("CreationDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(creationDate));
         };
-        PDFDocument5.prototype.setModificationDate = function(modificationDate) {
+        PDFDocument6.prototype.setModificationDate = function(modificationDate) {
           utils_1.assertIs(modificationDate, "modificationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("ModDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(modificationDate));
         };
-        PDFDocument5.prototype.getPageCount = function() {
+        PDFDocument6.prototype.getPageCount = function() {
           if (this.pageCount === void 0)
             this.pageCount = this.getPages().length;
           return this.pageCount;
         };
-        PDFDocument5.prototype.getPages = function() {
+        PDFDocument6.prototype.getPages = function() {
           return this.pageCache.access();
         };
-        PDFDocument5.prototype.getPage = function(index) {
+        PDFDocument6.prototype.getPage = function(index) {
           var pages = this.getPages();
           utils_1.assertRange(index, "index", 0, pages.length - 1);
           return pages[index];
         };
-        PDFDocument5.prototype.getPageIndices = function() {
+        PDFDocument6.prototype.getPageIndices = function() {
           return utils_1.range(0, this.getPageCount());
         };
-        PDFDocument5.prototype.removePage = function(index) {
+        PDFDocument6.prototype.removePage = function(index) {
           var pageCount = this.getPageCount();
           if (this.pageCount === 0)
             throw new errors_1.RemovePageFromEmptyDocumentError();
@@ -20629,11 +20629,11 @@ var require_PDFDocument = __commonJS({
           this.catalog.removeLeafNode(index);
           this.pageCount = pageCount - 1;
         };
-        PDFDocument5.prototype.addPage = function(page) {
+        PDFDocument6.prototype.addPage = function(page) {
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
           return this.insertPage(this.getPageCount(), page);
         };
-        PDFDocument5.prototype.insertPage = function(index, page) {
+        PDFDocument6.prototype.insertPage = function(index, page) {
           var pageCount = this.getPageCount();
           utils_1.assertRange(index, "index", 0, pageCount);
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
@@ -20651,13 +20651,13 @@ var require_PDFDocument = __commonJS({
           this.pageCount = pageCount + 1;
           return page;
         };
-        PDFDocument5.prototype.copyPages = function(srcDoc, indices) {
+        PDFDocument6.prototype.copyPages = function(srcDoc, indices) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var copier, srcPages, copiedPages, idx, len, srcPage, copiedPage, ref;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument5, "PDFDocument"]]);
+                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument6, "PDFDocument"]]);
                   utils_1.assertIs(indices, "indices", [Array]);
                   return [4, srcDoc.flush()];
                 case 1:
@@ -20676,13 +20676,13 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.copy = function() {
+        PDFDocument6.prototype.copy = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var pdfCopy, contentPages, idx, len;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  return [4, PDFDocument5.create()];
+                  return [4, PDFDocument6.create()];
                 case 1:
                   pdfCopy = _a.sent();
                   return [4, pdfCopy.copyPages(this, this.getPageIndices())];
@@ -20718,7 +20718,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.addJavaScript = function(name, script) {
+        PDFDocument6.prototype.addJavaScript = function(name, script) {
           utils_1.assertIs(name, "name", ["string"]);
           utils_1.assertIs(script, "script", ["string"]);
           var embedder = JavaScriptEmbedder_1.default.for(script, name);
@@ -20726,7 +20726,7 @@ var require_PDFDocument = __commonJS({
           var javaScript = PDFJavaScript_1.default.of(ref, this, embedder);
           this.javaScripts.push(javaScript);
         };
-        PDFDocument5.prototype.attach = function(attachment, name, options) {
+        PDFDocument6.prototype.attach = function(attachment, name, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20754,7 +20754,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedFont = function(font, options) {
+        PDFDocument6.prototype.embedFont = function(font, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20797,7 +20797,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedStandardFont = function(font, customName) {
+        PDFDocument6.prototype.embedStandardFont = function(font, customName) {
           utils_1.assertIs(font, "font", ["string"]);
           if (!utils_1.isStandardFont(font)) {
             throw new TypeError("`font` must be one of type `StandardFonts`");
@@ -20808,7 +20808,7 @@ var require_PDFDocument = __commonJS({
           this.fonts.push(pdfFont);
           return pdfFont;
         };
-        PDFDocument5.prototype.embedJpg = function(jpg) {
+        PDFDocument6.prototype.embedJpg = function(jpg) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20827,7 +20827,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPng = function(png) {
+        PDFDocument6.prototype.embedPng = function(png) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20846,7 +20846,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPdf = function(pdf, indices) {
+        PDFDocument6.prototype.embedPdf = function(pdf, indices) {
           if (indices === void 0) {
             indices = [0];
           }
@@ -20859,14 +20859,14 @@ var require_PDFDocument = __commonJS({
                     "string",
                     Uint8Array,
                     ArrayBuffer,
-                    [PDFDocument5, "PDFDocument"]
+                    [PDFDocument6, "PDFDocument"]
                   ]);
                   utils_1.assertIs(indices, "indices", [Array]);
-                  if (!(pdf instanceof PDFDocument5)) return [3, 1];
+                  if (!(pdf instanceof PDFDocument6)) return [3, 1];
                   _a = pdf;
                   return [3, 3];
                 case 1:
-                  return [4, PDFDocument5.load(pdf)];
+                  return [4, PDFDocument6.load(pdf)];
                 case 2:
                   _a = _b.sent();
                   _b.label = 3;
@@ -20878,7 +20878,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
+        PDFDocument6.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var embeddedPage;
             return tslib_1.__generator(this, function(_a) {
@@ -20893,7 +20893,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
+        PDFDocument6.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
           if (boundingBoxes === void 0) {
             boundingBoxes = [];
           }
@@ -20943,7 +20943,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.flush = function() {
+        PDFDocument6.prototype.flush = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
@@ -20971,7 +20971,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.save = function(options) {
+        PDFDocument6.prototype.save = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21001,7 +21001,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.saveAsBase64 = function(options) {
+        PDFDocument6.prototype.saveAsBase64 = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21021,7 +21021,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.findPageForAnnotationRef = function(ref) {
+        PDFDocument6.prototype.findPageForAnnotationRef = function(ref) {
           var pages = this.getPages();
           for (var idx = 0, len = pages.length; idx < len; idx++) {
             var page = pages[idx];
@@ -21032,7 +21032,7 @@ var require_PDFDocument = __commonJS({
           }
           return void 0;
         };
-        PDFDocument5.prototype.embedAll = function(embeddables) {
+        PDFDocument6.prototype.embedAll = function(embeddables) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var idx, len;
             return tslib_1.__generator(this, function(_a) {
@@ -21058,7 +21058,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument5.prototype.updateInfoDict = function() {
+        PDFDocument6.prototype.updateInfoDict = function() {
           var pdfLib = "pdf-lib (https://github.com/Hopding/pdf-lib)";
           var now = /* @__PURE__ */ new Date();
           var info = this.getInfoDict();
@@ -21069,7 +21069,7 @@ var require_PDFDocument = __commonJS({
           if (!info.get(core_1.PDFName.of("CreationDate")))
             this.setCreationDate(now);
         };
-        PDFDocument5.prototype.getInfoDict = function() {
+        PDFDocument6.prototype.getInfoDict = function() {
           var existingInfo = this.context.lookup(this.context.trailerInfo.Info);
           if (existingInfo instanceof core_1.PDFDict)
             return existingInfo;
@@ -21077,15 +21077,15 @@ var require_PDFDocument = __commonJS({
           this.context.trailerInfo.Info = this.context.register(newInfo);
           return newInfo;
         };
-        PDFDocument5.prototype.assertFontkit = function() {
+        PDFDocument6.prototype.assertFontkit = function() {
           if (!this.fontkit)
             throw new errors_1.FontkitNotRegisteredError();
           return this.fontkit;
         };
-        return PDFDocument5;
+        return PDFDocument6;
       })()
     );
-    exports.default = PDFDocument4;
+    exports.default = PDFDocument5;
     function assertIsLiteralOrHexString(pdfObject) {
       if (!(pdfObject instanceof core_1.PDFHexString) && !(pdfObject instanceof core_1.PDFString)) {
         throw new core_1.UnexpectedObjectTypeError([core_1.PDFHexString, core_1.PDFString], pdfObject);
@@ -45386,7 +45386,7 @@ var require_fontkit_umd = __commonJS({
       var Z_MEM_ERROR = -4;
       var Z_BUF_ERROR$1 = -5;
       var Z_DEFLATED$2 = 8;
-      var HEAD = 1;
+      var HEAD2 = 1;
       var FLAGS = 2;
       var TIME = 3;
       var OS = 4;
@@ -45412,7 +45412,7 @@ var require_fontkit_umd = __commonJS({
       var DISTEXT = 24;
       var MATCH = 25;
       var LIT = 26;
-      var CHECK = 27;
+      var CHECK2 = 27;
       var LENGTH = 28;
       var DONE = 29;
       var BAD$1 = 30;
@@ -45473,7 +45473,7 @@ var require_fontkit_umd = __commonJS({
         if (state.wrap) {
           strm.adler = state.wrap & 1;
         }
-        state.mode = HEAD;
+        state.mode = HEAD2;
         state.last = 0;
         state.havedict = 0;
         state.dmax = 32768;
@@ -45659,7 +45659,7 @@ var require_fontkit_umd = __commonJS({
         inf_leave:
           for (; ; ) {
             switch (state.mode) {
-              case HEAD:
+              case HEAD2:
                 if (state.wrap === 0) {
                   state.mode = TYPEDO;
                   break;
@@ -45968,7 +45968,7 @@ var require_fontkit_umd = __commonJS({
                 if (state.last) {
                   hold >>>= bits2 & 7;
                   bits2 -= bits2 & 7;
-                  state.mode = CHECK;
+                  state.mode = CHECK2;
                   break;
                 }
                 while (bits2 < 3) {
@@ -46467,7 +46467,7 @@ var require_fontkit_umd = __commonJS({
                 left--;
                 state.mode = LEN;
                 break;
-              case CHECK:
+              case CHECK2:
                 if (state.wrap) {
                   while (bits2 < 32) {
                     if (have === 0) {
@@ -46535,7 +46535,7 @@ var require_fontkit_umd = __commonJS({
         strm.avail_in = have;
         state.hold = hold;
         state.bits = bits2;
-        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK || flush !== Z_FINISH$2)) {
+        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK2 || flush !== Z_FINISH$2)) {
           if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) ;
         }
         _in -= strm.avail_in;
@@ -75190,6 +75190,14 @@ async function handleAssembly(req, deps) {
     }
   });
 }
+
+// server/workshopAssemblyPdf.ts
+var import_pdf_lib4 = __toESM(require_cjs(), 1);
+var BLUE2 = (0, import_pdf_lib4.rgb)(0, 0.624, 0.89);
+var WHITE2 = (0, import_pdf_lib4.rgb)(1, 1, 1);
+var HEAD = (0, import_pdf_lib4.rgb)(0.93, 0.94, 0.95);
+var NOTE = (0, import_pdf_lib4.rgb)(1, 0.96, 0.88);
+var CHECK = (0, import_pdf_lib4.rgb)(0.9, 0.97, 0.93);
 
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";

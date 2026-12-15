@@ -203,6 +203,10 @@ export const revertOrder = (row: Pick<OrderRow, 'ref' | 'id'>, fetchImpl?: typeo
 export const workshopPdfPath = (o: Pick<OrderRow, 'id'>) =>
   `${ORDERS_URL}?pdf=${encodeURIComponent(o.id)}`;
 
+/** ADR-035: the workshop's assembly card for the assemblers (opened in a new tab) */
+export const workshopAssemblyPath = (o: Pick<OrderRow, 'id'>) =>
+  `${ORDERS_URL}?assembly=${encodeURIComponent(o.id)}`;
+
 export const ORDER_ERRORS: Record<string, string> = {
   unauthorized: 'Sessiya tugagan: qaytadan kiring',
   row_moved:

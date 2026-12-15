@@ -612,6 +612,33 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
     expect(other.status).toBe(200);
   });
 
+  it("ADR-035: the assemblers' card of an application (an operator too)", async () => {
+    const { deps } = await modest({ assignee: 'aziz' });
+    const get = (id: string) => `http://x/api/orders?assembly=${id}`;
+    const auth = usersAuth({ d: { login: 'dilnoza', name: 'Dilnoza', role: 'operator' as const } });
+    const r = await handleOrders(new Request(get('DFN-1'), { headers: { 'x-test-staff': 'd' } }), {
+      ...deps,
+      auth,
+    });
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toBe('application/pdf');
+    expect(r.headers.get('content-disposition')).toContain('Dafna-DFN-1-yigish.pdf');
+    const head = new TextDecoder().decode(new Uint8Array(await r.arrayBuffer()).slice(0, 5));
+    expect(head).toBe('%PDF-');
+    const missing = await handleOrders(
+      new Request(get('DFN-9'), { headers: { 'x-test-staff': 'ok' } }),
+      deps,
+    );
+    expect(missing.status).toBe(404);
+    const failed = await handleOrders(
+      new Request(get('DFN-1'), { headers: { 'x-test-staff': 'ok' } }),
+      { ...deps, assemblyPdf: async () => null },
+    );
+    expect(((await failed.json()) as { error: { code: string } }).error.code).toBe('pdf_failed');
+    const anon = await handleOrders(new Request(get('DFN-1')), deps);
+    expect(anon.status).toBe(401);
+  });
+
   it("the real order PDF builds from a collection model's application", async () => {
     const { deps } = await modest();
     const r = await handleOrders(

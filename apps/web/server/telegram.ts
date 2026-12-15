@@ -79,9 +79,13 @@ export function telegramText(lead: LeadRecord): string {
 export function workshopText(
   lead: LeadRecord,
   by: string,
-  missing: { pdf: boolean; giblab: boolean },
+  missing: { pdf: boolean; giblab: boolean; assembly?: boolean },
 ): string {
-  const gone = [missing.pdf ? 'PDF' : '', missing.giblab ? 'GibLab' : ''].filter(Boolean);
+  const gone = [
+    missing.pdf ? 'PDF' : '',
+    missing.giblab ? 'GibLab' : '',
+    missing.assembly ? "yig'ish kartasi" : '',
+  ].filter(Boolean);
   return [
     `🏭 <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
     ...orderLines(lead),
@@ -113,6 +117,8 @@ export interface TelegramConfig {
   orderPdf?: (lead: LeadRecord) => Promise<Uint8Array | null>;
   /** D-16: the GibLab .project file (cutting + edge banding; null = cannot be built) */
   giblab?: (lead: LeadRecord) => Promise<Uint8Array | null>;
+  /** ADR-035: the assemblers' card (null = cannot be built), sent with the hand-off */
+  assemblyPdf?: (lead: LeadRecord) => Promise<Uint8Array | null>;
   /**
    * founder 2026-12-03: the workshop's chat (TELEGRAM_WORKSHOP_CHAT_ID); absent = the sales chat
    * gets the workshop's message and files too
@@ -176,15 +182,18 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     const chatId = this.config.workshopChatId || this.config.chatId;
     const pdf = await build(this.config.orderPdf, lead);
     const giblab = await build(this.config.giblab, lead);
+    const assembly = await build(this.config.assemblyPdf, lead);
     const text = workshopText(lead, by, {
       pdf: Boolean(this.config.orderPdf) && !pdf,
       giblab: Boolean(this.config.giblab) && !giblab,
+      assembly: Boolean(this.config.assemblyPdf) && !assembly,
     });
     await this.call('sendMessage', JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }), {
       'content-type': 'application/json',
     });
     if (pdf) await this.sendDocument(chatId, lead, pdf, 'pdf');
     if (giblab) await this.sendDocument(chatId, lead, giblab, 'giblab');
+    if (assembly) await this.sendDocument(chatId, lead, assembly, 'assembly');
   }
 
   /** D-11 order PDF / D-16 GibLab file as a Telegram document */
@@ -192,7 +201,7 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     chatId: string,
     lead: LeadRecord,
     file: Uint8Array,
-    kind: 'pdf' | 'giblab',
+    kind: 'pdf' | 'giblab' | 'assembly',
   ): Promise<void> {
     const form = new FormData();
     form.append('chat_id', chatId);
@@ -200,14 +209,20 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
       'caption',
       kind === 'pdf'
         ? `📄 ${lead.id}: chizma, detallar va furnitura`
-        : `🪚 ${lead.id}: GibLab — kesish va kromka`,
+        : kind === 'assembly'
+          ? `🔧 ${lead.id}: yig'ish kartasi — qadamlar, o'lchamlar, OTK`
+          : `🪚 ${lead.id}: GibLab — kesish va kromka`,
     );
     form.append(
       'document',
       new Blob([file as BlobPart], {
-        type: kind === 'pdf' ? 'application/pdf' : 'application/xml',
+        type: kind === 'giblab' ? 'application/xml' : 'application/pdf',
       }),
-      `Dafna-${lead.id}.${kind === 'pdf' ? 'pdf' : 'project'}`,
+      kind === 'pdf'
+        ? `Dafna-${lead.id}.pdf`
+        : kind === 'assembly'
+          ? `Dafna-${lead.id}-yigish.pdf`
+          : `Dafna-${lead.id}.project`,
     );
     await this.call('sendDocument', form);
   }
