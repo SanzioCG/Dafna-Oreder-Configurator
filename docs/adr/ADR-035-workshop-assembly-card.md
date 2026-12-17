@@ -67,3 +67,8 @@ example to follow, a Bazis drawing of order 5263 ("шкаф комбиниров
   chat as `Dafna-<ID>-chizma.pdf`.
 - The founder's monoblock screen in the workshop (showing the drawing there) is an idea, not
   started.
+
+Founder's review (same day): the position numbers run in order down the drawing (1, 2, 3…: the
+front view from the top, then the side view), and the drawing adds what a CAD program shows: a
+3D (isometric) view of the product beside the top view, and the clear distance between the
+shelves, dimensioned inside every opening of each section (from the engine's geometry).

@@ -10,9 +10,9 @@ import {
 } from '@dafna/engine';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { translate } from '../src/i18n/translate';
-import { assemblyParts, hardwareLabel, railBox, type AssemblyPart } from './assemblyPdf';
+import { assemblyParts, drawIso, hardwareLabel, railBox, type AssemblyPart } from './assemblyPdf';
 import { orderPdfInput } from './orderPdf';
-import { INK, MUTED, Writer, boardBox, drawLogo, loadFonts, type Box } from './pdfKit';
+import { INK, MUTED, Writer, boardBox, drawLogo, loadFonts, type Box, type V3 } from './pdfKit';
 import type { LeadRecord } from './types';
 
 /**
@@ -154,6 +154,46 @@ export function drawingRows(result: GenerateResult): DrawingRow[] {
   });
 }
 
+/** a clear opening between two horizontal boards of one section (mm, product coordinates) */
+export interface Gap {
+  /** the section's inner faces */
+  x0: number;
+  x1: number;
+  /** the top face of the board below, the bottom face of the board above */
+  y0: number;
+  y1: number;
+}
+
+const VERTICAL = new Set(['side', 'partition', 'leg']);
+const HORIZONTAL = new Set(['bottom', 'top', 'shelf', 'worktop']);
+
+/**
+ * founder 2026-12-17: the distances between the shelves - in each section (between two vertical
+ * boards) the clear height of every opening from the bottom up, as on the engine's geometry
+ */
+export function shelfGaps(result: GenerateResult): Gap[] {
+  const boxes = (set: Set<string>) => result.panels.filter((p) => set.has(p.role)).map(boardBox);
+  const verticals = boxes(VERTICAL).sort((a, b) => a.min[0] - b.min[0]);
+  const horizontals = boxes(HORIZONTAL);
+  const out: Gap[] = [];
+  for (let i = 0; i + 1 < verticals.length; i++) {
+    const x0 = verticals[i]!.max[0];
+    const x1 = verticals[i + 1]!.min[0];
+    if (x1 - x0 < 60) continue;
+    const mid = (x0 + x1) / 2;
+    // the boards across this section, bottom up (a board must reach over its middle)
+    const across = horizontals
+      .filter((b) => b.min[0] <= mid && b.max[0] >= mid)
+      .sort((a, b) => a.min[1] - b.min[1]);
+    for (let j = 0; j + 1 < across.length; j++) {
+      const y0 = across[j]!.max[1];
+      const y1 = across[j + 1]!.min[1];
+      if (y1 - y0 >= 30) out.push({ x0, x1, y0, y1 });
+    }
+  }
+  return out;
+}
+
 /** the back and the drawer boxes are pointed at on the side view (on the front they are hidden) */
 const fromSide = (p: Panel) =>
   p.role === 'back' || (p.role.startsWith('drawer_') && p.role !== 'drawer_front');
@@ -265,6 +305,28 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   draw(front);
   draw(side);
   draw(top);
+  // founder 2026-12-17: the clear distances between the shelves, inside each opening
+  for (const g of shelfGaps(result)) {
+    const gx = frontX + (g.x0 - lo[0]!) * k + 9;
+    const y0 = frontY + (g.y0 - lo[1]!) * k;
+    const y1 = frontY + (g.y1 - lo[1]!) * k;
+    if (y1 - y0 < 16) continue;
+    w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1);
+  }
+  // founder 2026-12-17: the product in 3D, as a CAD program shows it, beside the top view
+  const isoFrame = {
+    x: sideX - 10,
+    y: area.y,
+    w: area.x + area.w - sideX + 20,
+    // from the bottom of the drawing area up to the side view's dimension line
+    h: frontY - 24 - area.y,
+  };
+  drawIso(
+    w,
+    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
+    isoFrame,
+    false,
+  );
   w.dim(frontX, frontY + H * k + 12, frontX + W * k, frontY + H * k + 12, label(dims?.widthMm, W));
   w.dim(frontX - 14, frontY, frontX - 14, frontY + H * k, label(dims?.heightMm, H));
   w.dim(sideX, frontY + H * k + 12, sideX + D * k, frontY + H * k + 12, label(dims?.depthMm, D));

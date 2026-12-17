@@ -5,6 +5,7 @@ import { assemblyParts, hardwareLabel } from './assemblyPdf';
 import {
   buildWorkshopAssemblyPdf,
   drawingRows,
+  shelfGaps,
   edgeCode,
   workshopAssemblyInput,
 } from './workshopAssemblyPdf';
@@ -56,6 +57,21 @@ describe("ADR-035: the masters' drawing", () => {
     expect(edgeCode(side)).toBe('L1L1');
     const back = wardrobe.panels.find((p) => p.role === 'back')!;
     expect(edgeCode(back)).toBe('');
+  });
+
+  it('the distances between the shelves: clear openings, bottom up, filling each section', () => {
+    const { result } = build('modest-office');
+    const gaps = shelfGaps(result);
+    expect(gaps.length).toBeGreaterThan(1);
+    for (const g of gaps) expect(g.y1).toBeGreaterThan(g.y0);
+    // the openings and the boards between them add up to the inner height
+    const bottom = result.panels.find((p) => p.role === 'bottom')!;
+    const top = result.panels.find((p) => p.role === 'top')!;
+    const shelves = result.panels.filter((p) => p.role === 'shelf');
+    const inner =
+      top.position[1] - top.thicknessMm / 2 - (bottom.position[1] + bottom.thicknessMm / 2);
+    const sum = gaps.reduce((s, g) => s + g.y1 - g.y0, 0);
+    expect(sum + shelves.reduce((s, p) => s + p.thicknessMm, 0)).toBeCloseTo(inner, 0);
   });
 
   it('the fasteners of the Bazis file have names (the card counts them)', () => {

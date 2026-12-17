@@ -9974,7 +9974,7 @@ var require_UPNG = __commonJS({
       var H = {};
       H.H = {};
       H.H.N = function(N, W) {
-        var R = Uint8Array, i = 0, m = 0, J = 0, h = 0, Q = 0, X = 0, u = 0, w = 0, d = 0, v, C;
+        var R = Uint8Array, i = 0, m = 0, J = 0, h = 0, Q = 0, X = 0, u = 0, w = 0, d = 0, v, C2;
         if (N[0] == 3 && N[1] == 0) return W ? W : new R(0);
         var V = H.H, n3 = V.b, A = V.e, l = V.R, M = V.n, I = V.A, e = V.Z, b = V.m, Z = W == null;
         if (Z) W = new R(N.length >>> 2 << 3);
@@ -9994,7 +9994,7 @@ var require_UPNG = __commonJS({
           if (Z) W = H.H.W(W, w + (1 << 17));
           if (m == 1) {
             v = b.J;
-            C = b.h;
+            C2 = b.h;
             X = (1 << 9) - 1;
             u = (1 << 5) - 1;
           }
@@ -10017,7 +10017,7 @@ var require_UPNG = __commonJS({
             M(b.Q, j);
             I(b.Q, j, b.u);
             v = b.w;
-            C = b.d;
+            C2 = b.d;
             d = l(b.u, (1 << j) - 1, J + h, N, d, b.v);
             var r = V.V(b.v, 0, J, b.C);
             X = (1 << r) - 1;
@@ -10026,7 +10026,7 @@ var require_UPNG = __commonJS({
             M(b.C, r);
             I(b.C, r, v);
             M(b.D, S2);
-            I(b.D, S2, C);
+            I(b.D, S2, C2);
           }
           while (true) {
             var T = v[e(N, d) & X];
@@ -10043,7 +10043,7 @@ var require_UPNG = __commonJS({
                 z = w + (_ >>> 3) + A(N, d, _ & 7);
                 d += _ & 7;
               }
-              var $ = C[e(N, d) & u];
+              var $ = C2[e(N, d) & u];
               d += $ & 15;
               var s = $ >>> 4, Y = b.c[s], a = (Y >>> 4) + n3(N, d, Y & 15);
               d += Y & 15;
@@ -24468,12 +24468,12 @@ var require_fontkit_umd = __commonJS({
       function log() {
         console.log("%s - %s", timestamp(), format.apply(null, arguments));
       }
-      function _extend(origin, add) {
-        if (!add || !isObject2(add)) return origin;
-        var keys2 = Object.keys(add);
+      function _extend(origin, add2) {
+        if (!add2 || !isObject2(add2)) return origin;
+        var keys2 = Object.keys(add2);
         var i2 = keys2.length;
         while (i2--) {
-          origin[keys2[i2]] = add[keys2[i2]];
+          origin[keys2[i2]] = add2[keys2[i2]];
         }
         return origin;
       }
@@ -48969,7 +48969,7 @@ var require_fontkit_umd = __commonJS({
             }
           }
         };
-        _proto.add = function add(arg, global2) {
+        _proto.add = function add2(arg, global2) {
           if (global2 === void 0) {
             global2 = true;
           }
@@ -61977,7 +61977,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
   const rails = [];
   const sections = [];
   const items = /* @__PURE__ */ new Map();
-  const add = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
+  const add2 = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
   let changed = false;
   comps.forEach((comp, i) => {
     const [a, b] = comp;
@@ -62041,8 +62041,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       let rail;
       if (depthMm >= spec.rail.fromDepthMm) {
         const length = r1(b - a);
-        add(spec.rail.ref, length / 1e3);
-        add(spec.rail.holder, 2);
+        add2(spec.rail.ref, length / 1e3);
+        add2(spec.rail.holder, 2);
         rail = {
           id: `rail-${i + 1}`,
           sectionIndex: i,
@@ -62055,7 +62055,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
         const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
         const hanger = fits.at(-1) ?? spec.pullOuts[0];
         const length = hanger.lengthMm;
-        add(hanger.ref, 1);
+        add2(hanger.ref, 1);
         rail = {
           id: `hanger-${i + 1}`,
           sectionIndex: i,
@@ -62249,7 +62249,7 @@ function part(p) {
     ...p.extra
   };
 }
-function metalBox(id, material, size, centre) {
+function metalBox(id, material, size, centre2) {
   return part({
     id,
     role: "frame",
@@ -62257,7 +62257,7 @@ function metalBox(id, material, size, centre) {
     thicknessMm: size[1],
     widthMm: size[2],
     material,
-    position: centre,
+    position: centre2,
     rotation: ROT_FLAT,
     banding: "none",
     band: NO_BAND,
@@ -73800,6 +73800,16 @@ function drawLogo(w, x, yTop, width, white = false) {
     });
   }
 }
+function polygon(w, pts, o) {
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${(-y).toFixed(2)}`).join(" ");
+  w.page.drawSvgPath(`${d} Z`, {
+    x: 0,
+    y: 0,
+    color: o.fill,
+    borderColor: o.stroke,
+    borderWidth: o.stroke ? o.width ?? 0.6 : 0
+  });
+}
 
 // server/assemblyPdf.ts
 var LEGACY_HW = {
@@ -73917,11 +73927,57 @@ function assemblyParts(result, rank = () => 0) {
     (a, b) => rank(a.panelIds[0]) - rank(b.panelIds[0]) || a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.role.localeCompare(b.role)
   ).map((r, i) => ({ ...r, letter: String.fromCharCode(65 + i % 26) }));
 }
+var C = Math.SQRT1_2;
 var S = 1 / Math.sqrt(6);
+var iso = (p) => [(p[0] - p[2]) * C, (2 * p[1] - p[0] - p[2]) * S];
+var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+var moved = (b, o) => ({ min: add(b.min, o), max: add(b.max, o) });
+var centre = (b) => [
+  (b.min[0] + b.max[0]) / 2,
+  (b.min[1] + b.max[1]) / 2,
+  (b.min[2] + b.max[2]) / 2
+];
 function railBox(r) {
   const h = r.diameterMm / 2;
   const [x, y, z] = r.position;
   return { min: [x - r.lengthMm / 2, y - h, z - h], max: [x + r.lengthMm / 2, y + h, z + h] };
+}
+function paintOrder(items) {
+  const boxes = items.map((i) => moved(i.box, i.off));
+  const eps = 0.01;
+  const behind = (a, b) => [0, 1, 2].some((k) => boxes[a].max[k] <= boxes[b].min[k] + eps);
+  const n3 = items.length;
+  const indeg = new Array(n3).fill(0);
+  const after = items.map(() => []);
+  for (let a = 0; a < n3; a++)
+    for (let b = 0; b < n3; b++)
+      if (a !== b && behind(a, b) && !behind(b, a)) {
+        after[a].push(b);
+        indeg[b] += 1;
+      }
+  const sum = (i) => {
+    const c = centre(boxes[i]);
+    return c[0] + c[1] + c[2];
+  };
+  const out = [];
+  const ready = items.map((_, i) => i).filter((i) => indeg[i] === 0);
+  const done = /* @__PURE__ */ new Set();
+  while (out.length < n3) {
+    if (ready.length === 0) {
+      const i2 = items.map((_, j) => j).filter((j) => !done.has(j)).sort((x, y) => sum(x) - sum(y))[0];
+      ready.push(i2);
+    }
+    ready.sort((x, y) => sum(x) - sum(y));
+    const i = ready.shift();
+    if (done.has(i)) continue;
+    done.add(i);
+    out.push(items[i]);
+    for (const j of after[i]) {
+      indeg[j] -= 1;
+      if (indeg[j] === 0 && !done.has(j)) ready.push(j);
+    }
+  }
+  return out;
 }
 var OLD = {
   top: (0, import_pdf_lib2.rgb)(0.98, 0.98, 0.99),
@@ -73943,6 +73999,87 @@ var CHIP = (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95);
 var AMBER = (0, import_pdf_lib2.rgb)(1, 0.93, 0.8);
 var TIP = (0, import_pdf_lib2.rgb)(1, 0.96, 0.88);
 var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
+function drawIso(w, items, frame, arrows = true, fit = []) {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const b of [...fit, ...items.flatMap((it) => [it.box, moved(it.box, it.off)])])
+    for (const cx of [b.min[0], b.max[0]])
+      for (const cy of [b.min[1], b.max[1]])
+        for (const cz of [b.min[2], b.max[2]]) {
+          const [u, v] = iso([cx, cy, cz]);
+          x0 = Math.min(x0, u);
+          x1 = Math.max(x1, u);
+          y0 = Math.min(y0, v);
+          y1 = Math.max(y1, v);
+        }
+  const k = Math.min(frame.w / (x1 - x0), frame.h / (y1 - y0));
+  const ox = frame.x + (frame.w - (x1 - x0) * k) / 2 - x0 * k;
+  const oy = frame.y + (frame.h - (y1 - y0) * k) / 2 - y0 * k;
+  const P = (p) => {
+    const [u, v] = iso(p);
+    return [ox + u * k, oy + v * k];
+  };
+  const face = (b, fresh2) => {
+    const [a, c] = [b.min, b.max];
+    const s = fresh2 ? NEW : OLD;
+    const o = { stroke: s.stroke, width: s.width };
+    polygon(
+      w,
+      [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
+      { fill: s.top, ...o }
+    );
+    polygon(
+      w,
+      [P([a[0], a[1], c[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
+      { fill: s.front, ...o }
+    );
+    polygon(
+      w,
+      [P([c[0], a[1], a[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([c[0], c[1], a[2]])],
+      { fill: s.right, ...o }
+    );
+  };
+  const old = items.filter((i) => !i.fresh);
+  const builtMinZ = old.length ? Math.min(...old.map((i) => i.box.min[2])) : -Infinity;
+  const isBehind = (it) => old.length > 0 && centre(moved(it.box, it.off))[2] <= builtMinZ + 1;
+  const fresh = paintOrder(items.filter((i) => i.fresh));
+  const arrow = (it) => {
+    if (!arrows || !it.off.some((v) => v !== 0) || it.arrow === false) return;
+    const [ax, ay] = P(centre(moved(it.box, it.off)));
+    const [bx, by] = P(centre(it.box));
+    w.line(ax, ay, bx, by, INK, 0.8, [3, 2]);
+    const ang = Math.atan2(by - ay, bx - ax);
+    polygon(
+      w,
+      [
+        [bx, by],
+        [bx - 7 * Math.cos(ang - 0.4), by - 7 * Math.sin(ang - 0.4)],
+        [bx - 7 * Math.cos(ang + 0.4), by - 7 * Math.sin(ang + 0.4)]
+      ],
+      { fill: INK }
+    );
+  };
+  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true);
+  for (const it of paintOrder(old)) face(it.box, false);
+  for (const it of fresh) arrow(it);
+  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true);
+  const seen = /* @__PURE__ */ new Set();
+  const placed = [];
+  for (const it of fresh) {
+    if (!it.label || !it.number && seen.has(it.label)) continue;
+    seen.add(it.label);
+    const b = moved(it.box, it.off);
+    const at = P([(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]]);
+    const cy = at[1];
+    let cx = at[0];
+    while (placed.some(([px, py]) => Math.hypot(px - cx, py - cy) < 18)) cx += 20;
+    placed.push([cx, cy]);
+    w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
+    w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: "center" });
+  }
+}
 
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
@@ -74852,6 +74989,27 @@ function drawingRows(result) {
     };
   });
 }
+var VERTICAL = /* @__PURE__ */ new Set(["side", "partition", "leg"]);
+var HORIZONTAL = /* @__PURE__ */ new Set(["bottom", "top", "shelf", "worktop"]);
+function shelfGaps(result) {
+  const boxes = (set) => result.panels.filter((p) => set.has(p.role)).map(boardBox);
+  const verticals = boxes(VERTICAL).sort((a, b) => a.min[0] - b.min[0]);
+  const horizontals = boxes(HORIZONTAL);
+  const out = [];
+  for (let i = 0; i + 1 < verticals.length; i++) {
+    const x0 = verticals[i].max[0];
+    const x1 = verticals[i + 1].min[0];
+    if (x1 - x0 < 60) continue;
+    const mid = (x0 + x1) / 2;
+    const across = horizontals.filter((b) => b.min[0] <= mid && b.max[0] >= mid).sort((a, b) => a.min[1] - b.min[1]);
+    for (let j = 0; j + 1 < across.length; j++) {
+      const y0 = across[j].max[1];
+      const y1 = across[j + 1].min[1];
+      if (y1 - y0 >= 30) out.push({ x0, x1, y0, y1 });
+    }
+  }
+  return out;
+}
 var fromSide = (p) => p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
 var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
 var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
@@ -74945,6 +75103,26 @@ async function buildWorkshopAssemblyPdf(input) {
   draw(front);
   draw(side);
   draw(top);
+  for (const g of shelfGaps(result)) {
+    const gx = frontX + (g.x0 - lo[0]) * k + 9;
+    const y0 = frontY + (g.y0 - lo[1]) * k;
+    const y1 = frontY + (g.y1 - lo[1]) * k;
+    if (y1 - y0 < 16) continue;
+    w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1);
+  }
+  const isoFrame = {
+    x: sideX - 10,
+    y: area.y,
+    w: area.x + area.w - sideX + 20,
+    // from the bottom of the drawing area up to the side view's dimension line
+    h: frontY - 24 - area.y
+  };
+  drawIso(
+    w,
+    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
+    isoFrame,
+    false
+  );
   w.dim(frontX, frontY + H * k + 12, frontX + W * k, frontY + H * k + 12, label(dims?.widthMm, W));
   w.dim(frontX - 14, frontY, frontX - 14, frontY + H * k, label(dims?.heightMm, H));
   w.dim(sideX, frontY + H * k + 12, sideX + D * k, frontY + H * k + 12, label(dims?.depthMm, D));
@@ -74981,7 +75159,7 @@ async function buildWorkshopAssemblyPdf(input) {
   let y = PH - M - 26;
   w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0438", tx + tw / 2, y, { size: 10, bold: true, align: "center" });
   y -= 8;
-  const C = [0, 22, 170, 236, 266, 298, 320, tw];
+  const C2 = [0, 22, 170, 236, 266, 298, 320, tw];
   const RH = 12;
   const row = (cells, bold, cuts) => {
     w.rect(tx, y - RH, tw, RH, { stroke: INK, width: 0.5 });
@@ -74996,7 +75174,7 @@ async function buildWorkshopAssemblyPdf(input) {
     );
     y -= RH;
   };
-  row(["\u041F\u043E\u0437.", "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B", "\u0414\u0435\u0442\u0430\u043B\u044C", "\u0414\u043B\u0438\u043D\u0430", "\u0428\u0438\u0440\u0438\u043D\u0430", "\u041A\u043E\u043B.", "\u041A\u0440\u043E\u043C\u043A\u0430 [LLWW]"], true, C);
+  row(["\u041F\u043E\u0437.", "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B", "\u0414\u0435\u0442\u0430\u043B\u044C", "\u0414\u043B\u0438\u043D\u0430", "\u0428\u0438\u0440\u0438\u043D\u0430", "\u041A\u043E\u043B.", "\u041A\u0440\u043E\u043C\u043A\u0430 [LLWW]"], true, C2);
   for (const r of rows)
     row(
       [
@@ -75009,7 +75187,7 @@ async function buildWorkshopAssemblyPdf(input) {
         r.edges
       ],
       false,
-      C
+      C2
     );
   const bands = [
     ...new Set(
