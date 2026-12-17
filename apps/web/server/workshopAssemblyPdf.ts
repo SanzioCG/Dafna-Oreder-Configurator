@@ -126,27 +126,27 @@ export interface DrawingRow {
   panelIds: string[];
 }
 
-/** the panel specification: one position per identical part, numbered down the drawing */
+/** the panel specification: one position per identical part, numbered round the drawing */
 export function drawingRows(result: GenerateResult): DrawingRow[] {
   const byId = new Map(result.panels.map((p) => [p.id, p]));
-  // founder 2026-12-17: the numbers run in order down the drawing (1, 2, 3…): the parts pointed
-  // at on the front view from the top down, then those on the side view
+  // founder 2026-12-17: the numbers run in order round the drawing (1, 2, 3…), as Bazis puts
+  // them: the parts in the upper half of the front view (their numbers above it) left to right,
+  // then the lower half (numbers below it), then the parts shown on the side view, top down
+  const all = result.panels.map(boardBox);
+  const midY = (Math.min(...all.map((b) => b.min[1])) + Math.max(...all.map((b) => b.max[1]))) / 2;
   const place = (part: AssemblyPart) => {
     const p = byId.get(part.panelIds[0]!)!;
     const b = boardBox(p);
-    return {
-      side: fromSide(p) ? 1 : 0,
-      y: (b.min[1] + b.max[1]) / 2,
-      x: (b.min[0] + b.max[0]) / 2,
-    };
+    const y = (b.min[1] + b.max[1]) / 2;
+    return { group: fromSide(p) ? 2 : y >= midY ? 0 : 1, y, x: (b.min[0] + b.max[0]) / 2 };
   };
   const parts = assemblyParts(result)
     .map((part) => ({ part, at: place(part) }))
     .sort(
       (a, b) =>
-        a.at.side - b.at.side ||
+        a.at.group - b.at.group ||
+        (a.at.group === 2 ? b.at.y - a.at.y : a.at.x - b.at.x) ||
         b.at.y - a.at.y ||
-        a.at.x - b.at.x ||
         a.part.role.localeCompare(b.part.role),
     )
     .map((e) => e.part);
@@ -211,6 +211,10 @@ const fromSide = (p: Panel) =>
 
 const THIN = rgb(0.25, 0.27, 0.3);
 const LIGHT = rgb(0.6, 0.62, 0.66);
+// founder 2026-12-17: the look of a Bazis sheet - thin black lines, black sizes
+const BIG_DIM = { color: INK, size: 10, bold: true, width: 0.35 };
+const SMALL_DIM = { color: INK, size: 7.5, width: 0.25 };
+const PART_DIM = { color: INK, size: 8.5, bold: true, width: 0.3 };
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 
 export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Promise<Uint8Array> {
@@ -245,7 +249,7 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
 
   // founder 2026-12-17: more than one sheet is fine - sheet 1 the views as large as they go,
   // sheet 2 the product in 3D and the specifications
-  const area = { x: M + 40, y: tbY + TB + 34, w: PW - 2 * M - 120, h: PH - 2 * M - TB - 80 };
+  const area = { x: M + 40, y: tbY + TB + 30, w: PW - 2 * M - 110, h: PH - 2 * M - TB - 104 };
   const gap = 56;
   // the front (W × H) and the side (D × H) side by side; the top (W × D) under the front
   const k = Math.min((area.w - gap - 40) / (W + D), (area.h - gap) / (H + D));
@@ -257,11 +261,11 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
     w.page = doc.addPage([PW, PH]);
     w.pages.push(w.page);
     sheets.push(w.page);
-    w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
-    w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
+    w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 0.7 });
+    w.line(M, tbY + TB, PW - M, tbY + TB, INK, 0.7);
     const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
-    for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
-    w.line(cols[1]!, tbY + TB / 2, cols[8]!, tbY + TB / 2, INK, 0.6);
+    for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.45);
+    w.line(cols[1]!, tbY + TB / 2, cols[8]!, tbY + TB / 2, INK, 0.35);
     w.text(productName, cols[0]! + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
     const cell = (c: number, row: 0 | 1, text: string, bold = false, size = 8) =>
       w.text(text, cols[c]! + 4, tbY + (row === 0 ? TB / 2 + 7 : 7), {
@@ -319,11 +323,11 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
     for (const p of result.panels) {
       const [x, y, bw, bh] = view(boardBox(p));
       const strong = p.role === 'door' || p.role === 'drawer_front';
-      w.rect(x, y, bw, bh, { stroke: strong ? INK : THIN, width: strong ? 0.9 : 0.35 });
+      w.rect(x, y, bw, bh, { stroke: strong ? INK : THIN, width: strong ? 0.6 : 0.25 });
     }
     for (const r of result.rails) {
       const [x, y, bw, bh] = view(railBox(r));
-      w.rect(x, y, bw, bh, { stroke: LIGHT, width: 0.35 });
+      w.rect(x, y, bw, bh, { stroke: LIGHT, width: 0.25 });
     }
   };
   draw(front);
@@ -335,14 +339,25 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
     const y0 = frontY + (g.y0 - lo[1]!) * k;
     const y1 = frontY + (g.y1 - lo[1]!) * k;
     if (y1 - y0 < 16) continue;
-    w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1);
+    w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1, SMALL_DIM);
   }
-  w.dim(frontX, frontY + H * k + 14, frontX + W * k, frontY + H * k + 14, label(dims?.widthMm, W));
-  w.dim(frontX - 16, frontY, frontX - 16, frontY + H * k, label(dims?.heightMm, H));
-  w.dim(sideX, frontY + H * k + 14, sideX + D * k, frontY + H * k + 14, label(dims?.depthMm, D));
-  w.dim(frontX - 16, topY, frontX - 16, topY + D * k, label(dims?.depthMm, D));
-  w.text('Вид спереди', frontX, frontY + H * k + 30, { size: 8, color: MUTED });
-  w.text('Вид сбоку', sideX, frontY + H * k + 30, { size: 8, color: MUTED });
+  // the overall sizes in black, with extension lines out from the product, as Bazis draws them
+  const ext = (x1: number, y1: number, x2: number, y2: number) => w.line(x1, y1, x2, y2, INK, 0.25);
+  ext(frontX, frontY + H * k + 2, frontX, frontY + H * k + 18);
+  ext(frontX + W * k, frontY + H * k + 2, frontX + W * k, frontY + H * k + 18);
+  ext(sideX, frontY + H * k + 2, sideX, frontY + H * k + 18);
+  ext(sideX + D * k, frontY + H * k + 2, sideX + D * k, frontY + H * k + 18);
+  ext(frontX - 2, frontY, frontX - 20, frontY);
+  ext(frontX - 2, frontY + H * k, frontX - 20, frontY + H * k);
+  ext(frontX - 2, topY, frontX - 20, topY);
+  ext(frontX - 2, topY + D * k, frontX - 20, topY + D * k);
+  const yW = frontY + H * k + 14;
+  w.dim(frontX, yW, frontX + W * k, yW, label(dims?.widthMm, W), 1, BIG_DIM);
+  w.dim(frontX - 16, frontY, frontX - 16, frontY + H * k, label(dims?.heightMm, H), 1, BIG_DIM);
+  w.dim(sideX, yW, sideX + D * k, yW, label(dims?.depthMm, D), 1, BIG_DIM);
+  w.dim(frontX - 16, topY, frontX - 16, topY + D * k, label(dims?.depthMm, D), 1, BIG_DIM);
+  w.text('Вид спереди', frontX - 40, frontY + H * k + 46, { size: 8, color: MUTED });
+  w.text('Вид сбоку', sideX, frontY + H * k + 46, { size: 8, color: MUTED });
   w.text('Вид сверху', frontX + W * k + 8, topY + 2, { size: 8, color: MUTED });
 
   // the position balloons: each position once, on the view where it shows best (the back and the
@@ -353,26 +368,35 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
     const [x, y, bw, bh] = (fromSide(p) ? side : front)(boardBox(p));
     balloons.push({ x: x + bw / 2, y: y + bh / 2, n: r.position, fromSide: fromSide(p) });
   }
-  const place = (list: typeof balloons, edgeX: number) => {
-    list.sort((a, b) => a.n - b.n);
-    let last = Infinity;
-    for (const b of list) {
-      const ly = Math.min(b.y, last - 15);
-      last = ly;
-      w.page.drawCircle({ x: b.x, y: b.y, size: 2.6, borderColor: INK, borderWidth: 0.7 });
-      w.line(b.x, b.y, edgeX, ly, INK, 0.45);
-      w.line(edgeX, ly, edgeX + 16, ly, INK, 0.45);
-      w.text(String(b.n), edgeX + 8, ly + 2.5, { size: 9.5, bold: true, align: 'center' });
-    }
+  const mark = (b: (typeof balloons)[number], nx: number, ny: number) => {
+    w.page.drawCircle({ x: b.x, y: b.y, size: 2.2, borderColor: INK, borderWidth: 0.5 });
+    w.line(b.x, b.y, nx, ny, INK, 0.35);
+    w.line(nx, ny, nx + 12, ny, INK, 0.35);
+    w.text(String(b.n), nx + 6, ny + 2.5, { size: 8.5, bold: true, align: 'center' });
   };
-  place(
-    balloons.filter((b) => !b.fromSide),
-    frontX + W * k + 12,
+  // the front view's numbers above it and below it, as Bazis puts them, on slanted leaders
+  const numberRow = (list: typeof balloons, ny: number) => {
+    list.sort((a, b) => a.n - b.n);
+    const xs: number[] = [];
+    for (const b of list) xs.push(Math.max(b.x + 6, (xs.at(-1) ?? -Infinity) + 16));
+    const over = (xs.at(-1) ?? 0) - (frontX + W * k + 4);
+    if (over > 0) for (let i = 0; i < xs.length; i++) xs[i] = xs[i]! - over;
+    list.forEach((b, i) => mark(b, xs[i]!, ny));
+  };
+  const onFront = balloons.filter((b) => !b.fromSide);
+  const upper = onFront.filter((b) => b.y >= frontY + (H * k) / 2);
+  numberRow(upper, frontY + H * k + 28);
+  numberRow(
+    onFront.filter((b) => !upper.includes(b)),
+    frontY - 20,
   );
-  place(
-    balloons.filter((b) => b.fromSide),
-    sideX + D * k + 12,
-  );
+  // the side view's numbers out to its right
+  let last = Infinity;
+  for (const b of balloons.filter((q) => q.fromSide).sort((a, q) => a.n - q.n)) {
+    const ly = Math.min(b.y, last - 14);
+    last = ly;
+    mark(b, sideX + D * k + 14, ly);
+  }
 
   // ===================== sheet 2: 3D and the specifications =====================
   sheet();
@@ -493,7 +517,7 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
 
   function partCard(r: DrawingRow, x: number, y: number, cw: number, ch: number) {
     const p = boards.find((b) => b.id === r.panelIds[0])!;
-    w.rect(x, y, cw, ch, { stroke: INK, width: 0.6 });
+    w.rect(x, y, cw, ch, { stroke: INK, width: 0.4 });
     // the header: the number, the name, the material, how many
     const top = y + ch;
     w.page.drawCircle({ x: x + 14, y: top - 14, size: 9, borderColor: INK, borderWidth: 0.9 });
@@ -520,8 +544,8 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
     if (band(p.edges.back)) w.line(px, py + ph, px + pw, py + ph, DIM, 2.4);
     if (band(p.edges.left)) w.line(px, py, px, py + ph, DIM, 2.4);
     if (band(p.edges.right)) w.line(px + pw, py, px + pw, py + ph, DIM, 2.4);
-    w.dim(px, py - 12, px + pw, py - 12, fmt(r.lengthMm), -1);
-    w.dim(px - 12, py, px - 12, py + ph, fmt(r.widthMm), 1);
+    w.dim(px, py - 12, px + pw, py - 12, fmt(r.lengthMm), -1, PART_DIM);
+    w.dim(px - 12, py, px - 12, py + ph, fmt(r.widthMm), 1, PART_DIM);
     if (p.grainDirection && pw > 90 && ph > 14) {
       const t = p.grainDirection === 'length' ? 'текстура по длине' : 'текстура по ширине';
       w.text(t, px + pw / 2, py + ph / 2 - 3, {

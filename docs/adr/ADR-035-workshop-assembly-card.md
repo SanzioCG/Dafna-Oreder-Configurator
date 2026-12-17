@@ -80,3 +80,10 @@ with its length and width, the banded edges drawn thick, the grain direction, ho
 product and per order, and a small view of the product with the part filled in to show where it
 goes. "Лист n / N" is written once all the sheets exist, so a long hardware list or a model with
 many parts still numbers right.
+
+Same day, after comparing with a Bazis sheet: the lines are thinner (frame 0.7 pt, panels
+0.25-0.6 pt), and the position numbers stand above and below the front view on slanted
+leaders, as Bazis puts them, numbered round the drawing: the upper half left to right, the
+lower half left to right, then the parts shown on the side view, top down.
+The sizes are black too (the overall sizes bold, with extension lines out from the product);
+the customer's PDFs keep the blue sizes (`Writer.dim` takes the colour as an option).

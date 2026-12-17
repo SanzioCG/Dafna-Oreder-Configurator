@@ -73441,23 +73441,31 @@ var Writer = class _Writer {
       borderDashArray: o.dash
     });
   }
-  /** a dimension line with end ticks and the value in mm */
-  dim(x1, y1, x2, y2, label, side = 1) {
-    this.line(x1, y1, x2, y2, DIM, 0.6);
-    const tick = (x, y) => this.line(x - 2.5, y - 2.5, x + 2.5, y + 2.5, DIM, 0.8);
+  /** a dimension line with end ticks and the value in mm (blue unless a colour is given) */
+  dim(x1, y1, x2, y2, label, side = 1, o = {}) {
+    const color = o.color ?? DIM;
+    const size = o.size ?? 8;
+    const lw = o.width ?? 0.6;
+    this.line(x1, y1, x2, y2, color, lw);
+    const tick = (x, y) => this.line(x - 2.5, y - 2.5, x + 2.5, y + 2.5, color, lw + 0.2);
     tick(x1, y1);
     tick(x2, y2);
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2;
     if (y1 === y2)
-      this.text(label, mx, my + (side > 0 ? 3 : -9), { size: 8, color: DIM, align: "center" });
+      this.text(label, mx, my + (side > 0 ? 3 : -size - 1), {
+        size,
+        color,
+        bold: o.bold,
+        align: "center"
+      });
     else
       this.page.drawText(label, {
-        x: mx + (side > 0 ? -4 : 10),
-        y: my - this.width(label, 8) / 2,
-        size: 8,
-        font: this.fonts.regular[0],
-        color: DIM,
+        x: mx + (side > 0 ? -4 : size + 2),
+        y: my - this.width(label, size, o.bold) / 2,
+        size,
+        font: (o.bold ? this.fonts.bold : this.fonts.regular)[0],
+        color,
         rotate: (0, import_pdf_lib.degrees)(90)
       });
   }

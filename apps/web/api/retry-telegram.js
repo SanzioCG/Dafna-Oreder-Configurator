@@ -73534,23 +73534,31 @@ var Writer = class _Writer {
       borderDashArray: o.dash
     });
   }
-  /** a dimension line with end ticks and the value in mm */
-  dim(x1, y1, x2, y2, label, side = 1) {
-    this.line(x1, y1, x2, y2, DIM, 0.6);
-    const tick = (x, y) => this.line(x - 2.5, y - 2.5, x + 2.5, y + 2.5, DIM, 0.8);
+  /** a dimension line with end ticks and the value in mm (blue unless a colour is given) */
+  dim(x1, y1, x2, y2, label, side = 1, o = {}) {
+    const color = o.color ?? DIM;
+    const size = o.size ?? 8;
+    const lw = o.width ?? 0.6;
+    this.line(x1, y1, x2, y2, color, lw);
+    const tick = (x, y) => this.line(x - 2.5, y - 2.5, x + 2.5, y + 2.5, color, lw + 0.2);
     tick(x1, y1);
     tick(x2, y2);
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2;
     if (y1 === y2)
-      this.text(label, mx, my + (side > 0 ? 3 : -9), { size: 8, color: DIM, align: "center" });
+      this.text(label, mx, my + (side > 0 ? 3 : -size - 1), {
+        size,
+        color,
+        bold: o.bold,
+        align: "center"
+      });
     else
       this.page.drawText(label, {
-        x: mx + (side > 0 ? -4 : 10),
-        y: my - this.width(label, 8) / 2,
-        size: 8,
-        font: this.fonts.regular[0],
-        color: DIM,
+        x: mx + (side > 0 ? -4 : size + 2),
+        y: my - this.width(label, size, o.bold) / 2,
+        size,
+        font: (o.bold ? this.fonts.bold : this.fonts.regular)[0],
+        color,
         rotate: (0, import_pdf_lib.degrees)(90)
       });
   }
@@ -74724,17 +74732,16 @@ function materialName(id) {
 }
 function drawingRows(result) {
   const byId = new Map(result.panels.map((p) => [p.id, p]));
+  const all = result.panels.map(boardBox);
+  const midY = (Math.min(...all.map((b) => b.min[1])) + Math.max(...all.map((b) => b.max[1]))) / 2;
   const place = (part2) => {
     const p = byId.get(part2.panelIds[0]);
     const b = boardBox(p);
-    return {
-      side: fromSide(p) ? 1 : 0,
-      y: (b.min[1] + b.max[1]) / 2,
-      x: (b.min[0] + b.max[0]) / 2
-    };
+    const y = (b.min[1] + b.max[1]) / 2;
+    return { group: fromSide(p) ? 2 : y >= midY ? 0 : 1, y, x: (b.min[0] + b.max[0]) / 2 };
   };
   const parts = assemblyParts(result).map((part2) => ({ part: part2, at: place(part2) })).sort(
-    (a, b) => a.at.side - b.at.side || b.at.y - a.at.y || a.at.x - b.at.x || a.part.role.localeCompare(b.part.role)
+    (a, b) => a.at.group - b.at.group || (a.at.group === 2 ? b.at.y - a.at.y : a.at.x - b.at.x) || b.at.y - a.at.y || a.part.role.localeCompare(b.part.role)
   ).map((e) => e.part);
   return parts.map((part2, i) => {
     const first = byId.get(part2.panelIds[0]);
@@ -74774,6 +74781,9 @@ function shelfGaps(result) {
 var fromSide = (p) => p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
 var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
 var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
+var BIG_DIM = { color: INK, size: 10, bold: true, width: 0.35 };
+var SMALL_DIM = { color: INK, size: 7.5, width: 0.25 };
+var PART_DIM = { color: INK, size: 8.5, bold: true, width: 0.3 };
 var fmt = (n3) => String(Math.round(n3 * 10) / 10).replace(".", ",");
 async function buildWorkshopAssemblyPdf(input) {
   const { id, template, params, result } = input;
@@ -74799,7 +74809,7 @@ async function buildWorkshopAssemblyPdf(input) {
   const label = (n3, fallback) => String(Math.round(n3 ?? fallback));
   const date = input.date ?? (/* @__PURE__ */ new Date()).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit" });
   const perProduct = rows.reduce((s, r) => s + r.count, 0);
-  const area = { x: M + 40, y: tbY + TB + 34, w: PW - 2 * M - 120, h: PH - 2 * M - TB - 80 };
+  const area = { x: M + 40, y: tbY + TB + 30, w: PW - 2 * M - 110, h: PH - 2 * M - TB - 104 };
   const gap = 56;
   const k = Math.min((area.w - gap - 40) / (W + D), (area.h - gap) / (H + D));
   const scale2 = `1:${fmt(72 / 25.4 / k)}`;
@@ -74808,11 +74818,11 @@ async function buildWorkshopAssemblyPdf(input) {
     w.page = doc.addPage([PW, PH]);
     w.pages.push(w.page);
     sheets.push(w.page);
-    w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
-    w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
+    w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 0.7 });
+    w.line(M, tbY + TB, PW - M, tbY + TB, INK, 0.7);
     const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
-    for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
-    w.line(cols[1], tbY + TB / 2, cols[8], tbY + TB / 2, INK, 0.6);
+    for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.45);
+    w.line(cols[1], tbY + TB / 2, cols[8], tbY + TB / 2, INK, 0.35);
     w.text(productName, cols[0] + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
     const cell = (c, row2, text, bold = false, size = 8) => w.text(text, cols[c] + 4, tbY + (row2 === 0 ? TB / 2 + 7 : 7), {
       size,
@@ -74864,11 +74874,11 @@ async function buildWorkshopAssemblyPdf(input) {
     for (const p of result.panels) {
       const [x, y2, bw, bh] = view(boardBox(p));
       const strong = p.role === "door" || p.role === "drawer_front";
-      w.rect(x, y2, bw, bh, { stroke: strong ? INK : THIN, width: strong ? 0.9 : 0.35 });
+      w.rect(x, y2, bw, bh, { stroke: strong ? INK : THIN, width: strong ? 0.6 : 0.25 });
     }
     for (const r of result.rails) {
       const [x, y2, bw, bh] = view(railBox(r));
-      w.rect(x, y2, bw, bh, { stroke: LIGHT, width: 0.35 });
+      w.rect(x, y2, bw, bh, { stroke: LIGHT, width: 0.25 });
     }
   };
   draw(front);
@@ -74879,14 +74889,24 @@ async function buildWorkshopAssemblyPdf(input) {
     const y0 = frontY + (g.y0 - lo[1]) * k;
     const y1 = frontY + (g.y1 - lo[1]) * k;
     if (y1 - y0 < 16) continue;
-    w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1);
+    w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1, SMALL_DIM);
   }
-  w.dim(frontX, frontY + H * k + 14, frontX + W * k, frontY + H * k + 14, label(dims?.widthMm, W));
-  w.dim(frontX - 16, frontY, frontX - 16, frontY + H * k, label(dims?.heightMm, H));
-  w.dim(sideX, frontY + H * k + 14, sideX + D * k, frontY + H * k + 14, label(dims?.depthMm, D));
-  w.dim(frontX - 16, topY, frontX - 16, topY + D * k, label(dims?.depthMm, D));
-  w.text("\u0412\u0438\u0434 \u0441\u043F\u0435\u0440\u0435\u0434\u0438", frontX, frontY + H * k + 30, { size: 8, color: MUTED });
-  w.text("\u0412\u0438\u0434 \u0441\u0431\u043E\u043A\u0443", sideX, frontY + H * k + 30, { size: 8, color: MUTED });
+  const ext = (x1, y1, x2, y2) => w.line(x1, y1, x2, y2, INK, 0.25);
+  ext(frontX, frontY + H * k + 2, frontX, frontY + H * k + 18);
+  ext(frontX + W * k, frontY + H * k + 2, frontX + W * k, frontY + H * k + 18);
+  ext(sideX, frontY + H * k + 2, sideX, frontY + H * k + 18);
+  ext(sideX + D * k, frontY + H * k + 2, sideX + D * k, frontY + H * k + 18);
+  ext(frontX - 2, frontY, frontX - 20, frontY);
+  ext(frontX - 2, frontY + H * k, frontX - 20, frontY + H * k);
+  ext(frontX - 2, topY, frontX - 20, topY);
+  ext(frontX - 2, topY + D * k, frontX - 20, topY + D * k);
+  const yW = frontY + H * k + 14;
+  w.dim(frontX, yW, frontX + W * k, yW, label(dims?.widthMm, W), 1, BIG_DIM);
+  w.dim(frontX - 16, frontY, frontX - 16, frontY + H * k, label(dims?.heightMm, H), 1, BIG_DIM);
+  w.dim(sideX, yW, sideX + D * k, yW, label(dims?.depthMm, D), 1, BIG_DIM);
+  w.dim(frontX - 16, topY, frontX - 16, topY + D * k, label(dims?.depthMm, D), 1, BIG_DIM);
+  w.text("\u0412\u0438\u0434 \u0441\u043F\u0435\u0440\u0435\u0434\u0438", frontX - 40, frontY + H * k + 46, { size: 8, color: MUTED });
+  w.text("\u0412\u0438\u0434 \u0441\u0431\u043E\u043A\u0443", sideX, frontY + H * k + 46, { size: 8, color: MUTED });
   w.text("\u0412\u0438\u0434 \u0441\u0432\u0435\u0440\u0445\u0443", frontX + W * k + 8, topY + 2, { size: 8, color: MUTED });
   const balloons = [];
   for (const r of rows) {
@@ -74894,26 +74914,33 @@ async function buildWorkshopAssemblyPdf(input) {
     const [x, y2, bw, bh] = (fromSide(p) ? side : front)(boardBox(p));
     balloons.push({ x: x + bw / 2, y: y2 + bh / 2, n: r.position, fromSide: fromSide(p) });
   }
-  const place = (list, edgeX) => {
-    list.sort((a, b) => a.n - b.n);
-    let last = Infinity;
-    for (const b of list) {
-      const ly = Math.min(b.y, last - 15);
-      last = ly;
-      w.page.drawCircle({ x: b.x, y: b.y, size: 2.6, borderColor: INK, borderWidth: 0.7 });
-      w.line(b.x, b.y, edgeX, ly, INK, 0.45);
-      w.line(edgeX, ly, edgeX + 16, ly, INK, 0.45);
-      w.text(String(b.n), edgeX + 8, ly + 2.5, { size: 9.5, bold: true, align: "center" });
-    }
+  const mark = (b, nx, ny) => {
+    w.page.drawCircle({ x: b.x, y: b.y, size: 2.2, borderColor: INK, borderWidth: 0.5 });
+    w.line(b.x, b.y, nx, ny, INK, 0.35);
+    w.line(nx, ny, nx + 12, ny, INK, 0.35);
+    w.text(String(b.n), nx + 6, ny + 2.5, { size: 8.5, bold: true, align: "center" });
   };
-  place(
-    balloons.filter((b) => !b.fromSide),
-    frontX + W * k + 12
+  const numberRow = (list, ny) => {
+    list.sort((a, b) => a.n - b.n);
+    const xs = [];
+    for (const b of list) xs.push(Math.max(b.x + 6, (xs.at(-1) ?? -Infinity) + 16));
+    const over = (xs.at(-1) ?? 0) - (frontX + W * k + 4);
+    if (over > 0) for (let i = 0; i < xs.length; i++) xs[i] = xs[i] - over;
+    list.forEach((b, i) => mark(b, xs[i], ny));
+  };
+  const onFront = balloons.filter((b) => !b.fromSide);
+  const upper = onFront.filter((b) => b.y >= frontY + H * k / 2);
+  numberRow(upper, frontY + H * k + 28);
+  numberRow(
+    onFront.filter((b) => !upper.includes(b)),
+    frontY - 20
   );
-  place(
-    balloons.filter((b) => b.fromSide),
-    sideX + D * k + 12
-  );
+  let last = Infinity;
+  for (const b of balloons.filter((q) => q.fromSide).sort((a, q) => a.n - q.n)) {
+    const ly = Math.min(b.y, last - 14);
+    last = ly;
+    mark(b, sideX + D * k + 14, ly);
+  }
   sheet();
   const isoFrame = { x: M + 30, y: tbY + TB + 40, w: PW * 0.42 - M - 30, h: PH - 2 * M - TB - 90 };
   drawIso(
@@ -75021,7 +75048,7 @@ async function buildWorkshopAssemblyPdf(input) {
   });
   function partCard(r, x, y2, cw2, ch2) {
     const p = boards.find((b) => b.id === r.panelIds[0]);
-    w.rect(x, y2, cw2, ch2, { stroke: INK, width: 0.6 });
+    w.rect(x, y2, cw2, ch2, { stroke: INK, width: 0.4 });
     const top2 = y2 + ch2;
     w.page.drawCircle({ x: x + 14, y: top2 - 14, size: 9, borderColor: INK, borderWidth: 0.9 });
     w.text(String(r.position), x + 14, top2 - 17.5, { size: 10, bold: true, align: "center" });
@@ -75046,8 +75073,8 @@ async function buildWorkshopAssemblyPdf(input) {
     if (band(p.edges.back)) w.line(px, py + ph, px + pw, py + ph, DIM, 2.4);
     if (band(p.edges.left)) w.line(px, py, px, py + ph, DIM, 2.4);
     if (band(p.edges.right)) w.line(px + pw, py, px + pw, py + ph, DIM, 2.4);
-    w.dim(px, py - 12, px + pw, py - 12, fmt(r.lengthMm), -1);
-    w.dim(px - 12, py, px - 12, py + ph, fmt(r.widthMm), 1);
+    w.dim(px, py - 12, px + pw, py - 12, fmt(r.lengthMm), -1, PART_DIM);
+    w.dim(px - 12, py, px - 12, py + ph, fmt(r.widthMm), 1, PART_DIM);
     if (p.grainDirection && pw > 90 && ph > 14) {
       const t3 = p.grainDirection === "length" ? "\u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0430 \u043F\u043E \u0434\u043B\u0438\u043D\u0435" : "\u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0430 \u043F\u043E \u0448\u0438\u0440\u0438\u043D\u0435";
       w.text(t3, px + pw / 2, py + ph / 2 - 3, {
