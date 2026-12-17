@@ -2,7 +2,12 @@
 import { FAMILY_MODELS, defaultParams, generate, hardwareV1 } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { assemblyParts, hardwareLabel } from './assemblyPdf';
-import { buildWorkshopAssemblyPdf, workshopAssemblyInput } from './workshopAssemblyPdf';
+import {
+  buildWorkshopAssemblyPdf,
+  drawingRows,
+  edgeCode,
+  workshopAssemblyInput,
+} from './workshopAssemblyPdf';
 import type { LeadRecord } from './types';
 
 const model = (id: string) => FAMILY_MODELS.find((m) => m.templateId === id)!;
@@ -14,7 +19,7 @@ const build = (id: string, quantity = 1) => {
   return { template, params, result, quantity };
 };
 
-describe("ADR-035: the workshop's assembly card", () => {
+describe("ADR-035: the masters' drawing", () => {
   it('builds for every collection model, one or several pieces', async () => {
     for (const m of FAMILY_MODELS) {
       for (const quantity of [1, 3]) {
@@ -34,6 +39,23 @@ describe("ADR-035: the workshop's assembly card", () => {
       const boards = result.panels.filter((p) => p.role !== 'frame').map((p) => p.id);
       expect([...ids].sort()).toEqual([...boards].sort());
     }
+  });
+
+  it('the panel specification: positions 1..n, every board once, counts and banding', () => {
+    for (const m of FAMILY_MODELS) {
+      const { result } = build(m.templateId);
+      const rows = drawingRows(result);
+      expect(rows.map((r) => r.position)).toEqual(rows.map((_, i) => i + 1));
+      const boards = result.panels.filter((p) => p.role !== 'frame');
+      expect(rows.flatMap((r) => r.panelIds).sort()).toEqual(boards.map((p) => p.id).sort());
+      for (const r of rows) expect(r.material).not.toBe('');
+    }
+    const wardrobe = build('modest-wardrobe').result;
+    const side = wardrobe.panels.find((p) => p.role === 'side')!;
+    // a MODEST side: its two long edges banded
+    expect(edgeCode(side)).toBe('L1L1');
+    const back = wardrobe.panels.find((p) => p.role === 'back')!;
+    expect(edgeCode(back)).toBe('');
   });
 
   it('the fasteners of the Bazis file have names (the card counts them)', () => {

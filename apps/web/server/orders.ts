@@ -554,7 +554,7 @@ async function orderPdfResponse(
     status: 200,
     headers: {
       'content-type': 'application/pdf',
-      'content-disposition': `inline; filename="Dafna-${row.id}${which === 'assembly' ? '-yigish' : ''}.pdf"`,
+      'content-disposition': `inline; filename="Dafna-${row.id}${which === 'assembly' ? '-chizma' : ''}.pdf"`,
       'cache-control': 'no-store',
     },
   });

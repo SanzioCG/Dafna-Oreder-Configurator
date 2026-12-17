@@ -1,4 +1,4 @@
-# ADR-035: The assemblers get an assembly card with every application given to production
+# ADR-035: The assemblers get their own document with every application given to production
 
 - Status: proposed (founder approval needed: a workshop file, CLAUDE.md)
 - Builds on: ADR-026 (workshop hand-off), D-57 (the customer's assembly PDF), ADR-025 (MODEST
@@ -45,3 +45,25 @@ in the workshop **and** at the customer's home, so one card serves both.
 
 - Hinge and slide position rules of the workshop (if any beyond the CNC holes).
 - Whether the workshop's staff sign in themselves (a role without money and customer data).
+
+## Update (2026-12-17): the masters get a drawing, as Bazis prints it
+
+The founder tried the step-by-step card and asked for something else: one document for the
+customer (the assembly PDF, D-57, unchanged) and one for the masters (ustalar), and sent the
+example to follow, a Bazis drawing of order 5263 ("шкаф комбинированный").
+
+- The masters' PDF is now that drawing (`server/workshopAssemblyPdf.ts`): one A4 sheet,
+  landscape, in Russian as the masters read Bazis. The front, side and top views in thin lines
+  (doors and drawer fronts heavier), the overall size dimensioned, each part pointed at by its
+  position number (the back and the drawer boards from the side); "Спецификация на панели"
+  (position, material, part, length, width, count, edge banding [LLWW]); "Спецификация на
+  фурнитуру и покупные изделия" per product and per order, fasteners included; the title block
+  (product, order = application ID, count, parts per product / per order, creator, scale, date)
+  and the manager's note.
+- The step cards, checks, OTK and packing are gone from it.
+- Still not invented: the example's "Паз" (groove for the HDF) and "Облицовка" columns and the
+  drilling are not in the engine, so the sheet leaves them out; holes are drilled on the CNC.
+- The manager page calls it "Ustalar uchun chizma (PDF)"; the hand-off sends it to the workshop
+  chat as `Dafna-<ID>-chizma.pdf`.
+- The founder's monoblock screen in the workshop (showing the drawing there) is an idea, not
+  started.

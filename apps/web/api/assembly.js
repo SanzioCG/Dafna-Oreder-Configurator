@@ -3684,7 +3684,7 @@ var require_inflate = __commonJS({
     var Z_MEM_ERROR = -4;
     var Z_BUF_ERROR = -5;
     var Z_DEFLATED = 8;
-    var HEAD2 = 1;
+    var HEAD = 1;
     var FLAGS = 2;
     var TIME = 3;
     var OS = 4;
@@ -3710,7 +3710,7 @@ var require_inflate = __commonJS({
     var DISTEXT = 24;
     var MATCH = 25;
     var LIT = 26;
-    var CHECK2 = 27;
+    var CHECK = 27;
     var LENGTH = 28;
     var DONE = 29;
     var BAD = 30;
@@ -3771,7 +3771,7 @@ var require_inflate = __commonJS({
       if (state.wrap) {
         strm.adler = state.wrap & 1;
       }
-      state.mode = HEAD2;
+      state.mode = HEAD;
       state.last = 0;
       state.havedict = 0;
       state.dmax = 32768;
@@ -3954,7 +3954,7 @@ var require_inflate = __commonJS({
       inf_leave:
         for (; ; ) {
           switch (state.mode) {
-            case HEAD2:
+            case HEAD:
               if (state.wrap === 0) {
                 state.mode = TYPEDO;
                 break;
@@ -4260,7 +4260,7 @@ var require_inflate = __commonJS({
               if (state.last) {
                 hold >>>= bits & 7;
                 bits -= bits & 7;
-                state.mode = CHECK2;
+                state.mode = CHECK;
                 break;
               }
               while (bits < 3) {
@@ -4747,7 +4747,7 @@ var require_inflate = __commonJS({
               left--;
               state.mode = LEN;
               break;
-            case CHECK2:
+            case CHECK:
               if (state.wrap) {
                 while (bits < 32) {
                   if (have === 0) {
@@ -4815,7 +4815,7 @@ var require_inflate = __commonJS({
       strm.avail_in = have;
       state.hold = hold;
       state.bits = bits;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK2 || flush !== Z_FINISH)) {
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
         if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
           state.mode = MEM;
           return Z_MEM_ERROR;
@@ -45386,7 +45386,7 @@ var require_fontkit_umd = __commonJS({
       var Z_MEM_ERROR = -4;
       var Z_BUF_ERROR$1 = -5;
       var Z_DEFLATED$2 = 8;
-      var HEAD2 = 1;
+      var HEAD = 1;
       var FLAGS = 2;
       var TIME = 3;
       var OS = 4;
@@ -45412,7 +45412,7 @@ var require_fontkit_umd = __commonJS({
       var DISTEXT = 24;
       var MATCH = 25;
       var LIT = 26;
-      var CHECK2 = 27;
+      var CHECK = 27;
       var LENGTH = 28;
       var DONE = 29;
       var BAD$1 = 30;
@@ -45473,7 +45473,7 @@ var require_fontkit_umd = __commonJS({
         if (state.wrap) {
           strm.adler = state.wrap & 1;
         }
-        state.mode = HEAD2;
+        state.mode = HEAD;
         state.last = 0;
         state.havedict = 0;
         state.dmax = 32768;
@@ -45659,7 +45659,7 @@ var require_fontkit_umd = __commonJS({
         inf_leave:
           for (; ; ) {
             switch (state.mode) {
-              case HEAD2:
+              case HEAD:
                 if (state.wrap === 0) {
                   state.mode = TYPEDO;
                   break;
@@ -45968,7 +45968,7 @@ var require_fontkit_umd = __commonJS({
                 if (state.last) {
                   hold >>>= bits2 & 7;
                   bits2 -= bits2 & 7;
-                  state.mode = CHECK2;
+                  state.mode = CHECK;
                   break;
                 }
                 while (bits2 < 3) {
@@ -46467,7 +46467,7 @@ var require_fontkit_umd = __commonJS({
                 left--;
                 state.mode = LEN;
                 break;
-              case CHECK2:
+              case CHECK:
                 if (state.wrap) {
                   while (bits2 < 32) {
                     if (have === 0) {
@@ -46535,7 +46535,7 @@ var require_fontkit_umd = __commonJS({
         strm.avail_in = have;
         state.hold = hold;
         state.bits = bits2;
-        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK2 || flush !== Z_FINISH$2)) {
+        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK || flush !== Z_FINISH$2)) {
           if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) ;
         }
         _in -= strm.avail_in;
@@ -75193,11 +75193,8 @@ async function handleAssembly(req, deps) {
 
 // server/workshopAssemblyPdf.ts
 var import_pdf_lib4 = __toESM(require_cjs(), 1);
-var BLUE2 = (0, import_pdf_lib4.rgb)(0, 0.624, 0.89);
-var WHITE2 = (0, import_pdf_lib4.rgb)(1, 1, 1);
-var HEAD = (0, import_pdf_lib4.rgb)(0.93, 0.94, 0.95);
-var NOTE = (0, import_pdf_lib4.rgb)(1, 0.96, 0.88);
-var CHECK = (0, import_pdf_lib4.rgb)(0.9, 0.97, 0.93);
+var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
 
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";

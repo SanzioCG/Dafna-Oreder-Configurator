@@ -191,8 +191,8 @@ describe('Telegram notifier', () => {
       'sendDocument',
     ]);
     const card = f.calls[2]!.body as FormData;
-    expect(card.get('caption')).toContain("yig'ish kartasi");
-    expect((card.get('document') as File).name).toBe('Dafna-DFN-261105-K7QM-yigish.pdf');
+    expect(card.get('caption')).toContain('ustalar uchun chizma');
+    expect((card.get('document') as File).name).toBe('Dafna-DFN-261105-K7QM-chizma.pdf');
     const g = fakeFetch(() => ({ json: { ok: true } }));
     await new TelegramNotifier({
       token: 'T',
@@ -201,7 +201,7 @@ describe('Telegram notifier', () => {
       assemblyPdf: async () => null,
     }).sendToWorkshop(LEAD, 'Malika');
     expect((g.calls[0]!.body as { text: string }).text).toContain(
-      "yig'ish kartasi fayli yaratilmadi",
+      'ustalar chizmasi fayli yaratilmadi',
     );
   });
 

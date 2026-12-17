@@ -646,7 +646,7 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
     });
     expect(r.status).toBe(200);
     expect(r.headers.get('content-type')).toBe('application/pdf');
-    expect(r.headers.get('content-disposition')).toContain('Dafna-DFN-1-yigish.pdf');
+    expect(r.headers.get('content-disposition')).toContain('Dafna-DFN-1-chizma.pdf');
     const head = new TextDecoder().decode(new Uint8Array(await r.arrayBuffer()).slice(0, 5));
     expect(head).toBe('%PDF-');
     const missing = await handleOrders(

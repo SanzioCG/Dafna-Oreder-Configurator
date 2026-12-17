@@ -84,7 +84,7 @@ export function workshopText(
   const gone = [
     missing.pdf ? 'PDF' : '',
     missing.giblab ? 'GibLab' : '',
-    missing.assembly ? "yig'ish kartasi" : '',
+    missing.assembly ? 'ustalar chizmasi' : '',
   ].filter(Boolean);
   return [
     `🏭 <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
@@ -210,7 +210,7 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
       kind === 'pdf'
         ? `📄 ${lead.id}: chizma, detallar va furnitura`
         : kind === 'assembly'
-          ? `🔧 ${lead.id}: yig'ish kartasi — qadamlar, o'lchamlar, OTK`
+          ? `📐 ${lead.id}: ustalar uchun chizma — ko'rinishlar, pozitsiyalar, spetsifikatsiya`
           : `🪚 ${lead.id}: GibLab — kesish va kromka`,
     );
     form.append(
@@ -221,7 +221,7 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
       kind === 'pdf'
         ? `Dafna-${lead.id}.pdf`
         : kind === 'assembly'
-          ? `Dafna-${lead.id}-yigish.pdf`
+          ? `Dafna-${lead.id}-chizma.pdf`
           : `Dafna-${lead.id}.project`,
     );
     await this.call('sendDocument', form);

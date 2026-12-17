@@ -804,7 +804,7 @@ function OrderDrawer({
             <FileText className="mgr-icon" aria-hidden />
             Sex uchun chizma (PDF)
           </a>
-          {/* ADR-035: the assemblers' card: steps, positions in mm, checks, packing */}
+          {/* ADR-035: the masters' drawing: views, positions, specification */}
           <a
             className="btn btn-secondary"
             href={workshopAssemblyPath(order)}
@@ -813,7 +813,7 @@ function OrderDrawer({
             data-testid="order-workshop-assembly"
           >
             <FileText className="mgr-icon" aria-hidden />
-            Sex uchun yig&apos;ish kartasi (PDF)
+            Ustalar uchun chizma (PDF)
           </a>
           {order.pdfPath && (
             <a

@@ -88,10 +88,10 @@ function __rest(s, e) {
   return t3;
 }
 function __decorate(decorators, target, key, desc) {
-  var c = arguments.length, r2 = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r2 = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r2 = (c < 3 ? d(r2) : c > 3 ? d(target, key, r2) : d(target, key)) || r2;
-  return c > 3 && r2 && Object.defineProperty(target, key, r2), r2;
+  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+  return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
 function __param(paramIndex, decorator) {
   return function(target, key) {
@@ -218,14 +218,14 @@ function __values(o) {
 function __read(o, n3) {
   var m = typeof Symbol === "function" && o[Symbol.iterator];
   if (!m) return o;
-  var i = m.call(o), r2, ar = [], e;
+  var i = m.call(o), r, ar = [], e;
   try {
-    while ((n3 === void 0 || n3-- > 0) && !(r2 = i.next()).done) ar.push(r2.value);
+    while ((n3 === void 0 || n3-- > 0) && !(r = i.next()).done) ar.push(r.value);
   } catch (error) {
     e = { error };
   } finally {
     try {
-      if (r2 && !r2.done && (m = i["return"])) m.call(i);
+      if (r && !r.done && (m = i["return"])) m.call(i);
     } finally {
       if (e) throw e.error;
     }
@@ -239,10 +239,10 @@ function __spread() {
 }
 function __spreadArrays() {
   for (var s = 0, i = 0, il = arguments.length; i < il; i++) s += arguments[i].length;
-  for (var r2 = Array(s), k = 0, i = 0; i < il; i++)
+  for (var r = Array(s), k = 0, i = 0; i < il; i++)
     for (var a = arguments[i], j = 0, jl = a.length; j < jl; j++, k++)
-      r2[k] = a[j];
-  return r2;
+      r[k] = a[j];
+  return r;
 }
 function __await(v) {
   return this instanceof __await ? (this.v = v, this) : new __await(v);
@@ -267,8 +267,8 @@ function __asyncGenerator(thisArg, _arguments, generator) {
       settle(q[0][3], e);
     }
   }
-  function step(r2) {
-    r2.value instanceof __await ? Promise.resolve(r2.value.v).then(fulfill, reject) : settle(q[0][2], r2);
+  function step(r) {
+    r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle(q[0][2], r);
   }
   function fulfill(value) {
     resume("next", value);
@@ -542,10 +542,10 @@ var require_strings = __commonJS({
       var words = exports.cleanText(text).match(regex);
       var currLine = "";
       var currWidth = 0;
-      var lines2 = [];
+      var lines = [];
       var pushCurrLine = function() {
         if (currLine !== "")
-          lines2.push(currLine);
+          lines.push(currLine);
         currLine = "";
         currWidth = 0;
       };
@@ -562,7 +562,7 @@ var require_strings = __commonJS({
         }
       }
       pushCurrLine();
-      return lines2;
+      return lines;
     };
     var dateRegex = /^D:(\d\d\d\d)(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?([+\-Z])?(\d\d)?'?(\d\d)?'?$/;
     exports.parseDate = function(dateStr) {
@@ -3684,7 +3684,7 @@ var require_inflate = __commonJS({
     var Z_MEM_ERROR = -4;
     var Z_BUF_ERROR = -5;
     var Z_DEFLATED = 8;
-    var HEAD2 = 1;
+    var HEAD = 1;
     var FLAGS = 2;
     var TIME = 3;
     var OS = 4;
@@ -3710,7 +3710,7 @@ var require_inflate = __commonJS({
     var DISTEXT = 24;
     var MATCH = 25;
     var LIT = 26;
-    var CHECK2 = 27;
+    var CHECK = 27;
     var LENGTH = 28;
     var DONE = 29;
     var BAD = 30;
@@ -3771,7 +3771,7 @@ var require_inflate = __commonJS({
       if (state.wrap) {
         strm.adler = state.wrap & 1;
       }
-      state.mode = HEAD2;
+      state.mode = HEAD;
       state.last = 0;
       state.havedict = 0;
       state.dmax = 32768;
@@ -3954,7 +3954,7 @@ var require_inflate = __commonJS({
       inf_leave:
         for (; ; ) {
           switch (state.mode) {
-            case HEAD2:
+            case HEAD:
               if (state.wrap === 0) {
                 state.mode = TYPEDO;
                 break;
@@ -4260,7 +4260,7 @@ var require_inflate = __commonJS({
               if (state.last) {
                 hold >>>= bits & 7;
                 bits -= bits & 7;
-                state.mode = CHECK2;
+                state.mode = CHECK;
                 break;
               }
               while (bits < 3) {
@@ -4747,7 +4747,7 @@ var require_inflate = __commonJS({
               left--;
               state.mode = LEN;
               break;
-            case CHECK2:
+            case CHECK:
               if (state.wrap) {
                 while (bits < 32) {
                   if (have === 0) {
@@ -4815,7 +4815,7 @@ var require_inflate = __commonJS({
       strm.avail_in = have;
       state.hold = hold;
       state.bits = bits;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK2 || flush !== Z_FINISH)) {
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
         if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
           state.mode = MEM;
           return Z_MEM_ERROR;
@@ -9974,7 +9974,7 @@ var require_UPNG = __commonJS({
       var H = {};
       H.H = {};
       H.H.N = function(N, W) {
-        var R = Uint8Array, i = 0, m = 0, J = 0, h = 0, Q = 0, X = 0, u = 0, w = 0, d = 0, v, C2;
+        var R = Uint8Array, i = 0, m = 0, J = 0, h = 0, Q = 0, X = 0, u = 0, w = 0, d = 0, v, C;
         if (N[0] == 3 && N[1] == 0) return W ? W : new R(0);
         var V = H.H, n3 = V.b, A = V.e, l = V.R, M = V.n, I = V.A, e = V.Z, b = V.m, Z = W == null;
         if (Z) W = new R(N.length >>> 2 << 3);
@@ -9994,7 +9994,7 @@ var require_UPNG = __commonJS({
           if (Z) W = H.H.W(W, w + (1 << 17));
           if (m == 1) {
             v = b.J;
-            C2 = b.h;
+            C = b.h;
             X = (1 << 9) - 1;
             u = (1 << 5) - 1;
           }
@@ -10017,16 +10017,16 @@ var require_UPNG = __commonJS({
             M(b.Q, j);
             I(b.Q, j, b.u);
             v = b.w;
-            C2 = b.d;
+            C = b.d;
             d = l(b.u, (1 << j) - 1, J + h, N, d, b.v);
-            var r2 = V.V(b.v, 0, J, b.C);
-            X = (1 << r2) - 1;
+            var r = V.V(b.v, 0, J, b.C);
+            X = (1 << r) - 1;
             var S2 = V.V(b.v, J, h, b.D);
             u = (1 << S2) - 1;
-            M(b.C, r2);
-            I(b.C, r2, v);
+            M(b.C, r);
+            I(b.C, r, v);
             M(b.D, S2);
-            I(b.D, S2, C2);
+            I(b.D, S2, C);
           }
           while (true) {
             var T = v[e(N, d) & X];
@@ -10043,7 +10043,7 @@ var require_UPNG = __commonJS({
                 z = w + (_ >>> 3) + A(N, d, _ & 7);
                 d += _ & 7;
               }
-              var $ = C2[e(N, d) & u];
+              var $ = C[e(N, d) & u];
               d += $ & 15;
               var s = $ >>> 4, Y = b.c[s], a = (Y >>> 4) + n3(N, d, Y & 15);
               d += Y & 15;
@@ -10568,8 +10568,8 @@ var require_UPNG = __commonJS({
         wAs(data, offset, "PLTE");
         offset += 4;
         for (var i = 0; i < dl; i++) {
-          var ti = i * 3, c = nimg.plte[i], r2 = c & 255, g = c >>> 8 & 255, b = c >>> 16 & 255;
-          data[offset + ti + 0] = r2;
+          var ti = i * 3, c = nimg.plte[i], r = c & 255, g = c >>> 8 & 255, b = c >>> 16 & 255;
+          data[offset + ti + 0] = r;
           data[offset + ti + 1] = g;
           data[offset + ti + 2] = b;
         }
@@ -10810,15 +10810,15 @@ var require_UPNG = __commonJS({
         var r0 = frm.rect, r12 = frms[j - 1].rect;
         var miX = Math.min(r0.x, r12.x), miY = Math.min(r0.y, r12.y);
         var maX = Math.max(r0.x + r0.width, r12.x + r12.width), maY = Math.max(r0.y + r0.height, r12.y + r12.height);
-        var r2 = {
+        var r = {
           x: miX,
           y: miY,
           width: maX - miX,
           height: maY - miY
         };
         frms[j - 1].dispose = 1;
-        if (j - 1 != 0) UPNG.encode._updateFrame(bufs, w, h, frms, j - 1, r2, evenCrd);
-        UPNG.encode._updateFrame(bufs, w, h, frms, j, r2, evenCrd);
+        if (j - 1 != 0) UPNG.encode._updateFrame(bufs, w, h, frms, j - 1, r, evenCrd);
+        UPNG.encode._updateFrame(bufs, w, h, frms, j, r, evenCrd);
       }
       var area = 0;
       if (bufs.length != 1) for (var i = 0; i < frms.length; i++) {
@@ -10827,13 +10827,13 @@ var require_UPNG = __commonJS({
       }
       return frms;
     };
-    UPNG.encode._updateFrame = function(bufs, w, h, frms, i, r2, evenCrd) {
+    UPNG.encode._updateFrame = function(bufs, w, h, frms, i, r, evenCrd) {
       var U8 = Uint8Array, U32 = Uint32Array;
       var pimg = new U8(bufs[i - 1]), pimg32 = new U32(bufs[i - 1]), nimg = i + 1 < bufs.length ? new U8(bufs[i + 1]) : null;
       var cimg = new U8(bufs[i]), cimg32 = new U32(cimg.buffer);
       var mix = w, miy = h, max = -1, may = -1;
-      for (var y = 0; y < r2.height; y++) for (var x = 0; x < r2.width; x++) {
-        var cx = r2.x + x, cy = r2.y + y;
+      for (var y = 0; y < r.height; y++) for (var x = 0; x < r.width; x++) {
+        var cx = r.x + x, cy = r.y + y;
         var j = cy * w + cx, cc = cimg32[j];
         if (cc == 0 || frms[i - 1].dispose == 0 && pimg32[j] == cc && (nimg == null || nimg[j * 4 + 3] != 0)) {
         } else {
@@ -10848,20 +10848,20 @@ var require_UPNG = __commonJS({
         if ((mix & 1) == 1) mix--;
         if ((miy & 1) == 1) miy--;
       }
-      r2 = {
+      r = {
         x: mix,
         y: miy,
         width: max - mix + 1,
         height: may - miy + 1
       };
       var fr = frms[i];
-      fr.rect = r2;
+      fr.rect = r;
       fr.blend = 1;
-      fr.img = new Uint8Array(r2.width * r2.height * 4);
+      fr.img = new Uint8Array(r.width * r.height * 4);
       if (frms[i - 1].dispose == 0) {
-        UPNG._copyTile(pimg, w, h, fr.img, r2.width, r2.height, -r2.x, -r2.y, 0);
-        UPNG.encode._prepareDiff(cimg, w, h, fr.img, r2);
-      } else UPNG._copyTile(cimg, w, h, fr.img, r2.width, r2.height, -r2.x, -r2.y, 0);
+        UPNG._copyTile(pimg, w, h, fr.img, r.width, r.height, -r.x, -r.y, 0);
+        UPNG.encode._prepareDiff(cimg, w, h, fr.img, r);
+      } else UPNG._copyTile(cimg, w, h, fr.img, r.width, r.height, -r.x, -r.y, 0);
     };
     UPNG.encode._prepareDiff = function(cimg, w, h, nimg, rec) {
       UPNG._copyTile(cimg, w, h, nimg, rec.width, rec.height, -rec.x, -rec.y, 2);
@@ -10944,8 +10944,8 @@ var require_UPNG = __commonJS({
       var sb = oimg, tb = nimg32, len = sb.length;
       var inds = new Uint8Array(oimg.length >> 2);
       for (var i = 0; i < len; i += 4) {
-        var r2 = sb[i] * (1 / 255), g = sb[i + 1] * (1 / 255), b = sb[i + 2] * (1 / 255), a = sb[i + 3] * (1 / 255);
-        var nd = UPNG.quantize.getNearest(root, r2, g, b, a);
+        var r = sb[i] * (1 / 255), g = sb[i + 1] * (1 / 255), b = sb[i + 2] * (1 / 255), a = sb[i + 3] * (1 / 255);
+        var nd = UPNG.quantize.getNearest(root, r, g, b, a);
         inds[i >> 2] = nd.ind;
         tb[i >> 2] = nd.est.rgba;
       }
@@ -11023,28 +11023,28 @@ var require_UPNG = __commonJS({
       for (var i = 0; i < leafs.length; i++) leafs[i].ind = i;
       return [root, leafs];
     };
-    UPNG.quantize.getNearest = function(nd, r2, g, b, a) {
+    UPNG.quantize.getNearest = function(nd, r, g, b, a) {
       if (nd.left == null) {
-        nd.tdst = UPNG.quantize.dist(nd.est.q, r2, g, b, a);
+        nd.tdst = UPNG.quantize.dist(nd.est.q, r, g, b, a);
         return nd;
       }
-      var planeDst = UPNG.quantize.planeDst(nd.est, r2, g, b, a);
+      var planeDst = UPNG.quantize.planeDst(nd.est, r, g, b, a);
       var node0 = nd.left, node1 = nd.right;
       if (planeDst > 0) {
         node0 = nd.right;
         node1 = nd.left;
       }
-      var ln = UPNG.quantize.getNearest(node0, r2, g, b, a);
+      var ln = UPNG.quantize.getNearest(node0, r, g, b, a);
       if (ln.tdst <= planeDst * planeDst) return ln;
-      var rn = UPNG.quantize.getNearest(node1, r2, g, b, a);
+      var rn = UPNG.quantize.getNearest(node1, r, g, b, a);
       return rn.tdst < ln.tdst ? rn : ln;
     };
-    UPNG.quantize.planeDst = function(est, r2, g, b, a) {
+    UPNG.quantize.planeDst = function(est, r, g, b, a) {
       var e = est.e;
-      return e[0] * r2 + e[1] * g + e[2] * b + e[3] * a - est.eMq;
+      return e[0] * r + e[1] * g + e[2] * b + e[3] * a - est.eMq;
     };
-    UPNG.quantize.dist = function(q, r2, g, b, a) {
-      var d0 = r2 - q[0], d1 = g - q[1], d2 = b - q[2], d3 = a - q[3];
+    UPNG.quantize.dist = function(q, r, g, b, a) {
+      var d0 = r - q[0], d1 = g - q[1], d2 = b - q[2], d3 = a - q[3];
       return d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3;
     };
     UPNG.quantize.splitPixels = function(nimg, nimg32, i0, i1, e, eMq) {
@@ -11072,15 +11072,15 @@ var require_UPNG = __commonJS({
       var m = [0, 0, 0, 0];
       var N = i1 - i0 >> 2;
       for (var i = i0; i < i1; i += 4) {
-        var r2 = nimg[i] * (1 / 255), g = nimg[i + 1] * (1 / 255), b = nimg[i + 2] * (1 / 255), a = nimg[i + 3] * (1 / 255);
-        m[0] += r2;
+        var r = nimg[i] * (1 / 255), g = nimg[i + 1] * (1 / 255), b = nimg[i + 2] * (1 / 255), a = nimg[i + 3] * (1 / 255);
+        m[0] += r;
         m[1] += g;
         m[2] += b;
         m[3] += a;
-        R[0] += r2 * r2;
-        R[1] += r2 * g;
-        R[2] += r2 * b;
-        R[3] += r2 * a;
+        R[0] += r * r;
+        R[1] += r * g;
+        R[2] += r * b;
+        R[3] += r * a;
         R[5] += g * g;
         R[6] += g * b;
         R[7] += g * a;
@@ -11143,9 +11143,9 @@ var require_UPNG = __commonJS({
       for (var i = 0; i < bufs.length; i++) {
         var img = new Uint8Array(bufs[i]), il = img.length;
         for (var j = 0; j < il; j += 4) {
-          var r2 = img[j], g = img[j + 1], b = img[j + 2], a = img[j + 3];
-          if (a == 0) r2 = g = b = 0;
-          nimg[noff + j] = r2;
+          var r = img[j], g = img[j + 1], b = img[j + 2], a = img[j + 3];
+          if (a == 0) r = g = b = 0;
+          nimg[noff + j] = r;
           nimg[noff + j + 1] = g;
           nimg[noff + j + 2] = b;
           nimg[noff + j + 3] = a;
@@ -16330,15 +16330,15 @@ var require_rotations = __commonJS({
         degreeAngle = 0;
       }
       var x = rectangle.x, y = rectangle.y, w = rectangle.width, h = rectangle.height;
-      var r2 = exports.reduceRotation(degreeAngle);
+      var r = exports.reduceRotation(degreeAngle);
       var b = borderWidth / 2;
-      if (r2 === 0)
+      if (r === 0)
         return { x: x - b, y: y - b, width: w, height: h };
-      else if (r2 === 90)
+      else if (r === 90)
         return { x: x - h + b, y: y - b, width: h, height: w };
-      else if (r2 === 180)
+      else if (r === 180)
         return { x: x - w + b, y: y - h + b, width: w, height: h };
-      else if (r2 === 270)
+      else if (r === 270)
         return { x: x - b, y: y - w + b, width: h, height: w };
       else
         return { x: x - b, y: y - b, width: w, height: h };
@@ -17031,7 +17031,7 @@ var require_operations = __commonJS({
         operators_1.popGraphicsState()
       ].filter(Boolean);
     };
-    exports.drawLinesOfText = function(lines2, options) {
+    exports.drawLinesOfText = function(lines, options) {
       var operators = [
         operators_1.pushGraphicsState(),
         options.graphicsState && operators_1.setGraphicsState(options.graphicsState),
@@ -17041,8 +17041,8 @@ var require_operations = __commonJS({
         operators_1.setLineHeight(options.lineHeight),
         operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), options.x, options.y)
       ].filter(Boolean);
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        operators.push(operators_1.showText(lines2[idx]), operators_1.nextLine());
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        operators.push(operators_1.showText(lines[idx]), operators_1.nextLine());
       }
       operators.push(operators_1.endText(), operators_1.popGraphicsState());
       return operators;
@@ -17309,7 +17309,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines2 = exports.drawTextLines(options.textLines, {
+      var lines = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17317,16 +17317,16 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines2, [operators_1.popGraphicsState()]);
+      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines, [operators_1.popGraphicsState()]);
     };
-    exports.drawTextLines = function(lines2, options) {
+    exports.drawTextLines = function(lines, options) {
       var operators = [
         operators_1.beginText(),
         colors_1.setFillingColor(options.color),
         operators_1.setFontAndSize(options.font, options.size)
       ];
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        var _a = lines2[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        var _a = lines[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
         operators.push(operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), x, y), operators_1.showText(encoded));
       }
       operators.push(operators_1.endText());
@@ -17364,7 +17364,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines2 = exports.drawTextLines(options.textLines, {
+      var lines = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17375,7 +17375,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines2, [
+      ], lines, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17434,7 +17434,7 @@ var require_operations = __commonJS({
           ySkew: rotations_1.degrees(0)
         }));
       }
-      var lines2 = exports.drawTextLines(options.textLines, {
+      var lines = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17445,7 +17445,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines2, [
+      ], lines, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17693,16 +17693,16 @@ var require_layout = __commonJS({
     var utils_1 = require_utils2();
     var MIN_FONT_SIZE = 4;
     var MAX_FONT_SIZE = 500;
-    var computeFontSize = function(lines2, font, bounds, multiline) {
+    var computeFontSize = function(lines, font, bounds, multiline) {
       if (multiline === void 0) {
         multiline = false;
       }
       var fontSize = MIN_FONT_SIZE;
       while (fontSize < MAX_FONT_SIZE) {
         var linesUsed = 0;
-        for (var lineIdx = 0, lineLen = lines2.length; lineIdx < lineLen; lineIdx++) {
+        for (var lineIdx = 0, lineLen = lines.length; lineIdx < lineLen; lineIdx++) {
           linesUsed += 1;
-          var line = lines2[lineIdx];
+          var line = lines[lineIdx];
           var words = line.split(" ");
           var spaceInLineRemaining = bounds.width;
           for (var idx = 0, len = words.length; idx < len; idx++) {
@@ -17716,7 +17716,7 @@ var require_layout = __commonJS({
             }
           }
         }
-        if (!multiline && linesUsed > lines2.length)
+        if (!multiline && linesUsed > lines.length)
           return fontSize - 1;
         var height = font.heightAtSize(fontSize);
         var lineHeight = height + height * 0.2;
@@ -17775,9 +17775,9 @@ var require_layout = __commonJS({
     };
     exports.layoutMultilineText = function(text, _a) {
       var alignment = _a.alignment, fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds;
-      var lines2 = utils_1.lineSplit(utils_1.cleanText(text));
+      var lines = utils_1.lineSplit(utils_1.cleanText(text));
       if (fontSize === void 0 || fontSize === 0) {
-        fontSize = computeFontSize(lines2, font, bounds, true);
+        fontSize = computeFontSize(lines, font, bounds, true);
       }
       var height = font.heightAtSize(fontSize);
       var lineHeight = height + height * 0.2;
@@ -17787,8 +17787,8 @@ var require_layout = __commonJS({
       var maxX = bounds.x + bounds.width;
       var maxY = bounds.y + bounds.height;
       var y = bounds.y + bounds.height;
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        var prevRemainder = lines2[idx];
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        var prevRemainder = lines[idx];
         while (prevRemainder !== void 0) {
           var _b = splitOutLines(prevRemainder, bounds.width, font, fontSize), line = _b.line, encoded = _b.encoded, width = _b.width, remainder = _b.remainder;
           var x = alignment === alignment_1.TextAlignment.Left ? bounds.x : alignment === alignment_1.TextAlignment.Center ? bounds.x + bounds.width / 2 - width / 2 : alignment === alignment_1.TextAlignment.Right ? bounds.x + bounds.width - width : bounds.x;
@@ -18250,10 +18250,10 @@ var require_appearances = __commonJS({
         fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
         font,
         bounds
-      }), lines2 = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
+      }), lines = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
       var selectedLines = [];
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        var line = lines2[idx];
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        var line = lines[idx];
         if (selected.includes(line.text))
           selectedLines.push(idx);
       }
@@ -18275,7 +18275,7 @@ var require_appearances = __commonJS({
         font: font.name,
         fontSize,
         color: normalBackgroundColor,
-        textLines: lines2,
+        textLines: lines,
         lineHeight,
         selectedColor: blue,
         selectedLines,
@@ -21397,10 +21397,10 @@ var require_PDFPage = __commonJS({
           var textWidth = function(t3) {
             return newFont.widthOfTextAtSize(t3, fontSize);
           };
-          var lines2 = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
-          var encodedLines = new Array(lines2.length);
-          for (var idx = 0, len = lines2.length; idx < len; idx++) {
-            encodedLines[idx] = newFont.encodeText(lines2[idx]);
+          var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
+          var encodedLines = new Array(lines.length);
+          for (var idx = 0, len = lines.length; idx < len; idx++) {
+            encodedLines[idx] = newFont.encodeText(lines[idx]);
           }
           var graphicsStateKey = this.maybeEmbedGraphicsState({
             opacity: options.opacity,
@@ -24468,12 +24468,12 @@ var require_fontkit_umd = __commonJS({
       function log() {
         console.log("%s - %s", timestamp(), format.apply(null, arguments));
       }
-      function _extend(origin, add2) {
-        if (!add2 || !isObject(add2)) return origin;
-        var keys2 = Object.keys(add2);
+      function _extend(origin, add) {
+        if (!add || !isObject(add)) return origin;
+        var keys2 = Object.keys(add);
         var i2 = keys2.length;
         while (i2--) {
-          origin[keys2[i2]] = add2[keys2[i2]];
+          origin[keys2[i2]] = add[keys2[i2]];
         }
         return origin;
       }
@@ -27322,11 +27322,11 @@ var require_fontkit_umd = __commonJS({
       };
       function findIdx(table, val) {
         if (table[0] > val) return -1;
-        var l = 0, r2 = table.length;
-        while (l < r2 - 1) {
-          var mid = l + Math.floor((r2 - l + 1) / 2);
+        var l = 0, r = table.length;
+        while (l < r - 1) {
+          var mid = l + Math.floor((r - l + 1) / 2);
           if (table[mid] <= val) l = mid;
-          else r2 = mid;
+          else r = mid;
         }
         return l;
       }
@@ -45386,7 +45386,7 @@ var require_fontkit_umd = __commonJS({
       var Z_MEM_ERROR = -4;
       var Z_BUF_ERROR$1 = -5;
       var Z_DEFLATED$2 = 8;
-      var HEAD2 = 1;
+      var HEAD = 1;
       var FLAGS = 2;
       var TIME = 3;
       var OS = 4;
@@ -45412,7 +45412,7 @@ var require_fontkit_umd = __commonJS({
       var DISTEXT = 24;
       var MATCH = 25;
       var LIT = 26;
-      var CHECK2 = 27;
+      var CHECK = 27;
       var LENGTH = 28;
       var DONE = 29;
       var BAD$1 = 30;
@@ -45473,7 +45473,7 @@ var require_fontkit_umd = __commonJS({
         if (state.wrap) {
           strm.adler = state.wrap & 1;
         }
-        state.mode = HEAD2;
+        state.mode = HEAD;
         state.last = 0;
         state.havedict = 0;
         state.dmax = 32768;
@@ -45659,7 +45659,7 @@ var require_fontkit_umd = __commonJS({
         inf_leave:
           for (; ; ) {
             switch (state.mode) {
-              case HEAD2:
+              case HEAD:
                 if (state.wrap === 0) {
                   state.mode = TYPEDO;
                   break;
@@ -45968,7 +45968,7 @@ var require_fontkit_umd = __commonJS({
                 if (state.last) {
                   hold >>>= bits2 & 7;
                   bits2 -= bits2 & 7;
-                  state.mode = CHECK2;
+                  state.mode = CHECK;
                   break;
                 }
                 while (bits2 < 3) {
@@ -46467,7 +46467,7 @@ var require_fontkit_umd = __commonJS({
                 left--;
                 state.mode = LEN;
                 break;
-              case CHECK2:
+              case CHECK:
                 if (state.wrap) {
                   while (bits2 < 32) {
                     if (have === 0) {
@@ -46535,7 +46535,7 @@ var require_fontkit_umd = __commonJS({
         strm.avail_in = have;
         state.hold = hold;
         state.bits = bits2;
-        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK2 || flush !== Z_FINISH$2)) {
+        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK || flush !== Z_FINISH$2)) {
           if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) ;
         }
         _in -= strm.avail_in;
@@ -48148,12 +48148,12 @@ var require_fontkit_umd = __commonJS({
       function mapOTToAAT(features2) {
         var res = {};
         for (var k in features2) {
-          var r2 = void 0;
-          if (r2 = OTMapping[k]) {
-            if (res[r2[0]] == null) {
-              res[r2[0]] = {};
+          var r = void 0;
+          if (r = OTMapping[k]) {
+            if (res[r[0]] == null) {
+              res[r[0]] = {};
             }
-            res[r2[0]][r2[1]] = features2[k];
+            res[r[0]][r[1]] = features2[k];
           }
         }
         return res;
@@ -48176,10 +48176,10 @@ var require_fontkit_umd = __commonJS({
         var res = {};
         if (Array.isArray(features2)) {
           for (var k = 0; k < features2.length; k++) {
-            var r2 = void 0;
+            var r = void 0;
             var f = mapFeatureStrings(features2[k]);
-            if (r2 = AATMapping[f[0]] && AATMapping[f[0]][f[1]]) {
-              res[r2] = true;
+            if (r = AATMapping[f[0]] && AATMapping[f[0]][f[1]]) {
+              res[r] = true;
             }
           }
         } else if (typeof features2 === "object") {
@@ -48969,7 +48969,7 @@ var require_fontkit_umd = __commonJS({
             }
           }
         };
-        _proto.add = function add2(arg, global2) {
+        _proto.add = function add(arg, global2) {
           if (global2 === void 0) {
             global2 = true;
           }
@@ -61334,7 +61334,7 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
       { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
       { x: fr.x, y: fr.y + cw, w: cl, h: top }
     ];
-    sh.free.splice(f, 1, ...pieces.filter((r2) => r2.w > kerfMm && r2.h > kerfMm));
+    sh.free.splice(f, 1, ...pieces.filter((r) => r.w > kerfMm && r.h > kerfMm));
   }
   const area = (ps) => ps.reduce((a, p) => a + p.lengthMm * p.widthMm, 0) / 1e6;
   const sheetM2 = sheet.lengthMm * sheet.widthMm / 1e6;
@@ -61424,7 +61424,7 @@ var hardwareV1 = hardware_v1_default;
 var priceListDemo = pricelist_demo_default;
 var r32 = (v) => Math.round(v * 1e3) / 1e3;
 function hingeCount(heightMm, hw = hardwareV1) {
-  const rule = hw.hingeRule.find((r2) => heightMm <= r2.maxDoorHeightMm);
+  const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
   return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
 }
 function doorWeightKg(p, hw = hardwareV1) {
@@ -61437,7 +61437,7 @@ function hingesForDoor(p, hw = hardwareV1) {
   const rule = hw.hingeWeightRule;
   if (!rule || rule.length === 0) return byHeight;
   const kg = doorWeightKg(p, hw);
-  const byWeight = rule.find((r2) => kg <= r2.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
+  const byWeight = rule.find((r) => kg <= r.maxDoorWeightKg)?.count ?? (rule.at(-1)?.count ?? 2) + 1;
   const extra = hw.hingeExtraAboveWidthMm !== void 0 && p.lengthMm > hw.hingeExtraAboveWidthMm ? 1 : 0;
   return Math.max(byHeight, byWeight) + extra;
 }
@@ -61501,7 +61501,7 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw(brand("slide", "slideBrand"), drawers);
   for (const extra of hw.slideExtras?.[String(params.slideBrand ?? "")] ?? [])
     addHw(extra, drawers);
-  const railM = result.rails.reduce((m, r2) => m + r2.lengthMm / 1e3, 0);
+  const railM = result.rails.reduce((m, r) => m + r.lengthMm / 1e3, 0);
   if (railM > 0) {
     hardware.set("rail_oval_25", r32(railM));
     addHw("rail_holder", 2 * result.rails.length);
@@ -61524,7 +61524,7 @@ function sheetSizeOf(id, list) {
 }
 function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
   const missing = [];
-  const lines2 = bom.map((l) => {
+  const lines = bom.map((l) => {
     if (l.kind === "board" && list.boardBilling === "sheets" && sheets?.[l.ref] !== void 0) {
       const perM2 = boardPrice(l.ref, catalog, list);
       if (perM2 === void 0) missing.push(l.ref);
@@ -61547,7 +61547,7 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
       cost: Math.round(qty * (unitPrice ?? 0))
     };
   });
-  const sum = (k) => lines2.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
+  const sum = (k) => lines.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
   const area = bom.filter((l) => l.kind === "board").reduce((s, l) => s + l.qty, 0);
   const boards = sum("board");
   const edges = sum("edge");
@@ -61574,7 +61574,7 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     priceListVersion: list.priceListVersion,
     currency: list.currency,
     demo: list.demo,
-    lines: lines2,
+    lines,
     boards,
     edges,
     hardware,
@@ -61977,7 +61977,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
   const rails = [];
   const sections = [];
   const items = /* @__PURE__ */ new Map();
-  const add2 = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
+  const add = (ref, qty) => items.set(ref, r1((items.get(ref) ?? 0) + qty));
   let changed = false;
   comps.forEach((comp, i) => {
     const [a, b] = comp;
@@ -62041,8 +62041,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       let rail;
       if (depthMm >= spec.rail.fromDepthMm) {
         const length = r1(b - a);
-        add2(spec.rail.ref, length / 1e3);
-        add2(spec.rail.holder, 2);
+        add(spec.rail.ref, length / 1e3);
+        add(spec.rail.holder, 2);
         rail = {
           id: `rail-${i + 1}`,
           sectionIndex: i,
@@ -62055,7 +62055,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
         const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
         const hanger = fits.at(-1) ?? spec.pullOuts[0];
         const length = hanger.lengthMm;
-        add2(hanger.ref, 1);
+        add(hanger.ref, 1);
         rail = {
           id: `hanger-${i + 1}`,
           sectionIndex: i,
@@ -62089,12 +62089,12 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       preset: fill,
       presetSource: fill === drawn ? "auto" : "chosen",
       shelves: summary,
-      rails: railList.map((r2) => ({
-        id: r2.id,
-        axisYMm: r2.position[1],
-        lengthMm: r2.lengthMm,
-        diameterMm: r2.diameterMm,
-        zMm: r2.position[2]
+      rails: railList.map((r) => ({
+        id: r.id,
+        axisYMm: r.position[1],
+        lengthMm: r.lengthMm,
+        diameterMm: r.diameterMm,
+        zMm: r.position[2]
       })),
       drawers: [],
       clearHangingHeightMm: railList[0] !== void 0 ? r1(railList[0].position[1] - (below ? extent(below, 1)[1] : y0)) : null
@@ -62249,7 +62249,7 @@ function part(p) {
     ...p.extra
   };
 }
-function metalBox(id, material, size, centre2) {
+function metalBox(id, material, size, centre) {
   return part({
     id,
     role: "frame",
@@ -62257,7 +62257,7 @@ function metalBox(id, material, size, centre2) {
     thicknessMm: size[1],
     widthMm: size[2],
     material,
-    position: centre2,
+    position: centre,
     rotation: ROT_FLAT,
     banding: "none",
     band: NO_BAND,
@@ -63872,7 +63872,7 @@ function build(template, p, catalog) {
     thicknessMm: n(template, "edgeBandThicknessMm")
   };
   const strip = template.constants.worktopFrameStripMm !== void 0 ? n(template, "worktopFrameStripMm") : 0;
-  const lester = template.constructionRules.some((r2) => r2.id === "lester-desk");
+  const lester = template.constructionRules.some((r) => r.id === "lester-desk");
   const under = H - tt - (strip > 0 || lester ? tt : 0);
   const panels = [
     part({
@@ -64063,7 +64063,7 @@ function lesterLegs(template, W, D, t3, under, corpus) {
   const x0 = inset + 2 * t3;
   const width = W - 2 * x0;
   const back = n(template, "modestyBackInsetMm");
-  const front = template.constructionRules.some((r2) => r2.id === "desk-modesty-front");
+  const front = template.constructionRules.some((r) => r.id === "desk-modesty-front");
   const layers = 3;
   [
     n(template, "modestyLayer1Mm"),
@@ -64210,7 +64210,7 @@ function slide(template, depthAvailable) {
   return Math.max(n2(template, "drawerSlideMinMm"), Math.min(n2(template, "drawerSlideMaxMm"), fit));
 }
 function build2(template, L) {
-  if (template.constructionRules.some((r2) => r2.id === "lester-pedestal")) {
+  if (template.constructionRules.some((r) => r.id === "lester-pedestal")) {
     return buildLester(template, L);
   }
   const band = {
@@ -64223,7 +64223,7 @@ function build2(template, L) {
   const innerW = L.W - 2 * L.t;
   const sideY0 = L.base === "plinth" ? 0 : L.baseH;
   const sideH = L.H - L.t - sideY0;
-  const topFlush = template.constructionRules.some((r2) => r2.id === "top-flush-with-fronts");
+  const topFlush = template.constructionRules.some((r) => r.id === "top-flush-with-fronts");
   const topDepth = topFlush ? L.carcassDepth + n2(template, "frontGapMm") + L.frontT : L.carcassDepth;
   const board = (x) => part({ ...x, band, grain: true });
   const panels = [
@@ -64633,7 +64633,7 @@ function buildLester(template, L) {
     const boxH = n2(template, "drawerBoxHeightMm");
     const len = slide(template, zFront - (backRear + t3) - n2(template, "drawerBackClearanceMm"));
     const hdf = L.backT;
-    const grooved = template.constructionRules.some((r2) => r2.id === "drawer-bottom-in-grooves");
+    const grooved = template.constructionRules.some((r) => r.id === "drawer-bottom-in-grooves");
     const bottom = grooved ? {
       upMm: n2(template, "drawerBottomUpMm"),
       depthMm: len - n2(template, "drawerBottomRearGapMm") + n2(template, "drawerBottomGrooveMm"),
@@ -65282,7 +65282,7 @@ var ROT_VERTICAL_YZ = [0, 0, 90];
 var ROT_VERTICAL_XY = [90, 0, 0];
 var SAME_AS_CORPUS = "same_as_corpus";
 function sideInset(template) {
-  if (!template.constructionRules.some((r2) => r2.id === "lester-side-inset"))
+  if (!template.constructionRules.some((r) => r.id === "lester-side-inset"))
     return { endMm: 0, frontMm: 0 };
   return {
     endMm: getNumberConstant(template, "sideInsetMm"),
@@ -65341,7 +65341,7 @@ function doorPlanFor(template, params, widthMm, t3, innerWidths, splitAfter = nu
   });
 }
 function spansPartitions(template) {
-  return template.constructionRules.some((r2) => r2.id === "inset-doors-hide-partitions");
+  return template.constructionRules.some((r) => r.id === "inset-doors-hide-partitions");
 }
 function lowerOnlyFor(params, count) {
   return Array.from({ length: count }, (_, i) => params[`interior${i + 1}`] === "books_lower");
@@ -65414,7 +65414,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
   const hasPlinth = params.base === "plinth";
   const feetHeightMm = params.base === "feet" ? getNumberConstant(template, "feetHeightMm") : 0;
   const plinthHeightMm = hasPlinth ? Number(params.plinthHeight) : feetHeightMm;
-  const lester = template.constructionRules.some((r2) => r2.id === "lester-carcass");
+  const lester = template.constructionRules.some((r) => r.id === "lester-carcass");
   const plinthRecessMm = hasPlinth ? Number(params.plinthRecess) : 0;
   const hasBack = params.backPanel === "hdf_overlay";
   const backThicknessMm = hasBack ? backMaterial.thicknessMm : 0;
@@ -65523,7 +65523,7 @@ function computeLayout(template, params, catalog = currentCatalog) {
       (_, i) => insetDoors && spansPartitions(template) && i < sectionCount - 1 && partitionHidden(i, doors.types, lowerOnlyFor(params, sectionCount), splitAfter)
     ),
     partitionBehindDoorMm: template.constants.insetPartitionBehindDoorMm !== void 0 ? getNumberConstant(template, "insetPartitionBehindDoorMm") : 0,
-    topOverSides: template.constructionRules.some((r2) => r2.id === "top-over-sides"),
+    topOverSides: template.constructionRules.some((r) => r.id === "top-over-sides"),
     lester,
     bottomFull: lester && !hasPlinth,
     feetHeightMm,
@@ -65984,11 +65984,11 @@ function withProductionFields(p, layout) {
 function lesterBands(p, edges, thick, layout) {
   const thin = { ...layout.thinBand };
   const none = { ...NO_BAND2 };
-  const set = (f, b, l, r2) => {
+  const set = (f, b, l, r) => {
     edges.front = { ...f };
     edges.back = { ...b };
     edges.left = { ...l };
-    edges.right = { ...r2 };
+    edges.right = { ...r };
   };
   if (p.role === "top" || p.role === "bottom" && layout.bottomFull) {
     const base2 = p.id.replace(/-\d$/, "");
@@ -66004,13 +66004,13 @@ function lesterBands(p, edges, thick, layout) {
 function buildRails(layout, sections) {
   const rails = [];
   for (const s of sections) {
-    for (const r2 of layout.interior[s.index]?.rails ?? []) {
+    for (const r of layout.interior[s.index]?.rails ?? []) {
       rails.push({
-        id: r2.id,
+        id: r.id,
         sectionIndex: s.index,
-        lengthMm: r2.lengthMm,
-        diameterMm: r2.diameterMm,
-        position: [s.xStartMm + s.innerWidthMm / 2, r2.axisYMm, r2.zMm]
+        lengthMm: r.lengthMm,
+        diameterMm: r.diameterMm,
+        position: [s.xStartMm + s.innerWidthMm / 2, r.axisYMm, r.zMm]
       });
     }
   }
@@ -73667,8 +73667,8 @@ function boardBox(p) {
     [0, 0, p.widthMm / 2]
   ];
   for (const h of half3) {
-    const r2 = rotate(h, p.rotation);
-    for (let i = 0; i < 3; i++) ext[i] += Math.abs(r2[i]);
+    const r = rotate(h, p.rotation);
+    for (let i = 0; i < 3; i++) ext[i] += Math.abs(r[i]);
   }
   const [x, y, z] = p.position;
   return {
@@ -73720,7 +73720,7 @@ var Writer = class _Writer {
   }
   width(text, size, bold = false) {
     return runs(text, bold ? this.fonts.bold : this.fonts.regular).reduce(
-      (w, r2) => w + r2.font.widthOfTextAtSize(r2.text, size),
+      (w, r) => w + r.font.widthOfTextAtSize(r.text, size),
       0
     );
   }
@@ -73732,9 +73732,9 @@ var Writer = class _Writer {
     }
     const w = this.width(s, size, o.bold);
     let cx = o.align === "right" ? x - w : o.align === "center" ? x - w / 2 : x;
-    for (const r2 of runs(s, o.bold ? this.fonts.bold : this.fonts.regular)) {
-      this.page.drawText(r2.text, { x: cx, y, size, font: r2.font, color: o.color ?? INK });
-      cx += r2.font.widthOfTextAtSize(r2.text, size);
+    for (const r of runs(s, o.bold ? this.fonts.bold : this.fonts.regular)) {
+      this.page.drawText(r.text, { x: cx, y, size, font: r.font, color: o.color ?? INK });
+      cx += r.font.widthOfTextAtSize(r.text, size);
     }
   }
   line(x1, y1, x2, y2, color = INK, thickness = 0.6, dash) {
@@ -73797,135 +73797,8 @@ function drawLogo(w, x, yTop, width, white = false) {
     });
   }
 }
-var logoHeight = (width) => width * LOGO_VIEWBOX.height / LOGO_VIEWBOX.width;
-function polygon(w, pts, o) {
-  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${(-y).toFixed(2)}`).join(" ");
-  w.page.drawSvgPath(`${d} Z`, {
-    x: 0,
-    y: 0,
-    color: o.fill,
-    borderColor: o.stroke,
-    borderWidth: o.stroke ? o.width ?? 0.6 : 0
-  });
-}
-
-// server/pdfPictograms.ts
-var PICTOGRAM_SIZE = 48;
-var PICTOGRAM_LINE = 2;
-var PICTOGRAMS = {
-  castor: [
-    "M11 7H37C37.5523 7 38 7.44772 38 8V11C38 11.5523 37.5523 12 37 12H11C10.4477 12 10 11.5523 10 11V8C10 7.44772 10.4477 7 11 7Z",
-    "M18 12L15 24M30 12L33 24",
-    "M33 32C33 36.9706 28.9706 41 24 41C19.0294 41 15 36.9706 15 32C15 27.0294 19.0294 23 24 23C28.9706 23 33 27.0294 33 32Z",
-    "M26 32C26 33.1046 25.1046 34 24 34C22.8954 34 22 33.1046 22 32C22 30.8954 22.8954 30 24 30C25.1046 30 26 30.8954 26 32Z"
-  ],
-  confirmat: [
-    "M14 5H34C35.1046 5 36 5.89543 36 7V10C36 11.1046 35.1046 12 34 12H14C12.8954 12 12 11.1046 12 10V7C12 5.89543 12.8954 5 14 5Z",
-    "M21 8H27",
-    "M19 12V38L24 44L29 38V12",
-    "M19 17L29 15M19 22L29 20M19 27L29 25M19 32L29 30"
-  ],
-  dowel: [
-    "M23 6H25C27.7614 6 30 8.23858 30 11V37C30 39.7614 27.7614 42 25 42H23C20.2386 42 18 39.7614 18 37V11C18 8.23858 20.2386 6 23 6Z",
-    "M21 12V36M24 10V38M27 12V36"
-  ],
-  foot: [
-    "M20 6H28C29.1046 6 30 6.89543 30 8V28C30 29.1046 29.1046 30 28 30H20C18.8954 30 18 29.1046 18 28V8C18 6.89543 18.8954 6 20 6Z",
-    "M24 30V36",
-    "M21 32H27",
-    "M15 36H33C34.6569 36 36 37.3431 36 39C36 40.6569 34.6569 42 33 42H15C13.3431 42 12 40.6569 12 39C12 37.3431 13.3431 36 15 36Z"
-  ],
-  handle: [
-    "M8 30V24C8 22.6739 8.52678 21.4021 9.46447 20.4645C10.4021 19.5268 11.6739 19 13 19H35C36.3261 19 37.5979 19.5268 38.5355 20.4645C39.4732 21.4021 40 22.6739 40 24V30",
-    "M5 30H13M35 30H43"
-  ],
-  hinge: [
-    "M21 24C21 28.4183 17.4183 32 13 32C8.58172 32 5 28.4183 5 24C5 19.5817 8.58172 16 13 16C17.4183 16 21 19.5817 21 24Z",
-    "M17 24C17 26.2091 15.2091 28 13 28C10.7909 28 9 26.2091 9 24C9 21.7909 10.7909 20 13 20C15.2091 20 17 21.7909 17 24Z",
-    "M23 20H33C34.1046 20 35 20.8954 35 22V26C35 27.1046 34.1046 28 33 28H23C21.8954 28 21 27.1046 21 26V22C21 20.8954 21.8954 20 23 20Z",
-    "M35 13H40C41.1046 13 42 13.8954 42 15V33C42 34.1046 41.1046 35 40 35H35C33.8954 35 33 34.1046 33 33V15C33 13.8954 33.8954 13 35 13Z",
-    "M39 18C39 18.8284 38.3284 19.5 37.5 19.5C36.6716 19.5 36 18.8284 36 18C36 17.1716 36.6716 16.5 37.5 16.5C38.3284 16.5 39 17.1716 39 18Z",
-    "M39 30C39 30.8284 38.3284 31.5 37.5 31.5C36.6716 31.5 36 30.8284 36 30C36 29.1716 36.6716 28.5 37.5 28.5C38.3284 28.5 39 29.1716 39 30Z"
-  ],
-  minifix: [
-    "M36 18C36 24.6274 30.6274 30 24 30C17.3726 30 12 24.6274 12 18C12 11.3726 17.3726 6 24 6C30.6274 6 36 11.3726 36 18Z",
-    "M18 18H30",
-    "M24 30V42",
-    "M22 38H26C26.5523 38 27 38.4477 27 39V43C27 43.5523 26.5523 44 26 44H22C21.4477 44 21 43.5523 21 43V39C21 38.4477 21.4477 38 22 38Z"
-  ],
-  rail: [
-    "M8 20H40C42.2091 20 44 21.7909 44 24C44 26.2091 42.2091 28 40 28H8C5.79086 28 4 26.2091 4 24C4 21.7909 5.79086 20 8 20Z",
-    "M10 20V28M38 20V28"
-  ],
-  rail_holder: [
-    "M36 28C36 34.6274 30.6274 40 24 40C17.3726 40 12 34.6274 12 28C12 21.3726 17.3726 16 24 16C30.6274 16 36 21.3726 36 28Z",
-    "M21.5 32C21.5 32.8284 20.8284 33.5 20 33.5C19.1716 33.5 18.5 32.8284 18.5 32C18.5 31.1716 19.1716 30.5 20 30.5C20.8284 30.5 21.5 31.1716 21.5 32Z",
-    "M29.5 32C29.5 32.8284 28.8284 33.5 28 33.5C27.1716 33.5 26.5 32.8284 26.5 32C26.5 31.1716 27.1716 30.5 28 30.5C28.8284 30.5 29.5 31.1716 29.5 32Z",
-    "M17 22C17 20.1435 17.7375 18.363 19.0503 17.0503C20.363 15.7375 22.1435 15 24 15C25.8565 15 27.637 15.7375 28.9497 17.0503C30.2625 18.363 31 20.1435 31 22V26H17V22Z"
-  ],
-  screw: [
-    "M16 6H32C33.1046 6 34 6.89543 34 8V10C34 11.1046 33.1046 12 32 12H16C14.8954 12 14 11.1046 14 10V8C14 6.89543 14.8954 6 16 6Z",
-    "M20 12V36L24 43L28 36V12",
-    "M20 18L28 15M20 24L28 21M20 30L28 27"
-  ],
-  screwdriver: [
-    "M10 18H18C20.2091 18 22 19.7909 22 22V26C22 28.2091 20.2091 30 18 30H10C7.79086 30 6 28.2091 6 26V22C6 19.7909 7.79086 18 10 18Z",
-    "M22 24H40",
-    "M40 21V27"
-  ],
-  shelf_pin: [
-    "M6 24H24",
-    "M8 24C8 25.1046 7.10457 26 6 26C4.89543 26 4 25.1046 4 24C4 22.8954 4.89543 22 6 22C7.10457 22 8 22.8954 8 24Z",
-    "M24 16V32H40",
-    "M24 16H28"
-  ],
-  slide: [
-    "M5.5 15H42.5C43.3284 15 44 15.6716 44 16.5V21.5C44 22.3284 43.3284 23 42.5 23H5.5C4.67157 23 4 22.3284 4 21.5V16.5C4 15.6716 4.67157 15 5.5 15Z",
-    "M11.5 25H42.5C43.3284 25 44 25.6716 44 26.5V30.5C44 31.3284 43.3284 32 42.5 32H11.5C10.6716 32 10 31.3284 10 30.5V26.5C10 25.6716 10.6716 25 11.5 25Z",
-    "M13.5 19C13.5 19.8284 12.8284 20.5 12 20.5C11.1716 20.5 10.5 19.8284 10.5 19C10.5 18.1716 11.1716 17.5 12 17.5C12.8284 17.5 13.5 18.1716 13.5 19Z",
-    "M37.5 19C37.5 19.8284 36.8284 20.5 36 20.5C35.1716 20.5 34.5 19.8284 34.5 19C34.5 18.1716 35.1716 17.5 36 17.5C36.8284 17.5 37.5 18.1716 37.5 19Z",
-    "M16 28.5H20M26 28.5H30"
-  ],
-  wall_plug: ["M8 20H32L40 24L32 28H8V20Z", "M14 20V28M20 20V28M26 20V28", "M4 24H8"]
-};
 
 // server/assemblyPdf.ts
-var ROLE = {
-  uz: {
-    side: "Yon devor",
-    top: "Yuqori qopqoq",
-    bottom: "Pastki taglik",
-    partition: "Oraliq devor",
-    back: "Orqa devor",
-    plinth: "Tsokol",
-    door: "Eshik",
-    shelf: "Polka",
-    drawer_front: "Tortma oldi",
-    drawer_side: "Tortma yoni",
-    drawer_back: "Tortma orqasi",
-    drawer_bottom: "Tortma tagi",
-    worktop: "Stoleshnitsa",
-    leg: "Oyoq",
-    modesty: "Old to'siq"
-  },
-  ru: {
-    side: "\u0411\u043E\u043A\u043E\u0432\u0438\u043D\u0430",
-    top: "\u041A\u0440\u044B\u0448\u0430",
-    bottom: "\u0414\u043D\u043E",
-    partition: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430",
-    back: "\u0417\u0430\u0434\u043D\u044F\u044F \u0441\u0442\u0435\u043D\u043A\u0430",
-    plinth: "\u0426\u043E\u043A\u043E\u043B\u044C",
-    door: "\u0414\u0432\u0435\u0440\u044C",
-    shelf: "\u041F\u043E\u043B\u043A\u0430",
-    drawer_front: "\u0424\u0430\u0441\u0430\u0434 \u044F\u0449\u0438\u043A\u0430",
-    drawer_side: "\u0411\u043E\u043A \u044F\u0449\u0438\u043A\u0430",
-    drawer_back: "\u0417\u0430\u0434\u043D\u0438\u043A \u044F\u0449\u0438\u043A\u0430",
-    drawer_bottom: "\u0414\u043D\u043E \u044F\u0449\u0438\u043A\u0430",
-    worktop: "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
-    leg: "\u041E\u043F\u043E\u0440\u0430",
-    modesty: "\u0426\u0430\u0440\u0433\u0430"
-  }
-};
 var LEGACY_HW = {
   uz: {
     hinge_strax: "Petlya Strax",
@@ -74009,53 +73882,6 @@ function hardwareLabel(ref, lang) {
   for (const [re, words] of MODEL_WORDS) model = model.replace(re, words[lang] ?? "");
   return [KIND[lang][item.kind] ?? "", item.brand, model.trim()].filter(Boolean).join(" ");
 }
-function pictogramOf(ref) {
-  if (ref === "foot") return "foot";
-  const item = hardwareV1.items.find((i) => i.id === ref);
-  switch (item?.kind) {
-    case "hinge":
-    case "hinge_plate":
-      return "hinge";
-    case "slide":
-    case "slide_lock":
-      return "slide";
-    case "castor":
-      return "castor";
-    // ADR-025: the wardrobe's pull-out hanger (FSH001) is drawn as the rail
-    case "rail":
-    case "hanger":
-      return "rail";
-    case "rail_holder":
-      return "rail_holder";
-    case "screw":
-      return ref.includes("confirmat") ? "confirmat" : "screw";
-    case "connector":
-      return ref.includes("dowel") ? "wall_plug" : "minifix";
-    // ADR-025: the MODEST items (feet, glides, handles, shelf pins, wooden dowels)
-    case "foot":
-      return "foot";
-    case "handle":
-      return "handle";
-    case "shelf_pin":
-      return "shelf_pin";
-    case "dowel":
-      return "dowel";
-    default:
-      return null;
-  }
-}
-function drawPictogram(w, name, x, yTop, size) {
-  const k = size / PICTOGRAM_SIZE;
-  for (const d of PICTOGRAMS[name])
-    w.page.drawSvgPath(d, {
-      x,
-      y: yTop,
-      scale: k,
-      borderColor: INK,
-      borderWidth: PICTOGRAM_LINE,
-      borderLineCap: import_pdf_lib2.LineCapStyle.Round
-    });
-}
 var LAYERED = /* @__PURE__ */ new Set(["worktop", "leg", "modesty"]);
 var layerBase = (id) => id.replace(/-under$/, "").replace(/-\d+$/, "");
 function assemblyParts(result, rank = () => 0) {
@@ -74086,202 +73912,13 @@ function assemblyParts(result, rank = () => 0) {
   }
   return [...rows.values()].sort(
     (a, b) => rank(a.panelIds[0]) - rank(b.panelIds[0]) || a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.role.localeCompare(b.role)
-  ).map((r2, i) => ({ ...r2, letter: String.fromCharCode(65 + i % 26) }));
+  ).map((r, i) => ({ ...r, letter: String.fromCharCode(65 + i % 26) }));
 }
-var isDrawer = (p) => p.role.startsWith("drawer_");
-var isCastor = (p) => p.role === "frame" && p.id.startsWith("castor-");
-var isFoot = (p) => p.role === "frame" && /^foot/.test(p.id);
-var drawerOf = (p) => p.id.replace(/-(front|side-left|side-right|back|bottom)$/, "");
-var PLANS = {
-  wardrobe: [
-    // D-26: the feet go under the bottom first
-    ["base", (p) => p.role === "bottom" || p.role === "plinth" || isFoot(p)],
-    ["sides", (p) => p.role === "side"],
-    ["partitions", (p) => p.role === "partition"],
-    ["top", (p) => p.role === "top"],
-    ["back", (p) => p.role === "back", "backTip"],
-    ["shelves", (p) => p.role === "shelf"],
-    ["drawers", isDrawer],
-    ["doors", (p) => p.role === "door", "doorsTip"]
-  ],
-  pedestal: [
-    ["base", (p) => p.role === "bottom" || p.role === "plinth"],
-    ["sides", (p) => p.role === "side" || p.role === "partition"],
-    ["top", (p) => p.role === "top"],
-    ["back", (p) => p.role === "back", "backTip"],
-    ["castors", isCastor],
-    ["drawers", isDrawer],
-    ["doors", (p) => p.role === "door", "doorsTip"]
-  ],
-  desk: [
-    ["legs", (p) => p.role === "leg" || p.role === "frame"],
-    ["modesty", (p) => p.role === "modesty"],
-    ["worktop", (p) => p.role === "worktop"]
-  ],
-  // ADR-025: a collection's desk may carry a pedestal or a hanging drawer unit (MODEST work desks)
-  bazisDesk: [
-    ["legs", (p) => p.role === "leg" || p.role === "frame"],
-    ["base", (p) => p.role === "bottom"],
-    ["sides", (p) => p.role === "side" || p.role === "partition"],
-    ["back", (p) => p.role === "back", "backTip"],
-    ["shelves", (p) => p.role === "shelf"],
-    ["drawers", isDrawer],
-    ["doors", (p) => p.role === "door", "doorsTip"],
-    ["modesty", (p) => p.role === "modesty"],
-    ["worktop", (p) => p.role === "worktop"]
-  ]
-};
-var planOf = (template) => (template.bazis ? PLANS[template.productType === "desk" ? "bazisDesk" : "wardrobe"] : PLANS[template.templateId]) ?? PLANS.wardrobe;
-var STEP_KINDS = {
-  base: ["foot"],
-  shelves: ["rail", "rail_holder", "hanger"],
-  castors: ["castor"],
-  drawersIn: ["slide", "slide_lock", "handle"],
-  doors: ["hinge", "hinge_plate", "sliding", "handle"],
-  legs: ["lift_frame", "foot"]
-};
-function assemblySteps(template, params, result) {
-  const plan = planOf(template);
-  const left = new Set(result.panels.map((p) => p.id));
-  const steps = [];
-  const bomHw = computeBom(template, params, result).filter((b) => b.kind === "hardware").map((b) => b.ref);
-  const kindOf = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind ?? "";
-  const given = /* @__PURE__ */ new Set();
-  const hwFor = (key) => {
-    const kinds = STEP_KINDS[key] ?? [];
-    const out = bomHw.filter((ref) => kinds.includes(kindOf(ref)) && !given.has(ref)).sort((a, b) => kinds.indexOf(kindOf(a)) - kinds.indexOf(kindOf(b)));
-    for (const ref of out) given.add(ref);
-    return out;
-  };
-  const take = (pred) => {
-    const out = result.panels.filter((p) => left.has(p.id) && pred(p));
-    for (const p of out) left.delete(p.id);
-    return out;
-  };
-  const push = (s) => steps.push({ ...s, base: steps.length === 0 });
-  for (const [key, pred, tipKey] of plan) {
-    if (key === "drawers") {
-      const all = take(pred);
-      if (all.length === 0) continue;
-      const box = all.filter((p) => p.role !== "drawer_bottom");
-      const bottoms = all.filter((p) => p.role === "drawer_bottom");
-      push({ key: "drawerBox", panels: box, rails: [], hardware: [], view: "drawer-box" });
-      if (bottoms.length > 0) {
-        const grooved = bottoms.every((b) => {
-          const sides = all.filter((p) => p.role === "drawer_side" && drawerOf(p) === drawerOf(b));
-          return sides.some((s) => boardBox(b).min[1] > boardBox(s).min[1] + 1);
-        });
-        push({
-          key: "drawerBottom",
-          tipKey: grooved ? "drawerBottomTip" : "drawerBottomBelowTip",
-          panels: bottoms,
-          rails: [],
-          hardware: [],
-          view: "drawer-bottom"
-        });
-      }
-      push({
-        key: "drawersIn",
-        tipKey: "drawersTip",
-        panels: [],
-        rails: [],
-        hardware: hwFor("drawersIn"),
-        view: "drawers-in"
-      });
-      continue;
-    }
-    const panels = take(pred);
-    const rails = key === "shelves" ? result.rails : [];
-    if (panels.length === 0 && rails.length === 0) continue;
-    const hardware = hwFor(key);
-    if (panels.some(isFoot)) hardware.push("foot");
-    if (key === "legs" && panels.some((p) => p.role === "frame") && !hardware.some((r2) => kindOf(r2) === "lift_frame"))
-      hardware.push("desk_frame");
-    push({ key, tipKey, panels, rails, hardware });
-    if (key === "back" && result.panels.filter((p) => p.role === "bottom").length > 1)
-      push({ key: "join", tipKey: "joinTip", panels: [], rails: [], hardware: [], view: "join" });
-  }
-  const rest = result.panels.filter((p) => left.has(p.id));
-  if (rest.length > 0)
-    steps.push({ key: "rest", panels: rest, rails: [], hardware: [], base: steps.length === 0 });
-  return steps;
-}
-function doorHinges(params, result) {
-  const listed = result.hardware;
-  const key = listed ? "samet" : String(params.hingeBrand ?? "strax");
-  const byMount = hardwareV1.hingeByMount?.[key];
-  const plain = hardwareV1.brands.hinge?.[key] ?? hardwareV1.brands.hinge?.strax ?? "";
-  const doors = result.panels.filter((p) => p.role === "door").sort((a, b) => a.position[0] - b.position[0] || b.position[1] - a.position[1]);
-  const hingeOf = (d) => byMount ? byMount[d.hingeMount ?? "full_overlay"] ?? byMount.full_overlay : plain;
-  const fromFile = (d) => {
-    const total = listed?.find((h) => h.ref === hingeOf(d))?.qty;
-    const leaves = doors.filter((x) => hingeOf(x) === hingeOf(d)).length;
-    return total !== void 0 && leaves > 0 ? Math.round(total / leaves) : void 0;
-  };
-  return doors.map((d) => ({
-    panel: d,
-    // as computeBom: the model follows the leaf's mounting
-    hinge: hingeOf(d),
-    plate: hardwareV1.hingePlate?.[key],
-    count: fromFile(d) ?? hingesForDoor(d),
-    side: d.hingeSide
-  }));
-}
-var C = Math.SQRT1_2;
 var S = 1 / Math.sqrt(6);
-var iso = (p) => [(p[0] - p[2]) * C, (2 * p[1] - p[0] - p[2]) * S];
-var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-var moved = (b, o) => ({ min: add(b.min, o), max: add(b.max, o) });
-var centre = (b) => [
-  (b.min[0] + b.max[0]) / 2,
-  (b.min[1] + b.max[1]) / 2,
-  (b.min[2] + b.max[2]) / 2
-];
-var union = (boxes) => ({
-  min: [0, 1, 2].map((k) => Math.min(...boxes.map((b) => b.min[k]))),
-  max: [0, 1, 2].map((k) => Math.max(...boxes.map((b) => b.max[k])))
-});
-function railBox(r2) {
-  const h = r2.diameterMm / 2;
-  const [x, y, z] = r2.position;
-  return { min: [x - r2.lengthMm / 2, y - h, z - h], max: [x + r2.lengthMm / 2, y + h, z + h] };
-}
-function paintOrder(items) {
-  const boxes = items.map((i) => moved(i.box, i.off));
-  const eps = 0.01;
-  const behind = (a, b) => [0, 1, 2].some((k) => boxes[a].max[k] <= boxes[b].min[k] + eps);
-  const n3 = items.length;
-  const indeg = new Array(n3).fill(0);
-  const after = items.map(() => []);
-  for (let a = 0; a < n3; a++)
-    for (let b = 0; b < n3; b++)
-      if (a !== b && behind(a, b) && !behind(b, a)) {
-        after[a].push(b);
-        indeg[b] += 1;
-      }
-  const sum = (i) => {
-    const c = centre(boxes[i]);
-    return c[0] + c[1] + c[2];
-  };
-  const out = [];
-  const ready = items.map((_, i) => i).filter((i) => indeg[i] === 0);
-  const done = /* @__PURE__ */ new Set();
-  while (out.length < n3) {
-    if (ready.length === 0) {
-      const i2 = items.map((_, j) => j).filter((j) => !done.has(j)).sort((x, y) => sum(x) - sum(y))[0];
-      ready.push(i2);
-    }
-    ready.sort((x, y) => sum(x) - sum(y));
-    const i = ready.shift();
-    if (done.has(i)) continue;
-    done.add(i);
-    out.push(items[i]);
-    for (const j of after[i]) {
-      indeg[j] -= 1;
-      if (indeg[j] === 0 && !done.has(j)) ready.push(j);
-    }
-  }
-  return out;
+function railBox(r) {
+  const h = r.diameterMm / 2;
+  const [x, y, z] = r.position;
+  return { min: [x - r.lengthMm / 2, y - h, z - h], max: [x + r.lengthMm / 2, y + h, z + h] };
 }
 var OLD = {
   top: (0, import_pdf_lib2.rgb)(0.98, 0.98, 0.99),
@@ -74303,122 +73940,6 @@ var CHIP = (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95);
 var AMBER = (0, import_pdf_lib2.rgb)(1, 0.93, 0.8);
 var TIP = (0, import_pdf_lib2.rgb)(1, 0.96, 0.88);
 var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
-function drawIso(w, items, frame, arrows = true, fit = []) {
-  let x0 = Infinity;
-  let x1 = -Infinity;
-  let y0 = Infinity;
-  let y1 = -Infinity;
-  for (const b of [...fit, ...items.flatMap((it) => [it.box, moved(it.box, it.off)])])
-    for (const cx of [b.min[0], b.max[0]])
-      for (const cy of [b.min[1], b.max[1]])
-        for (const cz of [b.min[2], b.max[2]]) {
-          const [u, v] = iso([cx, cy, cz]);
-          x0 = Math.min(x0, u);
-          x1 = Math.max(x1, u);
-          y0 = Math.min(y0, v);
-          y1 = Math.max(y1, v);
-        }
-  const k = Math.min(frame.w / (x1 - x0), frame.h / (y1 - y0));
-  const ox = frame.x + (frame.w - (x1 - x0) * k) / 2 - x0 * k;
-  const oy = frame.y + (frame.h - (y1 - y0) * k) / 2 - y0 * k;
-  const P = (p) => {
-    const [u, v] = iso(p);
-    return [ox + u * k, oy + v * k];
-  };
-  const face = (b, fresh2) => {
-    const [a, c] = [b.min, b.max];
-    const s = fresh2 ? NEW : OLD;
-    const o = { stroke: s.stroke, width: s.width };
-    polygon(
-      w,
-      [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
-      { fill: s.top, ...o }
-    );
-    polygon(
-      w,
-      [P([a[0], a[1], c[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
-      { fill: s.front, ...o }
-    );
-    polygon(
-      w,
-      [P([c[0], a[1], a[2]]), P([c[0], a[1], c[2]]), P([c[0], c[1], c[2]]), P([c[0], c[1], a[2]])],
-      { fill: s.right, ...o }
-    );
-  };
-  const old = items.filter((i) => !i.fresh);
-  const builtMinZ = old.length ? Math.min(...old.map((i) => i.box.min[2])) : -Infinity;
-  const isBehind = (it) => old.length > 0 && centre(moved(it.box, it.off))[2] <= builtMinZ + 1;
-  const fresh = paintOrder(items.filter((i) => i.fresh));
-  const arrow = (it) => {
-    if (!arrows || !it.off.some((v) => v !== 0) || it.arrow === false) return;
-    const [ax, ay] = P(centre(moved(it.box, it.off)));
-    const [bx, by] = P(centre(it.box));
-    w.line(ax, ay, bx, by, INK, 0.8, [3, 2]);
-    const ang = Math.atan2(by - ay, bx - ax);
-    polygon(
-      w,
-      [
-        [bx, by],
-        [bx - 7 * Math.cos(ang - 0.4), by - 7 * Math.sin(ang - 0.4)],
-        [bx - 7 * Math.cos(ang + 0.4), by - 7 * Math.sin(ang + 0.4)]
-      ],
-      { fill: INK }
-    );
-  };
-  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true);
-  for (const it of paintOrder(old)) face(it.box, false);
-  for (const it of fresh) arrow(it);
-  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true);
-  const seen = /* @__PURE__ */ new Set();
-  const placed = [];
-  for (const it of fresh) {
-    if (!it.label || !it.number && seen.has(it.label)) continue;
-    seen.add(it.label);
-    const b = moved(it.box, it.off);
-    const at = P([(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.max[2]]);
-    const cy = at[1];
-    let cx = at[0];
-    while (placed.some(([px, py]) => Math.hypot(px - cx, py - cy) < 18)) cx += 20;
-    placed.push([cx, cy]);
-    w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
-    w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: "center" });
-  }
-}
-function pullOut(p, product, reach) {
-  const b = boardBox(p);
-  const c = centre(b);
-  const pc = centre(product);
-  const sign = (v) => v < 0 ? -1 : 1;
-  switch (p.role) {
-    case "side":
-    case "leg":
-      return [sign(c[0] - pc[0]) * reach * 0.6, 0, 0];
-    case "top":
-    case "worktop":
-    case "partition":
-      return [0, reach * 0.6, 0];
-    case "back":
-      return [0, 0, -reach * 0.5];
-    case "door":
-      return [0, 0, reach * 0.35];
-    case "frame":
-      return [0, -reach * 0.3, 0];
-    case "modesty":
-      return [0, 0, sign(c[2] - pc[2]) * reach * 0.5];
-    default:
-      return [0, 0, reach * 0.7];
-  }
-}
-function lines(w, text, width, size, bold = false) {
-  const out = [];
-  for (const word of text.split(" ")) {
-    const last = out.at(-1);
-    if (last !== void 0 && w.width(`${last} ${word}`, size, bold) <= width)
-      out[out.length - 1] = `${last} ${word}`;
-    else out.push(word);
-  }
-  return out;
-}
 
 // server/orderPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
@@ -74443,7 +73964,7 @@ function summarizeResult(params, result, lang, template = wardrobeTemplate) {
   const h = Number(p.height);
   const d = Number(p.depth);
   const product = template.templateId;
-  const role = (r2) => result.panels.find((x) => x.role === r2)?.material;
+  const role = (r) => result.panels.find((x) => x.role === r)?.material;
   let mainId;
   let secondId;
   let mainLabel = t3("present.corpus");
@@ -74664,10 +74185,10 @@ async function buildOrderPdf({
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const bom = computeBom(template, params, result);
   const hwLine = (kind) => {
-    const lines2 = bom.filter(
+    const lines = bom.filter(
       (b) => b.kind === "hardware" && hardwareV1.items.find((i) => i.id === b.ref)?.kind === kind
     );
-    return lines2.length > 0 ? lines2.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
+    return lines.length > 0 ? lines.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
   };
   const [mainLabel, secondLabel] = template.bazis ? ["Plita (rang)", ""] : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const info = [
@@ -74684,14 +74205,14 @@ async function buildOrderPdf({
   ];
   for (const [k, v] of info) {
     w.text(k, M, w.y, { size: 9, color: MUTED });
-    const lines2 = [];
+    const lines = [];
     for (const word of v.split(" ")) {
-      const last = lines2.at(-1);
+      const last = lines.at(-1);
       if (last !== void 0 && w.width(`${last} ${word}`, 9.5, true) <= right - M - 120)
-        lines2[lines2.length - 1] = `${last} ${word}`;
-      else lines2.push(word);
+        lines[lines.length - 1] = `${last} ${word}`;
+      else lines.push(word);
     }
-    for (const line of lines2) {
+    for (const line of lines) {
       w.text(line, M + 120, w.y, { size: 9.5, bold: true, maxWidth: right - M - 120 });
       w.y -= 13;
     }
@@ -74732,20 +74253,20 @@ async function buildOrderPdf({
   };
   head();
   const rows = cutList(result);
-  rows.forEach((r2, i) => {
+  rows.forEach((r, i) => {
     if (w.y < M + 40) {
       w.newPage();
       head();
     }
     const cells = [
       String(i + 1),
-      r2.name,
-      String(r2.lengthMm),
-      String(r2.widthMm),
-      String(r2.thicknessMm),
-      String(r2.count),
-      `${r2.edgeLength} / ${r2.edgeWidth}`,
-      r2.material
+      r.name,
+      String(r.lengthMm),
+      String(r.widthMm),
+      String(r.thicknessMm),
+      String(r.count),
+      `${r.edgeLength} / ${r.edgeWidth}`,
+      r.material
     ];
     cols.forEach(
       (c, j) => w.text(cells[j], c.x, w.y, {
@@ -74768,12 +74289,12 @@ async function buildOrderPdf({
       color: MUTED
     }
   );
-  const section = (title, lines2) => {
-    if (w.y < M + 60 + lines2.length * 15) w.newPage();
+  const section = (title, lines) => {
+    if (w.y < M + 60 + lines.length * 15) w.newPage();
     else w.y -= 26;
     w.text(title, M, w.y, { size: 12, bold: true });
     w.y -= 18;
-    for (const [k, v] of lines2) {
+    for (const [k, v] of lines) {
       w.text(k, M, w.y, { size: 9, maxWidth: 330 });
       w.text(v, right, w.y, { size: 9, bold: true, align: "right" });
       w.line(M - 4, w.y - 5, right + 4, w.y - 5, LINE, 0.4);
@@ -74856,9 +74377,9 @@ function drawViews(w, result, area) {
       width: 0.5
     });
   }
-  for (const r2 of result.rails) {
-    const y = fy(r2.position[1]);
-    w.line(fx(r2.position[0] - r2.lengthMm / 2), y, fx(r2.position[0] + r2.lengthMm / 2), y, INK, 1.6);
+  for (const r of result.rails) {
+    const y = fy(r.position[1]);
+    w.line(fx(r.position[0] - r.lengthMm / 2), y, fx(r.position[0] + r.lengthMm / 2), y, INK, 1.6);
   }
   for (const { p, b } of boxes) {
     if (p.role !== "drawer_front") continue;
@@ -75032,7 +74553,7 @@ function grainAcross(p) {
 function giblabParts(result) {
   const rows = cutList(result);
   const rowOf2 = /* @__PURE__ */ new Map();
-  rows.forEach((r2, i) => r2.panelIds.forEach((id) => rowOf2.set(id, i)));
+  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf2.set(id, i)));
   const parts = /* @__PURE__ */ new Map();
   const bands = /* @__PURE__ */ new Map();
   for (const p of result.panels) {
@@ -75265,675 +74786,262 @@ function workshopAssemblyInput(lead) {
     edited: lead.edited
   };
 }
-var UNCONFIRMED = "tasdiqlanmagan";
-var TITLE = {
-  base: "Pastki qism",
-  sides: "Yon devorlar",
-  partitions: "Oraliq devorlar",
-  top: "Yuqori qopqoq",
-  back: "Orqa devor",
-  join: "Korpuslarni birlashtirish",
-  shelves: "Polkalar va kiyim ilgichi",
-  castors: "G'ildirakchalar",
-  drawerBox: "Tortma qutisi",
-  drawerBottom: "Tortma tagi",
-  drawersIn: "Yo'naltiruvchilar va tortmalar",
-  doors: "Eshiklar",
-  legs: "Oyoqlar",
-  modesty: "Old to'siq",
-  worktop: "Stoleshnitsa",
-  rest: "Qolgan detallar"
+var ROLE_RU = {
+  side: "\u0411\u043E\u043A",
+  top: "\u041A\u0440\u044B\u0448\u043A\u0430",
+  bottom: "\u0414\u043D\u043E",
+  partition: "\u0421\u0442\u043E\u0439\u043A\u0430",
+  back: "\u0425\u0414\u0424",
+  plinth: "\u0426\u043E\u043A\u043E\u043B\u044C",
+  door: "\u0424\u0430\u0441\u0430\u0434",
+  shelf: "\u041F\u043E\u043B\u043A\u0430",
+  drawer_front: "\u0424\u0430\u0441\u0430\u0434 \u044F\u0449\u0438\u043A\u0430",
+  drawer_side: "\u0411\u043E\u043A \u044F\u0449\u0438\u043A\u0430",
+  drawer_back: "\u0417\u0430\u0434\u043D\u0438\u043A \u044F\u0449\u0438\u043A\u0430",
+  drawer_bottom: "\u0414\u043D\u043E \u044F\u0449\u0438\u043A\u0430",
+  worktop: "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
+  leg: "\u041E\u043F\u043E\u0440\u0430",
+  modesty: "\u0426\u0430\u0440\u0433\u0430"
 };
-var CHECKS = {
-  base: ["Taglik tekis yotadi, oyoqlar bir xil balandlikda, qimirlamaydi"],
-  sides: [
-    "Yon devorlar taglikka 90\xB0 (go'niya bilan tekshiring)",
-    "Kromkali qirralar oldinga qaragan, old qirralar bir tekislikda"
-  ],
-  partitions: ["Oraliq devor tik (daraja bilan), o'lchami bo'yicha joyida"],
-  top: ["Yuqori qopqoq qirralari yon devorlar bilan tekis, tirqish yo'q"],
-  back: [
-    "Ikkala diagonal teng (yuqoridagi qiymat)",
-    "Orqa devor butun perimetri bo'yicha mahkamlangan, to'lqinlanmaydi"
-  ],
-  join: ["Korpuslarning old va yuqori qirralari bir tekislikda, oraliq yo'q"],
-  shelves: ["Polkalar gorizontal (daraja bilan), qimirlamaydi", "Ilgich mahkam, erkin tortiladi"],
-  castors: ["G'ildirakchalar erkin aylanadi, tormozi ishlaydi"],
-  drawerBox: ["Quti burchaklari 90\xB0, diagonallari teng", "Yo'naltiruvchi tomonlari bir xil"],
-  drawerBottom: ["Tag oxirigacha kirgan, qiyshaymagan, quti to'g'ri burchakli qoldi"],
-  drawersIn: [
-    "Har bir tortma oxirigacha ravon yuradi, qisilmaydi, o'zi chiqib ketmaydi",
-    "Fasadlar orasidagi tirqishlar teng, fasadlar bir tekislikda"
-  ],
-  doors: [
-    "Eshik yopilganda atrofidagi tirqishlar teng (petlya vintlari bilan sozlang)",
-    "Eshik ochilganda boshqa detalga tegmaydi, yumshoq yopilish ishlaydi"
-  ],
-  legs: ["Oyoqlar tik, bir xil balandlikda"],
-  modesty: ["Old to'siq oyoqlar orasida tekis, mahkam"],
-  worktop: ["Stoleshnitsa oyoqlar bilan tekis, stol qimirlamaydi", "Ustki sirt tirnalmagan"],
-  rest: ["Detal o'z joyida, mahkam"]
-};
-var OTK = [
-  "Jadvaldagi har bir detal ishlatildi, ortiqcha detal qolmadi",
-  "Har bir furnitura o'rnatildi; biriktiruvchilar soni jadvalga mos",
-  "Kromka butun, ko'chmagan; sirtlarda tirnalish, skol, yelim izi yo'q",
-  "Mahsulot qimirlamaydi, diagonallar teng, polga tekis turadi",
-  "Eshiklar va tortmalar sozlangan: tirqishlar teng, ravon ochiladi, yumshoq yopiladi",
-  "Dastaklar mahkam, bir chiziqda",
-  "Himoya plyonkasi olindi, mahsulot changdan tozalandi",
-  "Mahsulotga ariza raqami yozilgan yorliq yopishtirildi"
-];
-var PACKING = [
-  "Har bir detalga stiker: ariza raqami + detal harfi (jadvaldagidek)",
-  "Fasadlar (eshik, tortma oldi) alohida o'raladi, burchaklari himoyalanadi",
-  "Furnitura va biriktiruvchilar bitta paketda, soni jadval bo'yicha sanalgan",
-  `Har bir qutiga: ariza raqami, "Quti N / M", ehtiyot bo'ling belgisi`,
-  "Mijozning yig'ish ko'rsatmasi (QR) va shu karta yig'uvchi bilan birga"
-];
-var EDGE_WORDS = {
-  front: "old",
-  back: "orqa",
-  left: "chap",
-  right: "o'ng"
-};
-var MOUNT = {
-  inset: "ichki (korpus ichida)",
-  half_overlay: "yarim ustma",
-  full_overlay: "to'liq ustma"
-};
-var BLUE2 = (0, import_pdf_lib4.rgb)(0, 0.624, 0.89);
-var WHITE2 = (0, import_pdf_lib4.rgb)(1, 1, 1);
-var HEAD = (0, import_pdf_lib4.rgb)(0.93, 0.94, 0.95);
-var NOTE = (0, import_pdf_lib4.rgb)(1, 0.96, 0.88);
-var CHECK = (0, import_pdf_lib4.rgb)(0.9, 0.97, 0.93);
-var r = (mm) => Math.round(mm);
+var KIND_RU = { ldsp: "\u041B\u0414\u0421\u041F", hdf: "\u0425\u0414\u0424", mdf: "\u041C\u0414\u0424", metal: "\u041C\u0435\u0442\u0430\u043B\u043B" };
+function edgeCode(p) {
+  const L = [p.edges.front, p.edges.back].filter((e) => e.bandId).length;
+  const W = [p.edges.left, p.edges.right].filter((e) => e.bandId).length;
+  return "L1".repeat(L) + "W1".repeat(W);
+}
+function hardwareName2(ref) {
+  const erp = hardwareV1.items.find((i) => i.id === ref)?.erpName ?? "";
+  const ru2 = erp.split("/")[0].trim();
+  return ru2 || hardwareLabel(ref, "ru");
+}
+function materialName(id) {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const kind = KIND_RU[m.kind] ?? "";
+  if (m.code) return `${kind} ${m.code}`.trim();
+  return [kind, translate("ru", m.decorName), `${m.thicknessMm}\u043C\u043C`].filter(Boolean).join(" ");
+}
+function drawingRows(result) {
+  const byId = new Map(result.panels.map((p) => [p.id, p]));
+  const parts = assemblyParts(result).sort(
+    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.role.localeCompare(b.role)
+  );
+  return parts.map((part2, i) => {
+    const first = byId.get(part2.panelIds[0]);
+    return {
+      position: i + 1,
+      material: materialName(part2.material),
+      name: first.label ?? ROLE_RU[part2.role] ?? part2.role,
+      lengthMm: part2.lengthMm,
+      widthMm: part2.widthMm,
+      count: part2.count,
+      edges: edgeCode(first) + (part2.layers > 1 ? ` (${part2.layers} \u0441\u043B.)` : ""),
+      panelIds: part2.panelIds
+    };
+  });
+}
+var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
+var fmt = (n3) => String(Math.round(n3 * 10) / 10).replace(".", ",");
 async function buildWorkshopAssemblyPdf(input) {
   const { id, template, params, result } = input;
   const quantity = Math.max(1, input.quantity);
   const doc = await import_pdf_lib4.PDFDocument.create();
-  doc.setTitle(`Dafna \u2014 sex uchun yig'ish kartasi ${id}`);
+  doc.setTitle(`Dafna \u2014 \u0447\u0435\u0440\u0442\u0435\u0436 ${id}`);
   doc.setProducer("Dafna configurator");
   const w = new Writer(doc, await loadFonts(doc));
-  const M = Writer.M;
-  const right = Writer.W - M;
-  const CW = right - M;
-  const bottomY = M + 14;
-  let y = 0;
-  const ensure = (h) => {
-    if (y - h < bottomY) {
-      w.newPage();
-      y = Writer.H - M;
+  const PW = Writer.H;
+  const PH = Writer.W;
+  w.page = doc.addPage([PW, PH]);
+  w.pages.push(w.page);
+  const M = 20;
+  const productName = template.bazis ? template.bazis.names.ru ?? template.bazis.names.uz ?? template.templateId : template.templateId;
+  const rows = drawingRows(result);
+  const boards = result.panels.filter((p) => p.role !== "frame");
+  const all = [...result.panels.map(boardBox), ...result.rails.map(railBox)];
+  const lo = [0, 1, 2].map((k2) => Math.min(...all.map((b) => b.min[k2])));
+  const hi = [0, 1, 2].map((k2) => Math.max(...all.map((b) => b.max[k2])));
+  const [W, H, D] = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+  const dims = result.dimensions;
+  const label = (n3, fallback) => String(Math.round(n3 ?? fallback));
+  w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
+  const TB = 44;
+  const tbY = M;
+  w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
+  const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
+  for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
+  w.line(cols[1], tbY + TB / 2, cols[8], tbY + TB / 2, INK, 0.6);
+  w.text(productName, cols[0] + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
+  const cell = (c, row2, text, bold = false, size = 8) => w.text(text, cols[c] + 4, tbY + (row2 === 0 ? TB / 2 + 7 : 7), {
+    size,
+    bold,
+    maxWidth: cols[c + 1] - cols[c] - 6
+  });
+  cell(1, 0, "\u0417\u0430\u043A\u0430\u0437", true);
+  cell(1, 1, "\u041A\u043E\u043B-\u0432\u043E", true);
+  cell(2, 0, id, true);
+  cell(2, 1, `${quantity} \u0448\u0442.`, true);
+  cell(3, 0, "\u0414\u0435\u0442. \u0432 \u0438\u0437\u0434.");
+  cell(3, 1, "\u0414\u0435\u0442. \u0432 \u0437\u0430\u043A.");
+  const perProduct = rows.reduce((s, r) => s + r.count, 0);
+  cell(4, 0, String(perProduct), true);
+  cell(4, 1, String(perProduct * quantity), true);
+  cell(5, 0, "\u0421\u043E\u0437\u0434\u0430\u0442\u0435\u043B\u044C", true);
+  cell(5, 1, "\u041C\u0430\u0441\u0448\u0442\u0430\u0431", true);
+  cell(6, 0, "Dafna \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0442\u043E\u0440", false, 7);
+  const date = input.date ?? (/* @__PURE__ */ new Date()).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  cell(7, 0, "\u0414\u0430\u0442\u0430", true);
+  cell(7, 1, date, false, 7.5);
+  const area = { x: M + 30, y: tbY + TB + 28, w: PW * 0.5 - M - 50, h: PH - 2 * M - TB - 70 };
+  const gap = 44;
+  const k = Math.min((area.w - gap - 30) / (W + D), (area.h - gap) / (H + D));
+  cell(6, 1, `1:${fmt(1 / (k / (72 / 25.4)))}`, false, 7);
+  const frontX = area.x;
+  const topY = area.y + Math.max(0, (area.h - (H + D) * k - gap) / 2);
+  const frontY = topY + D * k + gap;
+  const sideX = frontX + W * k + gap;
+  const front = (b) => [
+    frontX + (b.min[0] - lo[0]) * k,
+    frontY + (b.min[1] - lo[1]) * k,
+    (b.max[0] - b.min[0]) * k,
+    (b.max[1] - b.min[1]) * k
+  ];
+  const side = (b) => [
+    sideX + (b.min[2] - lo[2]) * k,
+    frontY + (b.min[1] - lo[1]) * k,
+    (b.max[2] - b.min[2]) * k,
+    (b.max[1] - b.min[1]) * k
+  ];
+  const top = (b) => [
+    frontX + (b.min[0] - lo[0]) * k,
+    topY + (hi[2] - b.max[2]) * k,
+    (b.max[0] - b.min[0]) * k,
+    (b.max[2] - b.min[2]) * k
+  ];
+  const draw = (view) => {
+    for (const p of result.panels) {
+      const [x, y2, bw, bh] = view(boardBox(p));
+      const strong = p.role === "door" || p.role === "drawer_front";
+      w.rect(x, y2, bw, bh, { stroke: strong ? INK : THIN, width: strong ? 0.9 : 0.35 });
+    }
+    for (const r of result.rails) {
+      const [x, y2, bw, bh] = view(railBox(r));
+      w.rect(x, y2, bw, bh, { stroke: LIGHT, width: 0.35 });
     }
   };
-  const productName = template.bazis ? template.bazis.names.uz ?? template.templateId : translate("uz", `product.${template.templateId}`);
-  const dims = result.dimensions;
-  const size = dims ? `${r(dims.widthMm)} \xD7 ${r(dims.depthMm)} \xD7 ${r(dims.heightMm)} mm` : `${params.width} \xD7 ${params.depth} \xD7 ${params.height} mm`;
-  const steps = assemblySteps(template, params, result);
-  const stepOf = /* @__PURE__ */ new Map();
-  steps.forEach((s, i) => s.panels.forEach((p, k) => stepOf.set(p.id, i * 1e3 + k)));
-  const parts = assemblyParts(result, (pid) => stepOf.get(pid) ?? 1e9);
-  const letterOf = /* @__PURE__ */ new Map();
-  for (const part2 of parts) for (const pid of part2.panelIds) letterOf.set(pid, part2.letter);
-  const panelById = new Map(result.panels.map((p) => [p.id, p]));
-  const all = result.panels.map(boardBox);
-  const product = union(all);
-  const reach = Math.max(...[0, 1, 2].map((k) => product.max[k] - product.min[k]));
-  const bom = computeBom(template, params, result);
-  const doors = doorHinges(params, result);
-  const feet = result.panels.filter(isFoot).length;
-  const decorOf = (material) => {
-    const m = getMaterial(allMaterials, material);
-    if (!m) return material;
-    return m.code ? `${translate("uz", m.decorName)} (${m.code})` : translate("uz", m.decorName);
+  draw(front);
+  draw(side);
+  draw(top);
+  w.dim(frontX, frontY + H * k + 12, frontX + W * k, frontY + H * k + 12, label(dims?.widthMm, W));
+  w.dim(frontX - 14, frontY, frontX - 14, frontY + H * k, label(dims?.heightMm, H));
+  w.dim(sideX, frontY + H * k + 12, sideX + D * k, frontY + H * k + 12, label(dims?.depthMm, D));
+  w.dim(frontX - 14, topY, frontX - 14, topY + D * k, label(dims?.depthMm, D));
+  const balloons = [];
+  for (const r of rows) {
+    const p = boards.find((b) => b.id === r.panelIds[0]);
+    const fromSide = p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
+    const [x, y2, bw, bh] = (fromSide ? side : front)(boardBox(p));
+    balloons.push({ x: x + bw / 2, y: y2 + bh / 2, n: r.position, fromSide });
+  }
+  const place = (list, edgeX) => {
+    list.sort((a, b) => b.y - a.y);
+    let last = Infinity;
+    for (const b of list) {
+      const ly = Math.min(b.y, last - 14);
+      last = ly;
+      w.page.drawCircle({ x: b.x, y: b.y, size: 2.4, borderColor: INK, borderWidth: 0.7 });
+      w.line(b.x, b.y, edgeX, ly, INK, 0.45);
+      w.line(edgeX, ly, edgeX + 14, ly, INK, 0.45);
+      w.text(String(b.n), edgeX + 7, ly + 2.5, { size: 8.5, bold: true, align: "center" });
+    }
   };
-  const partName = (p) => {
-    const label = panelById.get(p.panelIds[0])?.label;
-    const name = ROLE.uz[p.role] ?? p.role;
-    return label ? `${name} \u2014 ${label}` : name;
-  };
-  const edgesOf = (p) => {
-    const board = panelById.get(p.panelIds[0]);
-    if (!board) return "";
-    const banded = ["front", "back", "left", "right"].filter(
-      (s) => board.edges[s].bandId
+  place(
+    balloons.filter((b) => !b.fromSide),
+    frontX + W * k + 10
+  );
+  place(
+    balloons.filter((b) => b.fromSide),
+    sideX + D * k + 10
+  );
+  w.text(id, M + 8, PH - M - 16, { size: 11, bold: true });
+  const tx = PW * 0.5 + 6;
+  const tw = PW - M - 8 - tx;
+  let y = PH - M - 26;
+  w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0438", tx + tw / 2, y, { size: 10, bold: true, align: "center" });
+  y -= 8;
+  const C = [0, 22, 170, 236, 266, 298, 320, tw];
+  const RH = 12;
+  const row = (cells, bold, cuts) => {
+    w.rect(tx, y - RH, tw, RH, { stroke: INK, width: 0.5 });
+    for (let i = 1; i < cuts.length - 1; i++)
+      w.line(tx + cuts[i], y, tx + cuts[i], y - RH, INK, 0.5);
+    cells.forEach(
+      (c, i) => w.text(c, tx + cuts[i] + 3, y - RH + 3.5, {
+        size: 6.5,
+        bold,
+        maxWidth: cuts[i + 1] - cuts[i] - 5
+      })
     );
-    if (banded.length === 0) return "yo'q";
-    if (banded.length === 4) return "4 tomon";
-    return banded.map((s) => EDGE_WORDS[s]).join(", ");
+    y -= RH;
   };
-  const qty = (n3, unit) => `${unit === "m" ? n3.toFixed(2) : n3} ${unit === "pair" ? "juft" : unit === "m" ? "m" : "dona"}`;
-  w.newPage();
-  drawLogo(w, M, Writer.H - M, 80);
-  w.text(`Ariza ${id}`, right, Writer.H - M - 15, { size: 11, bold: true, align: "right" });
-  y = Writer.H - M - logoHeight(80) - 28;
-  w.text("Sex uchun yig'ish kartasi", M, y, { size: 21, bold: true });
-  y -= 22;
-  w.text(`${productName} \xB7 ${size}`, M, y, { size: 11.5, color: MUTED });
-  y -= 18;
-  const decors = [...new Set(parts.map((p) => decorOf(p.material)))];
-  const info = [
-    ["Mahsulot", productName],
-    ["Gabarit (en \xD7 chuqurlik \xD7 bo'y)", size],
-    ["Dekor", decors.join("; ")],
-    ["Soni", `${quantity} dona`]
+  row(["\u041F\u043E\u0437.", "\u041C\u0430\u0442\u0435\u0440\u0438\u0430\u043B", "\u0414\u0435\u0442\u0430\u043B\u044C", "\u0414\u043B\u0438\u043D\u0430", "\u0428\u0438\u0440\u0438\u043D\u0430", "\u041A\u043E\u043B.", "\u041A\u0440\u043E\u043C\u043A\u0430 [LLWW]"], true, C);
+  for (const r of rows)
+    row(
+      [
+        String(r.position),
+        r.material,
+        r.name,
+        fmt(r.lengthMm),
+        fmt(r.widthMm),
+        String(r.count),
+        r.edges
+      ],
+      false,
+      C
+    );
+  const bands = [
+    ...new Set(
+      boards.flatMap(
+        (p) => Object.values(p.edges).filter((e) => e.bandId).map((e) => `\u041F\u0412\u0425 ${e.thicknessMm ?? ""}\u043C\u043C`.replace(" \u043C\u043C", ""))
+      )
+    )
   ];
-  for (const [k, v] of info) {
-    w.text(k, M, y, { size: 9, color: MUTED });
-    w.text(v, M + 160, y, { size: 9.5, bold: true, maxWidth: CW - 160 });
-    y -= 14;
+  y -= 9;
+  w.text(`1 \u2014 \u043A\u0440\u043E\u043C\u043A\u0430 ${bands.join(", ")}`, tx, y, { size: 6.5, maxWidth: tw });
+  y -= 9;
+  w.text("\u0420\u0430\u0437\u043C\u0435\u0440\u044B \u0433\u043E\u0442\u043E\u0432\u043E\u0439 \u0434\u0435\u0442\u0430\u043B\u0438, \u043C\u043C. \u041E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u044F \u2014 \u043D\u0430 \u0427\u041F\u0423.", tx, y, { size: 6.5, color: MUTED });
+  const hw = /* @__PURE__ */ new Map();
+  for (const b of computeBom(template, params, result))
+    if (b.kind === "hardware") hw.set(b.ref, b.qty);
+  for (const h of result.hardware ?? []) if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
+  if (!hw.has("rail_oval_25") && ![...hw.keys()].some((r) => r.startsWith("hanger")))
+    for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
+  y -= 20;
+  w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u0444\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0443 \u0438 \u043F\u043E\u043A\u0443\u043F\u043D\u044B\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u044F", tx, y, { size: 9, bold: true });
+  y -= 8;
+  const HC = [0, tw - 90, tw - 45, tw];
+  row(["\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435", "\u041D\u0430 \u0438\u0437\u0434.", "\u041D\u0430 \u0437\u0430\u043A\u0430\u0437"], true, HC);
+  const unit = (ref) => {
+    const u = hardwareV1.items.find((i) => i.id === ref)?.unit;
+    return u === "pair" ? " \u043A\u043E\u043C\u043F\u043B." : u === "m" ? " \u043C" : "";
+  };
+  const qty = (n3) => fmt(n3);
+  for (const [ref, n3] of hw) {
+    if (y - RH < tbY + TB + 30) break;
+    const rail = result.rails.find((r) => `rail:${r.id}` === ref);
+    const name = rail ? `\u0428\u0442\u0430\u043D\u0433\u0430 ${Math.round(rail.lengthMm)} \u043C\u043C` : hardwareName2(ref);
+    row([name, `${qty(n3)}${unit(ref)}`, `${qty(n3 * quantity)}${unit(ref)}`], false, HC);
   }
   const notes = [
-    ...input.managerNote?.trim() ? [`Menejer izohi: ${input.managerNote.trim()}`] : [],
-    ...input.edited ? [`Telefonda o'zgartirilgan (${input.edited}): karta yangi holat bo'yicha`] : []
-  ].flatMap((n3) => lines(w, n3, CW - 20, 9));
-  if (notes.length) {
-    y -= 4;
-    const h = notes.length * 12 + 10;
-    w.rect(M, y - h + 10, CW, h, { fill: NOTE });
-    notes.forEach((l, k) => w.text(l, M + 10, y - k * 12, { size: 9, bold: k === 0 }));
-    y -= h + 2;
-  }
-  y -= 8;
-  const box = (x, yy) => w.rect(x, yy - 1.5, 9, 9, { stroke: INK, width: 0.8 });
-  w.text("Qayerda yig'iladi:", M, y, { size: 9.5, bold: true });
-  box(M + 108, y);
-  w.text("Sexda to'liq yig'iladi", M + 122, y, { size: 9.5 });
-  box(M + 260, y);
-  w.text("Mijoz uyida (qadoqlanadi, oxirgi sahifa)", M + 274, y, { size: 9.5 });
-  y -= 20;
-  const sig = (label, x, width) => {
-    w.text(label, x, y, { size: 9, color: MUTED });
-    w.line(x + w.width(label, 9) + 4, y - 2, x + width - 10, y - 2, LINE, 0.6);
-  };
-  sig("Yig'uvchi:", M, CW * 0.4);
-  sig("Boshlandi:", M + CW * 0.4, CW * 0.3);
-  sig("Tugadi:", M + CW * 0.7, CW * 0.3);
-  y -= 26;
-  const tools = "Teshiklar CNC'da ochilgan (asoschi, 2026-12-15): detallarni teshiklari bo'yicha biriktiring. Asboblar: shurupovert, bitalar PH2 va olti qirrali 4 mm (konfirmat), ruletka, go'niya, daraja (uroven), rezina bolg'a. Yumshoq, toza stolda / polda ishlang.";
-  const toolLines = lines(w, tools, CW - 20, 9);
-  const th = toolLines.length * 12 + 10;
-  w.rect(M, y - th + 10, CW, th, { fill: CHECK });
-  toolLines.forEach((l, k) => w.text(l, M + 10, y - k * 12, { size: 9 }));
-  y -= th + 14;
-  w.text("Detallar", M, y, { size: 15, bold: true });
-  w.text(`1 ta mahsulot uchun${quantity > 1 ? `; jami \xD7 ${quantity}` : ""}`, right, y, {
-    size: 9,
-    color: MUTED,
-    align: "right"
-  });
-  y -= 8;
-  const cols = [
-    { t: "", x: M + 2 },
-    { t: "Harf", x: M + 18 },
-    { t: "Nomi", x: M + 46 },
-    { t: "O'lcham, mm", x: M + 218 },
-    { t: "Kromka", x: M + 316 },
-    { t: "Dekor", x: M + 392 },
-    { t: "Soni", x: right - 4, align: "right" }
+    ...input.managerNote?.trim() ? [`\u041F\u0440\u0438\u043C\u0435\u0447\u0430\u043D\u0438\u0435 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440\u0430: ${input.managerNote.trim()}`] : [],
+    ...input.edited ? [`\u0418\u0437\u043C\u0435\u043D\u0435\u043D\u043E \u043F\u043E \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0443: ${input.edited}`] : []
   ];
-  const tableHead = () => {
-    w.rect(M, y - 16, CW, 16, { fill: HEAD });
-    for (const c of cols)
-      if (c.t) w.text(c.t, c.x, y - 11, { size: 8, bold: true, align: c.align ?? "left" });
-    y -= 16;
-  };
-  tableHead();
-  for (const p of parts) {
-    if (y - 17 < bottomY) {
-      w.newPage();
-      y = Writer.H - M;
-      tableHead();
-    }
-    const yy = y - 12;
-    box(M + 3, yy + 1);
-    w.page.drawCircle({ x: M + 26, y: yy + 3, size: 6.5, color: INK });
-    w.text(p.letter, M + 26, yy, { size: 7.5, bold: true, color: WHITE2, align: "center" });
-    w.text(partName(p), M + 46, yy, { size: 8, bold: true, maxWidth: 168 });
-    w.text(
-      `${p.lengthMm} \xD7 ${p.widthMm} \xD7 ${p.thicknessMm}${p.layers > 1 ? ` (${p.layers} qatlam)` : ""}`,
-      M + 218,
-      yy,
-      { size: 8, maxWidth: 94 }
-    );
-    w.text(edgesOf(p), M + 316, yy, { size: 8, maxWidth: 72 });
-    w.text(decorOf(p.material), M + 392, yy, {
-      size: 7.5,
-      color: MUTED,
-      maxWidth: right - M - 392 - 40
-    });
-    w.text(quantity > 1 ? `${p.count} / ${p.count * quantity}` : String(p.count), right - 4, yy, {
-      size: 9,
-      bold: true,
-      align: "right"
-    });
-    w.line(M, y - 17, right, y - 17, LINE, 0.4);
-    y -= 17;
+  y -= 4;
+  for (const n3 of notes) {
+    y -= 10;
+    w.text(n3, tx, y, { size: 7, bold: true, maxWidth: tw });
   }
-  y -= 6;
-  w.text(
-    "Kromka: detalning qaysi qirrasi kromkalangan (old/orqa \u2014 uzun tomonlar, chap/o'ng \u2014 qisqa tomonlar).",
-    M,
-    y - 4,
-    { size: 7.5, color: MUTED }
-  );
-  y -= 26;
-  const hw = bom.filter((b) => b.kind === "hardware");
-  const hwRows = hw.map(
-    (b) => ({
-      ref: b.ref,
-      name: hardwareLabel(b.ref, "uz"),
-      erp: hardwareV1.items.find((i) => i.id === b.ref)?.erpName ?? "",
-      n: b.qty,
-      unit: b.unit
-    })
-  );
-  for (const h of result.hardware ?? [])
-    if (!hwRows.some((x) => x.ref === h.ref)) {
-      const item = hardwareV1.items.find((i) => i.id === h.ref);
-      hwRows.push({
-        ref: h.ref,
-        name: hardwareLabel(h.ref, "uz"),
-        erp: item?.erpName ?? "",
-        n: h.qty,
-        unit: item?.unit ?? "pcs"
-      });
-    }
-  if (feet > 0 && !hw.some((b) => hardwareV1.items.find((i) => i.id === b.ref)?.kind === "foot"))
-    hwRows.push({ ref: "foot", name: hardwareLabel("foot", "uz"), erp: "", n: feet, unit: "pcs" });
-  if (result.rails.length > 0 && !hwRows.some((h) => h.ref.startsWith("hanger")))
-    for (const rail of result.rails)
-      hwRows.push({
-        ref: "rail_oval_25",
-        name: `Kiyim trubasi, ${r(rail.lengthMm)} mm ga kesilgan`,
-        erp: "",
-        n: 1,
-        unit: "pcs"
-      });
-  if (hwRows.length > 0) {
-    ensure(40 + Math.min(hwRows.length, 6) * 24);
-    w.text("Furnitura va biriktiruvchilar", M, y, { size: 15, bold: true });
-    w.text(quantity > 1 ? `1 ta uchun / jami \xD7 ${quantity}` : "1 ta mahsulot uchun", right, y, {
-      size: 9,
-      color: MUTED,
-      align: "right"
-    });
-    y -= 22;
-    for (const h of hwRows) {
-      const rowH = h.erp ? 24 : 16;
-      ensure(rowH + 2);
-      box(M + 3, y + 1);
-      const icon = pictogramOf(h.ref);
-      if (icon) drawPictogram(w, icon, M + 18, y + 10, 12);
-      w.text(h.name, M + 36, y, { size: 9, bold: true, maxWidth: CW - 150 });
-      if (h.erp) w.text(h.erp, M + 36, y - 10, { size: 7, color: MUTED, maxWidth: CW - 150 });
-      w.text(
-        quantity > 1 ? `${qty(h.n, h.unit)} / ${qty(h.n * quantity, h.unit)}` : qty(h.n, h.unit),
-        right,
-        y,
-        { size: 9.5, bold: true, align: "right" }
-      );
-      y -= rowH;
-    }
-    y -= 4;
-    w.text(
-      "Biriktiruvchilar (konfirmat, ekssentrik, shkant) soni \u2014 Dafnaning Bazis faylidan.",
-      M,
-      y,
-      { size: 7.5, color: MUTED }
-    );
-    y -= 12;
-  }
-  w.text(
-    "Barcha teshiklar CNC'da ochilgan: qo'lda teshik ochmang. Teshik mos kelmasa, yig'ishni to'xtatib texnologga ayting.",
-    M,
-    y,
-    { size: 7.5, color: MUTED }
-  );
-  w.newPage();
-  y = Writer.H - M;
-  const built = [];
-  const builtRails = [];
-  const PAD = 12;
-  const DRAW_H = 170;
-  const drawers = [...new Set(result.panels.filter(isDrawer).map(drawerOf))];
-  const boxes = (pred) => result.panels.filter(pred).map(boardBox);
-  const bottoms = boxes((p) => p.role === "bottom");
-  const floorUnder = (b) => {
-    const below = bottoms.filter(
-      (x) => x.max[1] <= b.min[1] + 1 && x.min[0] < b.max[0] && x.max[0] > b.min[0]
-    );
-    return below.length ? Math.max(...below.map((x) => x.max[1])) : 0;
-  };
-  const carcass = (() => {
-    const c = boxes((p) => ["side", "top", "bottom"].includes(p.role));
-    return c.length ? union(c) : null;
-  })();
-  const measures = (st) => {
-    const out = [];
-    const L = (p) => letterOf.get(p.id) ?? "";
-    switch (st.key) {
-      case "base": {
-        for (const p of st.panels.filter((q) => q.role === "bottom"))
-          out.push(`${L(p)} \u2014 taglik ${p.lengthMm} \xD7 ${p.widthMm} mm`);
-        const footRef = (result.hardware ?? []).find(
-          (h) => hardwareV1.items.find((i) => i.id === h.ref)?.kind === "foot"
-        );
-        const nFeet = feet || footRef?.qty || 0;
-        if (nFeet) out.push(`Oyoqchalar: ${nFeet} dona, taglik ostiga`);
-        break;
-      }
-      case "sides": {
-        const sides = st.panels.filter((q) => q.role === "side");
-        const bottom = bottoms[0];
-        for (const p of sides) {
-          const b = boardBox(p);
-          const on = bottom && b.min[1] >= bottom.max[1] - 1;
-          out.push(
-            `${L(p)} \u2014 ${p.label ?? "yon devor"} ${p.lengthMm} \xD7 ${p.widthMm} mm: ${on ? "taglik ustiga qo\u2018yiladi" : "taglik uning ichki tomoniga kiradi"}`
-          );
-        }
-        break;
-      }
-      case "partitions": {
-        for (const p of st.panels) {
-          const b = boardBox(p);
-          out.push(
-            `${L(p)} \u2014 chap tashqi qirradan oraliq devorning chap yuzigacha ${r(b.min[0] - product.min[0])} mm`
-          );
-        }
-        break;
-      }
-      case "top": {
-        for (const p of st.panels) out.push(`${L(p)} \u2014 ${p.lengthMm} \xD7 ${p.widthMm} mm`);
-        break;
-      }
-      case "back": {
-        if (carcass) {
-          const W = carcass.max[0] - carcass.min[0];
-          const H = carcass.max[1] - carcass.min[1];
-          out.push(
-            `Korpus old tomoni ${r(W)} \xD7 ${r(H)} mm \u2014 diagonal ${r(Math.hypot(W, H))} mm; farqi 2 mm dan oshmasin (${UNCONFIRMED})`
-          );
-        }
-        for (const p of st.panels)
-          out.push(`${L(p)} \u2014 orqa devor ${p.lengthMm} \xD7 ${p.widthMm} \xD7 ${p.thicknessMm} mm`);
-        break;
-      }
-      case "shelves": {
-        const shelves = st.panels.filter((q) => q.role === "shelf").sort((a, b) => boardBox(a).min[1] - boardBox(b).min[1]);
-        for (const p of shelves) {
-          const b = boardBox(p);
-          out.push(
-            `${L(p)} \u2014 ${p.label ?? "polka"}: tagi taglik ustidan ${r(b.min[1] - floorUnder(b))} mm${p.id.endsWith("-fixed") ? ", qo\u2018zg\u2018almas (vint bilan)" : ""}`
-          );
-        }
-        for (const rail of st.rails) {
-          const b = railBox(rail);
-          out.push(
-            `${rail.axis === "z" ? "Tortma ilgich" : "Kiyim trubasi"} ${r(rail.lengthMm)} mm: o'qi taglik ustidan ${r(
-              rail.position[1] - floorUnder(b)
-            )} mm${rail.axis === "z" ? ", oldinga tortiladi (yuqori polka tagiga)" : ""}`
-          );
-        }
-        break;
-      }
-      case "drawerBox": {
-        const first = drawers[0];
-        const own = result.panels.filter(
-          (p) => isDrawer(p) && drawerOf(p) === first && p.role !== "drawer_front"
-        );
-        if (own.length) {
-          const b = union(own.map(boardBox));
-          out.push(
-            `Quti tashqi o'lchami: ${r(b.max[0] - b.min[0])} \xD7 ${r(b.max[2] - b.min[2])} \xD7 ${r(
-              b.max[1] - b.min[1]
-            )} mm (en \xD7 chuqurlik \xD7 bo'y)${drawers.length > 1 ? ` \u2014 ${drawers.length} ta bir xil` : ""}`
-          );
-        }
-        break;
-      }
-      case "drawersIn": {
-        const side = result.panels.find((p) => p.role === "drawer_side");
-        const slide2 = st.hardware.find(
-          (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind === "slide"
-        );
-        if (side && slide2)
-          out.push(
-            `${hardwareLabel(slide2, "uz")}: uzunligi ${r(boardBox(side).max[2] - boardBox(side).min[2])} mm (tortma yonining chuqurligi), har tortmaga 1 juft`
-          );
-        const fronts = result.panels.filter((p) => p.role === "drawer_front").map((p) => ({ p, b: boardBox(p) })).sort((a, b) => a.b.min[1] - b.b.min[1]);
-        for (const { p, b } of fronts)
-          out.push(
-            `${L(p)} \u2014 fasad ${p.lengthMm} \xD7 ${p.widthMm} mm: pastki qirrasi poldan ${r(b.min[1])} mm`
-          );
-        const gaps = fronts.slice(1).map((f, k) => f.b.min[1] - fronts[k].b.max[1]).filter((g) => g > 0.1 && g < 20).map((g) => Math.round(g * 10) / 10);
-        if (gaps.length)
-          out.push(`Fasadlar orasidagi tirqish: ${[...new Set(gaps)].join(" / ")} mm`);
-        break;
-      }
-      case "doors": {
-        doors.forEach((d, k) => {
-          const side = d.side === "left" ? "chap tomonda" : d.side === "right" ? "o'ng tomonda" : "";
-          out.push(
-            `${k + 1}-eshik (${L(d.panel)}) ${d.panel.lengthMm} \xD7 ${d.panel.widthMm} mm, ${MOUNT[d.panel.hingeMount ?? ""] ?? ""}: ${hardwareLabel(d.hinge, "uz")} \xD7 ${d.count}${side ? `, petlyalar ${side}` : ""}`.replace(
-              ", :",
-              ":"
-            )
-          );
-        });
-        const plate = doors.find((d) => d.plate)?.plate;
-        if (plate) out.push(`Har bir petlyaga bitta ${hardwareLabel(plate, "uz")}`);
-        break;
-      }
-      case "legs":
-      case "modesty":
-      case "worktop": {
-        const seen = /* @__PURE__ */ new Set();
-        for (const p of st.panels) {
-          if (LAYERED.has(p.role) && seen.has(layerBase(p.id))) continue;
-          seen.add(layerBase(p.id));
-          out.push(
-            `${L(p)} \u2014 ${p.label ?? ROLE.uz[p.role] ?? p.role} ${p.lengthMm} \xD7 ${p.widthMm} mm`
-          );
-        }
-        break;
-      }
-      default:
-        break;
-    }
-    return out;
-  };
-  steps.forEach((st, i) => {
-    const counts = /* @__PURE__ */ new Map();
-    for (const p of st.panels) {
-      const l = letterOf.get(p.id);
-      if (l) counts.set(l, (counts.get(l) ?? 0) + 1);
-    }
-    for (const part2 of parts)
-      if (part2.layers > 1 && counts.has(part2.letter))
-        counts.set(part2.letter, Math.round(counts.get(part2.letter) / part2.layers));
-    const chips = [
-      ...[...counts].sort().map(([l, n3]) => `${l} \xD7 ${n3}`),
-      ...st.hardware.map((ref) => hardwareLabel(ref, "uz"))
-    ];
-    const title = TITLE[st.key] ?? st.key;
-    const chipLine = lines(w, chips.join("   \xB7   "), CW - 2 * PAD, 8.5, true);
-    const meas = measures(st).flatMap((m) => lines(w, `\u2022  ${m}`, CW - 2 * PAD - 10, 8.5));
-    const checks = (CHECKS[st.key] ?? []).flatMap((c) => lines(w, c, CW - 2 * PAD - 24, 8.5));
-    const headH = 26 + chipLine.length * 11;
-    const measH = meas.length ? 16 + meas.length * 11.5 : 0;
-    const checkH = checks.length ? 16 + checks.length * 12 : 0;
-    const cardH = PAD + headH + DRAW_H + measH + checkH + PAD;
-    if (y - cardH < bottomY) {
-      w.newPage();
-      y = Writer.H - M;
-    }
-    const top = y;
-    w.rect(M, top - cardH, CW, cardH, { stroke: LINE, width: 0.7 });
-    w.page.drawCircle({ x: M + PAD + 11, y: top - PAD - 11, size: 11, color: BLUE2 });
-    w.text(String(i + 1), M + PAD + 11, top - PAD - 15, {
-      size: 11,
-      bold: true,
-      color: WHITE2,
-      align: "center"
-    });
-    w.text(title, M + PAD + 30, top - PAD - 15, { size: 13, bold: true });
-    chipLine.forEach(
-      (l, k) => w.text(l, M + PAD, top - PAD - 34 - k * 11, { size: 8.5, bold: true, color: MUTED })
-    );
-    let yy = top - PAD - headH;
-    drawStep(st, { x: M + PAD + 40, y: yy - DRAW_H + 8, w: CW - 2 * PAD - 80, h: DRAW_H - 16 });
-    yy -= DRAW_H;
-    if (meas.length) {
-      w.text("O'lchamlar va joylashuv", M + PAD, yy - 10, { size: 9.5, bold: true });
-      meas.forEach((l, k) => w.text(l, M + PAD + 4, yy - 24 - k * 11.5, { size: 8.5 }));
-      yy -= measH;
-    }
-    if (checks.length) {
-      w.rect(M + PAD, yy - checkH + 4, CW - 2 * PAD, checkH - 4, { fill: CHECK });
-      w.text("Tekshiring", M + PAD + 8, yy - 10, { size: 9.5, bold: true });
-      checks.forEach((l, k) => {
-        box(M + PAD + 8, yy - 24 - k * 12);
-        w.text(l, M + PAD + 24, yy - 24 - k * 12, { size: 8.5 });
-      });
-    }
-    y = top - cardH - 12;
-    if (st.view !== "join") {
-      built.push(...st.panels);
-      builtRails.push(...st.rails);
-    }
-  });
-  function drawStep(st, frame) {
-    const old = (ps) => ps.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] }));
-    const oldRails = builtRails.map((rl) => ({
-      box: railBox(rl),
-      fresh: false,
-      off: [0, 0, 0]
-    }));
-    if (st.view === "drawer-box" || st.view === "drawer-bottom") {
-      const own = result.panels.filter((p) => isDrawer(p) && drawerOf(p) === drawers[0]);
-      const b = union(own.map(boardBox));
-      const rr = Math.max(...[0, 1, 2].map((k) => b.max[k] - b.min[k]));
-      const items = st.view === "drawer-box" ? own.filter((p) => p.role !== "drawer_bottom").map((p) => ({
-        box: boardBox(p),
-        fresh: true,
-        label: letterOf.get(p.id),
-        off: p.role === "drawer_side" ? [(centre(boardBox(p))[0] < centre(b)[0] ? -1 : 1) * rr * 0.3, 0, 0] : p.role === "drawer_back" ? [0, 0, -rr * 0.35] : [0, 0, 0]
-      })) : [
-        ...old(own.filter((p) => p.role !== "drawer_bottom")),
-        ...own.filter((p) => p.role === "drawer_bottom").map((p) => ({
-          box: boardBox(p),
-          fresh: true,
-          label: letterOf.get(p.id),
-          off: st.tipKey === "drawerBottomTip" ? [0, 0, -rr * 1.05] : [0, -rr * 0.4, 0]
-        }))
-      ];
-      drawIso(w, items, frame, true);
-      return;
-    }
-    if (st.view === "drawers-in") {
-      drawIso(
-        w,
-        [
-          ...old(built.filter((p) => !isDrawer(p))),
-          ...oldRails,
-          ...result.panels.filter(isDrawer).map((p) => ({
-            box: boardBox(p),
-            fresh: true,
-            off: [0, 0, reach * 0.55],
-            label: p.role === "drawer_front" ? letterOf.get(p.id) : void 0,
-            arrow: p.role === "drawer_front"
-          }))
-        ],
-        frame,
-        true,
-        all
-      );
-      return;
-    }
-    if (st.view === "join") {
-      const bx = built.filter((p) => p.role === "bottom").map(boardBox);
-      const split = Math.max(...bx.map((b) => b.min[0]));
-      const second = (p) => centre(boardBox(p))[0] >= split;
-      drawIso(
-        w,
-        [
-          ...old(built.filter((p) => !second(p))),
-          ...built.filter(second).map((p) => ({
-            box: boardBox(p),
-            fresh: true,
-            off: [reach * 0.18, 0, 0],
-            arrow: p.role === "bottom"
-          }))
-        ],
-        frame,
-        true,
-        all
-      );
-      return;
-    }
-    const doorNo = new Map(doors.map((d, k) => [d.panel.id, String(k + 1)]));
-    drawIso(
-      w,
-      [
-        ...old(built),
-        ...oldRails,
-        ...st.panels.map((p) => ({
-          box: boardBox(p),
-          fresh: true,
-          off: st.base ? isFoot(p) ? [0, -reach * 0.12, 0] : [0, 0, 0] : pullOut(p, product, reach),
-          label: p.role === "door" ? doorNo.get(p.id) : letterOf.get(p.id),
-          number: p.role === "door",
-          arrow: !LAYERED.has(p.role) || layerBase(p.id) === p.id
-        })),
-        ...st.rails.map((rl) => ({
-          box: railBox(rl),
-          fresh: true,
-          off: [0, 0, reach * 0.7]
-        }))
-      ],
-      frame,
-      true,
-      st.base ? [] : all
-    );
-  }
-  const otk = OTK.flatMap((c) => lines(w, c, CW - 40, 9));
-  const wardrobe = template.productType === "wardrobe";
-  const pack = [
-    ...PACKING,
-    ...wardrobe ? ["Shkaf mijoz uyida devorga albatta mahkamlanadi (ag'darilmasin)"] : []
-  ].flatMap((c) => lines(w, c, CW - 40, 9));
-  const finalH = 30 + otk.length * 14 + 40 + pack.length * 14 + 90;
-  ensure(finalH);
-  w.text("Sifat nazorati (OTK)", M, y - 6, { size: 15, bold: true });
-  y -= 26;
-  for (const l of otk) {
-    box(M + 4, y);
-    w.text(l, M + 20, y, { size: 9 });
-    y -= 14;
-  }
-  y -= 18;
-  w.text("Qadoqlash (mijoz uyida yig'ilsa)", M, y, { size: 15, bold: true });
-  y -= 20;
-  for (const l of pack) {
-    box(M + 4, y);
-    w.text(l, M + 20, y, { size: 9 });
-    y -= 14;
-  }
-  y -= 30;
-  sig("Yig'uvchi:", M, CW * 0.36);
-  sig("OTK:", M + CW * 0.36, CW * 0.34);
-  sig("Sana:", M + CW * 0.7, CW * 0.3);
-  w.pages.forEach((p, i) => {
-    w.page = p;
-    w.text(`Sex uchun \xB7 ${productName} \xB7 ${size} \xB7 ${id}`, M, M - 20, { size: 7.5, color: MUTED });
-    w.text(`${i + 1} / ${w.pages.length}`, right, M - 20, {
-      size: 7.5,
-      color: MUTED,
-      align: "right"
-    });
-  });
+  drawLogo(w, PW - M - 104, tbY + TB - 8, 92);
   return doc.save();
 }
 
@@ -76549,7 +75657,7 @@ var GoogleSheetsStore = class {
     if (i < 0) return null;
     const row = await this.findByRef(i + 2);
     if (row?.[key] === value) return row;
-    return (await this.rows()).find((r2) => r2[key] === value) ?? null;
+    return (await this.rows()).find((r) => r[key] === value) ?? null;
   }
   async findByKey(key) {
     return this.findBy("idempotencyKey", key);
@@ -76643,11 +75751,11 @@ var GoogleSheetsStore = class {
   }
   async listForRetry() {
     const now = this.now().getTime();
-    return (await this.rows()).filter((r2) => {
-      if (!r2.id || r2.telegramAttempts >= MAX_TELEGRAM_ATTEMPTS) return false;
-      if (r2.telegram === "failed") return true;
-      if (r2.telegram !== "pending") return false;
-      const created = parseTashkentTimestamp(r2.createdAt).getTime();
+    return (await this.rows()).filter((r) => {
+      if (!r.id || r.telegramAttempts >= MAX_TELEGRAM_ATTEMPTS) return false;
+      if (r.telegram === "failed") return true;
+      if (r.telegram !== "pending") return false;
+      const created = parseTashkentTimestamp(r.createdAt).getTime();
       return Number.isFinite(created) && now - created > STUCK_PENDING_MS;
     });
   }
@@ -76836,8 +75944,8 @@ function rowsToPriceList(rows) {
     erpKindGroups: {}
   };
   const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
-  for (const r2 of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r2;
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode] = r;
     if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
     const v = num2(value);
     const id = String(code ?? "");
@@ -76995,7 +76103,7 @@ var SheetTab = class {
     await this.ensureTab();
     const old = await this.read();
     checkVersion(this.title, versionOf(old), expectVersion);
-    const width = Math.max(1, ...rows.map((r2) => r2.length), ...old.map((r2) => r2.length));
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
     const height = Math.max(rows.length, old.length);
     const grid = Array.from({ length: height }, (_, i) => {
       const row = rows[i] ?? [];
@@ -77202,8 +76310,8 @@ function rowsToCatalog(rows) {
   const textures = {};
   const collections = {};
   const s = (v) => String(v ?? "").trim();
-  for (const r2 of rows.slice(1)) {
-    const c = (i) => s(r2[i]);
+  for (const r of rows.slice(1)) {
+    const c = (i) => s(r[i]);
     const [type, id, name, code, kind, thick, color, group, usage, visible] = [
       c(0),
       c(1),
@@ -77396,8 +76504,8 @@ function staffToRows(list) {
 }
 function rowsToStaff(rows) {
   const out = [];
-  for (const r2 of rows.slice(1)) {
-    const [login, name, role, hash, active, updatedAt, email, mustChange] = r2.map(
+  for (const r of rows.slice(1)) {
+    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
       (c) => String(c ?? "").trim()
     );
     if (!login || !LOGIN_RE.test(login) || !hash) continue;
@@ -77526,9 +76634,9 @@ var CachedPrices = class {
 };
 var savedPricesOnly = (prices) => ({
   async get() {
-    const r2 = await prices.get();
-    if (r2.updatedAt === null) throw new Error("no saved price list (Narxlar)");
-    return r2;
+    const r = await prices.get();
+    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
+    return r;
   }
 });
 var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
@@ -77581,7 +76689,7 @@ function workshopText(lead, by, missing) {
   const gone = [
     missing.pdf ? "PDF" : "",
     missing.giblab ? "GibLab" : "",
-    missing.assembly ? "yig'ish kartasi" : ""
+    missing.assembly ? "ustalar chizmasi" : ""
   ].filter(Boolean);
   return [
     `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
@@ -77659,14 +76767,14 @@ var TelegramNotifier = class {
     form.append("chat_id", chatId);
     form.append(
       "caption",
-      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : kind === "assembly" ? `\u{1F527} ${lead.id}: yig'ish kartasi \u2014 qadamlar, o'lchamlar, OTK` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
     );
     form.append(
       "document",
       new Blob([file], {
         type: kind === "giblab" ? "application/xml" : "application/pdf"
       }),
-      kind === "pdf" ? `Dafna-${lead.id}.pdf` : kind === "assembly" ? `Dafna-${lead.id}-yigish.pdf` : `Dafna-${lead.id}.project`
+      kind === "pdf" ? `Dafna-${lead.id}.pdf` : kind === "assembly" ? `Dafna-${lead.id}-chizma.pdf` : `Dafna-${lead.id}.project`
     );
     await this.call("sendDocument", form);
   }
@@ -77900,9 +77008,9 @@ var defaultAssemblyPdf = async (lead) => {
   const input = workshopAssemblyInput(lead);
   return input ? buildWorkshopAssemblyPdf(input) : null;
 };
-function choiceOf(r2) {
-  const template = editableTemplate(r2);
-  const stored = template ? storedParams(r2) : null;
+function choiceOf(r) {
+  const template = editableTemplate(r);
+  const stored = template ? storedParams(r) : null;
   if (!template || !stored) return void 0;
   const values = {};
   for (const key of EDITABLE_PARAMS) {
@@ -77913,10 +77021,10 @@ function choiceOf(r2) {
   }
   return { templateId: template.templateId, values };
 }
-function storedOriginal(r2) {
-  if (!r2.original) return null;
+function storedOriginal(r) {
+  if (!r.original) return null;
   try {
-    const o = JSON.parse(r2.original);
+    const o = JSON.parse(r.original);
     if (typeof o.paramsJson !== "string") return null;
     return {
       paramsJson: o.paramsJson,
@@ -77936,8 +77044,8 @@ function storedOriginal(r2) {
     return null;
   }
 }
-function originalOf(r2) {
-  const o = storedOriginal(r2);
+function originalOf(r) {
+  const o = storedOriginal(r);
   return o ? {
     sizeMm: o.sizeMm,
     corpus: o.corpus,
@@ -77946,38 +77054,38 @@ function originalOf(r2) {
     priceList: o.priceList
   } : void 0;
 }
-function canRevert(r2) {
-  const o = storedOriginal(r2);
-  return o !== null && r2.status !== PRODUCTION_STATUS && r2.status !== CANCELLED_STATUS && (o.paramsJson !== r2.paramsJson || o.quantity !== r2.quantity || o.templateVersion !== r2.templateVersion);
+function canRevert(r) {
+  const o = storedOriginal(r);
+  return o !== null && r.status !== PRODUCTION_STATUS && r.status !== CANCELLED_STATUS && (o.paramsJson !== r.paramsJson || o.quantity !== r.quantity || o.templateVersion !== r.templateVersion);
 }
-var toOrderRow = (r2, linkSecret) => ({
-  ref: r2.ref,
-  id: r2.id,
-  createdAt: r2.createdAt,
-  status: r2.status || "Yangi",
-  firstName: r2.firstName,
-  lastName: r2.lastName,
-  phone: r2.phone,
-  product: r2.product || "Shkaf",
-  sizeMm: r2.sizeMm,
-  corpus: r2.corpus,
-  door: r2.door,
-  sections: r2.sections,
-  kiosk: r2.kiosk,
-  telegram: r2.telegram,
-  managerNote: r2.managerNote,
-  manager: r2.manager ?? "",
-  assignee: r2.assignee ?? "",
-  orderId: r2.orderId,
-  orderItem: r2.orderItem,
-  quantity: r2.quantity,
-  price: r2.price ?? null,
-  priceList: r2.priceList ?? "",
-  ...linkSecret && r2.id ? { pdfPath: assemblyPath(r2.id, linkSecret) } : {},
-  edited: r2.edited ?? "",
-  ...originalOf(r2) ? { original: originalOf(r2) } : {},
-  ...choiceOf(r2) ? { choice: choiceOf(r2) } : {},
-  ...canRevert(r2) ? { canRevert: true } : {}
+var toOrderRow = (r, linkSecret) => ({
+  ref: r.ref,
+  id: r.id,
+  createdAt: r.createdAt,
+  status: r.status || "Yangi",
+  firstName: r.firstName,
+  lastName: r.lastName,
+  phone: r.phone,
+  product: r.product || "Shkaf",
+  sizeMm: r.sizeMm,
+  corpus: r.corpus,
+  door: r.door,
+  sections: r.sections,
+  kiosk: r.kiosk,
+  telegram: r.telegram,
+  managerNote: r.managerNote,
+  manager: r.manager ?? "",
+  assignee: r.assignee ?? "",
+  orderId: r.orderId,
+  orderItem: r.orderItem,
+  quantity: r.quantity,
+  price: r.price ?? null,
+  priceList: r.priceList ?? "",
+  ...linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {},
+  edited: r.edited ?? "",
+  ...originalOf(r) ? { original: originalOf(r) } : {},
+  ...choiceOf(r) ? { choice: choiceOf(r) } : {},
+  ...canRevert(r) ? { canRevert: true } : {}
 });
 var withoutMoney = (o) => ({
   ...o,
@@ -77985,8 +77093,8 @@ var withoutMoney = (o) => ({
   priceList: "",
   ...o.original ? { original: { ...o.original, price: null, priceList: "" } } : {}
 });
-var rowOf = (user, linkSecret) => (r2) => {
-  const o = toOrderRow(r2, linkSecret);
+var rowOf = (user, linkSecret) => (r) => {
+  const o = toOrderRow(r, linkSecret);
   return seesMoney(user) ? o : withoutMoney(o);
 };
 var json = (status, body) => new Response(JSON.stringify(body), {
@@ -78003,7 +77111,7 @@ async function handleOrders(req, deps2) {
     if (pdfId !== null) return orderPdfResponse(pdfId, "order", deps2);
     const assemblyId = query.get("assembly");
     if (assemblyId !== null) return orderPdfResponse(assemblyId, "assembly", deps2);
-    const rows = (await deps2.store.listAll()).filter((r2) => r2.id);
+    const rows = (await deps2.store.listAll()).filter((r) => r.id);
     const orders = rows.map(rowOf(user, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const sheetUrl = user.role === "admin" ? deps2.sheetUrl : null;
     if (operator) return json(200, { orders, sheetUrl, people: [] });
@@ -78068,7 +77176,7 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   if (values === null || typeof values !== "object" || Array.isArray(values) || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY)
     return json(400, { error: { code: "invalid_request" } });
   const rows = await deps2.store.listAll();
-  const row = rows.find((r2) => r2.ref === ref);
+  const row = rows.find((r) => r.ref === ref);
   if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
   if (row.status === PRODUCTION_STATUS) return json(409, { error: { code: "in_production" } });
   if (row.status === CANCELLED_STATUS) return json(409, { error: { code: "cancelled" } });
@@ -78091,18 +77199,18 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
     });
   const items = [];
   let mine = -1;
-  const order = row.orderId ? rows.filter((r2) => r2.orderId === row.orderId) : [row];
-  for (const r2 of order) {
-    if (r2.ref === row.ref) {
+  const order = row.orderId ? rows.filter((r) => r.orderId === row.orderId) : [row];
+  for (const r of order) {
+    if (r.ref === row.ref) {
       mine = items.length;
       items.push({ template, params: checked.params, quantity });
       continue;
     }
-    if (r2.status === CANCELLED_STATUS) continue;
-    const t3 = currentTemplate(r2.templateId || "wardrobe");
-    const p = storedParams(r2);
+    if (r.status === CANCELLED_STATUS) continue;
+    const t3 = currentTemplate(r.templateId || "wardrobe");
+    const p = storedParams(r);
     if (t3 && p)
-      items.push({ template: t3, params: resolveParams(t3, p).params, quantity: r2.quantity });
+      items.push({ template: t3, params: resolveParams(t3, p).params, quantity: r.quantity });
   }
   const log = deps2.log ?? (() => {
   });
@@ -78198,7 +77306,7 @@ async function orderPdfResponse(id, which, deps2) {
     status: 200,
     headers: {
       "content-type": "application/pdf",
-      "content-disposition": `inline; filename="Dafna-${row.id}${which === "assembly" ? "-yigish" : ""}.pdf"`,
+      "content-disposition": `inline; filename="Dafna-${row.id}${which === "assembly" ? "-chizma" : ""}.pdf"`,
       "cache-control": "no-store"
     }
   });

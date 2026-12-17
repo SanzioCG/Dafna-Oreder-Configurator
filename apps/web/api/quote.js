@@ -542,10 +542,10 @@ var require_strings = __commonJS({
       var words = exports.cleanText(text).match(regex);
       var currLine = "";
       var currWidth = 0;
-      var lines2 = [];
+      var lines = [];
       var pushCurrLine = function() {
         if (currLine !== "")
-          lines2.push(currLine);
+          lines.push(currLine);
         currLine = "";
         currWidth = 0;
       };
@@ -562,7 +562,7 @@ var require_strings = __commonJS({
         }
       }
       pushCurrLine();
-      return lines2;
+      return lines;
     };
     var dateRegex = /^D:(\d\d\d\d)(\d\d)?(\d\d)?(\d\d)?(\d\d)?(\d\d)?([+\-Z])?(\d\d)?'?(\d\d)?'?$/;
     exports.parseDate = function(dateStr) {
@@ -3684,7 +3684,7 @@ var require_inflate = __commonJS({
     var Z_MEM_ERROR = -4;
     var Z_BUF_ERROR = -5;
     var Z_DEFLATED = 8;
-    var HEAD2 = 1;
+    var HEAD = 1;
     var FLAGS = 2;
     var TIME = 3;
     var OS = 4;
@@ -3710,7 +3710,7 @@ var require_inflate = __commonJS({
     var DISTEXT = 24;
     var MATCH = 25;
     var LIT = 26;
-    var CHECK2 = 27;
+    var CHECK = 27;
     var LENGTH = 28;
     var DONE = 29;
     var BAD = 30;
@@ -3771,7 +3771,7 @@ var require_inflate = __commonJS({
       if (state.wrap) {
         strm.adler = state.wrap & 1;
       }
-      state.mode = HEAD2;
+      state.mode = HEAD;
       state.last = 0;
       state.havedict = 0;
       state.dmax = 32768;
@@ -3954,7 +3954,7 @@ var require_inflate = __commonJS({
       inf_leave:
         for (; ; ) {
           switch (state.mode) {
-            case HEAD2:
+            case HEAD:
               if (state.wrap === 0) {
                 state.mode = TYPEDO;
                 break;
@@ -4260,7 +4260,7 @@ var require_inflate = __commonJS({
               if (state.last) {
                 hold >>>= bits & 7;
                 bits -= bits & 7;
-                state.mode = CHECK2;
+                state.mode = CHECK;
                 break;
               }
               while (bits < 3) {
@@ -4747,7 +4747,7 @@ var require_inflate = __commonJS({
               left--;
               state.mode = LEN;
               break;
-            case CHECK2:
+            case CHECK:
               if (state.wrap) {
                 while (bits < 32) {
                   if (have === 0) {
@@ -4815,7 +4815,7 @@ var require_inflate = __commonJS({
       strm.avail_in = have;
       state.hold = hold;
       state.bits = bits;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK2 || flush !== Z_FINISH)) {
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
         if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
           state.mode = MEM;
           return Z_MEM_ERROR;
@@ -17031,7 +17031,7 @@ var require_operations = __commonJS({
         operators_1.popGraphicsState()
       ].filter(Boolean);
     };
-    exports.drawLinesOfText = function(lines2, options) {
+    exports.drawLinesOfText = function(lines, options) {
       var operators = [
         operators_1.pushGraphicsState(),
         options.graphicsState && operators_1.setGraphicsState(options.graphicsState),
@@ -17041,8 +17041,8 @@ var require_operations = __commonJS({
         operators_1.setLineHeight(options.lineHeight),
         operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), options.x, options.y)
       ].filter(Boolean);
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        operators.push(operators_1.showText(lines2[idx]), operators_1.nextLine());
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        operators.push(operators_1.showText(lines[idx]), operators_1.nextLine());
       }
       operators.push(operators_1.endText(), operators_1.popGraphicsState());
       return operators;
@@ -17309,7 +17309,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines2 = exports.drawTextLines(options.textLines, {
+      var lines = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17317,16 +17317,16 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines2, [operators_1.popGraphicsState()]);
+      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], background, lines, [operators_1.popGraphicsState()]);
     };
-    exports.drawTextLines = function(lines2, options) {
+    exports.drawTextLines = function(lines, options) {
       var operators = [
         operators_1.beginText(),
         colors_1.setFillingColor(options.color),
         operators_1.setFontAndSize(options.font, options.size)
       ];
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        var _a = lines2[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        var _a = lines[idx], encoded = _a.encoded, x = _a.x, y = _a.y;
         operators.push(operators_1.rotateAndSkewTextRadiansAndTranslate(rotations_1.toRadians(options.rotate), rotations_1.toRadians(options.xSkew), rotations_1.toRadians(options.ySkew), x, y), operators_1.showText(encoded));
       }
       operators.push(operators_1.endText());
@@ -17364,7 +17364,7 @@ var require_operations = __commonJS({
         xSkew: rotations_1.degrees(0),
         ySkew: rotations_1.degrees(0)
       });
-      var lines2 = exports.drawTextLines(options.textLines, {
+      var lines = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17375,7 +17375,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines2, [
+      ], lines, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17434,7 +17434,7 @@ var require_operations = __commonJS({
           ySkew: rotations_1.degrees(0)
         }));
       }
-      var lines2 = exports.drawTextLines(options.textLines, {
+      var lines = exports.drawTextLines(options.textLines, {
         color: options.textColor,
         font: options.font,
         size: options.fontSize,
@@ -17445,7 +17445,7 @@ var require_operations = __commonJS({
       var markedContent = tslib_1.__spreadArrays([
         operators_1.beginMarkedContent("Tx"),
         operators_1.pushGraphicsState()
-      ], lines2, [
+      ], lines, [
         operators_1.popGraphicsState(),
         operators_1.endMarkedContent()
       ]);
@@ -17693,16 +17693,16 @@ var require_layout = __commonJS({
     var utils_1 = require_utils2();
     var MIN_FONT_SIZE = 4;
     var MAX_FONT_SIZE = 500;
-    var computeFontSize = function(lines2, font, bounds, multiline) {
+    var computeFontSize = function(lines, font, bounds, multiline) {
       if (multiline === void 0) {
         multiline = false;
       }
       var fontSize = MIN_FONT_SIZE;
       while (fontSize < MAX_FONT_SIZE) {
         var linesUsed = 0;
-        for (var lineIdx = 0, lineLen = lines2.length; lineIdx < lineLen; lineIdx++) {
+        for (var lineIdx = 0, lineLen = lines.length; lineIdx < lineLen; lineIdx++) {
           linesUsed += 1;
-          var line = lines2[lineIdx];
+          var line = lines[lineIdx];
           var words = line.split(" ");
           var spaceInLineRemaining = bounds.width;
           for (var idx = 0, len = words.length; idx < len; idx++) {
@@ -17716,7 +17716,7 @@ var require_layout = __commonJS({
             }
           }
         }
-        if (!multiline && linesUsed > lines2.length)
+        if (!multiline && linesUsed > lines.length)
           return fontSize - 1;
         var height = font.heightAtSize(fontSize);
         var lineHeight = height + height * 0.2;
@@ -17775,9 +17775,9 @@ var require_layout = __commonJS({
     };
     exports.layoutMultilineText = function(text, _a) {
       var alignment = _a.alignment, fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds;
-      var lines2 = utils_1.lineSplit(utils_1.cleanText(text));
+      var lines = utils_1.lineSplit(utils_1.cleanText(text));
       if (fontSize === void 0 || fontSize === 0) {
-        fontSize = computeFontSize(lines2, font, bounds, true);
+        fontSize = computeFontSize(lines, font, bounds, true);
       }
       var height = font.heightAtSize(fontSize);
       var lineHeight = height + height * 0.2;
@@ -17787,8 +17787,8 @@ var require_layout = __commonJS({
       var maxX = bounds.x + bounds.width;
       var maxY = bounds.y + bounds.height;
       var y = bounds.y + bounds.height;
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        var prevRemainder = lines2[idx];
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        var prevRemainder = lines[idx];
         while (prevRemainder !== void 0) {
           var _b = splitOutLines(prevRemainder, bounds.width, font, fontSize), line = _b.line, encoded = _b.encoded, width = _b.width, remainder = _b.remainder;
           var x = alignment === alignment_1.TextAlignment.Left ? bounds.x : alignment === alignment_1.TextAlignment.Center ? bounds.x + bounds.width / 2 - width / 2 : alignment === alignment_1.TextAlignment.Right ? bounds.x + bounds.width - width : bounds.x;
@@ -18250,10 +18250,10 @@ var require_appearances = __commonJS({
         fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
         font,
         bounds
-      }), lines2 = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
+      }), lines = _d.lines, fontSize = _d.fontSize, lineHeight = _d.lineHeight;
       var selectedLines = [];
-      for (var idx = 0, len = lines2.length; idx < len; idx++) {
-        var line = lines2[idx];
+      for (var idx = 0, len = lines.length; idx < len; idx++) {
+        var line = lines[idx];
         if (selected.includes(line.text))
           selectedLines.push(idx);
       }
@@ -18275,7 +18275,7 @@ var require_appearances = __commonJS({
         font: font.name,
         fontSize,
         color: normalBackgroundColor,
-        textLines: lines2,
+        textLines: lines,
         lineHeight,
         selectedColor: blue,
         selectedLines,
@@ -21397,10 +21397,10 @@ var require_PDFPage = __commonJS({
           var textWidth = function(t2) {
             return newFont.widthOfTextAtSize(t2, fontSize);
           };
-          var lines2 = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
-          var encodedLines = new Array(lines2.length);
-          for (var idx = 0, len = lines2.length; idx < len; idx++) {
-            encodedLines[idx] = newFont.encodeText(lines2[idx]);
+          var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
+          var encodedLines = new Array(lines.length);
+          for (var idx = 0, len = lines.length; idx < len; idx++) {
+            encodedLines[idx] = newFont.encodeText(lines[idx]);
           }
           var graphicsStateKey = this.maybeEmbedGraphicsState({
             opacity: options.opacity,
@@ -45386,7 +45386,7 @@ var require_fontkit_umd = __commonJS({
       var Z_MEM_ERROR = -4;
       var Z_BUF_ERROR$1 = -5;
       var Z_DEFLATED$2 = 8;
-      var HEAD2 = 1;
+      var HEAD = 1;
       var FLAGS = 2;
       var TIME = 3;
       var OS = 4;
@@ -45412,7 +45412,7 @@ var require_fontkit_umd = __commonJS({
       var DISTEXT = 24;
       var MATCH = 25;
       var LIT = 26;
-      var CHECK2 = 27;
+      var CHECK = 27;
       var LENGTH = 28;
       var DONE = 29;
       var BAD$1 = 30;
@@ -45473,7 +45473,7 @@ var require_fontkit_umd = __commonJS({
         if (state.wrap) {
           strm.adler = state.wrap & 1;
         }
-        state.mode = HEAD2;
+        state.mode = HEAD;
         state.last = 0;
         state.havedict = 0;
         state.dmax = 32768;
@@ -45659,7 +45659,7 @@ var require_fontkit_umd = __commonJS({
         inf_leave:
           for (; ; ) {
             switch (state.mode) {
-              case HEAD2:
+              case HEAD:
                 if (state.wrap === 0) {
                   state.mode = TYPEDO;
                   break;
@@ -45968,7 +45968,7 @@ var require_fontkit_umd = __commonJS({
                 if (state.last) {
                   hold >>>= bits2 & 7;
                   bits2 -= bits2 & 7;
-                  state.mode = CHECK2;
+                  state.mode = CHECK;
                   break;
                 }
                 while (bits2 < 3) {
@@ -46467,7 +46467,7 @@ var require_fontkit_umd = __commonJS({
                 left--;
                 state.mode = LEN;
                 break;
-              case CHECK2:
+              case CHECK:
                 if (state.wrap) {
                   while (bits2 < 32) {
                     if (have === 0) {
@@ -46535,7 +46535,7 @@ var require_fontkit_umd = __commonJS({
         strm.avail_in = have;
         state.hold = hold;
         state.bits = bits2;
-        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK2 || flush !== Z_FINISH$2)) {
+        if (state.wsize || _out !== strm.avail_out && state.mode < BAD$1 && (state.mode < CHECK || flush !== Z_FINISH$2)) {
           if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) ;
         }
         _in -= strm.avail_in;
@@ -61529,7 +61529,7 @@ function sheetCounts(result, list, catalog = allMaterials) {
 }
 function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
   const missing = [];
-  const lines2 = bom.map((l) => {
+  const lines = bom.map((l) => {
     if (l.kind === "board" && list.boardBilling === "sheets" && sheets?.[l.ref] !== void 0) {
       const perM2 = boardPrice(l.ref, catalog, list);
       if (perM2 === void 0) missing.push(l.ref);
@@ -61552,7 +61552,7 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
       cost: Math.round(qty * (unitPrice ?? 0))
     };
   });
-  const sum = (k) => lines2.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
+  const sum = (k) => lines.filter((l) => l.kind === k).reduce((s, l) => s + l.cost, 0);
   const area = bom.filter((l) => l.kind === "board").reduce((s, l) => s + l.qty, 0);
   const boards = sum("board");
   const edges = sum("edge");
@@ -61579,7 +61579,7 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     priceListVersion: list.priceListVersion,
     currency: list.currency,
     demo: list.demo,
-    lines: lines2,
+    lines,
     boards,
     edges,
     hardware,
@@ -62254,7 +62254,7 @@ function part(p) {
     ...p.extra
   };
 }
-function metalBox(id, material, size, centre2) {
+function metalBox(id, material, size, centre) {
   return part({
     id,
     role: "frame",
@@ -62262,7 +62262,7 @@ function metalBox(id, material, size, centre2) {
     thicknessMm: size[1],
     widthMm: size[2],
     material,
-    position: centre2,
+    position: centre,
     rotation: ROT_FLAT,
     banding: "none",
     band: NO_BAND,
@@ -109166,11 +109166,8 @@ var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
 // server/workshopAssemblyPdf.ts
 var import_pdf_lib4 = __toESM(require_cjs(), 1);
-var BLUE2 = (0, import_pdf_lib4.rgb)(0, 0.624, 0.89);
-var WHITE2 = (0, import_pdf_lib4.rgb)(1, 1, 1);
-var HEAD = (0, import_pdf_lib4.rgb)(0.93, 0.94, 0.95);
-var NOTE = (0, import_pdf_lib4.rgb)(1, 0.96, 0.88);
-var CHECK = (0, import_pdf_lib4.rgb)(0.9, 0.97, 0.93);
+var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
 
 // server/conflict.ts
 import { createHash } from "node:crypto";
