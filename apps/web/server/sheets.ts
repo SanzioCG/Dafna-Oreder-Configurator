@@ -92,6 +92,8 @@ export class GoogleSheetsStore implements LeadStore {
   private readonly now: () => Date;
   private token: { value: string; exp: number } | null = null;
   private schemaChecked = false;
+  /** the numeric id of the tab "Arizalar" (deleting a row needs it), known after ensureSchema */
+  private tabId: number | undefined;
 
   constructor(private readonly config: SheetsConfig) {
     this.fetchImpl = config.fetch ?? fetch;
@@ -273,6 +275,28 @@ export class GoogleSheetsStore implements LeadStore {
     });
   }
 
+  /**
+   * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
+   * Google Sheets' version history still holds it.
+   */
+  async deleteRow(ref: number): Promise<void> {
+    if (!Number.isInteger(ref) || ref < 2) throw new Error('sheets delete: bad row');
+    await this.ready();
+    if (this.tabId === undefined) throw new Error('sheets: tab not available');
+    await this.api(':batchUpdate', {
+      method: 'POST',
+      body: {
+        requests: [
+          {
+            deleteDimension: {
+              range: { sheetId: this.tabId, dimension: 'ROWS', startIndex: ref - 1, endIndex: ref },
+            },
+          },
+        ],
+      },
+    });
+  }
+
   async listForRetry(): Promise<StoredLead[]> {
     const now = this.now().getTime();
     return (await this.rows()).filter((r) => {
@@ -313,6 +337,7 @@ export class GoogleSheetsStore implements LeadStore {
       created = true;
     }
     if (tab === undefined) throw new Error('sheets: tab not available');
+    this.tabId = tab;
     // D-47: a new tab has 26 columns (A..Z); the 27th ("Menejer", AA) needs the grid widened first,
     // or every range up to AA is "exceeds grid limits"
     if (columnCount !== undefined && columnCount < COLUMNS.length) {

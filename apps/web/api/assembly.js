@@ -75709,6 +75709,8 @@ var GoogleSheetsStore = class {
   now;
   token = null;
   schemaChecked = false;
+  /** the numeric id of the tab "Arizalar" (deleting a row needs it), known after ensureSchema */
+  tabId;
   async accessToken() {
     const nowSec = Math.floor(this.now().getTime() / 1e3);
     if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
@@ -75861,6 +75863,27 @@ var GoogleSheetsStore = class {
       body: { valueInputOption: "RAW", data }
     });
   }
+  /**
+   * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
+   * Google Sheets' version history still holds it.
+   */
+  async deleteRow(ref) {
+    if (!Number.isInteger(ref) || ref < 2) throw new Error("sheets delete: bad row");
+    await this.ready();
+    if (this.tabId === void 0) throw new Error("sheets: tab not available");
+    await this.api(":batchUpdate", {
+      method: "POST",
+      body: {
+        requests: [
+          {
+            deleteDimension: {
+              range: { sheetId: this.tabId, dimension: "ROWS", startIndex: ref - 1, endIndex: ref }
+            }
+          }
+        ]
+      }
+    });
+  }
   async listForRetry() {
     const now = this.now().getTime();
     return (await this.rows()).filter((r) => {
@@ -75894,6 +75917,7 @@ var GoogleSheetsStore = class {
       created = true;
     }
     if (tab === void 0) throw new Error("sheets: tab not available");
+    this.tabId = tab;
     if (columnCount !== void 0 && columnCount < COLUMNS.length) {
       await this.api(":batchUpdate", {
         method: "POST",

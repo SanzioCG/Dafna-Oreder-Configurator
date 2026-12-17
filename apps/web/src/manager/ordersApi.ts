@@ -199,6 +199,14 @@ export const revertOrder = (row: Pick<OrderRow, 'ref' | 'id'>, fetchImpl?: typeo
     fetchImpl,
   );
 
+/** ADR-037: the admin deletes an application (its row in the sheet); answers the deleted ID */
+export const deleteOrder = (row: Pick<OrderRow, 'ref' | 'id'>, fetchImpl?: typeof fetch) =>
+  call<string>(
+    { method: 'POST', body: { ref: row.ref, id: row.id, delete: true } },
+    (d) => (typeof d.deleted === 'string' ? d.deleted : undefined),
+    fetchImpl,
+  );
+
 /** ADR-026 update: the order PDF the workshop would get now (opened in a new tab) */
 export const workshopPdfPath = (o: Pick<OrderRow, 'id'>) =>
   `${ORDERS_URL}?pdf=${encodeURIComponent(o.id)}`;
@@ -220,6 +228,7 @@ export const ORDER_ERRORS: Record<string, string> = {
   invalid_request: "So'rov noto'g'ri: sahifani yangilab, qaytadan urinib ko'ring",
   cancelled: 'Ariza bekor qilingan: avval boshqa holat tanlang',
   not_edited: "Ariza o'zgartirilmagan: qaytaradigan narsa yo'q",
+  forbidden_delete: "Arizani faqat admin o'chira oladi",
   network: "Server bilan bog'lanib bo'lmadi. Qaytadan urinib ko'ring",
 };
 export const orderError = (code: string) => ORDER_ERRORS[code] ?? ORDER_ERRORS.network!;

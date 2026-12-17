@@ -62,6 +62,13 @@ export class MemoryLeadStore implements LeadStore {
     const row = this.rows.find((r) => r.ref === ref);
     if (row) Object.assign(row, patch);
   }
+  /** ADR-037: like the sheet: the row goes, the rows below move up one */
+  async deleteRow(ref: number) {
+    const i = this.rows.findIndex((r) => r.ref === ref);
+    if (i < 0) return;
+    this.rows.splice(i, 1);
+    for (const r of this.rows) if (r.ref > ref) r.ref -= 1;
+  }
 }
 
 /** Notifier fake: records deliveries; `failing` makes every call throw. */

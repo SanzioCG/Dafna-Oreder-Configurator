@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
   RefreshCw,
   Search,
+  Trash2,
   X,
 } from 'lucide-react';
 import type { Role } from '../auth/staffSession';
@@ -29,6 +30,7 @@ import {
   orderTime,
   statusTone,
   revertOrder,
+  deleteOrder,
   tashkentDay,
   updateOrder,
   workshopPdfPath,
@@ -534,12 +536,18 @@ export function OrdersSection({
           key={`${open.ref}-${open.id}`}
           order={open}
           office={office}
+          admin={role === 'admin'}
           people={people}
           fetchImpl={fetchImpl}
           onClose={() => setOpen(null)}
           onSaved={(o) => {
             replace(o);
             setOpen(o);
+          }}
+          onDeleted={() => {
+            setOpen(null);
+            // ADR-037: the rows below moved up in the sheet: their row numbers changed
+            void reload();
           }}
         />
       )}
@@ -551,18 +559,23 @@ export function OrdersSection({
 function OrderDrawer({
   order,
   office,
+  admin = false,
   people,
   fetchImpl,
   onClose,
   onSaved,
+  onDeleted,
 }: {
   order: OrderRow;
   /** D-54: the admin / a manager can give it to someone */
   office: boolean;
+  /** ADR-037: only the admin may delete an application */
+  admin?: boolean;
   people: Person[];
   fetchImpl?: typeof fetch;
   onClose: () => void;
   onSaved: (o: OrderRow) => void;
+  onDeleted?: () => void;
 }) {
   const showMoney = useMoney();
   const [status, setStatus] = useState(order.status);
@@ -590,6 +603,18 @@ function OrderDrawer({
     setRevert('done');
     setEdited(false);
     onSaved(r.value);
+  };
+  /** ADR-037: "Arizani o'chirish" asks once more, naming the application */
+  const [removing, setRemoving] = useState<'idle' | 'confirm' | 'busy'>('idle');
+  const doDelete = async () => {
+    setRemoving('busy');
+    setError(null);
+    const r = await deleteOrder(order, fetchImpl);
+    if (!r.ok) {
+      setRemoving('idle');
+      return setError(orderError(r.code));
+    }
+    onDeleted?.();
   };
   const choice = order.choice;
   // ADR-026 update: not once given to production, nor once cancelled
@@ -845,6 +870,43 @@ function OrderDrawer({
               Saqlaganda chizma (PDF) va GibLab fayli sexga Telegram orqali yuboriladi. Telefonda
               kelishilgan o&apos;zgarishlarni avval izohga yozing — sex ham uni ko&apos;radi.
             </p>
+          )}
+          {admin && removing === 'idle' && (
+            <Button
+              variant="text"
+              className="mgr-danger-text"
+              icon={<Trash2 className="mgr-icon" aria-hidden />}
+              onClick={() => setRemoving('confirm')}
+              data-testid="order-delete-open"
+            >
+              Arizani o&apos;chirish
+            </Button>
+          )}
+          {admin && removing !== 'idle' && (
+            <div className="mgr-card mgr-order-edit mgr-danger-card" data-testid="order-delete">
+              <p className="mgr-note">
+                <strong>{order.id}</strong> ({customerName(order)}) Google Sheetdan butunlay
+                o&apos;chiriladi. Faqat test yoki keraksiz arizalarni o&apos;chiring.
+              </p>
+              <div className="mgr-order-edit-actions">
+                <Button
+                  variant="text"
+                  onClick={() => setRemoving('idle')}
+                  disabled={removing === 'busy'}
+                >
+                  Bekor qilish
+                </Button>
+                <Button
+                  variant="primary"
+                  className="mgr-danger-btn"
+                  onClick={() => void doDelete()}
+                  disabled={removing === 'busy'}
+                  data-testid="order-delete-confirm"
+                >
+                  {removing === 'busy' ? "O'chirilmoqda…" : "Ha, o'chirish"}
+                </Button>
+              </div>
+            </div>
           )}
           {error && (
             <p className="mgr-error" role="alert">
