@@ -2361,3 +2361,18 @@
   color: var(--adm-warning);
   font-weight: 600;
 }
+
+/* ADR-037: the admin deletes an application (test orders) */
+.mgr-shell .mgr-danger-text {
+  color: var(--adm-danger);
+  align-self: flex-start;
+}
+.mgr-danger-card {
+  border-color: var(--adm-danger);
+}
+.mgr-shell .mgr-danger-btn,
+.mgr-shell .mgr-danger-btn:hover:not(:disabled) {
+  background: var(--adm-danger);
+  border-color: var(--adm-danger);
+  color: #fff;
+}
