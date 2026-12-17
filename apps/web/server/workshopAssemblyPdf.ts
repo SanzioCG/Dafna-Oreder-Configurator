@@ -12,13 +12,24 @@ import { PDFDocument, rgb } from 'pdf-lib';
 import { translate } from '../src/i18n/translate';
 import { assemblyParts, drawIso, hardwareLabel, railBox, type AssemblyPart } from './assemblyPdf';
 import { orderPdfInput } from './orderPdf';
-import { INK, MUTED, Writer, boardBox, drawLogo, loadFonts, type Box, type V3 } from './pdfKit';
+import {
+  DIM,
+  FILL,
+  INK,
+  MUTED,
+  Writer,
+  boardBox,
+  drawLogo,
+  loadFonts,
+  type Box,
+  type V3,
+} from './pdfKit';
 import type { LeadRecord } from './types';
 
 /**
  * ADR-035 (update 2026-12-17): the masters' drawing ("чертеж"), one per application, laid out as
- * the founder's example from Dafna's Bazis (order 5263, "шкаф комбинированный"): one A4 sheet,
- * landscape, in Russian as the masters read Bazis:
+ * the founder's example from Dafna's Bazis (order 5263, "шкаф комбинированный"): A4 sheets,
+ * landscape, in Russian as the masters read Bazis (sheet 1 the views, sheet 2 3D + specs):
  * - the front, side and top views of the product, thin lines (what is behind shows through),
  *   the overall size dimensioned, every part pointed at by its position number;
  * - "Спецификация на панели": position, material, part name, the finished size, count, the edge
@@ -211,9 +222,10 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   const w = new Writer(doc, await loadFonts(doc));
   const PW = Writer.H; // landscape
   const PH = Writer.W;
-  w.page = doc.addPage([PW, PH]);
-  w.pages.push(w.page);
   const M = 20;
+  const TB = 44;
+  const tbY = M;
+  const sheets: ReturnType<typeof doc.addPage>[] = [];
 
   const productName = template.bazis
     ? (template.bazis.names.ru ?? template.bazis.names.uz ?? template.templateId)
@@ -226,48 +238,60 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   const [W, H, D] = [hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!];
   const dims = result.dimensions;
   const label = (n: number | undefined, fallback: number) => String(Math.round(n ?? fallback));
-
-  // ---------- the frame and the title block ----------
-  w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
-  const TB = 44;
-  const tbY = M;
-  w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
-  const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
-  for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
-  w.line(cols[1]!, tbY + TB / 2, cols[8]!, tbY + TB / 2, INK, 0.6);
-  w.text(productName, cols[0]! + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
-  const cell = (c: number, row: 0 | 1, text: string, bold = false, size = 8) =>
-    w.text(text, cols[c]! + 4, tbY + (row === 0 ? TB / 2 + 7 : 7), {
-      size,
-      bold,
-      maxWidth: cols[c + 1]! - cols[c]! - 6,
-    });
-  cell(1, 0, 'Заказ', true);
-  cell(1, 1, 'Кол-во', true);
-  cell(2, 0, id, true);
-  cell(2, 1, `${quantity} шт.`, true);
-  cell(3, 0, 'Дет. в изд.');
-  cell(3, 1, 'Дет. в зак.');
-  const perProduct = rows.reduce((s, r) => s + r.count, 0);
-  cell(4, 0, String(perProduct), true);
-  cell(4, 1, String(perProduct * quantity), true);
-  cell(5, 0, 'Создатель', true);
-  cell(5, 1, 'Масштаб', true);
-  cell(6, 0, 'Dafna конфигуратор', false, 7);
   const date =
     input.date ??
     new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
-  cell(7, 0, 'Дата', true);
-  cell(7, 1, date, false, 7.5);
+  const perProduct = rows.reduce((s, r) => s + r.count, 0);
 
-  // ---------- the views ----------
-  const area = { x: M + 30, y: tbY + TB + 28, w: PW * 0.5 - M - 50, h: PH - 2 * M - TB - 70 };
-  const gap = 44;
+  // founder 2026-12-17: more than one sheet is fine - sheet 1 the views as large as they go,
+  // sheet 2 the product in 3D and the specifications
+  const area = { x: M + 40, y: tbY + TB + 34, w: PW - 2 * M - 120, h: PH - 2 * M - TB - 80 };
+  const gap = 56;
   // the front (W × H) and the side (D × H) side by side; the top (W × D) under the front
-  const k = Math.min((area.w - gap - 30) / (W + D), (area.h - gap) / (H + D));
-  cell(6, 1, `1:${fmt(1 / (k / (72 / 25.4)))}`, false, 7);
-  const frontX = area.x;
-  const topY = area.y + Math.max(0, (area.h - (H + D) * k - gap) / 2);
+  const k = Math.min((area.w - gap - 40) / (W + D), (area.h - gap) / (H + D));
+  const scale = `1:${fmt(72 / 25.4 / k)}`;
+
+  /** a new sheet: the frame, the title block, the order ID and "Лист n / N" */
+  const sheet = () => {
+    const n = sheets.length + 1;
+    w.page = doc.addPage([PW, PH]);
+    w.pages.push(w.page);
+    sheets.push(w.page);
+    w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
+    w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
+    const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
+    for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
+    w.line(cols[1]!, tbY + TB / 2, cols[8]!, tbY + TB / 2, INK, 0.6);
+    w.text(productName, cols[0]! + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
+    const cell = (c: number, row: 0 | 1, text: string, bold = false, size = 8) =>
+      w.text(text, cols[c]! + 4, tbY + (row === 0 ? TB / 2 + 7 : 7), {
+        size,
+        bold,
+        maxWidth: cols[c + 1]! - cols[c]! - 6,
+      });
+    cell(1, 0, 'Заказ', true);
+    cell(1, 1, 'Кол-во', true);
+    cell(2, 0, id, true);
+    cell(2, 1, `${quantity} шт.`, true);
+    cell(3, 0, 'Дет. в изд.');
+    cell(3, 1, 'Дет. в зак.');
+    cell(4, 0, String(perProduct), true);
+    cell(4, 1, String(perProduct * quantity), true);
+    cell(5, 0, 'Создатель', true);
+    cell(5, 1, 'Масштаб', true);
+    cell(6, 0, 'Dafna конфигуратор', false, 7);
+    cell(6, 1, n === 1 ? scale : '—', false, 7);
+    cell(7, 0, 'Дата', true);
+    cell(7, 1, date, false, 7.5);
+    drawLogo(w, PW - M - 104, tbY + TB - 8, 92);
+    w.text(id, M + 8, PH - M - 16, { size: 11, bold: true });
+  };
+
+  // ===================== sheet 1: the views =====================
+  sheet();
+  const views = (H + D) * k + gap;
+  const frontX = area.x + Math.max(0, (area.w - 40 - (W + D) * k - gap) / 2);
+  const topY = area.y + Math.max(0, (area.h - views) / 2);
   const frontY = topY + D * k + gap;
   const sideX = frontX + W * k + gap;
   type View = (b: Box) => [number, number, number, number];
@@ -307,30 +331,19 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   draw(top);
   // founder 2026-12-17: the clear distances between the shelves, inside each opening
   for (const g of shelfGaps(result)) {
-    const gx = frontX + (g.x0 - lo[0]!) * k + 9;
+    const gx = frontX + (g.x0 - lo[0]!) * k + 10;
     const y0 = frontY + (g.y0 - lo[1]!) * k;
     const y1 = frontY + (g.y1 - lo[1]!) * k;
     if (y1 - y0 < 16) continue;
     w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1);
   }
-  // founder 2026-12-17: the product in 3D, as a CAD program shows it, beside the top view
-  const isoFrame = {
-    x: sideX - 10,
-    y: area.y,
-    w: area.x + area.w - sideX + 20,
-    // from the bottom of the drawing area up to the side view's dimension line
-    h: frontY - 24 - area.y,
-  };
-  drawIso(
-    w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
-    isoFrame,
-    false,
-  );
-  w.dim(frontX, frontY + H * k + 12, frontX + W * k, frontY + H * k + 12, label(dims?.widthMm, W));
-  w.dim(frontX - 14, frontY, frontX - 14, frontY + H * k, label(dims?.heightMm, H));
-  w.dim(sideX, frontY + H * k + 12, sideX + D * k, frontY + H * k + 12, label(dims?.depthMm, D));
-  w.dim(frontX - 14, topY, frontX - 14, topY + D * k, label(dims?.depthMm, D));
+  w.dim(frontX, frontY + H * k + 14, frontX + W * k, frontY + H * k + 14, label(dims?.widthMm, W));
+  w.dim(frontX - 16, frontY, frontX - 16, frontY + H * k, label(dims?.heightMm, H));
+  w.dim(sideX, frontY + H * k + 14, sideX + D * k, frontY + H * k + 14, label(dims?.depthMm, D));
+  w.dim(frontX - 16, topY, frontX - 16, topY + D * k, label(dims?.depthMm, D));
+  w.text('Вид спереди', frontX, frontY + H * k + 30, { size: 8, color: MUTED });
+  w.text('Вид сбоку', sideX, frontY + H * k + 30, { size: 8, color: MUTED });
+  w.text('Вид сверху', frontX + W * k + 8, topY + 2, { size: 8, color: MUTED });
 
   // the position balloons: each position once, on the view where it shows best (the back and the
   // drawer boards from the side), the number out at the edge of the drawing on a leader
@@ -344,39 +357,49 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
     list.sort((a, b) => a.n - b.n);
     let last = Infinity;
     for (const b of list) {
-      const ly = Math.min(b.y, last - 14);
+      const ly = Math.min(b.y, last - 15);
       last = ly;
-      w.page.drawCircle({ x: b.x, y: b.y, size: 2.4, borderColor: INK, borderWidth: 0.7 });
+      w.page.drawCircle({ x: b.x, y: b.y, size: 2.6, borderColor: INK, borderWidth: 0.7 });
       w.line(b.x, b.y, edgeX, ly, INK, 0.45);
-      w.line(edgeX, ly, edgeX + 14, ly, INK, 0.45);
-      w.text(String(b.n), edgeX + 7, ly + 2.5, { size: 8.5, bold: true, align: 'center' });
+      w.line(edgeX, ly, edgeX + 16, ly, INK, 0.45);
+      w.text(String(b.n), edgeX + 8, ly + 2.5, { size: 9.5, bold: true, align: 'center' });
     }
   };
   place(
     balloons.filter((b) => !b.fromSide),
-    frontX + W * k + 10,
+    frontX + W * k + 12,
   );
   place(
     balloons.filter((b) => b.fromSide),
-    sideX + D * k + 10,
+    sideX + D * k + 12,
   );
-  w.text(id, M + 8, PH - M - 16, { size: 11, bold: true });
 
-  // ---------- the panel specification ----------
-  const tx = PW * 0.5 + 6;
-  const tw = PW - M - 8 - tx;
-  let y = PH - M - 26;
+  // ===================== sheet 2: 3D and the specifications =====================
+  sheet();
+  // founder 2026-12-17: the product in 3D, as a CAD program shows it
+  const isoFrame = { x: M + 30, y: tbY + TB + 40, w: PW * 0.42 - M - 30, h: PH - 2 * M - TB - 90 };
+  drawIso(
+    w,
+    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
+    isoFrame,
+    false,
+  );
+  w.text('Общий вид', isoFrame.x, PH - M - 40, { size: 8, color: MUTED });
+
+  const tx = PW * 0.45;
+  const tw = PW - M - 10 - tx;
+  let y = PH - M - 40;
   w.text('Спецификация на панели', tx + tw / 2, y, { size: 10, bold: true, align: 'center' });
   y -= 8;
-  const C = [0, 22, 170, 236, 266, 298, 320, tw];
-  const RH = 12;
+  const C = [0, 24, 190, 262, 296, 332, 356, tw];
+  const RH = 13;
   const row = (cells: string[], bold: boolean, cuts: number[]) => {
     w.rect(tx, y - RH, tw, RH, { stroke: INK, width: 0.5 });
     for (let i = 1; i < cuts.length - 1; i++)
       w.line(tx + cuts[i]!, y, tx + cuts[i]!, y - RH, INK, 0.5);
     cells.forEach((c, i) =>
-      w.text(c, tx + cuts[i]! + 3, y - RH + 3.5, {
-        size: 6.5,
+      w.text(c, tx + cuts[i]! + 3, y - RH + 4, {
+        size: 7,
         bold,
         maxWidth: cuts[i + 1]! - cuts[i]! - 5,
       }),
@@ -407,22 +430,22 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
       ),
     ),
   ];
-  y -= 9;
-  w.text(`1 — кромка ${bands.join(', ')}`, tx, y, { size: 6.5, maxWidth: tw });
-  y -= 9;
-  w.text('Размеры готовой детали, мм. Отверстия — на ЧПУ.', tx, y, { size: 6.5, color: MUTED });
+  y -= 10;
+  w.text(`1 — кромка ${bands.join(', ')}`, tx, y, { size: 7, maxWidth: tw });
+  y -= 10;
+  w.text('Размеры готовой детали, мм. Отверстия — на ЧПУ.', tx, y, { size: 7, color: MUTED });
 
-  // ---------- the hardware, fasteners included ----------
+  // the hardware, fasteners included
   const hw = new Map<string, number>();
   for (const b of computeBom(template, params, result))
     if (b.kind === 'hardware') hw.set(b.ref, b.qty);
   for (const h of result.hardware ?? []) if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
   if (!hw.has('rail_oval_25') && ![...hw.keys()].some((r) => r.startsWith('hanger')))
     for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
-  y -= 20;
-  w.text('Спецификация на фурнитуру и покупные изделия', tx, y, { size: 9, bold: true });
+  y -= 22;
+  w.text('Спецификация на фурнитуру и покупные изделия', tx, y, { size: 9.5, bold: true });
   y -= 8;
-  const HC = [0, tw - 90, tw - 45, tw];
+  const HC = [0, tw - 100, tw - 50, tw];
   row(['Наименование', 'На изд.', 'На заказ'], true, HC);
   const unit = (ref: string) => {
     const u = hardwareV1.items.find((i) => i.id === ref)?.unit;
@@ -430,7 +453,10 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   };
   const qty = (n: number) => fmt(n);
   for (const [ref, n] of hw) {
-    if (y - RH < tbY + TB + 30) break;
+    if (y - RH < tbY + TB + 30) {
+      sheet(); // never cut: a long list goes on
+      y = PH - M - 40;
+    }
     const rail = result.rails.find((r) => `rail:${r.id}` === ref);
     const name = rail ? `Штанга ${Math.round(rail.lengthMm)} мм` : hardwareName(ref);
     row([name, `${qty(n)}${unit(ref)}`, `${qty(n * quantity)}${unit(ref)}`], false, HC);
@@ -441,9 +467,114 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   ];
   y -= 4;
   for (const n of notes) {
-    y -= 10;
-    w.text(n, tx, y, { size: 7, bold: true, maxWidth: tw });
+    y -= 11;
+    w.text(n, tx, y, { size: 7.5, bold: true, maxWidth: tw });
   }
-  drawLogo(w, PW - M - 104, tbY + TB - 8, 92);
+
+  // ===================== sheets 3+: every part on its own =====================
+  // founder 2026-12-17 ("batafsil bo'lsin"): each position drawn alone with its sizes, its banded
+  // edges and where it sits in the product
+  const COLS = 4;
+  const ROWS = 2;
+  const gx0 = M + 10;
+  const gy0 = tbY + TB + 10;
+  const cw = (PW - 2 * M - 20) / COLS;
+  const ch = (PH - 2 * M - TB - 46) / ROWS;
+  rows.forEach((r, i) => {
+    if (i % (COLS * ROWS) === 0) {
+      sheet();
+      w.text('Детали', PW / 2, PH - M - 16, { size: 10, bold: true, align: 'center' });
+    }
+    const slot = i % (COLS * ROWS);
+    const cx = gx0 + (slot % COLS) * cw;
+    const cy = gy0 + (ROWS - 1 - Math.floor(slot / COLS)) * ch;
+    partCard(r, cx + 4, cy + 4, cw - 8, ch - 8);
+  });
+
+  function partCard(r: DrawingRow, x: number, y: number, cw: number, ch: number) {
+    const p = boards.find((b) => b.id === r.panelIds[0])!;
+    w.rect(x, y, cw, ch, { stroke: INK, width: 0.6 });
+    // the header: the number, the name, the material, how many
+    const top = y + ch;
+    w.page.drawCircle({ x: x + 14, y: top - 14, size: 9, borderColor: INK, borderWidth: 0.9 });
+    w.text(String(r.position), x + 14, top - 17.5, { size: 10, bold: true, align: 'center' });
+    w.text(r.name, x + 28, top - 13, { size: 9, bold: true, maxWidth: cw - 34 });
+    w.text(r.material, x + 28, top - 23, { size: 6.5, color: MUTED, maxWidth: cw - 34 });
+    w.text(
+      `${r.count} шт. на изд. · ${r.count * quantity} на заказ · толщ. ${fmt(p.thicknessMm)} мм`,
+      x + 6,
+      top - 36,
+      { size: 7, maxWidth: cw - 12 },
+    );
+    // the part itself: the length across, the width up, the banded edges drawn thick
+    const thumb = 58;
+    const box = { x: x + 26, y: y + thumb + 44, w: cw - 40, h: ch - thumb - 44 - 56 };
+    const kk = Math.min(box.w / r.lengthMm, box.h / r.widthMm);
+    const pw = r.lengthMm * kk;
+    const ph = r.widthMm * kk;
+    const px = box.x + (box.w - pw) / 2;
+    const py = box.y + (box.h - ph) / 2 + 8;
+    w.rect(px, py, pw, ph, { stroke: INK, width: 0.7, fill: FILL });
+    const band = (e: { bandId?: string | null }) => Boolean(e.bandId);
+    if (band(p.edges.front)) w.line(px, py, px + pw, py, DIM, 2.4);
+    if (band(p.edges.back)) w.line(px, py + ph, px + pw, py + ph, DIM, 2.4);
+    if (band(p.edges.left)) w.line(px, py, px, py + ph, DIM, 2.4);
+    if (band(p.edges.right)) w.line(px + pw, py, px + pw, py + ph, DIM, 2.4);
+    w.dim(px, py - 12, px + pw, py - 12, fmt(r.lengthMm), -1);
+    w.dim(px - 12, py, px - 12, py + ph, fmt(r.widthMm), 1);
+    if (p.grainDirection && pw > 90 && ph > 14) {
+      const t = p.grainDirection === 'length' ? 'текстура по длине' : 'текстура по ширине';
+      w.text(t, px + pw / 2, py + ph / 2 - 3, {
+        size: 6.5,
+        color: MUTED,
+        align: 'center',
+      });
+    }
+    // the edges in words, and where the part is in the product
+    w.text(`Кромка: ${r.edges || 'нет'}`, x + 6, y + thumb + 10, { size: 7, bold: true });
+    w.line(x + 6, y + thumb + 1, x + 16, y + thumb + 1, DIM, 2.4);
+    w.text('— кромка', x + 19, y + thumb - 1.5, { size: 6.5, color: MUTED });
+    const view = fromSide(p) ? 'side' : 'front';
+    const tw0 = view === 'side' ? D : W;
+    const tk = Math.min((cw * 0.45) / tw0, (thumb - 8) / H);
+    const tx0 = x + cw - 6 - tw0 * tk;
+    const ty0 = y + 6;
+    const at = (b: Box): [number, number, number, number] =>
+      view === 'side'
+        ? [
+            tx0 + (b.min[2] - lo[2]!) * tk,
+            ty0 + (b.min[1] - lo[1]!) * tk,
+            (b.max[2] - b.min[2]) * tk,
+            (b.max[1] - b.min[1]) * tk,
+          ]
+        : [
+            tx0 + (b.min[0] - lo[0]!) * tk,
+            ty0 + (b.min[1] - lo[1]!) * tk,
+            (b.max[0] - b.min[0]) * tk,
+            (b.max[1] - b.min[1]) * tk,
+          ];
+    for (const q of boards) {
+      const [bx, by, bw, bh] = at(boardBox(q));
+      const mine = r.panelIds.includes(q.id);
+      if (!mine) w.rect(bx, by, bw, bh, { stroke: LIGHT, width: 0.3 });
+    }
+    for (const q of boards.filter((b) => r.panelIds.includes(b.id))) {
+      const [bx, by, bw, bh] = at(boardBox(q));
+      w.rect(bx, by, Math.max(bw, 1.2), Math.max(bh, 1.2), { stroke: DIM, width: 0.8, fill: DIM });
+    }
+    w.text(view === 'side' ? 'где: вид сбоку' : 'где: вид спереди', x + 6, y + 8, {
+      size: 6.5,
+      color: MUTED,
+    });
+  }
+
+  sheets.forEach((pg, i) => {
+    w.page = pg;
+    w.text(`Лист ${i + 1} / ${sheets.length}`, PW - M - 8, PH - M - 16, {
+      size: 9,
+      bold: true,
+      align: 'right',
+    });
+  });
   return doc.save();
 }

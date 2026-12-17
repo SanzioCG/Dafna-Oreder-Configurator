@@ -72,3 +72,11 @@ Founder's review (same day): the position numbers run in order down the drawing 
 front view from the top, then the side view), and the drawing adds what a CAD program shows: a
 3D (isometric) view of the product beside the top view, and the clear distance between the
 shelves, dimensioned inside every opening of each section (from the engine's geometry).
+
+The drawing is not limited to one sheet (founder, 2026-12-17: "1 ta page bo'lishi shart emas,
+batafsil bo'lsin"). Sheet 1 carries the views as large as they fit, sheet 2 the 3D view and
+both specifications, and from sheet 3 on every position gets its own card: the part drawn alone
+with its length and width, the banded edges drawn thick, the grain direction, how many per
+product and per order, and a small view of the product with the part filled in to show where it
+goes. "Лист n / N" is written once all the sheets exist, so a long hardware list or a model with
+many parts still numbers right.

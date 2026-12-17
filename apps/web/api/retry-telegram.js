@@ -74784,9 +74784,10 @@ async function buildWorkshopAssemblyPdf(input) {
   const w = new Writer(doc, await loadFonts(doc));
   const PW = Writer.H;
   const PH = Writer.W;
-  w.page = doc.addPage([PW, PH]);
-  w.pages.push(w.page);
   const M = 20;
+  const TB = 44;
+  const tbY = M;
+  const sheets = [];
   const productName = template.bazis ? template.bazis.names.ru ?? template.bazis.names.uz ?? template.templateId : template.templateId;
   const rows = drawingRows(result);
   const boards = result.panels.filter((p) => p.role !== "frame");
@@ -74796,40 +74797,49 @@ async function buildWorkshopAssemblyPdf(input) {
   const [W, H, D] = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
   const dims = result.dimensions;
   const label = (n3, fallback) => String(Math.round(n3 ?? fallback));
-  w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
-  const TB = 44;
-  const tbY = M;
-  w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
-  const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
-  for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
-  w.line(cols[1], tbY + TB / 2, cols[8], tbY + TB / 2, INK, 0.6);
-  w.text(productName, cols[0] + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
-  const cell = (c, row2, text, bold = false, size = 8) => w.text(text, cols[c] + 4, tbY + (row2 === 0 ? TB / 2 + 7 : 7), {
-    size,
-    bold,
-    maxWidth: cols[c + 1] - cols[c] - 6
-  });
-  cell(1, 0, "\u0417\u0430\u043A\u0430\u0437", true);
-  cell(1, 1, "\u041A\u043E\u043B-\u0432\u043E", true);
-  cell(2, 0, id, true);
-  cell(2, 1, `${quantity} \u0448\u0442.`, true);
-  cell(3, 0, "\u0414\u0435\u0442. \u0432 \u0438\u0437\u0434.");
-  cell(3, 1, "\u0414\u0435\u0442. \u0432 \u0437\u0430\u043A.");
-  const perProduct = rows.reduce((s, r) => s + r.count, 0);
-  cell(4, 0, String(perProduct), true);
-  cell(4, 1, String(perProduct * quantity), true);
-  cell(5, 0, "\u0421\u043E\u0437\u0434\u0430\u0442\u0435\u043B\u044C", true);
-  cell(5, 1, "\u041C\u0430\u0441\u0448\u0442\u0430\u0431", true);
-  cell(6, 0, "Dafna \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0442\u043E\u0440", false, 7);
   const date = input.date ?? (/* @__PURE__ */ new Date()).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "2-digit" });
-  cell(7, 0, "\u0414\u0430\u0442\u0430", true);
-  cell(7, 1, date, false, 7.5);
-  const area = { x: M + 30, y: tbY + TB + 28, w: PW * 0.5 - M - 50, h: PH - 2 * M - TB - 70 };
-  const gap = 44;
-  const k = Math.min((area.w - gap - 30) / (W + D), (area.h - gap) / (H + D));
-  cell(6, 1, `1:${fmt(1 / (k / (72 / 25.4)))}`, false, 7);
-  const frontX = area.x;
-  const topY = area.y + Math.max(0, (area.h - (H + D) * k - gap) / 2);
+  const perProduct = rows.reduce((s, r) => s + r.count, 0);
+  const area = { x: M + 40, y: tbY + TB + 34, w: PW - 2 * M - 120, h: PH - 2 * M - TB - 80 };
+  const gap = 56;
+  const k = Math.min((area.w - gap - 40) / (W + D), (area.h - gap) / (H + D));
+  const scale2 = `1:${fmt(72 / 25.4 / k)}`;
+  const sheet = () => {
+    const n3 = sheets.length + 1;
+    w.page = doc.addPage([PW, PH]);
+    w.pages.push(w.page);
+    sheets.push(w.page);
+    w.rect(M, M, PW - 2 * M, PH - 2 * M, { stroke: INK, width: 1.2 });
+    w.line(M, tbY + TB, PW - M, tbY + TB, INK, 1.2);
+    const cols = [M, M + 230, M + 280, M + 390, M + 446, M + 476, M + 536, M + 630, PW - M - 112];
+    for (const x of cols.slice(1)) w.line(x, tbY, x, tbY + TB, INK, 0.8);
+    w.line(cols[1], tbY + TB / 2, cols[8], tbY + TB / 2, INK, 0.6);
+    w.text(productName, cols[0] + 8, tbY + 16, { size: 11.5, bold: true, maxWidth: 216 });
+    const cell = (c, row2, text, bold = false, size = 8) => w.text(text, cols[c] + 4, tbY + (row2 === 0 ? TB / 2 + 7 : 7), {
+      size,
+      bold,
+      maxWidth: cols[c + 1] - cols[c] - 6
+    });
+    cell(1, 0, "\u0417\u0430\u043A\u0430\u0437", true);
+    cell(1, 1, "\u041A\u043E\u043B-\u0432\u043E", true);
+    cell(2, 0, id, true);
+    cell(2, 1, `${quantity} \u0448\u0442.`, true);
+    cell(3, 0, "\u0414\u0435\u0442. \u0432 \u0438\u0437\u0434.");
+    cell(3, 1, "\u0414\u0435\u0442. \u0432 \u0437\u0430\u043A.");
+    cell(4, 0, String(perProduct), true);
+    cell(4, 1, String(perProduct * quantity), true);
+    cell(5, 0, "\u0421\u043E\u0437\u0434\u0430\u0442\u0435\u043B\u044C", true);
+    cell(5, 1, "\u041C\u0430\u0441\u0448\u0442\u0430\u0431", true);
+    cell(6, 0, "Dafna \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0442\u043E\u0440", false, 7);
+    cell(6, 1, n3 === 1 ? scale2 : "\u2014", false, 7);
+    cell(7, 0, "\u0414\u0430\u0442\u0430", true);
+    cell(7, 1, date, false, 7.5);
+    drawLogo(w, PW - M - 104, tbY + TB - 8, 92);
+    w.text(id, M + 8, PH - M - 16, { size: 11, bold: true });
+  };
+  sheet();
+  const views = (H + D) * k + gap;
+  const frontX = area.x + Math.max(0, (area.w - 40 - (W + D) * k - gap) / 2);
+  const topY = area.y + Math.max(0, (area.h - views) / 2);
   const frontY = topY + D * k + gap;
   const sideX = frontX + W * k + gap;
   const front = (b) => [
@@ -74865,29 +74875,19 @@ async function buildWorkshopAssemblyPdf(input) {
   draw(side);
   draw(top);
   for (const g of shelfGaps(result)) {
-    const gx = frontX + (g.x0 - lo[0]) * k + 9;
+    const gx = frontX + (g.x0 - lo[0]) * k + 10;
     const y0 = frontY + (g.y0 - lo[1]) * k;
     const y1 = frontY + (g.y1 - lo[1]) * k;
     if (y1 - y0 < 16) continue;
     w.dim(gx, y0, gx, y1, String(Math.round(g.y1 - g.y0)), -1);
   }
-  const isoFrame = {
-    x: sideX - 10,
-    y: area.y,
-    w: area.x + area.w - sideX + 20,
-    // from the bottom of the drawing area up to the side view's dimension line
-    h: frontY - 24 - area.y
-  };
-  drawIso(
-    w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
-    isoFrame,
-    false
-  );
-  w.dim(frontX, frontY + H * k + 12, frontX + W * k, frontY + H * k + 12, label(dims?.widthMm, W));
-  w.dim(frontX - 14, frontY, frontX - 14, frontY + H * k, label(dims?.heightMm, H));
-  w.dim(sideX, frontY + H * k + 12, sideX + D * k, frontY + H * k + 12, label(dims?.depthMm, D));
-  w.dim(frontX - 14, topY, frontX - 14, topY + D * k, label(dims?.depthMm, D));
+  w.dim(frontX, frontY + H * k + 14, frontX + W * k, frontY + H * k + 14, label(dims?.widthMm, W));
+  w.dim(frontX - 16, frontY, frontX - 16, frontY + H * k, label(dims?.heightMm, H));
+  w.dim(sideX, frontY + H * k + 14, sideX + D * k, frontY + H * k + 14, label(dims?.depthMm, D));
+  w.dim(frontX - 16, topY, frontX - 16, topY + D * k, label(dims?.depthMm, D));
+  w.text("\u0412\u0438\u0434 \u0441\u043F\u0435\u0440\u0435\u0434\u0438", frontX, frontY + H * k + 30, { size: 8, color: MUTED });
+  w.text("\u0412\u0438\u0434 \u0441\u0431\u043E\u043A\u0443", sideX, frontY + H * k + 30, { size: 8, color: MUTED });
+  w.text("\u0412\u0438\u0434 \u0441\u0432\u0435\u0440\u0445\u0443", frontX + W * k + 8, topY + 2, { size: 8, color: MUTED });
   const balloons = [];
   for (const r of rows) {
     const p = boards.find((b) => b.id === r.panelIds[0]);
@@ -74898,37 +74898,45 @@ async function buildWorkshopAssemblyPdf(input) {
     list.sort((a, b) => a.n - b.n);
     let last = Infinity;
     for (const b of list) {
-      const ly = Math.min(b.y, last - 14);
+      const ly = Math.min(b.y, last - 15);
       last = ly;
-      w.page.drawCircle({ x: b.x, y: b.y, size: 2.4, borderColor: INK, borderWidth: 0.7 });
+      w.page.drawCircle({ x: b.x, y: b.y, size: 2.6, borderColor: INK, borderWidth: 0.7 });
       w.line(b.x, b.y, edgeX, ly, INK, 0.45);
-      w.line(edgeX, ly, edgeX + 14, ly, INK, 0.45);
-      w.text(String(b.n), edgeX + 7, ly + 2.5, { size: 8.5, bold: true, align: "center" });
+      w.line(edgeX, ly, edgeX + 16, ly, INK, 0.45);
+      w.text(String(b.n), edgeX + 8, ly + 2.5, { size: 9.5, bold: true, align: "center" });
     }
   };
   place(
     balloons.filter((b) => !b.fromSide),
-    frontX + W * k + 10
+    frontX + W * k + 12
   );
   place(
     balloons.filter((b) => b.fromSide),
-    sideX + D * k + 10
+    sideX + D * k + 12
   );
-  w.text(id, M + 8, PH - M - 16, { size: 11, bold: true });
-  const tx = PW * 0.5 + 6;
-  const tw = PW - M - 8 - tx;
-  let y = PH - M - 26;
+  sheet();
+  const isoFrame = { x: M + 30, y: tbY + TB + 40, w: PW * 0.42 - M - 30, h: PH - 2 * M - TB - 90 };
+  drawIso(
+    w,
+    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
+    isoFrame,
+    false
+  );
+  w.text("\u041E\u0431\u0449\u0438\u0439 \u0432\u0438\u0434", isoFrame.x, PH - M - 40, { size: 8, color: MUTED });
+  const tx = PW * 0.45;
+  const tw = PW - M - 10 - tx;
+  let y = PH - M - 40;
   w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u043F\u0430\u043D\u0435\u043B\u0438", tx + tw / 2, y, { size: 10, bold: true, align: "center" });
   y -= 8;
-  const C2 = [0, 22, 170, 236, 266, 298, 320, tw];
-  const RH = 12;
+  const C2 = [0, 24, 190, 262, 296, 332, 356, tw];
+  const RH = 13;
   const row = (cells, bold, cuts) => {
     w.rect(tx, y - RH, tw, RH, { stroke: INK, width: 0.5 });
     for (let i = 1; i < cuts.length - 1; i++)
       w.line(tx + cuts[i], y, tx + cuts[i], y - RH, INK, 0.5);
     cells.forEach(
-      (c, i) => w.text(c, tx + cuts[i] + 3, y - RH + 3.5, {
-        size: 6.5,
+      (c, i) => w.text(c, tx + cuts[i] + 3, y - RH + 4, {
+        size: 7,
         bold,
         maxWidth: cuts[i + 1] - cuts[i] - 5
       })
@@ -74957,20 +74965,20 @@ async function buildWorkshopAssemblyPdf(input) {
       )
     )
   ];
-  y -= 9;
-  w.text(`1 \u2014 \u043A\u0440\u043E\u043C\u043A\u0430 ${bands.join(", ")}`, tx, y, { size: 6.5, maxWidth: tw });
-  y -= 9;
-  w.text("\u0420\u0430\u0437\u043C\u0435\u0440\u044B \u0433\u043E\u0442\u043E\u0432\u043E\u0439 \u0434\u0435\u0442\u0430\u043B\u0438, \u043C\u043C. \u041E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u044F \u2014 \u043D\u0430 \u0427\u041F\u0423.", tx, y, { size: 6.5, color: MUTED });
+  y -= 10;
+  w.text(`1 \u2014 \u043A\u0440\u043E\u043C\u043A\u0430 ${bands.join(", ")}`, tx, y, { size: 7, maxWidth: tw });
+  y -= 10;
+  w.text("\u0420\u0430\u0437\u043C\u0435\u0440\u044B \u0433\u043E\u0442\u043E\u0432\u043E\u0439 \u0434\u0435\u0442\u0430\u043B\u0438, \u043C\u043C. \u041E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u044F \u2014 \u043D\u0430 \u0427\u041F\u0423.", tx, y, { size: 7, color: MUTED });
   const hw = /* @__PURE__ */ new Map();
   for (const b of computeBom(template, params, result))
     if (b.kind === "hardware") hw.set(b.ref, b.qty);
   for (const h of result.hardware ?? []) if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
   if (!hw.has("rail_oval_25") && ![...hw.keys()].some((r) => r.startsWith("hanger")))
     for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
-  y -= 20;
-  w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u0444\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0443 \u0438 \u043F\u043E\u043A\u0443\u043F\u043D\u044B\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u044F", tx, y, { size: 9, bold: true });
+  y -= 22;
+  w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u0444\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0443 \u0438 \u043F\u043E\u043A\u0443\u043F\u043D\u044B\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u044F", tx, y, { size: 9.5, bold: true });
   y -= 8;
-  const HC = [0, tw - 90, tw - 45, tw];
+  const HC = [0, tw - 100, tw - 50, tw];
   row(["\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435", "\u041D\u0430 \u0438\u0437\u0434.", "\u041D\u0430 \u0437\u0430\u043A\u0430\u0437"], true, HC);
   const unit = (ref) => {
     const u = hardwareV1.items.find((i) => i.id === ref)?.unit;
@@ -74978,7 +74986,10 @@ async function buildWorkshopAssemblyPdf(input) {
   };
   const qty = (n3) => fmt(n3);
   for (const [ref, n3] of hw) {
-    if (y - RH < tbY + TB + 30) break;
+    if (y - RH < tbY + TB + 30) {
+      sheet();
+      y = PH - M - 40;
+    }
     const rail = result.rails.find((r) => `rail:${r.id}` === ref);
     const name = rail ? `\u0428\u0442\u0430\u043D\u0433\u0430 ${Math.round(rail.lengthMm)} \u043C\u043C` : hardwareName2(ref);
     row([name, `${qty(n3)}${unit(ref)}`, `${qty(n3 * quantity)}${unit(ref)}`], false, HC);
@@ -74989,10 +75000,103 @@ async function buildWorkshopAssemblyPdf(input) {
   ];
   y -= 4;
   for (const n3 of notes) {
-    y -= 10;
-    w.text(n3, tx, y, { size: 7, bold: true, maxWidth: tw });
+    y -= 11;
+    w.text(n3, tx, y, { size: 7.5, bold: true, maxWidth: tw });
   }
-  drawLogo(w, PW - M - 104, tbY + TB - 8, 92);
+  const COLS = 4;
+  const ROWS = 2;
+  const gx0 = M + 10;
+  const gy0 = tbY + TB + 10;
+  const cw = (PW - 2 * M - 20) / COLS;
+  const ch = (PH - 2 * M - TB - 46) / ROWS;
+  rows.forEach((r, i) => {
+    if (i % (COLS * ROWS) === 0) {
+      sheet();
+      w.text("\u0414\u0435\u0442\u0430\u043B\u0438", PW / 2, PH - M - 16, { size: 10, bold: true, align: "center" });
+    }
+    const slot = i % (COLS * ROWS);
+    const cx = gx0 + slot % COLS * cw;
+    const cy = gy0 + (ROWS - 1 - Math.floor(slot / COLS)) * ch;
+    partCard(r, cx + 4, cy + 4, cw - 8, ch - 8);
+  });
+  function partCard(r, x, y2, cw2, ch2) {
+    const p = boards.find((b) => b.id === r.panelIds[0]);
+    w.rect(x, y2, cw2, ch2, { stroke: INK, width: 0.6 });
+    const top2 = y2 + ch2;
+    w.page.drawCircle({ x: x + 14, y: top2 - 14, size: 9, borderColor: INK, borderWidth: 0.9 });
+    w.text(String(r.position), x + 14, top2 - 17.5, { size: 10, bold: true, align: "center" });
+    w.text(r.name, x + 28, top2 - 13, { size: 9, bold: true, maxWidth: cw2 - 34 });
+    w.text(r.material, x + 28, top2 - 23, { size: 6.5, color: MUTED, maxWidth: cw2 - 34 });
+    w.text(
+      `${r.count} \u0448\u0442. \u043D\u0430 \u0438\u0437\u0434. \xB7 ${r.count * quantity} \u043D\u0430 \u0437\u0430\u043A\u0430\u0437 \xB7 \u0442\u043E\u043B\u0449. ${fmt(p.thicknessMm)} \u043C\u043C`,
+      x + 6,
+      top2 - 36,
+      { size: 7, maxWidth: cw2 - 12 }
+    );
+    const thumb = 58;
+    const box = { x: x + 26, y: y2 + thumb + 44, w: cw2 - 40, h: ch2 - thumb - 44 - 56 };
+    const kk = Math.min(box.w / r.lengthMm, box.h / r.widthMm);
+    const pw = r.lengthMm * kk;
+    const ph = r.widthMm * kk;
+    const px = box.x + (box.w - pw) / 2;
+    const py = box.y + (box.h - ph) / 2 + 8;
+    w.rect(px, py, pw, ph, { stroke: INK, width: 0.7, fill: FILL });
+    const band = (e) => Boolean(e.bandId);
+    if (band(p.edges.front)) w.line(px, py, px + pw, py, DIM, 2.4);
+    if (band(p.edges.back)) w.line(px, py + ph, px + pw, py + ph, DIM, 2.4);
+    if (band(p.edges.left)) w.line(px, py, px, py + ph, DIM, 2.4);
+    if (band(p.edges.right)) w.line(px + pw, py, px + pw, py + ph, DIM, 2.4);
+    w.dim(px, py - 12, px + pw, py - 12, fmt(r.lengthMm), -1);
+    w.dim(px - 12, py, px - 12, py + ph, fmt(r.widthMm), 1);
+    if (p.grainDirection && pw > 90 && ph > 14) {
+      const t3 = p.grainDirection === "length" ? "\u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0430 \u043F\u043E \u0434\u043B\u0438\u043D\u0435" : "\u0442\u0435\u043A\u0441\u0442\u0443\u0440\u0430 \u043F\u043E \u0448\u0438\u0440\u0438\u043D\u0435";
+      w.text(t3, px + pw / 2, py + ph / 2 - 3, {
+        size: 6.5,
+        color: MUTED,
+        align: "center"
+      });
+    }
+    w.text(`\u041A\u0440\u043E\u043C\u043A\u0430: ${r.edges || "\u043D\u0435\u0442"}`, x + 6, y2 + thumb + 10, { size: 7, bold: true });
+    w.line(x + 6, y2 + thumb + 1, x + 16, y2 + thumb + 1, DIM, 2.4);
+    w.text("\u2014 \u043A\u0440\u043E\u043C\u043A\u0430", x + 19, y2 + thumb - 1.5, { size: 6.5, color: MUTED });
+    const view = fromSide(p) ? "side" : "front";
+    const tw0 = view === "side" ? D : W;
+    const tk = Math.min(cw2 * 0.45 / tw0, (thumb - 8) / H);
+    const tx0 = x + cw2 - 6 - tw0 * tk;
+    const ty0 = y2 + 6;
+    const at = (b) => view === "side" ? [
+      tx0 + (b.min[2] - lo[2]) * tk,
+      ty0 + (b.min[1] - lo[1]) * tk,
+      (b.max[2] - b.min[2]) * tk,
+      (b.max[1] - b.min[1]) * tk
+    ] : [
+      tx0 + (b.min[0] - lo[0]) * tk,
+      ty0 + (b.min[1] - lo[1]) * tk,
+      (b.max[0] - b.min[0]) * tk,
+      (b.max[1] - b.min[1]) * tk
+    ];
+    for (const q of boards) {
+      const [bx, by, bw, bh] = at(boardBox(q));
+      const mine = r.panelIds.includes(q.id);
+      if (!mine) w.rect(bx, by, bw, bh, { stroke: LIGHT, width: 0.3 });
+    }
+    for (const q of boards.filter((b) => r.panelIds.includes(b.id))) {
+      const [bx, by, bw, bh] = at(boardBox(q));
+      w.rect(bx, by, Math.max(bw, 1.2), Math.max(bh, 1.2), { stroke: DIM, width: 0.8, fill: DIM });
+    }
+    w.text(view === "side" ? "\u0433\u0434\u0435: \u0432\u0438\u0434 \u0441\u0431\u043E\u043A\u0443" : "\u0433\u0434\u0435: \u0432\u0438\u0434 \u0441\u043F\u0435\u0440\u0435\u0434\u0438", x + 6, y2 + 8, {
+      size: 6.5,
+      color: MUTED
+    });
+  }
+  sheets.forEach((pg, i) => {
+    w.page = pg;
+    w.text(`\u041B\u0438\u0441\u0442 ${i + 1} / ${sheets.length}`, PW - M - 8, PH - M - 16, {
+      size: 9,
+      bold: true,
+      align: "right"
+    });
+  });
   return doc.save();
 }
 
