@@ -74587,9 +74587,18 @@ function materialName(id) {
 }
 function drawingRows(result) {
   const byId = new Map(result.panels.map((p) => [p.id, p]));
-  const parts = assemblyParts(result).sort(
-    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.role.localeCompare(b.role)
-  );
+  const place = (part2) => {
+    const p = byId.get(part2.panelIds[0]);
+    const b = boardBox(p);
+    return {
+      side: fromSide(p) ? 1 : 0,
+      y: (b.min[1] + b.max[1]) / 2,
+      x: (b.min[0] + b.max[0]) / 2
+    };
+  };
+  const parts = assemblyParts(result).map((part2) => ({ part: part2, at: place(part2) })).sort(
+    (a, b) => a.at.side - b.at.side || b.at.y - a.at.y || a.at.x - b.at.x || a.part.role.localeCompare(b.part.role)
+  ).map((e) => e.part);
   return parts.map((part2, i) => {
     const first = byId.get(part2.panelIds[0]);
     return {
@@ -74604,6 +74613,7 @@ function drawingRows(result) {
     };
   });
 }
+var fromSide = (p) => p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
 var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
 var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
 var fmt = (n3) => String(Math.round(n3 * 10) / 10).replace(".", ",");
@@ -74703,12 +74713,11 @@ async function buildWorkshopAssemblyPdf(input) {
   const balloons = [];
   for (const r of rows) {
     const p = boards.find((b) => b.id === r.panelIds[0]);
-    const fromSide = p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
-    const [x, y2, bw, bh] = (fromSide ? side : front)(boardBox(p));
-    balloons.push({ x: x + bw / 2, y: y2 + bh / 2, n: r.position, fromSide });
+    const [x, y2, bw, bh] = (fromSide(p) ? side : front)(boardBox(p));
+    balloons.push({ x: x + bw / 2, y: y2 + bh / 2, n: r.position, fromSide: fromSide(p) });
   }
   const place = (list, edgeX) => {
-    list.sort((a, b) => b.y - a.y);
+    list.sort((a, b) => a.n - b.n);
     let last = Infinity;
     for (const b of list) {
       const ly = Math.min(b.y, last - 14);

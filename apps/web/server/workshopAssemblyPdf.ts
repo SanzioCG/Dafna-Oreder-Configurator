@@ -115,15 +115,30 @@ export interface DrawingRow {
   panelIds: string[];
 }
 
-/** the panel specification: one position per identical part, by material, large boards first */
+/** the panel specification: one position per identical part, numbered down the drawing */
 export function drawingRows(result: GenerateResult): DrawingRow[] {
   const byId = new Map(result.panels.map((p) => [p.id, p]));
-  const parts = assemblyParts(result).sort(
-    (a, b) =>
-      a.material.localeCompare(b.material) ||
-      b.lengthMm * b.widthMm - a.lengthMm * a.widthMm ||
-      a.role.localeCompare(b.role),
-  );
+  // founder 2026-12-17: the numbers run in order down the drawing (1, 2, 3…): the parts pointed
+  // at on the front view from the top down, then those on the side view
+  const place = (part: AssemblyPart) => {
+    const p = byId.get(part.panelIds[0]!)!;
+    const b = boardBox(p);
+    return {
+      side: fromSide(p) ? 1 : 0,
+      y: (b.min[1] + b.max[1]) / 2,
+      x: (b.min[0] + b.max[0]) / 2,
+    };
+  };
+  const parts = assemblyParts(result)
+    .map((part) => ({ part, at: place(part) }))
+    .sort(
+      (a, b) =>
+        a.at.side - b.at.side ||
+        b.at.y - a.at.y ||
+        a.at.x - b.at.x ||
+        a.part.role.localeCompare(b.part.role),
+    )
+    .map((e) => e.part);
   return parts.map((part: AssemblyPart, i) => {
     const first = byId.get(part.panelIds[0]!)!;
     return {
@@ -138,6 +153,10 @@ export function drawingRows(result: GenerateResult): DrawingRow[] {
     };
   });
 }
+
+/** the back and the drawer boxes are pointed at on the side view (on the front they are hidden) */
+const fromSide = (p: Panel) =>
+  p.role === 'back' || (p.role.startsWith('drawer_') && p.role !== 'drawer_front');
 
 const THIN = rgb(0.25, 0.27, 0.3);
 const LIGHT = rgb(0.6, 0.62, 0.66);
@@ -256,13 +275,11 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   const balloons: { x: number; y: number; n: number; fromSide: boolean }[] = [];
   for (const r of rows) {
     const p = boards.find((b) => b.id === r.panelIds[0])!;
-    const fromSide =
-      p.role === 'back' || (p.role.startsWith('drawer_') && p.role !== 'drawer_front');
-    const [x, y, bw, bh] = (fromSide ? side : front)(boardBox(p));
-    balloons.push({ x: x + bw / 2, y: y + bh / 2, n: r.position, fromSide });
+    const [x, y, bw, bh] = (fromSide(p) ? side : front)(boardBox(p));
+    balloons.push({ x: x + bw / 2, y: y + bh / 2, n: r.position, fromSide: fromSide(p) });
   }
   const place = (list: typeof balloons, edgeX: number) => {
-    list.sort((a, b) => b.y - a.y);
+    list.sort((a, b) => a.n - b.n);
     let last = Infinity;
     for (const b of list) {
       const ly = Math.min(b.y, last - 14);
