@@ -59400,6 +59400,16 @@ function rowToVisit(row) {
     rank: rankOf(cell(17).split(/\s+/).filter(isStepScreen))
   };
 }
+function parseFilter(params) {
+  const out = {};
+  const channel = params.get("channel");
+  if (channel === "site" || channel === "kiosk") out.channel = channel;
+  const device = params.get("device");
+  if (device === "mobile" || device === "tablet" || device === "desktop") out.device = device;
+  const product = params.get("product");
+  if (product && (product === "\u2014" || SAFE.test(product))) out.product = product;
+  return out;
+}
 function median(xs) {
   if (xs.length === 0) return 0;
   const s = [...xs].sort((a, b) => a - b);
@@ -59407,15 +59417,27 @@ function median(xs) {
   return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
 }
 var tashkentDay = (d) => new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 10);
-function summarize(rows, since, until) {
+var tashkentHour = (d) => new Date(d.getTime() + 5 * 36e5).getUTCHours();
+function summarize(rows, since, until, filter = {}) {
   const latest = /* @__PURE__ */ new Map();
+  const first = /* @__PURE__ */ new Map();
   for (const row of rows) {
     const v = rowToVisit(row);
     if (!v || v.at < since || v.at > until) continue;
     const had = latest.get(v.sid);
     if (!had || v.seq > had.seq) latest.set(v.sid, v);
+    const start = first.get(v.sid);
+    if (!start || v.at < start) first.set(v.sid, v.at);
   }
-  const visits = [...latest.values()];
+  const visits = [...latest.values()].filter(
+    (v) => (!filter.channel || v.channel === filter.channel) && (!filter.device || v.device === filter.device) && (!filter.product || (v.product || "\u2014") === filter.product)
+  );
+  const hours = Array.from({ length: 24 }, (_, hour) => ({ hour, visits: 0, submitted: 0 }));
+  for (const v of visits) {
+    const h = hours[tashkentHour(first.get(v.sid) ?? v.at)];
+    h.visits += 1;
+    if (v.done) h.submitted += 1;
+  }
   const tally = (key) => {
     const out = {};
     for (const v of visits) {
@@ -59466,7 +59488,9 @@ function summarize(rows, since, until) {
     byChannel: tally((v) => v.channel),
     byDevice: tally((v) => v.device),
     byProduct: Object.entries(products).map(([product, t]) => ({ product, ...t })).sort((a, b) => b.visits - a.visits),
-    days: Object.entries(days).map(([day, t]) => ({ day, ...t })).sort((a, b) => a.day.localeCompare(b.day))
+    days: Object.entries(days).map(([day, t]) => ({ day, ...t })).sort((a, b) => a.day.localeCompare(b.day)),
+    byHour: hours,
+    filter
   };
 }
 var GoogleSheetsStatsStore = class {
@@ -59517,15 +59541,13 @@ async function handleStats(req, deps2) {
     const user = await deps2.auth(req);
     if (!user) return json(401, { error: { code: "unauthorized" } });
     if (isOperator(user)) return json(403, { error: { code: "forbidden" } });
-    const days = Math.max(
-      1,
-      Math.min(MAX_DAYS, Number(new URL(req.url).searchParams.get("days")) || 30)
-    );
+    const params = new URL(req.url).searchParams;
+    const days = Math.max(1, Math.min(MAX_DAYS, Number(params.get("days")) || 30));
     const until = deps2.now();
     const since = new Date(until.getTime() - days * 24 * 36e5);
     try {
       const rows = await deps2.store.read();
-      return json(200, summarize(rows, since, until));
+      return json(200, summarize(rows, since, until, parseFilter(params)));
     } catch (e) {
       deps2.log?.("stats_read_failed", { message: e.message });
       return json(502, { error: { code: "storage_failed" } });
