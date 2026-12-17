@@ -33,6 +33,7 @@ import {
   deleteOrder,
   tashkentDay,
   updateOrder,
+  workshopAssemblyPath,
   workshopPdfPath,
   type OrderRow,
   type Person,
@@ -802,6 +803,17 @@ function OrderDrawer({
           >
             <FileText className="mgr-icon" aria-hidden />
             Sex uchun chizma (PDF)
+          </a>
+          {/* ADR-035: the masters' drawing: views, positions, specification */}
+          <a
+            className="btn btn-secondary"
+            href={workshopAssemblyPath(order)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="order-workshop-assembly"
+          >
+            <FileText className="mgr-icon" aria-hidden />
+            Ustalar uchun chizma (PDF)
           </a>
           {order.pdfPath && (
             <a

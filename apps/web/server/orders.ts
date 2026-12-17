@@ -12,6 +12,7 @@ import {
 import { assemblyPath } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
 import { buildOrderPdf, orderPdfInput } from './orderPdf';
+import { buildWorkshopAssemblyPdf, workshopAssemblyInput } from './workshopAssemblyPdf';
 import type { AuthOf } from './prices';
 import { isOperator, seesMoney, type Assignee, type StaffUser } from './staffAuth';
 import {
@@ -51,6 +52,7 @@ import {
  *   {edit: {values, quantity, preview: true}} -> {preview}: the new price and size, nothing written
  *   POST {ref, id, revert: true}             -> {order}: back to what the customer sent
  *   GET  /api/orders?pdf=<ID>                -> the order PDF the workshop would get now
+ *   GET  /api/orders?assembly=<ID>           -> ADR-035: the workshop's assembly card (PDF)
  *
  * ADR-037 (founder 2026-12-17, "faqat adminda"): POST {ref, id, delete: true} -> {deleted: id}
  * removes the application's row from the sheet - only the admin role (old test orders).
@@ -78,11 +80,18 @@ export interface OrdersDeps {
   now?: () => Date;
   /** ADR-026 update: the workshop's order PDF (null = cannot be built); default: buildOrderPdf */
   orderPdf?: (lead: StoredLead) => Promise<Uint8Array | null>;
+  /** ADR-035: the assemblers' card (null = cannot be built); default: buildWorkshopAssemblyPdf */
+  assemblyPdf?: (lead: StoredLead) => Promise<Uint8Array | null>;
 }
 
 const defaultOrderPdf = async (lead: StoredLead) => {
   const input = orderPdfInput(lead);
   return input ? buildOrderPdf(input) : null;
+};
+
+const defaultAssemblyPdf = async (lead: StoredLead) => {
+  const input = workshopAssemblyInput(lead);
+  return input ? buildWorkshopAssemblyPdf(input) : null;
 };
 
 /** ADR-026 update: the choices the office may change (only a collection model's application) */
@@ -263,8 +272,12 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   const operator = isOperator(user);
 
   if (req.method === 'GET') {
-    const pdfId = new URL(req.url).searchParams.get('pdf');
-    if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps);
+    const query = new URL(req.url).searchParams;
+    const pdfId = query.get('pdf');
+    if (pdfId !== null) return orderPdfResponse(pdfId, 'order', deps);
+    // ADR-035: the assemblers' card, for everyone who works the applications
+    const assemblyId = query.get('assembly');
+    if (assemblyId !== null) return orderPdfResponse(assemblyId, 'assembly', deps);
     const rows = (await deps.store.listAll()).filter((r) => r.id);
     // newest first
     const orders = rows
@@ -522,24 +535,26 @@ async function revertProduct(
  */
 async function orderPdfResponse(
   id: string,
-  user: { login: string; name: string },
-  operator: boolean,
+  which: 'order' | 'assembly',
   deps: OrdersDeps,
 ): Promise<Response> {
   const row = id ? await deps.store.findById(id) : null;
   if (!row) return json(404, { error: { code: 'not_found' } });
   let pdf: Uint8Array | null = null;
   try {
-    pdf = await (deps.orderPdf ?? defaultOrderPdf)(row);
+    pdf =
+      which === 'order'
+        ? await (deps.orderPdf ?? defaultOrderPdf)(row)
+        : await (deps.assemblyPdf ?? defaultAssemblyPdf)(row);
   } catch (e) {
-    deps.log?.('order_pdf_failed', { id: row.id, message: (e as Error).message });
+    deps.log?.(`${which}_pdf_failed`, { id: row.id, message: (e as Error).message });
   }
   if (!pdf) return json(422, { error: { code: 'pdf_failed' } });
   return new Response(pdf as BodyInit, {
     status: 200,
     headers: {
       'content-type': 'application/pdf',
-      'content-disposition': `inline; filename="Dafna-${row.id}.pdf"`,
+      'content-disposition': `inline; filename="Dafna-${row.id}${which === 'assembly' ? '-chizma' : ''}.pdf"`,
       'cache-control': 'no-store',
     },
   });

@@ -1,6 +1,7 @@
 import { linkSecretFrom } from './assemblyLink';
 import { giblabForLead } from './giblab';
 import { buildOrderPdf, orderPdfInput } from './orderPdf';
+import { buildWorkshopAssemblyPdf, workshopAssemblyInput } from './workshopAssemblyPdf';
 import { CachedCatalog, GoogleSheetsCatalogStore } from './catalog';
 import { GoogleSheetsPriceStore } from './priceSheet';
 import { CachedPrices, savedPricesOnly, tashkentMinute, type PriceSource } from './prices';
@@ -117,6 +118,11 @@ export function notifierFromEnv(env: Env): TelegramNotifier {
       return input ? buildOrderPdf(input) : null;
     },
     giblab: async (lead) => giblabForLead(lead),
+    // ADR-035: the assemblers' card goes with the order PDF and the GibLab file
+    assemblyPdf: async (lead) => {
+      const input = workshopAssemblyInput(lead);
+      return input ? buildWorkshopAssemblyPdf(input) : null;
+    },
     // founder 2026-12-03: optional; without it the workshop's files go to the sales chat
     workshopChatId: env.TELEGRAM_WORKSHOP_CHAT_ID || undefined,
   });
