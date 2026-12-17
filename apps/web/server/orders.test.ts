@@ -68,7 +68,8 @@ describe('D-47 "Buyurtmalar": the applications for signed-in staff', () => {
     const r = await handleOrders(req('GET'), deps);
     const body = (await r.json()) as { orders: OrderRow[]; sheetUrl: string };
     expect(body.orders.map((o) => o.id)).toEqual(['DFN-2', 'DFN-1']);
-    expect(body.sheetUrl).toBe('https://docs.google.com/x');
+    // ADR-037 update: a manager gets no link to the sheet
+    expect(body.sheetUrl).toBeNull();
     // the customer's assembly PDF, signed like the QR code's link
     expect(body.orders[0]!.pdfPath).toMatch(/^\/api\/assembly\?id=DFN-2&t=/);
     expect(JSON.stringify(body)).not.toContain('engine params');
@@ -228,8 +229,31 @@ describe('D-54 roles: the office gives applications to operators', () => {
         ['DFN-1', 'aziz'],
       ]);
       expect(body.people).toEqual(people);
-      expect(body.sheetUrl).toBe('https://docs.google.com/x');
+      // ADR-037 update: the sheet's link only for the admin
+      expect(body.sheetUrl).toBe(key === 'adm' ? 'https://docs.google.com/x' : null);
     }
+  });
+
+  it('ADR-037: only the admin deletes an application; the rows below move up', async () => {
+    const { store, deps } = await roles();
+    await store.append(lead('DFN-3', '2026-11-26 09:30:00'));
+    const del = (key: string, ref: number, id: string) =>
+      handleOrders(req('POST', { ref, id, delete: true }, key), deps);
+    for (const key of ['man', 'ast', 'op1']) {
+      const r = await del(key, 3, 'DFN-2');
+      expect(r.status).toBe(403);
+      expect(await r.json()).toEqual({ error: { code: 'forbidden_delete' } });
+    }
+    expect(store.rows.map((r) => r.id)).toEqual(['DFN-1', 'DFN-2', 'DFN-3']);
+    // a row that is no longer this application is never deleted
+    expect((await del('adm', 3, 'DFN-1')).status).toBe(409);
+    const ok = await del('adm', 3, 'DFN-2');
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ deleted: 'DFN-2' });
+    expect(store.rows.map((r) => [r.id, r.ref])).toEqual([
+      ['DFN-1', 2],
+      ['DFN-3', 3],
+    ]);
   });
 
   it('ADR-031: the price of an application only for the admin and managers', async () => {

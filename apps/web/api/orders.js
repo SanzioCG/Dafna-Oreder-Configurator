@@ -76466,6 +76466,8 @@ var GoogleSheetsStore = class {
   now;
   token = null;
   schemaChecked = false;
+  /** the numeric id of the tab "Arizalar" (deleting a row needs it), known after ensureSchema */
+  tabId;
   async accessToken() {
     const nowSec = Math.floor(this.now().getTime() / 1e3);
     if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
@@ -76618,6 +76620,27 @@ var GoogleSheetsStore = class {
       body: { valueInputOption: "RAW", data }
     });
   }
+  /**
+   * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
+   * Google Sheets' version history still holds it.
+   */
+  async deleteRow(ref) {
+    if (!Number.isInteger(ref) || ref < 2) throw new Error("sheets delete: bad row");
+    await this.ready();
+    if (this.tabId === void 0) throw new Error("sheets: tab not available");
+    await this.api(":batchUpdate", {
+      method: "POST",
+      body: {
+        requests: [
+          {
+            deleteDimension: {
+              range: { sheetId: this.tabId, dimension: "ROWS", startIndex: ref - 1, endIndex: ref }
+            }
+          }
+        ]
+      }
+    });
+  }
   async listForRetry() {
     const now = this.now().getTime();
     return (await this.rows()).filter((r2) => {
@@ -76651,6 +76674,7 @@ var GoogleSheetsStore = class {
       created = true;
     }
     if (tab === void 0) throw new Error("sheets: tab not available");
+    this.tabId = tab;
     if (columnCount !== void 0 && columnCount < COLUMNS.length) {
       await this.api(":batchUpdate", {
         method: "POST",
@@ -77981,7 +78005,7 @@ async function handleOrders(req, deps2) {
     if (assemblyId !== null) return orderPdfResponse(assemblyId, "assembly", deps2);
     const rows = (await deps2.store.listAll()).filter((r2) => r2.id);
     const orders = rows.map(rowOf(user, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const sheetUrl = seesMoney(user) ? deps2.sheetUrl : null;
+    const sheetUrl = user.role === "admin" ? deps2.sheetUrl : null;
     if (operator) return json(200, { orders, sheetUrl, people: [] });
     return json(200, { orders, sheetUrl, people: await deps2.people?.() ?? [] });
   }
@@ -77999,6 +78023,7 @@ async function handleOrders(req, deps2) {
     return json(400, { error: { code: "invalid_request" } });
   if (body.edit !== void 0) return editProduct(ref, body.id, body.edit, user, operator, deps2);
   if (body.revert === true) return revertProduct(ref, body.id, user, operator, deps2);
+  if (body.delete === true) return deleteOrder(ref, body.id, user, deps2);
   const status = body.status === void 0 ? void 0 : String(body.status);
   if (status !== void 0 && !LEAD_STATUSES.includes(status))
     return json(400, { error: { code: "invalid_status" } });
@@ -78123,6 +78148,14 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   };
   await deps2.store.updateApplication(ref, patch);
   return json(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch }) });
+}
+async function deleteOrder(ref, id, user, deps2) {
+  if (user.role !== "admin") return json(403, { error: { code: "forbidden_delete" } });
+  const row = await deps2.store.findByRef(ref);
+  if (!row || row.id !== id) return json(409, { error: { code: "row_moved" } });
+  await deps2.store.deleteRow(ref);
+  deps2.log?.("order_deleted", { id, by: user.login });
+  return json(200, { deleted: id });
 }
 async function revertProduct(ref, id, user, operator, deps2) {
   const row = await deps2.store.findByRef(ref);

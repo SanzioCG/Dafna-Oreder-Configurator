@@ -53,6 +53,9 @@ import {
  *   POST {ref, id, revert: true}             -> {order}: back to what the customer sent
  *   GET  /api/orders?pdf=<ID>                -> the order PDF the workshop would get now
  *   GET  /api/orders?assembly=<ID>           -> ADR-035: the workshop's assembly card (PDF)
+ *
+ * ADR-037 (founder 2026-12-17, "faqat adminda"): POST {ref, id, delete: true} -> {deleted: id}
+ * removes the application's row from the sheet - only the admin role (old test orders).
  */
 export interface OrdersDeps {
   store: LeadStore;
@@ -280,8 +283,9 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     const orders = rows
       .map(rowOf(user, deps.linkSecret))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    // ADR-031: the sheet holds the prices: no link for those who see no money
-    const sheetUrl = seesMoney(user) ? deps.sheetUrl : null;
+    // ADR-037 update (founder 2026-12-17): the sheet's link only for the admin - from the sheet
+    // anyone could change or delete rows by hand
+    const sheetUrl = user.role === 'admin' ? deps.sheetUrl : null;
     if (operator) return json(200, { orders, sheetUrl, people: [] });
     return json(200, { orders, sheetUrl, people: (await deps.people?.()) ?? [] });
   }
@@ -295,6 +299,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     assignee?: unknown;
     edit?: unknown;
     revert?: unknown;
+    delete?: unknown;
   };
   try {
     const t = await req.text();
@@ -308,6 +313,7 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     return json(400, { error: { code: 'invalid_request' } });
   if (body.edit !== undefined) return editProduct(ref, body.id, body.edit, user, operator, deps);
   if (body.revert === true) return revertProduct(ref, body.id, user, operator, deps);
+  if (body.delete === true) return deleteOrder(ref, body.id, user, deps);
   const status = body.status === undefined ? undefined : String(body.status);
   if (status !== undefined && !(LEAD_STATUSES as readonly string[]).includes(status))
     return json(400, { error: { code: 'invalid_status' } });
@@ -465,6 +471,23 @@ async function editProduct(
   };
   await deps.store.updateApplication(ref, patch);
   return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
+}
+
+/** ADR-037: the admin deletes an application (its sheet row); nobody else may */
+async function deleteOrder(
+  ref: number,
+  id: string,
+  user: StaffUser,
+  deps: OrdersDeps,
+): Promise<Response> {
+  if (user.role !== 'admin') return json(403, { error: { code: 'forbidden_delete' } });
+  // the row must still be this application: a wrong row is never deleted
+  const row = await deps.store.findByRef(ref);
+  if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
+  await deps.store.deleteRow(ref);
+  // the ID and who deleted it, never contact data
+  deps.log?.('order_deleted', { id, by: user.login });
+  return json(200, { deleted: id });
 }
 
 /**

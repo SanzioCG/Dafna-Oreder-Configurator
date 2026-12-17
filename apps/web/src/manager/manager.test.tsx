@@ -40,6 +40,11 @@ const STAFF: Record<
     password: 'dilnoza-pass-1',
     user: { login: 'dilnoza', name: 'Dilnoza', role: 'operator' },
   },
+  // ADR-037: the admin (deletes applications)
+  sardor: {
+    password: 'sardor-pass-1',
+    user: { login: 'sardor', name: 'Sardor', role: 'admin' },
+  },
   // ADR-031: a manager without money
   nodira: {
     password: 'nodira-pass-1',
@@ -153,6 +158,16 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
           });
           return new Response(JSON.stringify({ order: o }));
         }
+        // ADR-037: the row goes, the rows below move up (only the admin)
+        if ((b as unknown as { delete?: boolean }).delete) {
+          if (me.role !== 'admin')
+            return new Response(JSON.stringify({ error: { code: 'forbidden_delete' } }), {
+              status: 403,
+            });
+          orders.splice(orders.indexOf(o), 1);
+          for (const x of orders) if (x.ref > o.ref) x.ref -= 1;
+          return new Response(JSON.stringify({ deleted: o.id }));
+        }
         if ((b as unknown as { revert?: boolean }).revert && o.original) {
           Object.assign(o, {
             choice: { ...o.choice!, values: { ...o.choice!.values, width: 720 } },
@@ -185,8 +200,13 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
             people: [],
           }),
         );
+      // ADR-037 update: the sheet's link only for the admin
       return new Response(
-        JSON.stringify({ orders, sheetUrl: 'https://docs.google.com/x', people: PEOPLE }),
+        JSON.stringify({
+          orders,
+          sheetUrl: me.role === 'admin' ? 'https://docs.google.com/x' : null,
+          people: PEOPLE,
+        }),
       );
     }
     const body = init.body
@@ -631,9 +651,8 @@ describe('D-47 "Bosh sahifa" and "Buyurtmalar"', () => {
     await screen.findByTestId('orders-row-DFN-251101-BBBB');
     expect(screen.getByTestId('orders-tab-all').textContent).toBe('Hammasi2');
     expect(screen.getByTestId('orders-tab-2').textContent).toBe('Tasdiqlandi1');
-    expect(screen.getByTestId('orders-sheet').getAttribute('href')).toBe(
-      'https://docs.google.com/x',
-    );
+    // ADR-037 update: a manager has no link to the sheet
+    expect(screen.queryByTestId('orders-sheet')).toBeNull();
     fireEvent.click(screen.getByTestId('orders-tab-2'));
     expect(screen.queryByTestId('orders-row-DFN-251125-AAAA')).toBeNull();
     fireEvent.click(screen.getByTestId('orders-tab-all'));
@@ -792,6 +811,38 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     expect(screen.getByTestId('order-drawer').textContent).toContain("Narx1 438 000 so'm");
     const post = api.calls.filter((c) => c.method === 'POST').at(-1)!;
     expect(post.body).toEqual({ ref: 3, id: 'DFN-251125-AAAA', revert: true });
+  });
+
+  it('ADR-037: only the admin deletes an application, after one more question', async () => {
+    await open('DFN-251125-AAAA');
+    // a manager: no delete
+    expect(screen.queryByTestId('order-delete-open')).toBeNull();
+  });
+
+  it('ADR-037: the admin deletes a test application; the list is loaded again', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('sardor-pass-1', 'sardor');
+    fireEvent.click(await screen.findByTestId('mgr-tab-orders'));
+    fireEvent.click(await screen.findByTestId('orders-row-DFN-251125-AAAA'));
+    // the admin alone opens the Google Sheet
+    expect(screen.getByTestId('orders-sheet').getAttribute('href')).toBe(
+      'https://docs.google.com/x',
+    );
+    fireEvent.click(screen.getByTestId('order-delete-open'));
+    expect(screen.getByTestId('order-delete').textContent).toContain('DFN-251125-AAAA');
+    // nothing is sent before the second click
+    expect(api.calls.some((c) => c.method === 'POST' && c.url === '/api/orders')).toBe(false);
+    fireEvent.click(screen.getByTestId('order-delete-confirm'));
+    await waitFor(() => expect(screen.queryByTestId('order-drawer')).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId('orders-row-DFN-251125-AAAA')).toBeNull());
+    expect(screen.getByTestId('orders-row-DFN-251101-BBBB')).toBeTruthy();
+    const post = api.calls.filter((c) => c.method === 'POST' && c.url === '/api/orders').at(-1)!;
+    expect(post.body).toEqual({ ref: 3, id: 'DFN-251125-AAAA', delete: true });
   });
 
   it("the workshop's PDF can be opened before the hand-off", async () => {
