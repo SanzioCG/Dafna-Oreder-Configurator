@@ -152,6 +152,8 @@ export interface LeadStore {
   ): Promise<void>;
   /** ADR-026 update: the office changed the product (size, decor, count) agreed on the phone */
   updateApplication(ref: number, patch: ApplicationPatch): Promise<void>;
+  /** ADR-037: the admin deletes an application (test orders): the row goes, the ones below move up */
+  deleteRow(ref: number): Promise<void>;
 }
 
 export interface Notifier {

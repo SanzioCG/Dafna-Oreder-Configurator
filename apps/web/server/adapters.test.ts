@@ -349,6 +349,20 @@ describe('Google Sheets store', () => {
     expect(f.calls.some((c) => c.method === 'PUT')).toBe(false);
   });
 
+  it('ADR-037: deleting an application removes its whole row of the "Arizalar" tab', async () => {
+    const f = sheet();
+    const store = new GoogleSheetsStore({ sheetId: 'S1', account, fetch: f.impl });
+    await store.deleteRow(5);
+    const del = f.calls
+      .filter((c) => c.url.endsWith(':batchUpdate'))
+      .flatMap((c) => (c.body as { requests: SheetRequest[] }).requests)
+      .find((r) => (r as { deleteDimension?: unknown }).deleteDimension);
+    expect(del).toEqual({
+      deleteDimension: { range: { sheetId: 7, dimension: 'ROWS', startIndex: 4, endIndex: 5 } },
+    });
+    await expect(store.deleteRow(1)).rejects.toThrow();
+  });
+
   it('setup: header, frozen row, "Holat" dropdown with the 5 statuses, hidden technical columns', async () => {
     const f = sheet([], []);
     const store = new GoogleSheetsStore({ sheetId: 'S1', account, fetch: f.impl });

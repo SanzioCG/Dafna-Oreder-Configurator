@@ -232,6 +232,28 @@ describe('D-54 roles: the office gives applications to operators', () => {
     }
   });
 
+  it('ADR-037: only the admin deletes an application; the rows below move up', async () => {
+    const { store, deps } = await roles();
+    await store.append(lead('DFN-3', '2026-11-26 09:30:00'));
+    const del = (key: string, ref: number, id: string) =>
+      handleOrders(req('POST', { ref, id, delete: true }, key), deps);
+    for (const key of ['man', 'ast', 'op1']) {
+      const r = await del(key, 3, 'DFN-2');
+      expect(r.status).toBe(403);
+      expect(await r.json()).toEqual({ error: { code: 'forbidden_delete' } });
+    }
+    expect(store.rows.map((r) => r.id)).toEqual(['DFN-1', 'DFN-2', 'DFN-3']);
+    // a row that is no longer this application is never deleted
+    expect((await del('adm', 3, 'DFN-1')).status).toBe(409);
+    const ok = await del('adm', 3, 'DFN-2');
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ deleted: 'DFN-2' });
+    expect(store.rows.map((r) => [r.id, r.ref])).toEqual([
+      ['DFN-1', 2],
+      ['DFN-3', 3],
+    ]);
+  });
+
   it('ADR-031: the price of an application only for the admin and managers', async () => {
     const { deps } = await roles();
     for (const key of ['adm', 'man'])
