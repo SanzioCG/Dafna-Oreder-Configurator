@@ -68,7 +68,8 @@ describe('D-47 "Buyurtmalar": the applications for signed-in staff', () => {
     const r = await handleOrders(req('GET'), deps);
     const body = (await r.json()) as { orders: OrderRow[]; sheetUrl: string };
     expect(body.orders.map((o) => o.id)).toEqual(['DFN-2', 'DFN-1']);
-    expect(body.sheetUrl).toBe('https://docs.google.com/x');
+    // ADR-037 update: a manager gets no link to the sheet
+    expect(body.sheetUrl).toBeNull();
     // the customer's assembly PDF, signed like the QR code's link
     expect(body.orders[0]!.pdfPath).toMatch(/^\/api\/assembly\?id=DFN-2&t=/);
     expect(JSON.stringify(body)).not.toContain('engine params');
@@ -228,7 +229,8 @@ describe('D-54 roles: the office gives applications to operators', () => {
         ['DFN-1', 'aziz'],
       ]);
       expect(body.people).toEqual(people);
-      expect(body.sheetUrl).toBe('https://docs.google.com/x');
+      // ADR-037 update: the sheet's link only for the admin
+      expect(body.sheetUrl).toBe(key === 'adm' ? 'https://docs.google.com/x' : null);
     }
   });
 

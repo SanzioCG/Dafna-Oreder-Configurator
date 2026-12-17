@@ -270,8 +270,9 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     const orders = rows
       .map(rowOf(user, deps.linkSecret))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    // ADR-031: the sheet holds the prices: no link for those who see no money
-    const sheetUrl = seesMoney(user) ? deps.sheetUrl : null;
+    // ADR-037 update (founder 2026-12-17): the sheet's link only for the admin - from the sheet
+    // anyone could change or delete rows by hand
+    const sheetUrl = user.role === 'admin' ? deps.sheetUrl : null;
     if (operator) return json(200, { orders, sheetUrl, people: [] });
     return json(200, { orders, sheetUrl, people: (await deps.people?.()) ?? [] });
   }

@@ -76568,7 +76568,7 @@ async function handleOrders(req, deps2) {
     if (pdfId !== null) return orderPdfResponse(pdfId, user, operator, deps2);
     const rows = (await deps2.store.listAll()).filter((r) => r.id);
     const orders = rows.map(rowOf(user, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const sheetUrl = seesMoney(user) ? deps2.sheetUrl : null;
+    const sheetUrl = user.role === "admin" ? deps2.sheetUrl : null;
     if (operator) return json(200, { orders, sheetUrl, people: [] });
     return json(200, { orders, sheetUrl, people: await deps2.people?.() ?? [] });
   }

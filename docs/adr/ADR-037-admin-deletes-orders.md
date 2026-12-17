@@ -32,3 +32,11 @@ row_moved` and nothing is deleted: a wrong row is never removed.
   brought back by hand from the Google Sheet's version history (File -> Version history).
 - Funnel statistics (ADR-032, the "Statistika" sheet) are separate and do not change.
 - `LeadStore` gains `deleteRow(ref)` (sheet and in-memory store).
+
+## Update (2026-12-17): the Google Sheet's link only for the admin
+
+The founder: "google shietga otish imkonini qoldirish kerakmas admindan boshqa, bu xavfli".
+`GET /api/orders` gives `sheetUrl` to the admin role only (before: admin and managers, ADR-031),
+so "Google Sheetda ochish" is shown to the admin alone. In the sheet anyone could change or
+delete rows by hand. This hides the link only: who may open the sheet itself is set by the
+sheet's sharing in Google Drive.

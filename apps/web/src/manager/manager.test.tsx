@@ -200,8 +200,13 @@ function fakeManagerApi(initial: { list: unknown; updatedAt: string } | null = n
             people: [],
           }),
         );
+      // ADR-037 update: the sheet's link only for the admin
       return new Response(
-        JSON.stringify({ orders, sheetUrl: 'https://docs.google.com/x', people: PEOPLE }),
+        JSON.stringify({
+          orders,
+          sheetUrl: me.role === 'admin' ? 'https://docs.google.com/x' : null,
+          people: PEOPLE,
+        }),
       );
     }
     const body = init.body
@@ -646,9 +651,8 @@ describe('D-47 "Bosh sahifa" and "Buyurtmalar"', () => {
     await screen.findByTestId('orders-row-DFN-251101-BBBB');
     expect(screen.getByTestId('orders-tab-all').textContent).toBe('Hammasi2');
     expect(screen.getByTestId('orders-tab-2').textContent).toBe('Tasdiqlandi1');
-    expect(screen.getByTestId('orders-sheet').getAttribute('href')).toBe(
-      'https://docs.google.com/x',
-    );
+    // ADR-037 update: a manager has no link to the sheet
+    expect(screen.queryByTestId('orders-sheet')).toBeNull();
     fireEvent.click(screen.getByTestId('orders-tab-2'));
     expect(screen.queryByTestId('orders-row-DFN-251125-AAAA')).toBeNull();
     fireEvent.click(screen.getByTestId('orders-tab-all'));
@@ -825,6 +829,10 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     await login('sardor-pass-1', 'sardor');
     fireEvent.click(await screen.findByTestId('mgr-tab-orders'));
     fireEvent.click(await screen.findByTestId('orders-row-DFN-251125-AAAA'));
+    // the admin alone opens the Google Sheet
+    expect(screen.getByTestId('orders-sheet').getAttribute('href')).toBe(
+      'https://docs.google.com/x',
+    );
     fireEvent.click(screen.getByTestId('order-delete-open'));
     expect(screen.getByTestId('order-delete').textContent).toContain('DFN-251125-AAAA');
     // nothing is sent before the second click
