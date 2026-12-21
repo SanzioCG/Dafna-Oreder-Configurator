@@ -1,0 +1,16 @@
+{
+  "note": "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet).",
+  "family": "CYBER",
+  "dir": "packages/engine/templates/bazis",
+  "fromVersion": "v1",
+  "templateVersion": "2.0.0",
+  "generator": "bazis-param-v5",
+  "decors": ["ldsp_white_ufa_0100_16"],
+  "models": {
+    "cyber-office": { "x": [], "y": [], "z": [] },
+    "cyber-office-small": { "x": [], "y": [], "z": [] },
+    "cyber-wardrobe": { "x": [], "y": [], "z": [] },
+    "cyber-wardrobe-small": { "x": [], "y": [], "z": [] },
+    "cyber-combined": { "x": [], "y": [], "z": [] }
+  }
+}

@@ -30,6 +30,8 @@ def int_param(key, label, values, drawn, lo, hi, step):
     default = drawn if drawn in values else min(values, key=lambda v: (abs(v - drawn), v))
     if not (lo <= min(values) and max(values) <= hi and lo <= default <= hi):
         sys.exit(f'{key}: {values} / {default} outside {lo}..{hi}')
+    # CYBER (2026-12-21): only the drawn size is offered - nothing computed, nothing to confirm
+    only_drawn = values == [drawn] and lo == hi == drawn
     return {
         'key': key,
         'type': 'int',
@@ -42,8 +44,8 @@ def int_param(key, label, values, drawn, lo, hi, step):
         'labelKey': label,
         'uiStep': 'size',
         'customerVisible': True,
-        'unconfirmed': True,
-        'note': NOTE,
+        'unconfirmed': not only_drawn,
+        **({} if only_drawn else {'note': NOTE}),
     }
 
 
