@@ -52,7 +52,8 @@ describe('ADR-025 M-2 start screen: Shkaf / Ofis tumbasi / Stol, then every coll
     expect(document.querySelectorAll('.product-icon')).toHaveLength(3);
     expect(document.querySelectorAll('.model-card')).toHaveLength(0);
     pickProduct('wardrobe');
-    expect(document.querySelectorAll('.model-card')).toHaveLength(4);
+    // MODEST's 4 + CYBER's 5 (2026-12-21)
+    expect(document.querySelectorAll('.model-card')).toHaveLength(9);
     fireEvent.click(screen.getByTestId('start-back'));
     pickProduct('pedestal');
     expect(screen.getByRole('heading', { name: uz['start.title.pedestal'] })).toBeTruthy();

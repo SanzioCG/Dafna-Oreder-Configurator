@@ -58636,9 +58636,9 @@ function blobPutter(token, fetchImpl = fetch) {
   };
 }
 
-// ../../packages/engine/catalog/materials.v1_3.json
-var materials_v1_3_default = {
-  catalogVersion: "1.3.0",
+// ../../packages/engine/catalog/materials.v1_4.json
+var materials_v1_4_default = {
+  catalogVersion: "1.4.0",
   materials: [
     {
       id: "ldsp_white_16",
@@ -59082,13 +59082,39 @@ var materials_v1_3_default = {
       customerVisible: true,
       unconfirmed: true,
       note: "Founder 2026-12-01: a MODEST decor (\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430 4,57 m2 sheet, 16 mm LDSP). Colour approximated; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_white_ufa_0100_16",
+      kind: "ldsp",
+      decorName: "decor.whiteUfa",
+      code: "\u041B\u0414\u0421\u041F \u0431\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439 4.57 \u043A\u0432. \u0423\u0424\u0410 #0100",
+      thicknessMm: 16,
+      colorHex: "#f2f2ef",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_smoky_green_c521_16",
+      kind: "ldsp",
+      decorName: "decor.smokyGreen",
+      code: "\u041B\u0414\u0421\u041F \u0423\u043B\u044C\u0442\u0440\u0430\u0434\u0435\u043A\u043E\u0440 5,796 \u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0417\u0435\u043B\u0435\u043D\u044B\u0439 16\u043C\u043C #C521 SU",
+      thicknessMm: 16,
+      colorHex: "#8c9a8c",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
     }
   ]
 };
 
 // ../../packages/engine/src/catalog.ts
-var materialsV1_3 = materials_v1_3_default;
-var allMaterials = materialsV1_3;
+var materialsV1_4 = materials_v1_4_default;
+var allMaterials = materialsV1_4;
 var materialFallback = null;
 function getMaterial(catalog, id) {
   if (typeof id !== "string") return void 0;
@@ -59784,6 +59810,30 @@ var hardware_v1_default = {
       note: `ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it "\u0440\u0443\u0447\u043A\u0430 \u0440\u0438\u043C" (12, 13: "\u0420\u0443\u0447\u043A\u0430 \u0440\u0438\u043C 160\u043C\u043C" FR014); one handle until the office says otherwise.`
     },
     {
+      id: "push_tipon_fz003",
+      kind: "handle",
+      brand: "",
+      nameKey: "\u0422\u0438\u043F \u043E\u043D, \u043E\u0442\u043A\u0438\u0434\u043D\u043E\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C (FZ003)",
+      model: "\u0422\u0438\u043F \u043E\u043D (\u043E\u0442\u043A\u0438\u0434\u043D\u043E\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C) (FZ003)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "CYBER (2026-12-21): as named in Dafna's CYBER Bazis files; the fronts have no handle and open on a push (tip-on), one per door. Counted with the fronts like a handle. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "push_tipon_hettich",
+      kind: "handle",
+      brand: "Hettich",
+      nameKey: "\u0422\u0438\u043F \u043E\u043D Hettich (1235teg32)",
+      model: "\u0422\u0438\u043F \u043E\u043D Hettich (1235teg32)",
+      softClose: false,
+      unit: "pcs",
+      unconfirmed: true,
+      use: "kiosk",
+      note: "CYBER (2026-12-21): as named in Dafna's CYBER Bazis files; the fronts have no handle and open on a push (tip-on), one per door. Counted with the fronts like a handle. The office links it to its 1C article on the manager page."
+    },
+    {
       id: "hanger_pullout_350",
       kind: "hanger",
       brand: "",
@@ -59981,6 +60031,8 @@ var pricelist_demo_default = {
     foot_bingo_20: 3e3,
     glide_white_5: 1e3,
     handle_rim_160: 15e3,
+    push_tipon_fz003: 25e3,
+    push_tipon_hettich: 45e3,
     hanger_pullout_350: 6e4,
     hanger_pullout_400: 65e3,
     hanger_pullout_450: 7e4,
@@ -60003,7 +60055,7 @@ function hingeCount(heightMm, hw = hardwareV1) {
 }
 
 // ../../packages/engine/src/bazisParam.ts
-var BAZIS_PARAM_GENERATOR = "bazis-param-v4";
+var BAZIS_PARAM_GENERATOR = "bazis-param-v5";
 var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
 function fieldsOf(p) {
   const [rx, ry, rz] = p.rotation;
@@ -60016,6 +60068,7 @@ var scale = 1e3;
 var exact = true;
 var v3 = false;
 var v4 = false;
+var v5 = false;
 var r1 = (v) => Math.round(v * scale) / scale;
 function extent(p, axis) {
   const f = fieldsOf(p);
@@ -60188,6 +60241,17 @@ function layoutDrawers(panels, count) {
   const rest = panels.filter((p) => !DRAWER_ID.test(p.id));
   rest.splice(Math.min(at, rest.length), 0, ...made);
   return rest;
+}
+function bodyBoard(panels, catalog, thicknessMm) {
+  const counts = /* @__PURE__ */ new Map();
+  for (const p of panels) {
+    const m = getMaterial(catalog, p.material);
+    if (m?.kind === "ldsp" && m.thicknessMm === thicknessMm)
+      counts.set(p.material, (counts.get(p.material) ?? 0) + 1);
+  }
+  let best;
+  for (const [id, n3] of counts) if (best === void 0 || n3 > counts.get(best)) best = id;
+  return best;
 }
 var bandFor = (bandId, decor) => {
   const m = /_(\d+(?:_\d+)?)_(\d+)$/.exec(bandId);
@@ -60576,7 +60640,16 @@ function generateParam(template, params, catalog) {
   }
   const decor = getMaterial(catalog, x.decor);
   const kashemir = getMaterial(catalog, KASHEMIR_BOARD)?.decorName;
-  if (decor.decorName !== kashemir) {
+  if (v5) {
+    const body = bodyBoard(x.proto.panels, catalog, decor.thicknessMm);
+    if (body && decor.id !== body)
+      for (const p of panels) {
+        if (p.material !== body) continue;
+        p.material = decor.id;
+        for (const e of Object.values(p.edges))
+          if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
+      }
+  } else if (decor.decorName !== kashemir) {
     for (const p of panels) {
       const m = getMaterial(catalog, p.material);
       if (m?.kind !== "ldsp" || m.thicknessMm !== decor.thicknessMm) continue;
@@ -60614,24 +60687,29 @@ function generateParam(template, params, catalog) {
     ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
   };
 }
-var withScale = (s, rules = false, postInside = false) => (template, params, catalog) => {
-  const was = [scale, exact, v3, v4];
+var withScale = (s, rules = false, postInside = false, twoColour = false) => (template, params, catalog) => {
+  const was = [scale, exact, v3, v4, v5];
   scale = s;
   exact = s !== 10;
   v3 = rules;
   v4 = postInside;
+  v5 = twoColour;
   try {
     return generateParam(template, params, catalog);
   } finally {
-    [scale, exact, v3, v4] = was;
+    [scale, exact, v3, v4, v5] = was;
   }
 };
 registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
 registerGenerator("bazis-param-v2", { validate: validateParam, generate: withScale(1e3) });
 registerGenerator("bazis-param-v3", { validate: validateParam, generate: withScale(1e3, true) });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
+registerGenerator("bazis-param-v4", {
   validate: validateParam,
   generate: withScale(1e3, true, true)
+});
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: validateParam,
+  generate: withScale(1e3, true, true, true)
 });
 
 // ../../packages/engine/src/parts.ts
@@ -62178,6 +62256,9 @@ var uz = {
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
   "decor.kashemir": "Kashemir",
+  // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
+  "decor.whiteUfa": "Oq silliq",
+  "decor.smokyGreen": "Tutunsimon yashil",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"

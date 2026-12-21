@@ -558,6 +558,9 @@ export const ru: Messages = {
   'decor.oakSonoma': 'Дуб Сонома',
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
   'decor.kashemir': 'Кашемир',
+  // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
+  'decor.whiteUfa': 'Белый гладкий',
+  'decor.smokyGreen': 'Дымчатый зелёный',
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',

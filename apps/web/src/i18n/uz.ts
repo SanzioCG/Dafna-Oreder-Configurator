@@ -570,6 +570,9 @@ export const uz = {
   'decor.oakSonoma': 'Дуб Сонома',
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
   'decor.kashemir': 'Kashemir',
+  // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
+  'decor.whiteUfa': 'Oq silliq',
+  'decor.smokyGreen': 'Tutunsimon yashil',
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',

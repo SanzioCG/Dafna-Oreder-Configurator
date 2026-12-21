@@ -14,12 +14,17 @@ interface Fixture {
   expected: unknown;
 }
 
-const FIXTURES = Object.entries(
-  import.meta.glob<Fixture>('./fixtures/applications/modest-*.json', {
+const FIXTURES = Object.entries({
+  ...import.meta.glob<Fixture>('./fixtures/applications/modest-*.json', {
     eager: true,
     import: 'default',
   }),
-).map(([path, f]) => [path.split('/').pop()!, f] as const);
+  // CYBER (2026-12-21)
+  ...import.meta.glob<Fixture>('./fixtures/applications/cyber-*.json', {
+    eager: true,
+    import: 'default',
+  }),
+}).map(([path, f]) => [path.split('/').pop()!, f] as const);
 
 describe('ADR-029: the Bazis models are frozen, version by version', () => {
   it('every released version has a stored application', () => {

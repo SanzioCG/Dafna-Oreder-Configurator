@@ -150,19 +150,27 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     expect(screen.getByRole('heading', { name: uz['start.whatTitle'] })).toBeTruthy();
     expect(document.querySelectorAll('[data-product]')).toHaveLength(3);
     expect([...document.querySelectorAll('.product-card-count')].map((e) => e.textContent)).toEqual(
-      ['4 ta tayyor model', '2 ta tayyor model', '3 ta tayyor model'],
+      // + CYBER's five cabinets (2026-12-21)
+      ['9 ta tayyor model', '2 ta tayyor model', '3 ta tayyor model'],
     );
     fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
     expect(screen.getByRole('heading', { name: 'MODEST kolleksiyasi' })).toBeTruthy();
-    expect(screen.getAllByTestId('model-thumb')).toHaveLength(4);
-    expect([...document.querySelectorAll('.model-name')].map((e) => e.textContent)).toEqual([
+    expect(screen.getByRole('heading', { name: 'CYBER kolleksiyasi' })).toBeTruthy();
+    expect(screen.getAllByTestId('model-thumb')).toHaveLength(9);
+    // MODEST's four (CYBER's five: src/start/products.test.tsx)
+    const modest = '[data-collection="MODEST"] ';
+    expect(
+      [...document.querySelectorAll(`${modest}.model-name`)].map((e) => e.textContent),
+    ).toEqual([
       'Garderob MODEST',
       'Ofis shkafi MODEST',
       'Ofis shkafi MODEST, ochiq tepa',
       'Kombinatsiyalangan shkaf MODEST',
     ]);
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
-    const widths = [...document.querySelectorAll('.model-width')].map((e) => e.textContent!);
+    const widths = [...document.querySelectorAll(`${modest}.model-width`)].map(
+      (e) => e.textContent!,
+    );
     // Figma B7: a range never breaks after "–" nor before its unit
     expect(widths[0]).toBe('50\u2060–\u2060100 × 40\u2060–\u206060 × 150\u2060–\u2060220\u00a0sm');
     expect(widths.map((w) => w.replace(/\u2060/g, '').replace(/\u00a0/g, ' '))).toEqual([
@@ -172,12 +180,9 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
       '50–100 × 40–60 × 150–220 sm',
       '80–100 × 40–60 × 150–220 sm',
     ]);
-    expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
-      "240 xil o'lcham",
-      "240 xil o'lcham",
-      "240 xil o'lcham",
-      "120 xil o'lcham",
-    ]);
+    expect(
+      [...document.querySelectorAll(`${modest}.model-parts`)].map((e) => e.textContent),
+    ).toEqual(["240 xil o'lcham", "240 xil o'lcham", "240 xil o'lcham", "120 xil o'lcham"]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
 
