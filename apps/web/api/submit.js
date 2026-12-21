@@ -76068,6 +76068,8 @@ var ru = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 \u2014 \u0437\u0430\u0442\u0435\u043C \u0435\u0451 \u0440\u0430\u0437\u043C\u0435\u0440 \u0438 \u0446\u0432\u0435\u0442.",
   "start.collection": "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u044F {name}",
+  // founder 2026-12-21: a collection row's count, short
+  "start.modelCount": "\u043C\u043E\u0434\u0435\u043B\u0435\u0439: {count}",
   "start.sizes": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
   "start.sizes.one": "{count} \u0440\u0430\u0437\u043C\u0435\u0440",
   "start.sizes.few": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
@@ -76628,6 +76630,8 @@ var uz = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
+  // founder 2026-12-21: a collection row's count, short
+  "start.modelCount": "{count} ta model",
   "start.sizes": "{count} xil o'lcham",
   // Figma B7: the plural forms (Russian needs them; Uzbek has one)
   "start.sizes.one": "{count} xil o'lcham",

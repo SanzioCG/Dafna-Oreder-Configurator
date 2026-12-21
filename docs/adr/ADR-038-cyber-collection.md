@@ -52,7 +52,7 @@ fronts have no handle: they open on a push (tip-on, `Тип он` FZ003 / Hettic
 Founder: "kolleksiyalar bo'yicha qanday tanlaydigan qilamiz? shkaf tanlaganda", "UX tomondan eng
 sodda ko'rinishda", then (after a dropdown was tried) "dropdown emas, ustiga bosganda turlari
 chiqadi", "menu ko'rinishida". A product with models of more than one collection (now "Shkaf": MODEST
-and CYBER) lists its collections as rows, "MODEST kolleksiyasi · 4 ta tayyor model ⌄", all closed; a
+and CYBER) lists its collections as rows, "MODEST kolleksiyasi 4 ta model ⌄" (one compact line, founder: "joylarni ekonom qil"), all closed; a
 tap opens that collection's models under it and closes the other (one open at a time); a second
 tap closes it. The open row is kept while the customer goes to a model and back; picking a product
 closes them. A product of one collection lists its models at once under its heading, as before.

@@ -182,8 +182,8 @@ describe('founder 2026-12-21: choosing a cabinet by collection (a menu that open
         b.getAttribute('aria-expanded'),
       ]),
     ).toEqual([
-      ['MODEST kolleksiyasi', '4 ta tayyor model', 'false'],
-      ['CYBER kolleksiyasi', '5 ta tayyor model', 'false'],
+      ['MODEST kolleksiyasi', '4 ta model', 'false'],
+      ['CYBER kolleksiyasi', '5 ta model', 'false'],
     ]);
     expect(cards()).toBe(0);
     fireEvent.click(row('CYBER'));

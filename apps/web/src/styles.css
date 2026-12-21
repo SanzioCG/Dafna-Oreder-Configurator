@@ -1153,21 +1153,31 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-/* founder 2026-12-21 (CYBER): a product's collections as rows that open their models */
+/* founder 2026-12-21 (CYBER): a product's collections as rows that open their models - one
+   compact line each ("joylarni ekonom qil"): name, count, chevron */
 .collection-fold {
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+
+.start:has(.collection-fold) {
+  gap: var(--space-2);
+}
+
+.start:has(.collection-fold) .step-intro {
+  margin-bottom: var(--space-2);
 }
 
 .collection-toggle {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-4) var(--space-5);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
   font: inherit;
   text-align: left;
   color: var(--ink);
@@ -1175,18 +1185,17 @@ p {
 }
 
 .collection-toggle-name {
-  font-size: var(--fs-xl);
+  flex: 1;
+  font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
 }
 
 .collection-toggle-count {
-  grid-column: 1;
   font-size: var(--fs-sm);
 }
 
 .collection-chevron {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+  flex: none;
   transition: transform 0.2s ease;
 }
 

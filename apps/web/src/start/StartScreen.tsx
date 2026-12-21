@@ -197,7 +197,7 @@ export function StartScreen({
                   {t('start.collection', { name: family })}
                 </span>
                 <span className="collection-toggle-count muted">
-                  {t('start.models', { count })}
+                  {t('start.modelCount', { count })}
                 </span>
                 <ChevronIcon className="collection-chevron" />
               </button>
