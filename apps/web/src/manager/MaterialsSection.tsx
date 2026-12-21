@@ -652,6 +652,7 @@ function TextureBlock({
   putTexture,
   uploadTexture,
   erp,
+  colorHex,
 }: {
   id: string;
   texture?: MaterialTexture;

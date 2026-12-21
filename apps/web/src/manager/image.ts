@@ -53,7 +53,7 @@ export function darkPhotoWarning(photoLuminance: number | null, colorHex: string
   const pct = Math.round((1 - photoLuminance / target) * 100);
   return (
     `Rasm material rangidan ${pct}% to'qroq: 3D'da deyarli qora ko'rinishi mumkin. ` +
-    "Tekis, soyasiz yoritilgan rasm yuklang yoki material rangini tekshiring."
+    'Tekis, soyasiz yoritilgan rasm yuklang yoki material rangini tekshiring.'
   );
 }
 
