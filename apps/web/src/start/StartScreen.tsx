@@ -63,8 +63,11 @@ export function StartScreen({
   const { t, lang } = useI18n();
   const [own, setOwn] = useState<ProductId | null>(shown ?? null);
   const product = shown !== undefined ? shown : own;
+  /** founder 2026-12-21: the collection the model list shows (null = every collection) */
+  const [family, setFamily] = useState<string | null>(null);
   const setProduct = (p: ProductId | null) => {
     setOwn(p);
+    setFamily(null);
     onProductChange?.(p);
   };
   const units = unitSystemFor(mode);
@@ -136,7 +139,9 @@ export function StartScreen({
     );
 
   const models = modelsOf(product);
-  const collections = [...new Set(models.map((m) => m.bazis!.family))];
+  const all = [...new Set(models.map((m) => m.bazis!.family))];
+  // founder 2026-12-21 (CYBER): "Hammasi · MODEST · CYBER" over the list picks one collection
+  const collections = family && all.includes(family) ? [family] : all;
   // Figma B7 (2026-12-05): every dimension's range, width × depth × height -
   // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
@@ -158,6 +163,31 @@ export function StartScreen({
         <h1>{t(`start.title.${product}`)}</h1>
         <p className="muted">{t('start.hint.collections')}</p>
       </div>
+      {all.length > 1 && (
+        <div
+          className="collection-filter"
+          role="radiogroup"
+          aria-label={t('start.collections')}
+          data-testid="collection-filter"
+        >
+          {[null, ...all].map((f) => {
+            const on = (collections.length > 1 ? null : collections[0]) === f;
+            return (
+              <button
+                key={f ?? 'all'}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                data-family={f ?? 'all'}
+                className={on ? 'segment chip active' : 'segment chip'}
+                onClick={() => setFamily(f)}
+              >
+                {f ?? t('start.allCollections')}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {collections.map((family) => (
         <section className="collection" key={family} data-collection={family}>
           <h2 className="collection-title">{t('start.collection', { name: family })}</h2>

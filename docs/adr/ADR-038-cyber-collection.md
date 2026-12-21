@@ -46,3 +46,11 @@ fronts have no handle: they open on a push (tip-on, `Тип он` FZ003 / Hettic
 
 - The desks, the two shelves and the partition: drawings only, no `.b3d` (founder: later).
 - The designer's start-screen pictures: CYBER's cards are drawn from the geometry for now.
+
+## Update (2026-12-21): choosing a cabinet by collection
+
+Founder: "kolleksiyalar bo'yicha qanday tanlaydigan qilamiz? shkaf tanlaganda". A product with
+models of more than one collection (now "Shkaf": MODEST and CYBER) shows chips over its model list,
+"Hammasi · MODEST · CYBER"; a chip shows that collection's models only, "Hammasi" every one under
+its heading as before. A product of one collection shows no chips; going back to the products
+resets the choice.

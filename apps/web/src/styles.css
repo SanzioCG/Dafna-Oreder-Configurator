@@ -1153,6 +1153,18 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+/* founder 2026-12-21 (CYBER): "Hammasi · MODEST · CYBER" over a product's models */
+.collection-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.collection-filter .chip {
+  min-width: 6.5rem;
+}
+
 /* D-8 start screen: product choice (Shkaf / Ofis tumbasi / Stol) */
 .product-tabs {
   display: grid;

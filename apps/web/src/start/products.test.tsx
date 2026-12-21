@@ -164,3 +164,44 @@ describe('MODEST wardrobes', () => {
     expect(stub().dataset.width).toBe('800');
   });
 });
+
+describe('founder 2026-12-21: choosing a cabinet by collection', () => {
+  it('"Hammasi · MODEST · CYBER" over the cabinets shows one collection; one collection, no filter', () => {
+    render(<App />);
+    pickProduct('wardrobe');
+    const chips = () =>
+      [...document.querySelectorAll('[data-testid="collection-filter"] [role="radio"]')].map(
+        (c) => [c.textContent, c.getAttribute('aria-checked')],
+      );
+    expect(chips()).toEqual([
+      [uz['start.allCollections'], 'true'],
+      ['MODEST', 'false'],
+      ['CYBER', 'false'],
+    ]);
+    expect(document.querySelectorAll('.model-card')).toHaveLength(9);
+    fireEvent.click(document.querySelector('[data-family="CYBER"]') as HTMLElement);
+    expect(chips()[2]).toEqual(['CYBER', 'true']);
+    expect(
+      [...document.querySelectorAll('[data-collection]')].map((e) =>
+        e.getAttribute('data-collection'),
+      ),
+    ).toEqual(['CYBER']);
+    expect(document.querySelectorAll('.model-card')).toHaveLength(5);
+    pickModel('Garderob CYBER');
+    expect(roles()).toContain('door');
+    expect(stub().dataset.height).toBe('1830');
+  });
+
+  it('a product of one collection has no filter; going back shows every collection again', () => {
+    render(<App />);
+    pickProduct('pedestal');
+    expect(screen.queryByTestId('collection-filter')).toBeNull();
+    fireEvent.click(screen.getByTestId('start-back'));
+    pickProduct('wardrobe');
+    fireEvent.click(document.querySelector('[data-family="MODEST"]') as HTMLElement);
+    expect(document.querySelectorAll('.model-card')).toHaveLength(4);
+    fireEvent.click(screen.getByTestId('start-back'));
+    pickProduct('wardrobe');
+    expect(document.querySelectorAll('.model-card')).toHaveLength(9);
+  });
+});
