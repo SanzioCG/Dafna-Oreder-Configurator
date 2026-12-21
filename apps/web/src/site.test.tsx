@@ -68,8 +68,8 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       '/illustrations/models/modest-wardrobe.svg',
     );
     expect(wardrobe.querySelector('.product-card-range')?.textContent).toBe(
-      // CYBER's combined cabinet is 120 cm wide (2026-12-21)
-      '· eni 50\u2060–\u2060120\u00a0sm',
+      // CYBER's combined cabinet: 100-140 cm wide (3.0.0, 2026-12-21)
+      '· eni 50\u2060–\u2060140\u00a0sm',
     );
     expect(wardrobe.querySelector('.model-chevron')).toBeTruthy();
     fireEvent.click(wardrobe);

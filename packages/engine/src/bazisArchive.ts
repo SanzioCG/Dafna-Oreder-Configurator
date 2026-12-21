@@ -8,6 +8,11 @@ import cyberOfficeSmallV2Json from '../templates/bazis/cyber-office-small.v2.jso
 import cyberWardrobeV2Json from '../templates/bazis/cyber-wardrobe.v2.json' with { type: 'json' };
 import cyberWardrobeSmallV2Json from '../templates/bazis/cyber-wardrobe-small.v2.json' with { type: 'json' };
 import cyberCombinedV2Json from '../templates/bazis/cyber-combined.v2.json' with { type: 'json' };
+import cyberOfficeV3Json from '../templates/bazis/cyber-office.v3.json' with { type: 'json' };
+import cyberOfficeSmallV3Json from '../templates/bazis/cyber-office-small.v3.json' with { type: 'json' };
+import cyberWardrobeV3Json from '../templates/bazis/cyber-wardrobe.v3.json' with { type: 'json' };
+import cyberWardrobeSmallV3Json from '../templates/bazis/cyber-wardrobe-small.v3.json' with { type: 'json' };
+import cyberCombinedV3Json from '../templates/bazis/cyber-combined.v3.json' with { type: 'json' };
 import modestCombinedV1Json from '../templates/bazis/modest-combined.v1.json' with { type: 'json' };
 import modestDeskV1Json from '../templates/bazis/modest-desk.v1.json' with { type: 'json' };
 import modestOfficeOpenV1Json from '../templates/bazis/modest-office-open.v1.json' with { type: 'json' };
@@ -128,6 +133,11 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   cyberWardrobeV2Json,
   cyberWardrobeSmallV2Json,
   cyberCombinedV2Json,
+  cyberOfficeV3Json,
+  cyberOfficeSmallV3Json,
+  cyberWardrobeV3Json,
+  cyberWardrobeSmallV3Json,
+  cyberCombinedV3Json,
 ]
   .map(t)
   .reduce<Record<string, Record<string, Template>>>((all, x) => {

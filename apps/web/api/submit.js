@@ -66583,10 +66583,10 @@ function generate(template, params, catalogIn) {
   };
 }
 
-// ../../packages/engine/templates/bazis/cyber-office.v2.json
-var cyber_office_v2_default = {
+// ../../packages/engine/templates/bazis/cyber-office.v3.json
+var cyber_office_v3_default = {
   templateId: "cyber-office",
-  templateVersion: "2.0.0",
+  templateVersion: "3.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v5",
   units: "mm",
@@ -66595,49 +66595,58 @@ var cyber_office_v2_default = {
       key: "width",
       type: "int",
       default: 800,
-      min: 800,
-      max: 800,
+      min: 600,
+      max: 1e3,
       step: 10,
-      customerValues: [800],
+      customerValues: [600, 700, 800, 900, 1e3],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "depth",
       type: "int",
       default: 400,
-      min: 400,
-      max: 400,
+      min: 350,
+      max: 600,
       step: 10,
-      customerValues: [400],
+      customerValues: [400, 450, 500, 550, 600],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "height",
       type: "int",
       default: 1830,
       min: 1830,
-      max: 1830,
+      max: 2200,
       step: 10,
-      customerValues: [1830],
+      customerValues: [1830, 1900, 2e3, 2100, 2200],
       unit: "mm",
       labelKey: "param.height",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "decor",
       type: "enum",
       default: "ldsp_white_ufa_0100_16",
-      options: ["ldsp_white_ufa_0100_16"],
+      options: [
+        "ldsp_white_ufa_0100_16",
+        "ldsp_kashemir_5981_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
       labelKey: "param.decor",
       uiStep: "color",
       customerVisible: true,
@@ -66651,7 +66660,7 @@ var cyber_office_v2_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth."
     }
   ],
   bazis: {
@@ -67205,17 +67214,40 @@ var cyber_office_v2_default = {
       }
     ],
     param: {
-      x: [],
-      y: [],
-      z: []
+      x: [
+        {
+          at: 0.25,
+          share: 0.5
+        },
+        {
+          at: 0.75,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.6087,
+          share: 0.5
+        },
+        {
+          at: 0.8962,
+          share: 0.5
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ]
     }
   }
 };
 
-// ../../packages/engine/templates/bazis/cyber-office-small.v2.json
-var cyber_office_small_v2_default = {
+// ../../packages/engine/templates/bazis/cyber-office-small.v3.json
+var cyber_office_small_v3_default = {
   templateId: "cyber-office-small",
-  templateVersion: "2.0.0",
+  templateVersion: "3.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v5",
   units: "mm",
@@ -67224,49 +67256,58 @@ var cyber_office_small_v2_default = {
       key: "width",
       type: "int",
       default: 800,
-      min: 800,
-      max: 800,
+      min: 600,
+      max: 1e3,
       step: 10,
-      customerValues: [800],
+      customerValues: [600, 700, 800, 900, 1e3],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "depth",
       type: "int",
       default: 400,
-      min: 400,
-      max: 400,
+      min: 350,
+      max: 600,
       step: 10,
-      customerValues: [400],
+      customerValues: [400, 450, 500, 550, 600],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "height",
       type: "int",
       default: 1200,
-      min: 1200,
-      max: 1200,
+      min: 1100,
+      max: 1500,
       step: 10,
-      customerValues: [1200],
+      customerValues: [1100, 1200, 1300, 1400],
       unit: "mm",
       labelKey: "param.height",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "decor",
       type: "enum",
       default: "ldsp_white_ufa_0100_16",
-      options: ["ldsp_white_ufa_0100_16"],
+      options: [
+        "ldsp_white_ufa_0100_16",
+        "ldsp_kashemir_5981_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
       labelKey: "param.decor",
       uiStep: "color",
       customerVisible: true,
@@ -67280,7 +67321,7 @@ var cyber_office_small_v2_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth."
     }
   ],
   bazis: {
@@ -67648,17 +67689,36 @@ var cyber_office_small_v2_default = {
       }
     ],
     param: {
-      x: [],
-      y: [],
-      z: []
+      x: [
+        {
+          at: 0.25,
+          share: 0.5
+        },
+        {
+          at: 0.75,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.7917,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ]
     }
   }
 };
 
-// ../../packages/engine/templates/bazis/cyber-wardrobe.v2.json
-var cyber_wardrobe_v2_default = {
+// ../../packages/engine/templates/bazis/cyber-wardrobe.v3.json
+var cyber_wardrobe_v3_default = {
   templateId: "cyber-wardrobe",
-  templateVersion: "2.0.0",
+  templateVersion: "3.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v5",
   units: "mm",
@@ -67667,49 +67727,72 @@ var cyber_wardrobe_v2_default = {
       key: "width",
       type: "int",
       default: 800,
-      min: 800,
-      max: 800,
+      min: 700,
+      max: 1e3,
       step: 10,
-      customerValues: [800],
+      customerValues: [700, 800, 900, 1e3],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "depth",
       type: "int",
       default: 400,
-      min: 400,
-      max: 400,
+      min: 350,
+      max: 600,
       step: 10,
-      customerValues: [400],
+      customerValues: [400, 450, 500, 550, 600],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "height",
       type: "int",
       default: 1830,
-      min: 1830,
-      max: 1830,
+      min: 1500,
+      max: 2200,
       step: 10,
-      customerValues: [1830],
+      customerValues: [1600, 1700, 1830, 1900, 2e3, 2100, 2200],
       unit: "mm",
       labelKey: "param.height",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "shelves",
+      type: "int",
+      default: 3,
+      min: 2,
+      max: 6,
+      step: 1,
+      customerValues: [2, 3, 4, 5],
+      labelKey: "param.shelfCount",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "decor",
       type: "enum",
       default: "ldsp_white_ufa_0100_16",
-      options: ["ldsp_white_ufa_0100_16"],
+      options: [
+        "ldsp_white_ufa_0100_16",
+        "ldsp_kashemir_5981_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
       labelKey: "param.decor",
       uiStep: "color",
       customerVisible: true,
@@ -67723,7 +67806,7 @@ var cyber_wardrobe_v2_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth."
     }
   ],
   bazis: {
@@ -68189,17 +68272,37 @@ var cyber_wardrobe_v2_default = {
       }
     ],
     param: {
-      x: [],
-      y: [],
-      z: []
+      x: [
+        {
+          at: 0.1975,
+          share: 0.4
+        },
+        {
+          at: 0.6875,
+          share: 0.6
+        }
+      ],
+      y: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      shelfGroup: ["shelf-1", "shelf-2", "shelf-3"]
     }
   }
 };
 
-// ../../packages/engine/templates/bazis/cyber-wardrobe-small.v2.json
-var cyber_wardrobe_small_v2_default = {
+// ../../packages/engine/templates/bazis/cyber-wardrobe-small.v3.json
+var cyber_wardrobe_small_v3_default = {
   templateId: "cyber-wardrobe-small",
-  templateVersion: "2.0.0",
+  templateVersion: "3.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v5",
   units: "mm",
@@ -68208,49 +68311,72 @@ var cyber_wardrobe_small_v2_default = {
       key: "width",
       type: "int",
       default: 800,
-      min: 800,
-      max: 800,
+      min: 700,
+      max: 1e3,
       step: 10,
-      customerValues: [800],
+      customerValues: [700, 800, 900, 1e3],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "depth",
       type: "int",
       default: 400,
-      min: 400,
-      max: 400,
+      min: 350,
+      max: 600,
       step: 10,
-      customerValues: [400],
+      customerValues: [400, 450, 500, 550, 600],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "height",
       type: "int",
       default: 1200,
-      min: 1200,
-      max: 1200,
+      min: 1e3,
+      max: 1500,
       step: 10,
-      customerValues: [1200],
+      customerValues: [1e3, 1100, 1200, 1300, 1400],
       unit: "mm",
       labelKey: "param.height",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      key: "shelves",
+      type: "int",
+      default: 2,
+      min: 1,
+      max: 4,
+      step: 1,
+      customerValues: [1, 2, 3],
+      labelKey: "param.shelfCount",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "decor",
       type: "enum",
       default: "ldsp_white_ufa_0100_16",
-      options: ["ldsp_white_ufa_0100_16"],
+      options: [
+        "ldsp_white_ufa_0100_16",
+        "ldsp_kashemir_5981_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
       labelKey: "param.decor",
       uiStep: "color",
       customerVisible: true,
@@ -68264,7 +68390,7 @@ var cyber_wardrobe_small_v2_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth."
     }
   ],
   bazis: {
@@ -68637,17 +68763,37 @@ var cyber_wardrobe_small_v2_default = {
       }
     ],
     param: {
-      x: [],
-      y: [],
-      z: []
+      x: [
+        {
+          at: 0.25,
+          share: 0.6
+        },
+        {
+          at: 0.745,
+          share: 0.4
+        }
+      ],
+      y: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ],
+      shelfGroup: ["shelf-1", "shelf-2"]
     }
   }
 };
 
-// ../../packages/engine/templates/bazis/cyber-combined.v2.json
-var cyber_combined_v2_default = {
+// ../../packages/engine/templates/bazis/cyber-combined.v3.json
+var cyber_combined_v3_default = {
   templateId: "cyber-combined",
-  templateVersion: "2.0.0",
+  templateVersion: "3.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v5",
   units: "mm",
@@ -68656,49 +68802,58 @@ var cyber_combined_v2_default = {
       key: "width",
       type: "int",
       default: 1200,
-      min: 1200,
-      max: 1200,
+      min: 1e3,
+      max: 1400,
       step: 10,
-      customerValues: [1200],
+      customerValues: [1e3, 1100, 1200, 1300, 1400],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "depth",
       type: "int",
       default: 400,
-      min: 400,
-      max: 400,
+      min: 350,
+      max: 600,
       step: 10,
-      customerValues: [400],
+      customerValues: [400, 450, 500, 550, 600],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "height",
       type: "int",
       default: 1200,
-      min: 1200,
-      max: 1200,
+      min: 1100,
+      max: 1500,
       step: 10,
-      customerValues: [1200],
+      customerValues: [1100, 1200, 1300, 1400],
       unit: "mm",
       labelKey: "param.height",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
     },
     {
       key: "decor",
       type: "enum",
       default: "ldsp_white_ufa_0100_16",
-      options: ["ldsp_white_ufa_0100_16"],
+      options: [
+        "ldsp_white_ufa_0100_16",
+        "ldsp_kashemir_5981_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
       labelKey: "param.decor",
       uiStep: "color",
       customerVisible: true,
@@ -68712,7 +68867,7 @@ var cyber_combined_v2_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth."
     }
   ],
   bazis: {
@@ -69266,9 +69421,32 @@ var cyber_combined_v2_default = {
       }
     ],
     param: {
-      x: [],
-      y: [],
-      z: []
+      x: [
+        {
+          at: 0.1875,
+          share: 0.4
+        },
+        {
+          at: 0.5,
+          share: 0.2
+        },
+        {
+          at: 0.8125,
+          share: 0.4
+        }
+      ],
+      y: [
+        {
+          at: 0.7917,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.5,
+          share: 1
+        }
+      ]
     }
   }
 };
@@ -75507,12 +75685,12 @@ var FAMILY_MODELS = [
   modest_office_v5_default,
   modest_office_open_v5_default,
   modest_combined_v5_default,
-  // CYBER (2026-12-21): the five cabinets as drawn, white body + smoky green fronts
-  cyber_office_v2_default,
-  cyber_office_small_v2_default,
-  cyber_wardrobe_v2_default,
-  cyber_wardrobe_small_v2_default,
-  cyber_combined_v2_default
+  // CYBER (2026-12-21): the five cabinets (3.0.0: sizes, body decor, shelves), white body + green fronts
+  cyber_office_v3_default,
+  cyber_office_small_v3_default,
+  cyber_wardrobe_v3_default,
+  cyber_wardrobe_small_v3_default,
+  cyber_combined_v3_default
 ].map((json2) => json2);
 function currentTemplate(id) {
   return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];

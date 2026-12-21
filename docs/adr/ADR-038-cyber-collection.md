@@ -56,3 +56,24 @@ and CYBER) lists its collections as rows, "MODEST kolleksiyasi 4 ta model ⌄" (
 tap opens that collection's models under it and closes the other (one open at a time); a second
 tap closes it. The open row is kept while the customer goes to a model and back; picking a product
 closes them. A product of one collection lists its models at once under its heading, as before.
+
+## Update 2026-12-21: sizes, body colour, shelves (templates 3.0.0)
+
+The founder chose (decision card "O'lcham + korpus rangi + ichki") to give the CYBER cabinets
+MODEST's choices. Templates `cyber-*.v3.json` (3.0.0, same generator `bazis-param-v5`; 2.0.0 stays
+in the archive with its fixtures):
+
+- **Sizes.** Width / depth / height as on the site's buttons (office and small office 60–100 cm,
+  garderobs 70–100, combined 100–140; depth 40–60; tall ones from 160/183 to 220, low ones
+  100/110–140). Stretch planes keep the drawing's logic: the width grows the compartments, the
+  half-height doors keep their height and the extra height goes to the open part above them (the
+  tall garderob: the whole height), the depth grows the middle. Every offered combination builds,
+  a door leaf stays ≤ 60 cm (test `cyber.test.ts`).
+- **Body colour.** White smooth UFA first, then MODEST's decors (Kashemir, Oak Sonoma, Egger U963,
+  H3710). The fronts stay smoky green (v5).
+- **Shelves ("ichki").** The shelf count of the full-height shelf column: garderob 2–5, small
+  garderob 1–3. MODEST's per-compartment fills (long / short clothes / shelves) are not offered:
+  CYBER's half-height doors and open niches need their own layout rules (a new generator) - asked
+  of the founder later.
+- All computed sizes are `unconfirmed: true` with a note; the pull-out hanger stays the drawn
+  350 mm at every depth. The technologist checks sample cut lists before production.

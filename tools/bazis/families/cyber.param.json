@@ -1,16 +1,215 @@
 {
-  "note": "CYBER (2026-12-21): the five cabinets as Dafna drew them - one size each, white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. More sizes, shelves and fills wait for the founder (no stretch planes yet).",
+  "note": "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth.",
   "family": "CYBER",
   "dir": "packages/engine/templates/bazis",
   "fromVersion": "v1",
-  "templateVersion": "2.0.0",
+  "templateVersion": "3.0.0",
   "generator": "bazis-param-v5",
-  "decors": ["ldsp_white_ufa_0100_16"],
+  "decors": [
+    "ldsp_white_ufa_0100_16",
+    "ldsp_kashemir_5981_16",
+    "ldsp_oak_sonoma_16",
+    "egger_u963_st9_16",
+    "egger_h3710_st12_16"
+  ],
   "models": {
-    "cyber-office": { "x": [], "y": [], "z": [] },
-    "cyber-office-small": { "x": [], "y": [], "z": [] },
-    "cyber-wardrobe": { "x": [], "y": [], "z": [] },
-    "cyber-wardrobe-small": { "x": [], "y": [], "z": [] },
-    "cyber-combined": { "x": [], "y": [], "z": [] }
+    "cyber-office": {
+      "width": {
+        "values": [600, 700, 800, 900, 1000],
+        "range": [600, 1000]
+      },
+      "depth": {
+        "values": [400, 450, 500, 550, 600],
+        "range": [350, 600]
+      },
+      "height": {
+        "values": [1830, 1900, 2000, 2100, 2200],
+        "range": [1830, 2200]
+      },
+      "x": [
+        {
+          "at": 0.25,
+          "share": 0.5
+        },
+        {
+          "at": 0.75,
+          "share": 0.5
+        }
+      ],
+      "y": [
+        {
+          "at": 0.6087,
+          "share": 0.5
+        },
+        {
+          "at": 0.8962,
+          "share": 0.5
+        }
+      ],
+      "z": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ]
+    },
+    "cyber-office-small": {
+      "width": {
+        "values": [600, 700, 800, 900, 1000],
+        "range": [600, 1000]
+      },
+      "depth": {
+        "values": [400, 450, 500, 550, 600],
+        "range": [350, 600]
+      },
+      "height": {
+        "values": [1100, 1200, 1300, 1400],
+        "range": [1100, 1500]
+      },
+      "x": [
+        {
+          "at": 0.25,
+          "share": 0.5
+        },
+        {
+          "at": 0.75,
+          "share": 0.5
+        }
+      ],
+      "y": [
+        {
+          "at": 0.7917,
+          "share": 1
+        }
+      ],
+      "z": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ]
+    },
+    "cyber-wardrobe": {
+      "width": {
+        "values": [700, 800, 900, 1000],
+        "range": [700, 1000]
+      },
+      "depth": {
+        "values": [400, 450, 500, 550, 600],
+        "range": [350, 600]
+      },
+      "height": {
+        "values": [1600, 1700, 1830, 1900, 2000, 2100, 2200],
+        "range": [1500, 2200]
+      },
+      "x": [
+        {
+          "at": 0.1975,
+          "share": 0.4
+        },
+        {
+          "at": 0.6875,
+          "share": 0.6
+        }
+      ],
+      "y": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "z": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "shelfGroup": ["shelf-1", "shelf-2", "shelf-3"],
+      "shelves": {
+        "values": [2, 3, 4, 5],
+        "range": [2, 6]
+      }
+    },
+    "cyber-wardrobe-small": {
+      "width": {
+        "values": [700, 800, 900, 1000],
+        "range": [700, 1000]
+      },
+      "depth": {
+        "values": [400, 450, 500, 550, 600],
+        "range": [350, 600]
+      },
+      "height": {
+        "values": [1000, 1100, 1200, 1300, 1400],
+        "range": [1000, 1500]
+      },
+      "x": [
+        {
+          "at": 0.25,
+          "share": 0.6
+        },
+        {
+          "at": 0.745,
+          "share": 0.4
+        }
+      ],
+      "y": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "z": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "shelfGroup": ["shelf-1", "shelf-2"],
+      "shelves": {
+        "values": [1, 2, 3],
+        "range": [1, 4]
+      }
+    },
+    "cyber-combined": {
+      "width": {
+        "values": [1000, 1100, 1200, 1300, 1400],
+        "range": [1000, 1400]
+      },
+      "depth": {
+        "values": [400, 450, 500, 550, 600],
+        "range": [350, 600]
+      },
+      "height": {
+        "values": [1100, 1200, 1300, 1400],
+        "range": [1100, 1500]
+      },
+      "x": [
+        {
+          "at": 0.1875,
+          "share": 0.4
+        },
+        {
+          "at": 0.5,
+          "share": 0.2
+        },
+        {
+          "at": 0.8125,
+          "share": 0.4
+        }
+      ],
+      "y": [
+        {
+          "at": 0.7917,
+          "share": 1
+        }
+      ],
+      "z": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ]
+    }
   }
 }

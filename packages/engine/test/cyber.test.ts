@@ -14,9 +14,10 @@ import {
 
 /**
  * CYBER (2026-12-21): Dafna's new collection - five cabinets read from its Bazis files
- * (tools/bazis/families/cyber.json), sold as drawn (2.0.0, bazis-param-v5): a white smooth body
- * (UFA #0100), smoky green fronts (Ultradecor #C521) with their own green edge band, no handles
- * (tip-on).
+ * (tools/bazis/families/cyber.json), first sold as drawn (2.0.0, bazis-param-v5): a white smooth
+ * body (UFA #0100), smoky green fronts (Ultradecor #C521) with their own green edge band, no
+ * handles (tip-on). 3.0.0 (founder 2026-12-21): sizes, the body in MODEST's decors and the shelf
+ * count of the garderobs' shelf column - the drawn size is still exactly the file.
  */
 const IDS = [
   'cyber-office',
@@ -42,19 +43,20 @@ const DRAWN: Record<string, [string, number, number]> = {
 };
 
 describe('CYBER (2026-12-21): five cabinets from Dafna’s Bazis files', () => {
-  it('the site shows them after MODEST, each 2.0.0 (bazis-param-v5) over its 1.0.0 import', () => {
+  it('the site shows them after MODEST, each 3.0.0 (bazis-param-v5) over its 1.0.0 import', () => {
     expect(
       FAMILY_MODELS.filter((m) => m.bazis!.family === 'CYBER').map((m) => m.templateId),
     ).toEqual(IDS);
     for (const id of IDS) {
-      expect(cur(id).templateVersion).toBe('2.0.0');
+      expect(cur(id).templateVersion).toBe('3.0.0');
+      expect(BAZIS_ARCHIVE[id]!['2.0.0']).toBeDefined();
       expect(cur(id).generator).toBe('bazis-param-v5');
       expect(v1(id).generator).toBe('bazis-model-v1');
       expect(catalogForTemplate(cur(id)).catalogVersion).toBe('1.4.0');
     }
   });
 
-  it.each(IDS)('%s: the drawn size only, exactly as its file', (id) => {
+  it.each(IDS)('%s: the drawn size is the default, exactly as its file', (id) => {
     const [size, parts, leaves] = DRAWN[id]!;
     const t = cur(id);
     const [w, h, d] = size.split('x').map(Number);
@@ -64,8 +66,10 @@ describe('CYBER (2026-12-21): five cabinets from Dafna’s Bazis files', () => {
       ['depth', d],
     ] as const) {
       const p = t.parameters.find((x) => x.key === key)!;
-      expect(p.customerValues).toEqual([v]);
-      expect([p.min, p.max, p.default, p.unconfirmed]).toEqual([v, v, v, false]);
+      expect(p.customerValues).toContain(v);
+      expect(p.customerValues!.length).toBeGreaterThan(1);
+      // sizes Dafna did not draw are computed: production to confirm
+      expect([p.default, p.unconfirmed]).toEqual([v, true]);
     }
     const r = generate(t, defaultParams(t));
     expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
@@ -118,13 +122,15 @@ describe('CYBER (2026-12-21): five cabinets from Dafna’s Bazis files', () => {
   it('bazis-param-v5: another decor replaces the body only, the fronts stay green', () => {
     const t = cur('cyber-office');
     const decor = t.parameters.find((p) => p.key === 'decor')!;
-    const withOak: Template = {
-      ...t,
-      parameters: t.parameters.map((p) =>
-        p === decor ? { ...p, options: [...p.options!, 'ldsp_oak_sonoma_16'] } : p,
-      ),
-    };
-    const r = generate(withOak, { ...defaultParams(t), decor: 'ldsp_oak_sonoma_16' });
+    // 3.0.0: the white body first, then MODEST's decors
+    expect(decor.options).toEqual([
+      BODY,
+      'ldsp_kashemir_5981_16',
+      'ldsp_oak_sonoma_16',
+      'egger_u963_st9_16',
+      'egger_h3710_st12_16',
+    ]);
+    const r = generate(t, { ...defaultParams(t), decor: 'ldsp_oak_sonoma_16' });
     expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
     for (const p of r.panels)
       expect(p.material, p.id).toBe(
@@ -132,5 +138,56 @@ describe('CYBER (2026-12-21): five cabinets from Dafna’s Bazis files', () => {
       );
     const side = r.panels.find((p) => p.id === 'side-left')!;
     expect(side.edges.front.bandId).toBe('pvc_ldsp_oak_sonoma_16_1_19');
+  });
+});
+
+describe('CYBER 3.0.0 (founder 2026-12-21): sizes, body decor, shelves', () => {
+  const values = (t: Template, key: string) =>
+    t.parameters.find((p) => p.key === key)?.customerValues ?? [undefined];
+
+  it.each(IDS)('%s: every size, shelf count and decor the site offers builds', (id) => {
+    const t = cur(id);
+    const drawnDoors = doors(generate(t, defaultParams(t)).panels);
+    for (const width of values(t, 'width'))
+      for (const height of values(t, 'height'))
+        for (const depth of [values(t, 'depth')[0], values(t, 'depth').at(-1)])
+          for (const shelves of values(t, 'shelves')) {
+            const params = { ...defaultParams(t), width, height, depth, shelves };
+            if (shelves === undefined) delete (params as Record<string, unknown>).shelves;
+            const r = generate(t, params);
+            const at = `${id} ${width}x${height}x${depth} ${shelves ?? ''}`;
+            expect(
+              r.issues.filter((i) => i.severity === 'error'),
+              at,
+            ).toEqual([]);
+            expect(r.dimensions, at).toMatchObject({ widthMm: width, heightMm: height });
+            const leaves = doors(r.panels);
+            expect(leaves, at).toHaveLength(drawnDoors.length);
+            // one leaf stays one leaf: up to 60 cm wide
+            for (const d of leaves) expect(d.lengthMm, at).toBeLessThanOrEqual(600);
+            // a half-height door keeps its drawn height (the extra height is the open part)
+            if (id !== 'cyber-wardrobe' && id !== 'cyber-wardrobe-small')
+              expect(
+                leaves.map((d) => d.widthMm),
+                at,
+              ).toEqual(drawnDoors.map((d) => d.widthMm));
+            for (const p of r.panels) expect(p.lengthMm > 100 && p.widthMm > 100, at).toBe(true);
+          }
+  });
+
+  it('the garderobs: the shelf column takes the chosen count, a shelf on 4 pins each', () => {
+    for (const [id, count] of [
+      ['cyber-wardrobe', 5],
+      ['cyber-wardrobe-small', 3],
+    ] as const) {
+      const t = cur(id);
+      const drawn = generate(t, defaultParams(t));
+      const r = generate(t, { ...defaultParams(t), shelves: count });
+      const shelves = (list: Panel[]) => list.filter((p) => p.role === 'shelf').length;
+      const pins = (x: typeof r) => x.hardware!.find((h) => h.ref === 'shelf_pin_kp003')!.qty;
+      const added = count - Number(t.parameters.find((p) => p.key === 'shelves')!.default);
+      expect(shelves(r.panels) - shelves(drawn.panels), id).toBe(added);
+      expect(pins(r) - pins(drawn), id).toBe(4 * added);
+    }
   });
 });
