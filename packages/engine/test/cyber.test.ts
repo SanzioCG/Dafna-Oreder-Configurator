@@ -43,14 +43,15 @@ const DRAWN: Record<string, [string, number, number]> = {
 };
 
 describe('CYBER (2026-12-21): five cabinets from Dafna’s Bazis files', () => {
-  it('the site shows them after MODEST, each 3.0.0 (bazis-param-v5) over its 1.0.0 import', () => {
+  it('the site shows them after MODEST, each 4.0.0 (bazis-param-v6) over its 1.0.0 import', () => {
     expect(
       FAMILY_MODELS.filter((m) => m.bazis!.family === 'CYBER').map((m) => m.templateId),
     ).toEqual(IDS);
     for (const id of IDS) {
-      expect(cur(id).templateVersion).toBe('3.0.0');
+      expect(cur(id).templateVersion).toBe('4.0.0');
       expect(BAZIS_ARCHIVE[id]!['2.0.0']).toBeDefined();
-      expect(cur(id).generator).toBe('bazis-param-v5');
+      expect(BAZIS_ARCHIVE[id]!['3.0.0']).toBeDefined();
+      expect(cur(id).generator).toBe('bazis-param-v6');
       expect(v1(id).generator).toBe('bazis-model-v1');
       expect(catalogForTemplate(cur(id)).catalogVersion).toBe('1.4.0');
     }
@@ -189,5 +190,78 @@ describe('CYBER 3.0.0 (founder 2026-12-21): sizes, body decor, shelves', () => {
       expect(shelves(r.panels) - shelves(drawn.panels), id).toBe(added);
       expect(pins(r) - pins(drawn), id).toBe(4 * added);
     }
+  });
+});
+
+describe('CYBER 4.0.0 (founder 2026-12-21, bazis-param-v6): the interior', () => {
+  const options = (t: Template, key: string) => {
+    const p = t.parameters.find((x) => x.key === key)!;
+    return (p.customerValues ?? p.options) as unknown[];
+  };
+  const inner = (t: Template) => t.parameters.filter((p) => p.uiStep === 'interior');
+  /** every combination of the "Ichki" choices */
+  const combos = (t: Template): Record<string, unknown>[] =>
+    inner(t).reduce<Record<string, unknown>[]>(
+      (acc, p) => acc.flatMap((c) => options(t, p.key).map((v) => ({ ...c, [p.key]: v }))),
+      [{}],
+    );
+
+  it('the garderobs choose each compartment’s fill, the others the shelves of a zone', () => {
+    const keys = (id: string) => inner(cur(id)).map((p) => p.key);
+    expect(keys('cyber-wardrobe')).toEqual(['shelves', 'interior1', 'interior2']);
+    expect(keys('cyber-wardrobe-small')).toEqual(['shelves', 'interior1', 'interior2']);
+    expect(options(cur('cyber-wardrobe-small'), 'interior1')).toEqual(['long_hang', 'shelves']);
+    expect(keys('cyber-office')).toEqual(['shelvesClosed', 'shelvesOpen']);
+    expect(keys('cyber-office-small')).toEqual(['shelvesClosed']);
+    expect(keys('cyber-combined')).toEqual(['shelvesClosed']);
+    for (const id of IDS) for (const p of inner(cur(id))) expect(p.unconfirmed, p.key).toBe(true);
+  });
+
+  it.each(IDS)('%s: every interior at the smallest and the largest size builds', (id) => {
+    const t = cur(id);
+    const values = (key: string) => options(t, key) as number[];
+    for (const size of [
+      { width: values('width')[0], height: values('height')[0], depth: values('depth')[0] },
+      {
+        width: values('width').at(-1),
+        height: values('height').at(-1),
+        depth: values('depth').at(-1),
+      },
+    ])
+      for (const c of combos(t)) {
+        const r = generate(t, { ...defaultParams(t), ...size, ...c });
+        const at = `${id} ${JSON.stringify({ ...size, ...c })}`;
+        expect(
+          r.issues.filter((i) => i.severity === 'error'),
+          at,
+        ).toEqual([]);
+        const y = (p: Panel) => p.position[1]!;
+        const h = r.dimensions!.heightMm;
+        for (const p of r.panels.filter((q) => q.role === 'shelf')) {
+          expect(y(p) > 30 && y(p) < h, `${at} ${p.id}`).toBe(true);
+          expect(p.lengthMm > 100 && p.widthMm > 100, `${at} ${p.id}`).toBe(true);
+        }
+      }
+  });
+
+  it('the office: the count behind the doors and in the open part, per column', () => {
+    const t = cur('cyber-office');
+    const shelves = (c: Record<string, unknown>) =>
+      generate(t, { ...defaultParams(t), ...c }).panels.filter((p) => p.role === 'shelf');
+    const drawn = shelves({});
+    // behind the doors one full-width shelf drawn; 2 -> one more; open part: 2 + 2 drawn -> 3 + 3
+    expect(shelves({ shelvesClosed: 2 }).length - drawn.length).toBe(1);
+    expect(shelves({ shelvesClosed: 0 }).length - drawn.length).toBe(-1);
+    expect(shelves({ shelvesOpen: 3 }).length - drawn.length).toBe(2);
+    // the drawn counts keep the drawing
+    expect(shelves({ shelvesClosed: 1, shelvesOpen: 2 })).toEqual(drawn);
+  });
+
+  it('a garderob compartment turned to hanging gets a hat shelf and a hanger', () => {
+    const t = cur('cyber-wardrobe-small');
+    const r = generate(t, { ...defaultParams(t), interior2: 'long_hang' });
+    const hw = Object.fromEntries((r.hardware ?? []).map((h) => [h.ref, h.qty]));
+    expect(hw.hanger_pullout_350).toBe(2);
+    expect(r.panels.some((p) => p.id === 'c2-shelf-hat')).toBe(true);
   });
 });

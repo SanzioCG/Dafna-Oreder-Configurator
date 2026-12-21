@@ -1,8 +1,8 @@
-import cyberOfficeV3Json from '../templates/bazis/cyber-office.v3.json' with { type: 'json' };
-import cyberOfficeSmallV3Json from '../templates/bazis/cyber-office-small.v3.json' with { type: 'json' };
-import cyberWardrobeV3Json from '../templates/bazis/cyber-wardrobe.v3.json' with { type: 'json' };
-import cyberWardrobeSmallV3Json from '../templates/bazis/cyber-wardrobe-small.v3.json' with { type: 'json' };
-import cyberCombinedV3Json from '../templates/bazis/cyber-combined.v3.json' with { type: 'json' };
+import cyberOfficeV4Json from '../templates/bazis/cyber-office.v4.json' with { type: 'json' };
+import cyberOfficeSmallV4Json from '../templates/bazis/cyber-office-small.v4.json' with { type: 'json' };
+import cyberWardrobeV4Json from '../templates/bazis/cyber-wardrobe.v4.json' with { type: 'json' };
+import cyberWardrobeSmallV4Json from '../templates/bazis/cyber-wardrobe-small.v4.json' with { type: 'json' };
+import cyberCombinedV4Json from '../templates/bazis/cyber-combined.v4.json' with { type: 'json' };
 import modestCombinedV5Json from '../templates/bazis/modest-combined.v5.json' with { type: 'json' };
 import modestDeskV5Json from '../templates/bazis/modest-desk.v5.json' with { type: 'json' };
 import modestOfficeOpenV5Json from '../templates/bazis/modest-office-open.v5.json' with { type: 'json' };
@@ -30,12 +30,12 @@ export const FAMILY_MODELS: readonly Template[] = [
   modestOfficeV5Json,
   modestOfficeOpenV5Json,
   modestCombinedV5Json,
-  // CYBER (2026-12-21): the five cabinets (3.0.0: sizes, body decor, shelves), white body + green fronts
-  cyberOfficeV3Json,
-  cyberOfficeSmallV3Json,
-  cyberWardrobeV3Json,
-  cyberWardrobeSmallV3Json,
-  cyberCombinedV3Json,
+  // CYBER (2026-12-21): the five cabinets (4.0.0: sizes, body decor, interior), white body + green fronts
+  cyberOfficeV4Json,
+  cyberOfficeSmallV4Json,
+  cyberWardrobeV4Json,
+  cyberWardrobeSmallV4Json,
+  cyberCombinedV4Json,
 ].map((json: unknown) => json as Template);
 
 /**

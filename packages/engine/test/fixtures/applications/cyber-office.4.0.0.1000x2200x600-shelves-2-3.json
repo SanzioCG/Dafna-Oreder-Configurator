@@ -1,0 +1,648 @@
+{
+  "templateId": "cyber-office",
+  "templateVersion": "4.0.0",
+  "params": {
+    "width": 1000,
+    "depth": 600,
+    "height": 2200,
+    "shelvesClosed": 2,
+    "shelvesOpen": 3,
+    "decor": "ldsp_kashemir_5981_16"
+  },
+  "expected": {
+    "schemaVersion": "dafna-order/0.3-draft",
+    "productType": "wardrobe",
+    "templateVersion": "4.0.0",
+    "catalogVersion": "1.4.0",
+    "params": {
+      "width": 1000,
+      "depth": 600,
+      "height": 2200,
+      "shelvesClosed": 2,
+      "shelvesOpen": 3,
+      "decor": "ldsp_kashemir_5981_16"
+    },
+    "materials": {
+      "corpus": {
+        "id": "ldsp_kashemir_5981_16",
+        "kind": "ldsp",
+        "decorName": "decor.kashemir",
+        "code": "Кроношпан 4,57 Кашемир 16мм #5981 BS",
+        "thicknessMm": 16,
+        "colorHex": "#bdb4aa",
+        "group": "plain",
+        "textureUrl": null,
+        "customerVisible": true,
+        "unconfirmed": true,
+        "note": "ADR-025 (2026-12-01): a MODEST board, as named in Dafna's Bazis files (docs/production/bazis/MODEST). Colour taken from the Bazis renders; no texture yet. The office links it to its 1C article on the manager page."
+      },
+      "doors": {
+        "id": "ldsp_smoky_green_c521_16",
+        "kind": "ldsp",
+        "decorName": "decor.smokyGreen",
+        "code": "ЛДСП Ультрадекор 5,796 Дымчатый Зеленый 16мм #C521 SU",
+        "thicknessMm": 16,
+        "colorHex": "#8c9a8c",
+        "group": "plain",
+        "textureUrl": null,
+        "customerVisible": true,
+        "unconfirmed": true,
+        "note": "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+      },
+      "back": {
+        "id": "hdf_white_3",
+        "kind": "hdf",
+        "decorName": "decor.white",
+        "thicknessMm": 3,
+        "colorHex": "#f3f2ee",
+        "textureUrl": null,
+        "customerVisible": false,
+        "unconfirmed": true,
+        "note": "Assumed back panel material (HDF 3 mm, white). Unchanged from catalog 0.1.0."
+      }
+    },
+    "doors": [],
+    "interior": [],
+    "dimensions": {
+      "widthMm": 1000,
+      "heightMm": 2200,
+      "depthMm": 600,
+      "carcassHeightMm": 2180,
+      "carcassDepthMm": 600,
+      "backThicknessMm": 3,
+      "doorThicknessMm": 16,
+      "doorGapFrontMm": 0,
+      "plinthHeightMm": 0
+    },
+    "panels": [
+      {
+        "id": "top",
+        "role": "top",
+        "lengthMm": 1000,
+        "widthMm": 600,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 2192, 300],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "krishka"
+      },
+      {
+        "id": "bottom",
+        "role": "bottom",
+        "lengthMm": 1000,
+        "widthMm": 600,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 28, 300],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "dno"
+      },
+      {
+        "id": "side-left",
+        "role": "side",
+        "lengthMm": 2148,
+        "widthMm": 598,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [8, 1110, 299],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "bok"
+      },
+      {
+        "id": "side-right",
+        "role": "side",
+        "lengthMm": 2148,
+        "widthMm": 598,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [992, 1110, 299],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "bok"
+      },
+      {
+        "id": "partition",
+        "role": "partition",
+        "lengthMm": 854,
+        "widthMm": 566,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 1206, 298],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "stoyka"
+      },
+      {
+        "id": "back",
+        "role": "back",
+        "lengthMm": 984,
+        "widthMm": 2164,
+        "thicknessMm": 3,
+        "material": "hdf_white_3",
+        "position": [500, 1110, 13.5],
+        "rotation": [90, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "zad_st"
+      },
+      {
+        "id": "shelf-1",
+        "role": "shelf",
+        "lengthMm": 476,
+        "widthMm": 561,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [254, 988.5, 295.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelf-2",
+        "role": "shelf",
+        "lengthMm": 476,
+        "widthMm": 561,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [254, 1206, 295.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelvesOpen-1",
+        "role": "shelf",
+        "lengthMm": 476,
+        "widthMm": 561,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [254, 1423.5, 295.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelf-3",
+        "role": "shelf",
+        "lengthMm": 966,
+        "widthMm": 566,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 275.667, 298],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelvesClosed-1",
+        "role": "shelf",
+        "lengthMm": 966,
+        "widthMm": 566,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 523.333, 298],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelf-4",
+        "role": "shelf",
+        "lengthMm": 968,
+        "widthMm": 566,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 771, 298],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka"
+      },
+      {
+        "id": "shelf-5",
+        "role": "shelf",
+        "lengthMm": 968,
+        "widthMm": 566,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [500, 1641, 298],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka"
+      },
+      {
+        "id": "shelf-6",
+        "role": "shelf",
+        "lengthMm": 476,
+        "widthMm": 561,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [746, 988.5, 295.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelf-7",
+        "role": "shelf",
+        "lengthMm": 476,
+        "widthMm": 561,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [746, 1206, 295.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelvesOpen-2",
+        "role": "shelf",
+        "lengthMm": 476,
+        "widthMm": 561,
+        "thicknessMm": 16,
+        "material": "ldsp_kashemir_5981_16",
+        "position": [746, 1423.5, 295.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_ldsp_kashemir_5981_16_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "door-1",
+        "role": "door",
+        "lengthMm": 479.5,
+        "widthMm": 737,
+        "thicknessMm": 16,
+        "material": "ldsp_smoky_green_c521_16",
+        "position": [258.75, 407.5, 589],
+        "rotation": [90, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "fasad",
+        "sectionIndex": 0,
+        "hingeSide": "left",
+        "hingeMount": "inset"
+      },
+      {
+        "id": "door-2",
+        "role": "door",
+        "lengthMm": 479.5,
+        "widthMm": 737,
+        "thicknessMm": 16,
+        "material": "ldsp_smoky_green_c521_16",
+        "position": [741.25, 407.5, 589],
+        "rotation": [90, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "fasad",
+        "sectionIndex": 1,
+        "hingeSide": "right",
+        "hingeMount": "inset"
+      }
+    ],
+    "rails": [],
+    "sections": [],
+    "issues": [],
+    "generatedAt": "1970-01-01T00:00:00.000Z"
+  }
+}

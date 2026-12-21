@@ -151,6 +151,7 @@ const GENERATORS: Readonly<Record<string, Generator>> = {
   'bazis-param-v4': generate,
   // CYBER (2026-12-21): two colours - the decor replaces the body's board, the fronts keep theirs
   'bazis-param-v5': generate,
+  'bazis-param-v6': generate,
 };
 
 /**

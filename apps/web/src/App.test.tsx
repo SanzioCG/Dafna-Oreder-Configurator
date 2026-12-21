@@ -448,6 +448,21 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
     // Figma B1: the shelves' count is the selected "Javonlar" compartment's
     expect(screen.queryByRole('radiogroup', { name: uz['param.shelfCount'] })).toBeNull();
   });
+
+  it('CYBER office (2026-12-21): the shelves behind the doors and in the open part', () => {
+    renderApp('cyber-office');
+    fireEvent.click(tab(uz['step.interior']));
+    expect(screen.getByText(uz['step.interior.title.zones'])).toBeTruthy();
+    const closed = document.querySelector('[data-param="shelvesClosed"]') as HTMLElement;
+    const open = document.querySelector('[data-param="shelvesOpen"]') as HTMLElement;
+    expect([...closed.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      '0',
+      '1',
+      '2',
+    ]);
+    expect([...open.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1', '2', '3']);
+    expect(screen.queryByTestId('bazis-fills')).toBeNull();
+  });
 });
 
 describe('step 2 "Rang": the collection\'s decors (founder 2026-12-01)', () => {

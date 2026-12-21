@@ -113,6 +113,9 @@ export const uz = {
   'param.height': 'Balandlik',
   'param.depth': 'Chuqurlik',
   'param.shelfCount': 'Polkalar soni',
+  // CYBER (2026-12-21): the shelf count of a zone
+  'param.shelvesClosed': 'Eshik ortidagi polkalar',
+  'param.shelvesOpen': 'Ochiq qismdagi polkalar',
   'param.drawerCount': 'Tortmalar soni',
   'param.sections': "Bo'limlar soni",
   'param.corpusMaterial': 'Korpus rangi',
@@ -486,6 +489,9 @@ export const uz = {
   'c.hint.flangeRail': 'Kiyim flanetsli trubada osiladi',
   'c.partFillNamed': '{part}: ichida nima?',
   'c.partFillOne': 'Shkaf ichida nima?',
+  // CYBER (2026-12-21): the office's shelves (a zone each)
+  'step.interior.title.zones': 'Nechta polka kerak?',
+  'step.interior.hint.zones': 'Polkalar bir xil oraliqda joylashadi.',
   'step.interior.title.drawers': 'Nechta tortma kerak?',
   'c.drawers': '{count} tortma',
   'c.drawers.one': '{count} tortma',

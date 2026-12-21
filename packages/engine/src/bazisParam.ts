@@ -5,6 +5,7 @@ import { registerGenerator } from './registry.js';
 import type {
   BazisHardware,
   BazisInteriorSpec,
+  BazisShelfZone,
   BazisParamSpec,
   BazisSize,
   Dimensions,
@@ -22,7 +23,7 @@ import type {
 } from './types.js';
 
 /** the newest parametric generator (CYBER 2026-12-21: v5, the two-colour decor) */
-export const BAZIS_PARAM_GENERATOR = 'bazis-param-v5';
+export const BAZIS_PARAM_GENERATOR = 'bazis-param-v6';
 
 /** the board a collection model is drawn in; "Kashemir" keeps each model's own drawn board */
 export const KASHEMIR_BOARD = 'ldsp_kashemir_5981_16';
@@ -74,6 +75,8 @@ let v4 = false;
  * green doors) keep it. The drawn body board keeps every part and band as drawn.
  */
 let v5 = false;
+/** v6 (CYBER, founder 2026-12-21): the shelf count of a height zone (`BazisParamSpec.zones`) */
+let v6 = false;
 const r1 = (v: number) => Math.round(v * scale) / scale;
 
 function extent(p: Panel, axis: number): [number, number] {
@@ -677,7 +680,13 @@ function layoutInterior(
     const hanging = HANGING.has(fill);
     const top = shelves.at(-1);
     // the hanger hangs under a shelf in the upper half only
-    const hat = top && extent(top, 1)[0] > (y0 + y1) / 2 ? top : undefined;
+    // v6 (CYBER's low garderob): a hanging compartment drawn with no shelf hangs under the top
+    const hat =
+      top && extent(top, 1)[0] > (y0 + y1) / 2
+        ? top
+        : v6 && hanging
+          ? out.find((p) => p.role === 'top')
+          : undefined;
     const railList: Rail[] = [];
     if (hanging && hat) {
       const [z0, z1] = extent(hat, 2);
@@ -775,6 +784,58 @@ function hangersChanged(x: Wanted, interior: Interior, posted: boolean): boolean
   return key(drawn) !== key(interior.hangers);
 }
 
+/**
+ * v6 (CYBER, founder 2026-12-21): each zone's columns take the chosen shelf count. A column is the
+ * drawn shelves of the zone with one x extent; another count replaces them with copies of its
+ * lowest one, spread evenly between the zone's faces (ids: the drawn ones first, then new).
+ */
+function layoutZones(panels: Panel[], zones: BazisShelfZone[], params: Params): Panel[] {
+  let out = panels;
+  for (const zone of zones) {
+    const want = params[zone.key];
+    if (want === undefined) continue;
+    const count = Number(want);
+    const board = (id: string) =>
+      out.find((p) => (id === 'bottom' || id === 'top' ? p.role === id : p.id === id));
+    const from = board(zone.from);
+    const to = board(zone.to);
+    if (!from || !to) continue;
+    const y0 = extent(from, 1)[1];
+    const y1 = extent(to, 1)[0];
+    const columns = new Map<string, Panel[]>();
+    for (const p of out.filter((q) => zone.ids.includes(q.id))) {
+      const [a, b] = extent(p, 0);
+      const k = `${Math.round(a)}:${Math.round(b)}`;
+      columns.set(k, [...(columns.get(k) ?? []), p]);
+    }
+    const taken = new Set(out.map((p) => p.id));
+    let n = 1;
+    const freeId = () => {
+      while (taken.has(`${zone.key}-${n}`)) n++;
+      taken.add(`${zone.key}-${n}`);
+      return `${zone.key}-${n}`;
+    };
+    for (const column of columns.values()) {
+      if (column.length === count) continue;
+      const sorted = [...column].sort((p, q) => p.position[1]! - q.position[1]!);
+      const kind = sorted[0]!;
+      const t = kind.thicknessMm;
+      const gap = (y1 - y0 - count * t) / (count + 1);
+      const made = Array.from({ length: count }, (_, i) => {
+        const s = copy(kind);
+        s.id = sorted[i]?.id ?? freeId();
+        s.position[1] = r1(y0 + (i + 1) * gap + i * t + t / 2);
+        return s;
+      });
+      const at = out.indexOf(kind);
+      const rest = out.filter((p) => !column.includes(p));
+      rest.splice(Math.min(at, rest.length), 0, ...made);
+      out = rest;
+    }
+  }
+  return out;
+}
+
 /** the gap between two door leaves as Dafna draws it (the office cabinets) */
 const DOOR_GAP = 4;
 
@@ -807,6 +868,7 @@ function generateParam(
   const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
   if (group.length > 0 && (x.shelves !== protoShelves || x.h !== x.proto.heightMm))
     panels = layoutShelves(panels, group, x.shelves);
+  if (v6 && spec.zones) panels = layoutZones(panels, spec.zones, resolvedParams);
   const protoDrawers = x.proto.panels.filter((p) => p.role === 'drawer_front').length;
   if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
   // founder 2026-12-04 (v3): the open shelves, the post (from 80 cm; 5.0.0: 90), a door <= 60 cm
@@ -897,18 +959,19 @@ function generateParam(
  * the post inside (2026-12-05)
  */
 const withScale =
-  (s: number, rules = false, postInside = false, twoColour = false) =>
+  (s: number, rules = false, postInside = false, twoColour = false, shelfZones = false) =>
   (template: Template, params: unknown, catalog: MaterialCatalog): GenerateResult => {
-    const was = [scale, exact, v3, v4, v5] as const;
+    const was = [scale, exact, v3, v4, v5, v6] as const;
     scale = s;
     exact = s !== 10;
     v3 = rules;
     v4 = postInside;
     v5 = twoColour;
+    v6 = shelfZones;
     try {
       return generateParam(template, params, catalog);
     } finally {
-      [scale, exact, v3, v4, v5] = was;
+      [scale, exact, v3, v4, v5, v6] = was;
     }
   };
 
@@ -919,7 +982,11 @@ registerGenerator('bazis-param-v4', {
   validate: validateParam,
   generate: withScale(1000, true, true),
 });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
+registerGenerator('bazis-param-v5', {
   validate: validateParam,
   generate: withScale(1000, true, true, true),
+});
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: validateParam,
+  generate: withScale(1000, true, true, true, true),
 });

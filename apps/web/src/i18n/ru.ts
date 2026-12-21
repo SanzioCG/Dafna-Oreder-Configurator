@@ -111,6 +111,9 @@ export const ru: Messages = {
   'param.height': 'Высота',
   'param.depth': 'Глубина',
   'param.shelfCount': 'Количество полок',
+  // CYBER (2026-12-21): the shelf count of a zone
+  'param.shelvesClosed': 'Полки за дверцами',
+  'param.shelvesOpen': 'Полки в открытой части',
   'param.drawerCount': 'Количество ящиков',
   'param.sections': 'Количество секций',
   'param.corpusMaterial': 'Цвет корпуса',
@@ -453,6 +456,9 @@ export const ru: Messages = {
   'c.hint.flangeRail': 'Одежда висит на трубе с фланцами',
   'c.partFillNamed': '{part}: что внутри?',
   'c.partFillOne': 'Что внутри шкафа?',
+  // CYBER (2026-12-21): the office's shelves (a zone each)
+  'step.interior.title.zones': 'Сколько нужно полок?',
+  'step.interior.hint.zones': 'Полки располагаются на равном расстоянии.',
   'step.interior.title.drawers': 'Сколько нужно ящиков?',
   'c.drawers': '{count} ящика',
   'c.drawers.one': '{count} ящик',

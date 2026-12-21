@@ -77,3 +77,19 @@ in the archive with its fixtures):
   of the founder later.
 - All computed sizes are `unconfirmed: true` with a note; the pull-out hanger stays the drawn
   350 mm at every depth. The technologist checks sample cut lists before production.
+
+## Update 2026-12-21: the interior (templates 4.0.0, bazis-param-v6)
+
+The founder chose (card "Garderob: kiyim/polka, ofis: polka"; "mijozda tanlov qolishi kerak"):
+
+- **Garderobs.** Each compartment takes MODEST's fill (bazis-param-v4 rules): long clothes, short
+  clothes + shelves, shelves; the low garderob (120 cm) long clothes or shelves only (no room for
+  short clothes). The shelf count is the "Javonlar" compartment's. v6: a hanging compartment drawn
+  with no shelf (the low garderob's) hangs under the top - its drawn hanger stays.
+- **Office, small office, combined.** New in bazis-param-v6: `param.zones` - the shelf count of a
+  height zone, the same in each of its columns: behind the doors (0–2; drawn 1) and, the office,
+  in the open part between the doors' top shelf and the top niche (1–3; drawn 2). Another count
+  replaces the column's shelves with copies of its drawn one, spread evenly; the drawn count keeps
+  the drawing. The combined cabinet's open top has no drawn shelf: no count offered.
+- bazis-param-v5 stays registered for the 2.0.0 / 3.0.0 templates (unchanged); 4.0.0 fixtures in
+  `packages/engine/test/fixtures/applications/`. Every interior choice is `unconfirmed: true`.

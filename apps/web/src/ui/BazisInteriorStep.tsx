@@ -39,7 +39,7 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
   // keep their own shelves under the hanging zone)
   // Figma B1: the count belongs to the selected "Javonlar" compartment
   const withShelves = sections[sel]?.preset === 'shelves';
-  const counter = (key: 'shelves' | 'drawers', labelKey: string) => {
+  const counter = (key: string, labelKey: string) => {
     const d = config.template.parameters.find((p) => p.key === key && p.uiStep === 'interior');
     const values = optionsOf(config.template, key);
     if (!d || values.length < 2) return null;
@@ -70,6 +70,12 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
   const drawerValues = drawersDef ? optionsOf(config.template, 'drawers') : [];
   const drawers = Number(config.params.drawers ?? drawersDef?.default ?? 3);
   const withDrawers = !def && drawersDef !== undefined && drawerValues.length > 1;
+  // CYBER (founder 2026-12-21, bazis-param-v6): the office's shelf count behind the doors / in
+  // the open part (a zone each)
+  const zones = (config.template.bazis?.param?.zones ?? [])
+    .map((z) => config.template.parameters.find((p) => p.key === z.key && p.customerVisible))
+    .filter((p) => p !== undefined);
+  const withZones = !def && !withDrawers && zones.length > 0;
 
   return (
     <section className="card step-card" data-step="interior" data-card="interior">
@@ -80,11 +86,19 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
               ? 'step.interior.title'
               : withDrawers
                 ? 'step.interior.title.drawers'
-                : 'step.interior.title.pedestal',
+                : withZones
+                  ? 'step.interior.title.zones'
+                  : 'step.interior.title.pedestal',
           )}
         </h2>
         <p className="muted">
-          {t(def ? 'step.interior.hint.bazis' : 'step.interior.hint.bazisDrawers')}
+          {t(
+            def
+              ? 'step.interior.hint.bazis'
+              : withZones
+                ? 'step.interior.hint.zones'
+                : 'step.interior.hint.bazisDrawers',
+          )}
         </p>
       </div>
 
@@ -139,6 +153,7 @@ export function BazisInteriorStep({ mode, config, selected, onSelect }: BazisInt
       )}
 
       {withShelves && counter('shelves', 'param.shelfCount')}
+      {withZones && zones.map((z) => <div key={z.key}>{counter(z.key, z.labelKey)}</div>)}
       {withDrawers && drawersDef ? (
         <div
           className="option-list"

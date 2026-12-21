@@ -25,6 +25,12 @@ FILL_NOTE = (
 )
 
 
+ZONE_NOTE = (
+    'Founder 2026-12-21 (CYBER): a shelf count Dafna did not draw is spread evenly in its zone '
+    '(copies of the drawn shelf); technologist to check'
+)
+
+
 def int_param(key, label, values, drawn, lo, hi, step):
     # founder 2026-12-04: the default is a size the site sells (the one nearest the drawn size)
     default = drawn if drawn in values else min(values, key=lambda v: (abs(v - drawn), v))
@@ -89,9 +95,22 @@ def main(spec_path):
             p['uiStep'] = step
             params.append(p)
             param['drawers'] = {'perDrawer': r['perDrawer']}
+        # CYBER (founder 2026-12-21, bazis-param-v6): a zone's shelf count, on "Ichki"
+        if 'zones' in m:
+            param['zones'] = []
+            for z in m['zones']:
+                r = z['count']
+                p = int_param(z['key'], z['label'], r['values'], r['drawn'], *r['range'], 1)
+                p['uiStep'] = 'interior'
+                p['unconfirmed'] = True
+                p['note'] = ZONE_NOTE
+                params.append(p)
+                param['zones'].append({k: z[k] for k in ('key', 'from', 'to', 'ids')})
         if 'interior' in m:
             spec_i = dict(m['interior'])
             count = spec_i.pop('compartments')
+            # CYBER (2026-12-21): the fills a model offers (a low garderob: no short clothes)
+            fills = spec_i.pop('fills', FILLS)
             param['interior'] = spec_i
             for i in range(count):
                 drawn = spec_i['drawn'][i] if len(spec_i['drawn']) == count else spec_i['drawn'][0]
@@ -100,7 +119,7 @@ def main(spec_path):
                         'key': f'interior{i + 1}',
                         'type': 'enum',
                         'default': drawn,
-                        'options': FILLS,
+                        'options': fills,
                         'labelKey': 'param.interior',
                         'appliesToSection': i + 1,
                         'uiStep': 'interior',

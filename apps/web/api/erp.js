@@ -60055,7 +60055,7 @@ function hingeCount(heightMm, hw = hardwareV1) {
 }
 
 // ../../packages/engine/src/bazisParam.ts
-var BAZIS_PARAM_GENERATOR = "bazis-param-v5";
+var BAZIS_PARAM_GENERATOR = "bazis-param-v6";
 var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
 function fieldsOf(p) {
   const [rx, ry, rz] = p.rotation;
@@ -60069,6 +60069,7 @@ var exact = true;
 var v3 = false;
 var v4 = false;
 var v5 = false;
+var v6 = false;
 var r1 = (v) => Math.round(v * scale) / scale;
 function extent(p, axis) {
   const f = fieldsOf(p);
@@ -60510,7 +60511,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
     }));
     const hanging = HANGING.has(fill);
     const top2 = shelves.at(-1);
-    const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : void 0;
+    const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : v6 && hanging ? out.find((p) => p.role === "top") : void 0;
     const railList = [];
     if (hanging && hat) {
       const [z0, z1] = extent(hat, 2);
@@ -60587,6 +60588,51 @@ function hangersChanged(x, interior, posted) {
   const drawn = x.proto.hardware.filter((h) => ["hanger", "rail", "rail_holder"].includes(kind(h.ref) ?? "")).map((h) => ({ ref: h.ref, qty: kind(h.ref) === "hanger" && posted ? h.qty * 2 : h.qty }));
   return key(drawn) !== key(interior.hangers);
 }
+function layoutZones(panels, zones, params) {
+  let out = panels;
+  for (const zone of zones) {
+    const want = params[zone.key];
+    if (want === void 0) continue;
+    const count = Number(want);
+    const board = (id) => out.find((p) => id === "bottom" || id === "top" ? p.role === id : p.id === id);
+    const from = board(zone.from);
+    const to = board(zone.to);
+    if (!from || !to) continue;
+    const y0 = extent(from, 1)[1];
+    const y1 = extent(to, 1)[0];
+    const columns = /* @__PURE__ */ new Map();
+    for (const p of out.filter((q) => zone.ids.includes(q.id))) {
+      const [a, b] = extent(p, 0);
+      const k = `${Math.round(a)}:${Math.round(b)}`;
+      columns.set(k, [...columns.get(k) ?? [], p]);
+    }
+    const taken = new Set(out.map((p) => p.id));
+    let n3 = 1;
+    const freeId = () => {
+      while (taken.has(`${zone.key}-${n3}`)) n3++;
+      taken.add(`${zone.key}-${n3}`);
+      return `${zone.key}-${n3}`;
+    };
+    for (const column of columns.values()) {
+      if (column.length === count) continue;
+      const sorted = [...column].sort((p, q) => p.position[1] - q.position[1]);
+      const kind = sorted[0];
+      const t = kind.thicknessMm;
+      const gap = (y1 - y0 - count * t) / (count + 1);
+      const made = Array.from({ length: count }, (_, i) => {
+        const s = copy2(kind);
+        s.id = sorted[i]?.id ?? freeId();
+        s.position[1] = r1(y0 + (i + 1) * gap + i * t + t / 2);
+        return s;
+      });
+      const at = out.indexOf(kind);
+      const rest = out.filter((p) => !column.includes(p));
+      rest.splice(Math.min(at, rest.length), 0, ...made);
+      out = rest;
+    }
+  }
+  return out;
+}
 var DOOR_GAP = 4;
 function generateParam(template, params, catalog) {
   const issues = validateParam(params, template, catalog);
@@ -60613,6 +60659,7 @@ function generateParam(template, params, catalog) {
   const protoShelves = x.proto.panels.filter((p) => group.includes(p.id)).length;
   if (group.length > 0 && (x.shelves !== protoShelves || x.h !== x.proto.heightMm))
     panels = layoutShelves(panels, group, x.shelves);
+  if (v6 && spec.zones) panels = layoutZones(panels, spec.zones, resolvedParams);
   const protoDrawers = x.proto.panels.filter((p) => p.role === "drawer_front").length;
   if (spec.drawers && x.drawers !== protoDrawers) panels = layoutDrawers(panels, x.drawers);
   let posted = false;
@@ -60687,17 +60734,18 @@ function generateParam(template, params, catalog) {
     ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
   };
 }
-var withScale = (s, rules = false, postInside = false, twoColour = false) => (template, params, catalog) => {
-  const was = [scale, exact, v3, v4, v5];
+var withScale = (s, rules = false, postInside = false, twoColour = false, shelfZones = false) => (template, params, catalog) => {
+  const was = [scale, exact, v3, v4, v5, v6];
   scale = s;
   exact = s !== 10;
   v3 = rules;
   v4 = postInside;
   v5 = twoColour;
+  v6 = shelfZones;
   try {
     return generateParam(template, params, catalog);
   } finally {
-    [scale, exact, v3, v4, v5] = was;
+    [scale, exact, v3, v4, v5, v6] = was;
   }
 };
 registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
@@ -60707,9 +60755,13 @@ registerGenerator("bazis-param-v4", {
   validate: validateParam,
   generate: withScale(1e3, true, true)
 });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
+registerGenerator("bazis-param-v5", {
   validate: validateParam,
   generate: withScale(1e3, true, true, true)
+});
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: validateParam,
+  generate: withScale(1e3, true, true, true, true)
 });
 
 // ../../packages/engine/src/parts.ts
@@ -61829,6 +61881,9 @@ var uz = {
   "param.height": "Balandlik",
   "param.depth": "Chuqurlik",
   "param.shelfCount": "Polkalar soni",
+  // CYBER (2026-12-21): the shelf count of a zone
+  "param.shelvesClosed": "Eshik ortidagi polkalar",
+  "param.shelvesOpen": "Ochiq qismdagi polkalar",
   "param.drawerCount": "Tortmalar soni",
   "param.sections": "Bo'limlar soni",
   "param.corpusMaterial": "Korpus rangi",
@@ -62176,6 +62231,9 @@ var uz = {
   "c.hint.flangeRail": "Kiyim flanetsli trubada osiladi",
   "c.partFillNamed": "{part}: ichida nima?",
   "c.partFillOne": "Shkaf ichida nima?",
+  // CYBER (2026-12-21): the office's shelves (a zone each)
+  "step.interior.title.zones": "Nechta polka kerak?",
+  "step.interior.hint.zones": "Polkalar bir xil oraliqda joylashadi.",
   "step.interior.title.drawers": "Nechta tortma kerak?",
   "c.drawers": "{count} tortma",
   "c.drawers.one": "{count} tortma",
