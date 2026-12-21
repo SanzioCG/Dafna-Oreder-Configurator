@@ -22,7 +22,7 @@ import {
   type MaterialDraft,
   type UploadTexture,
 } from './model';
-import { shrinkImage } from './image';
+import { averageLuminance, darkPhotoWarning, shrinkImage } from './image';
 import { useMoney } from './money';
 
 /**
@@ -624,6 +624,7 @@ function MaterialCard({
             putTexture={putTexture}
             uploadTexture={uploadTexture}
             erp={erp}
+            colorHex={row.colorHex}
           />
         )}
         {onDrop && (
@@ -651,6 +652,7 @@ function TextureBlock({
   putTexture,
   uploadTexture,
   erp,
+  colorHex,
 }: {
   id: string;
   texture?: MaterialTexture;
@@ -658,10 +660,13 @@ function TextureBlock({
   uploadTexture: UploadTexture;
   /** D-53: the board's 1C article - its eman.uz picture can be taken again */
   erp?: string;
+  /** ADR-039: the catalogue colour a new photo is compared with */
+  colorHex?: string;
 }) {
   const api = useContext(ErpContext);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dark, setDark] = useState<string | null>(null);
   /** D-53: the eman.uz picture (e.g. after the photo store was connected) */
   const fromEman = async () => {
     if (!api || !erp) return;
@@ -680,16 +685,19 @@ function TextureBlock({
     if (!file) return;
     setBusy(true);
     setError(null);
+    setDark(null);
     try {
       const image = await shrinkImage(file);
       const r = await uploadTexture(id, image);
       if (!r.ok) setError(ERRORS[r.code] ?? ERRORS.network!);
-      else
+      else {
+        if (colorHex) setDark(darkPhotoWarning(await averageLuminance(image), colorHex));
         putTexture({
           url: r.url,
           widthMm: texture?.widthMm ?? 1000,
           heightMm: texture?.heightMm ?? 1000,
         });
+      }
     } catch {
       setError("Rasmni o'qib bo'lmadi");
     } finally {
@@ -757,6 +765,11 @@ function TextureBlock({
             Teksturani olib tashlash
           </button>
         </>
+      )}
+      {dark && (
+        <p className="mgr-warning" role="status" data-testid="mgr-texture-dark">
+          {dark}
+        </p>
       )}
       {error && (
         <p className="mgr-error" role="alert">

@@ -15,6 +15,7 @@ import { RevealDriver } from '../presentation/RevealDriver';
 import type { RevealDirector, RevealEvent, RevealKind } from '../presentation/reveal';
 import { SectionPicker, type SectionBox } from './SectionPicker';
 import { RenderCapture, type CaptureFn } from './renderCapture';
+import { RoomLight } from './RoomLight';
 import { SoftFloorShadow } from './SoftFloorShadow';
 import type { MechanismView } from './mechanisms';
 import { Wardrobe3D } from './Wardrobe3D';
@@ -125,6 +126,9 @@ export function Scene({
       shadows="soft"
       camera={{ fov: 32, near: 0.05, far: 200, position: [2, 1.6, 5] }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
+      // ADR-039: no filmic tone mapping. R3F's default (ACES) darkened dark decors by 20-25 %
+      // (Antratsit #3b3c3e read as #2d2e30): the lit front face now shows the catalogue colour.
+      flat
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
       {/*
@@ -135,10 +139,17 @@ export function Scene({
         the shelves' shadows inside the carcass read as shade, not black bands; the lit faces (and
         so the decor colours) are unchanged.
       */}
-      <hemisphereLight args={['#ffffff', '#b9bcc2', 1.15]} />
+      {/*
+        ADR-039 (founder 2026-12-17, "ba'zi materiallar juda qora"): no tone mapping, a soft room
+        environment, and the hemisphere / key light lowered to match. Measured on a flat board
+        (front face): white #f4f4f1 -> #efefed, oak #c69661 -> #c39666, Antratsit #3b3c3e ->
+        #464748; the side away from the key light went from #1c1d1e to #29292b on Antratsit.
+      */}
+      <RoomLight intensity={0.25} />
+      <hemisphereLight args={['#ffffff', '#b9bcc2', 0.7]} />
       <directionalLight
         position={[-2.2, 4.5, 4]}
-        intensity={2.6}
+        intensity={1.9}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-4}
