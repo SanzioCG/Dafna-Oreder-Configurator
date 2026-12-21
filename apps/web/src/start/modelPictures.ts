@@ -1,7 +1,7 @@
 import type { ProductId } from '../state/models';
 
 /**
- * Figma B7 (2026-12-05): the designer's vector drawing of each MODEST model (Kashemir decor,
+ * Figma B7 (2026-12-05): the designer's vector drawing of each model (Kashemir decor,
  * the same in both themes), served from public/illustrations/models/ (templateId -> its picture).
  * A model without one is drawn from its geometry (ModelThumbnail).
  */
@@ -15,6 +15,13 @@ const MODELS = [
   'modest-desk',
   'modest-workdesk-1',
   'modest-workdesk-2',
+  // CYBER (2026-12-21, ADR-038): same flat style, drawn from the Bazis geometry (white body,
+  // smoky green fronts, no handles); the designer may replace them
+  'cyber-office',
+  'cyber-office-small',
+  'cyber-wardrobe',
+  'cyber-wardrobe-small',
+  'cyber-combined',
 ];
 
 export const MODEL_PICTURES: Record<string, string> = Object.fromEntries(

@@ -85,11 +85,15 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
       '/illustrations/models/modest-office-open.svg',
       '/illustrations/models/modest-combined.svg',
     ]);
-    // CYBER (2026-12-21): no designer's drawing yet - drawn from the geometry
+    // CYBER (2026-12-21): flat vector drawings made from the Bazis geometry
     fireEvent.click(screen.getByTestId('collection-CYBER'));
     expect(
       screen.getAllByTestId('model-thumb').map((e) => e.querySelector('img')?.getAttribute('src')),
-    ).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    ).toEqual(
+      ['office', 'office-small', 'wardrobe', 'wardrobe-small', 'combined'].map(
+        (m) => `/illustrations/models/cyber-${m}.svg`,
+      ),
+    );
     expect(document.querySelector('.app')?.getAttribute('data-start')).toBe('models');
   });
 

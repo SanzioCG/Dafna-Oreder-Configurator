@@ -1182,6 +1182,9 @@ p {
   text-align: left;
   color: var(--ink);
   cursor: pointer;
+  /* founder 2026-12-21: "outlinelar juda qalin" - no outline, a plain paper row like the models */
+  border: 0;
+  background: var(--paper);
 }
 
 .collection-toggle-name {
