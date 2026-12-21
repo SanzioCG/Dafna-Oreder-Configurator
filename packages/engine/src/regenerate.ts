@@ -33,6 +33,7 @@ import {
   materialsV1_1,
   materialsV1_2,
   materialsV1_3,
+  materialsV1_4,
 } from './catalog.js';
 // D-8: the pedestal and desk generators register themselves on import (ADR-025: and Bazis models)
 import './generators.js';
@@ -71,6 +72,7 @@ export const CATALOG_ARCHIVE: Readonly<Record<string, MaterialCatalog>> = {
   [materialsV1_1.catalogVersion]: materialsV1_1,
   [materialsV1_2.catalogVersion]: materialsV1_2,
   [materialsV1_3.catalogVersion]: materialsV1_3,
+  [materialsV1_4.catalogVersion]: materialsV1_4,
 };
 
 /**
@@ -147,6 +149,8 @@ const GENERATORS: Readonly<Record<string, Generator>> = {
   'bazis-param-v3': generate,
   // founder 2026-12-05: the post from 90 cm, inside behind the doors
   'bazis-param-v4': generate,
+  // CYBER (2026-12-21): two colours - the decor replaces the body's board, the fronts keep theirs
+  'bazis-param-v5': generate,
 };
 
 /**

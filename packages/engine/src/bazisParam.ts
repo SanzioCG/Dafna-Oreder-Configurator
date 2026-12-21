@@ -21,7 +21,8 @@ import type {
   Template,
 } from './types.js';
 
-export const BAZIS_PARAM_GENERATOR = 'bazis-param-v4';
+/** the newest parametric generator (CYBER 2026-12-21: v5, the two-colour decor) */
+export const BAZIS_PARAM_GENERATOR = 'bazis-param-v5';
 
 /** the board a collection model is drawn in; "Kashemir" keeps each model's own drawn board */
 export const KASHEMIR_BOARD = 'ldsp_kashemir_5981_16';
@@ -67,6 +68,12 @@ let v3 = false;
  * left and to the right (v3 copied the drawn left leaf twice)
  */
 let v4 = false;
+/**
+ * v5 (CYBER, 2026-12-21): a two-colour model - the decor replaces the body's board only (the 16 mm
+ * LDSP most of the drawn parts are made of); the fronts drawn in another board (CYBER's smoky
+ * green doors) keep it. The drawn body board keeps every part and band as drawn.
+ */
+let v5 = false;
 const r1 = (v: number) => Math.round(v * scale) / scale;
 
 function extent(p: Panel, axis: number): [number, number] {
@@ -287,6 +294,22 @@ function layoutDrawers(panels: Panel[], count: number): Panel[] {
   const rest = panels.filter((p) => !DRAWER_ID.test(p.id));
   rest.splice(Math.min(at, rest.length), 0, ...made);
   return rest;
+}
+
+/**
+ * v5: the body's board - the 16 mm LDSP most of the drawn parts are made of (by count; the
+ * first one drawn on a tie)
+ */
+function bodyBoard(panels: Panel[], catalog: MaterialCatalog, thicknessMm: number) {
+  const counts = new Map<string, number>();
+  for (const p of panels) {
+    const m = getMaterial(catalog, p.material);
+    if (m?.kind === 'ldsp' && m.thicknessMm === thicknessMm)
+      counts.set(p.material, (counts.get(p.material) ?? 0) + 1);
+  }
+  let best: string | undefined;
+  for (const [id, n] of counts) if (best === undefined || n > counts.get(best)!) best = id;
+  return best;
 }
 
 /** "pvc_kashemir_huali_0_4_19" -> "pvc_<decor>_0_4_19" (the band takes the board's decor) */
@@ -818,7 +841,16 @@ function generateParam(
   // the decor: every 16 mm LDSP part takes it (Kashemir keeps each model's own drawn board)
   const decor = getMaterial(catalog, x.decor)!;
   const kashemir = getMaterial(catalog, KASHEMIR_BOARD)?.decorName;
-  if (decor.decorName !== kashemir) {
+  if (v5) {
+    const body = bodyBoard(x.proto.panels, catalog, decor.thicknessMm);
+    if (body && decor.id !== body)
+      for (const p of panels) {
+        if (p.material !== body) continue;
+        p.material = decor.id;
+        for (const e of Object.values(p.edges))
+          if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
+      }
+  } else if (decor.decorName !== kashemir) {
     for (const p of panels) {
       const m = getMaterial(catalog, p.material);
       if (m?.kind !== 'ldsp' || m.thicknessMm !== decor.thicknessMm) continue;
@@ -865,24 +897,29 @@ function generateParam(
  * the post inside (2026-12-05)
  */
 const withScale =
-  (s: number, rules = false, postInside = false) =>
+  (s: number, rules = false, postInside = false, twoColour = false) =>
   (template: Template, params: unknown, catalog: MaterialCatalog): GenerateResult => {
-    const was = [scale, exact, v3, v4] as const;
+    const was = [scale, exact, v3, v4, v5] as const;
     scale = s;
     exact = s !== 10;
     v3 = rules;
     v4 = postInside;
+    v5 = twoColour;
     try {
       return generateParam(template, params, catalog);
     } finally {
-      [scale, exact, v3, v4] = was;
+      [scale, exact, v3, v4, v5] = was;
     }
   };
 
 registerGenerator('bazis-param-v1', { validate: validateParam, generate: withScale(10) });
 registerGenerator('bazis-param-v2', { validate: validateParam, generate: withScale(1000) });
 registerGenerator('bazis-param-v3', { validate: validateParam, generate: withScale(1000, true) });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
+registerGenerator('bazis-param-v4', {
   validate: validateParam,
   generate: withScale(1000, true, true),
+});
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: validateParam,
+  generate: withScale(1000, true, true, true),
 });

@@ -538,6 +538,30 @@
       "note": "ADR-025 (2026-12-01): as named in Dafna's MODEST Bazis files; the office links it to its 1C article on the manager page. The files name it \"ручка рим\" (12, 13: \"Ручка рим 160мм\" FR014); one handle until the office says otherwise."
     },
     {
+      "id": "push_tipon_fz003",
+      "kind": "handle",
+      "brand": "",
+      "nameKey": "Тип он, откидной механизм (FZ003)",
+      "model": "Тип он (откидной механизм) (FZ003)",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "CYBER (2026-12-21): as named in Dafna's CYBER Bazis files; the fronts have no handle and open on a push (tip-on), one per door. Counted with the fronts like a handle. The office links it to its 1C article on the manager page."
+    },
+    {
+      "id": "push_tipon_hettich",
+      "kind": "handle",
+      "brand": "Hettich",
+      "nameKey": "Тип он Hettich (1235teg32)",
+      "model": "Тип он Hettich (1235teg32)",
+      "softClose": false,
+      "unit": "pcs",
+      "unconfirmed": true,
+      "use": "kiosk",
+      "note": "CYBER (2026-12-21): as named in Dafna's CYBER Bazis files; the fronts have no handle and open on a push (tip-on), one per door. Counted with the fronts like a handle. The office links it to its 1C article on the manager page."
+    },
+    {
       "id": "hanger_pullout_350",
       "kind": "hanger",
       "brand": "",
