@@ -440,7 +440,7 @@ export const ru: Messages = {
   'start.hint.collections': 'Выберите модель коллекции — затем её размер и цвет.',
   'start.collection': 'Коллекция {name}',
   // founder 2026-12-21: the collection filter over a product's models
-  'start.collections': 'Коллекции',
+  'start.collections': 'Коллекция',
   'start.allCollections': 'Все',
   'start.sizes': '{count} размера',
   'start.sizes.one': '{count} размер',

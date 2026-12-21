@@ -164,33 +164,30 @@ export function StartScreen({
         <p className="muted">{t('start.hint.collections')}</p>
       </div>
       {all.length > 1 && (
-        <div
-          className="collection-filter"
-          role="radiogroup"
-          aria-label={t('start.collections')}
-          data-testid="collection-filter"
-        >
-          {[null, ...all].map((f) => {
-            const on = (collections.length > 1 ? null : collections[0]) === f;
-            return (
-              <button
-                key={f ?? 'all'}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                data-family={f ?? 'all'}
-                className={on ? 'segment chip active' : 'segment chip'}
-                onClick={() => setFamily(f)}
-              >
-                {f ?? t('start.allCollections')}
-              </button>
-            );
-          })}
-        </div>
+        // founder 2026-12-21: "shkafdan keyin kolleksiya dropdown bilan"
+        <label className="collection-filter">
+          <span className="collection-filter-label">{t('start.collections')}</span>
+          <select
+            className="collection-select"
+            value={collections.length > 1 ? '' : collections[0]}
+            onChange={(e) => setFamily(e.target.value || null)}
+            data-testid="collection-filter"
+          >
+            <option value="">{t('start.allCollections')}</option>
+            {all.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       {collections.map((family) => (
         <section className="collection" key={family} data-collection={family}>
-          <h2 className="collection-title">{t('start.collection', { name: family })}</h2>
+          {/* one collection picked: the dropdown already says which (the simplest view) */}
+          {collections.length > 1 && (
+            <h2 className="collection-title">{t('start.collection', { name: family })}</h2>
+          )}
           <div className="model-grid">
             {models
               .filter((m) => m.bazis!.family === family)

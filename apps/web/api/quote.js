@@ -114763,7 +114763,7 @@ var uz = {
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
   // founder 2026-12-21: the collection filter over a product's models
-  "start.collections": "Kolleksiyalar",
+  "start.collections": "Kolleksiya",
   "start.allCollections": "Hammasi",
   "start.sizes": "{count} xil o'lcham",
   // Figma B7: the plural forms (Russian needs them; Uzbek has one)

@@ -1153,16 +1153,34 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-/* founder 2026-12-21 (CYBER): "Hammasi · MODEST · CYBER" over a product's models */
+/* founder 2026-12-21 (CYBER): the collection dropdown over a product's models */
 .collection-filter {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
 
-.collection-filter .chip {
-  min-width: 6.5rem;
+.collection-filter-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.collection-select {
+  appearance: none;
+  min-width: 10rem;
+  min-height: 3rem;
+  padding: 0 calc(var(--space-4) + 1.25rem) 0 var(--space-4);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right var(--space-4) center,
+    var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  cursor: pointer;
 }
 
 /* D-8 start screen: product choice (Shkaf / Ofis tumbasi / Stol) */
