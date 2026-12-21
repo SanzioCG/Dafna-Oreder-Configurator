@@ -20,9 +20,16 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
+/** founder 2026-12-21: a product of several collections lists them as rows - open the model's */
+const openCollection = (family: string) => {
+  const row = document.querySelector(`[data-testid="collection-${family}"]`) as HTMLElement | null;
+  if (row?.getAttribute('aria-expanded') === 'false') fireEvent.click(row);
+};
+const familyOf = (model: string) => (/cyber/i.test(model) ? 'CYBER' : 'MODEST');
 /** a collection model of a product (ADR-025 M-2: no configuration from scratch) */
 const start = (product: string, model: string) => {
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement);
+  openCollection(familyOf(model));
   fireEvent.click(screen.getByRole('button', { name: `${model}: ${uz['start.choose']}` }));
 };
 const startWardrobe = () => start('wardrobe', 'Garderob MODEST');
@@ -66,19 +73,23 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     );
     expect(wardrobe.querySelector('.model-chevron')).toBeTruthy();
     fireEvent.click(wardrobe);
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
+    fireEvent.click(screen.getByTestId('collection-CYBER'));
+    const modest = screen.getByTestId('collection-MODEST');
+    expect(modest.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(modest);
     const thumbs = screen.getAllByTestId('model-thumb');
     expect(thumbs.map((e) => e.querySelector('img')?.getAttribute('src'))).toEqual([
       '/illustrations/models/modest-wardrobe.svg',
       '/illustrations/models/modest-office.svg',
       '/illustrations/models/modest-office-open.svg',
       '/illustrations/models/modest-combined.svg',
-      // CYBER (2026-12-21): no designer's drawing yet - drawn from the geometry
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
     ]);
+    // CYBER (2026-12-21): no designer's drawing yet - drawn from the geometry
+    fireEvent.click(screen.getByTestId('collection-CYBER'));
+    expect(
+      screen.getAllByTestId('model-thumb').map((e) => e.querySelector('img')?.getAttribute('src')),
+    ).toEqual([undefined, undefined, undefined, undefined, undefined]);
     expect(document.querySelector('.app')?.getAttribute('data-start')).toBe('models');
   });
 

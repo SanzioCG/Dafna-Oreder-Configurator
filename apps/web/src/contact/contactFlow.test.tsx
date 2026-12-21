@@ -61,8 +61,15 @@ const pickTall = () =>
       name: '220 sm',
     }),
   );
+/** founder 2026-12-21: a product of several collections lists them as rows - open the model's */
+const openCollection = (family: string) => {
+  const row = document.querySelector(`[data-testid="collection-${family}"]`) as HTMLElement | null;
+  if (row?.getAttribute('aria-expanded') === 'false') fireEvent.click(row);
+};
+const familyOf = (model: string) => (/cyber/i.test(model) ? 'CYBER' : 'MODEST');
 const pickModel = (product: string, model: string) => {
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement); // D-24
+  openCollection(familyOf(model));
   fireEvent.click(screen.getByRole('button', { name: `${model}: ${uz['start.choose']}` }));
 };
 

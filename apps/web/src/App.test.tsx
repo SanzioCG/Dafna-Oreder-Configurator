@@ -84,6 +84,12 @@ const tab = (label: string) =>
   within(screen.getByRole('navigation')).getByRole('button', { name: new RegExp(label) });
 const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 
+/** founder 2026-12-21: a product of several collections lists them as rows - open the model's */
+const openCollection = (family: string) => {
+  const row = document.querySelector(`[data-testid="collection-${family}"]`) as HTMLElement | null;
+  if (row?.getAttribute('aria-expanded') === 'false') fireEvent.click(row);
+};
+const familyOf = (model: string) => (/cyber/i.test(model) ? 'CYBER' : 'MODEST');
 /**
  * Renders the app and picks a collection model (ADR-025 M-2: a product's screen lists its
  * collections' models; default Garderob MODEST, sizes 50 × 40 × 183 / 50 × 40 × 220 sm, founder 2026-12-04).
@@ -91,6 +97,7 @@ const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 function renderApp(model = 'modest-wardrobe', product = 'wardrobe') {
   const r = render(<App />);
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement);
+  openCollection(familyOf(model));
   // Figma B7: the whole model card is the button
   fireEvent.click(document.querySelector(`[data-model="${model}"]`) as HTMLElement);
   return r;
@@ -154,9 +161,10 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
       ['9 ta tayyor model', '2 ta tayyor model', '3 ta tayyor model'],
     );
     fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
-    expect(screen.getByRole('heading', { name: 'MODEST kolleksiyasi' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'CYBER kolleksiyasi' })).toBeTruthy();
-    expect(screen.getAllByTestId('model-thumb')).toHaveLength(9);
+    // founder 2026-12-21: the collections are rows; MODEST's opens its four models
+    expect(screen.getByTestId('collection-CYBER')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
+    expect(screen.getAllByTestId('model-thumb')).toHaveLength(4);
     // MODEST's four (CYBER's five: src/start/products.test.tsx)
     const modest = '[data-collection="MODEST"] ';
     expect(

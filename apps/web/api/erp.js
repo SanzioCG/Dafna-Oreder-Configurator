@@ -62161,9 +62161,6 @@ var uz = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
   "start.collection": "{name} kolleksiyasi",
-  // founder 2026-12-21: the collection filter over a product's models
-  "start.collections": "Kolleksiya",
-  "start.allCollections": "Hammasi",
   "start.sizes": "{count} xil o'lcham",
   // Figma B7: the plural forms (Russian needs them; Uzbek has one)
   "start.sizes.one": "{count} xil o'lcham",

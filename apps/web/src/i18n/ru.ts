@@ -439,9 +439,6 @@ export const ru: Messages = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   'start.hint.collections': 'Выберите модель коллекции — затем её размер и цвет.',
   'start.collection': 'Коллекция {name}',
-  // founder 2026-12-21: the collection filter over a product's models
-  'start.collections': 'Коллекция',
-  'start.allCollections': 'Все',
   'start.sizes': '{count} размера',
   'start.sizes.one': '{count} размер',
   'start.sizes.few': '{count} размера',

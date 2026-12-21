@@ -1153,34 +1153,45 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-/* founder 2026-12-21 (CYBER): the collection dropdown over a product's models */
-.collection-filter {
+/* founder 2026-12-21 (CYBER): a product's collections as rows that open their models */
+.collection-fold {
+  align-self: stretch;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
 }
 
-.collection-filter-label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-}
-
-.collection-select {
-  appearance: none;
-  min-width: 10rem;
-  min-height: 3rem;
-  padding: 0 calc(var(--space-4) + 1.25rem) 0 var(--space-4);
-  border: var(--line-on-bg);
-  border-radius: 999px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-      no-repeat right var(--space-4) center,
-    var(--paper);
-  color: var(--ink);
+.collection-toggle {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
   font: inherit;
-  font-weight: var(--fw-bold);
+  text-align: left;
+  color: var(--ink);
   cursor: pointer;
+}
+
+.collection-toggle-name {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+}
+
+.collection-toggle-count {
+  grid-column: 1;
+  font-size: var(--fs-sm);
+}
+
+.collection-chevron {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  transition: transform 0.2s ease;
+}
+
+.collection-toggle[aria-expanded='true'] .collection-chevron {
+  transform: rotate(180deg);
 }
 
 /* D-8 start screen: product choice (Shkaf / Ofis tumbasi / Stol) */
@@ -4234,6 +4245,10 @@ html[lang='ru'] .step-tab.done .step-label {
   .app.site .model-grid {
     max-width: 34.5rem;
     gap: 0.75rem;
+  }
+  /* founder 2026-12-21: a collection's row as wide as its models */
+  .app.site .collection-toggle {
+    max-width: 34.5rem;
   }
 }
 @media (max-width: 768px) {
