@@ -30,3 +30,8 @@ MODEST door is stored 491 × 1742 (length = its width), so its grain would run a
 
 - Visual only: price, BOM, workshop files and stored applications do not change.
 - Open: the real grain direction per board should come from Bazis (production question).
+
+## Update (2026-12-22)
+
+The 3D grain rule "along the longer side" was replaced by the shop's rule shared with the cutting
+and the price (ADR-041): along the length, doors up their height.

@@ -1,5 +1,5 @@
 import { BoxGeometry } from 'three';
-import type { GrainDirection } from '@dafna/engine';
+import { grainAcross, type GrainDirection, type PanelRole } from '@dafna/engine';
 
 /**
  * ADR-040: decor photos at true size on every face of a board, edges included.
@@ -7,10 +7,8 @@ import type { GrainDirection } from '@dafna/engine';
  * A board is a box in the engine's local frame: length X, thickness Y, width Z (mm). Each face
  * gets UVs in millimetres divided by the real area the photo shows (tex.widthMm × tex.heightMm),
  * so one photo pixel is the same size on a door, a shelf and a 16 mm edge (1:1 scale). The
- * photo's vertical axis follows the grain. The engine's grainDirection is still a placeholder
- * ('length' for every board, not read from Bazis): a door 491 × 1742 would show its grain across.
- * Until Bazis gives the direction, the 3D view lays the grain along the board's longer side (the
- * furniture norm: doors and sides vertical, shelves and tops along the width); 'width' turns it.
+ * photo's vertical axis follows the grain, by the shop's rule (ADR-041, `grainAcross`): along the
+ * board's length, but up a door's height (a door leaf's length is its width).
  * Every board starts the photo at its own place (offset from its id), so two neighbouring boards
  * never show the same knots side by side.
  */
@@ -43,15 +41,7 @@ export function boardUvs(
   seed: [number, number] = [0, 0],
 ): Float32Array {
   const count = positions.length / 3;
-  // board extents along X (length) and Z (width) from the corner positions
-  let maxX = 0;
-  let maxZ = 0;
-  for (let i = 0; i < count; i++) {
-    maxX = Math.max(maxX, Math.abs(positions[i * 3]!));
-    maxZ = Math.max(maxZ, Math.abs(positions[i * 3 + 2]!));
-  }
-  const longer = maxX >= maxZ ? 0 : 2;
-  const grainAxis = grain === 'width' ? (longer === 0 ? 2 : 0) : longer;
+  const grainAxis = grain === 'width' ? 2 : 0;
   const uv = new Float32Array(count * 2);
   const offU = seed[0] * tex.widthMm;
   const offV = seed[1] * tex.heightMm;
@@ -82,9 +72,11 @@ export function boardGeometry(
   grain: GrainDirection,
   tex: TextureSize,
   id = '',
+  role: PanelRole = 'shelf',
 ): BoxGeometry {
   const g = new BoxGeometry(lengthMm, thicknessMm, widthMm);
-  const uv = boardUvs(g.getAttribute('position').array, grain, tex, boardSeed(id));
+  const across = grainAcross({ grainDirection: grain, role }) ? 'width' : 'length';
+  const uv = boardUvs(g.getAttribute('position').array, across, tex, boardSeed(id));
   g.getAttribute('uv').array.set(uv);
   g.getAttribute('uv').needsUpdate = true;
   return g;

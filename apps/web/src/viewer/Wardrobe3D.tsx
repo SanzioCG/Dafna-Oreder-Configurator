@@ -37,6 +37,7 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
         panel.grainDirection,
         tex,
         panel.id,
+        panel.role,
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

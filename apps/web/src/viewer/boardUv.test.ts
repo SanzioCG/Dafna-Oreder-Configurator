@@ -12,7 +12,7 @@ function span(uv: ArrayLike<number>, face: number) {
 
 /** ADR-040: decor photos at true size on every face of a board */
 describe('ADR-040 board UVs', () => {
-  it('grain along the longer side: the photo height runs along it, 1:1 scale', () => {
+  it('grain along the length: the photo height runs along it, 1:1 scale', () => {
     const g = boardGeometry(2000, 16, 600, 'length', tex, 'side-left');
     const uv = g.getAttribute('uv').array;
     // +Y face (the big face): u along the width (600 / 500), v along the length (2000 / 1000)
@@ -29,11 +29,22 @@ describe('ADR-040 board UVs', () => {
     expect(xv).toBeCloseTo(16 / 1000, 5);
   });
 
-  it('a door stored as 491 x 1742 (length = its width) still shows vertical grain', () => {
-    const uv = boardGeometry(491, 16, 1742, 'length', tex, 'door-1').getAttribute('uv').array;
+  it('a door stored as 491 x 1742 (length = its width) shows its grain up its height', () => {
+    const uv = boardGeometry(491, 16, 1742, 'length', tex, 'door-1', 'door').getAttribute(
+      'uv',
+    ).array;
     const [u, v] = span(uv, 2);
     expect(u).toBeCloseTo(491 / 500, 5);
     expect(v).toBeCloseTo(1742 / 1000, 5);
+  });
+
+  it('a shelf narrower than deep keeps its grain along the length (left to right)', () => {
+    const uv = boardGeometry(252, 16, 377, 'length', tex, 'shelf-6', 'shelf').getAttribute(
+      'uv',
+    ).array;
+    const [u, v] = span(uv, 2);
+    expect(u).toBeCloseTo(377 / 500, 5);
+    expect(v).toBeCloseTo(252 / 1000, 5);
   });
 
   it('grain along the width turns the photo', () => {

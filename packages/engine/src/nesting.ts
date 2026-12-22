@@ -151,12 +151,23 @@ export function nestParts(
   };
 }
 
+/**
+ * The grain runs across the panel's length (along its width). The engine's grainDirection is a
+ * placeholder ('length' on every board); a door leaf's length is its WIDTH, and a door's grain
+ * runs up its height — the shop's usual rule for wood decors (GibLab export; ADR-041: the
+ * nesting and the 3D view follow the same rule).
+ */
+export function grainAcross(p: Pick<Panel, 'grainDirection' | 'role'>): boolean {
+  if (p.grainDirection === null) return false;
+  return p.grainDirection === 'width' || p.role === 'door';
+}
+
 /** a panel as a part to cut (its grain decides whether it may turn) */
 export function panelPart(p: Panel, catalog: MaterialCatalog = allMaterials): NestPart {
   const m = getMaterial(catalog, p.material);
   const plain = !p.grainDirection || m?.group === 'plain' || m?.kind === 'hdf';
-  // a "width" grain runs along the panel's width: that side goes along the sheet
-  return p.grainDirection === 'width' && !plain
+  // grain across the length (ADR-041: doors too): the width goes along the sheet
+  return grainAcross(p) && !plain
     ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false }
     : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
 }
