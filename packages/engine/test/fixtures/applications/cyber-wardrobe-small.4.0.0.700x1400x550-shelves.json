@@ -1,0 +1,641 @@
+{
+  "templateId": "cyber-wardrobe-small",
+  "templateVersion": "4.0.0",
+  "params": {
+    "width": 700,
+    "depth": 550,
+    "height": 1400,
+    "shelves": 3,
+    "interior1": "shelves",
+    "interior2": "shelves",
+    "decor": "ldsp_white_ufa_0100_16"
+  },
+  "expected": {
+    "schemaVersion": "dafna-order/0.3-draft",
+    "productType": "wardrobe",
+    "templateVersion": "4.0.0",
+    "catalogVersion": "1.4.0",
+    "params": {
+      "width": 700,
+      "depth": 550,
+      "height": 1400,
+      "shelves": 3,
+      "interior1": "shelves",
+      "interior2": "shelves",
+      "decor": "ldsp_white_ufa_0100_16"
+    },
+    "materials": {
+      "corpus": {
+        "id": "ldsp_white_ufa_0100_16",
+        "kind": "ldsp",
+        "decorName": "decor.whiteUfa",
+        "code": "ЛДСП белый гладкий 4.57 кв. УФА #0100",
+        "thicknessMm": 16,
+        "colorHex": "#f2f2ef",
+        "group": "plain",
+        "textureUrl": null,
+        "customerVisible": true,
+        "unconfirmed": true,
+        "note": "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+      },
+      "doors": {
+        "id": "ldsp_smoky_green_c521_16",
+        "kind": "ldsp",
+        "decorName": "decor.smokyGreen",
+        "code": "ЛДСП Ультрадекор 5,796 Дымчатый Зеленый 16мм #C521 SU",
+        "thicknessMm": 16,
+        "colorHex": "#8c9a8c",
+        "group": "plain",
+        "textureUrl": null,
+        "customerVisible": true,
+        "unconfirmed": true,
+        "note": "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+      },
+      "back": {
+        "id": "ldsp_white_ufa_0100_16",
+        "kind": "ldsp",
+        "decorName": "decor.whiteUfa",
+        "code": "ЛДСП белый гладкий 4.57 кв. УФА #0100",
+        "thicknessMm": 16,
+        "colorHex": "#f2f2ef",
+        "group": "plain",
+        "textureUrl": null,
+        "customerVisible": true,
+        "unconfirmed": true,
+        "note": "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+      }
+    },
+    "doors": [
+      {
+        "sectionIndex": 0,
+        "type": "single_left",
+        "leaves": ["door-1"]
+      },
+      {
+        "sectionIndex": 1,
+        "type": "none",
+        "leaves": []
+      }
+    ],
+    "interior": [
+      {
+        "sectionIndex": 0,
+        "preset": "shelves",
+        "presetSource": "chosen",
+        "shelves": [
+          {
+            "id": "c1-shelf-1",
+            "yMm": 348.5,
+            "kind": "removable",
+            "lengthMm": 316,
+            "depthMm": 515
+          },
+          {
+            "id": "c1-shelf-2",
+            "yMm": 677,
+            "kind": "removable",
+            "lengthMm": 316,
+            "depthMm": 515
+          },
+          {
+            "id": "c1-shelf-3",
+            "yMm": 1005.5,
+            "kind": "removable",
+            "lengthMm": 316,
+            "depthMm": 515
+          }
+        ],
+        "rails": [],
+        "drawers": [],
+        "clearHangingHeightMm": null
+      },
+      {
+        "sectionIndex": 1,
+        "preset": "shelves",
+        "presetSource": "auto",
+        "shelves": [
+          {
+            "id": "shelf-1",
+            "yMm": 348.5,
+            "kind": "removable",
+            "lengthMm": 334,
+            "depthMm": 515
+          },
+          {
+            "id": "shelf-2",
+            "yMm": 677,
+            "kind": "fixed",
+            "lengthMm": 336,
+            "depthMm": 515
+          },
+          {
+            "id": "shelf-3",
+            "yMm": 1005.5,
+            "kind": "removable",
+            "lengthMm": 334,
+            "depthMm": 515
+          }
+        ],
+        "rails": [],
+        "drawers": [],
+        "clearHangingHeightMm": null
+      }
+    ],
+    "dimensions": {
+      "widthMm": 700,
+      "heightMm": 1400,
+      "depthMm": 550,
+      "carcassHeightMm": 1380,
+      "carcassDepthMm": 550,
+      "backThicknessMm": 16,
+      "doorThicknessMm": 16,
+      "doorGapFrontMm": 0,
+      "plinthHeightMm": 0
+    },
+    "panels": [
+      {
+        "id": "top",
+        "role": "top",
+        "lengthMm": 668,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [350, 1342, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "krishka"
+      },
+      {
+        "id": "bottom",
+        "role": "bottom",
+        "lengthMm": 700,
+        "widthMm": 550,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [350, 28, 275],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "dno"
+      },
+      {
+        "id": "side-left",
+        "role": "side",
+        "lengthMm": 1364,
+        "widthMm": 550,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [8, 718, 275],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "bok"
+      },
+      {
+        "id": "side-right",
+        "role": "side",
+        "lengthMm": 1364,
+        "widthMm": 550,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [692, 718, 275],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "bok"
+      },
+      {
+        "id": "partition",
+        "role": "partition",
+        "lengthMm": 1298,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [340, 685, 275.5],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "stoyka"
+      },
+      {
+        "id": "back",
+        "role": "back",
+        "lengthMm": 668,
+        "widthMm": 1364,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [350, 718, 10],
+        "rotation": [90, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "zad_st"
+      },
+      {
+        "id": "shelf-1",
+        "role": "shelf",
+        "lengthMm": 334,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [516, 356.5, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "shelf-2",
+        "role": "shelf",
+        "lengthMm": 336,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [516, 685, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka"
+      },
+      {
+        "id": "shelf-3",
+        "role": "shelf",
+        "lengthMm": 334,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [516, 1013.5, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "c1-shelf-1",
+        "role": "shelf",
+        "lengthMm": 316,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [174, 356.5, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "c1-shelf-2",
+        "role": "shelf",
+        "lengthMm": 316,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [174, 685, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "c1-shelf-3",
+        "role": "shelf",
+        "lengthMm": 316,
+        "widthMm": 515,
+        "thicknessMm": 16,
+        "material": "ldsp_white_ufa_0100_16",
+        "position": [174, 1013.5, 275.5],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "back": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "left": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          },
+          "right": {
+            "bandId": "pvc_white_ufa_0_4_19",
+            "thicknessMm": 0.4
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "polka_syom"
+      },
+      {
+        "id": "door-1",
+        "role": "door",
+        "lengthMm": 327.5,
+        "widthMm": 1308,
+        "thicknessMm": 16,
+        "material": "ldsp_smoky_green_c521_16",
+        "position": [182.75, 693, 541],
+        "rotation": [90, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_smoky_green_c521_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "fasad",
+        "sectionIndex": 0,
+        "hingeSide": "left",
+        "hingeMount": "inset"
+      }
+    ],
+    "rails": [],
+    "sections": [
+      {
+        "index": 0,
+        "innerWidthMm": 316,
+        "innerHeightMm": 1298,
+        "innerDepthMm": 515,
+        "xStartMm": 16,
+        "doorType": "single_left",
+        "preset": "shelves",
+        "presetSource": "chosen",
+        "shelves": [
+          {
+            "id": "c1-shelf-1",
+            "yMm": 348.5,
+            "kind": "removable",
+            "lengthMm": 316,
+            "depthMm": 515
+          },
+          {
+            "id": "c1-shelf-2",
+            "yMm": 677,
+            "kind": "removable",
+            "lengthMm": 316,
+            "depthMm": 515
+          },
+          {
+            "id": "c1-shelf-3",
+            "yMm": 1005.5,
+            "kind": "removable",
+            "lengthMm": 316,
+            "depthMm": 515
+          }
+        ],
+        "rails": [],
+        "drawers": [],
+        "clearHangingHeightMm": null
+      },
+      {
+        "index": 1,
+        "innerWidthMm": 336,
+        "innerHeightMm": 1298,
+        "innerDepthMm": 515,
+        "xStartMm": 348,
+        "doorType": "none",
+        "preset": "shelves",
+        "presetSource": "auto",
+        "shelves": [
+          {
+            "id": "shelf-1",
+            "yMm": 348.5,
+            "kind": "removable",
+            "lengthMm": 334,
+            "depthMm": 515
+          },
+          {
+            "id": "shelf-2",
+            "yMm": 677,
+            "kind": "fixed",
+            "lengthMm": 336,
+            "depthMm": 515
+          },
+          {
+            "id": "shelf-3",
+            "yMm": 1005.5,
+            "kind": "removable",
+            "lengthMm": 334,
+            "depthMm": 515
+          }
+        ],
+        "rails": [],
+        "drawers": [],
+        "clearHangingHeightMm": null
+      }
+    ],
+    "issues": [],
+    "generatedAt": "1970-01-01T00:00:00.000Z"
+  }
+}

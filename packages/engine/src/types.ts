@@ -129,6 +129,22 @@ export interface BazisParamSpec {
    * its drawn fill keeps its drawn boards; another fill is laid out from the model's own shelves.
    */
   interior?: BazisInteriorSpec;
+  /**
+   * CYBER (founder 2026-12-21, bazis-param-v6): the shelf count of a height zone is a choice
+   * (the office's shelves behind the doors / in the open part). The zone runs from the upper face
+   * of `from` to the lower face of `to` (board ids, or 'bottom' / 'top'); its drawn shelves `ids`
+   * make the columns (one per drawn x extent). A column with another count gets that many copies
+   * of its drawn shelf, spread evenly; the drawn count keeps the drawn boards.
+   */
+  zones?: BazisShelfZone[];
+}
+
+export interface BazisShelfZone {
+  /** the parameter holding the count (the same count in every column of the zone) */
+  key: string;
+  from: string;
+  to: string;
+  ids: string[];
 }
 
 export interface BazisInteriorSpec {

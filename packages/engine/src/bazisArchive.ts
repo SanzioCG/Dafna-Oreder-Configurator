@@ -1,3 +1,23 @@
+import cyberOfficeV1Json from '../templates/bazis/cyber-office.v1.json' with { type: 'json' };
+import cyberOfficeSmallV1Json from '../templates/bazis/cyber-office-small.v1.json' with { type: 'json' };
+import cyberWardrobeV1Json from '../templates/bazis/cyber-wardrobe.v1.json' with { type: 'json' };
+import cyberWardrobeSmallV1Json from '../templates/bazis/cyber-wardrobe-small.v1.json' with { type: 'json' };
+import cyberCombinedV1Json from '../templates/bazis/cyber-combined.v1.json' with { type: 'json' };
+import cyberOfficeV2Json from '../templates/bazis/cyber-office.v2.json' with { type: 'json' };
+import cyberOfficeSmallV2Json from '../templates/bazis/cyber-office-small.v2.json' with { type: 'json' };
+import cyberWardrobeV2Json from '../templates/bazis/cyber-wardrobe.v2.json' with { type: 'json' };
+import cyberWardrobeSmallV2Json from '../templates/bazis/cyber-wardrobe-small.v2.json' with { type: 'json' };
+import cyberCombinedV2Json from '../templates/bazis/cyber-combined.v2.json' with { type: 'json' };
+import cyberOfficeV3Json from '../templates/bazis/cyber-office.v3.json' with { type: 'json' };
+import cyberOfficeSmallV3Json from '../templates/bazis/cyber-office-small.v3.json' with { type: 'json' };
+import cyberWardrobeV3Json from '../templates/bazis/cyber-wardrobe.v3.json' with { type: 'json' };
+import cyberWardrobeSmallV3Json from '../templates/bazis/cyber-wardrobe-small.v3.json' with { type: 'json' };
+import cyberCombinedV3Json from '../templates/bazis/cyber-combined.v3.json' with { type: 'json' };
+import cyberOfficeV4Json from '../templates/bazis/cyber-office.v4.json' with { type: 'json' };
+import cyberOfficeSmallV4Json from '../templates/bazis/cyber-office-small.v4.json' with { type: 'json' };
+import cyberWardrobeV4Json from '../templates/bazis/cyber-wardrobe.v4.json' with { type: 'json' };
+import cyberWardrobeSmallV4Json from '../templates/bazis/cyber-wardrobe-small.v4.json' with { type: 'json' };
+import cyberCombinedV4Json from '../templates/bazis/cyber-combined.v4.json' with { type: 'json' };
 import modestCombinedV1Json from '../templates/bazis/modest-combined.v1.json' with { type: 'json' };
 import modestDeskV1Json from '../templates/bazis/modest-desk.v1.json' with { type: 'json' };
 import modestOfficeOpenV1Json from '../templates/bazis/modest-office-open.v1.json' with { type: 'json' };
@@ -106,6 +126,28 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   modestOfficeV5Json,
   modestOfficeOpenV5Json,
   modestCombinedV5Json,
+  // CYBER (2026-12-21): the five cabinets read from Dafna's files (1.0.0) and as sold (2.0.0,
+  // bazis-param-v5: the decor replaces the body's board, the fronts stay green)
+  cyberOfficeV1Json,
+  cyberOfficeSmallV1Json,
+  cyberWardrobeV1Json,
+  cyberWardrobeSmallV1Json,
+  cyberCombinedV1Json,
+  cyberOfficeV2Json,
+  cyberOfficeSmallV2Json,
+  cyberWardrobeV2Json,
+  cyberWardrobeSmallV2Json,
+  cyberCombinedV2Json,
+  cyberOfficeV3Json,
+  cyberOfficeSmallV3Json,
+  cyberWardrobeV3Json,
+  cyberWardrobeSmallV3Json,
+  cyberCombinedV3Json,
+  cyberOfficeV4Json,
+  cyberOfficeSmallV4Json,
+  cyberWardrobeV4Json,
+  cyberWardrobeSmallV4Json,
+  cyberCombinedV4Json,
 ]
   .map(t)
   .reduce<Record<string, Record<string, Template>>>((all, x) => {

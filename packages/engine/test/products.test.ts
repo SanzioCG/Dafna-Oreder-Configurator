@@ -294,6 +294,11 @@ describe('D-8 reproducibility per product', () => {
       'modest-office',
       'modest-office-open',
       'modest-combined',
+      'cyber-office',
+      'cyber-office-small',
+      'cyber-wardrobe',
+      'cyber-wardrobe-small',
+      'cyber-combined',
     ]);
     expect(regenerateApplication({}, '0.1.0', { templateId: 'sofa' })).toMatchObject({
       ok: false,

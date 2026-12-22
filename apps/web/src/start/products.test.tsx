@@ -52,6 +52,8 @@ describe('ADR-025 M-2 start screen: Shkaf / Ofis tumbasi / Stol, then every coll
     expect(document.querySelectorAll('.product-icon')).toHaveLength(3);
     expect(document.querySelectorAll('.model-card')).toHaveLength(0);
     pickProduct('wardrobe');
+    // founder 2026-12-21: MODEST and CYBER as rows; a row opens its models
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     expect(document.querySelectorAll('.model-card')).toHaveLength(4);
     fireEvent.click(screen.getByTestId('start-back'));
     pickProduct('pedestal');
@@ -123,6 +125,7 @@ describe('Figma B4: the clothes hanger card', () => {
   it('a 40 cm deep wardrobe: the 350 mm pull-out hanger, "for a 40 cm deep cabinet", 1 piece', () => {
     render(<App />);
     pickProduct('wardrobe');
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     pickModel('Garderob MODEST');
     fireEvent.click(
       within(screen.getByRole('navigation')).getByRole('button', {
@@ -158,8 +161,55 @@ describe('MODEST wardrobes', () => {
   it('the combined cabinet: a door on the left, open shelves on the right', () => {
     render(<App />);
     pickProduct('wardrobe');
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     pickModel('Kombinatsiyalangan shkaf MODEST');
     for (const r of ['door', 'shelf', 'partition', 'back']) expect(roles()).toContain(r);
     expect(stub().dataset.width).toBe('800');
+  });
+});
+
+describe('founder 2026-12-21: choosing a cabinet by collection (a menu that opens)', () => {
+  const row = (f: string) => screen.getByTestId(`collection-${f}`);
+  const cards = () => document.querySelectorAll('.model-card').length;
+
+  it('the cabinets: MODEST and CYBER as closed rows; a tap opens its models, one at a time', () => {
+    render(<App />);
+    pickProduct('wardrobe');
+    expect(
+      [...document.querySelectorAll('.collection-toggle')].map((b) => [
+        b.querySelector('.collection-toggle-name')?.textContent,
+        b.querySelector('.collection-toggle-count')?.textContent,
+        b.getAttribute('aria-expanded'),
+      ]),
+    ).toEqual([
+      ['MODEST kolleksiyasi', '4 ta model', 'false'],
+      ['CYBER kolleksiyasi', '5 ta model', 'false'],
+    ]);
+    expect(cards()).toBe(0);
+    fireEvent.click(row('CYBER'));
+    expect(row('CYBER').getAttribute('aria-expanded')).toBe('true');
+    expect(cards()).toBe(5);
+    fireEvent.click(row('MODEST'));
+    expect(row('CYBER').getAttribute('aria-expanded')).toBe('false');
+    expect(cards()).toBe(4);
+    fireEvent.click(row('MODEST'));
+    expect(cards()).toBe(0);
+    fireEvent.click(row('CYBER'));
+    pickModel('Garderob CYBER');
+    expect(roles()).toContain('door');
+    expect(stub().dataset.height).toBe('1830');
+  });
+
+  it('a product of one collection lists its models at once; going back closes the rows', () => {
+    render(<App />);
+    pickProduct('pedestal');
+    expect(document.querySelector('.collection-toggle')).toBeNull();
+    expect(cards()).toBe(2);
+    fireEvent.click(screen.getByTestId('start-back'));
+    pickProduct('wardrobe');
+    fireEvent.click(row('CYBER'));
+    fireEvent.click(screen.getByTestId('start-back'));
+    pickProduct('wardrobe');
+    expect(cards()).toBe(0);
   });
 });

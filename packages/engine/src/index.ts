@@ -26,6 +26,7 @@ export {
   materialsV1_1,
   materialsV1_2,
   materialsV1_3,
+  materialsV1_4,
   getMaterial,
   materialsV0,
   materialsV1,
