@@ -13,8 +13,8 @@ import { cssToken } from '../theme/cssToken';
 /**
  * Catalog material id -> Three.js material. Plain decors share one material per id (colour).
  * D-21: a decor with a photo (uploaded on the manager page) gets the photo on every board,
- * tiled at true scale: the photo shows widthMm × heightMm of board, laid along the board's
- * length (the grain runs along the length). One material per board size, sharing the image.
+ * tiled at true scale: the photo shows widthMm × heightMm of board. ADR-040: the true size and
+ * the grain direction are in each board's UVs (boardUv.ts), so one material per decor.
  */
 const cache = new Map<string, MeshStandardMaterial>();
 const loader = new TextureLoader();
@@ -39,11 +39,18 @@ function photo(url: string): Photo {
   return entry;
 }
 
-export function materialFor(id: string, lengthMm = 1000, widthMm = 1000): MeshStandardMaterial {
+/** ADR-040: sharp photo at a glancing angle (doors seen from the side, shelves from above) */
+export const TEXTURE_ANISOTROPY = 8;
+
+/** the real area a decor's photo shows (mm); plain decors: 1000 × 1000 (UVs unused) */
+export function textureSizeFor(id: string): { widthMm: number; heightMm: number } {
   const tex = textureFor(id);
-  const key = tex
-    ? `${id}|${tex.url}|${tex.widthMm}x${tex.heightMm}|${Math.round(lengthMm)}x${Math.round(widthMm)}`
-    : id;
+  return tex ? { widthMm: tex.widthMm, heightMm: tex.heightMm } : { widthMm: 1000, heightMm: 1000 };
+}
+
+export function materialFor(id: string): MeshStandardMaterial {
+  const tex = textureFor(id);
+  const key = tex ? `${id}|${tex.url}` : id;
   const hit = cache.get(key);
   if (hit) return hit;
   const m = getMaterial(CATALOG, id);
@@ -58,13 +65,16 @@ export function materialFor(id: string, lengthMm = 1000, widthMm = 1000): MeshSt
     map.colorSpace = SRGBColorSpace;
     map.wrapS = RepeatWrapping;
     map.wrapT = RepeatWrapping;
-    map.repeat.set(lengthMm / tex.widthMm, widthMm / tex.heightMm);
+    map.anisotropy = TEXTURE_ANISOTROPY;
     if (src.loaded) map.needsUpdate = true;
     src.users.push(map);
     mat.map = map;
   } else if (m?.textureUrl) {
     loader.load(m.textureUrl, (t) => {
       t.colorSpace = SRGBColorSpace;
+      t.wrapS = RepeatWrapping;
+      t.wrapT = RepeatWrapping;
+      t.anisotropy = TEXTURE_ANISOTROPY;
       mat.map = t;
       mat.color.set('#ffffff');
       mat.needsUpdate = true;
