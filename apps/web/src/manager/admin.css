@@ -366,6 +366,15 @@
   color: var(--adm-danger);
   font-weight: 500;
 }
+/* ADR-039: a decor photo much darker than the material colour */
+.mgr-warning {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
+  font-weight: 500;
+}
 .mgr-erp-note {
   padding: 8px 12px;
   border-radius: var(--adm-radius);
