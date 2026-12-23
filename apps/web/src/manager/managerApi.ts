@@ -4,17 +4,18 @@ import type { CatalogDraft } from './ManagerPage';
 /** D-19: client of GET / PUT /api/manager (D-38: the staff session cookie goes by itself). */
 export const MANAGER_URL = '/api/manager';
 
+export interface ManagerState {
+  list: PriceList;
+  updatedAt: string | null;
+  catalog?: CatalogExtension;
+  /** ADR-030: the version of the tabs this is, sent back with the next save */
+  version?: string;
+}
+
 export type ManagerOutcome =
-  | {
-      ok: true;
-      list: PriceList;
-      updatedAt: string | null;
-      catalog?: CatalogExtension;
-      /** ADR-030: the version of "Narxlar" this list is, sent back with the next save */
-      version?: string;
-    }
-  /** ADR-030: on `conflict`, `version` is the tab's current one (a second save overwrites) */
-  | { ok: false; code: string; field?: string; version?: string };
+  | ({ ok: true } & ManagerState)
+  /** ADR-030: on `conflict`, `current` is what the other person saved (the page merges with it) */
+  | { ok: false; code: string; field?: string; current?: ManagerState };
 
 async function call(
   init: { method: 'GET' | 'PUT'; body?: unknown },
@@ -35,19 +36,18 @@ async function call(
       version?: string;
       error?: { code?: string; field?: string };
     } | null;
-    if (res.ok && data?.list)
-      return {
-        ok: true,
-        list: data.list,
-        updatedAt: data.updatedAt ?? null,
-        catalog: data.catalog,
-        version: data.version,
-      };
+    const state = data?.list && {
+      list: data.list,
+      updatedAt: data.updatedAt ?? null,
+      catalog: data.catalog,
+      version: data.version,
+    };
+    if (res.ok && state) return { ok: true, ...state };
     return {
       ok: false,
       code: data?.error?.code ?? 'network',
       field: data?.error?.field,
-      version: data?.version,
+      current: state,
     };
   } catch {
     return { ok: false, code: 'network' };
@@ -58,7 +58,7 @@ export const managerLoad = (fetchImpl?: typeof fetch) => call({ method: 'GET' },
 
 /**
  * D-20: the catalog (materials / hardware) is saved first, then the prices. ADR-030: `version`
- * is the one the list was loaded at; the server refuses the save if the tab changed since.
+ * is the one the list was loaded at; the server refuses the save if a tab changed since.
  */
 export const managerSave = (
   list: PriceList,

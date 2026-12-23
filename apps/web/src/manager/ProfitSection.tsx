@@ -7,6 +7,7 @@ import {
   defaultParams,
   generate,
   getMaterial,
+  hasOwnBoardPrice,
   kioskOptions,
   kioskParams,
   nestBoards,
@@ -96,10 +97,6 @@ export function offeredBoards(): string[] {
         for (const o of kioskOptions(def)) if (typeof o === 'string') ids.add(o);
   return [...ids];
 }
-
-/** a board has its own price (a sheet price or a per-m² price), not the demo one of its kind */
-const hasOwnPrice = (id: string, list: PriceList) =>
-  (list.boardSheets?.[id]?.price ?? 0) > 0 || list.boardPerM2ById[id] !== undefined;
 
 /** a product priced with the list being edited, and its raskroy */
 function priced(t: Template, params: Params, list: PriceList) {
@@ -266,7 +263,7 @@ function LesterCompare({ list }: { list: PriceList }) {
             {boards.map((id) => (
               <option key={id} value={id}>
                 {boardName(id)} · {kindOf(id)}
-                {hasOwnPrice(id, list) ? '' : ' (narxi kiritilmagan)'}
+                {hasOwnBoardPrice(id, list) ? '' : ' (narxi kiritilmagan)'}
               </option>
             ))}
           </select>
@@ -297,7 +294,7 @@ function LesterCompare({ list }: { list: PriceList }) {
                 <td className="mgr-dim">{l.size}</td>
                 <td data-testid={`mgr-lester-board-${l.id}`}>
                   {boardName(used)} <span className="mgr-dim">· {kindOf(used)}</span>
-                  {!hasOwnPrice(used, list) && (
+                  {!hasOwnBoardPrice(used, list) && (
                     <small className="mgr-sheet-line mgr-warn-text">
                       narxi kiritilmagan — {kindOf(used)} uchun sinov narxi olindi
                     </small>

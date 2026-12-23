@@ -67,7 +67,7 @@ describe('D-30 applyErpPrices', () => {
     const list = {
       ...priceListDemo,
       // a size typed by hand before: 1C's name wins
-      boardSheets: { ldsp_kashemir_01901_16: { price: 1, lengthMm: 2800, widthMm: 2070 } },
+      boardSheets: { ldsp_kashemir_01901_16: { price: 600_000, lengthMm: 2800, widthMm: 2070 } },
       erpCodes: {
         ldsp_kashemir_5981_16: 'K1',
         ldsp_kashemir_01901_16: 'K2',

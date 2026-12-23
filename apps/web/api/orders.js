@@ -62396,17 +62396,57 @@ var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
 var DEFAULT_KERF_MM = 4;
 var DEFAULT_TRIM_MM = 10;
 var r3 = (v) => Math.round(v * 1e3) / 1e3;
+var area2 = (p) => p.lengthMm * p.widthMm;
+var FIRST = { size: area2, fit: "area", cut: "short" };
+var OTHERS = [
+  (p) => Math.max(p.lengthMm, p.widthMm),
+  (p) => Math.min(p.lengthMm, p.widthMm),
+  (p) => p.lengthMm * 1e4 + p.widthMm,
+  (p) => p.widthMm * 1e4 + p.lengthMm,
+  (p) => p.lengthMm + p.widthMm,
+  area2
+].flatMap(
+  (size) => ["area", "side"].flatMap(
+    (fit) => ["short", "long", "along", "across"].map((cut) => ({ size, fit, cut }))
+  )
+);
+var MIXED = 160;
+function mixed(n3) {
+  const way = OTHERS[n3 * 7 % OTHERS.length];
+  let seed = 7919 * (n3 + 1);
+  return {
+    ...way,
+    // nestOnce asks once per part, in the parts' order
+    size: (p) => {
+      seed = seed * 16807 % 2147483647;
+      return way.size(p) * (0.7 + 0.6 * seed / 2147483647);
+    }
+  };
+}
 function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  let best = nestOnce(parts, sheet, kerfMm, trimMm, FIRST);
+  const usable = (sheet.lengthMm - 2 * trimMm) * (sheet.widthMm - 2 * trimMm) / 1e6;
+  const least = Math.ceil(best.partsAreaM2 / usable - 1e-3);
+  const tries = OTHERS.length + (parts.length <= 80 ? MIXED : 0);
+  for (let n3 = 0; n3 < tries && best.sheets.length > Math.max(1, least); n3++) {
+    const way = OTHERS[n3] ?? mixed(n3 - OTHERS.length);
+    const r = nestOnce(parts, sheet, kerfMm, trimMm, way);
+    if (r.sheets.length < best.sheets.length) best = r;
+  }
+  return best;
+}
+function nestOnce(parts, sheet, kerfMm, trimMm, way) {
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
   const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge = [];
+  const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts.filter((p) => {
     const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
     if (!ok) tooLarge.push(p.id);
     return ok;
   }).sort(
-    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+    (a, b) => size.get(b) - size.get(a) || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
   );
   const sheets = [];
   for (const p of todo) {
@@ -62419,7 +62459,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
         const fr2 = free[f2];
         for (const [l2, w2, turned2] of ways) {
           if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
-          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          const side = Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm);
+          const score = way.fit === "side" ? side : fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + side / 1e6;
           if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
         }
       }
@@ -62437,7 +62478,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
     const cw = w + kerfMm;
     const right = fr.w - cl;
     const top = fr.h - cw;
-    const pieces = right < top ? [
+    const along = way.cut === "short" ? right < top : way.cut === "long" ? right >= top : way.cut === "along";
+    const pieces = along ? [
       { x: fr.x + cl, y: fr.y, w: right, h: cw },
       { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
     ] : [
@@ -62525,6 +62567,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
   return {
     boards,
     shares,
+    tooLarge: alone.map((bs) => bs.flatMap((b) => b.nest.tooLarge)),
     alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
   };
 }
@@ -62619,6 +62662,7 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
   if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
 }
+var hasOwnBoardPrice = (id, list) => (list.boardSheets?.[id]?.price ?? 0) > 0 || list.boardPerM2ById[id] !== void 0;
 function boardPrice(id, catalog, list) {
   const sheet = list.boardSheets?.[id];
   if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
@@ -62695,7 +62739,10 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     subtotal,
     markup,
     total,
-    missing
+    missing,
+    unpriced: list.demo ? [] : bom.filter(
+      (l) => missing.includes(l.ref) || l.kind === "board" && !hasOwnBoardPrice(l.ref, list)
+    ).map((l) => l.ref)
   };
 }
 
@@ -78859,7 +78906,12 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
-    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown };
+    const problems = [
+      ...m.result.dimensions ? [] : ["configuration"],
+      ...breakdown.unpriced,
+      ...sheets.tooLarge[i]
+    ];
+    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown, problems };
   });
   const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
   return {
@@ -79379,6 +79431,8 @@ var ru = {
   "price.markup": "\u041F\u0440\u0438\u0431\u044B\u043B\u044C",
   "price.assembly": "\u0421\u0431\u043E\u0440\u043A\u0430",
   "price.missing": "\u041D\u0435\u0442 \u0446\u0435\u043D\u044B",
+  // ADR-045: a part has no price yet
+  "price.ask": "\u0426\u0435\u043D\u0443 \u0441\u043E\u043E\u0431\u0449\u0438\u0442 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440",
   // D-8: office pedestal + desk
   "c.heightSit": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0438\u0434\u044F",
   "c.heightStand": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0442\u043E\u044F",
@@ -79701,11 +79755,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -79942,6 +79997,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -80092,10 +80149,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -81185,6 +81242,269 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// src/lead/api.ts
+var MAX_QUANTITY = 10;
+
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t3 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t3 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t3);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t3);
+    return true;
+  }
+  prune(t3) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t3 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
+// server/staffAuth.ts
+import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var ROLES = ["admin", "manager", "assistant", "operator"];
+var isOperator = (u) => u?.role === "operator";
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var assignees = (list) => list.filter((a) => a.active && a.role !== "admin").map((a) => ({ login: a.login, name: a.name, role: a.role }));
+var ADMIN_LOGIN = "admin";
+var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
+var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+var SESSION_COOKIE = "dafna_staff";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+var fingerprint = (s) => createHash4("sha256").update(s).digest("base64url").slice(0, 12);
+function readSession(token, secret, now, purpose) {
+  const [body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const want = createHmac2("sha256", secret).update(body).digest();
+  const got = Buffer.from(mac, "base64url");
+  if (got.length !== want.length || !timingSafeEqual2(got, want)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
+    if (s.p !== purpose) return null;
+    return s.e > now ? s : null;
+  } catch {
+    return null;
+  }
+}
+function cookieOf(req, name) {
+  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
+    const [k, ...v] = part2.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+function sessionSecretFrom(privateKey) {
+  return createHash4("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+}
+var STAFF_TAB = "Xodimlar";
+var HEADER = [
+  "login",
+  "ism",
+  "rol",
+  "parol (xesh)",
+  "faol",
+  "o'zgargan",
+  "email",
+  "vaqtinchalik parol"
+];
+function staffToRows(list) {
+  return [
+    HEADER,
+    ...list.map((a) => [
+      a.login,
+      a.name,
+      a.role,
+      a.hash,
+      a.active ? "ha" : "yo'q",
+      a.updatedAt,
+      a.email,
+      a.mustChange ? "ha" : "yo'q"
+    ])
+  ];
+}
+function rowsToStaff(rows) {
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
+      (c) => String(c ?? "").trim()
+    );
+    if (!login || !LOGIN_RE.test(login) || !hash) continue;
+    if (!ROLES.includes(role)) continue;
+    out.push({
+      login,
+      name: name || login,
+      role,
+      hash,
+      active: active !== "yo'q",
+      updatedAt: updatedAt ?? "",
+      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
+      mustChange: mustChange === "ha"
+    });
+  }
+  return out;
+}
+var GoogleSheetsStaffStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, STAFF_TAB, {
+      widths: [120, 180, 90, 120, 70, 140, 220, 140],
+      hidden: [3]
+    });
+  }
+  async load() {
+    return rowsToStaff(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
+  }
+};
+var CachedStaff = class {
+  constructor(store, ttlMs = 3e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t3 = this.now();
+    if (!this.cached || t3 - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t3 };
+    }
+    return this.cached.list;
+  }
+  /** `list` is a change of what get() returned */
+  async save(list) {
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
+  }
+};
+function resendMailer(apiKey, from, fetchImpl = fetch) {
+  return async (mail) => {
+    try {
+      const res = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ from, ...mail }),
+        signal: AbortSignal.timeout(1e4)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+}
+var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
+var publicOf = (a) => ({
+  login: a.login,
+  name: a.name,
+  role: a.role,
+  ...a.mustChange ? { mustChange: true } : {}
+});
+async function sessionUser(req, deps2) {
+  const token = cookieOf(req, SESSION_COOKIE);
+  if (!token) return null;
+  const s = readSession(token, deps2.secret, deps2.now());
+  if (!s) return null;
+  if (s.l === ADMIN_LOGIN)
+    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
+  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
+  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
+}
+async function workingUser(req, deps2) {
+  const u = await sessionUser(req, deps2);
+  return u && !u.mustChange ? u : null;
+}
+
+// server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t3 = this.now();
+    if (this.cached && t3 - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t3
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
+var savedPricesOnly = (prices) => ({
+  async get() {
+    const r = await prices.get();
+    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
+    return r;
+  }
+});
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
+  };
+}
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
+function tashkentMinute(d) {
+  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -81992,7 +82312,9 @@ var PRICE_HEADER = [
   "Narx (so'm)",
   "Varaq uzunligi (mm) / hisob turi",
   "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
 ];
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
@@ -82024,16 +82346,16 @@ function priceListToRows(list, updatedAt) {
     "",
     ""
   ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
   for (const [type, v] of Object.entries(list.assembly ?? {}))
     rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
   for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
     if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
     rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
@@ -82046,9 +82368,24 @@ function priceListToRows(list, updatedAt) {
       "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
       s.at,
       s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
       ""
     ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
   }
   return rows;
 }
@@ -82066,12 +82403,14 @@ function rowsToPriceList(rows) {
     hardware: { ...priceListDemo.hardware },
     services: [],
     erpCodes: {},
+    erpKeys: {},
     erpKindGroups: {}
   };
   const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
   for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
     if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
     const v = num2(value);
     const id = String(code ?? "");
     switch (type) {
@@ -82121,9 +82460,20 @@ function rowsToPriceList(rows) {
           });
         break;
       }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num2(value),
+          from: num2(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
       case "1c_avto": {
         const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
         if (value)
           list.erpSync = {
             at: String(value),
@@ -82131,6 +82481,7 @@ function rowsToPriceList(rows) {
             notFound: ids(notFound),
             noPrice: ids(noPrice),
             currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
             ...id === "xato" ? { failed: true } : {}
           };
         break;
@@ -82292,7 +82643,7 @@ var GoogleSheetsPriceStore = class {
   tab;
   constructor(config) {
     this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
     });
   }
   async load() {
@@ -82520,255 +82871,6 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
-
-// src/lead/api.ts
-var MAX_QUANTITY = 10;
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t3 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t3 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t3);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t3);
-    return true;
-  }
-  prune(t3) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t3 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
-
-// server/staffAuth.ts
-import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var ROLES = ["admin", "manager", "assistant", "operator"];
-var isOperator = (u) => u?.role === "operator";
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
-var assignees = (list) => list.filter((a) => a.active && a.role !== "admin").map((a) => ({ login: a.login, name: a.name, role: a.role }));
-var ADMIN_LOGIN = "admin";
-var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
-var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-var SESSION_COOKIE = "dafna_staff";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash4("sha256").update(s).digest("base64url").slice(0, 12);
-function readSession(token, secret, now, purpose) {
-  const [body, mac] = token.split(".");
-  if (!body || !mac) return null;
-  const want = createHmac2("sha256", secret).update(body).digest();
-  const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual2(got, want)) return null;
-  try {
-    const s = JSON.parse(Buffer.from(body, "base64url").toString());
-    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
-    if (s.p !== purpose) return null;
-    return s.e > now ? s : null;
-  } catch {
-    return null;
-  }
-}
-function cookieOf(req, name) {
-  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
-    const [k, ...v] = part2.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-function sessionSecretFrom(privateKey) {
-  return createHash4("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
-}
-var STAFF_TAB = "Xodimlar";
-var HEADER = [
-  "login",
-  "ism",
-  "rol",
-  "parol (xesh)",
-  "faol",
-  "o'zgargan",
-  "email",
-  "vaqtinchalik parol"
-];
-function staffToRows(list) {
-  return [
-    HEADER,
-    ...list.map((a) => [
-      a.login,
-      a.name,
-      a.role,
-      a.hash,
-      a.active ? "ha" : "yo'q",
-      a.updatedAt,
-      a.email,
-      a.mustChange ? "ha" : "yo'q"
-    ])
-  ];
-}
-function rowsToStaff(rows) {
-  const out = [];
-  for (const r of rows.slice(1)) {
-    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
-      (c) => String(c ?? "").trim()
-    );
-    if (!login || !LOGIN_RE.test(login) || !hash) continue;
-    if (!ROLES.includes(role)) continue;
-    out.push({
-      login,
-      name: name || login,
-      role,
-      hash,
-      active: active !== "yo'q",
-      updatedAt: updatedAt ?? "",
-      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
-      mustChange: mustChange === "ha"
-    });
-  }
-  return out;
-}
-var GoogleSheetsStaffStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, STAFF_TAB, {
-      widths: [120, 180, 90, 120, 70, 140, 220, 140],
-      hidden: [3]
-    });
-  }
-  async load() {
-    return rowsToStaff(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToStaff(value), version };
-  }
-  async save(list, expectVersion) {
-    await this.tab.write(staffToRows(list), expectVersion);
-  }
-};
-var CachedStaff = class {
-  constructor(store, ttlMs = 3e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t3 = this.now();
-    if (!this.cached || t3 - this.cached.at >= this.ttlMs) {
-      const { value, version } = await this.store.loadVersioned();
-      this.cached = { list: value, version, at: t3 };
-    }
-    return this.cached.list;
-  }
-  /** `list` is a change of what get() returned */
-  async save(list) {
-    const base2 = this.cached?.version;
-    this.cached = null;
-    await this.store.save(list, base2);
-  }
-};
-function resendMailer(apiKey, from, fetchImpl = fetch) {
-  return async (mail) => {
-    try {
-      const res = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from, ...mail }),
-        signal: AbortSignal.timeout(1e4)
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  };
-}
-var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
-var publicOf = (a) => ({
-  login: a.login,
-  name: a.name,
-  role: a.role,
-  ...a.mustChange ? { mustChange: true } : {}
-});
-async function sessionUser(req, deps2) {
-  const token = cookieOf(req, SESSION_COOKIE);
-  if (!token) return null;
-  const s = readSession(token, deps2.secret, deps2.now());
-  if (!s) return null;
-  if (s.l === ADMIN_LOGIN)
-    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
-  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
-  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
-}
-async function workingUser(req, deps2) {
-  const u = await sessionUser(req, deps2);
-  return u && !u.mustChange ? u : null;
-}
-
-// server/prices.ts
-var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
-var CachedPrices = class {
-  constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t3 = this.now();
-    if (this.cached && t3 - this.cached.at < this.ttlMs) return this.cached;
-    const saved = await this.store.load();
-    this.cached = {
-      list: bySheets(saved?.list ?? priceListDemo),
-      updatedAt: saved?.updatedAt ?? null,
-      at: t3
-    };
-    return this.cached;
-  }
-  /** after a save: this instance uses the new list at once (others within ttlMs) */
-  set(list, updatedAt) {
-    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
-  }
-};
-var savedPricesOnly = (prices) => ({
-  async get() {
-    const r = await prices.get();
-    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
-    return r;
-  }
-});
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
-function tashkentMinute(d) {
-  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
-}
 
 // server/telegram.ts
 var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -83093,7 +83195,10 @@ async function priceOfOrder(items, prices, log) {
     const { list } = await prices.get();
     const order = priceOrder(items, list);
     return {
-      lines: order.items.map((p, i) => p.total * items[i].quantity),
+      // ADR-045: a product without a sure price is saved without one, never with a wrong number
+      lines: order.items.map(
+        (p, i) => p.problems.length > 0 ? null : p.total * items[i].quantity
+      ),
       priceList: order.priceListVersion
     };
   } catch (e) {

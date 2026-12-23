@@ -79,4 +79,18 @@ describe('D-60 the cart is priced as one raskroy', () => {
     });
     expect(text('cart-boards')).toContain('3 list (alohida 5) · 81%');
   });
+
+  it('ADR-045: a product without a sure price: the manager tells it, and no total', () => {
+    show({
+      ...order,
+      total: null,
+      alone: null,
+      incomplete: true,
+      items: [order.items[0]!, { total: null, alone: null }],
+    });
+    expect(prices()).toEqual(["3 100 000 so'm", uz['price.ask']]);
+    expect(text('cart-total')).toContain(uz['price.ask']);
+    expect(text('cart-total')).not.toMatch(/\d/);
+    expect(screen.queryByTestId('cart-saving')).toBeNull();
+  });
 });

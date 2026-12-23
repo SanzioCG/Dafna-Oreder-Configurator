@@ -7,12 +7,14 @@ import {
   type PriceList,
 } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
+import { priceOfOrder } from './application';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
 import {
   CachedPrices,
   MemoryPriceStore,
   handleManager,
   handleQuote,
+  listWithoutMoney,
   parsePriceList,
   savedPricesOnly,
   type ManagerDeps,
@@ -60,7 +62,11 @@ const live = {
   edgePerM: 4000,
   assembly: { wardrobe: 300000, pedestal: 100000, desk: 150000 },
   hardware: { hinge_strax: 15000 },
-  boardSheets: { ldsp_white_16: { price: 579600, lengthMm: 2800, widthMm: 2070 } },
+  boardSheets: {
+    ldsp_white_16: { price: 579600, lengthMm: 2800, widthMm: 2070 },
+    // ADR-045: every board of the product priced, or the customer gets no number
+    hdf_white_3: { price: 180000, lengthMm: 2800, widthMm: 2070 },
+  },
 };
 
 interface QuoteBody {
@@ -384,6 +390,7 @@ describe('D-19 "Narxlar" sheet tab', () => {
       'Varaq uzunligi (mm) / hisob turi',
       'Varaq eni (mm) / mahsulotlar',
       'ERP kodi',
+      '1C kaliti',
     ]);
     expect(rows.find((r) => r[1] === 'ldsp_white_16')?.[2]).toContain('16 mm');
     // the sheet may hand numbers back as text with spaces ("579 600")
@@ -478,5 +485,64 @@ describe('production never prices a customer from the DEMO list', () => {
     const res = await handleQuote(quoteReq(wardrobe), quote);
     expect(res.status).toBe(200);
     expect(((await res.json()) as { demo: boolean }).demo).toBe(false);
+  });
+});
+
+describe('ADR-045: no price is better than a wrong one', () => {
+  const unpriced = { ...live, boardSheets: { ldsp_white_16: live.boardSheets.ldsp_white_16 } };
+  const items = [{ ...wardrobe, quantity: 1 }];
+  const ask = async (list: unknown, body: unknown, headers: Record<string, string> = {}) => {
+    const { quote, manager } = setup();
+    expect((await handleManager(managerReq('PUT', '9137', { list }), manager)).status).toBe(200);
+    return (await (await handleQuote(quoteReq(body, headers), quote)).json()) as Record<
+      string,
+      unknown
+    >;
+  };
+
+  it('a board nobody priced: the customer gets no number, the office gets it and the reason', async () => {
+    expect(await ask(unpriced, wardrobe)).toMatchObject({ total: null, incomplete: true });
+    expect(await ask(unpriced, { items })).toMatchObject({
+      total: null,
+      alone: null,
+      incomplete: true,
+      items: [{ total: null, alone: null }],
+    });
+    const staff = await ask(unpriced, wardrobe, { 'x-test-staff': '9137' });
+    expect(staff.total).toBeGreaterThan(0);
+    expect(staff.problems).toEqual(['hdf_white_3']);
+    // priced: a number again, and nothing about problems
+    const ok = await ask(live, wardrobe);
+    expect(ok.total).toBeGreaterThan(0);
+    expect(ok.incomplete).toBeUndefined();
+  });
+
+  it('params that build nothing are never "0 so\'m"; the reason goes to staff only', async () => {
+    const broken = { ...wardrobe, params: { ...wardrobe.params, width: 99999 } };
+    const q = await ask(live, broken);
+    expect(q).toMatchObject({ total: null, incomplete: true });
+    expect(q.problems).toBeUndefined();
+  });
+
+  it('an application is saved without a price rather than with a wrong one, line by line', async () => {
+    const list = (await ask(live, wardrobe)) && parsePriceList(unpriced, 'live-x');
+    if (!list.ok) throw new Error(list.field);
+    const desk = PRODUCT_TEMPLATES.desk!;
+    const priced = await priceOfOrder(
+      [
+        { template: W, params: defaultParams(W), quantity: 1 },
+        { template: desk, params: defaultParams(desk), quantity: 2 },
+      ],
+      { get: async () => ({ list: list.list }) },
+      () => {},
+    );
+    expect(priced?.lines[0]).toBeNull();
+    expect(priced?.lines[1]).toBeGreaterThan(0);
+  });
+
+  it('the held 1C prices are money: an assistant does not get them', () => {
+    const held = [{ id: 'hinge_strax', from: 15000, to: 1500 }];
+    const erpSync = { at: 'x', updated: 1, notFound: [], noPrice: [], currency: [], held };
+    expect(JSON.stringify(listWithoutMoney({ ...priceListDemo, erpSync }))).not.toContain('1500');
   });
 });

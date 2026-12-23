@@ -1,7 +1,7 @@
 import { hardwareV1, type PriceList } from '@dafna/engine';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
-import { ErpCodeInput } from './erp';
+import { ErpCodeInput, linkErp } from './erp';
 import { HardwareFromErp } from './HardwareFromErp';
 import { shrinkImage } from './image';
 import { useMoney } from './money';
@@ -239,9 +239,7 @@ export function HardwareSection({
                       <td>
                         <ErpCodeInput
                           value={list.erpCodes?.[h.id] ?? ''}
-                          onChange={(v) =>
-                            edit({ ...list, erpCodes: { ...list.erpCodes, [h.id]: v } })
-                          }
+                          onChange={(v, key) => edit(linkErp(list, h.id, v, key))}
                           label={`${name}: 1C kodi`}
                           testId={`mgr-erp-${h.id}`}
                           scope={{

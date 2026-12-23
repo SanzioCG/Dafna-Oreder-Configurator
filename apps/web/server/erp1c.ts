@@ -1,3 +1,4 @@
+import { boardType } from '../src/manager/boardType';
 import { copyPicture, emanPicture } from './emanSite';
 import type { AuthOf } from './prices';
 import { seesMoney, worksCatalogue } from './staffAuth';
@@ -36,6 +37,8 @@ export interface ErpPrice {
   currency: string | null;
   /** free stock over all warehouses; null when 1C gave none */
   stock: number | null;
+  /** ADR-045: several items share the article asked for: which one is not known, no price */
+  ambiguous?: boolean;
 }
 
 export interface ErpConfig {
@@ -103,7 +106,7 @@ export async function erpSearch(
   cfg: ErpConfig,
   q: string,
   top = 30,
-  only?: { group?: KindGroup; sub?: 'hinge' | 'slide'; groups?: Record<string, KindGroup> },
+  only?: { group?: KindGroup; sub?: SearchSub; groups?: Record<string, KindGroup> },
 ): Promise<ErpItem[]> {
   const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 4);
   if (words.length === 0) return [];
@@ -124,7 +127,7 @@ export async function erpSearch(
       const info = tree.info(r.ВидНоменклатуры_Key ?? '');
       item.kind = info.path;
       if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !SUB[only.sub].test(`${info.path} ${item.name}`)) continue;
+      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -160,10 +163,16 @@ export function groupOf(
 }
 
 /** D-32: hinges / slides inside the hardware group, by the kind path or the name */
-const SUB = {
+const SUB: Partial<Record<SearchSub, RegExp>> = {
   hinge: /петл|hinge|sensys|intermat/i,
   slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
+  edge: /кромк/i,
 };
+/** what a search may be narrowed to; user 2026-12-23: a board's search shows boards of its type */
+export const SEARCH_SUBS = ['hinge', 'slide', 'edge', 'ldsp', 'mdf', 'hdf'] as const;
+export type SearchSub = (typeof SEARCH_SUBS)[number];
+const fits = (sub: SearchSub, name: string, kind: string) =>
+  SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
 
 interface KindNode {
   key: string;
@@ -262,25 +271,48 @@ export async function erpKindCounts(
 const chunks = <T>(xs: T[], n: number) =>
   Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
-/** current price, currency and free stock of each article (unknown articles are left out) */
-export async function erpPrices(
-  cfg: ErpConfig,
-  articles: string[],
-): Promise<Record<string, ErpPrice>> {
-  const wanted = [...new Set(articles.map((a) => a.trim()).filter(Boolean))];
+/**
+ * Current price, currency and free stock of each 1C item, asked by its key or by its article
+ * (unknown ones are left out). ADR-045: 1C repeats an article over boards of another size, kind
+ * and price; such an article answers `ambiguous` without a price, never the first item found.
+ */
+export async function erpPrices(cfg: ErpConfig, refs: string[]): Promise<Record<string, ErpPrice>> {
+  const asked = [...new Set(refs.map((a) => a.trim()).filter(Boolean))];
   const items = new Map<string, ErpItem>();
+  for (const part of chunks(
+    asked.filter((r) => GUID_RE.test(r)),
+    15,
+  )) {
+    const rows = await odata<RawItem>(cfg, 'Catalog_Номенклатура', {
+      $filter: part.map((k) => `Ref_Key eq guid'${k}'`).join(' or '),
+      $select: ITEM_SELECT,
+      $expand: 'ЕдиницаИзмерения',
+    });
+    for (const r of rows) {
+      const ref = part.find((k) => k.toLowerCase() === r.Ref_Key.toLowerCase());
+      if (ref && !r.IsFolder && !r.DeletionMark) items.set(ref, toItem(r));
+    }
+  }
+  const wanted = asked.filter((r) => !GUID_RE.test(r));
+  const shared = new Map<string, ErpItem>();
   for (const part of chunks(wanted, 15)) {
     const rows = await odata<RawItem>(cfg, 'Catalog_Номенклатура', {
       $filter: part.map((a) => `Артикул eq ${lit(a)}`).join(' or '),
       $select: ITEM_SELECT,
       $expand: 'ЕдиницаИзмерения',
     });
-    for (const r of rows)
-      if (!r.IsFolder && !r.DeletionMark && r.Артикул && !items.has(r.Артикул.trim()))
-        items.set(r.Артикул.trim(), toItem(r));
+    for (const r of rows) {
+      const article = r.Артикул?.trim();
+      if (r.IsFolder || r.DeletionMark || !article) continue;
+      if (items.has(article)) shared.set(article, items.get(article)!);
+      else items.set(article, toItem(r));
+    }
   }
+  for (const article of shared.keys()) items.delete(article);
   const byKey = await pricesOf(cfg, [...items.values()]);
   const out: Record<string, ErpPrice> = {};
+  for (const [article, { name, unit }] of shared)
+    out[article] = { name, unit, price: null, currency: null, stock: null, ambiguous: true };
   for (const [article, item] of items) out[article] = byKey.get(item.key)!;
   return out;
 }
@@ -474,7 +506,7 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
       // D-32: search within a group (materials / hardware), the manager's groups sent along
       const b = body as { group?: unknown; sub?: unknown; groups?: unknown };
       const group = b.group === 'material' || b.group === 'hardware' ? b.group : undefined;
-      const sub = b.sub === 'hinge' || b.sub === 'slide' ? b.sub : undefined;
+      const sub = SEARCH_SUBS.find((s) => s === b.sub);
       const groups: Record<string, KindGroup> = {};
       if (b.groups && typeof b.groups === 'object')
         for (const [k, g] of Object.entries(b.groups as Record<string, unknown>).slice(0, 300))

@@ -19,10 +19,15 @@ import { templateFor } from './models';
 export const QUOTE_URL = '/api/quote';
 
 export interface Quote {
-  total: number;
+  /** null = no sure price (ADR-045, `incomplete`): the page says the manager will tell it */
+  total: number | null;
+  /** ADR-045: a part of this product has no price yet, or fits no sheet */
+  incomplete?: boolean;
   currency: string;
   demo: boolean;
   priceListVersion: string;
+  /** staff only: what has no price / fits no sheet (ADR-045) */
+  problems?: string[];
   /** staff only */
   breakdown?: PriceResult;
   /**
@@ -75,7 +80,9 @@ export async function fetchQuote(
     });
     if (!res.ok) return null;
     const q = (await res.json()) as Partial<Quote>;
-    return typeof q.total === 'number' ? (q as Quote) : null;
+    return typeof q.total === 'number' || (q.total === null && q.incomplete === true)
+      ? (q as Quote)
+      : null;
   } catch {
     return null;
   }
@@ -142,15 +149,16 @@ export interface OrderLine {
 
 /** D-60: the whole order's price: its pieces nested together (POST /api/quote {items}) */
 export interface OrderQuote {
-  /** the order: pieces x each item's total */
-  total: number;
+  /** the order: pieces x each item's total (null: an item has no sure price, ADR-045) */
+  total: number | null;
   /** the same pieces each cut alone */
-  alone: number;
+  alone: number | null;
+  incomplete?: boolean;
   currency: string;
   demo: boolean;
   priceListVersion: string;
   /** per line, one piece: with its share of the order's sheets / cut alone */
-  items: { total: number; alone: number }[];
+  items: { total: number | null; alone: number | null }[];
   /** the office only: whole sheets per board, together / apart */
   boards?: { material: string; sheets: number; apart: number; utilization: number }[];
 }
@@ -199,7 +207,9 @@ export async function fetchOrderQuote(
     });
     if (!res.ok) return null;
     const q = (await res.json()) as Partial<OrderQuote>;
-    return typeof q.total === 'number' && Array.isArray(q.items) && q.items.length === lines.length
+    return (typeof q.total === 'number' || (q.total === null && q.incomplete === true)) &&
+      Array.isArray(q.items) &&
+      q.items.length === lines.length
       ? (q as OrderQuote)
       : null;
   } catch {

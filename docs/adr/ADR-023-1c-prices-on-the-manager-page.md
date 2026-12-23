@@ -173,3 +173,10 @@ sheet size and thickness automatically.
   list gets the refresh's time as its version; an unchanged one keeps the manager's.
 - 1C is only read. 1C not answering: the prices stay, the report says "1C javob bermadi". Nothing linked
   or no list saved yet: nothing happens. The log keeps counts only, never 1C's answer.
+
+## Update (2026-12-23): twice a day (founder)
+
+- The refresh runs at 01:00 and 08:00 UTC (06:00 and 13:00 Tashkent): before the shops open and after
+  lunch. The times are our choice. Two entries in `apps/web/vercel.json`, because the Vercel Hobby plan
+  allows one run a day per entry; it may start at any minute of that hour.
+- An added hinge / slide (`x_h…`) takes its 1C price per piece; the refresh used to put it among the boards.

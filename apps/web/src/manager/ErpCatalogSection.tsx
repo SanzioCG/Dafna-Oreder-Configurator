@@ -1,3 +1,4 @@
+import { notBoard } from './boardType';
 import { type PriceList } from '@dafna/engine';
 import { ChevronRight, Folder, FolderOpen, Search } from 'lucide-react';
 import { useContext, useEffect, useState, type FormEvent } from 'react';
@@ -149,10 +150,10 @@ export function quickDraft(
   if (!row.article) return null;
   const g = guessFromName(row.name);
   const board = g.kind === 'ldsp' || g.kind === 'mdf';
-  if (board && group !== 'material') return null;
+  if (board && (group !== 'material' || notBoard(row.name))) return null;
   if (!board && group === 'other') return null;
   const price = somPrice(row, list, board ? g.sheet : undefined);
-  const erp = { erpArticle: row.article, erpPrice: price };
+  const erp = { erpArticle: row.article, erpKey: row.key, erpPrice: price };
   const note = `1C: ${row.name}`.slice(0, 200);
   if (board)
     return {
@@ -304,13 +305,13 @@ export function ErpCatalogSection({
       setBusy(false);
       return setError(ERP_ERRORS[r.code] ?? ERP_ERRORS.network!);
     }
-    const prices = await api.prices(r.value.map((i) => i.article).filter(Boolean));
+    const prices = await api.prices(r.value.map((i) => i.key));
     setBusy(false);
     setSelected({ kind: null, group, label: `Qidiruv: «${query.trim()}»` });
     setSkip(0);
     setRows(
       r.value.map((i) => {
-        const p = prices.ok ? prices.value[i.article] : undefined;
+        const p = prices.ok ? prices.value[i.key] : undefined;
         return {
           ...i,
           price: p?.price ?? null,
@@ -322,14 +323,17 @@ export function ErpCatalogSection({
     setTotal(r.value.length);
   };
 
-  /** our item linked to a 1C article: saved (price list) or just added (draft) */
-  const linkOf = (article: string) => {
+  /** our item linked to this 1C item: saved (price list) or just added (draft) */
+  const linkOf = ({ article, key }: ErpRow) => {
     if (!article) return null;
-    const id = Object.entries(list.erpCodes ?? {}).find(([, a]) => a === article)?.[0];
-    const m = draft.materials.findIndex((x) => (id && x.id === id) || x.erpArticle === article);
+    // ADR-045: by the exact item; by the article only for a link made before keys were kept
+    const id = Object.entries(list.erpCodes ?? {}).find(([i, a]) =>
+      list.erpKeys?.[i] ? list.erpKeys[i] === key : a === article,
+    )?.[0];
+    const m = draft.materials.findIndex((x) => (id && x.id === id) || x.erpKey === key);
     if (m >= 0)
       return { type: 'material' as const, index: m, visible: draft.materials[m]!.visible };
-    const h = draft.hardware.findIndex((x) => (id && x.id === id) || x.erpArticle === article);
+    const h = draft.hardware.findIndex((x) => (id && x.id === id) || x.erpKey === key);
     if (h >= 0) return { type: 'hardware' as const, index: h, visible: draft.hardware[h]!.visible };
     return id ? { type: 'builtin' as const, index: -1, visible: true } : null;
   };
@@ -344,7 +348,7 @@ export function ErpCatalogSection({
     let pictureCode = '';
     setBusy(true);
     for (const r of targets) {
-      const l = linkOf(r.article);
+      const l = linkOf(r);
       if (l?.type === 'material')
         next = {
           ...next,
@@ -386,10 +390,20 @@ export function ErpCatalogSection({
     setNote(parts.length ? `${parts.join('; ')}. «Saqlash»ni bosing.` : null);
   };
 
+  /** opens the form; a film, an edge band or a work top is no board and is not offered */
+  const add = (r: ErpRow) => {
+    const { kind } = guessFromName(r.name);
+    if ((kind === 'ldsp' || kind === 'mdf') && notBoard(r.name))
+      return setNote(
+        `«${r.name}» plita emas (plyonka, kromka, stoleshnitsa yoki fasad): saytga qo'shilmaydi`,
+      );
+    setAdding(r);
+  };
+
   /** one row's switch: a known item flips, a new one opens the form */
   const toggle = (r: ErpRow) => {
-    const l = linkOf(r.article);
-    if (!l) return setAdding(r);
+    const l = linkOf(r);
+    if (!l) return add(r);
     if (l.type !== 'builtin') void showOnSite([r], !l.visible);
   };
 
@@ -473,8 +487,8 @@ export function ErpCatalogSection({
   };
 
   const shownRows = rows ?? [];
-  const allChecked = shownRows.length > 0 && shownRows.every((r) => checked.has(r.article));
-  const checkedRows = shownRows.filter((r) => checked.has(r.article));
+  const allChecked = shownRows.length > 0 && shownRows.every((r) => checked.has(r.key));
+  const checkedRows = shownRows.filter((r) => checked.has(r.key));
 
   return (
     <section className="mgr-section" data-testid="mgr-erp-catalog">
@@ -573,7 +587,7 @@ export function ErpCatalogSection({
                         onChange={(e) =>
                           setChecked(
                             e.target.checked
-                              ? new Set(shownRows.filter((r) => r.article).map((r) => r.article))
+                              ? new Set(shownRows.filter((r) => r.article).map((r) => r.key))
                               : new Set(),
                           )
                         }
@@ -588,12 +602,12 @@ export function ErpCatalogSection({
                 </thead>
                 <tbody>
                   {rows.map((r) => {
-                    const l = linkOf(r.article);
+                    const l = linkOf(r);
                     const on = !!l?.visible;
                     return (
                       <tr
                         key={r.key}
-                        className={checked.has(r.article) ? 'checked' : undefined}
+                        className={checked.has(r.key) ? 'checked' : undefined}
                         data-testid={`erp-row-${r.article}`}
                       >
                         <td className="mgr-col-check">
@@ -601,11 +615,11 @@ export function ErpCatalogSection({
                             type="checkbox"
                             aria-label={`${r.name}: tanlash`}
                             disabled={!r.article}
-                            checked={checked.has(r.article)}
+                            checked={checked.has(r.key)}
                             onChange={(e) => {
                               const next = new Set(checked);
-                              if (e.target.checked) next.add(r.article);
-                              else next.delete(r.article);
+                              if (e.target.checked) next.add(r.key);
+                              else next.delete(r.key);
                               setChecked(next);
                             }}
                           />
@@ -643,7 +657,7 @@ export function ErpCatalogSection({
                                 type="button"
                                 className="mgr-link"
                                 disabled={!r.article}
-                                onClick={() => setAdding(r)}
+                                onClick={() => add(r)}
                               >
                                 Batafsil
                               </button>
@@ -753,7 +767,7 @@ function AddFromErp({
       if (r.ok) pic = r.value;
       else warning = pictureWarning(r.code);
     }
-    const erp = { erpArticle: row.article, erpPrice: price };
+    const erp = { erpArticle: row.article, erpKey: row.key, erpPrice: price };
     if (board)
       onAdd(
         {

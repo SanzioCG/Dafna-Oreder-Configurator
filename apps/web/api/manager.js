@@ -48389,7 +48389,7 @@ var require_fontkit_umd = __commonJS({
         }
         var _proto = AATStateMachine2.prototype;
         _proto.process = function process3(glyphs, reverse, processEntry) {
-          var currentState = START_OF_TEXT_STATE;
+          var currentState2 = START_OF_TEXT_STATE;
           var index = reverse ? glyphs.length - 1 : 0;
           var dir = reverse ? -1 : 1;
           while (dir === 1 && index <= glyphs.length || dir === -1 && index >= -1) {
@@ -48409,14 +48409,14 @@ var require_fontkit_umd = __commonJS({
                 }
               }
             }
-            var row = this.stateTable.stateArray.getItem(currentState);
+            var row = this.stateTable.stateArray.getItem(currentState2);
             var entryIndex = row[classCode];
             var entry = this.stateTable.entryTable.getItem(entryIndex);
             if (classCode !== END_OF_TEXT_CLASS && classCode !== DELETED_GLYPH_CLASS) {
               processEntry(glyph2, entry, index);
               shouldAdvance = !(entry.flags & DONT_ADVANCE);
             }
-            currentState = entry.newState;
+            currentState2 = entry.newState;
             if (shouldAdvance) {
               index += dir;
             }
@@ -75329,11 +75329,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -75570,6 +75571,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -75720,10 +75723,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -75785,945 +75788,13 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
-// server/sheets.ts
-import { createSign } from "node:crypto";
-
-// server/columns.ts
-var COLUMNS = [
-  { key: "id", header: "ID" },
-  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
-  { key: "status", header: "Holat" },
-  { key: "firstName", header: "Ism" },
-  { key: "lastName", header: "Familiya" },
-  { key: "phone", header: "Telefon" },
-  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
-  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
-  { key: "corpus", header: "Korpus" },
-  { key: "door", header: "Eshik" },
-  { key: "sections", header: "Qismlar + ichki" },
-  { key: "doors", header: "Eshiklar" },
-  { key: "kiosk", header: "Filial/Kiosk" },
-  { key: "lang", header: "Til" },
-  { key: "telegram", header: "Telegram holati" },
-  { key: "managerNote", header: "Menejer izohi" },
-  { key: "paramsJson", header: "params JSON" },
-  { key: "schemaVersion", header: "schemaVersion" },
-  { key: "templateVersion", header: "templateVersion" },
-  { key: "engineVersion", header: "engineVersion" },
-  { key: "idempotencyKey", header: "idempotencyKey" },
-  { key: "telegramAttempts", header: "Telegram urinishlar" },
-  // D-8 (appended: existing sheets keep their columns)
-  { key: "product", header: "Mahsulot" },
-  { key: "templateId", header: "templateId" },
-  // D-25: several products in one order (appended: existing sheets keep their columns)
-  { key: "orderId", header: "Buyurtma" },
-  { key: "orderItem", header: "Buyurtmada" },
-  { key: "quantity", header: "Soni" },
-  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
-  { key: "manager", header: "Menejer" },
-  // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" },
-  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
-  { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" },
-  // ADR-026 update: the office's change of the product, and the application as sent (appended)
-  { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
-];
-var HEADERS = COLUMNS.map((c) => c.header);
-var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
-var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
-function columnLetter(index) {
-  if (!Number.isInteger(index) || index < 0 || index > 701)
-    throw new Error(`column index out of range: ${index}`);
-  const last = String.fromCharCode(65 + index % 26);
-  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
+// src/manager/erpApply.ts
+function linkErp(list, id, article, key) {
+  const erpKeys = { ...list.erpKeys };
+  if (key && article) erpKeys[id] = key;
+  else delete erpKeys[id];
+  return { ...list, erpCodes: { ...list.erpCodes, [id]: article }, erpKeys };
 }
-var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
-
-// server/sheetFormat.ts
-var HEADER_BG = "#191d24";
-function hex(h) {
-  const n3 = parseInt(h.replace("#", ""), 16);
-  return { red: (n3 >> 16 & 255) / 255, green: (n3 >> 8 & 255) / 255, blue: (n3 & 255) / 255 };
-}
-var TAB_FORMAT_VERSION = "1";
-var TAB_FORMAT_KEY = "dafna.tabFormat";
-var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
-function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
-  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
-  return [
-    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
-    ...existing.protectedRangeIds.map((protectedRangeId) => ({
-      deleteProtectedRange: { protectedRangeId }
-    })),
-    ...existing.metadataIds.map((metadataId) => ({
-      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
-    })),
-    {
-      updateSheetProperties: {
-        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
-        fields: "gridProperties.frozenRowCount"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
-        cell: {
-          userEnteredFormat: {
-            backgroundColor: hex(HEADER_BG),
-            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
-            verticalAlignment: "MIDDLE",
-            wrapStrategy: "WRAP",
-            padding: { top: 6, bottom: 6, left: 6, right: 6 }
-          }
-        },
-        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
-      }
-    },
-    {
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
-        properties: { pixelSize: 36 },
-        fields: "pixelSize"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 1 },
-        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
-        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
-      }
-    },
-    ...(look.widths ?? []).map((pixelSize, i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { pixelSize },
-        fields: "pixelSize"
-      }
-    })),
-    ...(look.hidden ?? []).map((i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { hiddenByUser: true },
-        fields: "hiddenByUser"
-      }
-    })),
-    {
-      addBanding: {
-        bandedRange: {
-          range: { ...all, startRowIndex: 1 },
-          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
-        }
-      }
-    },
-    {
-      addProtectedRange: {
-        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
-      }
-    },
-    {
-      createDeveloperMetadata: {
-        developerMetadata: {
-          metadataKey: TAB_FORMAT_KEY,
-          metadataValue: TAB_FORMAT_VERSION,
-          location: { sheetId },
-          visibility: "DOCUMENT"
-        }
-      }
-    }
-  ];
-}
-
-// server/sheets.ts
-var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
-var TOKEN_URL = "https://oauth2.googleapis.com/token";
-var STUCK_PENDING_MS = 2 * 60 * 1e3;
-function parseServiceAccount(raw) {
-  if (!raw) return null;
-  try {
-    const v = JSON.parse(raw);
-    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
-    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
-  } catch {
-    return null;
-  }
-}
-var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-function serviceAccountJwt(sa, nowSec) {
-  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64url(
-    JSON.stringify({
-      iss: sa.client_email,
-      scope: SCOPE,
-      aud: TOKEN_URL,
-      iat: nowSec,
-      exp: nowSec + 3600
-    })
-  );
-  const signer = createSign("RSA-SHA256");
-  signer.update(`${header}.${claims}`);
-  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
-}
-
-// server/priceSheet.ts
-var PRICE_TAB = "Narxlar";
-var PRICE_HEADER = [
-  "Turi",
-  "Kod",
-  "Nomi",
-  "Narx (so'm)",
-  "Varaq uzunligi (mm) / hisob turi",
-  "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
-];
-var boardName = (id) => {
-  const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  const decor = uz[m.decorName] ?? m.decorName;
-  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
-};
-function priceListToRows(list, updatedAt) {
-  const rows = [PRICE_HEADER];
-  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
-  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
-  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
-  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
-  rows.push([
-    "chiqindi_foiz",
-    "",
-    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
-    Math.round((list.wasteFactor - 1) * 100),
-    "",
-    "",
-    ""
-  ]);
-  rows.push([
-    "plita_hisobi",
-    "",
-    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
-    list.boardBilling ?? "area",
-    "",
-    "",
-    ""
-  ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
-  for (const [type, v] of Object.entries(list.assembly ?? {}))
-    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
-  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
-  for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
-  for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
-  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
-    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
-  if (list.erpSync) {
-    const s = list.erpSync;
-    rows.push([
-      "1c_avto",
-      s.failed ? "xato" : "",
-      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
-      s.at,
-      s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
-      ""
-    ]);
-  }
-  return rows;
-}
-var num = (x) => {
-  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
-  return Number.isFinite(n3) ? n3 : NaN;
-};
-function rowsToPriceList(rows) {
-  let updatedAt = "";
-  const list = {
-    ...priceListDemo,
-    demo: false,
-    boardSheets: {},
-    assembly: {},
-    hardware: { ...priceListDemo.hardware },
-    services: [],
-    erpCodes: {},
-    erpKindGroups: {}
-  };
-  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
-  for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
-    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
-    const v = num(value);
-    const id = String(code ?? "");
-    switch (type) {
-      case "yangilangan":
-        updatedAt = String(value ?? "");
-        break;
-      case "foyda_foiz":
-        if (v >= 0) list.markupPct = v;
-        break;
-      case "ish_haqi_m2":
-        if (v >= 0) list.laborPerM2 = v;
-        break;
-      case "kromka_m":
-        if (v >= 0) list.edgePerM = v;
-        break;
-      case "chiqindi_foiz":
-        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
-        break;
-      case "plita_hisobi":
-        if (value === "area" || value === "sheets") list.boardBilling = value;
-        break;
-      case "yigish":
-        if (id && v >= 0) list.assembly[id] = v;
-        break;
-      case "list":
-        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
-          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
-        break;
-      case "furnitura":
-        if (id && v >= 0) list.hardware[id] = v;
-        break;
-      case "erp_tur": {
-        const g = String(value ?? "").trim();
-        if (id && (g === "material" || g === "hardware" || g === "other"))
-          list.erpKindGroups[id] = g;
-        break;
-      }
-      case "xizmat": {
-        const basis = BASES.find((b) => b === len);
-        if (id && v >= 0 && basis)
-          list.services.push({
-            id,
-            name: String(name ?? id),
-            basis,
-            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
-            price: v
-          });
-        break;
-      }
-      case "1c_avto": {
-        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
-        if (value)
-          list.erpSync = {
-            at: String(value),
-            updated: num(len) >= 0 ? num(len) : 0,
-            notFound: ids(notFound),
-            noPrice: ids(noPrice),
-            currency: ids(currency),
-            ...id === "xato" ? { failed: true } : {}
-          };
-        break;
-      }
-    }
-  }
-  if (!updatedAt) return null;
-  list.priceListVersion = `live-${updatedAt}`;
-  return { list, updatedAt };
-}
-var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
-var API = "https://sheets.googleapis.com/v4/spreadsheets";
-var SheetTab = class {
-  constructor(config, title, look) {
-    this.config = config;
-    this.title = title;
-    this.look = look;
-    this.fetchImpl = config.fetch ?? fetch;
-    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
-  }
-  config;
-  title;
-  look;
-  fetchImpl;
-  now;
-  token = null;
-  tabReady = false;
-  formatChecked = false;
-  async accessToken() {
-    const nowSec = Math.floor(this.now().getTime() / 1e3);
-    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
-    const res = await this.fetchImpl(TOKEN_URL2, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: serviceAccountJwt(this.config.account, nowSec)
-      }),
-      signal: AbortSignal.timeout(8e3)
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
-    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
-    return data.access_token;
-  }
-  async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
-      method: init.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${await this.accessToken()}`,
-        "content-type": "application/json"
-      },
-      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(8e3)
-    });
-    if (!res.ok)
-      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
-    return await res.json();
-  }
-  /** creates the tab on the first use (reading a missing tab is a 400) */
-  async ensureTab() {
-    if (this.tabReady) return;
-    const meta = await this.api(
-      "?fields=sheets(properties(title))"
-    );
-    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
-      });
-    }
-    this.tabReady = true;
-  }
-  range(a1) {
-    return encodeURIComponent(`${this.title}!${a1}`);
-  }
-  async read(a1 = "A1:Z") {
-    await this.ensureTab();
-    const data = await this.api(`/values/${this.range(a1)}`);
-    return data.values ?? [];
-  }
-  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
-  async readVersioned() {
-    const rows = await this.read();
-    return { value: rows, version: versionOf(rows) };
-  }
-  /**
-   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
-   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
-   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
-   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
-   * holds what the caller read (someone saved in between).
-   */
-  async write(rows, expectVersion) {
-    await this.ensureTab();
-    const old = await this.read();
-    checkVersion(this.title, versionOf(old), expectVersion);
-    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
-    const height = Math.max(rows.length, old.length);
-    const grid = Array.from({ length: height }, (_, i) => {
-      const row = rows[i] ?? [];
-      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
-    });
-    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
-      method: "PUT",
-      body: { values: grid }
-    });
-    await this.ensureFormat(rows[0]?.length ?? 1);
-  }
-  /**
-   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
-   * ("Statistika"). Never rewrites what is there.
-   */
-  async append(rows) {
-    await this.ensureTab();
-    await this.api(
-      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-      { method: "POST", body: { values: rows } }
-    );
-  }
-  /**
-   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
-   * swallowed - the data is already written.
-   */
-  async ensureFormat(columnCount) {
-    if (!this.look || this.formatChecked) return;
-    try {
-      const meta = await this.api(
-        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
-      );
-      const own = meta.sheets?.find((s) => s.properties.title === this.title);
-      if (!own) return;
-      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
-      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
-        this.formatChecked = true;
-        return;
-      }
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: {
-          requests: tabFormatRequests(
-            own.properties.sheetId,
-            columnCount,
-            {
-              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
-              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
-              metadataIds: marks.map((m) => m.metadataId)
-            },
-            this.look
-          )
-        }
-      });
-      this.formatChecked = true;
-    } catch {
-    }
-  }
-};
-var GoogleSheetsPriceStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
-    });
-  }
-  async load() {
-    return rowsToPriceList(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToPriceList(value), version };
-  }
-  async save(list, updatedAt, expectVersion) {
-    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
-  }
-};
-
-// server/catalog.ts
-var CachedCatalog = class {
-  constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs) {
-      this.cached = { ext: await this.store.load(), at: t };
-    }
-    applyCatalogExtension(this.cached.ext);
-    return this.cached.ext;
-  }
-  set(ext) {
-    this.cached = { ext, at: this.now() };
-    applyCatalogExtension(ext);
-  }
-};
-var USAGES = ["corpus", "door", "top"];
-var THICKNESS = [16, 16.7, 18, 22, 25];
-var HEX = /^#[0-9a-f]{6}$/i;
-var text = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
-function erpLinkOf(x) {
-  const v = x;
-  const article = typeof v?.erpArticle === "string" ? v.erpArticle.trim().slice(0, 40) : "";
-  if (!article) return null;
-  const price = typeof v?.erpPrice === "number" && Number.isFinite(v.erpPrice) && v.erpPrice >= 0 ? Math.round(v.erpPrice) : void 0;
-  const s = v?.erpSheet;
-  const mm = (n3) => typeof n3 === "number" && n3 >= 300 && n3 <= 6e3;
-  const sheet = s && mm(s.lengthMm) && mm(s.widthMm) ? { lengthMm: Math.round(s.lengthMm), widthMm: Math.round(s.widthMm) } : void 0;
-  return { article, price, sheet };
-}
-var slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || "brand";
-function textureUrlAllowed(url, allowDataUrls = false) {
-  if (allowDataUrls && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return true;
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
-function mergeCatalog(saved, incoming, options = {}) {
-  const inc = incoming ?? {};
-  if (!Array.isArray(inc.materials ?? []) || !Array.isArray(inc.hardware ?? []))
-    return { ok: false, field: "catalog" };
-  const rawM = inc.materials ?? [];
-  const rawH = inc.hardware ?? [];
-  if (rawM.length > 500 || rawH.length > 200) return { ok: false, field: "catalog" };
-  const materials = saved.materials.map((m) => ({ ...m }));
-  const links = [];
-  const newTextures = {};
-  let next = materials.length + 1;
-  for (const [i, x] of rawM.entries()) {
-    const name = text(x?.name, 80);
-    const colorHex = text(x?.colorHex, 7);
-    const group = x?.group === "wood" ? "wood" : "plain";
-    const code = text(x?.code, 40) || void 0;
-    const visible = x?.visible !== false;
-    if (!name || !HEX.test(colorHex)) return { ok: false, field: `materials.${i}` };
-    const old = typeof x?.id === "string" ? materials.find((m) => m.id === x.id) : void 0;
-    const brand = text(x?.brand, 40) || void 0;
-    const note = text(x?.note, 200) || void 0;
-    if (old) {
-      Object.assign(old, {
-        name,
-        code,
-        colorHex: colorHex.toLowerCase(),
-        group,
-        visible,
-        brand,
-        note
-      });
-      continue;
-    }
-    const kind = x?.kind === "mdf" ? "mdf" : x?.kind === "ldsp" ? "ldsp" : null;
-    const usage = Array.isArray(x?.usage) ? USAGES.filter((u) => x.usage.includes(u)) : [];
-    if (!kind || !THICKNESS.includes(Number(x?.thicknessMm)) || usage.length === 0)
-      return { ok: false, field: `materials.${i}` };
-    while (materials.some((m) => m.id === `x_m${next}`)) next++;
-    const link = erpLinkOf(x);
-    if (link) links.push({ ...link, id: `x_m${next}`, kind: "material" });
-    const pic = x?.erpPicture;
-    if (typeof pic === "string" && textureUrlAllowed(pic, options.allowDataUrls))
-      newTextures[`x_m${next}`] = { url: pic, widthMm: 1e3, heightMm: 1e3 };
-    materials.push({
-      id: `x_m${next++}`,
-      kind,
-      name,
-      code,
-      thicknessMm: Number(x.thicknessMm),
-      colorHex: colorHex.toLowerCase(),
-      group,
-      usage,
-      visible,
-      brand,
-      grain: x?.grain === true,
-      moistureResistant: x?.moistureResistant === true,
-      note
-    });
-  }
-  const hardware = saved.hardware.map((h) => ({ ...h }));
-  let nextH = hardware.length + 1;
-  for (const [i, x] of rawH.entries()) {
-    const brand = text(x?.brand, 40);
-    const model = text(x?.model, 60);
-    const softClose = x?.softClose === true;
-    const visible = x?.visible !== false;
-    if (!brand || !model) return { ok: false, field: `hardware.${i}` };
-    const old = typeof x?.id === "string" ? hardware.find((h) => h.id === x.id) : void 0;
-    const note = text(x?.note, 200) || void 0;
-    const info = text(x?.info, 400) || void 0;
-    const photo = typeof x?.photoUrl === "string" ? x.photoUrl : "";
-    if (photo && !textureUrlAllowed(photo, options.allowDataUrls))
-      return { ok: false, field: `hardware.${i}` };
-    const photoUrl = photo || void 0;
-    if (old) {
-      Object.assign(old, { brand, model, softClose, visible, note, info, photoUrl });
-      continue;
-    }
-    const kind = x?.kind === "hinge" || x?.kind === "slide" ? x.kind : null;
-    if (!kind) return { ok: false, field: `hardware.${i}` };
-    let brandKey = `x_${slug(`${brand}_${model}`)}`;
-    for (let n3 = 2; hardware.some((h) => h.kind === kind && h.brandKey === brandKey); n3++)
-      brandKey = `x_${slug(`${brand}_${model}`)}_${n3}`;
-    while (hardware.some((h) => h.id === `x_h${nextH}`)) nextH++;
-    const linkH = erpLinkOf(x);
-    if (linkH)
-      links.push({
-        id: `x_h${nextH}`,
-        kind: "hardware",
-        article: linkH.article,
-        price: linkH.price
-      });
-    hardware.push({
-      id: `x_h${nextH++}`,
-      kind,
-      brandKey,
-      brand,
-      model,
-      softClose,
-      visible,
-      note,
-      info,
-      photoUrl
-    });
-  }
-  let textures = { ...saved.textures ?? {} };
-  if (inc.textures !== void 0) {
-    if (typeof inc.textures !== "object" || inc.textures === null)
-      return { ok: false, field: "textures" };
-    textures = {};
-    for (const [id, raw] of Object.entries(inc.textures)) {
-      const t = raw;
-      const known = getMaterial(allMaterials, id) !== void 0 || materials.some((m) => m.id === id);
-      const size = (n3) => typeof n3 === "number" && n3 >= 50 && n3 <= 1e4;
-      if (!known || !t || typeof t.url !== "string" || !textureUrlAllowed(t.url, options.allowDataUrls) || !size(t.widthMm) || !size(t.heightMm))
-        return { ok: false, field: `textures.${id}` };
-      textures[id] = {
-        url: t.url,
-        widthMm: Math.round(t.widthMm),
-        heightMm: Math.round(t.heightMm)
-      };
-    }
-  }
-  let collections = saved.collections ?? {};
-  if (inc.collections !== void 0) {
-    const c = collectionsOf(inc.collections, materials);
-    if (!c.ok) return { ok: false, field: c.field };
-    collections = c.collections;
-  }
-  return {
-    ok: true,
-    ext: {
-      materials,
-      hardware,
-      textures: { ...textures, ...newTextures },
-      ...Object.keys(collections).length > 0 ? { collections } : {}
-    },
-    links
-  };
-}
-var SWAPPABLE = ["hinge", "slide"];
-function collectionsOf(raw, materials) {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw))
-    return { ok: false, field: "collections" };
-  const out = {};
-  const board = (id, models) => {
-    if (typeof id !== "string") return false;
-    const added = materials.find((m) => m.id === id);
-    const material = added ? toMaterial(added) : getMaterial(allMaterials, id);
-    return models.some((m) => isDecorBoard(material, decorThickness(m)));
-  };
-  const item = (id) => hardwareV1.items.find((i) => i.id === id);
-  for (const [family, value] of Object.entries(raw)) {
-    const models = FAMILY_MODELS.filter((m) => m.bazis.family === family);
-    const x = value;
-    const field = `collections.${family}`;
-    if (models.length === 0 || typeof x !== "object" || x === null) return { ok: false, field };
-    const c = {};
-    if (x.decors !== void 0) {
-      if (!Array.isArray(x.decors) || x.decors.length === 0 || x.decors.length > 40)
-        return { ok: false, field: `${field}.decors` };
-      if (!x.decors.every((id) => board(id, models)))
-        return { ok: false, field: `${field}.decors` };
-      c.decors = [...new Set(x.decors)];
-    }
-    if (x.sizes !== void 0) {
-      if (typeof x.sizes !== "object" || x.sizes === null)
-        return { ok: false, field: `${field}.sizes` };
-      c.sizes = {};
-      for (const [modelId, keys] of Object.entries(x.sizes)) {
-        const model = models.find((m) => m.templateId === modelId);
-        if (!model || typeof keys !== "object" || keys === null)
-          return { ok: false, field: `${field}.sizes.${modelId}` };
-        const own = {};
-        for (const [key, values] of Object.entries(keys)) {
-          const def = model.parameters.find((p) => p.key === key && p.type === "int");
-          const f = `${field}.sizes.${modelId}.${key}`;
-          if (!def?.customerValues || !Array.isArray(values)) return { ok: false, field: f };
-          const kept = sizesWithin(def, values);
-          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > 12)
-            return { ok: false, field: f };
-          own[key] = kept;
-        }
-        c.sizes[modelId] = own;
-      }
-    }
-    if (x.hardware !== void 0) {
-      if (typeof x.hardware !== "object" || x.hardware === null)
-        return { ok: false, field: `${field}.hardware` };
-      const used = new Set(
-        models.flatMap((m) => m.bazis.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))
-      );
-      c.hardware = {};
-      for (const [from, to] of Object.entries(x.hardware)) {
-        const a = item(from);
-        const b = typeof to === "string" ? item(to) : void 0;
-        if (!used.has(from) || !a || !b || a.kind !== b.kind || !SWAPPABLE.includes(a.kind) || b.use === "production")
-          return { ok: false, field: `${field}.hardware.${from}` };
-        if (from !== to) c.hardware[from] = to;
-      }
-    }
-    out[family] = c;
-  }
-  return { ok: true, collections: out };
-}
-var CATALOG_TAB = "Katalog";
-var CATALOG_HEADER = [
-  "Turi",
-  "Kod",
-  "Nomi / brend",
-  "Dekor kodi / model",
-  "Material turi / furnitura turi",
-  "Qalinligi (mm)",
-  "Rang",
-  "Guruh / yumshoq yopiladi",
-  "Ishlatilishi / brend kaliti",
-  "Mijozga ko'rinadi",
-  "Ishlab chiqaruvchi",
-  "Tekstura yo'nalishi",
-  "Namlikka chidamli",
-  "Izoh",
-  // D-33: furnitura only
-  "Mijoz uchun ma'lumot",
-  "Rasm"
-];
-function catalogToRows(ext) {
-  return [
-    CATALOG_HEADER,
-    ...ext.materials.map((m) => [
-      "material",
-      m.id,
-      m.name,
-      m.code ?? "",
-      m.kind,
-      m.thicknessMm,
-      m.colorHex,
-      m.group,
-      m.usage.join(","),
-      m.visible ? "ha" : "yo'q",
-      m.brand ?? "",
-      m.grain ? "ha" : "yo'q",
-      m.moistureResistant ? "ha" : "yo'q",
-      m.note ?? ""
-    ]),
-    ...ext.hardware.map((h) => [
-      "furnitura",
-      h.id,
-      h.brand,
-      h.model,
-      h.kind,
-      "",
-      "",
-      h.softClose ? "ha" : "yo'q",
-      h.brandKey,
-      h.visible ? "ha" : "yo'q",
-      "",
-      "",
-      "",
-      h.note ?? "",
-      h.info ?? "",
-      h.photoUrl ?? ""
-    ]),
-    ...Object.entries(ext.textures ?? {}).map(([id, t]) => [
-      "tekstura",
-      id,
-      t.url,
-      "",
-      "",
-      t.widthMm,
-      t.heightMm
-    ]),
-    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
-    // "furnitura:<item>")
-    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
-      ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
-      ...Object.entries(c.sizes ?? {}).flatMap(
-        ([model, keys]) => Object.entries(keys).map(([key, v]) => [
-          "kolleksiya",
-          family,
-          `olcham:${model}:${key}`,
-          v.join(",")
-        ])
-      ),
-      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
-        "kolleksiya",
-        family,
-        `furnitura:${from}`,
-        to
-      ])
-    ])
-  ];
-}
-function rowsToCatalog(rows) {
-  const materials = [];
-  const hardware = [];
-  const textures = {};
-  const collections = {};
-  const s = (v) => String(v ?? "").trim();
-  for (const r of rows.slice(1)) {
-    const c = (i) => s(r[i]);
-    const [type, id, name, code, kind, thick, color, group, usage, visible] = [
-      c(0),
-      c(1),
-      c(2),
-      c(3),
-      c(4),
-      c(5),
-      c(6),
-      c(7),
-      c(8),
-      c(9)
-    ];
-    if (type === "material" && id && (kind === "ldsp" || kind === "mdf")) {
-      materials.push({
-        id,
-        kind,
-        name: name || id,
-        code: code || void 0,
-        thicknessMm: Number(thick.replace(",", ".")) || 16,
-        colorHex: HEX.test(color) ? color : "#cccccc",
-        group: group === "wood" ? "wood" : "plain",
-        usage: USAGES.filter((u) => usage.split(",").includes(u)),
-        visible: visible !== "yo'q",
-        brand: c(10) || void 0,
-        grain: c(11) === "ha",
-        moistureResistant: c(12) === "ha",
-        note: c(13) || void 0
-      });
-    } else if (type === "kolleksiya" && id && name && code) {
-      const c2 = collections[id] ??= {};
-      const list = code.split(",").map((x) => x.trim()).filter(Boolean);
-      if (name === "ranglar") c2.decors = list;
-      else if (name.startsWith("olcham:")) {
-        const [, model, key] = name.split(":");
-        if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
-      } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
-    } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
-      textures[id] = {
-        url: name,
-        widthMm: Number(thick) || 1e3,
-        heightMm: Number(color) || 1e3
-      };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
-      hardware.push({
-        id,
-        kind,
-        brandKey: usage,
-        brand: name || id,
-        model: code,
-        softClose: group === "ha",
-        visible: visible !== "yo'q",
-        note: c(13) || void 0,
-        // D-33: what the customer reads, and the photo
-        info: c(14) || void 0,
-        photoUrl: c(15) || void 0
-      });
-    }
-  }
-  return {
-    materials,
-    hardware,
-    textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
-  };
-}
-var GoogleSheetsCatalogStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, CATALOG_TAB, {
-      widths: [90, 150, 220, 160, 130, 90, 80, 120, 160, 90, 130, 90, 90, 220, 260, 220]
-    });
-  }
-  async load() {
-    return rowsToCatalog(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToCatalog(value), version };
-  }
-  async save(ext, expectVersion) {
-    await this.tab.write(catalogToRows(ext), expectVersion);
-  }
-};
 
 // server/rateLimit.ts
 function clientIp(req) {
@@ -77032,6 +76103,15 @@ function parsePriceList(raw, version) {
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  const erpKeys = {};
+  if (v.erpKeys !== void 0) {
+    if (typeof v.erpKeys !== "object" || v.erpKeys === null) return { ok: false, field: "erpKeys" };
+    for (const [id, key] of Object.entries(v.erpKeys)) {
+      if (typeof key !== "string" || !/^[0-9a-f-]{36}$/i.test(key))
+        return { ok: false, field: `erpKeys.${id}` };
+      if (erpCodes[id]) erpKeys[id] = key;
+    }
+  }
   const erpKindGroups = {};
   if (v.erpKindGroups !== void 0) {
     if (typeof v.erpKindGroups !== "object" || v.erpKindGroups === null)
@@ -77066,6 +76146,7 @@ function parsePriceList(raw, version) {
       assembly,
       services,
       erpCodes,
+      erpKeys,
       erpKindGroups,
       edgePerM: Math.round(v.edgePerM),
       laborPerM2: Math.round(v.laborPerM2),
@@ -77083,13 +76164,30 @@ function parseErpSync(raw) {
   const ids = (a) => Array.isArray(a) ? a.filter((s) => typeof s === "string" && s.length <= 60).slice(0, 200) : [];
   if (typeof x.at !== "string" || x.at.length > 20) return void 0;
   if (typeof x.updated !== "number" || !(x.updated >= 0)) return void 0;
+  const held = (Array.isArray(x.held) ? x.held.slice(0, 200) : []).map(parseHeld).filter((h) => h !== null);
   return {
     at: x.at,
     updated: Math.round(x.updated),
     notFound: ids(x.notFound),
     noPrice: ids(x.noPrice),
     currency: ids(x.currency),
-    ...x.failed === true ? { failed: true } : {}
+    ...ids(x.ambiguous).length > 0 ? { ambiguous: ids(x.ambiguous) } : {},
+    ...x.failed === true ? { failed: true } : {},
+    ...held.length > 0 ? { held } : {}
+  };
+}
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
   };
 }
 var TEXTURE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -77117,7 +76215,9 @@ function listWithoutMoney(list) {
     hardware: zero(list.hardware),
     laborPerM2: 0,
     ...assembly ? { assembly: zero(assembly) } : {},
-    markupPct: 0
+    markupPct: 0,
+    // ADR-045: the held 1C prices are money too
+    ...list.erpSync ? { erpSync: { ...list.erpSync, held: void 0 } } : {}
   };
 }
 function assistantSave(stored, sent) {
@@ -77126,10 +76226,17 @@ function assistantSave(stored, sent) {
     const was = boardSheets[id];
     if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
   }
+  const erpKeys = { ...stored.erpKeys };
+  for (const id of Object.keys(sent.erpCodes ?? {})) {
+    const key = sent.erpKeys?.[id];
+    if (key) erpKeys[id] = key;
+    else delete erpKeys[id];
+  }
   return {
     ...stored,
     ...stored.boardSheets || sent.boardSheets ? { boardSheets } : {},
     erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    erpKeys,
     ...sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}
   };
 }
@@ -77154,27 +76261,32 @@ async function handleManager(req, deps2) {
     return json(200, { ok: true, url });
   }
   if (req.method === "GET") {
-    const catalog = await deps2.catalog?.get();
-    const fresh = await deps2.store.loadVersioned();
-    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps2.prices.get();
-    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
+    return json(200, await currentState(deps2, user));
   }
   try {
     return await saveManager(req, deps2, user);
   } catch (e) {
     if (!(e instanceof TabConflict)) throw e;
-    const fresh = await deps2.store.loadVersioned();
-    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps2.prices.get();
     return json(409, {
       error: { code: "conflict", tab: e.tab },
-      list: moneyFor(user, list),
-      updatedAt,
-      catalog: await deps2.catalog?.get(),
-      version: fresh.version
+      ...await currentState(deps2, user)
     });
   }
+}
+async function currentState(deps2, user) {
+  const [fresh, stored] = await Promise.all([
+    deps2.store.loadVersioned(),
+    deps2.catalogStore?.loadVersioned()
+  ]);
+  if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
+  if (stored) deps2.catalog?.set(stored.value);
+  const { list, updatedAt } = await deps2.prices.get();
+  return {
+    list: moneyFor(user, list),
+    updatedAt,
+    catalog: stored?.value ?? await deps2.catalog?.get(),
+    version: stored ? `${fresh.version}.${stored.version}` : fresh.version
+  };
 }
 var moneyFor = (user, list) => seesMoney(user) ? list : listWithoutMoney(list);
 async function saveManager(req, deps2, user) {
@@ -77187,12 +76299,14 @@ async function saveManager(req, deps2, user) {
   } catch {
     return json(400, { error: { code: "invalid_request" } });
   }
-  const base2 = typeof body.version === "string" ? body.version : void 0;
-  if (base2 !== void 0 && body.list !== void 0) {
-    const now = await deps2.store.loadVersioned();
-    checkVersion("Narxlar", now.version, base2);
-  }
+  const [base2, baseCatalog] = typeof body.version === "string" ? body.version.split(".") : [];
+  if (base2 !== void 0 && body.list !== void 0)
+    checkVersion("Narxlar", (await deps2.store.loadVersioned()).version, base2);
   let catalog = deps2.catalog ? await deps2.catalog.get() : void 0;
+  const updatedAt = tashkentMinute(deps2.now());
+  const parsed = body.list === void 0 ? null : parsePriceList(body.list, `live-${updatedAt}`);
+  if (parsed && !parsed.ok)
+    return json(400, { error: { code: "invalid_price", field: parsed.field } });
   let links = [];
   if (body.catalog !== void 0) {
     if (!deps2.catalogStore || !deps2.catalog)
@@ -77200,6 +76314,7 @@ async function saveManager(req, deps2, user) {
     let merged;
     for (let attempt = 0; ; attempt++) {
       const stored = await deps2.catalogStore.loadVersioned();
+      checkVersion("Katalog", stored.version, baseCatalog);
       merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps2.allowDataUrls });
       if (!merged.ok) break;
       try {
@@ -77214,13 +76329,10 @@ async function saveManager(req, deps2, user) {
     catalog = merged.ext;
     links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0 }));
   }
-  if (body.list === void 0) {
+  if (!parsed) {
     const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
     return json(200, { ok: true, list: moneyFor(user, list), updatedAt: updatedAt2, catalog });
   }
-  const updatedAt = tashkentMinute(deps2.now());
-  const parsed = parsePriceList(body.list, `live-${updatedAt}`);
-  if (!parsed.ok) return json(400, { error: { code: "invalid_price", field: parsed.field } });
   if (!seesMoney(user)) {
     const stored = (await deps2.store.loadVersioned()).value;
     if (!stored) return json(403, { error: { code: "forbidden" } });
@@ -77230,7 +76342,7 @@ async function saveManager(req, deps2, user) {
     };
   }
   for (const l of links) {
-    parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
+    parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
     if (l.price === void 0) continue;
     if (l.kind === "hardware") parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
@@ -77241,9 +76353,992 @@ async function saveManager(req, deps2, user) {
   }
   await deps2.store.save(parsed.list, updatedAt, base2);
   deps2.prices.set(parsed.list, updatedAt);
-  const { version } = await deps2.store.loadVersioned();
-  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
+  return json(200, { ok: true, ...await currentState(deps2, user) });
 }
+
+// server/sheets.ts
+import { createSign } from "node:crypto";
+
+// server/columns.ts
+var COLUMNS = [
+  { key: "id", header: "ID" },
+  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
+  { key: "status", header: "Holat" },
+  { key: "firstName", header: "Ism" },
+  { key: "lastName", header: "Familiya" },
+  { key: "phone", header: "Telefon" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
+  { key: "corpus", header: "Korpus" },
+  { key: "door", header: "Eshik" },
+  { key: "sections", header: "Qismlar + ichki" },
+  { key: "doors", header: "Eshiklar" },
+  { key: "kiosk", header: "Filial/Kiosk" },
+  { key: "lang", header: "Til" },
+  { key: "telegram", header: "Telegram holati" },
+  { key: "managerNote", header: "Menejer izohi" },
+  { key: "paramsJson", header: "params JSON" },
+  { key: "schemaVersion", header: "schemaVersion" },
+  { key: "templateVersion", header: "templateVersion" },
+  { key: "engineVersion", header: "engineVersion" },
+  { key: "idempotencyKey", header: "idempotencyKey" },
+  { key: "telegramAttempts", header: "Telegram urinishlar" },
+  // D-8 (appended: existing sheets keep their columns)
+  { key: "product", header: "Mahsulot" },
+  { key: "templateId", header: "templateId" },
+  // D-25: several products in one order (appended: existing sheets keep their columns)
+  { key: "orderId", header: "Buyurtma" },
+  { key: "orderItem", header: "Buyurtmada" },
+  { key: "quantity", header: "Soni" },
+  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
+  { key: "manager", header: "Menejer" },
+  // D-54: who the application is given to (an operator's login; appended)
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
+];
+var HEADERS = COLUMNS.map((c) => c.header);
+var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
+var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
+function columnLetter(index) {
+  if (!Number.isInteger(index) || index < 0 || index > 701)
+    throw new Error(`column index out of range: ${index}`);
+  const last = String.fromCharCode(65 + index % 26);
+  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
+}
+var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/sheetFormat.ts
+var HEADER_BG = "#191d24";
+function hex(h) {
+  const n3 = parseInt(h.replace("#", ""), 16);
+  return { red: (n3 >> 16 & 255) / 255, green: (n3 >> 8 & 255) / 255, blue: (n3 & 255) / 255 };
+}
+var TAB_FORMAT_VERSION = "1";
+var TAB_FORMAT_KEY = "dafna.tabFormat";
+var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
+function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
+  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
+  return [
+    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
+    ...existing.protectedRangeIds.map((protectedRangeId) => ({
+      deleteProtectedRange: { protectedRangeId }
+    })),
+    ...existing.metadataIds.map((metadataId) => ({
+      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
+    })),
+    {
+      updateSheetProperties: {
+        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
+        fields: "gridProperties.frozenRowCount"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
+        cell: {
+          userEnteredFormat: {
+            backgroundColor: hex(HEADER_BG),
+            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
+            verticalAlignment: "MIDDLE",
+            wrapStrategy: "WRAP",
+            padding: { top: 6, bottom: 6, left: 6, right: 6 }
+          }
+        },
+        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
+      }
+    },
+    {
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
+        properties: { pixelSize: 36 },
+        fields: "pixelSize"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 1 },
+        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
+        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
+      }
+    },
+    ...(look.widths ?? []).map((pixelSize, i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { pixelSize },
+        fields: "pixelSize"
+      }
+    })),
+    ...(look.hidden ?? []).map((i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { hiddenByUser: true },
+        fields: "hiddenByUser"
+      }
+    })),
+    {
+      addBanding: {
+        bandedRange: {
+          range: { ...all, startRowIndex: 1 },
+          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
+        }
+      }
+    },
+    {
+      addProtectedRange: {
+        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
+      }
+    },
+    {
+      createDeveloperMetadata: {
+        developerMetadata: {
+          metadataKey: TAB_FORMAT_KEY,
+          metadataValue: TAB_FORMAT_VERSION,
+          location: { sheetId },
+          visibility: "DOCUMENT"
+        }
+      }
+    }
+  ];
+}
+
+// server/sheets.ts
+var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+var TOKEN_URL = "https://oauth2.googleapis.com/token";
+var STUCK_PENDING_MS = 2 * 60 * 1e3;
+function parseServiceAccount(raw) {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
+    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
+  } catch {
+    return null;
+  }
+}
+var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+function serviceAccountJwt(sa, nowSec) {
+  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = b64url(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: SCOPE,
+      aud: TOKEN_URL,
+      iat: nowSec,
+      exp: nowSec + 3600
+    })
+  );
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${header}.${claims}`);
+  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
+}
+
+// server/priceSheet.ts
+var PRICE_TAB = "Narxlar";
+var PRICE_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi",
+  "Narx (so'm)",
+  "Varaq uzunligi (mm) / hisob turi",
+  "Varaq eni (mm) / mahsulotlar",
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
+];
+var boardName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const decor = uz[m.decorName] ?? m.decorName;
+  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+};
+function priceListToRows(list, updatedAt) {
+  const rows = [PRICE_HEADER];
+  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
+  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
+  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
+  rows.push([
+    "chiqindi_foiz",
+    "",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
+    Math.round((list.wasteFactor - 1) * 100),
+    "",
+    "",
+    ""
+  ]);
+  rows.push([
+    "plita_hisobi",
+    "",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
+    list.boardBilling ?? "area",
+    "",
+    "",
+    ""
+  ]);
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
+  for (const [type, v] of Object.entries(list.assembly ?? {}))
+    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
+  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
+  for (const [id, v] of Object.entries(list.hardware))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
+    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
+  for (const sv of list.services ?? [])
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
+    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
+      ""
+    ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
+  }
+  return rows;
+}
+var num = (x) => {
+  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n3) ? n3 : NaN;
+};
+function rowsToPriceList(rows) {
+  let updatedAt = "";
+  const list = {
+    ...priceListDemo,
+    demo: false,
+    boardSheets: {},
+    assembly: {},
+    hardware: { ...priceListDemo.hardware },
+    services: [],
+    erpCodes: {},
+    erpKeys: {},
+    erpKindGroups: {}
+  };
+  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
+    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
+    const v = num(value);
+    const id = String(code ?? "");
+    switch (type) {
+      case "yangilangan":
+        updatedAt = String(value ?? "");
+        break;
+      case "foyda_foiz":
+        if (v >= 0) list.markupPct = v;
+        break;
+      case "ish_haqi_m2":
+        if (v >= 0) list.laborPerM2 = v;
+        break;
+      case "kromka_m":
+        if (v >= 0) list.edgePerM = v;
+        break;
+      case "chiqindi_foiz":
+        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
+        break;
+      case "plita_hisobi":
+        if (value === "area" || value === "sheets") list.boardBilling = value;
+        break;
+      case "yigish":
+        if (id && v >= 0) list.assembly[id] = v;
+        break;
+      case "list":
+        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
+          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
+        break;
+      case "furnitura":
+        if (id && v >= 0) list.hardware[id] = v;
+        break;
+      case "erp_tur": {
+        const g = String(value ?? "").trim();
+        if (id && (g === "material" || g === "hardware" || g === "other"))
+          list.erpKindGroups[id] = g;
+        break;
+      }
+      case "xizmat": {
+        const basis = BASES.find((b) => b === len);
+        if (id && v >= 0 && basis)
+          list.services.push({
+            id,
+            name: String(name ?? id),
+            basis,
+            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+            price: v
+          });
+        break;
+      }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
+            ...id === "xato" ? { failed: true } : {}
+          };
+        break;
+      }
+    }
+  }
+  if (!updatedAt) return null;
+  list.priceListVersion = `live-${updatedAt}`;
+  return { list, updatedAt };
+}
+var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
+var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var SheetTab = class {
+  constructor(config, title, look) {
+    this.config = config;
+    this.title = title;
+    this.look = look;
+    this.fetchImpl = config.fetch ?? fetch;
+    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
+  }
+  config;
+  title;
+  look;
+  fetchImpl;
+  now;
+  token = null;
+  tabReady = false;
+  formatChecked = false;
+  async accessToken() {
+    const nowSec = Math.floor(this.now().getTime() / 1e3);
+    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
+    const res = await this.fetchImpl(TOKEN_URL2, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: serviceAccountJwt(this.config.account, nowSec)
+      }),
+      signal: AbortSignal.timeout(8e3)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
+    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
+    return data.access_token;
+  }
+  async api(path, init = {}) {
+    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        authorization: `Bearer ${await this.accessToken()}`,
+        "content-type": "application/json"
+      },
+      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
+      signal: AbortSignal.timeout(8e3)
+    });
+    if (!res.ok)
+      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
+    return await res.json();
+  }
+  /** creates the tab on the first use (reading a missing tab is a 400) */
+  async ensureTab() {
+    if (this.tabReady) return;
+    const meta = await this.api(
+      "?fields=sheets(properties(title))"
+    );
+    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
+      });
+    }
+    this.tabReady = true;
+  }
+  range(a1) {
+    return encodeURIComponent(`${this.title}!${a1}`);
+  }
+  async read(a1 = "A1:Z") {
+    await this.ensureTab();
+    const data = await this.api(`/values/${this.range(a1)}`);
+    return data.values ?? [];
+  }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
+  /**
+   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
+   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
+   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
+   */
+  async write(rows, expectVersion) {
+    await this.ensureTab();
+    const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const height = Math.max(rows.length, old.length);
+    const grid = Array.from({ length: height }, (_, i) => {
+      const row = rows[i] ?? [];
+      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
+    });
+    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: { values: grid }
+    });
+    await this.ensureFormat(rows[0]?.length ?? 1);
+  }
+  /**
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ("Statistika"). Never rewrites what is there.
+   */
+  async append(rows) {
+    await this.ensureTab();
+    await this.api(
+      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: "POST", body: { values: rows } }
+    );
+  }
+  /**
+   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
+   * swallowed - the data is already written.
+   */
+  async ensureFormat(columnCount) {
+    if (!this.look || this.formatChecked) return;
+    try {
+      const meta = await this.api(
+        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
+      );
+      const own = meta.sheets?.find((s) => s.properties.title === this.title);
+      if (!own) return;
+      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
+      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
+        this.formatChecked = true;
+        return;
+      }
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: {
+          requests: tabFormatRequests(
+            own.properties.sheetId,
+            columnCount,
+            {
+              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
+              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
+              metadataIds: marks.map((m) => m.metadataId)
+            },
+            this.look
+          )
+        }
+      });
+      this.formatChecked = true;
+    } catch {
+    }
+  }
+};
+var GoogleSheetsPriceStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, PRICE_TAB, {
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
+    });
+  }
+  async load() {
+    return rowsToPriceList(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
+  }
+};
+
+// server/catalog.ts
+var CachedCatalog = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t = this.now();
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      this.cached = { ext: await this.store.load(), at: t };
+    }
+    applyCatalogExtension(this.cached.ext);
+    return this.cached.ext;
+  }
+  set(ext) {
+    this.cached = { ext, at: this.now() };
+    applyCatalogExtension(ext);
+  }
+};
+var USAGES = ["corpus", "door", "top"];
+var THICKNESS = [16, 16.7, 18, 22, 25];
+var HEX = /^#[0-9a-f]{6}$/i;
+var text = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
+function erpLinkOf(x) {
+  const v = x;
+  const article = typeof v?.erpArticle === "string" ? v.erpArticle.trim().slice(0, 40) : "";
+  if (!article) return null;
+  const key = typeof v?.erpKey === "string" && /^[0-9a-f-]{36}$/i.test(v.erpKey) ? v.erpKey : void 0;
+  const price = typeof v?.erpPrice === "number" && Number.isFinite(v.erpPrice) && v.erpPrice >= 0 ? Math.round(v.erpPrice) : void 0;
+  const s = v?.erpSheet;
+  const mm = (n3) => typeof n3 === "number" && n3 >= 300 && n3 <= 6e3;
+  const sheet = s && mm(s.lengthMm) && mm(s.widthMm) ? { lengthMm: Math.round(s.lengthMm), widthMm: Math.round(s.widthMm) } : void 0;
+  return { article, key, price, sheet };
+}
+var slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || "brand";
+function textureUrlAllowed(url, allowDataUrls = false) {
+  if (allowDataUrls && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return true;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+function mergeCatalog(saved, incoming, options = {}) {
+  const inc = incoming ?? {};
+  if (!Array.isArray(inc.materials ?? []) || !Array.isArray(inc.hardware ?? []))
+    return { ok: false, field: "catalog" };
+  const rawM = inc.materials ?? [];
+  const rawH = inc.hardware ?? [];
+  if (rawM.length > 500 || rawH.length > 200) return { ok: false, field: "catalog" };
+  const materials = saved.materials.map((m) => ({ ...m }));
+  const links = [];
+  const newIds = /* @__PURE__ */ new Map();
+  const newTextures = {};
+  let next = materials.length + 1;
+  for (const [i, x] of rawM.entries()) {
+    const name = text(x?.name, 80);
+    const colorHex = text(x?.colorHex, 7);
+    const group = x?.group === "wood" ? "wood" : "plain";
+    const code = text(x?.code, 40) || void 0;
+    const visible = x?.visible !== false;
+    if (!name || !HEX.test(colorHex)) return { ok: false, field: `materials.${i}` };
+    const old = typeof x?.id === "string" ? materials.find((m) => m.id === x.id) : void 0;
+    const brand = text(x?.brand, 40) || void 0;
+    const note = text(x?.note, 200) || void 0;
+    if (old) {
+      Object.assign(old, {
+        name,
+        code,
+        colorHex: colorHex.toLowerCase(),
+        group,
+        visible,
+        brand,
+        note
+      });
+      continue;
+    }
+    const kind = x?.kind === "mdf" ? "mdf" : x?.kind === "ldsp" ? "ldsp" : null;
+    const usage = Array.isArray(x?.usage) ? USAGES.filter((u) => x.usage.includes(u)) : [];
+    if (!kind || !THICKNESS.includes(Number(x?.thicknessMm)) || usage.length === 0)
+      return { ok: false, field: `materials.${i}` };
+    while (materials.some((m) => m.id === `x_m${next}`)) next++;
+    const link = erpLinkOf(x);
+    if (link) links.push({ ...link, id: `x_m${next}`, kind: "material" });
+    if (link?.key) newIds.set(`erp:${link.key}`, `x_m${next}`);
+    const pic = x?.erpPicture;
+    if (typeof pic === "string" && textureUrlAllowed(pic, options.allowDataUrls))
+      newTextures[`x_m${next}`] = { url: pic, widthMm: 1e3, heightMm: 1e3 };
+    materials.push({
+      id: `x_m${next++}`,
+      kind,
+      name,
+      code,
+      thicknessMm: Number(x.thicknessMm),
+      colorHex: colorHex.toLowerCase(),
+      group,
+      usage,
+      visible,
+      brand,
+      grain: x?.grain === true,
+      moistureResistant: x?.moistureResistant === true,
+      note
+    });
+  }
+  const hardware = saved.hardware.map((h) => ({ ...h }));
+  let nextH = hardware.length + 1;
+  for (const [i, x] of rawH.entries()) {
+    const brand = text(x?.brand, 40);
+    const model = text(x?.model, 60);
+    const softClose = x?.softClose === true;
+    const visible = x?.visible !== false;
+    if (!brand || !model) return { ok: false, field: `hardware.${i}` };
+    const old = typeof x?.id === "string" ? hardware.find((h) => h.id === x.id) : void 0;
+    const note = text(x?.note, 200) || void 0;
+    const info = text(x?.info, 400) || void 0;
+    const photo = typeof x?.photoUrl === "string" ? x.photoUrl : "";
+    if (photo && !textureUrlAllowed(photo, options.allowDataUrls))
+      return { ok: false, field: `hardware.${i}` };
+    const photoUrl = photo || void 0;
+    if (old) {
+      Object.assign(old, { brand, model, softClose, visible, note, info, photoUrl });
+      continue;
+    }
+    const kind = x?.kind === "hinge" || x?.kind === "slide" ? x.kind : null;
+    if (!kind) return { ok: false, field: `hardware.${i}` };
+    let brandKey = `x_${slug(`${brand}_${model}`)}`;
+    for (let n3 = 2; hardware.some((h) => h.kind === kind && h.brandKey === brandKey); n3++)
+      brandKey = `x_${slug(`${brand}_${model}`)}_${n3}`;
+    while (hardware.some((h) => h.id === `x_h${nextH}`)) nextH++;
+    const linkH = erpLinkOf(x);
+    if (linkH)
+      links.push({
+        id: `x_h${nextH}`,
+        kind: "hardware",
+        article: linkH.article,
+        key: linkH.key,
+        price: linkH.price
+      });
+    hardware.push({
+      id: `x_h${nextH++}`,
+      kind,
+      brandKey,
+      brand,
+      model,
+      softClose,
+      visible,
+      note,
+      info,
+      photoUrl
+    });
+  }
+  let textures = { ...saved.textures ?? {} };
+  if (inc.textures !== void 0) {
+    if (typeof inc.textures !== "object" || inc.textures === null)
+      return { ok: false, field: "textures" };
+    textures = {};
+    for (const [id, raw] of Object.entries(inc.textures)) {
+      const t = raw;
+      const known = getMaterial(allMaterials, id) !== void 0 || materials.some((m) => m.id === id);
+      const size = (n3) => typeof n3 === "number" && n3 >= 50 && n3 <= 1e4;
+      if (!known || !t || typeof t.url !== "string" || !textureUrlAllowed(t.url, options.allowDataUrls) || !size(t.widthMm) || !size(t.heightMm))
+        return { ok: false, field: `textures.${id}` };
+      textures[id] = {
+        url: t.url,
+        widthMm: Math.round(t.widthMm),
+        heightMm: Math.round(t.heightMm)
+      };
+    }
+  }
+  let collections = saved.collections ?? {};
+  if (inc.collections !== void 0) {
+    const c = collectionsOf(withNewIds(inc.collections, newIds), materials);
+    if (!c.ok) return { ok: false, field: c.field };
+    collections = c.collections;
+  }
+  return {
+    ok: true,
+    ext: {
+      materials,
+      hardware,
+      textures: { ...textures, ...newTextures },
+      ...Object.keys(collections).length > 0 ? { collections } : {}
+    },
+    links
+  };
+}
+function withNewIds(raw, ids) {
+  if (ids.size === 0 || typeof raw !== "object" || raw === null) return raw;
+  return Object.fromEntries(
+    Object.entries(raw).map(([family, c]) => {
+      const decors = c?.decors;
+      return Array.isArray(decors) ? [family, { ...c, decors: decors.map((d) => ids.get(String(d)) ?? d) }] : [family, c];
+    })
+  );
+}
+var SWAPPABLE = ["hinge", "slide"];
+function collectionsOf(raw, materials) {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw))
+    return { ok: false, field: "collections" };
+  const out = {};
+  const board = (id, models) => {
+    if (typeof id !== "string") return false;
+    const added = materials.find((m) => m.id === id);
+    const material = added ? toMaterial(added) : getMaterial(allMaterials, id);
+    return models.some((m) => isDecorBoard(material, decorThickness(m)));
+  };
+  const item = (id) => hardwareV1.items.find((i) => i.id === id);
+  for (const [family, value] of Object.entries(raw)) {
+    const models = FAMILY_MODELS.filter((m) => m.bazis.family === family);
+    const x = value;
+    const field = `collections.${family}`;
+    if (models.length === 0 || typeof x !== "object" || x === null) return { ok: false, field };
+    const c = {};
+    if (x.decors !== void 0) {
+      if (!Array.isArray(x.decors) || x.decors.length === 0 || x.decors.length > 40)
+        return { ok: false, field: `${field}.decors` };
+      if (!x.decors.every((id) => board(id, models)))
+        return { ok: false, field: `${field}.decors` };
+      c.decors = [...new Set(x.decors)];
+    }
+    if (x.sizes !== void 0) {
+      if (typeof x.sizes !== "object" || x.sizes === null)
+        return { ok: false, field: `${field}.sizes` };
+      c.sizes = {};
+      for (const [modelId, keys] of Object.entries(x.sizes)) {
+        const model = models.find((m) => m.templateId === modelId);
+        if (!model || typeof keys !== "object" || keys === null)
+          return { ok: false, field: `${field}.sizes.${modelId}` };
+        const own = {};
+        for (const [key, values] of Object.entries(keys)) {
+          const def = model.parameters.find((p) => p.key === key && p.type === "int");
+          const f = `${field}.sizes.${modelId}.${key}`;
+          if (!def?.customerValues || !Array.isArray(values)) return { ok: false, field: f };
+          const kept = sizesWithin(def, values);
+          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > 12)
+            return { ok: false, field: f };
+          own[key] = kept;
+        }
+        c.sizes[modelId] = own;
+      }
+    }
+    if (x.hardware !== void 0) {
+      if (typeof x.hardware !== "object" || x.hardware === null)
+        return { ok: false, field: `${field}.hardware` };
+      const used = new Set(
+        models.flatMap((m) => m.bazis.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))
+      );
+      c.hardware = {};
+      for (const [from, to] of Object.entries(x.hardware)) {
+        const a = item(from);
+        const b = typeof to === "string" ? item(to) : void 0;
+        if (!used.has(from) || !a || !b || a.kind !== b.kind || !SWAPPABLE.includes(a.kind) || b.use === "production")
+          return { ok: false, field: `${field}.hardware.${from}` };
+        if (from !== to) c.hardware[from] = to;
+      }
+    }
+    out[family] = c;
+  }
+  return { ok: true, collections: out };
+}
+var CATALOG_TAB = "Katalog";
+var CATALOG_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi / brend",
+  "Dekor kodi / model",
+  "Material turi / furnitura turi",
+  "Qalinligi (mm)",
+  "Rang",
+  "Guruh / yumshoq yopiladi",
+  "Ishlatilishi / brend kaliti",
+  "Mijozga ko'rinadi",
+  "Ishlab chiqaruvchi",
+  "Tekstura yo'nalishi",
+  "Namlikka chidamli",
+  "Izoh",
+  // D-33: furnitura only
+  "Mijoz uchun ma'lumot",
+  "Rasm"
+];
+function catalogToRows(ext) {
+  return [
+    CATALOG_HEADER,
+    ...ext.materials.map((m) => [
+      "material",
+      m.id,
+      m.name,
+      m.code ?? "",
+      m.kind,
+      m.thicknessMm,
+      m.colorHex,
+      m.group,
+      m.usage.join(","),
+      m.visible ? "ha" : "yo'q",
+      m.brand ?? "",
+      m.grain ? "ha" : "yo'q",
+      m.moistureResistant ? "ha" : "yo'q",
+      m.note ?? ""
+    ]),
+    ...ext.hardware.map((h) => [
+      "furnitura",
+      h.id,
+      h.brand,
+      h.model,
+      h.kind,
+      "",
+      "",
+      h.softClose ? "ha" : "yo'q",
+      h.brandKey,
+      h.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      h.note ?? "",
+      h.info ?? "",
+      h.photoUrl ?? ""
+    ]),
+    ...Object.entries(ext.textures ?? {}).map(([id, t]) => [
+      "tekstura",
+      id,
+      t.url,
+      "",
+      "",
+      t.widthMm,
+      t.heightMm
+    ]),
+    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
+    // "furnitura:<item>")
+    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
+      ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...Object.entries(c.sizes ?? {}).flatMap(
+        ([model, keys]) => Object.entries(keys).map(([key, v]) => [
+          "kolleksiya",
+          family,
+          `olcham:${model}:${key}`,
+          v.join(",")
+        ])
+      ),
+      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
+        "kolleksiya",
+        family,
+        `furnitura:${from}`,
+        to
+      ])
+    ])
+  ];
+}
+function rowsToCatalog(rows) {
+  const materials = [];
+  const hardware = [];
+  const textures = {};
+  const collections = {};
+  const s = (v) => String(v ?? "").trim();
+  for (const r of rows.slice(1)) {
+    const c = (i) => s(r[i]);
+    const [type, id, name, code, kind, thick, color, group, usage, visible] = [
+      c(0),
+      c(1),
+      c(2),
+      c(3),
+      c(4),
+      c(5),
+      c(6),
+      c(7),
+      c(8),
+      c(9)
+    ];
+    if (type === "material" && id && (kind === "ldsp" || kind === "mdf")) {
+      materials.push({
+        id,
+        kind,
+        name: name || id,
+        code: code || void 0,
+        thicknessMm: Number(thick.replace(",", ".")) || 16,
+        colorHex: HEX.test(color) ? color : "#cccccc",
+        group: group === "wood" ? "wood" : "plain",
+        usage: USAGES.filter((u) => usage.split(",").includes(u)),
+        visible: visible !== "yo'q",
+        brand: c(10) || void 0,
+        grain: c(11) === "ha",
+        moistureResistant: c(12) === "ha",
+        note: c(13) || void 0
+      });
+    } else if (type === "kolleksiya" && id && name && code) {
+      const c2 = collections[id] ??= {};
+      const list = code.split(",").map((x) => x.trim()).filter(Boolean);
+      if (name === "ranglar") c2.decors = list;
+      else if (name.startsWith("olcham:")) {
+        const [, model, key] = name.split(":");
+        if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
+      } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
+      textures[id] = {
+        url: name,
+        widthMm: Number(thick) || 1e3,
+        heightMm: Number(color) || 1e3
+      };
+    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+      hardware.push({
+        id,
+        kind,
+        brandKey: usage,
+        brand: name || id,
+        model: code,
+        softClose: group === "ha",
+        visible: visible !== "yo'q",
+        note: c(13) || void 0,
+        // D-33: what the customer reads, and the photo
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0
+      });
+    }
+  }
+  return {
+    materials,
+    hardware,
+    textures,
+    ...Object.keys(collections).length > 0 ? { collections } : {}
+  };
+}
+var GoogleSheetsCatalogStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, CATALOG_TAB, {
+      widths: [90, 150, 220, 160, 130, 90, 80, 120, 160, 90, 130, 90, 90, 220, 260, 220]
+    });
+  }
+  async load() {
+    return rowsToCatalog(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext, expectVersion) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
+  }
+};
 
 // server/config.ts
 var MIN_SECRET_LENGTH = 32;
@@ -77321,7 +77416,7 @@ function handle(request) {
       store,
       prices,
       auth: authOfEnv(process.env),
-      limiter: new RateLimiter(30, 10 * 60 * 1e3),
+      limiter: new RateLimiter(200, 10 * 60 * 1e3),
       now: () => /* @__PURE__ */ new Date(),
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,

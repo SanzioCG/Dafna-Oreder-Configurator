@@ -484,7 +484,7 @@ describe('step 2 "Rang": the collection\'s decors (founder 2026-12-01)', () => {
       'ldsp_oak_sonoma_16',
       'ldsp_white_16',
     ]);
-    expect(card.textContent).toContain('Kashemir');
+    expect(card.textContent).toContain('Кашемир');
     expect(screen.queryByRole('switch', { name: uz['c.doorsOther'] })).toBeNull();
     fireEvent.click(
       swatches().find((s) => s.getAttribute('data-material') === 'ldsp_oak_sonoma_16')!,
@@ -690,7 +690,7 @@ describe('presentation — designer final (D-4)', () => {
     expect(head.textContent).toContain(uz['present.subtitle']);
     // D-5: overall size (sm) next to the decor
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '50 × 40 × 183 sm · Rang: Kashemir',
+      '50 × 40 × 183 sm · Rang: Кашемир',
     );
   });
 
@@ -699,7 +699,7 @@ describe('presentation — designer final (D-4)', () => {
     fireEvent.click(tab(uz['step.review']));
     expect(screen.getByTestId('present-title').textContent).toContain(uz['present.subtitle.desk']);
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '120 × 60 × 75 sm · Rang: Kashemir',
+      '120 × 60 × 75 sm · Rang: Кашемир',
     );
   });
 
@@ -721,7 +721,7 @@ describe('presentation — designer final (D-4)', () => {
     renderStaff();
     fireEvent.click(tab(uz['step.review']));
     expect(screen.getByTestId('present-summary-line').textContent).toBe(
-      '500 × 400 × 1830 mm · Rang: Kashemir',
+      '500 × 400 × 1830 mm · Rang: Кашемир',
     );
   });
 });

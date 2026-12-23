@@ -46,6 +46,10 @@
     {
       "path": "/api/erp",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/erp",
+      "schedule": "0 8 * * *"
     }
   ],
   "headers": [

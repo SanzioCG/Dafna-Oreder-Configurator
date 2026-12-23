@@ -19,7 +19,7 @@ import { useConfigurator } from './state/useConfigurator';
 import { TemplateContext } from './state/templateContext';
 import { isBazis, kindOf, modelName, modelsOf, templateFor, type ProductId } from './state/models';
 import { stepsFor } from './steps';
-import { priceVisible, usePrice } from './ui/PriceTag';
+import { money, priceVisible, usePrice } from './ui/PriceTag';
 import { useOrderQuote, type OrderLine } from './state/priceSource';
 import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
@@ -28,7 +28,7 @@ import type { CaptureFn } from './viewer/renderCapture';
 import { liftRangeOf } from './viewer/liftMotion';
 import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
-import { useCatalogExtension } from './state/catalogSource';
+import { useCatalogExtension, useCatalogRefresh } from './state/catalogSource';
 import { STAFF_EXIT_EVENT, STAFF_REQUEST_EVENT, exitStaff } from './state/staffAccess';
 import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
 import { IdleWarning } from './ui/IdleWarning';
@@ -111,6 +111,8 @@ function Configurator({
 
   // ---- customer flow (state machine, see state/flow.ts) ----
   const [flow, setFlow] = useState<FlowState>('configurator');
+  // founder 2026-12-23: what the office saves reaches an open page (between two customers)
+  useCatalogRefresh(step === 'start' && flow === 'configurator' && cart.length === 0);
   const flowRef = useRef(flow);
   flowRef.current = flow;
   /** applies an event; a rejected transition changes nothing and returns false */
@@ -196,7 +198,9 @@ function Configurator({
     [flow, cart.length, cartLines, config.hasErrors, config.product, config.params],
   );
   const reviewOrder = useOrderQuote(reviewLines);
-  const orderTotal = reviewOrder && priceVisible(mode, reviewOrder) ? reviewOrder.total : null;
+  const orderShown = reviewOrder && priceVisible(mode, reviewOrder);
+  // ADR-045: 'ask' = a product has no sure price, the manager tells it
+  const orderTotal = orderShown ? (reviewOrder.total ?? ('ask' as const)) : null;
 
   const changeStep = (next: string) => {
     if (next === step) return;
@@ -370,8 +374,9 @@ function Configurator({
                     <p className="present-price" data-testid="present-price">
                       <span>{t('price.total')}</span>
                       <strong>
-                        {String(Math.round(price.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
-                        {t('price.currency')}
+                        {price.total === null
+                          ? t('price.ask')
+                          : `${money(price.total)} ${t('price.currency')}`}
                       </strong>
                     </p>
                   )}
@@ -384,8 +389,9 @@ function Configurator({
                     <p className="present-price present-order" data-testid="present-order-total">
                       <span>{t('cart.orderTotal')}</span>
                       <strong>
-                        {String(orderTotal).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}{' '}
-                        {t('price.currency')}
+                        {orderTotal === 'ask'
+                          ? t('price.ask')
+                          : `${money(orderTotal)} ${t('price.currency')}`}
                       </strong>
                     </p>
                   )}
@@ -418,7 +424,7 @@ function Configurator({
             config={config}
             price={
               price && !price.stale && priceVisible(mode, price) && !config.hasErrors
-                ? price.total
+                ? (price.total ?? 'ask')
                 : null
             }
             cartCount={cart.length}

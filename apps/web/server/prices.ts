@@ -1,20 +1,18 @@
 import {
   PRODUCT_ARCHIVE,
-  catalogForTemplate,
-  computeBom,
-  computePrice,
-  generate,
   priceListDemo,
   priceOrder,
-  sheetCounts,
   type ErpSync,
+  type HeldPrice,
   type OrderItemInput,
+  type OrderItemPrice,
   type Params,
   type PriceList,
   type PriceResult,
   type PriceService,
   type SheetPrice,
 } from '@dafna/engine';
+import { linkErp } from '../src/manager/erpApply';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
@@ -121,9 +119,17 @@ const json = (status: number, body: unknown) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
-/** What a customer receives: the final number only. */
+/**
+ * What a customer receives: the final number only. ADR-045: `total` null + `incomplete` = a board
+ * or hardware of this product has no price yet (or a part fits no sheet): no number is better
+ * than a wrong one, the page says the manager will tell the price. Staff who see money get the
+ * number and what is wrong with it.
+ */
 export interface Quote {
-  total: number;
+  total: number | null;
+  incomplete?: boolean;
+  /** staff only: OrderItemPrice.problems */
+  problems?: string[];
   currency: string;
   demo: boolean;
   priceListVersion: string;
@@ -153,15 +159,16 @@ export const QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1000 };
 
 /** D-60: the whole order (the cart) as one raskroy */
 export interface OrderQuote {
-  /** the order: pieces x each item's total */
-  total: number;
+  /** the order: pieces x each item's total (null: an item has no sure price, ADR-045) */
+  total: number | null;
   /** the same pieces each cut alone (the customer sees what cutting together saves) */
-  alone: number;
+  alone: number | null;
+  incomplete?: boolean;
   currency: string;
   demo: boolean;
   priceListVersion: string;
   /** per item, one piece: with its share of the order's sheets / cut alone */
-  items: { total: number; alone: number }[];
+  items: { total: number | null; alone: number | null }[];
   /** office only: the order's raskroy per board (whole sheets together / apart) */
   boards?: { material: string; sheets: number; apart: number; utilization: number }[];
 }
@@ -234,15 +241,21 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
     await deps.catalog?.get();
     const { list } = await deps.prices.get();
     const order = priceOrder(items, list);
+    const staff = await office();
+    const sure = (it: OrderItemPrice) => staff || it.problems.length === 0;
+    const allSure = order.items.every(sure);
     const quote: OrderQuote = {
-      total: order.total,
-      alone: order.alone,
+      total: allSure ? order.total : null,
+      alone: allSure ? order.alone : null,
+      ...(order.items.some((it) => it.problems.length > 0) ? { incomplete: true } : {}),
       currency: order.currency,
       demo: order.demo,
       priceListVersion: order.priceListVersion,
-      items: order.items.map((i) => ({ total: i.total, alone: i.alone })),
+      items: order.items.map((i) =>
+        sure(i) ? { total: i.total, alone: i.alone } : { total: null, alone: null },
+      ),
     };
-    if (await office())
+    if (staff)
       quote.boards = order.boards.map((b) => ({
         material: b.material,
         sheets: b.sheets,
@@ -258,24 +271,23 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
 
   await deps.catalog?.get();
   const { list } = await deps.prices.get();
-  const params = body.params as Record<string, unknown>;
-  const result = generate(template, params);
-  const catalog = catalogForTemplate(template);
-  const price = computePrice(
-    computeBom(template, params as never, result),
-    catalog,
+  // D-60: a product alone = an order of one piece
+  const { breakdown: price, problems } = priceOrder(
+    [{ template, params: body.params as Params, quantity: 1 }],
     list,
-    template.productType,
-    // D-48: the raskroy (used when the list bills boards by the whole sheet)
-    sheetCounts(result, list, catalog),
-  );
+  ).items[0]!;
+  const staff = await office();
   const quote: Quote = {
-    total: price.total,
+    total: staff || problems.length === 0 ? price.total : null,
+    ...(problems.length > 0 ? { incomplete: true } : {}),
     currency: price.currency,
     demo: price.demo,
     priceListVersion: price.priceListVersion,
   };
-  if (await office()) quote.breakdown = price;
+  if (staff) {
+    quote.breakdown = price;
+    if (problems.length > 0) quote.problems = problems;
+  }
   return json(200, quote);
 }
 
@@ -351,6 +363,16 @@ export function parsePriceList(
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  // ADR-045: the exact 1C item of a link (never without its article)
+  const erpKeys: Record<string, string> = {};
+  if (v.erpKeys !== undefined) {
+    if (typeof v.erpKeys !== 'object' || v.erpKeys === null) return { ok: false, field: 'erpKeys' };
+    for (const [id, key] of Object.entries(v.erpKeys)) {
+      if (typeof key !== 'string' || !/^[0-9a-f-]{36}$/i.test(key))
+        return { ok: false, field: `erpKeys.${id}` };
+      if (erpCodes[id]) erpKeys[id] = key;
+    }
+  }
   // D-32: the manager's group of each top 1C kind
   const erpKindGroups: Record<string, 'material' | 'hardware' | 'other'> = {};
   if (v.erpKindGroups !== undefined) {
@@ -388,6 +410,7 @@ export function parsePriceList(
       assembly,
       services,
       erpCodes,
+      erpKeys,
       erpKindGroups,
       edgePerM: Math.round(v.edgePerM as number),
       laborPerM2: Math.round(v.laborPerM2 as number),
@@ -410,13 +433,35 @@ function parseErpSync(raw: unknown): ErpSync | undefined {
       : [];
   if (typeof x.at !== 'string' || x.at.length > 20) return undefined;
   if (typeof x.updated !== 'number' || !(x.updated >= 0)) return undefined;
+  const held = (Array.isArray(x.held) ? x.held.slice(0, 200) : [])
+    .map(parseHeld)
+    .filter((h) => h !== null);
   return {
     at: x.at,
     updated: Math.round(x.updated),
     notFound: ids(x.notFound),
     noPrice: ids(x.noPrice),
     currency: ids(x.currency),
+    ...(ids(x.ambiguous).length > 0 ? { ambiguous: ids(x.ambiguous) } : {}),
     ...(x.failed === true ? { failed: true } : {}),
+    ...(held.length > 0 ? { held } : {}),
+  };
+}
+
+/** ADR-045: a well-formed held price (it goes to the sheet and back), else null */
+export function parseHeld(raw: unknown): HeldPrice | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { id, from, to, sheet } = raw as Partial<HeldPrice>;
+  const ok = (n: unknown, max: number): n is number =>
+    typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < max;
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== undefined && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...(sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}),
   };
 }
 
@@ -474,6 +519,8 @@ export function listWithoutMoney(list: PriceList): PriceList {
     laborPerM2: 0,
     ...(assembly ? { assembly: zero(assembly) } : {}),
     markupPct: 0,
+    // ADR-045: the held 1C prices are money too
+    ...(list.erpSync ? { erpSync: { ...list.erpSync, held: undefined } } : {}),
   };
 }
 
@@ -488,10 +535,18 @@ export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
     const was = boardSheets[id];
     if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
   }
+  // a link sent replaces the stored one whole: its article and its key (or none)
+  const erpKeys = { ...stored.erpKeys };
+  for (const id of Object.keys(sent.erpCodes ?? {})) {
+    const key = sent.erpKeys?.[id];
+    if (key) erpKeys[id] = key;
+    else delete erpKeys[id];
+  }
   return {
     ...stored,
     ...(stored.boardSheets || sent.boardSheets ? { boardSheets } : {}),
     erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    erpKeys,
     ...(sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}),
   };
 }
@@ -520,12 +575,7 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     return json(200, { ok: true, url });
   }
   if (req.method === 'GET') {
-    const catalog = await deps.catalog?.get();
-    // ADR-030: the tab itself (not the cache), so the page saves against its true version
-    const fresh = await deps.store.loadVersioned();
-    if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps.prices.get();
-    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
+    return json(200, await currentState(deps, user));
   }
   try {
     return await saveManager(req, deps, user);
@@ -533,17 +583,32 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     // ADR-030: "Narxlar" / "Katalog" changed meanwhile (the 1C cron, another manager): nothing
     // was written; the page gets the current list to start again from
     if (!(e instanceof TabConflict)) throw e;
-    const fresh = await deps.store.loadVersioned();
-    if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps.prices.get();
     return json(409, {
       error: { code: 'conflict', tab: e.tab },
-      list: moneyFor(user, list),
-      updatedAt,
-      catalog: await deps.catalog?.get(),
-      version: fresh.version,
+      ...(await currentState(deps, user)),
     });
   }
+}
+
+/**
+ * What the manager page works on, read from the tabs themselves (not the caches), so the page
+ * saves against its true version. ADR-030 update: the version names both tabs,
+ * "<Narxlar>.<Katalog>", so a page with older collections or photos cannot undo newer ones.
+ */
+async function currentState(deps: ManagerDeps, user: StaffUser) {
+  const [fresh, stored] = await Promise.all([
+    deps.store.loadVersioned(),
+    deps.catalogStore?.loadVersioned(),
+  ]);
+  if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
+  if (stored) deps.catalog?.set(stored.value);
+  const { list, updatedAt } = await deps.prices.get();
+  return {
+    list: moneyFor(user, list),
+    updatedAt,
+    catalog: stored?.value ?? (await deps.catalog?.get()),
+    version: stored ? `${fresh.version}.${stored.version}` : fresh.version,
+  };
 }
 
 /** ADR-031: the price list a staff member is given */
@@ -561,13 +626,17 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     return json(400, { error: { code: 'invalid_request' } });
   }
   // ADR-030: a page that loaded an older "Narxlar" is told so before anything is written
-  const base = typeof body.version === 'string' ? body.version : undefined;
-  if (base !== undefined && body.list !== undefined) {
-    const now = await deps.store.loadVersioned();
-    checkVersion('Narxlar', now.version, base);
-  }
-  // D-20: the catalog first (append-only merge on the stored one), then the prices
+  // (a page opened before the version named both tabs sends the "Narxlar" part only)
+  const [base, baseCatalog] = typeof body.version === 'string' ? body.version.split('.') : [];
+  if (base !== undefined && body.list !== undefined)
+    checkVersion('Narxlar', (await deps.store.loadVersioned()).version, base);
+  // D-20: the catalog first (append-only merge on the stored one), then the prices; the prices
+  // are checked before anything is written, so a wrong one never leaves half a save behind
   let catalog = deps.catalog ? await deps.catalog.get() : undefined;
+  const updatedAt = tashkentMinute(deps.now());
+  const parsed = body.list === undefined ? null : parsePriceList(body.list, `live-${updatedAt}`);
+  if (parsed && !parsed.ok)
+    return json(400, { error: { code: 'invalid_price', field: parsed.field } });
   let links: ErpLink[] = [];
   if (body.catalog !== undefined) {
     if (!deps.catalogStore || !deps.catalog)
@@ -577,6 +646,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     let merged: ReturnType<typeof mergeCatalog> | undefined;
     for (let attempt = 0; ; attempt++) {
       const stored = await deps.catalogStore.loadVersioned();
+      checkVersion('Katalog', stored.version, baseCatalog);
       merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps.allowDataUrls });
       if (!merged.ok) break;
       try {
@@ -592,15 +662,12 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     // ADR-031: an assistant's new 1C item brings no price (whatever the request says)
     links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: undefined }));
   }
-  if (body.list === undefined) {
+  if (!parsed) {
     const { list, updatedAt } = await deps.prices.get();
     return json(200, { ok: true, list: moneyFor(user, list), updatedAt, catalog });
   }
   // ADR-030: saved against the version the page loaded (GET), checked once more at the write; a
   // page without one (opened before this release) saves as before
-  const updatedAt = tashkentMinute(deps.now());
-  const parsed = parsePriceList(body.list, `live-${updatedAt}`);
-  if (!parsed.ok) return json(400, { error: { code: 'invalid_price', field: parsed.field } });
   // ADR-031: an assistant changes nothing that is money: the stored amounts are kept
   if (!seesMoney(user)) {
     const stored = (await deps.store.loadVersioned()).value;
@@ -612,7 +679,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   }
   // D-31: an item just taken from 1C keeps its 1C article and price under its new id
   for (const l of links) {
-    parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
+    parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
     if (l.price === undefined) continue;
     if (l.kind === 'hardware') parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
@@ -623,6 +690,5 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   }
   await deps.store.save(parsed.list, updatedAt, base);
   deps.prices.set(parsed.list, updatedAt);
-  const { version } = await deps.store.loadVersioned();
-  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
+  return json(200, { ok: true, ...(await currentState(deps, user)) });
 }

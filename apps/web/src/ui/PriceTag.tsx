@@ -70,12 +70,19 @@ export function PriceTag({ mode, config }: { mode: Mode; config: Configurator })
     if (!price || total === last.current) return;
     const prev = last.current;
     last.current = total;
-    if (prev === 0) return; // the first answer: no up / down highlight
+    if (prev === 0 || total === 0) return; // the first answer: no up / down highlight
     setDir(total > prev ? 'up' : 'down');
     const id = setTimeout(() => setDir(null), 900);
     return () => clearTimeout(id);
   }, [price, total]);
   if (!price || !priceVisible(mode, price) || config.hasErrors) return null;
+  if (price.total === null)
+    return (
+      <p className="price-tag" data-testid="price">
+        <span>{t('price.total')}:</span>
+        <strong className="price-ask">{t('price.ask')}</strong>
+      </p>
+    );
   return (
     <p
       className={dir ? `price-tag price-${dir}` : 'price-tag'}
@@ -112,7 +119,7 @@ export function FooterPrice({
       <span>{size}</span>
       {visible && (
         <strong>
-          {money(price.total)} {t('price.currency')}
+          {price.total === null ? t('price.ask') : `${money(price.total)} ${t('price.currency')}`}
         </strong>
       )}
       {visible && price.demo && <span className="price-demo">{t('price.demo')}</span>}
@@ -123,8 +130,11 @@ export function FooterPrice({
 /** Staff: the calculation behind the price (BOM lines and the sums). */
 export function PriceBreakdown({ config }: { config: Configurator }) {
   const { t } = useI18n();
-  const price = usePrice(config)?.breakdown;
+  const quote = usePrice(config);
+  const price = quote?.breakdown;
   if (!price) return null;
+  // ADR-045: why a customer is shown no number for this configuration
+  const problems = quote?.problems ?? price.missing;
   return (
     <details className="price-breakdown" data-testid="price-breakdown">
       <summary>
@@ -174,9 +184,9 @@ export function PriceBreakdown({ config }: { config: Configurator }) {
           </tr>
         </tbody>
       </table>
-      {price.missing.length > 0 && (
+      {problems.length > 0 && (
         <p className="segment-reason">
-          {t('price.missing')}: {price.missing.join(', ')}
+          {t('price.missing')}: {problems.join(', ')}
         </p>
       )}
     </details>

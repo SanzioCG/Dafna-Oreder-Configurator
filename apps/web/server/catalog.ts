@@ -87,6 +87,8 @@ export interface ErpLink {
   id: string;
   kind: 'material' | 'hardware';
   article: string;
+  /** ADR-045: the exact 1C item (1C repeats articles) */
+  key?: string;
   /** so'm: per sheet (material) or per unit (hardware) */
   price?: number;
   sheet?: { lengthMm: number; widthMm: number };
@@ -97,9 +99,16 @@ export type MergeResult =
 
 /** D-31: the 1C fields of an incoming new entry, validated */
 function erpLinkOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
-  const v = x as { erpArticle?: unknown; erpPrice?: unknown; erpSheet?: unknown } | null;
+  const v = x as {
+    erpArticle?: unknown;
+    erpKey?: unknown;
+    erpPrice?: unknown;
+    erpSheet?: unknown;
+  } | null;
   const article = typeof v?.erpArticle === 'string' ? v.erpArticle.trim().slice(0, 40) : '';
   if (!article) return null;
+  const key =
+    typeof v?.erpKey === 'string' && /^[0-9a-f-]{36}$/i.test(v.erpKey) ? v.erpKey : undefined;
   const price =
     typeof v?.erpPrice === 'number' && Number.isFinite(v.erpPrice) && v.erpPrice >= 0
       ? Math.round(v.erpPrice)
@@ -110,7 +119,7 @@ function erpLinkOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
     s && mm(s.lengthMm) && mm(s.widthMm)
       ? { lengthMm: Math.round(s.lengthMm as number), widthMm: Math.round(s.widthMm as number) }
       : undefined;
-  return { article, price, sheet };
+  return { article, key, price, sheet };
 }
 
 const slug = (s: string) =>
@@ -156,6 +165,8 @@ export function mergeCatalog(
 
   const materials = saved.materials.map((m) => ({ ...m }));
   const links: ErpLink[] = [];
+  /** ADR-045: a board taken from 1C on "Kolleksiyalar": its 1C key -> the id it gets here */
+  const newIds = new Map<string, string>();
   const newTextures: Record<string, MaterialTexture> = {};
   let next = materials.length + 1;
   for (const [i, x] of rawM.entries()) {
@@ -189,6 +200,7 @@ export function mergeCatalog(
     while (materials.some((m) => m.id === `x_m${next}`)) next++;
     const link = erpLinkOf(x);
     if (link) links.push({ ...link, id: `x_m${next}`, kind: 'material' });
+    if (link?.key) newIds.set(`erp:${link.key}`, `x_m${next}`);
     // D-34: a picture taken from eman.uz becomes its decor photo (the manager sets the scale)
     const pic = (x as { erpPicture?: unknown } | null)?.erpPicture;
     if (typeof pic === 'string' && textureUrlAllowed(pic, options.allowDataUrls))
@@ -243,6 +255,7 @@ export function mergeCatalog(
         id: `x_h${nextH}`,
         kind: 'hardware',
         article: linkH.article,
+        key: linkH.key,
         price: linkH.price,
       });
     hardware.push({
@@ -288,7 +301,7 @@ export function mergeCatalog(
   // founder 2026-12-01: a collection's assortment is visual only: the incoming one replaces it
   let collections = saved.collections ?? {};
   if (inc.collections !== undefined) {
-    const c = collectionsOf(inc.collections, materials);
+    const c = collectionsOf(withNewIds(inc.collections, newIds), materials);
     if (!c.ok) return { ok: false, field: c.field };
     collections = c.collections;
   }
@@ -302,6 +315,19 @@ export function mergeCatalog(
     },
     links,
   };
+}
+
+/** ADR-045: the decors a collection names by a 1C key (`erp:<key>`) under the ids just given */
+function withNewIds(raw: unknown, ids: Map<string, string>): unknown {
+  if (ids.size === 0 || typeof raw !== 'object' || raw === null) return raw;
+  return Object.fromEntries(
+    Object.entries(raw).map(([family, c]) => {
+      const decors = (c as { decors?: unknown } | null)?.decors;
+      return Array.isArray(decors)
+        ? [family, { ...c, decors: decors.map((d) => ids.get(String(d)) ?? d) }]
+        : [family, c];
+    }),
+  );
 }
 
 /** the hardware kinds a collection may replace (the "Mexanizmlar" step shows them) */

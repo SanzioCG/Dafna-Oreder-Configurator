@@ -5,7 +5,7 @@ import {
   type CatalogExtension,
 } from '@dafna/engine';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadCatalog } from './catalogSource';
+import { loadCatalog, refreshCatalog } from './catalogSource';
 import { optionsOf, startParams } from './models';
 
 const desk = FAMILY_MODELS.find((m) => m.templateId === 'tinario-desk-1')!;
@@ -43,5 +43,22 @@ describe('the catalogue saved on /manager reaches the site', () => {
       collections: { TINARIO: { sizes: { 'tinario-desk-1': { width: [1200, 1500, 1600] } } } },
     });
     expect(startParams(desk)).toMatchObject({ width: 1500, depth: 680 });
+  });
+});
+
+describe('an open page takes what the office saves later (founder 2026-12-23)', () => {
+  it('applies a changed catalogue only, and none once the customer is choosing', async () => {
+    expect(await refreshCatalog(answer(saved))).toBe(true);
+    expect(optionsOf(desk, 'width')).toEqual([1380, 1500]);
+    expect(await refreshCatalog(answer(saved))).toBe(false);
+
+    const next = {
+      ...saved,
+      collections: { TINARIO: { sizes: { 'tinario-desk-1': { width: [1200] } } } },
+    };
+    expect(await refreshCatalog(answer(next), () => true)).toBe(false);
+    expect(optionsOf(desk, 'width')).toEqual([1380, 1500]);
+    expect(await refreshCatalog(answer(next))).toBe(true);
+    expect(optionsOf(desk, 'width')).toEqual([1200]);
   });
 });
