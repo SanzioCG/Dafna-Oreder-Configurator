@@ -60170,6 +60170,7 @@ var pricelist_demo_default = {
 };
 
 // ../../packages/engine/src/collections.ts
+var MAX_SIZE_VALUES = 12;
 var current = {};
 function setCollections(c) {
   current = c ?? {};
@@ -77277,7 +77278,7 @@ function collectionsOf(raw, materials) {
           const f = `${field}.sizes.${modelId}.${key}`;
           if (!def?.customerValues || !Array.isArray(values)) return { ok: false, field: f };
           const kept = sizesWithin(def, values);
-          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > 12)
+          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > MAX_SIZE_VALUES)
             return { ok: false, field: f };
           own[key] = kept;
         }

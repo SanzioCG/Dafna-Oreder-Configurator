@@ -8,6 +8,7 @@ import {
 } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { priceOfOrder } from './application';
+import { CachedCatalog, MemoryCatalogStore } from './catalog';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
 import {
   CachedPrices,
@@ -601,6 +602,32 @@ describe('ADR-045: no price is better than a wrong one', () => {
       const { now } = await run(new Error('erp_502'), link);
       expect(now.erpKeys?.hdf_white_3).toBe(K);
       expect(now.boardSheets?.hdf_white_3).toBeUndefined();
+    });
+
+    it("a constructor (assistant) saves a collection's sizes", async () => {
+      const { manager } = setup();
+      await handleManager(managerReq('PUT', '9137', { list: live }), manager);
+      const catalogStore = new MemoryCatalogStore();
+      const deps: ManagerDeps = {
+        ...manager,
+        catalogStore,
+        catalog: new CachedCatalog(catalogStore, 0),
+        auth: usersAuth({ as: { login: 'nodira', name: 'Nodira', role: 'assistant' } }),
+      };
+      const got = (await (await handleManager(managerReq('GET', 'as'), deps)).json()) as {
+        list: PriceList;
+        version: string;
+      };
+      const collections = { MODEST: { sizes: { 'modest-office': { width: [600, 650] } } } };
+      const put = await handleManager(
+        managerReq('PUT', 'as', { list: got.list, version: got.version, catalog: { collections } }),
+        deps,
+      );
+      expect(put.status).toBe(200);
+      const now = (await (await handleManager(managerReq('GET', 'as'), deps)).json()) as {
+        catalog: { collections?: unknown };
+      };
+      expect(now.catalog.collections).toEqual(collections);
     });
 
     it('nothing linked, nothing asked', async () => {

@@ -1105,4 +1105,52 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
       },
     });
   });
+
+  it('user 2026-12-23: the sizes of every cabinet of a collection at once, by product type', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    fireEvent.click(await screen.findByTestId('mgr-tab-collections'));
+    const folder = (id: string) => screen.getByTestId(`mgr-folder-${id}`);
+    fireEvent.click(folder('MODEST'));
+    fireEvent.click(folder('MODEST-sizes'));
+    // the models under their product type
+    expect(within(screen.getByTestId('mgr-col-type-pedestal')).getAllByRole('button').length).toBe(
+      3,
+    );
+    fireEvent.click(folder('MODEST-sizes-wardrobe'));
+    const row = () => screen.getByTestId('mgr-col-size-wardrobe-width');
+    const input = screen.getByTestId('mgr-col-size-input-wardrobe-width');
+    const add = () => screen.getByTestId('mgr-col-size-add-wardrobe-width') as HTMLButtonElement;
+    // centimetres typed for millimetres: said, not added
+    fireEvent.change(input, { target: { value: '65' } });
+    expect(add().disabled).toBe(true);
+    expect(screen.getByTestId('mgr-col-size-why-wardrobe-width').textContent).toContain(
+      '65 sm = 650 mm',
+    );
+    // 650 mm: every cabinet but the combined one (its construction starts at 700)
+    fireEvent.change(input, { target: { value: '650' } });
+    fireEvent.click(add());
+    expect(row().textContent).toContain('650 3/4');
+    expect(screen.getByTestId('mgr-col-type-note').textContent).toMatch(
+      /3 ta modelga qo'shildi\. Konstruksiyasi ko'tarmaydi: .*\(700–1000\)/,
+    );
+    // 500 taken off all; then the chip "700 3/4" gives 700 to the one without it
+    fireEvent.click(within(row()).getByRole('button', { name: /500 olib tashlash/ }));
+    fireEvent.click(within(row()).getByRole('button', { name: /700 qolgan modellarga ham/ }));
+    fireEvent.click(screen.getByTestId('mgr-save'));
+    await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
+    const put = api.calls.find((c) => c.method === 'PUT')!.body as { catalog: CatalogExtension };
+    const width = [600, 650, 700, 800, 900, 1000];
+    expect(put.catalog.collections!.MODEST!.sizes).toEqual({
+      'modest-wardrobe': { width },
+      'modest-office': { width },
+      'modest-office-open': { width },
+      'modest-combined': { width: [700, 800, 900, 1000] },
+    });
+  });
 });

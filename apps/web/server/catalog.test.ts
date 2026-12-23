@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {
+  FAMILY_MODELS,
   EMPTY_EXTENSION,
   applyCatalogExtension,
   defaultParams,
@@ -308,6 +309,29 @@ describe("founder 2026-12-01: a collection's lists in the catalogue", () => {
     // a save without collections keeps the stored ones
     const again = mergeCatalog(ext, { materials: [] });
     expect(again.ok && again.ext.collections).toEqual(good);
+  });
+
+  it('every size / count of every model can be set; more than 12 values are refused', () => {
+    const sizes = (family: string) =>
+      Object.fromEntries(
+        FAMILY_MODELS.filter((m) => m.bazis!.family === family).map((m) => [
+          m.templateId,
+          Object.fromEntries(
+            m.parameters.filter((p) => p.customerValues).map((p) => [p.key, [p.max!]]),
+          ),
+        ]),
+      );
+    const families = [...new Set(FAMILY_MODELS.map((m) => m.bazis!.family))];
+    const all = Object.fromEntries(families.map((f) => [f, { sizes: sizes(f) }]));
+    expect(all.CYBER!.sizes['cyber-office']).toHaveProperty('shelvesOpen');
+    const r = mergeCatalog(EMPTY_EXTENSION, { collections: all });
+    expect(r.ok && rowsToCatalog(catalogToRows(r.ext)).collections).toEqual(all);
+    const width = Array.from({ length: 13 }, (_, i) => 600 + 10 * i);
+    expect(
+      mergeCatalog(EMPTY_EXTENSION, {
+        collections: { MODEST: { sizes: { 'modest-office': { width } } } },
+      }).ok,
+    ).toBe(false);
   });
 
   it('refused: an unknown collection, a 22 mm decor, a size beyond the range, a hinge as a slide', () => {
