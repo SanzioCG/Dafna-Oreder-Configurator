@@ -1,5 +1,6 @@
 import {
   FAMILY_MODELS,
+  MAX_SIZE_VALUES,
   allMaterials,
   getMaterial,
   hardwareV1,
@@ -13,7 +14,7 @@ import {
   type PriceList,
   type Template,
 } from '@dafna/engine';
-import { ArrowLeft, Box, ChevronRight, Folder, Palette, Ruler, Wrench } from 'lucide-react';
+import { ArrowLeft, Box, ChevronRight, Folder, Layers, Palette, Ruler, Wrench } from 'lucide-react';
 import { useContext, useState, type ReactNode } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
@@ -22,6 +23,7 @@ import { ErpContext } from './erp';
 import { linkErp } from './erpApply';
 import { offeredModels, sameBoard } from './sameBoard';
 import { erpDecor, isErpDecor, money, type CatalogDraft } from './model';
+import { PRODUCTS, kindOf, type ProductId } from '../state/models';
 
 /** the size / count parameters a manager may change, in the site's order */
 const SIZE_KEYS: [string, string, string][] = [
@@ -29,8 +31,34 @@ const SIZE_KEYS: [string, string, string][] = [
   ['depth', 'Chuqurlik', 'mm'],
   ['height', 'Balandlik', 'mm'],
   ['shelves', 'Polkalar soni', 'ta'],
+  ['shelvesClosed', 'Eshik ortidagi polkalar', 'ta'],
+  ['shelvesOpen', 'Ochiq qismdagi polkalar', 'ta'],
   ['drawers', 'Tortmalar soni', 'ta'],
 ];
+/** what may be set for every model of a product type at once: the sizes, not the counts */
+const TYPE_KEYS = SIZE_KEYS.filter(([, , unit]) => unit === 'mm');
+const TYPE_NAME: Record<ProductId, string> = {
+  wardrobe: 'Shkaflar',
+  pedestal: 'Tumbalar',
+  desk: 'Stollar',
+};
+/** the path's last step for a whole product type ("type:wardrobe"), not one model */
+const TYPE_PATH = 'type:';
+const typeOf = (step: string | undefined): ProductId | undefined =>
+  PRODUCTS.find((k) => `${TYPE_PATH}${k}` === step);
+const typeTitle = (kind: ProductId) => `Barcha ${TYPE_NAME[kind].toLowerCase()}`;
+
+/** a size / count parameter the customer chooses from a list */
+const sizeDef = (model: Template, key: string) =>
+  model.parameters.find((p) => p.key === key && p.type === 'int' && p.customerValues);
+/** why a typed value cannot be added, in the constructor's words; null = it can */
+function refusal(text: string, min: number, max: number, unit: string): string | null {
+  const v = Number(text);
+  if (!Number.isInteger(v)) return 'Butun son yozing.';
+  if (v >= min && v <= max) return null;
+  const cm = unit === 'mm' && v * 10 >= min && v * 10 <= max;
+  return `${min}–${max} ${unit} orasida bo'lsin.${cm ? ` ${v} sm = ${v * 10} mm.` : ''}`;
+}
 /** the hardware a collection may replace (the site's "Mexanizmlar" step) */
 const SWAPPABLE = ['hinge', 'slide'];
 const KIND_LABEL: Record<string, string> = {
@@ -124,6 +152,24 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
       return rank(a) - rank(b) || itemOf(a)!.kind.localeCompare(itemOf(b)!.kind);
     });
   const sizesOf = (model: Template) => settings.sizes?.[model.templateId] ?? {};
+  /** a model's list of one parameter as it is now */
+  const valuesOf = (model: Template, key: string): number[] => {
+    const def = sizeDef(model, key);
+    return sizesOf(model)[key] ?? (def ? ownValues(def) : []);
+  };
+  /** new lists of one parameter, by model; undefined (or the model's own list) = no setting */
+  const setValues = (key: string, lists: [Template, number[] | undefined][]) => {
+    const sizes = { ...settings.sizes };
+    for (const [model, values] of lists) {
+      const mine = { ...sizes[model.templateId] };
+      const own = ownValues(sizeDef(model, key)!);
+      if (values && String(values) !== String(own)) mine[key] = values;
+      else delete mine[key];
+      if (Object.keys(mine).length) sizes[model.templateId] = mine;
+      else delete sizes[model.templateId];
+    }
+    update({ sizes: Object.keys(sizes).length ? sizes : undefined });
+  };
   const countOf = (model: Template) =>
     ['width', 'depth', 'height'].reduce((n, key) => {
       const def = model.parameters.find((p) => p.key === key);
@@ -140,6 +186,8 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
     thicknesses,
     used,
     sizesOf,
+    valuesOf,
+    setValues,
     countOf,
   };
 }
@@ -166,15 +214,21 @@ export function CollectionsSection({
 }) {
   const families = [...new Set(FAMILY_MODELS.map((m) => m.bazis!.family))];
   // where the manager is: [] the collections, [family], [family, part], [family, 'sizes', model]
+  // or [family, 'sizes', 'type:wardrobe'] (every cabinet of the collection at once)
   const [path, setPath] = useState<string[]>([]);
   const [family, part, modelId] = path as [string?, Part?, string?];
 
+  const kind = typeOf(modelId);
   const crumbs = [
     'Kolleksiyalar',
     ...(family ? [family] : []),
     ...(part ? [PART_NAME[part]] : []),
     ...(modelId
-      ? [FAMILY_MODELS.find((m) => m.templateId === modelId)?.bazis!.names.uz ?? modelId]
+      ? [
+          kind
+            ? typeTitle(kind)
+            : (FAMILY_MODELS.find((m) => m.templateId === modelId)?.bazis!.names.uz ?? modelId),
+        ]
       : []),
   ];
 
@@ -331,27 +385,47 @@ function CollectionView({
   if (part === 'decors') return <DecorsView c={c} list={list} edit={edit} draft={draft} />;
   if (part === 'hardware') return <HardwareView c={c} list={list} />;
 
+  const kind = typeOf(modelId);
+  if (kind) return <TypeSizes c={c} kind={kind} />;
   const model = c.models.find((m) => m.templateId === modelId);
   if (!model)
     return (
       <>
         <p className="mgr-sub">
-          Mijoz har qatordan tanlaydi. Chegara — konstruksiya ko&apos;taradigan eng kichik va eng
-          katta qiymat (texnolog tasdiqlaydi).
+          Mijoz faqat shu yerda belgilangan o&apos;lchamlardan tanlaydi. Bitta modelni oching yoki
+          bir turdagi hammasini birdan belgilang.
         </p>
-        <div className="mgr-folder-grid">
-          {c.models.map((m) => (
-            <FolderTile
-              key={m.templateId}
-              id={`${family}-sizes-${m.templateId}`}
-              icon={<Box className="mgr-icon" aria-hidden />}
-              name={m.bazis!.names.uz ?? m.templateId}
-              meta={`${c.countOf(m)} ta o'lcham`}
-              changed={c.settings.sizes?.[m.templateId] !== undefined}
-              onOpen={() => go(['sizes', m.templateId])}
-            />
-          ))}
-        </div>
+        {PRODUCTS.map((k) => {
+          const models = c.models.filter((m) => kindOf(m) === k);
+          if (models.length === 0) return null;
+          return (
+            <section className="mgr-col-type" key={k} data-testid={`mgr-col-type-${k}`}>
+              <h3>{TYPE_NAME[k]}</h3>
+              <div className="mgr-folder-grid">
+                {models.length > 1 && (
+                  <FolderTile
+                    id={`${family}-sizes-${k}`}
+                    icon={<Layers className="mgr-icon" aria-hidden />}
+                    name={typeTitle(k)}
+                    meta={`${models.length} ta modelga birdan`}
+                    onOpen={() => go(['sizes', `${TYPE_PATH}${k}`])}
+                  />
+                )}
+                {models.map((m) => (
+                  <FolderTile
+                    key={m.templateId}
+                    id={`${family}-sizes-${m.templateId}`}
+                    icon={<Box className="mgr-icon" aria-hidden />}
+                    name={m.bazis!.names.uz ?? m.templateId}
+                    meta={`${c.countOf(m)} ta o'lcham`}
+                    changed={c.settings.sizes?.[m.templateId] !== undefined}
+                    onOpen={() => go(['sizes', m.templateId])}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </>
     );
   return (
@@ -360,19 +434,7 @@ function CollectionView({
         {c.countOf(model)} ta o&apos;lcham. Chegara — konstruksiya ko&apos;taradigan eng kichik va
         eng katta qiymat (texnolog tasdiqlaydi).
       </p>
-      <ModelSizes
-        name={model.bazis!.names.uz ?? model.templateId}
-        model={model}
-        values={c.sizesOf(model)}
-        onChange={(key, values) => {
-          const mine = { ...c.sizesOf(model) };
-          if (values) mine[key] = values;
-          else delete mine[key];
-          const sizes = { ...c.settings.sizes, [model.templateId]: mine };
-          if (Object.keys(mine).length === 0) delete sizes[model.templateId];
-          c.update({ sizes: Object.keys(sizes).length ? sizes : undefined });
-        }}
-      />
+      <ModelSizes c={c} model={model} />
     </>
   );
 }
@@ -642,112 +704,283 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
   );
 }
 
-function ModelSizes({
-  name,
-  model,
-  values,
-  onChange,
-}: {
-  name: string;
-  model: Template;
-  values: Record<string, number[]>;
-  /** undefined = back to the model's own list */
-  onChange: (key: string, values: number[] | undefined) => void;
-}) {
-  const [typed, setTyped] = useState<Record<string, string>>({});
+/** one model's lists: a row of chips per size / count */
+function ModelSizes({ c, model }: { c: Collection; model: Template }) {
+  const name = model.bazis!.names.uz ?? model.templateId;
   return (
     <div className="mgr-col-rows" data-testid={`mgr-col-model-${model.templateId}`}>
       {SIZE_KEYS.map(([key, label, unit]) => {
-        const def = model.parameters.find((p) => p.key === key && p.type === 'int');
-        if (!def?.customerValues) return null;
-        const own = ownValues(def);
-        const now = values[key] ?? own;
+        const def = sizeDef(model, key);
+        if (!def) return null;
+        const now = c.valuesOf(model, key);
         const fixed = def.min === def.max;
-        const add = () => {
-          const v = Number(typed[key]);
-          if (!Number.isInteger(v) || v < def.min! || v > def.max! || now.includes(v)) return;
-          onChange(
-            key,
-            [...now, v].sort((a, b) => a - b),
-          );
-          setTyped({ ...typed, [key]: '' });
-        };
-        const bad =
-          typed[key] !== undefined &&
-          typed[key] !== '' &&
-          (!Number.isInteger(Number(typed[key])) ||
-            Number(typed[key]) < def.min! ||
-            Number(typed[key]) > def.max!);
         return (
-          <div
-            className="mgr-col-row"
+          <SizeRow
             key={key}
-            data-testid={`mgr-col-size-${model.templateId}-${key}`}
-          >
-            <span className="mgr-col-label">
-              {label}
-              <small>
-                {fixed ? `${def.min} ${unit}` : `chegara ${def.min}–${def.max} ${unit}`}
-              </small>
-            </span>
-            <span className="mgr-col-chips">
-              {now.map((v) => (
-                <span className="mgr-col-chip" key={v}>
-                  {v}
-                  {!fixed && now.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChange(
-                          key,
-                          now.filter((x) => x !== v),
-                        )
-                      }
-                      aria-label={`${name}: ${label} ${v} olib tashlash`}
-                    >
-                      ×
-                    </button>
-                  )}
-                </span>
-              ))}
-              {!fixed && (
-                <span className="mgr-col-add">
-                  <input
-                    type="number"
-                    min={def.min}
-                    max={def.max}
-                    step={def.step ?? 1}
-                    value={typed[key] ?? ''}
-                    placeholder={unit === 'mm' ? 'mm' : 'soni'}
-                    onChange={(e) => setTyped({ ...typed, [key]: e.target.value })}
-                    onKeyDown={(e) => e.key === 'Enter' && add()}
-                    aria-label={`${name}: ${label} qo'shish`}
-                    aria-invalid={bad || undefined}
-                    data-testid={`mgr-col-size-input-${model.templateId}-${key}`}
-                  />
-                  <Button
-                    variant="secondary"
-                    disabled={!typed[key] || bad}
-                    onClick={add}
-                    data-testid={`mgr-col-size-add-${model.templateId}-${key}`}
-                  >
-                    +
-                  </Button>
-                  {values[key] && (
-                    <button
-                      type="button"
-                      className="mgr-link"
-                      onClick={() => onChange(key, undefined)}
-                    >
-                      asl ro&apos;yxat
-                    </button>
-                  )}
-                </span>
-              )}
-            </span>
-          </div>
+            id={`${model.templateId}-${key}`}
+            name={name}
+            label={label}
+            unit={unit}
+            min={def.min!}
+            max={def.max!}
+            step={def.step}
+            chips={now.map((v) => ({ value: v, removable: !fixed && now.length > 1 }))}
+            full={now.length >= MAX_SIZE_VALUES}
+            changed={c.sizesOf(model)[key] !== undefined}
+            onAdd={(v) => c.setValues(key, [[model, sorted([...now, v])]])}
+            onRemove={(v) => c.setValues(key, [[model, now.filter((x) => x !== v)]])}
+            onReset={() => c.setValues(key, [[model, undefined]])}
+          />
         );
       })}
+    </div>
+  );
+}
+
+const sorted = (values: number[]) => [...values].sort((a, b) => a - b);
+
+/**
+ * User 2026-12-23: the constructors set the sizes by product type too - one list for every
+ * cabinet (desk, pedestal) of the collection. A value goes only to the models whose construction
+ * takes it; the ones that do not are named, and a chip says how many models have it.
+ */
+function TypeSizes({ c, kind }: { c: Collection; kind: ProductId }) {
+  const [note, setNote] = useState<string | null>(null);
+  const models = c.models.filter((m) => kindOf(m) === kind);
+  const nameOf = (m: Template) => m.bazis!.names.uz ?? m.templateId;
+  const names = (list: Template[]) => list.map(nameOf).join(', ');
+  return (
+    <>
+      <p className="mgr-sub">
+        {models.length} ta model: {names(models)}. O&apos;lcham faqat konstruksiyasi
+        ko&apos;taradigan modellarga qo&apos;shiladi. &quot;2/5&quot; — 5 modeldan 2 tasida bor;
+        bossangiz, qolganlariga ham qo&apos;shiladi.
+      </p>
+      <div className="mgr-col-rows" data-testid={`mgr-col-model-${kind}`}>
+        {TYPE_KEYS.map(([key, label, unit]) => {
+          const sized = models.filter((m) => sizeDef(m, key));
+          if (sized.length === 0) return null;
+          const range = (m: Template) => sizeDef(m, key)!;
+          const holders = (v: number) => sized.filter((m) => c.valuesOf(m, key).includes(v));
+          const all = sorted([...new Set(sized.flatMap((m) => c.valuesOf(m, key)))]);
+          const add = (v: number) => {
+            const missing = sized.filter((m) => !c.valuesOf(m, key).includes(v));
+            const fits = missing.filter((m) => v >= range(m).min! && v <= range(m).max!);
+            const takes = fits.filter((m) => c.valuesOf(m, key).length < MAX_SIZE_VALUES);
+            c.setValues(
+              key,
+              takes.map((m) => [m, sorted([...c.valuesOf(m, key), v])]),
+            );
+            const out = missing.filter((m) => !fits.includes(m));
+            const full = fits.filter((m) => !takes.includes(m));
+            setNote(
+              [
+                `${label} ${v} mm: ${takes.length} ta modelga qo'shildi.`,
+                out.length > 0 &&
+                  `Konstruksiyasi ko'tarmaydi: ${out
+                    .map((m) => `${nameOf(m)} (${range(m).min}–${range(m).max})`)
+                    .join(', ')}.`,
+                full.length > 0 && `Ro'yxati to'lgan: ${names(full)}.`,
+              ]
+                .filter(Boolean)
+                .join(' '),
+            );
+          };
+          const remove = (v: number) => {
+            const last = holders(v).filter((m) => c.valuesOf(m, key).length === 1);
+            const from = holders(v).filter((m) => !last.includes(m));
+            c.setValues(
+              key,
+              from.map((m) => [m, c.valuesOf(m, key).filter((x) => x !== v)]),
+            );
+            setNote(
+              [
+                `${label} ${v} mm: ${from.length} ta modeldan olindi.`,
+                last.length > 0 && `Yagona o'lchami bo'lgani uchun qoldi: ${names(last)}.`,
+              ]
+                .filter(Boolean)
+                .join(' '),
+            );
+          };
+          const min = Math.min(...sized.map((m) => range(m).min!));
+          const max = Math.max(...sized.map((m) => range(m).max!));
+          return (
+            <SizeRow
+              key={key}
+              id={`${kind}-${key}`}
+              name={typeTitle(kind)}
+              label={label}
+              unit={unit}
+              min={min}
+              max={max}
+              step={range(sized[0]!).step}
+              chips={all.map((v) => {
+                const have = holders(v);
+                const rest = sized.filter(
+                  (m) =>
+                    !have.includes(m) &&
+                    v >= range(m).min! &&
+                    v <= range(m).max! &&
+                    c.valuesOf(m, key).length < MAX_SIZE_VALUES,
+                );
+                return {
+                  value: v,
+                  removable: have.some((m) => c.valuesOf(m, key).length > 1),
+                  share: have.length < sized.length ? `${have.length}/${sized.length}` : undefined,
+                  title: have.length < sized.length ? names(have) : undefined,
+                  spread: rest.length > 0,
+                };
+              })}
+              changed={sized.some((m) => c.sizesOf(m)[key] !== undefined)}
+              onAdd={add}
+              onRemove={remove}
+              onReset={() => {
+                c.setValues(
+                  key,
+                  sized.map((m) => [m, undefined]),
+                );
+                setNote(null);
+              }}
+            />
+          );
+        })}
+      </div>
+      {note && (
+        <p className="mgr-note" role="status" data-testid="mgr-col-type-note">
+          {note}
+        </p>
+      )}
+    </>
+  );
+}
+
+interface SizeChip {
+  value: number;
+  removable: boolean;
+  /** "2/5": how many of the type's models have it; none = all */
+  share?: string;
+  title?: string;
+  /** a model without it could take it: the chip adds it there */
+  spread?: boolean;
+}
+
+/** "Kenglik · chegara 500–1000 mm": the values sold as chips, a field to add one */
+function SizeRow({
+  id,
+  name,
+  label,
+  unit,
+  min,
+  max,
+  step,
+  chips,
+  full,
+  changed,
+  onAdd,
+  onRemove,
+  onReset,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  step?: number;
+  chips: SizeChip[];
+  /** the list holds as many values as the server keeps */
+  full?: boolean;
+  changed: boolean;
+  onAdd: (v: number) => void;
+  onRemove: (v: number) => void;
+  onReset: () => void;
+}) {
+  const [typed, setTyped] = useState('');
+  const fixed = min === max;
+  const known = chips.find((x) => String(x.value) === typed);
+  const why =
+    typed === ''
+      ? null
+      : full
+        ? `Ko'pi bilan ${MAX_SIZE_VALUES} ta qiymat.`
+        : (refusal(typed, min, max, unit) ??
+          (known && !known.spread ? "Bu qiymat ro'yxatda bor." : null));
+  const add = () => {
+    if (typed === '' || why) return;
+    onAdd(Number(typed));
+    setTyped('');
+  };
+  return (
+    <div className="mgr-col-row" data-testid={`mgr-col-size-${id}`}>
+      <span className="mgr-col-label">
+        {label}
+        <small>{fixed ? `faqat ${min} ${unit}` : `chegara ${min}–${max} ${unit}`}</small>
+      </span>
+      <span className="mgr-col-chips">
+        {chips.map(({ value: v, removable, share, title, spread }) => (
+          <span className="mgr-col-chip" key={v} title={title}>
+            {spread ? (
+              <button
+                type="button"
+                className="mgr-col-chip-share"
+                onClick={() => onAdd(v)}
+                aria-label={`${name}: ${label} ${v} qolgan modellarga ham`}
+              >
+                {v} <small>{share}</small>
+              </button>
+            ) : (
+              <>
+                {v}
+                {share && <small> {share}</small>}
+              </>
+            )}
+            {removable && (
+              <button
+                type="button"
+                onClick={() => onRemove(v)}
+                aria-label={`${name}: ${label} ${v} olib tashlash`}
+              >
+                ×
+              </button>
+            )}
+          </span>
+        ))}
+        {!fixed && (
+          <span className="mgr-col-add">
+            <input
+              type="number"
+              min={min}
+              max={max}
+              step={step ?? 1}
+              value={typed}
+              placeholder={unit === 'mm' ? 'mm' : 'soni'}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && add()}
+              aria-label={`${name}: ${label} qo'shish`}
+              aria-invalid={why !== null || undefined}
+              data-testid={`mgr-col-size-input-${id}`}
+            />
+            <Button
+              variant="secondary"
+              disabled={typed === '' || why !== null}
+              onClick={add}
+              data-testid={`mgr-col-size-add-${id}`}
+            >
+              +
+            </Button>
+            {changed && (
+              <button type="button" className="mgr-link" onClick={onReset}>
+                asl ro&apos;yxat
+              </button>
+            )}
+          </span>
+        )}
+        {why && (
+          <small className="mgr-col-why" role="alert" data-testid={`mgr-col-size-why-${id}`}>
+            {why}
+          </small>
+        )}
+      </span>
     </div>
   );
 }

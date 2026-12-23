@@ -9,7 +9,19 @@ export interface FrameBox {
 export const PRODUCT_HEIGHT_FILL = 0.7;
 /** Product may not be wider than this fraction of the zone (wide, low wardrobes). */
 export const PRODUCT_WIDTH_FILL = 0.8;
-/** Product + dimension annotations must stay inside this fraction of the zone. */
+/**
+ * ADR-044: room for the dimension lines and labels beside the product, in rem (they keep their size
+ * on the screen, so the room is not a length in mm); at most this share of the half zone.
+ */
+export const DIMENSION_ROOM_REM = { x: 4.5, y: 3 };
+const ROOM_MAX = 0.4;
+
+export function dimensionPad(width: number, height: number, remPx: number) {
+  const share = (rem: number, px: number) =>
+    Math.min(ROOM_MAX, (2 * rem * remPx) / Math.max(1, px));
+  return { x: share(DIMENSION_ROOM_REM.x, width), y: share(DIMENSION_ROOM_REM.y, height) };
+}
+/** Product + what sticks out of it must stay inside this fraction of the zone. */
 export const EXTENT_FILL = 0.94;
 
 function corners(b: FrameBox): Vector3[] {
@@ -72,6 +84,8 @@ export function fitDistance(
     height: PRODUCT_HEIGHT_FILL,
     width: PRODUCT_WIDTH_FILL,
   },
+  /** ADR-044: free space around the product for its dimensions, as a share of the half zone */
+  pad: { x: number; y: number } = { x: 0, y: 0 },
 ): number {
   const center = boxCenter(product);
   const productPts = corners(product);
@@ -81,6 +95,8 @@ export function fitDistance(
     const e = projectedSpan(extentPts, fov, aspect, center, dir, d);
     const lim = EXTENT_FILL;
     return (
+      Math.max(-p.minX, p.maxX) <= 1 - pad.x &&
+      Math.max(-p.minY, p.maxY) <= 1 - pad.y &&
       p.maxY - p.minY <= 2 * fill.height &&
       p.maxX - p.minX <= 2 * fill.width &&
       e.minX >= -lim &&
@@ -135,11 +151,12 @@ export function fitToModelPose(
   aspect: number,
   dir: Vector3 = DEFAULT_VIEW_DIR,
   fill?: { height: number; width: number; lift?: number },
+  pad?: { x: number; y: number },
 ): Pose {
   const pose = poseAt(
     boxCenter(product),
     dir,
-    fitDistance(product, extent, fov, aspect, dir, fill),
+    fitDistance(product, extent, fov, aspect, dir, fill, pad),
   );
   const lift = fill?.lift ?? 0;
   if (!lift) return pose;

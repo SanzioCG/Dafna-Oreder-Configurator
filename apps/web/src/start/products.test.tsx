@@ -187,12 +187,11 @@ describe('ADR-042: the electric height-adjustable desk', () => {
         e.getAttribute('data-param'),
       ),
     ).toEqual(['width', 'depth']);
-    // the standard size only, until the office adds others on /manager
-    expect(
-      [...document.querySelectorAll('[data-step="size"] [data-value]')].map((e) =>
-        e.getAttribute('data-value'),
-      ),
-    ).toEqual(['1380', '680']);
+    // the standard size only, until the office adds others on /manager: told, not a choice of one
+    expect(document.querySelectorAll('[data-step="size"] [data-value]')).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: uz['step.size.title.fixed'] })).toBeTruthy();
+    expect(screen.getByTestId('chosen-width').textContent).toBe('138 sm');
+    expect(screen.getByTestId('chosen-depth').textContent).toBe('68 sm');
     expect(screen.getByTestId('summary').textContent).toBe('138 × 68 sm');
     step(uz['step.color']);
     const frame = document.querySelector('[data-param="frameColor"]')!;

@@ -20,7 +20,7 @@ import {
 } from 'three';
 import { CATALOG } from '../state/useConfigurator';
 import { SHOW_SPEED_MM_S, liftStep, showStops, type LiftShow } from './liftMotion';
-import { materialFor } from './materials';
+import { materialFor, textureSizeFor } from './materials';
 import { MECH_COLOR, panelBox, type Box3mm } from './mechanisms';
 
 /**
@@ -318,6 +318,8 @@ const bandOf = (panel: Panel): number | null =>
  */
 function topGeometry(panel: Panel) {
   const { lengthMm: L, widthMm: W, thicknessMm: T } = panel;
+  // ADR-040: UVs in mm over the photo's real area (1:1), one material per decor
+  const tex = textureSizeFor(panel.material);
   const band = bandOf(panel);
   const round = band !== null ? { top: band, bottom: band } : panel.contour?.soft ? SOFT : STRAIGHT;
   // height, how far in from the outline, the normal's lean upwards, the way along the surface
@@ -354,7 +356,7 @@ function topGeometry(panel: Panel) {
   const push = (x: number, y: number, z: number, normalAt: V3, across = z, down = x) => {
     position.push(x - L / 2, y, W / 2 - z);
     normal.push(normalAt[0], normalAt[1], -normalAt[2]);
-    uv.push(across / W, down / L);
+    uv.push(across / tex.widthMm, down / tex.heightMm);
   };
   const strip = (group: number, from: number, to: number) => {
     for (let i = 0; i < n - 1; i++)
@@ -408,7 +410,7 @@ function topGeometry(panel: Panel) {
 }
 
 function Top({ panel, xray }: { panel: Panel; xray: boolean }) {
-  const solid = materialFor(panel.material, panel.widthMm, panel.lengthMm);
+  const solid = materialFor(panel.material);
   const banded = bandOf(panel) !== null;
   const materials = useMemo(() => {
     // the band is a PVC strip of the same decor: a touch darker and smoother than the board

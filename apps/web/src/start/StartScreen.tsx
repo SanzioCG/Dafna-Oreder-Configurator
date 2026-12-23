@@ -198,6 +198,22 @@ export function StartScreen({
                 <span className="collection-toggle-name">
                   {t('start.collection', { name: family })}
                 </span>
+                {/* ADR-044: a collection's name says nothing to a new customer - its models do */}
+                {!open && (
+                  <span className="collection-peek" aria-hidden="true">
+                    {models
+                      .filter((m) => m.bazis!.family === family && MODEL_PICTURES[m.templateId])
+                      .slice(0, 3)
+                      .map((m) => (
+                        <img
+                          key={m.templateId}
+                          src={MODEL_PICTURES[m.templateId]}
+                          alt=""
+                          draggable={false}
+                        />
+                      ))}
+                  </span>
+                )}
                 <span className="collection-toggle-count muted">
                   {t('start.modelCount', { count })}
                 </span>

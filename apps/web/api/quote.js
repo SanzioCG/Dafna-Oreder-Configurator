@@ -62499,10 +62499,14 @@ function nestOnce(parts, sheet, kerfMm, trimMm, way) {
     lastSheetUse: sheets.length ? r3(area(sheets.at(-1).placed) / sheetM2) : 0
   };
 }
+function grainAcross(p) {
+  if (p.grainDirection === null) return false;
+  return p.grainDirection === "width" || p.role === "door";
+}
 function panelPart(p, catalog = allMaterials) {
   const m = getMaterial(catalog, p.material);
   const plain = !p.grainDirection || m?.group === "plain" || m?.kind === "hdf";
-  return p.grainDirection === "width" && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
+  return grainAcross(p) && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
 }
 function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterials) {
   const by = /* @__PURE__ */ new Map();
@@ -124922,11 +124926,11 @@ var uz = {
   "lang.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
   "theme.dark": "Tungi rejim",
   "mode.staff": "Xodim rejimi",
-  "step.size": "Joy",
+  "step.size": "O'lcham",
   "step.color": "Rang",
   "step.interior": "Ichki",
   "step.doors": "Eshiklar",
-  "step.hardware": "Mexanizmlar",
+  "step.hardware": "Mexanizm",
   "step.review": "Ko'rib chiqish",
   "step.comingSoon": "Tez orada",
   "start.title": "Shkafingizni tanlang",
@@ -124952,8 +124956,8 @@ var uz = {
   "present.skip": "O'tkazib yuborish",
   "present.corpus": "Korpus",
   "present.door": "Eshik",
-  "present.edit": "Konfiguratsiyani tahrirlash",
-  "present.confirm": "Konfiguratsiyani tasdiqlash",
+  "present.edit": "O'zgartirish",
+  "present.confirm": "Buyurtma berish",
   "summary.title": "Sizning shkafingiz",
   "summary.size": "O'lcham",
   "summary.sectionsRow": "Bo'limlar",
@@ -124972,7 +124976,7 @@ var uz = {
   "contact.close": "Yopish",
   "contact.submit": "Arizani yuborish",
   "contact.submitting": "Yuborilmoqda\u2026",
-  "contact.back": "Konfiguratsiyaga qaytish",
+  "contact.back": "Orqaga",
   "contact.retry": "Qayta urinish",
   "contact.err.firstName.required": "Ismingizni kiriting",
   "contact.err.firstName.invalid": "Ismda faqat harflar bo'lsin",
@@ -125129,6 +125133,8 @@ var uz = {
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
   // the website on a computer (2026-12-05): a mouse, not fingers
   "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  // a phone, until the first touch (ADR-044)
+  "viewer.hint.touch": "Barmoq bilan aylantiring",
   "viewer.failed": "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring \u2014 ariza odatdagidek yuboriladi.",
   "viewer.noWebgl": "Brauzeringizda grafik tezlashtirish (WebGL) o'chirilgan. Chrome: Sozlamalar \u2192 Tizim \u2192 \xABGrafik tezlashtirishdan foydalanish\xBBni yoqing va brauzerni qayta oching yoki boshqa brauzerda oching.",
   "viewer.reframe": "Markazlash",
@@ -125251,7 +125257,7 @@ var uz = {
   "hw.pick.slideBrand": "Tortma yo'naltiruvchisini tanlang",
   "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
-  "hw.hint.bazis": "Bu modelning mexanizmlari \u2014 zavod chizmasidagidek. 3D'da sariq rangda; \xABYopilishini ko'rish\xBB \u2014 qanday yopilishini ko'rasiz.",
+  "hw.hint.bazis": "Bularni tanlash shart emas: ular modelga mos va narxga kirgan. 3D'da sariq rangda ko'rinadi.",
   // ADR-042: the electric height-adjustable desk
   "hw.hint.lift": "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
   "hw.lift.title": "Ko'tarish mexanizmi",
@@ -125375,6 +125381,9 @@ var uz = {
   "step.size.hint.top": "Uzunligi va eni. Balandligi pultdan {min}\u2013{max} sm oralig'ida o'zgaradi.",
   "param.top.width": "Uzunligi",
   "param.top.depth": "Eni",
+  // ADR-044: one size only - nothing to choose, so it does not ask to choose
+  "step.size.title.fixed": "Stoleshnitsa o'lchami",
+  "step.size.hint.fixed": "Bu model bitta standart o'lchamda tayyorlanadi. Balandligi pultdan {min}\u2013{max} sm oralig'ida o'zgaradi.",
   "step.size.title.bazis": "O'lchamni tanlang",
   "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",

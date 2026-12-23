@@ -96,7 +96,12 @@ export { PEDESTAL_GENERATOR } from './pedestal.js';
 export { DESK_GENERATOR } from './desk.js';
 export { BAZIS_GENERATOR, bazisSize } from './bazisModel.js';
 export { BAZIS_PARAM_GENERATOR, KASHEMIR_BOARD } from './bazisParam.js';
-export { collectionHardware, collectionOf, type CollectionSettings } from './collections.js';
+export {
+  MAX_SIZE_VALUES,
+  collectionHardware,
+  collectionOf,
+  type CollectionSettings,
+} from './collections.js';
 export { BAZIS_ARCHIVE } from './bazisArchive.js';
 export { FAMILY_BOARDS, FAMILY_MODELS, currentTemplate } from './families.js';
 export { registerGenerator, generatorFor, type ProductGenerator } from './registry.js';
@@ -133,6 +138,7 @@ export {
   nestOrder,
   nestParts,
   panelPart,
+  grainAcross,
   type BoardSheets,
   type NestPart,
   type NestResult,

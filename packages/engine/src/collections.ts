@@ -16,6 +16,9 @@ export interface CollectionSettings {
   hardware?: Record<string, string>;
 }
 
+/** the most values one size / count list holds (the server refuses a longer one) */
+export const MAX_SIZE_VALUES = 12;
+
 let current: Readonly<Record<string, CollectionSettings>> = {};
 
 /** extension.ts sets it on every applyCatalogExtension() */

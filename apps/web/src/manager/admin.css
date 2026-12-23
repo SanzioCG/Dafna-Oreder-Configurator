@@ -2008,6 +2008,38 @@
   flex-direction: column;
   gap: 10px;
 }
+/* user 2026-12-23: the models by product type (Shkaflar / Tumbalar / Stollar) */
+.mgr-col-type {
+  margin-top: 16px;
+}
+.mgr-col-type h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mgr-col-chip small {
+  color: var(--adm-text-3);
+  font-size: 12px;
+}
+.mgr-col-chip button.mgr-col-chip-share {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  width: auto;
+  margin-left: -10px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  color: var(--adm-text);
+  font: inherit;
+}
+.mgr-col-chip button.mgr-col-chip-share:hover {
+  background: var(--adm-accent-soft);
+  color: var(--adm-accent);
+}
+.mgr-col-why {
+  flex-basis: 100%;
+  color: var(--adm-danger);
+}
 /* the "add a size" field at the end of its row of chips (one line per size) */
 .mgr-col-chips .mgr-col-add {
   gap: 4px;

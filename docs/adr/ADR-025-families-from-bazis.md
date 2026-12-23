@@ -266,3 +266,20 @@ price". Staff get a stepper for a row of more than 6 values with the constructio
 "Ichki": the shelves' count is a "Javonlar" compartment's and shows only with one (short clothes
 keep their own shelves). Not done: the optional ceiling-height helper (sqrt(H² + D²) + 50 ≤
 ceiling) waits for the founder's approval and a feature flag.
+
+## Update (2026-12-23): the sizes set by product type, by the constructors
+
+User: the constructors must be able to set the sizes too, for every collection, by product type.
+Each model's lists could already be edited on "Kolleksiyalar"; what was missing:
+
+- "O'lchamlar" lists a collection's models under Shkaflar / Tumbalar / Stollar. "Barcha shkaflar"
+  (tumbalar, stollar) sets width, depth and height for all models of the type at once. It stores
+  nothing new: the value is written into each model's own list (`CollectionSettings.sizes`).
+- A value goes only to the models whose construction takes it (the template's min..max); the
+  others are named with their range. A chip "650 3/4" is in 3 of the 4 models; a click adds it to
+  the rest that can take it. A model's only value is never removed.
+- CYBER's shelf counts (behind the doors, in the open part) can be set like the other counts.
+- A refused value says why (out of range, centimetres typed for millimetres, already there, the
+  list is full: `MAX_SIZE_VALUES` = 12, the server's limit).
+
+The construction ranges are unchanged: a wider range is a new template version.

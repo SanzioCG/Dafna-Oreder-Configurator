@@ -15,6 +15,12 @@
 
   --line-on-bg: 0 solid transparent; /* Dark: no outline on page-level cards / buttons */
 
+  /* --ink is the page's own colour here: a selected pill would vanish into it */
+  --selected-on-bg: var(--primary);
+  --on-selected-on-bg: var(--on-primary);
+
+  --dim-line: #8a94a3;
+
   /* 3D: same key + hemisphere lights as Light (decor colours do not shift) */
   --stage-shadow: #000000;
   --stage-shadow-opacity: 0.75;
