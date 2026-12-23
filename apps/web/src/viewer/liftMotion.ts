@@ -44,13 +44,14 @@ export function liftStep(
   return current + Math.sign(left) * Math.min(distance, speed * Math.min(dtSeconds, 0.1));
 }
 
-/** the presentation (founder 2026-12-23: show the mechanism working) drives a little slower */
-export const SHOW_SPEED_MM_S = 220;
+/** the presentation (founder 2026-12-23: show the mechanism working) has its own speed: 220 at first, then
+ * "a bit faster" (founder, the same day) */
+export const SHOW_SPEED_MM_S = 340;
 /** up, down, back to its own height; every stop leaves time to arrive and to look */
 const SHOW_LEGS: { to: 'max' | 'min' | 'rest'; ms: number }[] = [
-  { to: 'max', ms: 4000 },
-  { to: 'min', ms: 4200 },
-  { to: 'rest', ms: 2800 },
+  { to: 'max', ms: 2700 },
+  { to: 'min', ms: 2900 },
+  { to: 'rest', ms: 1800 },
 ];
 export const SHOW_CYCLE_MS = SHOW_LEGS.reduce((n, l) => n + l.ms, 0);
 
