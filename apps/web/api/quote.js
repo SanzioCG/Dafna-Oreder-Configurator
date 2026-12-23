@@ -124765,6 +124765,7 @@ var FAMILY_BOARDS = /* @__PURE__ */ new Set([
 ]);
 
 // ../../packages/engine/src/orderPrice.ts
+var DEMO_BOARD_TOTALS = true;
 function priceOrder(items, list = priceListDemo) {
   const made = items.map((it) => {
     const catalog = catalogForTemplate(it.template);
@@ -124778,12 +124779,19 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
+    const demoBoards = DEMO_BOARD_TOTALS ? breakdown.unpriced.filter((id) => !breakdown.missing.includes(id)) : [];
     const problems = [
       ...m.result.dimensions ? [] : ["configuration"],
-      ...breakdown.unpriced,
+      ...breakdown.unpriced.filter((id) => !demoBoards.includes(id)),
       ...sheets.tooLarge[i]
     ];
-    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown, problems };
+    return {
+      total: breakdown.total,
+      alone: price(sheets.alone[i]).total,
+      breakdown,
+      problems,
+      demoBoards
+    };
   });
   const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
   return {
@@ -125854,10 +125862,11 @@ async function quote(req, deps2) {
     return json(400, { error: { code: "invalid_request" } });
   await deps2.catalog?.get();
   const { list } = await deps2.prices.get();
-  const { breakdown: price, problems } = priceOrder(
-    [{ template, params: body.params, quantity: 1 }],
-    list
-  ).items[0];
+  const {
+    breakdown: price,
+    problems,
+    demoBoards
+  } = priceOrder([{ template, params: body.params, quantity: 1 }], list).items[0];
   const staff = await office();
   const quote2 = {
     total: staff || problems.length === 0 ? price.total : null,
@@ -125868,7 +125877,8 @@ async function quote(req, deps2) {
   };
   if (staff) {
     quote2.breakdown = price;
-    if (problems.length > 0) quote2.problems = problems;
+    const told = [...problems, ...demoBoards];
+    if (told.length > 0) quote2.problems = told;
   }
   return json(200, quote2);
 }

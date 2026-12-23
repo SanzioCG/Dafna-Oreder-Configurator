@@ -128,7 +128,7 @@ const json = (status: number, body: unknown) =>
 export interface Quote {
   total: number | null;
   incomplete?: boolean;
-  /** staff only: OrderItemPrice.problems */
+  /** staff only: OrderItemPrice.problems and demoBoards */
   problems?: string[];
   currency: string;
   demo: boolean;
@@ -272,10 +272,11 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
   await deps.catalog?.get();
   const { list } = await deps.prices.get();
   // D-60: a product alone = an order of one piece
-  const { breakdown: price, problems } = priceOrder(
-    [{ template, params: body.params as Params, quantity: 1 }],
-    list,
-  ).items[0]!;
+  const {
+    breakdown: price,
+    problems,
+    demoBoards,
+  } = priceOrder([{ template, params: body.params as Params, quantity: 1 }], list).items[0]!;
   const staff = await office();
   const quote: Quote = {
     total: staff || problems.length === 0 ? price.total : null,
@@ -286,7 +287,8 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
   };
   if (staff) {
     quote.breakdown = price;
-    if (problems.length > 0) quote.problems = problems;
+    const told = [...problems, ...demoBoards];
+    if (told.length > 0) quote.problems = told;
   }
   return json(200, quote);
 }

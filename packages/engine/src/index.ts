@@ -143,6 +143,7 @@ export {
   type SheetSize,
 } from './nesting.js';
 export {
+  DEMO_BOARD_TOTALS,
   priceOrder,
   type OrderItemInput,
   type OrderItemPrice,

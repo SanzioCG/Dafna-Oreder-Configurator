@@ -78896,6 +78896,7 @@ var FAMILY_BOARDS = /* @__PURE__ */ new Set([
 ]);
 
 // ../../packages/engine/src/orderPrice.ts
+var DEMO_BOARD_TOTALS = true;
 function priceOrder(items, list = priceListDemo) {
   const made = items.map((it) => {
     const catalog = catalogForTemplate(it.template);
@@ -78909,12 +78910,19 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
+    const demoBoards = DEMO_BOARD_TOTALS ? breakdown.unpriced.filter((id) => !breakdown.missing.includes(id)) : [];
     const problems = [
       ...m.result.dimensions ? [] : ["configuration"],
-      ...breakdown.unpriced,
+      ...breakdown.unpriced.filter((id) => !demoBoards.includes(id)),
       ...sheets.tooLarge[i]
     ];
-    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown, problems };
+    return {
+      total: breakdown.total,
+      alone: price(sheets.alone[i]).total,
+      breakdown,
+      problems,
+      demoBoards
+    };
   });
   const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
   return {

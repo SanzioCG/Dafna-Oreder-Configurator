@@ -87,3 +87,11 @@ or grain formulas passed every test.
   takes its price and sheet. "1C katalogi" refuses such a repeat.
 - One decor in two thicknesses is still two boards, when sold models are drawn in both. Today none are: the
   19 mm tops belong to the two TINARIO desks that are not offered, and are no longer listed.
+
+## Update 2026-12-23 (3): demo totals until the boards are linked
+
+User: the boards on the site "stay demo for now", the constructors replace them from 1C on "Kolleksiyalar".
+`DEMO_BOARD_TOTALS` (`packages/engine/src/orderPrice.ts`) = true: a board without a price of its own no longer
+hides the total; it is counted at the demo price of its kind, as before this ADR. Staff still see which boards
+those are, and `/manager` still lists them. Hardware without any price, a part larger than its sheet and
+params that build nothing still show no total. Set it to false once the sold boards are linked.
