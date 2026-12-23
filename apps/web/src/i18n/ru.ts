@@ -370,8 +370,6 @@ export const ru: Messages = {
   'hw.lift.title': 'Подъёмный механизм',
   'hw.lift.name': 'Электрокаркас, 2 опоры',
   'hw.lift.range': 'Высота {min}–{max} см',
-  'hw.lift.down': 'Сидя · {height} см',
-  'hw.lift.up': 'Стоя · {height} см',
   'hw.legend.lift': 'Мотор, винт и блок управления',
   'summary.lift': 'Высота регулируется',
   'hw.bazis.hinge': 'Петли дверей',

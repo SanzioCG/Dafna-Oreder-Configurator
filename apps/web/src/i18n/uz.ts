@@ -378,8 +378,6 @@ export const uz = {
   'hw.lift.title': "Ko'tarish mexanizmi",
   'hw.lift.name': 'Elektr karkas, 2 oyoqli',
   'hw.lift.range': 'Balandligi {min}–{max} sm',
-  'hw.lift.down': "O'tirib · {height} sm",
-  'hw.lift.up': 'Tik turib · {height} sm',
   'hw.legend.lift': 'Motor, vint va boshqaruv bloki',
   'summary.lift': 'Balandligi sozlanadi',
   'hw.bazis.hinge': 'Eshik petlyalari',

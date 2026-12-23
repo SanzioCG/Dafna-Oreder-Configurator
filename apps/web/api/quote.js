@@ -123612,8 +123612,6 @@ var uz = {
   "hw.lift.title": "Ko'tarish mexanizmi",
   "hw.lift.name": "Elektr karkas, 2 oyoqli",
   "hw.lift.range": "Balandligi {min}\u2013{max} sm",
-  "hw.lift.down": "O'tirib \xB7 {height} sm",
-  "hw.lift.up": "Tik turib \xB7 {height} sm",
   "hw.legend.lift": "Motor, vint va boshqaruv bloki",
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",

@@ -132,15 +132,7 @@ function Configurator({
 
   const present = () => {
     if (!dispatch('present')) return;
-    // ADR-042: an electric desk is presented at its standard height, whatever height was tried on
-    // "Mexanizmlar" (the height is no order size)
-    const standard = config.template.parameters.find((p) => p.key === 'height')?.default;
-    const params =
-      liftRangeOf(config.template) && standard !== undefined
-        ? { ...config.params, height: standard }
-        : config.params;
-    if (params.height !== config.params.height) config.setParam('height', params.height!);
-    const revision = JSON.stringify(params);
+    const revision = JSON.stringify(config.params);
     const kind = planReveal({
       revision,
       lastRevealed: lastRevealed.current,

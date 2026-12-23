@@ -4306,11 +4306,6 @@ html[lang='ru'] .step-tab.done .step-label {
   border-radius: 1rem;
   background: var(--viewport);
 }
-/* ADR-042: the electric desk's two positions under its card */
-.chips.size-chips.lift-moves {
-  margin-top: var(--space-3);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .mech-card .mech-photo svg {
   width: 3.25rem;
   height: 3.25rem;
