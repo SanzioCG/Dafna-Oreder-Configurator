@@ -4,8 +4,15 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
 import { bandedBoardGeometry, boardGeometry, type BoardSide } from './boardUv';
-import { OUTLINE_OPACITY, banded, boardMaterials, edgeColorFor, textureSizeFor } from './materials';
-import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
+import {
+  OUTLINE_OPACITY,
+  banded,
+  boardMaterials,
+  edgeColorFor,
+  jointMaterial,
+  textureSizeFor,
+} from './materials';
+import { DOOR_OPEN_DEG, gapShade, openAngles } from './doorSwing';
 import { isLiftDesk } from './liftMotion';
 import { LiftDesk } from './LiftDesk';
 import {
@@ -115,6 +122,7 @@ function DoorLeaf({
   children,
   motion,
   covers,
+  gap,
 }: {
   panel: Panel;
   open: boolean;
@@ -129,8 +137,11 @@ function DoorLeaf({
   motion?: MotionState;
   /** drawers behind this leaf */
   covers?: string[];
+  /** the shade seen through the gap round an inset leaf while it is closed (ADR-043) */
+  gap?: ReturnType<typeof gapShade>;
 }) {
   const pivot = useRef<Group>(null);
+  const shade = useRef<Mesh>(null);
   const progress = useRef(open ? 1 : 0);
   const [x, y, z] = panel.position;
   const sign = panel.hingeSide === 'right' ? 1 : -1;
@@ -158,14 +169,33 @@ function DoorLeaf({
         pivot.current.rotation.y = sign * angleDeg * DEG * easeInOut(progress.current);
       }
     }
+    if (shade.current) shade.current.visible = progress.current < 0.02;
     motion?.door.set(panel.id, progress.current);
   });
 
   return (
-    <group ref={pivot} position={[hingeX, y, frontZ]}>
-      <Board panel={panel} position={[-sign * half, 0, -panel.thicknessMm / 2]} />
-      {children}
-    </group>
+    <>
+      <group ref={pivot} position={[hingeX, y, frontZ]}>
+        <Board panel={panel} position={[-sign * half, 0, -panel.thicknessMm / 2]} />
+        {children}
+      </group>
+      {gap && (
+        <mesh
+          ref={shade}
+          position={[
+            x + (gap.right - gap.left) / 2,
+            y + (gap.top - gap.bottom) / 2,
+            frontZ - panel.thicknessMm - 0.5,
+          ]}
+          material={jointMaterial(panel.material)}
+          raycast={() => null}
+        >
+          <planeGeometry
+            args={[panel.lengthMm + gap.left + gap.right, panel.widthMm + gap.top + gap.bottom]}
+          />
+        </mesh>
+      )}
+    </>
   );
 }
 
@@ -557,6 +587,10 @@ export function Wardrobe3D({
   mech?: MechanismView;
 }) {
   const angles = useMemo(() => openAngles(panels), [panels]);
+  const gaps = useMemo(
+    () => new Map(panels.filter((p) => p.role === 'door').map((d) => [d.id, gapShade(d, panels)])),
+    [panels],
+  );
   const drawers = useMemo(() => drawerGroups(panels), [panels]);
   const inDrawer = useMemo(() => new Set([...drawers.values()].flat().map((p) => p.id)), [drawers]);
   const doorDemo = useRef<number | null>(null);
@@ -606,6 +640,7 @@ export function Wardrobe3D({
             demo={doorDemo}
             motion={motion.current}
             covers={coverage.get(p.id) ?? []}
+            gap={gaps.get(p.id)}
           >
             {show && (
               <DoorHinges

@@ -41,3 +41,10 @@ a pixel at a cabinet's distance. That width is the drawing's only: the rounding 
 thickness, so the gaps round the doors do not grow. Banded boards lose the faint outline of D-14
 (the TINARIO top has none); raw boards keep it. Templates, catalogue, prices and cutting are
 unchanged.
+
+## Update 2026-12-23 (3): the gap round a closed inset door is dark
+
+Through the real 3 mm gap above an inset door the white back panel showed as a thin white line.
+A closed leaf now has a shade right behind it (`gapShade`), in the decor's joint colour, reaching
+1 mm into the boards beside it; it is hidden as soon as the leaf opens and never drawn round an
+overlay door. Appearance only.
