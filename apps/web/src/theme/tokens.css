@@ -23,6 +23,12 @@
   --on-ink: #ffffff; /* text / glyphs on --ink */
   --paper: #ffffff; /* unselected pill / card fill */
 
+  --tile: #eef0f2; /* grey tile / pill inside a --paper card (both themes: --ink on it) */
+
+  /* selected pill directly on the page (step pills, 3D buttons); inside cards it is --ink */
+  --selected-on-bg: var(--ink);
+  --on-selected-on-bg: var(--on-ink);
+
   /* ---- actions ---- */
   --primary: #009fe3; /* "Keyingi" */
   --on-primary: #191d24;
@@ -44,6 +50,7 @@
   --focus-line: 0.1875rem solid var(--ink); /* 3 px focus ring, no glow */
 
   /* ---- 3D ---- */
+  --dim-line: #7c8592; /* dimension hairlines (ADR-044): quiet, never brand blue */
   --stage-shadow: #2a2928;
   --stage-shadow-opacity: 0.8;
   --edge-on-light-decor: #000000; /* furniture wireframe: black in both themes */

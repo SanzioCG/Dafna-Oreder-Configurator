@@ -5,12 +5,9 @@ import {
   dimensionVisibility,
   formatLength,
   formatSize,
-  labelSize,
-  resolveLabelOverlaps,
   unitSystemFor,
   fromDisplay,
   toDisplay,
-  type LabelBox,
 } from './dimensions';
 
 describe('formatting', () => {
@@ -61,58 +58,6 @@ describe('buildDimensions uses engine output', () => {
     ]);
     const primaryOnly = buildDimensions(dims, r.sections, fmt, { primary: true, secondary: false });
     expect(primaryOnly.map((d) => d.key)).toEqual(['width', 'height', 'depth']);
-  });
-});
-
-describe('label collision avoidance', () => {
-  const box = (key: string, kind: 'primary' | 'secondary', x: number, y: number): LabelBox => ({
-    key,
-    kind,
-    x,
-    y,
-    w: 80,
-    h: 24,
-    visible: true,
-  });
-
-  it('non-overlapping labels stay in place', () => {
-    const p = resolveLabelOverlaps([
-      box('width', 'primary', 100, 50),
-      box('s0', 'secondary', 300, 50),
-    ]);
-    expect(p.get('s0')).toEqual({ dx: 0, dy: 0, visible: true });
-  });
-
-  it('a secondary overlapping a primary is offset (up first); primary never moves', () => {
-    const p = resolveLabelOverlaps([
-      box('width', 'primary', 100, 50),
-      box('s0', 'secondary', 120, 50),
-    ]);
-    expect(p.get('width')).toEqual({ dx: 0, dy: 0, visible: true });
-    expect(p.get('s0')).toEqual({ dx: 0, dy: -28, visible: true });
-  });
-
-  it('a secondary with no free slot is hidden', () => {
-    const p = resolveLabelOverlaps([
-      box('width', 'primary', 100, 50),
-      box('a', 'primary', 100, 22),
-      box('b', 'primary', 100, 78),
-      box('s0', 'secondary', 100, 50),
-    ]);
-    expect(p.get('s0')?.visible).toBe(false);
-  });
-
-  it('two overlapping secondaries: the second one moves', () => {
-    const p = resolveLabelOverlaps([
-      box('s0', 'secondary', 100, 50),
-      box('s1', 'secondary', 150, 50),
-    ]);
-    expect(p.get('s0')?.dy).toBe(0);
-    expect(p.get('s1')?.dy).toBe(-28);
-  });
-
-  it('label size grows with the font', () => {
-    expect(labelSize('136 sm', 32).w).toBeGreaterThan(1.9 * labelSize('136 sm', 16).w);
   });
 });
 

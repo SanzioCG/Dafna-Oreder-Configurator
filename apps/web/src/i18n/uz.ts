@@ -8,11 +8,11 @@ export const uz = {
   'theme.dark': 'Tungi rejim',
   'mode.staff': 'Xodim rejimi',
 
-  'step.size': 'Joy',
+  'step.size': "O'lcham",
   'step.color': 'Rang',
   'step.interior': 'Ichki',
   'step.doors': 'Eshiklar',
-  'step.hardware': 'Mexanizmlar',
+  'step.hardware': 'Mexanizm',
   'step.review': "Ko'rib chiqish",
   'step.comingSoon': 'Tez orada',
   'start.title': 'Shkafingizni tanlang',
@@ -39,8 +39,8 @@ export const uz = {
   'present.skip': "O'tkazib yuborish",
   'present.corpus': 'Korpus',
   'present.door': 'Eshik',
-  'present.edit': 'Konfiguratsiyani tahrirlash',
-  'present.confirm': 'Konfiguratsiyani tasdiqlash',
+  'present.edit': "O'zgartirish",
+  'present.confirm': 'Buyurtma berish',
   'summary.title': 'Sizning shkafingiz',
   'summary.size': "O'lcham",
   'summary.sectionsRow': "Bo'limlar",
@@ -61,7 +61,7 @@ export const uz = {
   'contact.close': 'Yopish',
   'contact.submit': 'Arizani yuborish',
   'contact.submitting': 'Yuborilmoqda…',
-  'contact.back': 'Konfiguratsiyaga qaytish',
+  'contact.back': 'Orqaga',
   'contact.retry': 'Qayta urinish',
   'contact.err.firstName.required': 'Ismingizni kiriting',
   'contact.err.firstName.invalid': "Ismda faqat harflar bo'lsin",
@@ -234,6 +234,8 @@ export const uz = {
   // the website on a computer (2026-12-05): a mouse, not fingers
   'viewer.hint.mouse':
     "Sichqoncha — aylantirish · G'ildirak — yaqinlashtirish · Ikki marta bosing — markazlash",
+  // a phone, until the first touch (ADR-044)
+  'viewer.hint.touch': 'Barmoq bilan aylantiring',
   'viewer.failed':
     "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring — ariza odatdagidek yuboriladi.",
   'viewer.noWebgl':
@@ -372,7 +374,7 @@ export const uz = {
     "Sariq rangda — tanlangan mexanizmlar. Brendni bosing yoki «Yopilishini ko'rish» — 3D'da qanday yopilishini ko'rasiz.",
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
-    "Bu modelning mexanizmlari — zavod chizmasidagidek. 3D'da sariq rangda; «Yopilishini ko'rish» — qanday yopilishini ko'rasiz.",
+    "Bularni tanlash shart emas: ular modelga mos va narxga kirgan. 3D'da sariq rangda ko'rinadi.",
   // ADR-042: the electric height-adjustable desk
   'hw.hint.lift': "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
   'hw.lift.title': "Ko'tarish mexanizmi",
@@ -496,6 +498,10 @@ export const uz = {
   'step.size.hint.top': "Uzunligi va eni. Balandligi pultdan {min}–{max} sm oralig'ida o'zgaradi.",
   'param.top.width': 'Uzunligi',
   'param.top.depth': 'Eni',
+  // ADR-044: one size only - nothing to choose, so it does not ask to choose
+  'step.size.title.fixed': "Stoleshnitsa o'lchami",
+  'step.size.hint.fixed':
+    "Bu model bitta standart o'lchamda tayyorlanadi. Balandligi pultdan {min}–{max} sm oralig'ida o'zgaradi.",
   'step.size.title.bazis': "O'lchamni tanlang",
   'step.size.hint.bazis': "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   'c.hint.post': "O'rtada ajratuvchi ustun bo'ladi",

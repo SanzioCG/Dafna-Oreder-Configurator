@@ -36,10 +36,15 @@ function Turntable({ angle, children }: { angle?: MutableRefObject<number>; chil
 }
 
 export interface SceneProps {
+  /** the customer turned or zoomed the model */
+  onOrbit?: () => void;
   view: ViewGeometry;
   dims: DimSpec[];
   dimRegistry: DimRegistry;
+  /** open doors / pulled-out drawers the dimension lines keep clear of */
+  obstacles: V3[][];
   toWorld: (p: V3) => V3;
+  toProduct: (p: V3) => V3;
   remPx: number;
   lineScale: number;
   product: FrameBox;
@@ -84,10 +89,13 @@ export interface SceneProps {
  * viewer shell can be tested in jsdom with this module mocked.
  */
 export function Scene({
+  onOrbit,
   view,
   dims,
   dimRegistry,
+  obstacles,
   toWorld,
+  toProduct,
   remPx,
   lineScale,
   product,
@@ -186,7 +194,6 @@ export function Scene({
             />
           )}
         </group>
-        <DimensionProjector dims={dims} registry={dimRegistry} toWorld={toWorld} remPx={remPx} />
 
         {/*
         Floor = soft contact shadow only (no floor plane, no edge). The key light's own floor
@@ -203,6 +210,7 @@ export function Scene({
 
       <OrbitControls
         makeDefault
+        onStart={onOrbit}
         enablePan={false}
         enableDamping
         dampingFactor={0.12}
@@ -227,6 +235,7 @@ export function Scene({
       <CameraRig
         product={product}
         extent={extent}
+        remPx={remPx}
         resetToken={resetToken}
         command={cameraCommand}
         pointerDown={pointerDown}
@@ -234,6 +243,16 @@ export function Scene({
         locked={cameraLocked}
         presenting={reveal !== null}
         onHighlight={setHighlight}
+      />
+      {/* last: after the controls and the camera rig have moved the camera in this frame */}
+      <DimensionProjector
+        dims={dims}
+        size={view}
+        obstacles={obstacles}
+        registry={dimRegistry}
+        toWorld={toWorld}
+        toProduct={toProduct}
+        remPx={remPx}
       />
       <RenderCapture target={capture} before={mech?.liftShow?.settle} />
     </Canvas>

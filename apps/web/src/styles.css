@@ -259,8 +259,8 @@ p {
 }
 
 .btn-floating[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--selected-on-bg);
+  color: var(--on-selected-on-bg);
 }
 
 /* round icon buttons (min 64 px at 1080p) */
@@ -463,8 +463,8 @@ p {
 }
 
 .step-tab.active {
-  background: var(--ink);
-  color: var(--on-ink);
+  background: var(--selected-on-bg);
+  color: var(--on-selected-on-bg);
 }
 
 .step-tab:disabled {
@@ -1445,7 +1445,7 @@ p {
 /* Figma B7: the model card is one button; the chevron is the phone row's, "Tanlash" the card's */
 button.model-card {
   font: inherit;
-  color: inherit;
+  color: var(--ink);
   cursor: pointer;
 }
 .model-chevron {
@@ -1473,34 +1473,32 @@ button.model-card {
   pointer-events: none;
 }
 
-.dim-line,
-.dim-tick {
-  stroke: var(--primary);
-  stroke-width: 0.15625rem;
+.dim-line {
+  stroke: var(--dim-line);
+  stroke-width: 0.075rem;
   stroke-linecap: round;
 }
 
-.dim-secondary .dim-line {
-  stroke-width: 0.125rem;
-}
-
 .dim-ext {
-  stroke: var(--primary);
+  stroke: var(--dim-line);
   stroke-width: 0.0625rem;
-  stroke-opacity: 0.6;
+  stroke-opacity: 0.45;
 }
 
-.dim-label rect {
-  fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 0.125rem;
-}
-
-.dim-label text {
-  fill: var(--ink);
+/* the number sits in a gap of its line; the halo keeps it readable over the floor shadow */
+.dim-label {
+  fill: var(--text);
+  stroke: var(--viewport);
+  stroke-width: 0.25rem;
+  stroke-linejoin: round;
+  paint-order: stroke;
   font-family: var(--font-sans);
-  font-weight: var(--fw-bold);
+  font-weight: var(--fw-semibold, 600);
   font-variant-numeric: tabular-nums;
+}
+
+.dim-secondary .dim-label {
+  fill: var(--text-2);
 }
 
 /* ---------- presentation ---------- */
@@ -2455,7 +2453,7 @@ button.model-card {
   height: 4.5rem;
   object-fit: contain;
   border-radius: 1rem;
-  background: var(--viewport);
+  background: var(--tile);
   overflow: hidden;
 }
 .cart-info {
@@ -3115,7 +3113,7 @@ button.model-card {
   .app.site .panel-footer .btn-primary {
     margin-left: auto;
     flex: none;
-    width: 8.25rem;
+    min-width: 8.25rem;
   }
   /* Figma B6: ← · size and price · "Keyingi"; the price only here (not in the card above) */
   .app.site .btn-back {
@@ -3452,7 +3450,7 @@ button.model-card {
   height: 8.75rem;
   padding: var(--space-3);
   border-radius: 1.25rem;
-  background: var(--viewport);
+  background: var(--tile);
 }
 .app.site .model-card .model-meta {
   flex-direction: column;
@@ -4022,7 +4020,7 @@ html[lang='ru'] .step-tab.done .step-label {
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 0.875rem;
-  background: var(--viewport);
+  background: var(--tile);
   color: var(--ink);
 }
 [data-step='interior'] .option-row.active .option-badge {
@@ -4166,7 +4164,7 @@ html[lang='ru'] .step-tab.done .step-label {
   height: 6.286rem;
   padding: 0;
   border-radius: 1.143rem;
-  background: var(--viewport);
+  background: var(--tile);
   overflow: hidden;
 }
 .app.site .product-card .product-illus .product-icon,
@@ -4304,7 +4302,7 @@ html[lang='ru'] .step-tab.done .step-label {
   width: 4.5rem;
   height: 4.5rem;
   border-radius: 1rem;
-  background: var(--viewport);
+  background: var(--tile);
 }
 /* ADR-042: the electric desk's two positions under its card */
 .chips.size-chips.lift-moves {
@@ -4340,7 +4338,7 @@ html[lang='ru'] .step-tab.done .step-label {
 .mech-pill {
   padding: 0.1875rem 0.5rem;
   border-radius: var(--radius-pill);
-  background: var(--viewport);
+  background: var(--tile);
   font-size: 0.875rem;
   line-height: 1.15;
   font-weight: var(--fw-bold);
@@ -4380,4 +4378,92 @@ html[lang='ru'] .step-tab.done .step-label {
 .size-note-icon .icon {
   width: 1.375rem;
   height: 1.375rem;
+}
+
+/* ---------- ADR-044: easier for a first-time customer ---------- */
+
+/* a collection's row shows a few of its models */
+.collection-peek {
+  display: flex;
+  gap: 0.25rem;
+}
+.collection-peek img {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.125rem;
+  border-radius: 0.5rem;
+  background: var(--tile);
+  object-fit: contain;
+}
+
+/* the step pills: names in full, as wide as their text */
+.step-tab {
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  padding-inline: var(--space-2);
+}
+@media (min-width: 769px) and (max-width: 1400px) {
+  .step-tab.done {
+    flex: none;
+  }
+  .step-tab.done .step-label {
+    display: none;
+  }
+}
+/* a kiosk shows the steps once there is a model to go through them with (as the website) */
+.app.kiosk[data-start] .steps {
+  display: none;
+}
+
+.viewer-hint[hidden],
+.viewer-hint-touch {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app.site .viewer-hint:not([hidden]) {
+    display: block;
+    left: var(--space-3);
+    top: var(--space-2);
+    font-size: var(--fs-2xs);
+  }
+  .app.site .viewer-hint-full {
+    display: none;
+  }
+  .app.site .viewer-hint-touch {
+    display: inline;
+  }
+  /* it covered the model; the step's card under the 3D says the same */
+  .mech-legend {
+    display: none;
+  }
+}
+
+/* the main action first and full width */
+@media (max-width: 720px) {
+  .contact-actions {
+    flex-direction: column-reverse;
+  }
+  .contact-actions .btn {
+    width: 100%;
+  }
+}
+@media (max-width: 768px) {
+  /* "Ko'rib chiqish" is longer than "Keyingi": it must not push the price */
+  .app.site .panel-footer .btn-primary {
+    padding-inline: var(--space-3);
+  }
+  .collection-toggle-name {
+    white-space: nowrap;
+  }
+  .collection-peek img:nth-child(3) {
+    display: none;
+  }
+}
+/* the kiosk's model cards: the name, then its sizes under it */
+.app.kiosk .model-meta {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
 }

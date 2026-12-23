@@ -80,13 +80,29 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
   const hints = sizeHints(config.template, config.view.result);
   // ADR-042: the electric desk - only its top is sized, by its length and width
   const top = liftRangeOf(config.template);
+  // ADR-044: one size only - it is told, not offered as a choice of one
+  const fixed = ROWS.every(([key]) => {
+    const def = config.template.parameters.find((p) => p.key === key);
+    return def?.uiStep !== 'size' || optionsOf(config.template, key).length <= 1;
+  });
   return (
     <section className="card step-card" data-step="size" data-card="size">
       <div className="card-head">
-        <h2>{t(top ? 'step.size.title.top' : 'step.size.title.bazis')}</h2>
+        <h2>
+          {t(
+            top
+              ? fixed
+                ? 'step.size.title.fixed'
+                : 'step.size.title.top'
+              : 'step.size.title.bazis',
+          )}
+        </h2>
         <p className="muted">
           {top
-            ? t('step.size.hint.top', { min: cmText(top.minMm), max: cmText(top.maxMm) })
+            ? t(fixed ? 'step.size.hint.fixed' : 'step.size.hint.top', {
+                min: cmText(top.minMm),
+                max: cmText(top.maxMm),
+              })
             : t('step.size.hint.bazis')}
         </p>
       </div>
@@ -114,7 +130,7 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
                 range={`${def.min ?? values[0]}–${def.max ?? values.at(-1)} mm`}
                 onChange={(v) => config.setParam(key, v)}
               />
-            ) : (
+            ) : values.length === 1 && values[0] === current ? null : (
               <SizeChips
                 def={def}
                 label={label}

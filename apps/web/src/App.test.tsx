@@ -293,15 +293,16 @@ describe('step 1 "Joy": a row per dimension, every value a choice (founder 2026-
 
   it('a pedestal: 3 widths and, on "Tortmalar", its drawers 2 / 3 / 4; the office its shelves 3 / 4 / 5', () => {
     renderApp('modest-pedestal-3', 'pedestal');
-    expect([chips('param.width'), chips('param.depth'), chips('param.height')]).toEqual([
-      [
-        ['40 sm', 'true'],
-        ['45 sm', 'false'],
-        ['50 sm', 'false'],
-      ],
-      [['45 sm', 'true']],
-      [['52 sm', 'true']],
+    expect(chips('param.width')).toEqual([
+      ['40 sm', 'true'],
+      ['45 sm', 'false'],
+      ['50 sm', 'false'],
     ]);
+    // ADR-044: one depth and one height only - told, not offered as a choice of one
+    for (const key of ['param.depth', 'param.height'] as const)
+      expect(screen.queryByRole('radiogroup', { name: uz[key] })).toBeNull();
+    expect(screen.getByTestId('chosen-depth').textContent).toBe('45 sm');
+    expect(screen.getByTestId('chosen-height').textContent).toBe('52 sm');
     const counts = (labelKey: 'param.drawerCount' | 'param.shelfCount') =>
       within(screen.getByRole('radiogroup', { name: uz[labelKey] }))
         .getAllByRole('radio')

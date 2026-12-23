@@ -1,30 +1,24 @@
 import type { Section } from '@dafna/engine';
 
 /**
- * Dimension annotations (D-3a): pure data + layout rules. Rendering is one SVG overlay
- * (DimensionOverlay.tsx) whose elements are moved through refs every frame.
+ * Dimension annotations (D-3a): what is measured, and how it is written. Where the lines go on
+ * the screen is decided per frame by dimensionLayout.ts (ADR-044).
  */
 export type V3 = [number, number, number];
 
-/** End-tick length in product mm (perpendicular to the dimension line). */
-export const TICK_MM = 40;
-
-/** Extra space (mm) the annotations need around the product, for camera framing. */
-export const DIMENSION_MARGIN = { right: 260, top: 320 };
-
 export type DimKind = 'primary' | 'secondary';
+/** product axes, mm, origin bottom-left-back like the engine: x width, y height, z depth */
+export type DimAxis = 'x' | 'y' | 'z';
 
-/** One dimension line in product mm coordinates (origin bottom-left-back, like the engine). */
+/** One measured span along a product axis; the layout picks the edge it is drawn beside. */
 export interface DimSpec {
   key: string;
   kind: DimKind;
-  from: V3;
-  to: V3;
-  /** unit vector for the end ticks */
-  tick: V3;
+  axis: DimAxis;
+  /** start and end along the axis, product mm */
+  from: number;
+  to: number;
   label: string;
-  /** extension lines from the product to each end of the dimension line */
-  ext?: [V3, V3];
 }
 
 export type UnitSystem = 'cm' | 'mm';
@@ -116,136 +110,30 @@ export function buildDimensions(
   visibility: DimVisibility,
 ): DimSpec[] {
   const { widthMm: W, heightMm: H, depthMm: D } = size;
-  const sectionY = H + 90;
-  const widthY = H + 230;
-  const sideX = W + 140;
   const out: DimSpec[] = [];
   if (visibility.secondary) {
     for (const s of sections) {
       out.push({
         key: `section-${s.index}`,
         kind: 'secondary',
-        from: [s.xStartMm, sectionY, D],
-        to: [s.xStartMm + s.innerWidthMm, sectionY, D],
-        tick: [0, 1, 0],
+        axis: 'x',
+        from: s.xStartMm,
+        to: s.xStartMm + s.innerWidthMm,
         label: format(s.innerWidthMm),
       });
     }
   }
   if (visibility.primary) {
     out.push(
-      {
-        key: 'width',
-        kind: 'primary',
-        from: [0, widthY, D],
-        to: [W, widthY, D],
-        tick: [0, 1, 0],
-        label: format(W),
-        ext: [
-          [0, H, D],
-          [W, H, D],
-        ],
-      },
-      {
-        key: 'height',
-        kind: 'primary',
-        from: [sideX, 0, D],
-        to: [sideX, H, D],
-        tick: [1, 0, 0],
-        label: format(H),
-        ext: [
-          [W, 0, D],
-          [W, H, D],
-        ],
-      },
-      {
-        key: 'depth',
-        kind: 'primary',
-        from: [sideX, H, 0],
-        to: [sideX, H, D],
-        tick: [1, 0, 0],
-        label: format(D),
-        ext: [
-          [W, H, 0],
-          [W, H, D],
-        ],
-      },
+      { key: 'width', kind: 'primary', axis: 'x', from: 0, to: W, label: format(W) },
+      { key: 'height', kind: 'primary', axis: 'y', from: 0, to: H, label: format(H) },
+      { key: 'depth', kind: 'primary', axis: 'z', from: 0, to: D, label: format(D) },
     );
   }
   return out;
 }
 
-export function midpoint(d: DimSpec): V3 {
-  return [(d.from[0] + d.to[0]) / 2, (d.from[1] + d.to[1]) / 2, (d.from[2] + d.to[2]) / 2];
-}
-
-/** End points of the two ticks: [fromA, fromB, toA, toB]. */
-export function tickPoints(d: DimSpec, len = TICK_MM): [V3, V3, V3, V3] {
-  const at = (p: V3, s: number): V3 => [
-    p[0] + d.tick[0] * s,
-    p[1] + d.tick[1] * s,
-    p[2] + d.tick[2] * s,
-  ];
-  return [at(d.from, -len / 2), at(d.from, len / 2), at(d.to, -len / 2), at(d.to, len / 2)];
-}
-
-/** Label pill size in px: a width estimate from the text (no DOM measuring per frame). */
+/** Label size in px: a width estimate from the text (no DOM measuring per frame). */
 export function labelSize(text: string, fontPx: number): { w: number; h: number } {
-  return { w: Math.ceil(text.length * fontPx * 0.58 + fontPx * 1.3), h: Math.ceil(fontPx * 1.75) };
-}
-
-/** A label's screen box, centred on (x, y). */
-export interface LabelBox {
-  key: string;
-  kind: DimKind;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  visible: boolean;
-}
-
-export interface LabelPlacement {
-  dx: number;
-  dy: number;
-  visible: boolean;
-}
-
-function overlaps(a: LabelBox, ax: number, ay: number, b: LabelBox, bx: number, by: number) {
-  return Math.abs(ax - bx) * 2 < a.w + b.w && Math.abs(ay - by) * 2 < a.h + b.h;
-}
-
-/**
- * Label collision avoidance: primary labels never move. Each secondary label that overlaps an
- * already placed label is offset (up, then down) by its height + gap; if it still overlaps, it
- * is hidden. Order of secondaries is stable (left to right as built).
- */
-export function resolveLabelOverlaps(boxes: LabelBox[], gap = 4): Map<string, LabelPlacement> {
-  const out = new Map<string, LabelPlacement>();
-  const placed: { box: LabelBox; x: number; y: number }[] = [];
-  for (const b of boxes) {
-    if (b.kind === 'primary') {
-      out.set(b.key, { dx: 0, dy: 0, visible: b.visible });
-      if (b.visible) placed.push({ box: b, x: b.x, y: b.y });
-    }
-  }
-  for (const b of boxes) {
-    if (b.kind !== 'secondary') continue;
-    if (!b.visible) {
-      out.set(b.key, { dx: 0, dy: 0, visible: false });
-      continue;
-    }
-    const step = b.h + gap;
-    let chosen: LabelPlacement | null = null;
-    for (const dy of [0, -step, step]) {
-      const free = placed.every((p) => !overlaps(b, b.x, b.y + dy, p.box, p.x, p.y));
-      if (free) {
-        chosen = { dx: 0, dy, visible: true };
-        break;
-      }
-    }
-    if (chosen) placed.push({ box: b, x: b.x, y: b.y + chosen.dy });
-    out.set(b.key, chosen ?? { dx: 0, dy: 0, visible: false });
-  }
-  return out;
+  return { w: Math.ceil(text.length * fontPx * 0.58), h: Math.ceil(fontPx * 1.2) };
 }

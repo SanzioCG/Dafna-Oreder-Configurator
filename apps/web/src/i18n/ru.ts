@@ -9,7 +9,7 @@ export const ru: Messages = {
   'theme.dark': 'Тёмная тема',
   'mode.staff': 'Режим сотрудника',
 
-  'step.size': 'Место',
+  'step.size': 'Размер',
   'step.color': 'Цвет',
   'step.interior': 'Внутри',
   'step.doors': 'Двери',
@@ -40,8 +40,8 @@ export const ru: Messages = {
   'present.skip': 'Пропустить',
   'present.corpus': 'Корпус',
   'present.door': 'Дверь',
-  'present.edit': 'Изменить конфигурацию',
-  'present.confirm': 'Подтвердить конфигурацию',
+  'present.edit': 'Изменить',
+  'present.confirm': 'Оформить заказ',
   'summary.title': 'Ваш шкаф',
   'summary.size': 'Размер',
   'summary.sectionsRow': 'Секции',
@@ -66,7 +66,7 @@ export const ru: Messages = {
   'contact.close': 'Закрыть',
   'contact.submit': 'Отправить заявку',
   'contact.submitting': 'Отправка…',
-  'contact.back': 'Вернуться к конфигурации',
+  'contact.back': 'Назад',
   'contact.retry': 'Повторить',
   'contact.err.firstName.required': 'Введите имя',
   'contact.err.firstName.invalid': 'Имя может содержать только буквы',
@@ -228,6 +228,7 @@ export const ru: Messages = {
 
   'viewer.hint': 'Один палец — вращение · Два пальца — масштаб · Двойное касание — центрировать',
   'viewer.hint.mouse': 'Мышь — вращение · Колесо — масштаб · Двойной щелчок — центрировать',
+  'viewer.hint.touch': 'Поверните пальцем',
   'viewer.failed':
     'На этом устройстве 3D-вид не открылся. Продолжайте выбор — заявка отправится как обычно.',
   'viewer.noWebgl':
@@ -364,7 +365,7 @@ export const ru: Messages = {
     'Жёлтым — выбранные механизмы. Нажмите бренд или «Показать закрывание» — увидите в 3D, как закрывается.',
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
-    'Механизмы этой модели — как в заводском чертеже. В 3D они жёлтые; «Показать закрывание» — как закрывается.',
+    'Выбирать не нужно: они подобраны к модели и входят в цену. В 3D показаны жёлтым.',
   // ADR-042: the electric height-adjustable desk
   'hw.hint.lift': 'В 3D столешница и колонны прозрачные: привод внутри — жёлтый.',
   'hw.lift.title': 'Подъёмный механизм',
@@ -463,6 +464,9 @@ export const ru: Messages = {
   'step.size.hint.top': 'Длина и ширина. Высота меняется с пульта: {min}–{max} см.',
   'param.top.width': 'Длина',
   'param.top.depth': 'Ширина',
+  'step.size.title.fixed': 'Размер столешницы',
+  'step.size.hint.fixed':
+    'Эта модель делается в одном стандартном размере. Высота меняется с пульта: {min}–{max} см.',
   'step.size.title.bazis': 'Выберите размер',
   'step.size.hint.bazis': 'Внешние размеры: ширина, глубина, высота. 3D меняется сразу.',
   'c.hint.post': 'Посередине будет разделительная стойка',
