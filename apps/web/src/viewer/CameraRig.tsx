@@ -7,6 +7,7 @@ import {
   DEFAULT_VIEW_DIR,
   PRESENT_FILL,
   boxCenter,
+  dimensionPad,
   easeInOutCubic,
   fitDistance,
   fitToModelPose,
@@ -69,6 +70,7 @@ const v3 = (p: Vector3): [number, number, number] => [p.x, p.y, p.z];
 export function CameraRig({
   product,
   extent,
+  remPx,
   resetToken,
   command = null,
   pointerDown,
@@ -79,8 +81,10 @@ export function CameraRig({
 }: {
   /** the product itself (world metres) */
   product: FrameBox;
-  /** product + dimension annotations: must stay in view */
+  /** product + what sticks out of it (pulled-out drawers): must stay in view */
   extent: FrameBox;
+  /** root font size: the dimensions' room around the product (ADR-044) */
+  remPx: number;
   resetToken: number;
   command?: CameraCommand | null;
   pointerDown?: MutableRefObject<boolean>;
@@ -98,6 +102,8 @@ export function CameraRig({
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const controls = useThree((s) => s.controls) as unknown as Controls | null;
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const { width, height } = useThree((s) => s.size);
+  const pad = dimensionPad(width, height, remPx);
   const goal = useRef<Goal | null>(null);
   const animator = useRef(new CameraAnimator<Pose>(interpolatePose, easeInOutCubic));
   const initialised = useRef(false);
@@ -106,11 +112,11 @@ export function CameraRig({
   const lastSeq = useRef<number | null>(null);
   const clock = useRef(0);
 
-  const key = JSON.stringify([product, extent]);
+  const key = JSON.stringify([product, extent, pad]);
 
   // size / viewport change (and the legacy reset token): smooth re-frame
   useEffect(() => {
-    const [p, e] = JSON.parse(key) as [FrameBox, FrameBox];
+    const [p, e, room] = JSON.parse(key) as [FrameBox, FrameBox, typeof pad];
     const reset = lastReset.current !== resetToken;
     lastReset.current = resetToken;
     if (presenting) {
@@ -136,7 +142,7 @@ export function CameraRig({
       : DEFAULT_VIEW_DIR.clone();
     goal.current = {
       center: boxCenter(p),
-      distance: fitDistance(p, e, camera.fov, aspect, dir),
+      distance: fitDistance(p, e, camera.fov, aspect, dir, undefined, room),
       dir: keepDir ? null : DEFAULT_VIEW_DIR.clone(),
     };
   }, [key, aspect, camera, controls, resetToken, presenting]);
@@ -193,7 +199,7 @@ export function CameraRig({
     fitToModel: (ms, fill) => {
       const pose = fill
         ? fitToModelPose(productBox, productBox, camera.fov, aspect, undefined, fill)
-        : fitToModelPose(productBox, extent, camera.fov, aspect);
+        : fitToModelPose(productBox, extent, camera.fov, aspect, undefined, undefined, pad);
       animateCameraTo(pose, ms);
       return pose;
     },
@@ -203,7 +209,9 @@ export function CameraRig({
       return pose;
     },
     resetCamera: () => {
-      animateCameraTo(fitToModelPose(productBox, extent, camera.fov, aspect));
+      animateCameraTo(
+        fitToModelPose(productBox, extent, camera.fov, aspect, undefined, undefined, pad),
+      );
     },
     currentPose,
     setPose,

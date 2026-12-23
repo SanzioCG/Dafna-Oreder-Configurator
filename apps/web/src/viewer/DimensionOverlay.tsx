@@ -1,35 +1,32 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useRef, type MutableRefObject } from 'react';
 import { Vector3 } from 'three';
-import {
-  labelSize,
-  midpoint,
-  resolveLabelOverlaps,
-  tickPoints,
-  type DimSpec,
-  type LabelBox,
-  type V3,
-} from './dimensions';
+import { layoutDimensions, type Segment } from './dimensionLayout';
+import type { DimAxis, DimSpec, V3 } from './dimensions';
 
 /** SVG elements of one dimension, collected once at mount (no DOM queries per frame). */
 export interface DimElements {
-  main: SVGLineElement;
-  ticks: [SVGLineElement, SVGLineElement];
-  ext: SVGLineElement[];
-  label: SVGGElement;
+  /** line halves (2), ticks (2), extension lines (2) */
+  lines: SVGLineElement[];
+  label: SVGTextElement;
   group: SVGGElement;
 }
 
 export type DimRegistry = MutableRefObject<Map<string, DimElements>>;
 
 /** Label font size in rem (primary / secondary); the overlay converts with the root font size. */
-export const LABEL_REM = { primary: 1.05, secondary: 0.85 };
+export const LABEL_REM = { primary: 0.95, secondary: 0.8 };
+
+/** the 3D view's own buttons along its bottom edge */
+const BUTTONS_REM = 3.25;
+/** a dimension that moves to another edge of the product fades in there */
+const FADE_S = 0.25;
 
 /**
- * One SVG overlay for all dimension annotations (brand-blue lines, perpendicular end ticks,
- * no arrowheads, solid pill labels on the theme surface). React renders the structure once per
- * spec change; <DimensionProjector> (inside the canvas render loop) writes the projected
- * coordinates straight into the elements via refs — no React state during camera motion.
+ * One SVG overlay for all dimension annotations (ADR-044: hairlines in a quiet grey with the
+ * number in a gap of the line, no pill, always beside the product). React renders the structure
+ * once per spec change; <DimensionProjector> (inside the canvas render loop) writes the projected
+ * coordinates straight into the elements via refs - no React state during camera motion.
  */
 export function DimensionSvg({
   dims,
@@ -42,134 +39,128 @@ export function DimensionSvg({
 }) {
   return (
     <svg className="dim-overlay" aria-hidden="true" data-testid="dim-overlay">
-      {dims.map((d) => {
-        const font = LABEL_REM[d.kind] * remPx;
-        const { w, h } = labelSize(d.label, font);
-        return (
-          <g
-            key={d.key}
-            data-dim={d.key}
-            className={`dim dim-${d.kind}`}
-            visibility="hidden"
-            ref={(g) => {
-              if (!g) {
-                registry.current.delete(d.key);
-                return;
-              }
-              const lines = g.querySelectorAll('line');
-              const label = g.querySelector('g');
-              if (!label || lines.length < 3) return;
+      {dims.map((d) => (
+        <g
+          key={d.key}
+          data-dim={d.key}
+          className={`dim dim-${d.kind}`}
+          visibility="hidden"
+          ref={(g) => {
+            if (!g) {
+              registry.current.delete(d.key);
+              return;
+            }
+            const label = g.querySelector('text');
+            if (label)
               registry.current.set(d.key, {
                 group: g,
-                main: lines[0] as SVGLineElement,
-                ticks: [lines[1] as SVGLineElement, lines[2] as SVGLineElement],
-                ext: Array.from(lines).slice(3) as SVGLineElement[],
+                lines: Array.from(g.querySelectorAll('line')),
                 label,
               });
-            }}
+          }}
+        >
+          <line className="dim-line" />
+          <line className="dim-line" />
+          <line className="dim-line" />
+          <line className="dim-line" />
+          <line className="dim-ext" />
+          <line className="dim-ext" />
+          <text
+            className="dim-label"
+            data-dim-label={d.key}
+            dominantBaseline="central"
+            textAnchor="middle"
+            style={{ fontSize: LABEL_REM[d.kind] * remPx }}
           >
-            <line className="dim-line" />
-            <line className="dim-tick" />
-            <line className="dim-tick" />
-            {d.ext && (
-              <>
-                <line className="dim-ext" />
-                <line className="dim-ext" />
-              </>
-            )}
-            <g className="dim-label" data-dim-label={d.key}>
-              <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} />
-              <text dominantBaseline="central" textAnchor="middle" style={{ fontSize: font }}>
-                {d.label}
-              </text>
-            </g>
-          </g>
-        );
-      })}
+            {d.label}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 }
 
-function setLine(el: SVGLineElement, a: { x: number; y: number }, b: { x: number; y: number }) {
-  el.setAttribute('x1', a.x.toFixed(1));
-  el.setAttribute('y1', a.y.toFixed(1));
-  el.setAttribute('x2', b.x.toFixed(1));
-  el.setAttribute('y2', b.y.toFixed(1));
+function setLine(el: SVGLineElement | undefined, s: Segment | null) {
+  if (!el) return;
+  el.setAttribute('visibility', s ? 'inherit' : 'hidden');
+  if (!s) return;
+  el.setAttribute('x1', s[0].x.toFixed(1));
+  el.setAttribute('y1', s[0].y.toFixed(1));
+  el.setAttribute('x2', s[1].x.toFixed(1));
+  el.setAttribute('y2', s[1].y.toFixed(1));
 }
 
 /**
- * Inside the <Canvas>: projects every dimension's world points each frame and moves the SVG
- * elements; runs the (pure) label collision rule on the projected label boxes.
- * `toWorld` maps product mm to world metres (same transform as the product group).
+ * Inside the <Canvas>: projects the product each frame, lets dimensionLayout.ts place the
+ * dimensions around its outline and moves the SVG elements. `toWorld` maps product mm to world
+ * metres, `toProduct` back (same transform as the product group).
  */
 export function DimensionProjector({
   dims,
+  size,
+  obstacles,
   registry,
   toWorld,
+  toProduct,
   remPx,
 }: {
   dims: DimSpec[];
+  size: { widthMm: number; heightMm: number; depthMm: number };
+  /** open doors / pulled-out drawers, polygons in product mm */
+  obstacles: V3[][];
   registry: DimRegistry;
   toWorld: (p: V3) => V3;
+  toProduct: (p: V3) => V3;
   remPx: number;
 }) {
   const camera = useThree((s) => s.camera);
-  const size = useThree((s) => s.size);
+  const viewport = useThree((s) => s.size);
   const v = useRef(new Vector3());
+  const edges = useRef(new Map<DimAxis, string>());
+  const alpha = useRef(new Map<DimAxis, number>());
 
-  useFrame(() => {
+  useFrame((_, dt) => {
+    if (dims.length === 0) return;
+    // the camera has moved in this frame but is rendered later: project with where it is now
+    camera.updateMatrixWorld();
     const project = (p: V3) => {
-      const w = toWorld(p);
-      v.current.set(w[0], w[1], w[2]).project(camera);
+      v.current.set(...toWorld(p)).project(camera);
       return {
-        x: ((v.current.x + 1) / 2) * size.width,
-        y: ((1 - v.current.y) / 2) * size.height,
+        x: ((v.current.x + 1) / 2) * viewport.width,
+        y: ((1 - v.current.y) / 2) * viewport.height,
         front: v.current.z < 1,
       };
     };
-    const boxes: LabelBox[] = [];
-    const anchors = new Map<string, { x: number; y: number }>();
+    const layout = layoutDimensions({
+      size,
+      dims,
+      project,
+      camera: toProduct([camera.position.x, camera.position.y, camera.position.z]),
+      obstacles,
+      viewport,
+      bottomInset: BUTTONS_REM * remPx,
+      fontPx: { primary: LABEL_REM.primary * remPx, secondary: LABEL_REM.secondary * remPx },
+      previous: edges.current,
+    });
+    for (const axis of ['x', 'y', 'z'] as const) {
+      const moved = layout.edges.get(axis) !== edges.current.get(axis);
+      const now = moved ? 0 : (alpha.current.get(axis) ?? 0);
+      alpha.current.set(axis, Math.min(1, now + dt / FADE_S));
+    }
+    edges.current = layout.edges;
     for (const d of dims) {
       const el = registry.current.get(d.key);
       if (!el) continue;
-      const a = project(d.from);
-      const b = project(d.to);
-      setLine(el.main, a, b);
-      const [t0, t1, t2, t3] = tickPoints(d).map(project);
-      if (t0 && t1 && t2 && t3) {
-        setLine(el.ticks[0], t0, t1);
-        setLine(el.ticks[1], t2, t3);
-        if (d.ext && el.ext.length === 2) {
-          const e0 = el.ext[0];
-          const e1 = el.ext[1];
-          if (e0) setLine(e0, project(d.ext[0]), t1);
-          if (e1) setLine(e1, project(d.ext[1]), t3);
-        }
+      const p = layout.placements.get(d.key);
+      el.group.setAttribute('visibility', p?.visible ? 'visible' : 'hidden');
+      if (!p) continue;
+      el.group.setAttribute('opacity', (alpha.current.get(d.axis) ?? 1).toFixed(2));
+      [...p.lines, ...p.ticks, ...p.ext].forEach((s, i) => setLine(el.lines[i], s));
+      el.label.setAttribute('visibility', p.label ? 'inherit' : 'hidden');
+      if (p.label) {
+        el.label.setAttribute('x', p.label.x.toFixed(1));
+        el.label.setAttribute('y', p.label.y.toFixed(1));
       }
-      const m = project(midpoint(d));
-      anchors.set(d.key, m);
-      const { w, h } = labelSize(d.label, LABEL_REM[d.kind] * remPx);
-      boxes.push({
-        key: d.key,
-        kind: d.kind,
-        x: m.x,
-        y: m.y,
-        w,
-        h,
-        visible: a.front && b.front,
-      });
-      el.group.setAttribute('visibility', a.front && b.front ? 'visible' : 'hidden');
-    }
-    const placement = resolveLabelOverlaps(boxes);
-    for (const [key, p] of placement) {
-      const el = registry.current.get(key);
-      const m = anchors.get(key);
-      if (!el || !m) continue;
-      el.label.setAttribute(
-        'transform',
-        `translate(${(m.x + p.dx).toFixed(1)} ${(m.y + p.dy).toFixed(1)})`,
-      );
-      el.label.setAttribute('visibility', p.visible ? 'inherit' : 'hidden');
     }
   });
   return null;

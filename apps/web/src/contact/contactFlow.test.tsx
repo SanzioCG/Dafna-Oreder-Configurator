@@ -94,12 +94,15 @@ function fillValid(name = 'aziz') {
 }
 
 describe('D-5 contact screen', () => {
-  it('name field focused on entry, Latin keyboard, submit disabled until valid + consent', () => {
+  it('name field focused on entry, Latin keyboard; sending too early says what is missing (ADR-044)', () => {
     start();
     toContact();
     expect(document.activeElement).toBe(field('firstName'));
     expect(screen.getByTestId('keyboard').dataset.layout).toBe('latin');
-    expect(submitBtn().disabled).toBe(true);
+    fireEvent.click(submitBtn());
+    expect(screen.getByText(uz['contact.err.firstName.required'])).toBeTruthy();
+    expect(screen.getByText(uz['contact.err.consent.required'])).toBeTruthy();
+    expect(document.activeElement).toBe(field('firstName'));
     typeKeys('aziz');
     expect(field('firstName').value).toBe('Aziz'); // auto-capital at the start
     next();
@@ -109,9 +112,10 @@ describe('D-5 contact screen', () => {
     typeKeys('901234567');
     expect(field('phone').value).toBe('90 123 45 67');
     expect(screen.getByText('+998')).toBeTruthy();
-    expect(submitBtn().disabled).toBe(true); // consent missing
+    fireEvent.click(submitBtn()); // consent missing: nothing is sent
+    expect(screen.getByTestId('contact-screen').dataset.state).toBe('editing');
     fireEvent.click(screen.getByTestId('contact-consent'));
-    expect(submitBtn().disabled).toBe(false);
+    expect(screen.queryByText(uz['contact.err.consent.required'])).toBeNull();
     expect(submitBtn().textContent).toBe(uz['contact.submit']);
   });
 

@@ -20,7 +20,6 @@ import type { FrameBox } from './CameraRig';
 import type { Mode } from '../mode';
 import { DimensionSvg, type DimElements } from './DimensionOverlay';
 import {
-  DIMENSION_MARGIN,
   buildDimensions,
   dimensionVisibility,
   formatLength,
@@ -33,6 +32,7 @@ import type { CaptureFn } from './renderCapture';
 import { hingesForDoor } from '@dafna/engine';
 import { DRAWER_SHOW_PULL, MECH_COLOR, type MechanismDemo, type MechanismView } from './mechanisms';
 import { MM, Scene } from './Scene';
+import { openParts } from './obstacles';
 import type { SectionBox } from './SectionPicker';
 import { isLiftDesk, type LiftRange, type LiftShow } from './liftMotion';
 
@@ -182,6 +182,8 @@ export function Viewer({
   const reframe = () => setResetToken((n) => n + 1);
   const pointerDown = useRef(false);
   const tap = useDoubleTap(reframe, pointerDown);
+  // ADR-044: the "how to turn it" hint goes once the customer has turned it
+  const [touched, setTouched] = useState(false);
   const { widthMm: W, heightMm: H, depthMm: D } = view;
   const hasDoors = view.result.panels.some((p) => p.role === 'door');
   const hasDrawers = view.result.panels.some((p) => p.role === 'drawer_front');
@@ -246,10 +248,9 @@ export function Viewer({
   const extent = useMemo<FrameBox>(
     () => ({
       min: [(-W / 2) * MM, 0, (-D / 2) * MM],
-      // label margins shrink with small products (pedestal, D-8); a wardrobe keeps the full ones
       max: [
-        (W / 2 + Math.min(DIMENSION_MARGIN.right, W * 0.25)) * MM,
-        (frameH + Math.min(DIMENSION_MARGIN.top, frameH * 0.2)) * MM,
+        (W / 2) * MM,
+        frameH * MM,
         // D-10: pulled-out drawers stick out in front on the mechanisms step
         (D / 2 + (hardwareStep && hasDrawers ? DRAWER_SHOW_PULL * D : 0)) * MM,
       ],
@@ -299,6 +300,15 @@ export function Viewer({
         return [x * c + z * s, p[1] * MM, -x * s + z * c];
       },
     [W, D],
+  );
+  const toProduct = useMemo(
+    () =>
+      (p: V3): V3 => [p[0] / MM + W / 2, p[1] / MM, p[2] / MM + D / 2],
+    [W, D],
+  );
+  const obstacles = useMemo(
+    () => openParts(view.result.panels, { doors: hasDoors && doorsOpen, drawers: hardwareStep }, D),
+    [view.result.panels, hasDoors, doorsOpen, hardwareStep, D],
   );
   const dimRegistry = useRef(new Map<string, DimElements>());
   const uiScale = useUiScale();
@@ -424,11 +434,14 @@ export function Viewer({
   return (
     <div className={presenting ? 'viewer presenting' : 'viewer'} {...tap} data-testid="viewer">
       <Scene
+        onOrbit={() => setTouched(true)}
         capture={captureRef}
         view={view}
         dims={dims}
         dimRegistry={dimRegistry}
+        obstacles={obstacles}
         toWorld={toWorld}
+        toProduct={toProduct}
         remPx={remPx}
         lineScale={uiScale}
         product={product}
@@ -529,7 +542,12 @@ export function Viewer({
         </button>
       </div>
       {!presenting && (
-        <p className="viewer-hint">{t(FINE_POINTER ? 'viewer.hint.mouse' : 'viewer.hint')}</p>
+        <p className="viewer-hint" hidden={touched}>
+          <span className="viewer-hint-full">
+            {t(FINE_POINTER ? 'viewer.hint.mouse' : 'viewer.hint')}
+          </span>
+          <span className="viewer-hint-touch">{t('viewer.hint.touch')}</span>
+        </p>
       )}
       {invalid && (
         <div className="viewer-stale" role="alert">
