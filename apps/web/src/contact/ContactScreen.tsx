@@ -342,7 +342,7 @@ export function ContactScreen({
             type="submit"
             variant="success"
             large
-            disabled={locked || !valid}
+            disabled={locked}
             aria-busy={locked || undefined}
             icon={locked ? <SpinnerIcon className="icon spin" /> : undefined}
             data-testid="contact-submit"

@@ -355,7 +355,8 @@ export function StepPanel({
         {site && <FooterPrice mode={mode} config={config} size={sizeText} />}
         <div className="footer-center">
           {/* D-43: the website jumps to the review from any step (the kiosk uses the pill) */}
-          {site && next && step !== 'review' && (
+          {/* ADR-044: not on the last step, where the main button does the same */}
+          {site && next && next.key !== 'review' && (
             <Button
               variant="text"
               className="btn-to-review"
@@ -372,7 +373,8 @@ export function StepPanel({
           iconAfter={<ArrowRightIcon />}
           onClick={() => next && setStep(next.key)}
         >
-          {t('nav.next')}
+          {/* ADR-044: the last step's button says where it leads */}
+          {t(next?.key === 'review' ? 'step.review' : 'nav.next')}
         </Button>
       </footer>
     </aside>
