@@ -30,3 +30,14 @@ edge, in the top's band look (shade 0.8, roughness 0.45, `BAND`); both faces get
 joint (`JOINT`, shade 0.3) where the band meets the board. Unbanded edges stay raw board.
 Appearance only: templates, catalogue, prices and cutting are unchanged. The TINARIO top's
 rounded band edge is not copied to the 0.4-1 mm cabinet bands (it is under a pixel there).
+
+## Update 2026-12-23 (2): the band's thickness is to be seen on the cabinets
+
+Founder, after the update above: on the cabinets the band's thickness still does not show as it
+does on the desk. A banded edge of a box board is now also rounded by its band's true thickness
+(as on the TINARIO top), and the band shows on both faces of the board before the dark joint:
+as wide as it is thick, but at least 2 mm (`MIN_BAND_FACE_MM`), because a true 0.4-1 mm is under
+a pixel at a cabinet's distance. That width is the drawing's only: the rounding stays the true
+thickness, so the gaps round the doors do not grow. Banded boards lose the faint outline of D-14
+(the TINARIO top has none); raw boards keep it. Templates, catalogue, prices and cutting are
+unchanged.
