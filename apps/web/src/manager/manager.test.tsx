@@ -849,6 +849,9 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     await open('DFN-251101-BBBB');
     expect(screen.getByTestId('order-workshop-pdf').getAttribute('href')).toBe(
       '/api/orders?pdf=DFN-251101-BBBB',
+    ); // ADR-035: and the assemblers' card
+    expect(screen.getByTestId('order-workshop-assembly').getAttribute('href')).toBe(
+      '/api/orders?assembly=DFN-251101-BBBB',
     );
   });
 

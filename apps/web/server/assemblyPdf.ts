@@ -165,7 +165,7 @@ const TXT: Record<Lang, Dict> = {
   },
 };
 
-const ROLE: Record<Lang, Dict> = {
+export const ROLE: Record<Lang, Dict> = {
   uz: {
     side: 'Yon devor',
     top: 'Yuqori qopqoq',
@@ -341,7 +341,7 @@ export function pictogramOf(ref: string): Pictogram | null {
 }
 
 /** D-64: a pictogram `size` points tall with its top-left corner at (x, yTop), black 2 px lines */
-function drawPictogram(w: Writer, name: Pictogram, x: number, yTop: number, size: number) {
+export function drawPictogram(w: Writer, name: Pictogram, x: number, yTop: number, size: number) {
   const k = size / PICTOGRAM_SIZE;
   for (const d of PICTOGRAMS[name])
     w.page.drawSvgPath(d, {
@@ -357,9 +357,9 @@ function drawPictogram(w: Writer, name: Pictogram, x: number, yTop: number, size
 // ---------- parts (D-57: the desk's glued layers are one part) ----------
 
 /** the desk's boards made of glued layers (the wide band runs over all of them: factory work) */
-const LAYERED = new Set(['worktop', 'leg', 'modesty']);
+export const LAYERED = new Set(['worktop', 'leg', 'modesty']);
 /** "worktop-under" / "leg-left-2" / "modesty-3" -> the part they belong to */
-const layerBase = (id: string) => id.replace(/-under$/, '').replace(/-\d+$/, '');
+export const layerBase = (id: string) => id.replace(/-under$/, '').replace(/-\d+$/, '');
 
 export interface AssemblyPart {
   /** one letter per identical part, A, B, C… */
@@ -438,11 +438,12 @@ export interface AssemblyStep {
   view?: 'drawer-box' | 'drawer-bottom' | 'drawers-in' | 'join';
 }
 
-const isDrawer = (p: Panel) => p.role.startsWith('drawer_');
+export const isDrawer = (p: Panel) => p.role.startsWith('drawer_');
 const isCastor = (p: Panel) => p.role === 'frame' && p.id.startsWith('castor-');
-const isFoot = (p: Panel) => p.role === 'frame' && /^foot/.test(p.id);
+export const isFoot = (p: Panel) => p.role === 'frame' && /^foot/.test(p.id);
 /** "s1-drawer-2-side-left" -> "s1-drawer-2" (the boards of one drawer) */
-const drawerOf = (p: Panel) => p.id.replace(/-(front|side-left|side-right|back|bottom)$/, '');
+export const drawerOf = (p: Panel) =>
+  p.id.replace(/-(front|side-left|side-right|back|bottom)$/, '');
 
 /** Product -> ordered steps: [title key, which boards, tip]. Boards no step takes go last. */
 const PLANS: Record<string, [string, (p: Panel) => boolean, string?][]> = {
@@ -634,7 +635,7 @@ const S = 1 / Math.sqrt(6);
 /** isometric projection, camera at front-right-top (+X, +Y, +Z) */
 const iso = (p: V3): [number, number] => [(p[0] - p[2]) * C, (2 * p[1] - p[0] - p[2]) * S];
 
-interface Item {
+export interface Item {
   box: Box;
   fresh: boolean;
   /** pulled-out offset (mm) of a fresh board */
@@ -648,17 +649,17 @@ interface Item {
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const moved = (b: Box, o: V3): Box => ({ min: add(b.min, o), max: add(b.max, o) });
-const centre = (b: Box): V3 => [
+export const centre = (b: Box): V3 => [
   (b.min[0] + b.max[0]) / 2,
   (b.min[1] + b.max[1]) / 2,
   (b.min[2] + b.max[2]) / 2,
 ];
-const union = (boxes: Box[]): Box => ({
+export const union = (boxes: Box[]): Box => ({
   min: [0, 1, 2].map((k) => Math.min(...boxes.map((b) => b.min[k]!))) as V3,
   max: [0, 1, 2].map((k) => Math.max(...boxes.map((b) => b.max[k]!))) as V3,
 });
 
-function railBox(r: Rail): Box {
+export function railBox(r: Rail): Box {
   const h = r.diameterMm / 2;
   const [x, y, z] = r.position;
   return { min: [x - r.lengthMm / 2, y - h, z - h], max: [x + r.lengthMm / 2, y + h, z + h] };
@@ -732,7 +733,7 @@ const TIP = rgb(1, 0.96, 0.88);
 const WHITE = rgb(1, 1, 1);
 
 /** Draws the items fitted into the frame. */
-function drawIso(
+export function drawIso(
   w: Writer,
   items: Item[],
   frame: { x: number; y: number; w: number; h: number },
@@ -827,7 +828,7 @@ function drawIso(
 }
 
 /** Where a board comes from when it is put in place (mm offset). */
-function pullOut(p: Panel, product: Box, reach: number): V3 {
+export function pullOut(p: Panel, product: Box, reach: number): V3 {
   const b = boardBox(p);
   const c = centre(b);
   const pc = centre(product);
@@ -854,7 +855,13 @@ function pullOut(p: Panel, product: Box, reach: number): V3 {
 }
 
 /** Word-wrapped lines of a paragraph. */
-function lines(w: Writer, text: string, width: number, size: number, bold = false): string[] {
+export function lines(
+  w: Writer,
+  text: string,
+  width: number,
+  size: number,
+  bold = false,
+): string[] {
   const out: string[] = [];
   for (const word of text.split(' ')) {
     const last = out.at(-1);
