@@ -138,6 +138,7 @@ export {
   nestOrder,
   nestParts,
   panelPart,
+  grainAcross,
   type BoardSheets,
   type NestPart,
   type NestResult,

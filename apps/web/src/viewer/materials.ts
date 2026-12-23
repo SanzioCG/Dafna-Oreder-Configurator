@@ -13,8 +13,8 @@ import { cssToken } from '../theme/cssToken';
 /**
  * Catalog material id -> Three.js material. Plain decors share one material per id (colour).
  * D-21: a decor with a photo (uploaded on the manager page) gets the photo on every board,
- * tiled at true scale: the photo shows widthMm × heightMm of board, laid along the board's
- * length (the grain runs along the length). One material per board size, sharing the image.
+ * tiled at true scale: the photo shows widthMm × heightMm of board. ADR-040: the true size and
+ * the grain direction are in each board's UVs (boardUv.ts), so one material per decor.
  */
 const cache = new Map<string, MeshStandardMaterial>();
 const loader = new TextureLoader();
@@ -39,11 +39,18 @@ function photo(url: string): Photo {
   return entry;
 }
 
-export function materialFor(id: string, lengthMm = 1000, widthMm = 1000): MeshStandardMaterial {
+/** ADR-040: sharp photo at a glancing angle (doors seen from the side, shelves from above) */
+export const TEXTURE_ANISOTROPY = 8;
+
+/** the real area a decor's photo shows (mm); plain decors: 1000 × 1000 (UVs unused) */
+export function textureSizeFor(id: string): { widthMm: number; heightMm: number } {
   const tex = textureFor(id);
-  const key = tex
-    ? `${id}|${tex.url}|${tex.widthMm}x${tex.heightMm}|${Math.round(lengthMm)}x${Math.round(widthMm)}`
-    : id;
+  return tex ? { widthMm: tex.widthMm, heightMm: tex.heightMm } : { widthMm: 1000, heightMm: 1000 };
+}
+
+export function materialFor(id: string): MeshStandardMaterial {
+  const tex = textureFor(id);
+  const key = tex ? `${id}|${tex.url}` : id;
   const hit = cache.get(key);
   if (hit) return hit;
   const m = getMaterial(CATALOG, id);
@@ -58,15 +65,21 @@ export function materialFor(id: string, lengthMm = 1000, widthMm = 1000): MeshSt
     map.colorSpace = SRGBColorSpace;
     map.wrapS = RepeatWrapping;
     map.wrapT = RepeatWrapping;
-    // a desk top is seen at a low angle: keep the grain sharp
-    map.anisotropy = 8;
-    map.repeat.set(lengthMm / tex.widthMm, widthMm / tex.heightMm);
+    map.anisotropy = TEXTURE_ANISOTROPY;
     if (src.loaded) map.needsUpdate = true;
     src.users.push(map);
     mat.map = map;
   } else if (m?.textureUrl) {
     loader.load(m.textureUrl, (t) => {
+      for (const v of variantsOf(key)) {
+        v.map = t;
+        v.color.copy(new Color('#ffffff').multiplyScalar(v.userData.shade as number));
+        v.needsUpdate = true;
+      }
       t.colorSpace = SRGBColorSpace;
+      t.wrapS = RepeatWrapping;
+      t.wrapT = RepeatWrapping;
+      t.anisotropy = TEXTURE_ANISOTROPY;
       mat.map = t;
       mat.color.set('#ffffff');
       mat.needsUpdate = true;
@@ -74,6 +87,58 @@ export function materialFor(id: string, lengthMm = 1000, widthMm = 1000): MeshSt
   }
   cache.set(key, mat);
   return mat;
+}
+
+/**
+ * ADR-043: a board's six faces (BoxGeometry order +X, -X, +Y, -Y, +Z, -Z = right, left, face,
+ * face, front, back). A banded edge is the PVC/ABS band of the same decor: a touch darker and
+ * smoother (it catches the light), as on the TINARIO top (ADR-042). An edge without a band is
+ * the raw chipboard: darker and fully matt. The faces keep the decor material.
+ */
+export const BAND = { shade: 0.86, roughness: 0.42 } as const;
+export const RAW_EDGE = { shade: 0.72, roughness: 0.95 } as const;
+/** ADR-043: the dark edge outline (D-14) kept only as a faint line (founder: "qo'pol") */
+export const OUTLINE_OPACITY = 0.22;
+
+const variants = new Map<string, MeshStandardMaterial[]>();
+const variantCache = new Map<string, MeshStandardMaterial>();
+function variantsOf(key: string): MeshStandardMaterial[] {
+  return variants.get(key) ?? [];
+}
+
+function variant(id: string, kind: 'band' | 'raw'): MeshStandardMaterial {
+  const base = materialFor(id);
+  const tex = textureFor(id);
+  const baseKey = tex ? `${id}|${tex.url}` : id;
+  const key = `${baseKey}|${kind}`;
+  const hit = variantCache.get(key);
+  if (hit) return hit;
+  const look = kind === 'band' ? BAND : RAW_EDGE;
+  const v = base.clone();
+  v.color.multiplyScalar(look.shade);
+  v.roughness = look.roughness;
+  v.userData.shade = look.shade;
+  variantCache.set(key, v);
+  variants.set(baseKey, [...variantsOf(baseKey), v]);
+  return v;
+}
+
+/** is this edge banded (a band id or a thickness) */
+const banded = (e: { bandId: string | null; thicknessMm: number | null } | undefined) =>
+  !!e && (e.bandId !== null || (e.thicknessMm ?? 0) > 0);
+
+export function boardMaterials(
+  id: string,
+  edges: Partial<
+    Record<
+      'front' | 'back' | 'left' | 'right',
+      { bandId: string | null; thicknessMm: number | null }
+    >
+  >,
+): MeshStandardMaterial[] {
+  const face = materialFor(id);
+  const edge = (e: keyof typeof edges) => variant(id, banded(edges[e]) ? 'band' : 'raw');
+  return [edge('right'), edge('left'), face, face, edge('front'), edge('back')];
 }
 
 /**
