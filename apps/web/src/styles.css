@@ -2069,6 +2069,13 @@ button.model-card {
   pointer-events: none;
 }
 
+/* ADR-042: on a phone it would cover the raised desk; the step's text says the same */
+@media (max-width: 768px) {
+  .mech-legend.lift-legend {
+    display: none;
+  }
+}
+
 .mech-legend li {
   display: flex;
   align-items: center;

@@ -20,12 +20,15 @@ export function priceLine(lead: Pick<LeadRecord, 'price' | 'priceList' | 'quanti
 
 /** what was ordered: size, colours, interior, doors (the sales message and the workshop's) */
 function productLines(lead: LeadRecord): string[] {
-  const [w, h, d] = lead.sizeMm.split(' × ').map((x) => Math.round(Number(x) / 10));
-  const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} × ${h} × ${d} sm` : '';
+  // width × depth × height; the electric desk: its top's length × width (ADR-042)
+  const cm = lead.sizeMm.split(' × ').map((x) => Math.round(Number(x) / 10));
+  const sizeCm =
+    cm.length >= 2 && cm.every((x) => Number.isFinite(x)) ? `${cm.join(' × ')} sm` : '';
   // ADR-025: a collection model ('modest-desk', …) has one decor: its board
   const collection = !['', 'wardrobe', 'pedestal', 'desk'].includes(lead.templateId);
   const [main, second] = collection
-    ? ['Rang', '']
+    ? // ADR-042: only the electric desk has a second colour, its steel frame's
+      ['Rang', 'Karkas']
     : lead.templateId === 'desk'
       ? ['Stoleshnitsa', 'Oyoq']
       : lead.templateId === 'pedestal'

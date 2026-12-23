@@ -171,11 +171,12 @@ export const uz = {
   'interior.details.rail': "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   'interior.details.drawer': 'Tortma {y} mm: old {fw} × {fh}, quti {bw} × {bh} × {bd} mm',
 
-  'decor.white': 'Oq',
-  'decor.lightGrey': 'Och kulrang',
-  'decor.beige': 'Bej',
-  'decor.oakLight': 'Och eman',
-  'decor.anthracite': 'Antratsit',
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  'decor.white': 'Белый',
+  'decor.lightGrey': 'Светло-серый',
+  'decor.beige': 'Бежевый',
+  'decor.oakLight': 'Светлый дуб',
+  'decor.anthracite': 'Антрацит',
   // decor names are Dafna catalog names: NOT translated (same as ru)
   'decor.whiteShagreen': 'Белый шагрень',
   'decor.whiteMoisture': 'Белый влагостойкий',
@@ -184,6 +185,7 @@ export const uz = {
   'decor.cashmereGrey': 'Кашемир серый',
   'decor.silkGrey': 'Шёлк серый',
   'decor.stoneGrey': 'Серый камень',
+  'decor.stoneConcreteGrey': 'Бетон серый',
   'decor.arcticGrey': 'Арктика серый',
   'decor.silverMatt': 'Серебристый матовый',
   'decor.aluminium': 'Алюминий',
@@ -372,6 +374,13 @@ export const uz = {
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
     "Bu modelning mexanizmlari — zavod chizmasidagidek. 3D'da sariq rangda; «Yopilishini ko'rish» — qanday yopilishini ko'rasiz.",
+  // ADR-042: the electric height-adjustable desk
+  'hw.hint.lift': "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
+  'hw.lift.title': "Ko'tarish mexanizmi",
+  'hw.lift.name': 'Elektr karkas, 2 oyoqli',
+  'hw.lift.range': 'Balandligi {min}–{max} sm',
+  'hw.legend.lift': 'Motor, vint va boshqaruv bloki',
+  'summary.lift': 'Balandligi sozlanadi',
   'hw.bazis.hinge': 'Eshik petlyalari',
   'hw.bazis.slide': "Tortma yo'naltiruvchilari",
   'hw.bazis.count.hinge': '{count} ta',
@@ -428,6 +437,8 @@ export const uz = {
   'price.markup': 'Foyda',
   'price.assembly': "Yig'ish",
   'price.missing': "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  'price.ask': 'Narxni menejer aytadi',
   // D-8: office pedestal + desk
   'c.heightSit': "o'tirib ishlash",
   'c.heightStand': 'turib ishlash',
@@ -481,6 +492,11 @@ export const uz = {
   'start.sizes.one': "{count} xil o'lcham",
   'start.sizes.few': "{count} xil o'lcham",
   'start.sizes.many': "{count} xil o'lcham",
+  // ADR-042: the electric desk - the customer sizes its top
+  'step.size.title.top': "Stoleshnitsa o'lchamini tanlang",
+  'step.size.hint.top': "Uzunligi va eni. Balandligi pultdan {min}–{max} sm oralig'ida o'zgaradi.",
+  'param.top.width': 'Uzunligi',
+  'param.top.depth': 'Eni',
   'step.size.title.bazis': "O'lchamni tanlang",
   'step.size.hint.bazis': "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   'c.hint.post': "O'rtada ajratuvchi ustun bo'ladi",
@@ -577,13 +593,18 @@ export const uz = {
   'decor.oakSonomaLight': 'Дуб сонома светлый',
   'decor.oakSonoma': 'Дуб Сонома',
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  'decor.kashemir': 'Kashemir',
+  'decor.kashemir': 'Кашемир',
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  'decor.whiteUfa': 'Oq silliq',
-  'decor.smokyGreen': 'Tutunsimon yashil',
+  'decor.whiteUfa': 'Белый гладкий',
+  'decor.smokyGreen': 'Дымчатый зелёный',
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',
+  'decor.metalGrey': 'Металл серый',
+  'decor.whiteCraftOak': 'Дуб белый',
+  'decor.greyCraftOak': 'Дуб серый',
+  'decor.tobaccoCraftOak': 'Дуб табачный',
+  'decor.vintageMarineWood': 'Морское дерево винтаж',
 } as const;
 
 export type MessageKey = keyof typeof uz;

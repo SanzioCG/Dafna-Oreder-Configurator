@@ -1,7 +1,7 @@
 import { allMaterials, getMaterial, priceListDemo, type PriceList } from '@dafna/engine';
 import { uz } from '../src/i18n/uz';
 import { checkVersion, versionOf, type Versioned } from './conflict';
-import type { PriceStore } from './prices';
+import { parseHeld, type PriceStore } from './prices';
 import { serviceAccountJwt, type ServiceAccount } from './sheets';
 import {
   TAB_FORMAT_KEY,
@@ -26,6 +26,8 @@ export const PRICE_HEADER = [
   'Varaq uzunligi (mm) / hisob turi',
   'Varaq eni (mm) / mahsulotlar',
   'ERP kodi',
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  '1C kaliti',
 ];
 
 type Row = (string | number)[];
@@ -64,17 +66,17 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
     '',
     '',
   ]);
-  const erp = (id: string) => list.erpCodes?.[id] ?? '';
+  const erp = (id: string) => [list.erpCodes?.[id] ?? '', list.erpKeys?.[id] ?? ''];
   for (const [type, v] of Object.entries(list.assembly ?? {}))
     rows.push(['yigish', type, "Yig'ish, 1 dona mahsulot", v, '', '', '']);
   for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(['list', id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+    rows.push(['list', id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
-    rows.push(['furnitura', id, id, v, '', '', erp(id)]);
+    rows.push(['furnitura', id, id, v, '', '', ...erp(id)]);
   // a 1C code of an item without a price row yet
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+  for (const id of Object.keys(list.erpCodes ?? {}))
     if (!list.boardSheets?.[id] && list.hardware[id] === undefined)
-      rows.push(['erp_kod', id, id, '', '', '', code]);
+      rows.push(['erp_kod', id, id, '', '', '', ...erp(id)]);
   for (const sv of list.services ?? [])
     rows.push(['xizmat', sv.id, sv.name, sv.price, sv.basis, sv.products.join(','), '']);
   // D-32: the group of a 1C kind (material / hardware / other) in the value column
@@ -89,9 +91,25 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
       "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
       s.at,
       s.updated,
-      [s.notFound.join(','), s.noPrice.join(','), s.currency.join(',')].join(';'),
+      [
+        s.notFound.join(','),
+        s.noPrice.join(','),
+        s.currency.join(','),
+        (s.ambiguous ?? []).join(','),
+      ].join(';'),
       '',
     ]);
+    // ADR-045: the 1C prices that wait for the manager: id, new price, our price, sheet size
+    for (const h of s.held ?? [])
+      rows.push([
+        '1c_kutmoqda',
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : '',
+        '',
+      ]);
   }
   return rows;
 }
@@ -112,12 +130,14 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
     hardware: { ...priceListDemo.hardware },
     services: [],
     erpCodes: {},
+    erpKeys: {},
     erpKindGroups: {},
   };
   const BASES = ['m2', 'edge_m', 'product', 'pct', 'manual_m'] as const;
   for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
     if (code && erpCode) list.erpCodes![String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys![String(code)] = String(erpKey);
     const v = num(value);
     const id = String(code ?? '');
     switch (type) {
@@ -170,9 +190,20 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
           });
         break;
       }
+      case '1c_kutmoqda': {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ''));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...(size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}),
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
       case '1c_avto': {
         const ids = (s: string | undefined) => (s ? s.split(',').filter(Boolean) : []);
-        const [notFound, noPrice, currency] = String(wid ?? '').split(';');
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? '').split(';');
         if (value)
           list.erpSync = {
             at: String(value),
@@ -180,6 +211,7 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
             notFound: ids(notFound),
             noPrice: ids(noPrice),
             currency: ids(currency),
+            ...(ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {}),
             ...(id === 'xato' ? { failed: true } : {}),
           };
         break;
@@ -374,7 +406,7 @@ export class GoogleSheetsPriceStore implements PriceStore {
   private readonly tab: SheetTab;
   constructor(config: PriceSheetConfig) {
     this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140],
+      widths: [110, 170, 280, 120, 100, 160, 140, 260],
     });
   }
   async load() {

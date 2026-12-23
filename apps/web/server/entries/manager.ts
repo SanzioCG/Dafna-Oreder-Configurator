@@ -20,12 +20,13 @@ function handle(request: Request): Promise<Response> {
   }
   if (!deps) {
     const { store, prices } = pricesFromEnv(process.env);
-    // 30 requests per IP per 10 minutes
+    // 200 requests per IP per 10 minutes: every open page of the office (one IP) asks once a
+    // minute whether a colleague saved something
     deps = {
       store,
       prices,
       auth: authOfEnv(process.env),
-      limiter: new RateLimiter(30, 10 * 60 * 1000),
+      limiter: new RateLimiter(200, 10 * 60 * 1000),
       now: () => new Date(),
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,

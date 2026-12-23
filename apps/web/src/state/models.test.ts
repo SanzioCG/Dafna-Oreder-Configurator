@@ -30,7 +30,7 @@ describe("ADR-025 M-2: what the site sells - the collections' models per product
         'cyber-combined',
       ],
       ['modest-pedestal-3', 'modest-pedestal-2'],
-      ['modest-desk', 'modest-workdesk-1', 'modest-workdesk-2'],
+      ['modest-desk', 'modest-workdesk-1', 'modest-workdesk-2', 'tinario-desk-1'],
     ]);
     for (const p of PRODUCTS)
       for (const m of modelsOf(p)) {

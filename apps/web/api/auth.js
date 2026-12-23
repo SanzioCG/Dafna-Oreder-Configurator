@@ -58655,339 +58655,6 @@ function checkVersion(tab, current, expected) {
   if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
 }
 
-// server/sheets.ts
-import { createSign } from "node:crypto";
-
-// server/columns.ts
-var COLUMNS = [
-  { key: "id", header: "ID" },
-  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
-  { key: "status", header: "Holat" },
-  { key: "firstName", header: "Ism" },
-  { key: "lastName", header: "Familiya" },
-  { key: "phone", header: "Telefon" },
-  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
-  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
-  { key: "corpus", header: "Korpus" },
-  { key: "door", header: "Eshik" },
-  { key: "sections", header: "Qismlar + ichki" },
-  { key: "doors", header: "Eshiklar" },
-  { key: "kiosk", header: "Filial/Kiosk" },
-  { key: "lang", header: "Til" },
-  { key: "telegram", header: "Telegram holati" },
-  { key: "managerNote", header: "Menejer izohi" },
-  { key: "paramsJson", header: "params JSON" },
-  { key: "schemaVersion", header: "schemaVersion" },
-  { key: "templateVersion", header: "templateVersion" },
-  { key: "engineVersion", header: "engineVersion" },
-  { key: "idempotencyKey", header: "idempotencyKey" },
-  { key: "telegramAttempts", header: "Telegram urinishlar" },
-  // D-8 (appended: existing sheets keep their columns)
-  { key: "product", header: "Mahsulot" },
-  { key: "templateId", header: "templateId" },
-  // D-25: several products in one order (appended: existing sheets keep their columns)
-  { key: "orderId", header: "Buyurtma" },
-  { key: "orderItem", header: "Buyurtmada" },
-  { key: "quantity", header: "Soni" },
-  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
-  { key: "manager", header: "Menejer" },
-  // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" },
-  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
-  { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" },
-  // ADR-026 update: the office's change of the product, and the application as sent (appended)
-  { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
-];
-var HEADERS = COLUMNS.map((c) => c.header);
-var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
-var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
-function columnLetter(index) {
-  if (!Number.isInteger(index) || index < 0 || index > 701)
-    throw new Error(`column index out of range: ${index}`);
-  const last = String.fromCharCode(65 + index % 26);
-  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
-}
-var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
-
-// server/sheetFormat.ts
-var HEADER_BG = "#191d24";
-function hex(h) {
-  const n = parseInt(h.replace("#", ""), 16);
-  return { red: (n >> 16 & 255) / 255, green: (n >> 8 & 255) / 255, blue: (n & 255) / 255 };
-}
-var TAB_FORMAT_VERSION = "1";
-var TAB_FORMAT_KEY = "dafna.tabFormat";
-var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
-function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
-  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
-  return [
-    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
-    ...existing.protectedRangeIds.map((protectedRangeId) => ({
-      deleteProtectedRange: { protectedRangeId }
-    })),
-    ...existing.metadataIds.map((metadataId) => ({
-      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
-    })),
-    {
-      updateSheetProperties: {
-        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
-        fields: "gridProperties.frozenRowCount"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
-        cell: {
-          userEnteredFormat: {
-            backgroundColor: hex(HEADER_BG),
-            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
-            verticalAlignment: "MIDDLE",
-            wrapStrategy: "WRAP",
-            padding: { top: 6, bottom: 6, left: 6, right: 6 }
-          }
-        },
-        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
-      }
-    },
-    {
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
-        properties: { pixelSize: 36 },
-        fields: "pixelSize"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 1 },
-        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
-        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
-      }
-    },
-    ...(look.widths ?? []).map((pixelSize, i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { pixelSize },
-        fields: "pixelSize"
-      }
-    })),
-    ...(look.hidden ?? []).map((i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { hiddenByUser: true },
-        fields: "hiddenByUser"
-      }
-    })),
-    {
-      addBanding: {
-        bandedRange: {
-          range: { ...all, startRowIndex: 1 },
-          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
-        }
-      }
-    },
-    {
-      addProtectedRange: {
-        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
-      }
-    },
-    {
-      createDeveloperMetadata: {
-        developerMetadata: {
-          metadataKey: TAB_FORMAT_KEY,
-          metadataValue: TAB_FORMAT_VERSION,
-          location: { sheetId },
-          visibility: "DOCUMENT"
-        }
-      }
-    }
-  ];
-}
-
-// server/sheets.ts
-var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
-var TOKEN_URL = "https://oauth2.googleapis.com/token";
-var STUCK_PENDING_MS = 2 * 60 * 1e3;
-function parseServiceAccount(raw) {
-  if (!raw) return null;
-  try {
-    const v = JSON.parse(raw);
-    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
-    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
-  } catch {
-    return null;
-  }
-}
-var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-function serviceAccountJwt(sa, nowSec) {
-  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64url(
-    JSON.stringify({
-      iss: sa.client_email,
-      scope: SCOPE,
-      aud: TOKEN_URL,
-      iat: nowSec,
-      exp: nowSec + 3600
-    })
-  );
-  const signer = createSign("RSA-SHA256");
-  signer.update(`${header}.${claims}`);
-  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
-}
-
-// server/priceSheet.ts
-var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
-var API = "https://sheets.googleapis.com/v4/spreadsheets";
-var SheetTab = class {
-  constructor(config, title, look) {
-    this.config = config;
-    this.title = title;
-    this.look = look;
-    this.fetchImpl = config.fetch ?? fetch;
-    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
-  }
-  config;
-  title;
-  look;
-  fetchImpl;
-  now;
-  token = null;
-  tabReady = false;
-  formatChecked = false;
-  async accessToken() {
-    const nowSec = Math.floor(this.now().getTime() / 1e3);
-    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
-    const res = await this.fetchImpl(TOKEN_URL2, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: serviceAccountJwt(this.config.account, nowSec)
-      }),
-      signal: AbortSignal.timeout(8e3)
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
-    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
-    return data.access_token;
-  }
-  async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
-      method: init.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${await this.accessToken()}`,
-        "content-type": "application/json"
-      },
-      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(8e3)
-    });
-    if (!res.ok)
-      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
-    return await res.json();
-  }
-  /** creates the tab on the first use (reading a missing tab is a 400) */
-  async ensureTab() {
-    if (this.tabReady) return;
-    const meta = await this.api(
-      "?fields=sheets(properties(title))"
-    );
-    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
-      });
-    }
-    this.tabReady = true;
-  }
-  range(a1) {
-    return encodeURIComponent(`${this.title}!${a1}`);
-  }
-  async read(a1 = "A1:Z") {
-    await this.ensureTab();
-    const data = await this.api(`/values/${this.range(a1)}`);
-    return data.values ?? [];
-  }
-  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
-  async readVersioned() {
-    const rows = await this.read();
-    return { value: rows, version: versionOf(rows) };
-  }
-  /**
-   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
-   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
-   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
-   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
-   * holds what the caller read (someone saved in between).
-   */
-  async write(rows, expectVersion) {
-    await this.ensureTab();
-    const old = await this.read();
-    checkVersion(this.title, versionOf(old), expectVersion);
-    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
-    const height = Math.max(rows.length, old.length);
-    const grid = Array.from({ length: height }, (_, i) => {
-      const row = rows[i] ?? [];
-      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
-    });
-    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
-      method: "PUT",
-      body: { values: grid }
-    });
-    await this.ensureFormat(rows[0]?.length ?? 1);
-  }
-  /**
-   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
-   * ("Statistika"). Never rewrites what is there.
-   */
-  async append(rows) {
-    await this.ensureTab();
-    await this.api(
-      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-      { method: "POST", body: { values: rows } }
-    );
-  }
-  /**
-   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
-   * swallowed - the data is already written.
-   */
-  async ensureFormat(columnCount) {
-    if (!this.look || this.formatChecked) return;
-    try {
-      const meta = await this.api(
-        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
-      );
-      const own = meta.sheets?.find((s) => s.properties.title === this.title);
-      if (!own) return;
-      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
-      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
-        this.formatChecked = true;
-        return;
-      }
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: {
-          requests: tabFormatRequests(
-            own.properties.sheetId,
-            columnCount,
-            {
-              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
-              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
-              metadataIds: marks.map((m) => m.metadataId)
-            },
-            this.look
-          )
-        }
-      });
-      this.formatChecked = true;
-    } catch {
-    }
-  }
-};
-
 // server/rateLimit.ts
 var RateLimiter = class {
   constructor(limit, windowMs, now = Date.now) {
@@ -59423,6 +59090,339 @@ var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
+
+// server/sheets.ts
+import { createSign } from "node:crypto";
+
+// server/columns.ts
+var COLUMNS = [
+  { key: "id", header: "ID" },
+  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
+  { key: "status", header: "Holat" },
+  { key: "firstName", header: "Ism" },
+  { key: "lastName", header: "Familiya" },
+  { key: "phone", header: "Telefon" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
+  { key: "corpus", header: "Korpus" },
+  { key: "door", header: "Eshik" },
+  { key: "sections", header: "Qismlar + ichki" },
+  { key: "doors", header: "Eshiklar" },
+  { key: "kiosk", header: "Filial/Kiosk" },
+  { key: "lang", header: "Til" },
+  { key: "telegram", header: "Telegram holati" },
+  { key: "managerNote", header: "Menejer izohi" },
+  { key: "paramsJson", header: "params JSON" },
+  { key: "schemaVersion", header: "schemaVersion" },
+  { key: "templateVersion", header: "templateVersion" },
+  { key: "engineVersion", header: "engineVersion" },
+  { key: "idempotencyKey", header: "idempotencyKey" },
+  { key: "telegramAttempts", header: "Telegram urinishlar" },
+  // D-8 (appended: existing sheets keep their columns)
+  { key: "product", header: "Mahsulot" },
+  { key: "templateId", header: "templateId" },
+  // D-25: several products in one order (appended: existing sheets keep their columns)
+  { key: "orderId", header: "Buyurtma" },
+  { key: "orderItem", header: "Buyurtmada" },
+  { key: "quantity", header: "Soni" },
+  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
+  { key: "manager", header: "Menejer" },
+  // D-54: who the application is given to (an operator's login; appended)
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
+];
+var HEADERS = COLUMNS.map((c) => c.header);
+var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
+var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
+function columnLetter(index) {
+  if (!Number.isInteger(index) || index < 0 || index > 701)
+    throw new Error(`column index out of range: ${index}`);
+  const last = String.fromCharCode(65 + index % 26);
+  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
+}
+var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/sheetFormat.ts
+var HEADER_BG = "#191d24";
+function hex(h) {
+  const n = parseInt(h.replace("#", ""), 16);
+  return { red: (n >> 16 & 255) / 255, green: (n >> 8 & 255) / 255, blue: (n & 255) / 255 };
+}
+var TAB_FORMAT_VERSION = "1";
+var TAB_FORMAT_KEY = "dafna.tabFormat";
+var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
+function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
+  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
+  return [
+    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
+    ...existing.protectedRangeIds.map((protectedRangeId) => ({
+      deleteProtectedRange: { protectedRangeId }
+    })),
+    ...existing.metadataIds.map((metadataId) => ({
+      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
+    })),
+    {
+      updateSheetProperties: {
+        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
+        fields: "gridProperties.frozenRowCount"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
+        cell: {
+          userEnteredFormat: {
+            backgroundColor: hex(HEADER_BG),
+            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
+            verticalAlignment: "MIDDLE",
+            wrapStrategy: "WRAP",
+            padding: { top: 6, bottom: 6, left: 6, right: 6 }
+          }
+        },
+        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
+      }
+    },
+    {
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
+        properties: { pixelSize: 36 },
+        fields: "pixelSize"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 1 },
+        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
+        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
+      }
+    },
+    ...(look.widths ?? []).map((pixelSize, i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { pixelSize },
+        fields: "pixelSize"
+      }
+    })),
+    ...(look.hidden ?? []).map((i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { hiddenByUser: true },
+        fields: "hiddenByUser"
+      }
+    })),
+    {
+      addBanding: {
+        bandedRange: {
+          range: { ...all, startRowIndex: 1 },
+          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
+        }
+      }
+    },
+    {
+      addProtectedRange: {
+        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
+      }
+    },
+    {
+      createDeveloperMetadata: {
+        developerMetadata: {
+          metadataKey: TAB_FORMAT_KEY,
+          metadataValue: TAB_FORMAT_VERSION,
+          location: { sheetId },
+          visibility: "DOCUMENT"
+        }
+      }
+    }
+  ];
+}
+
+// server/sheets.ts
+var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+var TOKEN_URL = "https://oauth2.googleapis.com/token";
+var STUCK_PENDING_MS = 2 * 60 * 1e3;
+function parseServiceAccount(raw) {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
+    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
+  } catch {
+    return null;
+  }
+}
+var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+function serviceAccountJwt(sa, nowSec) {
+  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = b64url(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: SCOPE,
+      aud: TOKEN_URL,
+      iat: nowSec,
+      exp: nowSec + 3600
+    })
+  );
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${header}.${claims}`);
+  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
+}
+
+// server/priceSheet.ts
+var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
+var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var SheetTab = class {
+  constructor(config, title, look) {
+    this.config = config;
+    this.title = title;
+    this.look = look;
+    this.fetchImpl = config.fetch ?? fetch;
+    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
+  }
+  config;
+  title;
+  look;
+  fetchImpl;
+  now;
+  token = null;
+  tabReady = false;
+  formatChecked = false;
+  async accessToken() {
+    const nowSec = Math.floor(this.now().getTime() / 1e3);
+    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
+    const res = await this.fetchImpl(TOKEN_URL2, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: serviceAccountJwt(this.config.account, nowSec)
+      }),
+      signal: AbortSignal.timeout(8e3)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
+    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
+    return data.access_token;
+  }
+  async api(path, init = {}) {
+    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        authorization: `Bearer ${await this.accessToken()}`,
+        "content-type": "application/json"
+      },
+      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
+      signal: AbortSignal.timeout(8e3)
+    });
+    if (!res.ok)
+      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
+    return await res.json();
+  }
+  /** creates the tab on the first use (reading a missing tab is a 400) */
+  async ensureTab() {
+    if (this.tabReady) return;
+    const meta = await this.api(
+      "?fields=sheets(properties(title))"
+    );
+    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
+      });
+    }
+    this.tabReady = true;
+  }
+  range(a1) {
+    return encodeURIComponent(`${this.title}!${a1}`);
+  }
+  async read(a1 = "A1:Z") {
+    await this.ensureTab();
+    const data = await this.api(`/values/${this.range(a1)}`);
+    return data.values ?? [];
+  }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
+  /**
+   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
+   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
+   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
+   */
+  async write(rows, expectVersion) {
+    await this.ensureTab();
+    const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const height = Math.max(rows.length, old.length);
+    const grid = Array.from({ length: height }, (_, i) => {
+      const row = rows[i] ?? [];
+      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
+    });
+    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: { values: grid }
+    });
+    await this.ensureFormat(rows[0]?.length ?? 1);
+  }
+  /**
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ("Statistika"). Never rewrites what is there.
+   */
+  async append(rows) {
+    await this.ensureTab();
+    await this.api(
+      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: "POST", body: { values: rows } }
+    );
+  }
+  /**
+   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
+   * swallowed - the data is already written.
+   */
+  async ensureFormat(columnCount) {
+    if (!this.look || this.formatChecked) return;
+    try {
+      const meta = await this.api(
+        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
+      );
+      const own = meta.sheets?.find((s) => s.properties.title === this.title);
+      if (!own) return;
+      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
+      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
+        this.formatChecked = true;
+        return;
+      }
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: {
+          requests: tabFormatRequests(
+            own.properties.sheetId,
+            columnCount,
+            {
+              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
+              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
+              metadataIds: marks.map((m) => m.metadataId)
+            },
+            this.look
+          )
+        }
+      });
+      this.formatChecked = true;
+    } catch {
+    }
+  }
+};
 
 // server/config.ts
 var MIN_SECRET_LENGTH = 32;

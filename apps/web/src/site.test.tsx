@@ -123,7 +123,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(specs).toEqual([
       [uz['summary.model'], 'Garderob MODEST'],
       [uz['summary.size'], '50 × 40 × 183 sm'],
-      [uz['param.decor'], 'Kashemir'],
+      [uz['param.decor'], 'Кашемир'],
       // founder 2026-12-05: what the compartment holds
       [uz['step.interior'], uz['option.interior.long_hang']],
       // founder 2026-12-05 (Figma B4): and the hanger (40 cm deep: the pull-out 350 mm)
@@ -283,6 +283,8 @@ describe('self-test 2026-12-11: the 3D behind a models list is that product', ()
     fireEvent.click(document.querySelector('[data-product="desk"]') as HTMLElement);
     expect(app().getAttribute('data-start')).toBe('models');
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
+    // ADR-042: two desk collections - a row each
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     fireEvent.click(screen.getByRole('button', { name: `Stol MODEST: ${uz['start.choose']}` }));
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
   });

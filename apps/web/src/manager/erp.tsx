@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type FormEvent } from 'react';
+import type { BoardType } from './boardType';
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import type { ErpPrice } from './erpApply';
 
@@ -21,9 +22,11 @@ export interface ErpItem {
 
 /** D-32: what a search looks for: materials or hardware (hinges / slides only) */
 export type KindGroup = 'material' | 'hardware' | 'other';
+
 export interface SearchScope {
   group?: 'material' | 'hardware';
-  sub?: 'hinge' | 'slide';
+  /** a board's search shows boards of its type only (no films, edge bands, work tops) */
+  sub?: 'hinge' | 'slide' | 'edge' | BoardType;
 }
 export type { ErpPrice } from './erpApply';
 
@@ -157,6 +160,10 @@ const SCOPE_LABEL: Record<string, string> = {
   hardware: 'furnitura',
   hinge: 'petlyalar',
   slide: "yo'naltiruvchilar",
+  edge: 'kromkalar',
+  ldsp: 'ЛДСП plitalar',
+  mdf: 'МДФ plitalar',
+  hdf: 'ХДФ plitalar',
 };
 
 /** "1C kodi" field with a "1C dan topish" button (a search over 1C's items) */
@@ -166,13 +173,17 @@ export function ErpCodeInput({
   testId,
   label,
   scope,
+  suggest,
 }: {
   value: string;
-  onChange: (article: string) => void;
+  /** ADR-045: `key` = the exact 1C item picked; none when the article was typed */
+  onChange: (article: string, key?: string) => void;
   testId?: string;
   label?: string;
   /** D-32: the search looks only here (the Materials page: materials, …) */
   scope?: SearchScope;
+  /** ADR-045: searched by itself on opening, one after another until 1C has something */
+  suggest?: string[];
 }) {
   const api = useContext(ErpContext);
   const [open, setOpen] = useState(false);
@@ -201,8 +212,9 @@ export function ErpCodeInput({
         <ErpPicker
           api={api}
           scope={scope}
-          onPick={(a) => {
-            onChange(a);
+          suggest={suggest}
+          onPick={(a, key) => {
+            onChange(a, key);
             setOpen(false);
           }}
           onClose={() => setOpen(false)}
@@ -212,31 +224,52 @@ export function ErpCodeInput({
   );
 }
 
-function ErpPicker({
+export function ErpPicker({
   api,
   scope,
+  suggest = [],
   onPick,
   onClose,
 }: {
   api: ErpApi;
   scope?: SearchScope;
-  onPick: (article: string) => void;
+  suggest?: string[];
+  onPick: (article: string, key: string, item: ErpItem) => void;
   onClose: () => void;
 }) {
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(suggest[0] ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<ErpItem[] | null>(null);
-  const find = async (e: FormEvent) => {
-    e.preventDefault();
-    if (q.trim().length < 2) return;
+  /** a search started later wins over the answer of an earlier one */
+  const run = useRef(0);
+  const search = async (queries: string[]) => {
+    const mine = ++run.current;
     setBusy(true);
     setError(null);
-    const r = await api.search(q.trim(), scope);
+    for (const [i, query] of queries.entries()) {
+      if (i > 0) setQ(query);
+      const r = await api.search(query, scope);
+      if (mine !== run.current) return;
+      if (!r.ok) {
+        setBusy(false);
+        return setError(errText(r.code));
+      }
+      setItems(r.value);
+      if (r.value.length > 0) break;
+    }
     setBusy(false);
-    if (!r.ok) return setError(errText(r.code));
-    setItems(r.value);
   };
+  const find = (e: FormEvent) => {
+    e.preventDefault();
+    if (q.trim().length >= 2) void search([q.trim()]);
+  };
+  // ADR-045: the board's own code and name are searched at once, nothing to type
+  useEffect(() => {
+    if (suggest.length > 0) void search(suggest);
+    // on opening only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="mgr-modal" role="dialog" aria-label="1C dan topish" data-testid="erp-picker">
       <div className="mgr-card mgr-modal-card">
@@ -279,9 +312,9 @@ function ErpPicker({
               <li key={it.key}>
                 <button
                   type="button"
-                  disabled={!it.article}
-                  onClick={() => onPick(it.article)}
-                  data-testid={`erp-item-${it.article}`}
+                  // an item without an article is linked by its key; its name stands for the code
+                  onClick={() => onPick(it.article || it.name.slice(0, 60), it.key, it)}
+                  data-testid={`erp-item-${it.article || it.key}`}
                 >
                   <span>{it.name}</span>
                   <small>
@@ -300,7 +333,7 @@ function ErpPicker({
 }
 
 // D-30: the 1C prices into the price list - shared with the daily refresh (server/erpRefresh.ts)
-export { applyErpPrices, type ErpApplyResult } from './erpApply';
+export { acceptHeld, applyErpPrices, erpRefs, linkErp, type ErpApplyResult } from './erpApply';
 
 /** D-34: the eman.uz pictures of the shown 1C articles (loaded after the list) */
 export function usePictures(articles: string[]): Record<string, string | null> {

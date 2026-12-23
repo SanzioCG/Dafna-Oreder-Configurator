@@ -902,7 +902,7 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   const cm = (mm: unknown) => String(Math.round(Number(mm) / 10));
   const dims = template.bazis ? result.dimensions : null;
   const size = dims
-    ? `${cm(dims.widthMm)} × ${cm(dims.depthMm)} × ${cm(dims.heightMm)} ${T('sm')}`
+    ? `${cm(dims.widthMm)} × ${cm(dims.depthMm)}${template.bazis?.param?.lift ? '' : ` × ${cm(dims.heightMm)}`} ${T('sm')}`
     : `${cm(params.width)} × ${cm(params.depth)} × ${cm(params.height)} ${T('sm')}`;
 
   const steps = assemblySteps(template, params, result);

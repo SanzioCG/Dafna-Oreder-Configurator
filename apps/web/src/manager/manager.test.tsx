@@ -380,7 +380,7 @@ describe('D-19 manager price page', () => {
     await openCatalog();
     for (const id of ['ldsp_kashemir_5981_16', 'ldsp_kashemir_01901_16']) {
       const row = screen.getByTestId(`mgr-material-row-${id}`);
-      expect(row.textContent).toContain('Kashemir');
+      expect(row.textContent).toContain('Кашемир');
     }
     expect(screen.getByTestId('mgr-material-row-ldsp_kashemir_01901_16').textContent).toContain(
       'Кашемир 4.57 кв. УФА #01901',

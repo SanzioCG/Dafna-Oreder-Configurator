@@ -106,8 +106,8 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       const size = m.parameters.find((p) => p.key === 'size')!;
       expect(size.options).toEqual(m.bazis!.sizes.map((s) => s.id));
     }
-    // + CYBER's five (2026-12-21)
-    expect(Object.keys(BAZIS_ARCHIVE)).toHaveLength(14);
+    // + CYBER's five (2026-12-21) + the three electric desks (ADR-042)
+    expect(Object.keys(BAZIS_ARCHIVE)).toHaveLength(17);
   });
 
   it('every size keeps every part of its file (areas as summed from the Bazis dumps)', () => {
@@ -144,6 +144,11 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'egger_h3710_st12_16',
       'egger_u963_st9_16',
       'hdf_white_3',
+      // ADR-042: the electric desks' tops, 16 and (last) 19 mm
+      'kronospan_k001_16',
+      'kronospan_k002_16',
+      'kronospan_k004_16',
+      'kronospan_k015_16',
       'ldsp_kashemir_01901_16',
       'ldsp_kashemir_5981_16',
       'ldsp_oak_sonoma_16',
@@ -151,6 +156,10 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'ldsp_smoky_green_c521_16',
       'ldsp_white_16',
       'ldsp_white_ufa_0100_16',
+      'top_maple_champagne_19',
+      'top_oak_wotan_19',
+      'top_stone_grey_19',
+      'top_walnut_carini_19',
     ]);
   });
 

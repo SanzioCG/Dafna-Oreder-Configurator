@@ -58,6 +58,8 @@ export function materialFor(id: string, lengthMm = 1000, widthMm = 1000): MeshSt
     map.colorSpace = SRGBColorSpace;
     map.wrapS = RepeatWrapping;
     map.wrapT = RepeatWrapping;
+    // a desk top is seen at a low angle: keep the grain sharp
+    map.anisotropy = 8;
     map.repeat.set(lengthMm / tex.widthMm, widthMm / tex.heightMm);
     if (src.loaded) map.needsUpdate = true;
     src.users.push(map);

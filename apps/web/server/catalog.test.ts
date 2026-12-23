@@ -338,3 +338,25 @@ describe("founder 2026-12-01: a collection's lists in the catalogue", () => {
     });
   });
 });
+
+describe('ADR-045: a board taken from 1C straight into a collection', () => {
+  const key = '115514ae-80f4-4095-9117-42bae0a43d76';
+  const taken = { ...board, thicknessMm: 16, erpArticle: '5981 BS', erpKey: key, erpPrice: 329400 };
+
+  it('the collection gets the id the board is given; the link keeps the exact 1C item', () => {
+    const r = mergeCatalog(EMPTY_EXTENSION, {
+      materials: [taken],
+      collections: { MODEST: { decors: ['ldsp_white_16', `erp:${key}`] } },
+    });
+    if (!r.ok) throw new Error(r.field);
+    const id = r.ext.materials[0]!.id;
+    expect(r.ext.collections!.MODEST!.decors).toEqual(['ldsp_white_16', id]);
+    expect(r.links[0]).toMatchObject({ id, article: '5981 BS', key, price: 329400 });
+  });
+
+  it('a 1C key without its board is refused', () => {
+    expect(
+      mergeCatalog(EMPTY_EXTENSION, { collections: { MODEST: { decors: [`erp:${key}`] } } }),
+    ).toEqual({ ok: false, field: 'collections.MODEST.decors' });
+  });
+});

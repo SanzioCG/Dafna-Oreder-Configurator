@@ -34,6 +34,7 @@ import { hingesForDoor } from '@dafna/engine';
 import { DRAWER_SHOW_PULL, MECH_COLOR, type MechanismDemo, type MechanismView } from './mechanisms';
 import { MM, Scene } from './Scene';
 import type { SectionBox } from './SectionPicker';
+import { isLiftDesk, type LiftRange, type LiftShow } from './liftMotion';
 
 interface ViewerProps {
   view: ViewGeometry;
@@ -66,6 +67,10 @@ interface ViewerProps {
     demo: MechanismDemo | null;
     /** ADR-025: a collection model's hinges per leaf (its Bazis file) */
     hingesPerDoor?: number | null;
+    /** ADR-042: an electric desk's height range */
+    liftRange?: LiftRange | null;
+    /** no motion of its own in the presentation (prefers-reduced-motion) */
+    still?: boolean;
   };
 }
 
@@ -181,6 +186,28 @@ export function Viewer({
   const hasDoors = view.result.panels.some((p) => p.role === 'door');
   const hasDrawers = view.result.panels.some((p) => p.role === 'drawer_front');
   // D-10: the mechanisms step shows hinges / slides; the legend counts them like the BOM
+  // ADR-042 (founder 2026-12-23): in the presentation the electric desk goes up and down, one time,
+  // when the opening turn is over
+  const [director] = useState(() => new RevealDirector());
+  const liftSettle = useRef<(() => void) | null>(null);
+  const liftRange = mechanism?.liftRange ?? null;
+  const liftStill = mechanism?.still ?? false;
+  const liftShow = useMemo<LiftShow | null>(
+    () =>
+      presenting && liftRange && !liftStill
+        ? {
+            range: liftRange,
+            active: () => {
+              if (director.wasSkipped || (director.kind !== 'full' && director.kind !== 'short'))
+                return false;
+              const { phase } = director.sample();
+              return phase === 'lift' || phase === 'done';
+            },
+            settle: liftSettle,
+          }
+        : null,
+    [presenting, liftRange, liftStill, director],
+  );
   const mech = useMemo<MechanismView>(
     () => ({
       show: hardwareStep,
@@ -188,6 +215,7 @@ export function Viewer({
       slideBrand: mechanism?.slideBrand ?? 'strax',
       demo: mechanism?.demo ?? null,
       hingesPerDoor: mechanism?.hingesPerDoor ?? null,
+      liftShow,
     }),
     [
       hardwareStep,
@@ -195,6 +223,7 @@ export function Viewer({
       mechanism?.slideBrand,
       mechanism?.demo,
       mechanism?.hingesPerDoor,
+      liftShow,
     ],
   );
   const hingeTotal = view.result.panels
@@ -202,10 +231,17 @@ export function Viewer({
     .reduce((n, d) => n + (mech.hingesPerDoor ?? hingesForDoor(d)), 0);
   const slidePairs = view.result.panels.filter((p) => p.role === 'drawer_front').length;
 
+  // ADR-042: in the presentation the electric desk goes up and down - the camera keeps still,
+  // framed for its highest position
+  const frameH = liftShow ? Math.max(H, liftRange?.maxMm ?? H) : H;
+
   // World space is metres with the product centred on the origin, standing on the floor (y=0).
   const product = useMemo<FrameBox>(
-    () => ({ min: [(-W / 2) * MM, 0, (-D / 2) * MM], max: [(W / 2) * MM, H * MM, (D / 2) * MM] }),
-    [W, H, D],
+    () => ({
+      min: [(-W / 2) * MM, 0, (-D / 2) * MM],
+      max: [(W / 2) * MM, frameH * MM, (D / 2) * MM],
+    }),
+    [W, frameH, D],
   );
   const extent = useMemo<FrameBox>(
     () => ({
@@ -213,12 +249,12 @@ export function Viewer({
       // label margins shrink with small products (pedestal, D-8); a wardrobe keeps the full ones
       max: [
         (W / 2 + Math.min(DIMENSION_MARGIN.right, W * 0.25)) * MM,
-        (H + Math.min(DIMENSION_MARGIN.top, H * 0.2)) * MM,
+        (frameH + Math.min(DIMENSION_MARGIN.top, frameH * 0.2)) * MM,
         // D-10: pulled-out drawers stick out in front on the mechanisms step
         (D / 2 + (hardwareStep && hasDrawers ? DRAWER_SHOW_PULL * D : 0)) * MM,
       ],
     }),
-    [W, H, D, hardwareStep, hasDrawers],
+    [W, frameH, D, hardwareStep, hasDrawers],
   );
 
   const sections = view.result.sections;
@@ -324,12 +360,17 @@ export function Viewer({
 
   // presentation summary line: overall size + the product's decors (lead/summary)
   const presentSummaryLine = [
-    formatSize(engineSize.widthMm, engineSize.heightMm, engineSize.depthMm, units, unitLabel),
+    formatSize(
+      engineSize.widthMm,
+      isLiftDesk(view.result.panels) ? null : engineSize.heightMm,
+      engineSize.depthMm,
+      units,
+      unitLabel,
+    ),
     ...(summaryColors ? [summaryColors] : []),
   ].join(' · ');
 
   // ---- presentation reveal (driven in the render loop; React hears discrete events) ----
-  const [director] = useState(() => new RevealDirector());
   const [generation, setGeneration] = useState(0);
   const [revealUi, setRevealUi] = useState<RevealUi>(REVEAL_IDLE);
   const doorOverride = useRef<number | null>(null);
@@ -356,7 +397,11 @@ export function Viewer({
       return;
     }
     director.cancel();
-    director.start(presentation.kind, hasDoors && doorsOpen ? 1 : 0);
+    director.start(
+      presentation.kind,
+      hasDoors && doorsOpen ? 1 : 0,
+      isLiftDesk(view.result.panels) ? 'lift' : 'doors',
+    );
     setDoorsOpen(false); // the reveal ends with closed doors; they stay closed afterwards
     setGeneration((g) => g + 1);
     if (director.isRunning) {
@@ -435,6 +480,15 @@ export function Viewer({
               })}
             </li>
           )}
+        </ul>
+      )}
+
+      {hardwareStep && isLiftDesk(view.result.panels) && (
+        <ul className="mech-legend lift-legend" data-testid="mech-legend">
+          <li>
+            <span className="mech-dot" style={{ background: MECH_COLOR }} />
+            {t('hw.legend.lift')}
+          </li>
         </ul>
       )}
 

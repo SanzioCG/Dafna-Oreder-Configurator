@@ -92,13 +92,16 @@ export async function priceOfOrder(
   items: PricedItem[],
   prices: { get(): Promise<{ list: PriceList }> } | undefined,
   log: (event: string, detail?: Record<string, unknown>) => void,
-): Promise<{ lines: number[]; priceList: string } | null> {
+): Promise<{ lines: (number | null)[]; priceList: string } | null> {
   if (!prices || items.length === 0) return null;
   try {
     const { list } = await prices.get();
     const order = priceOrder(items, list);
     return {
-      lines: order.items.map((p, i) => p.total * items[i]!.quantity),
+      // ADR-045: a product without a sure price is saved without one, never with a wrong number
+      lines: order.items.map((p, i) =>
+        p.problems.length > 0 ? null : p.total * items[i]!.quantity,
+      ),
       priceList: order.priceListVersion,
     };
   } catch (e) {
@@ -112,7 +115,23 @@ export async function priceOfOrder(
  * (the collection model's "Joy" rows and "Rang"). Only a collection model (ADR-025) whose
  * template is still current: the parametric Lester models left the site.
  */
-export const EDITABLE_PARAMS = ['width', 'depth', 'height', 'shelves', 'drawers', 'decor'] as const;
+export const EDITABLE_PARAMS = [
+  'width',
+  'depth',
+  'height',
+  'shelves',
+  'drawers',
+  'decor',
+  'frameColor',
+] as const;
+
+/** the choices of one model; ADR-042: a lifting desk's height is no choice of the order */
+export const editableParams = (template: Template) =>
+  EDITABLE_PARAMS.filter(
+    (k) =>
+      template.parameters.some((p) => p.key === k) &&
+      !(k === 'height' && template.bazis?.param?.lift),
+  );
 
 /** the template an application is changed with (null = it cannot be changed here) */
 export function editableTemplate(lead: Pick<LeadRecord, 'templateId'>): Template | null {

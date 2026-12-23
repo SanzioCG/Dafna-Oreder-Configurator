@@ -60810,6 +60810,610 @@ var materials_v1_4_default = {
   ]
 };
 
+// ../../packages/engine/catalog/materials.v1_5.json
+var materials_v1_5_default = {
+  catalogVersion: "1.5.0",
+  materials: [
+    {
+      id: "ldsp_white_16",
+      kind: "ldsp",
+      decorName: "decor.whiteShagreen",
+      thicknessMm: 16,
+      colorHex: "#f4f4f1",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_white_moisture_16",
+      kind: "ldsp",
+      decorName: "decor.whiteMoisture",
+      thicknessMm: 16,
+      colorHex: "#f6f6f4",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_w1000_st9_18",
+      kind: "ldsp",
+      decorName: "decor.whitePremium",
+      code: "EGGER W1000 ST9",
+      thicknessMm: 18,
+      colorHex: "#f6f6f2",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u104_st9_16",
+      kind: "ldsp",
+      decorName: "decor.alabasterWhite",
+      code: "EGGER U104 ST9",
+      thicknessMm: 16,
+      colorHex: "#ebe6d3",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u702_st9_16",
+      kind: "ldsp",
+      decorName: "decor.cashmereGrey",
+      code: "EGGER U702 ST9",
+      thicknessMm: 16,
+      colorHex: "#ddd3c4",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u707_st9_16",
+      kind: "ldsp",
+      decorName: "decor.silkGrey",
+      code: "EGGER U707 ST9",
+      thicknessMm: 16,
+      colorHex: "#dcdcd7",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u727_st9_16",
+      kind: "ldsp",
+      decorName: "decor.stoneGrey",
+      code: "EGGER U727 ST9",
+      thicknessMm: 16,
+      colorHex: "#a69d91",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u788_st9_16",
+      kind: "ldsp",
+      decorName: "decor.arcticGrey",
+      code: "EGGER U788 ST9",
+      thicknessMm: 16,
+      colorHex: "#9b9c9d",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_f765_st20_16",
+      kind: "ldsp",
+      decorName: "decor.silverMatt",
+      code: "EGGER F765 ST20",
+      thicknessMm: 16,
+      colorHex: "#a7a9aa",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_aluminium_16",
+      kind: "ldsp",
+      decorName: "decor.aluminium",
+      thicknessMm: 16,
+      colorHex: "#c0c4c9",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u963_st9_16",
+      kind: "ldsp",
+      decorName: "decor.anthraciteGrey",
+      code: "EGGER U963 ST9",
+      thicknessMm: 16,
+      colorHex: "#3b3c3e",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u502_st9_16",
+      kind: "ldsp",
+      decorName: "decor.smokyBlue",
+      code: "EGGER U502 ST9",
+      thicknessMm: 16,
+      colorHex: "#566f87",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u665_st9_16",
+      kind: "ldsp",
+      decorName: "decor.stoneGreen",
+      code: "EGGER U665 ST9",
+      thicknessMm: 16,
+      colorHex: "#4e5d58",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_u335_st9_16",
+      kind: "ldsp",
+      decorName: "decor.redBrown",
+      code: "EGGER U335 ST9",
+      thicknessMm: 16,
+      colorHex: "#8a4a47",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_red_16",
+      kind: "ldsp",
+      decorName: "decor.red",
+      thicknessMm: 16,
+      colorHex: "#e8211f",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3860_st9_16",
+      kind: "ldsp",
+      decorName: "decor.mapleChampagne",
+      code: "EGGER H3860 ST9",
+      thicknessMm: 16,
+      colorHex: "#e4d6c4",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3730_st10_16",
+      kind: "ldsp",
+      decorName: "decor.hickoryNatural",
+      code: "EGGER H3730 ST10",
+      thicknessMm: 16,
+      colorHex: "#c69661",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_oak_wotan_16",
+      kind: "ldsp",
+      decorName: "decor.oakWotan",
+      thicknessMm: 16,
+      colorHex: "#b7874f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3710_st12_16",
+      kind: "ldsp",
+      decorName: "decor.walnutCarini",
+      code: "EGGER H3710 ST12",
+      thicknessMm: 16,
+      colorHex: "#7a5b44",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3133_st12_16",
+      kind: "ldsp",
+      decorName: "decor.oakDavosTruffle",
+      code: "EGGER H3133 ST12",
+      thicknessMm: 16,
+      colorHex: "#7d6453",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h2033_st10_16",
+      kind: "ldsp",
+      decorName: "decor.oakHantonDark",
+      code: "EGGER H2033 ST10",
+      thicknessMm: 16,
+      colorHex: "#6c4a33",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h1199_st12_16",
+      kind: "ldsp",
+      decorName: "decor.oakThermo",
+      code: "EGGER H1199 ST12",
+      thicknessMm: 16,
+      colorHex: "#3b2d27",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "lmdf_egger_h1367_st40_16",
+      kind: "mdf",
+      decorName: "decor.oakCasellaLight",
+      code: "EGGER H1367 ST40",
+      thicknessMm: 16,
+      colorHex: "#d3ae83",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "lmdf_egger_h1385_st40_16",
+      kind: "mdf",
+      decorName: "decor.oakCasellaNatural",
+      code: "EGGER H1385 ST40",
+      thicknessMm: 16,
+      colorHex: "#c49a6b",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "lmdf_egger_h1344_st32_16_7",
+      kind: "mdf",
+      decorName: "decor.oakShermanCognac",
+      code: "EGGER H1344 ST32",
+      thicknessMm: 16.7,
+      colorHex: "#8c5a34",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "lmdf_egger_h3325_st28_16_7",
+      kind: "mdf",
+      decorName: "decor.oakGladstoneTobacco",
+      code: "EGGER H3325 ST28",
+      thicknessMm: 16.7,
+      colorHex: "#5c4b3f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet. LMDF: doors only."
+    },
+    {
+      id: "ldsp_white_22",
+      kind: "ldsp",
+      decorName: "decor.white22",
+      thicknessMm: 22,
+      colorHex: "#f4f4f1",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list board (2026-11), table tops. Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "ldsp_oak_sonoma_light_22",
+      kind: "ldsp",
+      decorName: "decor.oakSonomaLight",
+      thicknessMm: 22,
+      colorHex: "#d3b690",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list board (2026-11), table tops. Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "egger_h3700_st10_25",
+      kind: "ldsp",
+      decorName: "decor.walnutPacific",
+      code: "EGGER H3700 ST10",
+      thicknessMm: 25,
+      colorHex: "#8a6243",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Dafna price-list board (2026-11), table tops. Colour sampled from the catalog swatch; no texture yet."
+    },
+    {
+      id: "metal_black",
+      kind: "metal",
+      decorName: "decor.metalBlack",
+      thicknessMm: 2,
+      colorHex: "#26272a",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Powder-coated steel frame (desk legs). Purchased part, not cut from board. Finish unconfirmed."
+    },
+    {
+      id: "metal_white",
+      kind: "metal",
+      decorName: "decor.metalWhite",
+      thicknessMm: 2,
+      colorHex: "#ececea",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Powder-coated steel frame (desk legs). Purchased part, not cut from board. Finish unconfirmed."
+    },
+    {
+      id: "hdf_white_3",
+      kind: "hdf",
+      decorName: "decor.white",
+      thicknessMm: 3,
+      colorHex: "#f3f2ee",
+      textureUrl: null,
+      customerVisible: false,
+      unconfirmed: true,
+      note: "Assumed back panel material (HDF 3 mm, white). Unchanged from catalog 0.1.0."
+    },
+    {
+      id: "ldsp_kashemir_5981_16",
+      kind: "ldsp",
+      decorName: "decor.kashemir",
+      code: "\u041A\u0440\u043E\u043D\u043E\u0448\u043F\u0430\u043D 4,57 \u041A\u0430\u0448\u0435\u043C\u0438\u0440 16\u043C\u043C #5981 BS",
+      thicknessMm: 16,
+      colorHex: "#bdb4aa",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-025 (2026-12-01): a MODEST board, as named in Dafna's Bazis files (docs/production/bazis/MODEST). Colour taken from the Bazis renders; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_kashemir_01901_16",
+      kind: "ldsp",
+      decorName: "decor.kashemir",
+      code: "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 4.57 \u043A\u0432. \u0423\u0424\u0410 #01901",
+      thicknessMm: 16,
+      colorHex: "#bdb4aa",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-025 (2026-12-01): a MODEST board, as named in Dafna's Bazis files (docs/production/bazis/MODEST). Colour taken from the Bazis renders; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_oak_sonoma_16",
+      kind: "ldsp",
+      decorName: "decor.oakSonoma",
+      thicknessMm: 16,
+      colorHex: "#c9a97f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "Founder 2026-12-01: a MODEST decor (\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430 4,57 m2 sheet, 16 mm LDSP). Colour approximated; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_white_ufa_0100_16",
+      kind: "ldsp",
+      decorName: "decor.whiteUfa",
+      code: "\u041B\u0414\u0421\u041F \u0431\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439 4.57 \u043A\u0432. \u0423\u0424\u0410 #0100",
+      thicknessMm: 16,
+      colorHex: "#f2f2ef",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "ldsp_smoky_green_c521_16",
+      kind: "ldsp",
+      decorName: "decor.smokyGreen",
+      code: "\u041B\u0414\u0421\u041F \u0423\u043B\u044C\u0442\u0440\u0430\u0434\u0435\u043A\u043E\u0440 5,796 \u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0417\u0435\u043B\u0435\u043D\u044B\u0439 16\u043C\u043C #C521 SU",
+      thicknessMm: 16,
+      colorHex: "#8c9a8c",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "metal_grey",
+      kind: "metal",
+      decorName: "decor.metalGrey",
+      thicknessMm: 2,
+      colorHex: "#808285",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (founder 2026-12-23, picture with a grey and a black swatch): the electric desk's frame. Purchased part, not cut from board. Exact finish unconfirmed."
+    },
+    {
+      id: "top_oak_wotan_19",
+      kind: "ldsp",
+      decorName: "decor.oakWotan",
+      thicknessMm: 19,
+      colorHex: "#b7874f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      id: "top_maple_champagne_19",
+      kind: "ldsp",
+      decorName: "decor.mapleChampagne",
+      thicknessMm: 19,
+      colorHex: "#e4d6c4",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      id: "top_walnut_carini_19",
+      kind: "ldsp",
+      decorName: "decor.walnutCarini",
+      thicknessMm: 19,
+      colorHex: "#7a5b44",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      id: "top_stone_grey_19",
+      kind: "ldsp",
+      decorName: "decor.stoneConcreteGrey",
+      thicknessMm: 19,
+      colorHex: "#a5a19a",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO 2 top, 19 mm as in 1V_stol_1380_680_5_L.MPR. Colour averaged from the founder's photo of the grey stone top; the decor's name and code wait for production."
+    },
+    {
+      id: "kronospan_k001_16",
+      kind: "ldsp",
+      decorName: "decor.whiteCraftOak",
+      code: "KRONOSPAN K001 PW",
+      thicknessMm: 16,
+      colorHex: "#e2dfd6",
+      group: "wood",
+      textureUrl: "/textures/k001.jpg",
+      textureSizeMm: {
+        widthMm: 923,
+        heightMm: 1400
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K001 PW". Picture: the manufacturer's decor image (kronospan.com, White Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    },
+    {
+      id: "kronospan_k002_16",
+      kind: "ldsp",
+      decorName: "decor.greyCraftOak",
+      code: "KRONOSPAN K002 PW",
+      thicknessMm: 16,
+      colorHex: "#ae9e87",
+      group: "wood",
+      textureUrl: "/textures/k002.jpg",
+      textureSizeMm: {
+        widthMm: 923,
+        heightMm: 1400
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K002 PW". Picture: the manufacturer's decor image (kronospan.com, Grey Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    },
+    {
+      id: "kronospan_k004_16",
+      kind: "ldsp",
+      decorName: "decor.tobaccoCraftOak",
+      code: "KRONOSPAN K004 PW",
+      thicknessMm: 16,
+      colorHex: "#9b775e",
+      group: "wood",
+      textureUrl: "/textures/k004.jpg",
+      textureSizeMm: {
+        widthMm: 923,
+        heightMm: 1400
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K004 PW". Picture: the manufacturer's decor image (kronospan.com, Tobacco Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    },
+    {
+      id: "kronospan_k015_16",
+      kind: "ldsp",
+      decorName: "decor.vintageMarineWood",
+      code: "KRONOSPAN K015 PW",
+      thicknessMm: 16,
+      colorHex: "#6b4d3d",
+      group: "wood",
+      textureUrl: "/textures/k015.jpg",
+      textureSizeMm: {
+        widthMm: 769,
+        heightMm: 1384
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K015 PW". Picture: the manufacturer's decor image (kronospan.com, Vintage Marine Wood), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    }
+  ]
+};
+
 // ../../packages/engine/src/catalog.ts
 var materialsV0 = materials_v0_default;
 var materialsV1 = materials_v1_default;
@@ -60817,8 +61421,9 @@ var materialsV1_1 = materials_v1_1_default;
 var materialsV1_2 = materials_v1_2_default;
 var materialsV1_3 = materials_v1_3_default;
 var materialsV1_4 = materials_v1_4_default;
+var materialsV1_5 = materials_v1_5_default;
 var currentCatalog = materialsV1;
-var allMaterials = materialsV1_4;
+var allMaterials = materialsV1_5;
 var before = (a, b) => {
   const x = a.split(".").map(Number);
   const y = b.split(".").map(Number);
@@ -60827,6 +61432,7 @@ var before = (a, b) => {
 };
 function catalogForTemplate(template) {
   if (template.bazis?.family === "CYBER") return materialsV1_4;
+  if (template.bazis?.family === "TINARIO") return materialsV1_5;
   if (template.bazis) return template.bazis.param ? materialsV1_3 : materialsV1_2;
   if (template.templateId === "wardrobe") {
     if (before(template.templateVersion, "0.6.0")) return materialsV0;
@@ -61703,7 +62309,7 @@ var pricelist_demo_default = {
   priceListVersion: "demo-2026-11",
   currency: "UZS",
   demo: true,
-  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm.",
+  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm. lift_frame_2leg = the founder's figure (2026-12-23, ADR-042).",
   boardPerM2: {
     ldsp: 95e3,
     mdf: 21e4,
@@ -61721,7 +62327,7 @@ var pricelist_demo_default = {
     hinge_strax: 12e3,
     hinge_hettich_sensys: 55e3,
     castor_standard: 2e4,
-    lift_frame_2leg: 24e5,
+    lift_frame_2leg: 13e5,
     rail_oval_25: 3e4,
     rail_holder: 8e3,
     hinge_samet_master_0: 12200,
@@ -61790,17 +62396,57 @@ var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
 var DEFAULT_KERF_MM = 4;
 var DEFAULT_TRIM_MM = 10;
 var r3 = (v) => Math.round(v * 1e3) / 1e3;
+var area2 = (p) => p.lengthMm * p.widthMm;
+var FIRST = { size: area2, fit: "area", cut: "short" };
+var OTHERS = [
+  (p) => Math.max(p.lengthMm, p.widthMm),
+  (p) => Math.min(p.lengthMm, p.widthMm),
+  (p) => p.lengthMm * 1e4 + p.widthMm,
+  (p) => p.widthMm * 1e4 + p.lengthMm,
+  (p) => p.lengthMm + p.widthMm,
+  area2
+].flatMap(
+  (size) => ["area", "side"].flatMap(
+    (fit) => ["short", "long", "along", "across"].map((cut) => ({ size, fit, cut }))
+  )
+);
+var MIXED = 160;
+function mixed(n3) {
+  const way = OTHERS[n3 * 7 % OTHERS.length];
+  let seed = 7919 * (n3 + 1);
+  return {
+    ...way,
+    // nestOnce asks once per part, in the parts' order
+    size: (p) => {
+      seed = seed * 16807 % 2147483647;
+      return way.size(p) * (0.7 + 0.6 * seed / 2147483647);
+    }
+  };
+}
 function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  let best = nestOnce(parts, sheet, kerfMm, trimMm, FIRST);
+  const usable = (sheet.lengthMm - 2 * trimMm) * (sheet.widthMm - 2 * trimMm) / 1e6;
+  const least = Math.ceil(best.partsAreaM2 / usable - 1e-3);
+  const tries = OTHERS.length + (parts.length <= 80 ? MIXED : 0);
+  for (let n3 = 0; n3 < tries && best.sheets.length > Math.max(1, least); n3++) {
+    const way = OTHERS[n3] ?? mixed(n3 - OTHERS.length);
+    const r = nestOnce(parts, sheet, kerfMm, trimMm, way);
+    if (r.sheets.length < best.sheets.length) best = r;
+  }
+  return best;
+}
+function nestOnce(parts, sheet, kerfMm, trimMm, way) {
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
   const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge = [];
+  const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts.filter((p) => {
     const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
     if (!ok) tooLarge.push(p.id);
     return ok;
   }).sort(
-    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+    (a, b) => size.get(b) - size.get(a) || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
   );
   const sheets = [];
   for (const p of todo) {
@@ -61813,7 +62459,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
         const fr2 = free[f2];
         for (const [l2, w2, turned2] of ways) {
           if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
-          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          const side = Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm);
+          const score = way.fit === "side" ? side : fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + side / 1e6;
           if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
         }
       }
@@ -61831,7 +62478,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
     const cw = w + kerfMm;
     const right = fr.w - cl;
     const top = fr.h - cw;
-    const pieces = right < top ? [
+    const along = way.cut === "short" ? right < top : way.cut === "long" ? right >= top : way.cut === "along";
+    const pieces = along ? [
       { x: fr.x + cl, y: fr.y, w: right, h: cw },
       { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
     ] : [
@@ -61919,6 +62567,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
   return {
     boards,
     shares,
+    tooLarge: alone.map((bs) => bs.flatMap((b) => b.nest.tooLarge)),
     alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
   };
 }
@@ -62013,6 +62662,7 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
   if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
 }
+var hasOwnBoardPrice = (id, list) => (list.boardSheets?.[id]?.price ?? 0) > 0 || list.boardPerM2ById[id] !== void 0;
 function boardPrice(id, catalog, list) {
   const sheet = list.boardSheets?.[id];
   if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
@@ -62089,12 +62739,15 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     subtotal,
     markup,
     total,
-    missing
+    missing,
+    unpriced: list.demo ? [] : bom.filter(
+      (l) => missing.includes(l.ref) || l.kind === "board" && !hasOwnBoardPrice(l.ref, list)
+    ).map((l) => l.ref)
   };
 }
 
 // ../../packages/engine/src/bazisParam.ts
-var BAZIS_PARAM_GENERATOR = "bazis-param-v6";
+var BAZIS_PARAM_GENERATOR = "bazis-param-v7";
 var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
 function fieldsOf(p) {
   const [rx, ry, rz] = p.rotation;
@@ -62109,6 +62762,7 @@ var v3 = false;
 var v4 = false;
 var v5 = false;
 var v6 = false;
+var v7 = false;
 var r1 = (v) => Math.round(v * scale) / scale;
 function extent(p, axis) {
   const f = fieldsOf(p);
@@ -62173,6 +62827,10 @@ function wanted(template, params) {
     decor: String(params.decor ?? KASHEMIR_BOARD)
   };
 }
+function drawnThickness(panels, catalog) {
+  const drawn = panels.map((p) => getMaterial(catalog, p.material)).find((m) => m?.kind === "ldsp");
+  return drawn?.thicknessMm ?? 16;
+}
 function validateParam(params, template, catalog) {
   if (!template.bazis?.param) {
     return [
@@ -62192,8 +62850,9 @@ function validateParam(params, template, catalog) {
   for (const [key, want, drawn, planes] of axes)
     if (want !== drawn && planes.length === 0)
       issues.push(issue("INVALID_OPTION", "error", key, { value: String(want) }));
+  const drawnMm = v7 ? drawnThickness(x.proto.panels, catalog) : 16;
   const decor = getMaterial(catalog, x.decor);
-  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== 16)
+  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== drawnMm)
     issues.push(issue("MATERIAL_UNKNOWN", "error", "decor", { material: x.decor }));
   for (const id of new Set(x.proto.panels.map((p) => p.material)))
     if (!getMaterial(catalog, id))
@@ -62743,6 +63402,9 @@ function generateParam(template, params, catalog) {
       for (const e of Object.values(p.edges)) if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
     }
   }
+  if (v7 && resolvedParams.frameColor !== void 0) {
+    for (const p of panels) if (p.role === "frame") p.material = String(resolvedParams.frameColor);
+  }
   const bottomOf = (p) => extent(p, 1)[0];
   const floor = Math.min(...panels.map(bottomOf));
   const back = panels.find((p) => p.role === "back");
@@ -62773,18 +63435,19 @@ function generateParam(template, params, catalog) {
     ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
   };
 }
-var withScale = (s, rules = false, postInside = false, twoColour = false, shelfZones = false) => (template, params, catalog) => {
-  const was = [scale, exact, v3, v4, v5, v6];
+var withScale = (s, rules = false, postInside = false, twoColour = false, shelfZones = false, frameColour = false) => (template, params, catalog) => {
+  const was = [scale, exact, v3, v4, v5, v6, v7];
   scale = s;
   exact = s !== 10;
   v3 = rules;
   v4 = postInside;
   v5 = twoColour;
   v6 = shelfZones;
+  v7 = frameColour;
   try {
     return generateParam(template, params, catalog);
   } finally {
-    [scale, exact, v3, v4, v5, v6] = was;
+    [scale, exact, v3, v4, v5, v6, v7] = was;
   }
 };
 registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
@@ -62798,9 +63461,28 @@ registerGenerator("bazis-param-v5", {
   validate: validateParam,
   generate: withScale(1e3, true, true, true)
 });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
+registerGenerator("bazis-param-v6", {
   validate: validateParam,
   generate: withScale(1e3, true, true, true, true)
+});
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: (params, template, catalog) => {
+    v7 = true;
+    let issues;
+    try {
+      issues = validateParam(params, template, catalog);
+    } finally {
+      v7 = false;
+    }
+    if (issues.some((i) => i.severity === "error")) return issues;
+    const frame = resolveParams(template, migrateV1(params)).params.frameColor;
+    if (frame !== void 0 && getMaterial(catalog, frame)?.kind !== "metal")
+      issues.push(
+        issue("MATERIAL_UNKNOWN", "error", "frameColor", { material: String(frame) })
+      );
+    return issues;
+  },
+  generate: withScale(1e3, true, true, true, true, true)
 });
 
 // ../../packages/engine/src/parts.ts
@@ -69685,6 +70367,2272 @@ var cyber_combined_v4_default = {
   }
 };
 
+// ../../packages/engine/templates/bazis/tinario-desk-1.v1.json
+var tinario_desk_1_v1_default = {
+  templateId: "tinario-desk-1",
+  templateVersion: "1.0.0",
+  productType: "desk",
+  generator: "bazis-param-v7",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1380,
+      min: 1100,
+      max: 1800,
+      step: 10,
+      customerValues: [1380],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's length. Only the standard size is offered (founder 2026-12-23); the office adds others on /manager (Kolleksiyalar) within this range"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 680,
+      min: 680,
+      max: 800,
+      step: 10,
+      customerValues: [680],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's width. Only the standard size is offered (founder 2026-12-23); the office adds others on /manager (Kolleksiyalar) within this range"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 700,
+      max: 1200,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 700-1200: the founder, 2026-12-23."
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "kronospan_k004_16",
+      options: [
+        "kronospan_k001_16",
+        "kronospan_k002_16",
+        "kronospan_k004_16",
+        "kronospan_k015_16"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: false,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "ADR-042: the founder's four decors from 1C (2026-12-23)"
+    },
+    {
+      key: "frameColor",
+      type: "enum",
+      default: "metal_black",
+      options: ["metal_grey", "metal_black"],
+      labelKey: "param.frameColor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["metal"],
+      note: "ADR-042: grey and black as on the founder's picture (black selected); taken as the steel frame's finish"
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "tinario-desk",
+      unconfirmed: true,
+      note: "ADR-042 (founder 2026-12-23): measured from the product pictures, not a drawing; production to confirm: one 16 mm sheet as the top, banded 1 mm all round, on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
+    }
+  ],
+  bazis: {
+    family: "TINARIO",
+    names: {
+      uz: "Balandligi sozlanadigan stol TINARIO 1 (to'rtburchak)",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 1 (\u043F\u0440\u044F\u043C\u043E\u0443\u0433\u043E\u043B\u044C\u043D\u044B\u0439)"
+    },
+    source: "founder pictures 2026-12-23 (ADR-042)",
+    sizes: [
+      {
+        id: "1380x750x680",
+        file: "",
+        widthMm: 1380,
+        heightMm: 750,
+        depthMm: 680,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1380,
+            widthMm: 680,
+            thicknessMm: 16,
+            material: "kronospan_k004_16",
+            position: [690, 742, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_kronospan_k004_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_kronospan_k004_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_kronospan_k004_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_kronospan_k004_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoleshnitsa"
+          },
+          {
+            id: "glide-left-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [195, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-left-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [195, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-left",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [195, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-left",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [195, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-left",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [195, 406.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-left",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [195, 721.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-left",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [282.5, 672, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "glide-right-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1185, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-right-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1185, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-right",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [1185, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-right",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [1185, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-right",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [1185, 406.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-right",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [1185, 721.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-right",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [1097.5, 672, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "frame-beam-back",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [690, 722, 250],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-beam-front",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [690, 722, 430],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-control",
+            role: "frame",
+            lengthMm: 260,
+            widthMm: 100,
+            thicknessMm: 40,
+            material: "metal_black",
+            position: [690, 714, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Boshqaruv bloki"
+          },
+          {
+            id: "frame-handset",
+            role: "frame",
+            lengthMm: 110,
+            widthMm: 62,
+            thicknessMm: 22,
+            material: "metal_black",
+            position: [1115, 723, 643],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Pult"
+          }
+        ],
+        hardware: [
+          {
+            ref: "lift_frame_2leg",
+            qty: 1
+          }
+        ],
+        bazisHardware: [],
+        ignored: [],
+        notes: [
+          "ADR-042 (founder 2026-12-23): measured from the product pictures, not a drawing; production to confirm"
+        ]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.3,
+          share: 0.5
+        },
+        {
+          at: 0.63,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.12,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.03,
+          share: 0.5
+        },
+        {
+          at: 0.995,
+          share: 0.5
+        }
+      ],
+      lift: {
+        minMm: 700,
+        maxMm: 1200
+      }
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/tinario-desk-2.v1.json
+var tinario_desk_2_v1_default = {
+  templateId: "tinario-desk-2",
+  templateVersion: "1.0.0",
+  productType: "desk",
+  generator: "bazis-param-v7",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1380,
+      min: 1100,
+      max: 1800,
+      step: 10,
+      customerValues: [1200, 1380, 1500, 1600, 1800],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1380 is the production file's, the range and the other lengths wait for production"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 680,
+      min: 680,
+      max: 800,
+      step: 10,
+      customerValues: [680, 700, 800],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the production file's, the range and the other widths wait for production"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 700,
+      max: 1200,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 700-1200: the founder, 2026-12-23."
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "top_walnut_carini_19",
+      options: [
+        "top_stone_grey_19",
+        "top_oak_wotan_19",
+        "top_maple_champagne_19",
+        "top_walnut_carini_19"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "ADR-042: the catalogue's nearest to the product pictures (golden, light, dark wood) and the grey stone of the second top's photo"
+    },
+    {
+      key: "frameColor",
+      type: "enum",
+      default: "metal_black",
+      options: ["metal_grey", "metal_black"],
+      labelKey: "param.frameColor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["metal"],
+      note: "ADR-042: grey and black as on the founder's picture (black selected); taken as the steel frame's finish"
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "tinario-desk",
+      unconfirmed: true,
+      note: "ADR-042 (founder 2026-12-23): the frame is measured from the product pictures, not a drawing; production to confirm. The top comes from the production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR / .dxf, 2026-12-23): 19 mm, milled, no edge band; it stands on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
+    }
+  ],
+  bazis: {
+    family: "TINARIO",
+    names: {
+      uz: "Balandligi sozlanadigan stol TINARIO 2 (yumaloq burchakli)",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 2 (\u0441\u043A\u0440\u0443\u0433\u043B\u0451\u043D\u043D\u044B\u0439)"
+    },
+    source: "stolesh2.b3d + founder pictures, 2026-12-23 (ADR-042)",
+    sizes: [
+      {
+        id: "1380x750x680",
+        file: "",
+        widthMm: 1380,
+        heightMm: 750,
+        depthMm: 680,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1380,
+            widthMm: 680,
+            thicknessMm: 19,
+            material: "top_walnut_carini_19",
+            position: [690, 740.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "stolesh1",
+            contour: {
+              soft: true,
+              cornerRadiusMm: 50,
+              front: {
+                openMm: 700,
+                innerMm: 600,
+                depthMm: 70,
+                radiusMm: 30
+              },
+              back: {
+                openMm: 93.82,
+                innerMm: 73.82,
+                depthMm: 20,
+                radiusMm: 5
+              }
+            }
+          },
+          {
+            id: "glide-left-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [195, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-left-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [195, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-left",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [195, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-left",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [195, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-left",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [195, 403.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-left",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [195, 718.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-left",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [282.5, 669, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "glide-right-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1185, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-right-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1185, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-right",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [1185, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-right",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [1185, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-right",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [1185, 403.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-right",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [1185, 718.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-right",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [1097.5, 669, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "frame-beam-back",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [690, 719, 250],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-beam-front",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [690, 719, 430],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-control",
+            role: "frame",
+            lengthMm: 260,
+            widthMm: 100,
+            thicknessMm: 40,
+            material: "metal_black",
+            position: [690, 711, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Boshqaruv bloki"
+          },
+          {
+            id: "frame-handset",
+            role: "frame",
+            lengthMm: 110,
+            widthMm: 62,
+            thicknessMm: 22,
+            material: "metal_black",
+            position: [1115, 720, 643],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Pult"
+          }
+        ],
+        hardware: [
+          {
+            ref: "lift_frame_2leg",
+            qty: 1
+          }
+        ],
+        bazisHardware: [],
+        ignored: [],
+        notes: [
+          "ADR-042 (founder 2026-12-23): the frame is measured from the product pictures, not a drawing; production to confirm"
+        ]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.3,
+          share: 0.5
+        },
+        {
+          at: 0.63,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.12,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.03,
+          share: 0.5
+        },
+        {
+          at: 0.995,
+          share: 0.5
+        }
+      ],
+      lift: {
+        minMm: 700,
+        maxMm: 1200
+      }
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/tinario-desk-3.v1.json
+var tinario_desk_3_v1_default = {
+  templateId: "tinario-desk-3",
+  templateVersion: "1.0.0",
+  productType: "desk",
+  generator: "bazis-param-v7",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
+      default: 1380,
+      min: 1100,
+      max: 1800,
+      step: 10,
+      customerValues: [1200, 1380, 1500, 1600, 1800],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1380 is the production file's, the range and the other lengths wait for production"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 680,
+      min: 680,
+      max: 800,
+      step: 10,
+      customerValues: [680, 700, 800],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the production file's, the range and the other widths wait for production"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 700,
+      max: 1200,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 700-1200: the founder, 2026-12-23."
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "top_stone_grey_19",
+      options: [
+        "top_stone_grey_19",
+        "top_oak_wotan_19",
+        "top_maple_champagne_19",
+        "top_walnut_carini_19"
+      ],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "ADR-042: the catalogue's nearest to the product pictures (golden, light, dark wood) and the grey stone of the second top's photo"
+    },
+    {
+      key: "frameColor",
+      type: "enum",
+      default: "metal_black",
+      options: ["metal_grey", "metal_black"],
+      labelKey: "param.frameColor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["metal"],
+      note: "ADR-042: grey and black as on the founder's picture (black selected); taken as the steel frame's finish"
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "tinario-desk",
+      unconfirmed: true,
+      note: "ADR-042 (founder 2026-12-23): the frame is measured from the product pictures, not a drawing; production to confirm. The top comes from the production files (1V_stol_1380_680_5_L.MPR, 2026-12-23): 19 mm, milled, no edge band; it stands on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
+    }
+  ],
+  bazis: {
+    family: "TINARIO",
+    names: {
+      uz: "Balandligi sozlanadigan stol TINARIO 3 (kesik burchakli)",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 3 (\u0441\u043E \u0441\u0440\u0435\u0437\u0430\u043D\u043D\u044B\u043C\u0438 \u0443\u0433\u043B\u0430\u043C\u0438)"
+    },
+    source: "1V_stol_1380_680_5_L.MPR + founder pictures, 2026-12-23 (ADR-042)",
+    sizes: [
+      {
+        id: "1380x750x680",
+        file: "",
+        widthMm: 1380,
+        heightMm: 750,
+        depthMm: 680,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1380,
+            widthMm: 680,
+            thicknessMm: 19,
+            material: "top_stone_grey_19",
+            position: [690, 740.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "stolesh2",
+            contour: {
+              cornerCutMm: 40,
+              front: {
+                openMm: 700,
+                innerMm: 600,
+                depthMm: 70,
+                radiusMm: 0
+              },
+              back: {
+                openMm: 93.82,
+                innerMm: 73.82,
+                depthMm: 20,
+                radiusMm: 0
+              }
+            }
+          },
+          {
+            id: "glide-left-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [195, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-left-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [195, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-left",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [195, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-left",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [195, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-left",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [195, 403.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-left",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [195, 718.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-left",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [282.5, 669, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "glide-right-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1185, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-right-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1185, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-right",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [1185, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-right",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [1185, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-right",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [1185, 403.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-right",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [1185, 718.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-right",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [1097.5, 669, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "frame-beam-back",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [690, 719, 250],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-beam-front",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [690, 719, 430],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-control",
+            role: "frame",
+            lengthMm: 260,
+            widthMm: 100,
+            thicknessMm: 40,
+            material: "metal_black",
+            position: [690, 711, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Boshqaruv bloki"
+          },
+          {
+            id: "frame-handset",
+            role: "frame",
+            lengthMm: 110,
+            widthMm: 62,
+            thicknessMm: 22,
+            material: "metal_black",
+            position: [1115, 720, 643],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Pult"
+          }
+        ],
+        hardware: [
+          {
+            ref: "lift_frame_2leg",
+            qty: 1
+          }
+        ],
+        bazisHardware: [],
+        ignored: [],
+        notes: [
+          "ADR-042 (founder 2026-12-23): the frame is measured from the product pictures, not a drawing; production to confirm"
+        ]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.3,
+          share: 0.5
+        },
+        {
+          at: 0.63,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.12,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.03,
+          share: 0.5
+        },
+        {
+          at: 0.995,
+          share: 0.5
+        }
+      ],
+      lift: {
+        minMm: 700,
+        maxMm: 1200
+      }
+    }
+  }
+};
+
 // ../../packages/engine/templates/bazis/modest-combined.v5.json
 var modest_combined_v5_default = {
   templateId: "modest-combined",
@@ -75924,13 +78872,21 @@ var FAMILY_MODELS = [
   cyber_office_small_v4_default,
   cyber_wardrobe_v4_default,
   cyber_wardrobe_small_v4_default,
-  cyber_combined_v4_default
+  cyber_combined_v4_default,
+  // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
+  tinario_desk_1_v1_default,
+  tinario_desk_2_v1_default,
+  tinario_desk_3_v1_default
 ].map((json2) => json2);
 function currentTemplate(id) {
   return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
 }
 var FAMILY_BOARDS = /* @__PURE__ */ new Set([
-  ...FAMILY_MODELS.flatMap((m) => m.bazis.sizes.flatMap((s) => s.panels.map((p) => p.material))),
+  ...FAMILY_MODELS.flatMap(
+    (m) => m.bazis.sizes.flatMap(
+      (s) => s.panels.filter((p) => p.role !== "frame").map((p) => p.material)
+    )
+  ),
   ...FAMILY_MODELS.flatMap(
     (m) => (m.parameters.find((p) => p.key === "decor")?.options ?? []).map(String)
   )
@@ -75950,7 +78906,12 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
-    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown };
+    const problems = [
+      ...m.result.dimensions ? [] : ["configuration"],
+      ...breakdown.unpriced,
+      ...sheets.tooLarge[i]
+    ];
+    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown, problems };
   });
   const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
   return {
@@ -75981,7 +78942,8 @@ var current2 = EMPTY_EXTENSION;
 var materialById = /* @__PURE__ */ new Map();
 var baseOptions = /* @__PURE__ */ new WeakMap();
 var baseValues = /* @__PURE__ */ new WeakMap();
-var isDecorBoard = (m) => m !== void 0 && m.kind === "ldsp" && m.thicknessMm === 16;
+var isDecorBoard = (m, thicknessMm = 16) => m !== void 0 && m.kind === "ldsp" && m.thicknessMm === thicknessMm;
+var decorThickness = (template) => getMaterial(allMaterials, template?.parameters.find((p) => p.key === "decor")?.default)?.thicknessMm ?? 16;
 function sizesWithin(def, values) {
   const ok = values.filter(
     (v) => Number.isInteger(v) && (def.min === void 0 || v >= def.min) && (def.max === void 0 || v <= def.max)
@@ -76034,9 +78996,10 @@ function applyCatalogExtension(ext) {
       if (def.key === "decor" && def.options) {
         if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
         const own = baseOptions.get(def);
+        const mm = decorThickness(model);
         const extra = [
-          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m))).map((m) => m.id),
-          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id)))
+          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m), mm)).map((m) => m.id),
+          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id), mm))
         ];
         def.options = [
           ...own,
@@ -76242,6 +79205,7 @@ var ru = {
   "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
   "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
   "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.stoneConcreteGrey": "\u0411\u0435\u0442\u043E\u043D \u0441\u0435\u0440\u044B\u0439",
   "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
   "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
   "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",
@@ -76405,6 +79369,13 @@ var ru = {
   "hw.hint3d": "\u0416\u0451\u043B\u0442\u044B\u043C \u2014 \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u0431\u0440\u0435\u043D\u0434 \u0438\u043B\u0438 \xAB\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435\xBB \u2014 \u0443\u0432\u0438\u0434\u0438\u0442\u0435 \u0432 3D, \u043A\u0430\u043A \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F.",
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   "hw.hint.bazis": "\u041C\u0435\u0445\u0430\u043D\u0438\u0437\u043C\u044B \u044D\u0442\u043E\u0439 \u043C\u043E\u0434\u0435\u043B\u0438 \u2014 \u043A\u0430\u043A \u0432 \u0437\u0430\u0432\u043E\u0434\u0441\u043A\u043E\u043C \u0447\u0435\u0440\u0442\u0435\u0436\u0435. \u0412 3D \u043E\u043D\u0438 \u0436\u0451\u043B\u0442\u044B\u0435; \xAB\u041F\u043E\u043A\u0430\u0437\u0430\u0442\u044C \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u043D\u0438\u0435\xBB \u2014 \u043A\u0430\u043A \u0437\u0430\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F.",
+  // ADR-042: the electric height-adjustable desk
+  "hw.hint.lift": "\u0412 3D \u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430 \u0438 \u043A\u043E\u043B\u043E\u043D\u043D\u044B \u043F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0435: \u043F\u0440\u0438\u0432\u043E\u0434 \u0432\u043D\u0443\u0442\u0440\u0438 \u2014 \u0436\u0451\u043B\u0442\u044B\u0439.",
+  "hw.lift.title": "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C",
+  "hw.lift.name": "\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043A\u0430\u0440\u043A\u0430\u0441, 2 \u043E\u043F\u043E\u0440\u044B",
+  "hw.lift.range": "\u0412\u044B\u0441\u043E\u0442\u0430 {min}\u2013{max} \u0441\u043C",
+  "hw.legend.lift": "\u041C\u043E\u0442\u043E\u0440, \u0432\u0438\u043D\u0442 \u0438 \u0431\u043B\u043E\u043A \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F",
+  "summary.lift": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u0442\u0441\u044F",
   "hw.bazis.hinge": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
   "hw.bazis.slide": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u044F\u0449\u0438\u043A\u043E\u0432",
   "hw.bazis.count.hinge": "{count} \u0448\u0442.",
@@ -76460,6 +79431,8 @@ var ru = {
   "price.markup": "\u041F\u0440\u0438\u0431\u044B\u043B\u044C",
   "price.assembly": "\u0421\u0431\u043E\u0440\u043A\u0430",
   "price.missing": "\u041D\u0435\u0442 \u0446\u0435\u043D\u044B",
+  // ADR-045: a part has no price yet
+  "price.ask": "\u0426\u0435\u043D\u0443 \u0441\u043E\u043E\u0431\u0449\u0438\u0442 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440",
   // D-8: office pedestal + desk
   "c.heightSit": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0438\u0434\u044F",
   "c.heightStand": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0442\u043E\u044F",
@@ -76489,6 +79462,11 @@ var ru = {
   "start.sizes.one": "{count} \u0440\u0430\u0437\u043C\u0435\u0440",
   "start.sizes.few": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
   "start.sizes.many": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u0432",
+  // ADR-042: the electric desk - the customer sizes its top
+  "step.size.title.top": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440 \u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u044B",
+  "step.size.hint.top": "\u0414\u043B\u0438\u043D\u0430 \u0438 \u0448\u0438\u0440\u0438\u043D\u0430. \u0412\u044B\u0441\u043E\u0442\u0430 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441 \u043F\u0443\u043B\u044C\u0442\u0430: {min}\u2013{max} \u0441\u043C.",
+  "param.top.width": "\u0414\u043B\u0438\u043D\u0430",
+  "param.top.depth": "\u0428\u0438\u0440\u0438\u043D\u0430",
   "step.size.title.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440",
   "step.size.hint.bazis": "\u0412\u043D\u0435\u0448\u043D\u0438\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B: \u0448\u0438\u0440\u0438\u043D\u0430, \u0433\u043B\u0443\u0431\u0438\u043D\u0430, \u0432\u044B\u0441\u043E\u0442\u0430. 3D \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0440\u0430\u0437\u0443.",
   "c.hint.post": "\u041F\u043E\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435 \u0431\u0443\u0434\u0435\u0442 \u0440\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0439\u043A\u0430",
@@ -76609,7 +79587,12 @@ var ru = {
   "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
-  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
+  "decor.metalGrey": "\u041C\u0435\u0442\u0430\u043B\u043B \u0441\u0435\u0440\u044B\u0439",
+  "decor.whiteCraftOak": "\u0414\u0443\u0431 \u0431\u0435\u043B\u044B\u0439",
+  "decor.greyCraftOak": "\u0414\u0443\u0431 \u0441\u0435\u0440\u044B\u0439",
+  "decor.tobaccoCraftOak": "\u0414\u0443\u0431 \u0442\u0430\u0431\u0430\u0447\u043D\u044B\u0439",
+  "decor.vintageMarineWood": "\u041C\u043E\u0440\u0441\u043A\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E \u0432\u0438\u043D\u0442\u0430\u0436"
 };
 
 // src/i18n/uz.ts
@@ -76772,11 +79755,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -76785,6 +79769,7 @@ var uz = {
   "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
   "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
   "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.stoneConcreteGrey": "\u0411\u0435\u0442\u043E\u043D \u0441\u0435\u0440\u044B\u0439",
   "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
   "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
   "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",
@@ -76949,6 +79934,13 @@ var uz = {
   "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   "hw.hint.bazis": "Bu modelning mexanizmlari \u2014 zavod chizmasidagidek. 3D'da sariq rangda; \xABYopilishini ko'rish\xBB \u2014 qanday yopilishini ko'rasiz.",
+  // ADR-042: the electric height-adjustable desk
+  "hw.hint.lift": "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
+  "hw.lift.title": "Ko'tarish mexanizmi",
+  "hw.lift.name": "Elektr karkas, 2 oyoqli",
+  "hw.lift.range": "Balandligi {min}\u2013{max} sm",
+  "hw.legend.lift": "Motor, vint va boshqaruv bloki",
+  "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
   "hw.bazis.count.hinge": "{count} ta",
@@ -77005,6 +79997,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -77058,6 +80052,11 @@ var uz = {
   "start.sizes.one": "{count} xil o'lcham",
   "start.sizes.few": "{count} xil o'lcham",
   "start.sizes.many": "{count} xil o'lcham",
+  // ADR-042: the electric desk - the customer sizes its top
+  "step.size.title.top": "Stoleshnitsa o'lchamini tanlang",
+  "step.size.hint.top": "Uzunligi va eni. Balandligi pultdan {min}\u2013{max} sm oralig'ida o'zgaradi.",
+  "param.top.width": "Uzunligi",
+  "param.top.depth": "Eni",
   "step.size.title.bazis": "O'lchamni tanlang",
   "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
@@ -77150,13 +80149,18 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
-  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
+  "decor.metalGrey": "\u041C\u0435\u0442\u0430\u043B\u043B \u0441\u0435\u0440\u044B\u0439",
+  "decor.whiteCraftOak": "\u0414\u0443\u0431 \u0431\u0435\u043B\u044B\u0439",
+  "decor.greyCraftOak": "\u0414\u0443\u0431 \u0441\u0435\u0440\u044B\u0439",
+  "decor.tobaccoCraftOak": "\u0414\u0443\u0431 \u0442\u0430\u0431\u0430\u0447\u043D\u044B\u0439",
+  "decor.vintageMarineWood": "\u041C\u043E\u0440\u0441\u043A\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E \u0432\u0438\u043D\u0442\u0430\u0436"
 };
 
 // src/i18n/translate.ts
@@ -77835,9 +80839,12 @@ function bazisSummary(result, template, lang, t3, decor, code, params) {
     if (!def || key === "shelves" && !shelved) return null;
     return `${t3(label)}: ${String(params[key] ?? def.default)}`;
   }).filter((x) => x !== null);
-  const parts = [fills, ...counts].filter((x) => x !== "").join(" \xB7 ");
+  const lift = template.bazis.param?.lift;
+  const range = lift ? `${t3("summary.lift")}: ${cm(lift.minMm)}\u2013${cm(lift.maxMm)} ${t3("unit.cm")}` : "";
+  const parts = [fills, ...counts, range].filter((x) => x !== "").join(" \xB7 ");
   const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
   const board = mainBoard(result);
+  const frame = lift ? result.panels.find((p) => p.role === "frame")?.material : void 0;
   const name = template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId;
   return {
     product: template.templateId,
@@ -77845,13 +80852,17 @@ function bazisSummary(result, template, lang, t3, decor, code, params) {
     widthMm: w,
     heightMm: h,
     depthMm: d,
-    sizeMm: `${w} \xD7 ${d} \xD7 ${h}`,
-    sizeCm: `${cm(w)} \xD7 ${cm(d)} \xD7 ${cm(h)} ${t3("unit.cm")}`,
+    // ADR-042: the electric desk is ordered by its top; its height range is in `sections`
+    sizeMm: lift ? `${w} \xD7 ${d}` : `${w} \xD7 ${d} \xD7 ${h}`,
+    sizeCm: `${[w, d, ...lift ? [] : [h]].map(cm).join(" \xD7 ")} ${t3("unit.cm")}`,
     corpus: decor(board),
-    door: null,
+    door: frame ? decor(frame) : null,
     corpusCode: code(board),
     doorCode: null,
-    colorsLine: `${t3("param.decor")}: ${decor(board)}`,
+    colorsLine: [
+      `${t3(frame ? "param.topMaterial" : "param.decor")}: ${decor(board)}`,
+      ...frame ? [`${t3("param.frameColor")}: ${decor(frame)}`] : []
+    ].join(" \xB7 "),
     sections: parts,
     doors: ""
   };
@@ -77998,11 +81009,15 @@ async function buildOrderPdf({
     );
     return lines.length > 0 ? lines.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
   };
-  const [mainLabel, secondLabel] = template.bazis ? ["Plita (rang)", ""] : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const [mainLabel, secondLabel] = template.bazis ? (
+    // ADR-042: only the electric desk has a second colour, its steel frame's
+    ["Plita (rang)", "Karkas rangi"]
+  ) : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const lift = template.bazis?.param?.lift;
   const info = [
     ["Mijoz", name || "\u2014"],
     ["Telefon", lead.phone],
-    ["O'lcham (E \xD7 Ch \xD7 B)", `${summary.sizeMm} mm`],
+    [lift ? "Stoleshnitsa (uzunligi \xD7 eni)" : "O'lcham (E \xD7 Ch \xD7 B)", `${summary.sizeMm} mm`],
     [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : "")],
     ...summary.door ? [[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : "")]] : [],
     ...summary.sections ? [[template.templateId === "wardrobe" ? "Bo'limlar" : "Tuzilishi", summary.sections]] : [],
@@ -78032,12 +81047,17 @@ async function buildOrderPdf({
     size: 10,
     bold: true
   });
-  const sideX = drawViews(w, result, {
-    x: M + 26,
-    top: w.y - 30,
-    w: right - M - 26,
-    h: w.y - 30 - (M + 40)
-  });
+  const sideX = drawViews(
+    w,
+    result,
+    {
+      x: M + 26,
+      top: w.y - 30,
+      w: right - M - 26,
+      h: w.y - 30 - (M + 40)
+    },
+    lift && `${lift.minMm}\u2013${lift.maxMm}`
+  );
   w.text("Yon ko\u2018rinish", sideX, w.y, { size: 10, bold: true });
   w.newPage();
   w.text("Detallar ro\u2018yxati", M, w.y, { size: 14, bold: true });
@@ -78097,6 +81117,31 @@ async function buildOrderPdf({
       color: MUTED
     }
   );
+  for (const p of result.panels) {
+    const c = p.contour;
+    if (!c) continue;
+    const opening = (name2, o) => o ? [
+      `${name2} ${Math.round(o.openMm)}/${Math.round(o.innerMm)} \xD7 ${Math.round(o.depthMm)}${o.radiusMm ? `, R${Math.round(o.radiusMm)}` : ""}`
+    ] : [];
+    w.y -= 16;
+    w.text(
+      `${ROLE_NAMES[p.role] ?? p.role} CNC'da frezalanadi: ${[
+        c.cornerCutMm ? `burchaklar ${Math.round(c.cornerCutMm)} \xD7 45\xB0 kesik` : `burchaklar R${Math.round(c.cornerRadiusMm ?? 0)}`,
+        ...opening("old o'yiq", c.front),
+        ...opening("orqa o'yiq", c.back)
+      ].join("; ")} mm.`,
+      M,
+      w.y,
+      { size: 9, bold: true, maxWidth: right - M }
+    );
+    w.y -= 12;
+    w.text(
+      "O'yiqlar uzunlikning o'rtasida. Ro'yxatdagi o'lcham frezalashdan oldingi zagotovkaniki.",
+      M,
+      w.y,
+      { size: 7.5, color: MUTED }
+    );
+  }
   const section = (title, lines) => {
     if (w.y < M + 60 + lines.length * 15) w.newPage();
     else w.y -= 26;
@@ -78157,7 +81202,7 @@ async function buildOrderPdf({
   });
   return doc.save();
 }
-function drawViews(w, result, area) {
+function drawViews(w, result, area, heightText) {
   const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
@@ -78216,7 +81261,7 @@ function drawViews(w, result, area) {
     }
   }
   w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
-  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), `${Math.round(H)}`);
+  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
   for (const s of result.sections) {
     if (result.sections.length < 2) break;
     w.dim(
@@ -79041,6 +82086,269 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// src/lead/api.ts
+var MAX_QUANTITY = 10;
+
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t3 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t3 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t3);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t3);
+    return true;
+  }
+  prune(t3) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t3 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
+// server/staffAuth.ts
+import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var ROLES = ["admin", "manager", "assistant", "operator"];
+var isOperator = (u) => u?.role === "operator";
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var assignees = (list) => list.filter((a) => a.active && a.role !== "admin").map((a) => ({ login: a.login, name: a.name, role: a.role }));
+var ADMIN_LOGIN = "admin";
+var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
+var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+var SESSION_COOKIE = "dafna_staff";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+var fingerprint = (s) => createHash4("sha256").update(s).digest("base64url").slice(0, 12);
+function readSession(token, secret, now, purpose) {
+  const [body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const want = createHmac2("sha256", secret).update(body).digest();
+  const got = Buffer.from(mac, "base64url");
+  if (got.length !== want.length || !timingSafeEqual2(got, want)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
+    if (s.p !== purpose) return null;
+    return s.e > now ? s : null;
+  } catch {
+    return null;
+  }
+}
+function cookieOf(req, name) {
+  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
+    const [k, ...v] = part2.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+function sessionSecretFrom(privateKey) {
+  return createHash4("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+}
+var STAFF_TAB = "Xodimlar";
+var HEADER = [
+  "login",
+  "ism",
+  "rol",
+  "parol (xesh)",
+  "faol",
+  "o'zgargan",
+  "email",
+  "vaqtinchalik parol"
+];
+function staffToRows(list) {
+  return [
+    HEADER,
+    ...list.map((a) => [
+      a.login,
+      a.name,
+      a.role,
+      a.hash,
+      a.active ? "ha" : "yo'q",
+      a.updatedAt,
+      a.email,
+      a.mustChange ? "ha" : "yo'q"
+    ])
+  ];
+}
+function rowsToStaff(rows) {
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
+      (c) => String(c ?? "").trim()
+    );
+    if (!login || !LOGIN_RE.test(login) || !hash) continue;
+    if (!ROLES.includes(role)) continue;
+    out.push({
+      login,
+      name: name || login,
+      role,
+      hash,
+      active: active !== "yo'q",
+      updatedAt: updatedAt ?? "",
+      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
+      mustChange: mustChange === "ha"
+    });
+  }
+  return out;
+}
+var GoogleSheetsStaffStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, STAFF_TAB, {
+      widths: [120, 180, 90, 120, 70, 140, 220, 140],
+      hidden: [3]
+    });
+  }
+  async load() {
+    return rowsToStaff(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
+  }
+};
+var CachedStaff = class {
+  constructor(store, ttlMs = 3e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t3 = this.now();
+    if (!this.cached || t3 - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t3 };
+    }
+    return this.cached.list;
+  }
+  /** `list` is a change of what get() returned */
+  async save(list) {
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
+  }
+};
+function resendMailer(apiKey, from, fetchImpl = fetch) {
+  return async (mail) => {
+    try {
+      const res = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ from, ...mail }),
+        signal: AbortSignal.timeout(1e4)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+}
+var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
+var publicOf = (a) => ({
+  login: a.login,
+  name: a.name,
+  role: a.role,
+  ...a.mustChange ? { mustChange: true } : {}
+});
+async function sessionUser(req, deps2) {
+  const token = cookieOf(req, SESSION_COOKIE);
+  if (!token) return null;
+  const s = readSession(token, deps2.secret, deps2.now());
+  if (!s) return null;
+  if (s.l === ADMIN_LOGIN)
+    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
+  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
+  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
+}
+async function workingUser(req, deps2) {
+  const u = await sessionUser(req, deps2);
+  return u && !u.mustChange ? u : null;
+}
+
+// server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t3 = this.now();
+    if (this.cached && t3 - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t3
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
+var savedPricesOnly = (prices) => ({
+  async get() {
+    const r = await prices.get();
+    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
+    return r;
+  }
+});
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
+  };
+}
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
+function tashkentMinute(d) {
+  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
+}
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -79848,7 +83156,9 @@ var PRICE_HEADER = [
   "Narx (so'm)",
   "Varaq uzunligi (mm) / hisob turi",
   "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
 ];
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
@@ -79880,16 +83190,16 @@ function priceListToRows(list, updatedAt) {
     "",
     ""
   ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
   for (const [type, v] of Object.entries(list.assembly ?? {}))
     rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
   for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
     if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
     rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
@@ -79902,9 +83212,24 @@ function priceListToRows(list, updatedAt) {
       "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
       s.at,
       s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
       ""
     ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
   }
   return rows;
 }
@@ -79922,12 +83247,14 @@ function rowsToPriceList(rows) {
     hardware: { ...priceListDemo.hardware },
     services: [],
     erpCodes: {},
+    erpKeys: {},
     erpKindGroups: {}
   };
   const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
   for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
     if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
     const v = num2(value);
     const id = String(code ?? "");
     switch (type) {
@@ -79977,9 +83304,20 @@ function rowsToPriceList(rows) {
           });
         break;
       }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num2(value),
+          from: num2(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
       case "1c_avto": {
         const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
         if (value)
           list.erpSync = {
             at: String(value),
@@ -79987,6 +83325,7 @@ function rowsToPriceList(rows) {
             notFound: ids(notFound),
             noPrice: ids(noPrice),
             currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
             ...id === "xato" ? { failed: true } : {}
           };
         break;
@@ -80148,7 +83487,7 @@ var GoogleSheetsPriceStore = class {
   tab;
   constructor(config) {
     this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
     });
   }
   async load() {
@@ -80377,255 +83716,6 @@ var GoogleSheetsCatalogStore = class {
   }
 };
 
-// src/lead/api.ts
-var MAX_QUANTITY = 10;
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t3 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t3 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t3);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t3);
-    return true;
-  }
-  prune(t3) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t3 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
-
-// server/staffAuth.ts
-import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var ROLES = ["admin", "manager", "assistant", "operator"];
-var isOperator = (u) => u?.role === "operator";
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
-var assignees = (list) => list.filter((a) => a.active && a.role !== "admin").map((a) => ({ login: a.login, name: a.name, role: a.role }));
-var ADMIN_LOGIN = "admin";
-var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
-var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-var SESSION_COOKIE = "dafna_staff";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash4("sha256").update(s).digest("base64url").slice(0, 12);
-function readSession(token, secret, now, purpose) {
-  const [body, mac] = token.split(".");
-  if (!body || !mac) return null;
-  const want = createHmac2("sha256", secret).update(body).digest();
-  const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual2(got, want)) return null;
-  try {
-    const s = JSON.parse(Buffer.from(body, "base64url").toString());
-    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
-    if (s.p !== purpose) return null;
-    return s.e > now ? s : null;
-  } catch {
-    return null;
-  }
-}
-function cookieOf(req, name) {
-  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
-    const [k, ...v] = part2.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-function sessionSecretFrom(privateKey) {
-  return createHash4("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
-}
-var STAFF_TAB = "Xodimlar";
-var HEADER = [
-  "login",
-  "ism",
-  "rol",
-  "parol (xesh)",
-  "faol",
-  "o'zgargan",
-  "email",
-  "vaqtinchalik parol"
-];
-function staffToRows(list) {
-  return [
-    HEADER,
-    ...list.map((a) => [
-      a.login,
-      a.name,
-      a.role,
-      a.hash,
-      a.active ? "ha" : "yo'q",
-      a.updatedAt,
-      a.email,
-      a.mustChange ? "ha" : "yo'q"
-    ])
-  ];
-}
-function rowsToStaff(rows) {
-  const out = [];
-  for (const r of rows.slice(1)) {
-    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
-      (c) => String(c ?? "").trim()
-    );
-    if (!login || !LOGIN_RE.test(login) || !hash) continue;
-    if (!ROLES.includes(role)) continue;
-    out.push({
-      login,
-      name: name || login,
-      role,
-      hash,
-      active: active !== "yo'q",
-      updatedAt: updatedAt ?? "",
-      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
-      mustChange: mustChange === "ha"
-    });
-  }
-  return out;
-}
-var GoogleSheetsStaffStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, STAFF_TAB, {
-      widths: [120, 180, 90, 120, 70, 140, 220, 140],
-      hidden: [3]
-    });
-  }
-  async load() {
-    return rowsToStaff(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToStaff(value), version };
-  }
-  async save(list, expectVersion) {
-    await this.tab.write(staffToRows(list), expectVersion);
-  }
-};
-var CachedStaff = class {
-  constructor(store, ttlMs = 3e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t3 = this.now();
-    if (!this.cached || t3 - this.cached.at >= this.ttlMs) {
-      const { value, version } = await this.store.loadVersioned();
-      this.cached = { list: value, version, at: t3 };
-    }
-    return this.cached.list;
-  }
-  /** `list` is a change of what get() returned */
-  async save(list) {
-    const base2 = this.cached?.version;
-    this.cached = null;
-    await this.store.save(list, base2);
-  }
-};
-function resendMailer(apiKey, from, fetchImpl = fetch) {
-  return async (mail) => {
-    try {
-      const res = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from, ...mail }),
-        signal: AbortSignal.timeout(1e4)
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  };
-}
-var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
-var publicOf = (a) => ({
-  login: a.login,
-  name: a.name,
-  role: a.role,
-  ...a.mustChange ? { mustChange: true } : {}
-});
-async function sessionUser(req, deps2) {
-  const token = cookieOf(req, SESSION_COOKIE);
-  if (!token) return null;
-  const s = readSession(token, deps2.secret, deps2.now());
-  if (!s) return null;
-  if (s.l === ADMIN_LOGIN)
-    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
-  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
-  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
-}
-async function workingUser(req, deps2) {
-  const u = await sessionUser(req, deps2);
-  return u && !u.mustChange ? u : null;
-}
-
-// server/prices.ts
-var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
-var CachedPrices = class {
-  constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t3 = this.now();
-    if (this.cached && t3 - this.cached.at < this.ttlMs) return this.cached;
-    const saved = await this.store.load();
-    this.cached = {
-      list: bySheets(saved?.list ?? priceListDemo),
-      updatedAt: saved?.updatedAt ?? null,
-      at: t3
-    };
-    return this.cached;
-  }
-  /** after a save: this instance uses the new list at once (others within ttlMs) */
-  set(list, updatedAt) {
-    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
-  }
-};
-var savedPricesOnly = (prices) => ({
-  async get() {
-    const r = await prices.get();
-    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
-    return r;
-  }
-});
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
-function tashkentMinute(d) {
-  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
-}
-
 // server/telegram.ts
 var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var som = (n3) => String(Math.round(n3)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -80636,10 +83726,13 @@ function priceLine(lead) {
   return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
 }
 function productLines(lead) {
-  const [w, h, d] = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
-  const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} \xD7 ${h} \xD7 ${d} sm` : "";
+  const cm2 = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
+  const sizeCm = cm2.length >= 2 && cm2.every((x) => Number.isFinite(x)) ? `${cm2.join(" \xD7 ")} sm` : "";
   const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
-  const [main, second] = collection ? ["Rang", ""] : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const [main, second] = collection ? (
+    // ADR-042: only the electric desk has a second colour, its steel frame's
+    ["Rang", "Karkas"]
+  ) : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
   return [
     `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
@@ -80958,7 +84051,10 @@ async function priceOfOrder(items, prices, log) {
     const { list } = await prices.get();
     const order = priceOrder(items, list);
     return {
-      lines: order.items.map((p, i) => p.total * items[i].quantity),
+      // ADR-045: a product without a sure price is saved without one, never with a wrong number
+      lines: order.items.map(
+        (p, i) => p.problems.length > 0 ? null : p.total * items[i].quantity
+      ),
       priceList: order.priceListVersion
     };
   } catch (e) {
@@ -80966,7 +84062,18 @@ async function priceOfOrder(items, prices, log) {
     return null;
   }
 }
-var EDITABLE_PARAMS = ["width", "depth", "height", "shelves", "drawers", "decor"];
+var EDITABLE_PARAMS = [
+  "width",
+  "depth",
+  "height",
+  "shelves",
+  "drawers",
+  "decor",
+  "frameColor"
+];
+var editableParams = (template) => EDITABLE_PARAMS.filter(
+  (k) => template.parameters.some((p) => p.key === k) && !(k === "height" && template.bazis?.param?.lift)
+);
 function editableTemplate(lead) {
   const template = currentTemplate(lead.templateId || "wardrobe");
   return template?.bazis ? template : null;
@@ -80994,7 +84101,7 @@ function choiceOf(r) {
   const stored = template ? storedParams(r) : null;
   if (!template || !stored) return void 0;
   const values = {};
-  for (const key of EDITABLE_PARAMS) {
+  for (const key of editableParams(template)) {
     const def = template.parameters.find((p) => p.key === key);
     if (!def) continue;
     const v = stored[key] ?? def.default;
@@ -81164,9 +84271,7 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
   const template = editableTemplate(row);
   const stored = template ? storedParams(row) : null;
   if (!template || !stored) return json(409, { error: { code: "not_editable" } });
-  const allowed = new Set(
-    EDITABLE_PARAMS.filter((k) => template.parameters.some((p) => p.key === k))
-  );
+  const allowed = new Set(editableParams(template));
   const patchValues = {};
   for (const [key, v] of Object.entries(values)) {
     if (!allowed.has(key) || typeof v !== "number" && typeof v !== "string")

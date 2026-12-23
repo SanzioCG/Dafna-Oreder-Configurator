@@ -43,3 +43,20 @@ Google Sheets has no compare-and-set.
 - A small window stays between that last read and the PUT (milliseconds, not the seconds of a 1C
   call or the hours of an open page).
 - A manager can still overwrite on purpose (the second "Saqlash"), but never without being told.
+
+## Update 2026-12-23: what one person saves reaches everyone (founder)
+
+Everything saved on `/manager` was already stored centrally (the Google Sheet); a browser keeps only its
+theme and the kiosk flag. But an open page kept showing what it had loaded. Now:
+
+- **The version names both tabs** (`<Narxlar>.<Katalog>`): a page with older collections or photos can no
+  longer undo newer ones. The page is always given the tabs themselves, not a server's 60 s cache.
+- **An open `/manager` page asks once a minute** and when the person comes back to the tab
+  (`useFresh.ts`; the request limit is 200 per IP per 10 minutes). Nothing unsaved: the new state is shown.
+  Unsaved edits: they stay and a note says someone else saved. "Buyurtmalar" is kept fresh the same way.
+- **A save after someone else's is merged** (`sharedEdit.ts`): from the state both started from, each keeps
+  what they changed, and it is saved at once. Only a value both changed differently stops the save: the page
+  names it, keeps mine, and the next "Saqlash" writes it. This replaces "refresh and re-enter".
+- **The site and the kiosks** ask for the catalogue again every five minutes while they stand on the start
+  screen; a configuration in progress is never changed. Prices were always taken from the server.
+- Prices are checked before the catalogue is written, so a wrong price leaves nothing half saved.

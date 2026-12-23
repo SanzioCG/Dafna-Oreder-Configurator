@@ -3,6 +3,7 @@ import {
   allMaterials,
   getMaterial,
   hardwareV1,
+  decorThickness,
   isDecorBoard,
   ownDecors,
   ownValues,
@@ -13,10 +14,12 @@ import {
   type Template,
 } from '@dafna/engine';
 import { ArrowLeft, Box, ChevronRight, Folder, Palette, Ruler, Wrench } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
-import { money, type CatalogDraft } from './model';
+import { BoardFromErp } from './BoardFromErp';
+import { ErpContext } from './erp';
+import { erpDecor, isErpDecor, money, type CatalogDraft } from './model';
 import { useMoney } from './money';
 
 /** the size / count parameters a manager may change, in the site's order */
@@ -89,13 +92,14 @@ function FolderTile({
 function useCollection(family: string, draft: CatalogDraft, setDraft: (d: CatalogDraft) => void) {
   const models = FAMILY_MODELS.filter((m) => m.bazis!.family === family);
   const settings: CollectionSettings = draft.collections?.[family] ?? {};
-  const update = (patch: Partial<CollectionSettings>) => {
+  /** `materials`: the draft's boards after the change (a board just taken from 1C) */
+  const update = (patch: Partial<CollectionSettings>, materials = draft.materials) => {
     const next = { ...settings, ...patch };
     for (const k of Object.keys(next) as (keyof CollectionSettings)[])
       if (next[k] === undefined) delete next[k];
-    setDraft({ ...draft, collections: { ...draft.collections, [family]: next } });
+    setDraft({ ...draft, materials, collections: { ...draft.collections, [family]: next } });
   };
-  const own = ownDecors(models[0]!);
+  const own = [...new Set(models.flatMap(ownDecors))];
   const decors = settings.decors ?? own;
   const used = [
     ...new Set(models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))),
@@ -113,9 +117,9 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
   const countOf = (model: Template) =>
     ['width', 'depth', 'height'].reduce((n, key) => {
       const def = model.parameters.find((p) => p.key === key);
-      return n * (sizesOf(model)[key] ?? (def ? ownValues(def) : [0])).length;
+      return n * (sizesOf(model)[key] ?? (def?.customerValues ? ownValues(def) : [0])).length;
     }, 1);
-  return { models, settings, update, own, decors, used, sizesOf, countOf };
+  return { family, models, settings, update, own, decors, used, sizesOf, countOf };
 }
 
 /**
@@ -350,21 +354,41 @@ type Collection = ReturnType<typeof useCollection>;
 
 function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft: CatalogDraft }) {
   // the boards taken from 1C / added on this page (saved ones have their id)
-  const added: Material[] = draft.materials.flatMap((m) =>
-    m.id && m.visible !== false ? [toMaterial({ ...m, id: m.id })] : [],
-  );
+  // a board just taken from 1C has no id until "Saqlash": it goes by its 1C key
+  const added: Material[] = draft.materials.flatMap((m) => {
+    const id = m.id ?? (m.erpKey ? erpDecor(m.erpKey) : undefined);
+    return id && m.visible !== false ? [toMaterial({ ...m, id })] : [];
+  });
+  const [note, setNote] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
+  const remove = (id: string) => {
+    // a board not saved yet leaves the draft too, unless another collection took it
+    const used = Object.entries(draft.collections ?? {}).some(
+      ([f, x]) => f !== c.family && x.decors?.includes(id),
+    );
+    c.update(
+      { decors: c.decors.filter((x) => x !== id) },
+      used ? undefined : draft.materials.filter((m) => m.id || erpDecor(m.erpKey ?? '') !== id),
+    );
+  };
   const material = (id: string): Material | undefined =>
     added.find((m) => m.id === id) ?? getMaterial(allMaterials, id);
   const decorName = (m: Material) => translate('uz', m.decorName);
+  // ADR-042: TINARIO has desks of 16 and of 19 mm; each takes the decors of its own thickness
+  const thicknesses = [...new Set(c.models.map(decorThickness))].sort((a, b) => a - b);
+  const mixed = thicknesses.length > 1;
   const candidates = [...allMaterials.materials, ...added]
-    .filter(isDecorBoard)
+    .filter((m) => thicknesses.some((mm) => isDecorBoard(m, mm)))
     .filter((m, i, all) => !c.decors.includes(m.id) && all.findIndex((x) => x.id === m.id) === i);
+  const candidatesOf = (id: string) => c.decors.includes(id) || candidates.some((m) => m.id === id);
   const [pick, setPick] = useState('');
+  const api = useContext(ErpContext);
   return (
     <div data-testid="mgr-col-decors" className="mgr-col-view">
       <p className="mgr-sub">
-        Faqat 16 mm LDSP: model shu qalinlikda chizilgan. 1C&apos;dan olingan plitalar ham shu
-        yerda.
+        Faqat {thicknesses.join(' va ')} mm LDSP:{' '}
+        {mixed ? "har model o'z qalinligida" : 'model shu qalinlikda'} chizilgan. 1C&apos;dan
+        olingan plitalar ham shu yerda.
         {c.settings.decors && (
           <>
             {' '}
@@ -389,8 +413,13 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
                 <strong>{m ? decorName(m) : id}</strong>
                 <small>
                   {[
+                    mixed && m ? `${m.thicknessMm} mm` : null,
                     m?.code,
-                    list.erpCodes?.[id] ? `1C: ${list.erpCodes[id]}` : "1C bilan bog'lanmagan",
+                    list.erpCodes?.[id]
+                      ? `1C: ${list.erpCodes[id]}`
+                      : isErpDecor(id)
+                        ? '1C dan, hali saqlanmagan'
+                        : "1C bilan bog'lanmagan",
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -400,7 +429,7 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
                 type="button"
                 className="mgr-del"
                 disabled={c.decors.length === 1}
-                onClick={() => c.update({ decors: c.decors.filter((x) => x !== id) })}
+                onClick={() => remove(id)}
                 aria-label={`${m ? decorName(m) : id}: olib tashlash`}
               >
                 Olib tashlash
@@ -409,7 +438,40 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
           );
         })}
       </ul>
+      {note && (
+        <p className="mgr-note" role="status" data-testid="mgr-col-note">
+          {note}
+        </p>
+      )}
+      {finding && (
+        <BoardFromErp
+          list={list}
+          thicknesses={thicknesses}
+          onClose={() => setFinding(false)}
+          onAdd={(board, warning) => {
+            setFinding(false);
+            const key = board.erpKey!;
+            // the same 1C item is never added twice: its board here is taken
+            const known =
+              Object.entries(list.erpKeys ?? {}).find(
+                ([id, k]) => k === key && candidatesOf(id),
+              )?.[0] ?? (draft.materials.some((m) => m.erpKey === key) ? erpDecor(key) : undefined);
+            const id = known ?? erpDecor(key);
+            if (c.decors.includes(id)) return setNote("Bu plita ro'yxatda bor.");
+            c.update(
+              { decors: [...c.decors, id] },
+              known ? undefined : [...draft.materials, board],
+            );
+            setNote([warning, '«Saqlash»ni bosing.'].filter(Boolean).join('. '));
+          }}
+        />
+      )}
       <div className="mgr-col-add">
+        {api && (
+          <Button variant="primary" onClick={() => setFinding(true)} data-testid="mgr-col-erp">
+            + 1C dan izlab qo&apos;shish
+          </Button>
+        )}
         <select
           value={pick}
           onChange={(e) => setPick(e.target.value)}
@@ -421,6 +483,7 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
             <option key={m.id} value={m.id}>
               {decorName(m)}
               {m.code ? ` (${m.code})` : ''}
+              {mixed ? ` · ${m.thicknessMm} mm` : ''}
             </option>
           ))}
         </select>

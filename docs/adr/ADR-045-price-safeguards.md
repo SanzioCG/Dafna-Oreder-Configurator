@@ -1,0 +1,76 @@
+# ADR-045: a price is right, or it is not shown
+
+- Status: accepted for review (2026-12-23). Merge waits for the founder: it changes prices.
+- Founder, 2026-12-23: audit the configurator so that errors do not appear later; then the
+  decision card "Hammasini tuzat" (fix everything the audit found).
+- Builds on: ADR-016 (server price, D-48 / D-56 / D-60 raskroy), ADR-023 (1C prices), ADR-030
+
+## Context
+
+The audit built every size and interior the site sells. The construction was right. The price had
+four weak places: the greedy raskroy sometimes took one sheet too many (a wider cabinet could
+cost less than a narrower one); a board nobody priced was charged at the demo price of its kind
+without a word to the customer; the daily 1C refresh took any number; and wrong labour, edge band
+or grain formulas passed every test.
+
+## Decision
+
+1. **Raskroy (`nesting.ts`).** The first greedy run is kept whenever the parts' area needs as many
+   sheets as it took. Otherwise the same guillotine raskroy (kerf, trim and grain unchanged) is
+   tried in 48 fixed ways and, up to 80 parts, 160 mixed orders from a fixed number series; the
+   first with the fewest sheets wins. Never more sheets than before, always the same answer. On
+   the site's cabinets, sheets fall for about 8 % of the distinct cutting lists. This is still an
+   estimate: a few cases stay one sheet above what is possible; GibLab makes the real map.
+2. **No sure price = no number.** `OrderItemPrice.problems` lists a board without its own price,
+   hardware missing from the list, a part larger than its sheet, params that build nothing.
+   `/api/quote` then answers `total: null, incomplete: true`; the site says "Narxni menejer
+   aytadi" / «Цену сообщит менеджер»; the application is saved without that product's price.
+   Staff who see money get the number and the reasons. The demo list (nothing saved) is unchanged.
+   An already open older page simply shows no price.
+3. **1C prices that jump wait.** A price more than 30 % away from ours (boards compared per m²),
+   or a first hardware / edge price given per pack, roll or weight, is not taken by the daily
+   refresh nor by "1C narxlarini olish". It is kept in the refresh report (rows `1c_kutmoqda` of the
+   tab "Narxlar"); the manager takes it with "Qabul qilish" + "Saqlash". 30 % is our choice, not
+   the founder's: `HELD_CHANGE` in `src/manager/erpApply.ts`.
+4. **`/manager` says what is missing**, on top of the catalogue pages: jumped 1C prices, offered
+   boards without a price, hardware still at the demo price and not linked to 1C.
+5. **Prices written down by hand** (`test/price-golden.test.ts`): labour, edge band, hinge limits,
+   grain and five models' totals. They change only with a decision about the price.
+
+## Consequences
+
+- Before the release every offered board needs its sheet price on `/manager`, else its customers
+  see "Narxni menejer aytadi" instead of a number.
+- Stored applications keep the price they were saved with. An application the office edits is
+  priced again with this raskroy.
+- MODEST cabinets 220 cm high in a wood decor: the raskroy lays a door's grain across, so the door
+  fits no sheet and was left out of the price. Until the grain rule of ADR-041 (PR 16) is merged
+  they show no number instead of too low a one.
+
+## Not done
+
+- CYBER office cabinets at 100 cm have 968 mm shelves with no post: the technologist decides.
+- The sheet count was not compared with GibLab's real cutting map.
+
+## Update 2026-12-23: a link names the exact 1C item; boards picked from 1C on "Kolleksiyalar"
+
+- **The problem.** 1C repeats an article: 5981 BS is seven boards (ЛДСП 5,796 / 4,575 / 5,0325, ЛМДФ …)
+  with different sheets and prices. A link kept the article only and took the first item 1C returned: the
+  live "Ультрадекор Кашемир" (ЛДСП 4,575) carried the price and sheet of the ЛМДФ 5,175.
+- **The link** keeps the item's 1C key beside its article (`erpKeys`, last column "1C kaliti" of the
+  "Narxlar" tab). The daily refresh and "1C narxlarini olish" ask 1C by the key. A link made before (or an
+  article typed by hand) still works while only one item has the article; a shared one gives no price, keeps
+  ours and is reported (`erpSync.ambiguous`) until the manager picks the item again.
+- **"1C" on a board** opens with a search already run: the board's article, then its original name.
+- **Kolleksiyalar → Materiallar** has "1C dan izlab qo'shish": the item found becomes a board of the
+  collection with its 1C name, price and sheet, linked by its key, so the refresh covers it. Only ЛДСП
+  of the collection's thickness is taken. Its photo comes from eman.uz; without one the manager must choose
+  the colour. The board gets its id on "Saqlash" (until then the collection holds `erp:<key>`).
+- A model whose drawn decor was taken off its collection opens with the collection's first decor.
+- **Material names are never translated** (user 2026-12-23): the Uzbek texts carry the original names.
+- The back panel (HDF) and CYBER's green fronts are part of the construction, not a decor: they are linked
+  under "Materiallar".
+- **Films are not boards** (user 2026-12-23: "frent plyonkalari qo'shilmasin"). 1C sells one decor as a board,
+  a film, an edge band and a work top. A board's 1C search shows boards of its own type only (ЛДСП / МДФ /
+  ХДФ, `src/manager/boardType.ts`), "1C katalogi" refuses the others, and a board linked to one by its article
+  takes no price from it.
