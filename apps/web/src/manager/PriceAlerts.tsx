@@ -61,7 +61,8 @@ export function PriceAlerts({
 }: {
   list: PriceList;
   held: HeldPrice[];
-  onAccept: (h: HeldPrice[]) => void;
+  /** undefined = this person may not accept (ADR-031 update: an assistant) */
+  onAccept?: (h: HeldPrice[]) => void;
 }) {
   const boards = unpricedBoards(list);
   const hardware = demoHardware(list);
@@ -72,8 +73,10 @@ export function PriceAlerts({
         <div data-testid="mgr-held">
           <h3>1C dagi narx keskin o&apos;zgargan</h3>
           <p className="mgr-note">
-            Bu narxlar saytga olinmadi, eskisi turibdi. To&apos;g&apos;ri bo&apos;lsa «Qabul
-            qilish», keyin «Saqlash»ni bosing.
+            Bu narxlar saytga olinmadi, eskisi turibdi.{' '}
+            {onAccept
+              ? "To'g'ri bo'lsa «Qabul qilish», keyin «Saqlash»ni bosing."
+              : 'Menejer tasdiqlashi kerak.'}
           </p>
           <ul>
             {held.map((h) => (
@@ -82,9 +85,11 @@ export function PriceAlerts({
                   {priceName(h.id)}: {h.from > 0 ? money(h.from) : '—'} →{' '}
                   <strong>{money(h.to)} so&apos;m</strong>
                 </span>
-                <Button variant="secondary" onClick={() => onAccept([h])}>
-                  Qabul qilish
-                </Button>
+                {onAccept && (
+                  <Button variant="secondary" onClick={() => onAccept([h])}>
+                    Qabul qilish
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

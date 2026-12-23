@@ -22,7 +22,6 @@ import { ErpContext } from './erp';
 import { linkErp } from './erpApply';
 import { offeredModels, sameBoard } from './sameBoard';
 import { erpDecor, isErpDecor, money, type CatalogDraft } from './model';
-import { useMoney } from './money';
 
 /** the size / count parameters a manager may change, in the site's order */
 const SIZE_KEYS: [string, string, string][] = [
@@ -579,7 +578,6 @@ function DecorsView({
 function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
   const swap = c.settings.hardware ?? {};
   const price = (id: string) => list.hardware[id];
-  const showMoney = useMoney();
   return (
     <div data-testid="mgr-col-hardware" className="mgr-col-view">
       <p className="mgr-sub">
@@ -594,7 +592,7 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
               <th>Turi</th>
               <th>Bazis faylida</th>
               <th>Kolleksiyada ishlatiladi</th>
-              {showMoney && <th>Narxi</th>}
+              <th>Narxi</th>
             </tr>
           </thead>
           <tbody>
@@ -631,11 +629,9 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
                       <span className="mgr-sub">faylidagidek</span>
                     )}
                   </td>
-                  {showMoney && (
-                    <td className="mgr-col-price">
-                      {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
-                    </td>
-                  )}
+                  <td className="mgr-col-price">
+                    {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
+                  </td>
                 </tr>
               );
             })}

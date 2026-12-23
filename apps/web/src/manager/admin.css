@@ -2405,3 +2405,10 @@
   justify-content: space-between;
   gap: 8px 16px;
 }
+
+/* ADR-031 update: a price an assistant sees but does not type */
+.mgr-shell input[type='number'][readonly][readonly][readonly] {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}

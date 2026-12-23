@@ -907,7 +907,7 @@ describe('D-54 roles: a manager gives applications to operators', () => {
     expect((screen.getByTestId('order-assignee') as HTMLSelectElement).value).toBe('dilnoza');
   });
 
-  it('ADR-031: an assistant has the catalogue and orders, no services, profit % or prices', async () => {
+  it('ADR-031: an assistant sees the parts with their prices (typing none), no services, profit % or order price', async () => {
     const api = fakeManagerApi();
     render(
       <ThemeProvider>
@@ -925,8 +925,8 @@ describe('D-54 roles: a manager gives applications to operators', () => {
     expect(tabs).not.toContain('mgr-tab-staff');
     fireEvent.click(screen.getByTestId('mgr-tab-materials'));
     await screen.findByTestId('mgr-edge-band');
-    expect(screen.queryByTestId('mgr-edge-price')).toBeNull();
-    expect(screen.queryByTestId('mgr-erp-pull')).toBeNull();
+    expect((screen.getByTestId('mgr-edge-price') as HTMLInputElement).readOnly).toBe(true);
+    expect(screen.getByTestId('mgr-erp-pull')).toBeTruthy();
     fireEvent.click(screen.getByTestId('mgr-tab-orders'));
     await screen.findByTestId('orders-row-DFN-251101-BBBB');
     expect(screen.queryByTestId('orders-price-DFN-251101-BBBB')).toBeNull();
