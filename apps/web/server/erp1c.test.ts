@@ -106,7 +106,7 @@ describe('D-30 /api/erp (1C for the manager page)', () => {
     );
   });
 
-  it('ADR-031: an assistant gets 1C names and stock, never the price', async () => {
+  it('ADR-031 update: an assistant gets the 1C price too', async () => {
     const { fetchImpl } = fake1C();
     const r = await handleErp(req({ action: 'prices', articles: ['10100432Y'] }, 'as'), {
       ...deps(cfg(fetchImpl)),
@@ -117,8 +117,8 @@ describe('D-30 /api/erp (1C for the manager page)', () => {
         '10100432Y': {
           name: 'Петля Master 18ММ',
           unit: 'шт',
-          price: null,
-          currency: null,
+          price: 11598.9,
+          currency: 'UZS',
           stock: 9461,
         },
       },

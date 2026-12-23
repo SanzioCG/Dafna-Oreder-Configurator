@@ -14,7 +14,7 @@ import {
   MemoryPriceStore,
   handleManager,
   handleQuote,
-  listWithoutMoney,
+  listForAssistant,
   parsePriceList,
   savedPricesOnly,
   type ManagerDeps,
@@ -176,7 +176,7 @@ describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {
     expect(body.breakdown).toBeUndefined();
   });
 
-  it('ADR-031: an assistant gets the catalogue without money and can change no amount', async () => {
+  it("ADR-031: an assistant sees the parts' prices, no work, services or profit %, and can change no amount", async () => {
     const { manager, quote, store } = setup();
     expect((await handleManager(managerReq('PUT', '9137', { list: live }), manager)).status).toBe(
       200,
@@ -190,17 +190,11 @@ describe('D-19 /api/manager: the price list for signed-in staff (D-38)', () => {
     };
     expect(got.list.markupPct).toBe(0);
     expect(got.list.laborPerM2).toBe(0);
-    expect(got.list.edgePerM).toBe(0);
-    expect(got.list.hardware.hinge_strax).toBe(0);
-    expect(Object.values(got.list.hardware).every((v) => v === 0)).toBe(true);
-    expect(got.list.boardSheets?.ldsp_white_16).toEqual({
-      price: 0,
-      lengthMm: 2800,
-      widthMm: 2070,
-    });
+    expect(got.list.edgePerM).toBe(saved.edgePerM);
+    expect(got.list.hardware).toEqual(saved.hardware);
+    expect(got.list.boardSheets).toEqual(saved.boardSheets);
     expect(Object.values(got.list.assembly ?? {}).every((v) => v === 0)).toBe(true);
     expect(got.list.services).toBeUndefined();
-    expect(JSON.stringify(got.list)).not.toContain('579600');
     // a save with every amount changed: only the 1C article and the sheet size are taken
     const sent = {
       ...got.list,
@@ -540,9 +534,77 @@ describe('ADR-045: no price is better than a wrong one', () => {
     expect(priced?.lines[1]).toBeGreaterThan(0);
   });
 
-  it('the held 1C prices are money: an assistant does not get them', () => {
+  it('an assistant sees the held 1C prices, not the profit %', () => {
     const held = [{ id: 'hinge_strax', from: 15000, to: 1500 }];
     const erpSync = { at: 'x', updated: 1, notFound: [], noPrice: [], currency: [], held };
-    expect(JSON.stringify(listWithoutMoney({ ...priceListDemo, erpSync }))).not.toContain('1500');
+    const seen = listForAssistant({ ...priceListDemo, markupPct: 25, erpSync });
+    expect(seen.erpSync?.held).toEqual(held);
+    expect(seen.markupPct).toBe(0);
+  });
+
+  describe('ADR-031 update: what an assistant links is priced by the server from 1C', () => {
+    const K = '1b9d6aa5-fe2c-11ea-a9b9-505dac4282cc';
+    const hdf = { name: 'ЛХДФ 3мм 2800*2070 Белый 5,796кв', unit: 'лист', stock: 1 };
+    const run = async (price: number | Error, sentPatch: Partial<PriceList>) => {
+      const { manager, store } = setup();
+      const boardSheets = { ldsp_white_16: live.boardSheets.ldsp_white_16 };
+      const list = { ...live, boardSheets };
+      await handleManager(managerReq('PUT', '9137', { list }), manager);
+      const asked: string[][] = [];
+      const deps: ManagerDeps = {
+        ...manager,
+        auth: usersAuth({ as: { login: 'nodira', name: 'Nodira', role: 'assistant' } }),
+        erpPrices: async (refs) => {
+          asked.push(refs);
+          if (price instanceof Error) throw price;
+          return { [K]: { ...hdf, price, currency: 'сум' } };
+        },
+      };
+      const got = (await (await handleManager(managerReq('GET', 'as'), deps)).json()) as {
+        list: PriceList;
+        version: string;
+      };
+      const put = await handleManager(
+        managerReq('PUT', 'as', { list: { ...got.list, ...sentPatch }, version: got.version }),
+        deps,
+      );
+      expect(put.status).toBe(200);
+      return { now: store.saved!.list, asked };
+    };
+    const link = { erpCodes: { hdf_white_3: '0101 PE' }, erpKeys: { hdf_white_3: K } };
+
+    it('a new link takes the 1C price and sheet at once; an amount in the request is not used', async () => {
+      const { now, asked } = await run(140_000, {
+        ...link,
+        boardSheets: { hdf_white_3: { price: 5, lengthMm: 2800, widthMm: 2070 } },
+      });
+      expect(asked).toEqual([[K]]);
+      expect(now.boardSheets?.hdf_white_3).toEqual({
+        price: 140_000,
+        lengthMm: 2800,
+        widthMm: 2070,
+      });
+      expect(now.erpCodes?.hdf_white_3).toBe('0101 PE');
+      expect(now.markupPct).toBe(live.markupPct);
+    });
+
+    it('a price far from ours waits for the manager', async () => {
+      const { now } = await run(1_000, {
+        erpCodes: { ldsp_white_16: 'X' },
+        erpKeys: { ldsp_white_16: K },
+      });
+      expect(now.boardSheets?.ldsp_white_16?.price).toBe(live.boardSheets.ldsp_white_16.price);
+      expect(now.erpSync?.held?.map((h) => h.id)).toEqual(['ldsp_white_16']);
+    });
+
+    it('1C silent: the link is saved, the price comes with the next refresh', async () => {
+      const { now } = await run(new Error('erp_502'), link);
+      expect(now.erpKeys?.hdf_white_3).toBe(K);
+      expect(now.boardSheets?.hdf_white_3).toBeUndefined();
+    });
+
+    it('nothing linked, nothing asked', async () => {
+      expect((await run(1, {})).asked).toEqual([]);
+    });
   });
 });
