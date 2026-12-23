@@ -59120,6 +59120,54 @@ var materials_v1_5_default = {
       customerVisible: true,
       unconfirmed: true,
       note: "ADR-042 (founder 2026-12-23, picture with a grey and a black swatch): the electric desk's frame. Purchased part, not cut from board. Exact finish unconfirmed."
+    },
+    {
+      id: "top_oak_wotan_19",
+      kind: "ldsp",
+      decorName: "decor.oakWotan",
+      thicknessMm: 19,
+      colorHex: "#b7874f",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      id: "top_maple_champagne_19",
+      kind: "ldsp",
+      decorName: "decor.mapleChampagne",
+      thicknessMm: 19,
+      colorHex: "#e4d6c4",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      id: "top_walnut_carini_19",
+      kind: "ldsp",
+      decorName: "decor.walnutCarini",
+      thicknessMm: 19,
+      colorHex: "#7a5b44",
+      group: "wood",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      id: "top_stone_grey_19",
+      kind: "ldsp",
+      decorName: "decor.stoneConcreteGrey",
+      thicknessMm: 19,
+      colorHex: "#a5a19a",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (2026-12-23): the TINARIO 2 top, 19 mm as in 1V_stol_1380_680_5_L.MPR. Colour averaged from the founder's photo of the grey stone top; the decor's name and code wait for production."
     }
   ]
 };
@@ -60147,6 +60195,10 @@ function wanted(template, params) {
     decor: String(params.decor ?? KASHEMIR_BOARD)
   };
 }
+function drawnThickness(panels, catalog) {
+  const drawn = panels.map((p) => getMaterial(catalog, p.material)).find((m) => m?.kind === "ldsp");
+  return drawn?.thicknessMm ?? 16;
+}
 function validateParam(params, template, catalog) {
   if (!template.bazis?.param) {
     return [
@@ -60166,8 +60218,9 @@ function validateParam(params, template, catalog) {
   for (const [key, want, drawn, planes] of axes)
     if (want !== drawn && planes.length === 0)
       issues.push(issue("INVALID_OPTION", "error", key, { value: String(want) }));
+  const drawnMm = v7 ? drawnThickness(x.proto.panels, catalog) : 16;
   const decor = getMaterial(catalog, x.decor);
-  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== 16)
+  if (!decor || decor.kind !== "ldsp" || decor.thicknessMm !== drawnMm)
     issues.push(issue("MATERIAL_UNKNOWN", "error", "decor", { material: x.decor }));
   for (const id of new Set(x.proto.panels.map((p) => p.material)))
     if (!getMaterial(catalog, id))
@@ -60782,7 +60835,13 @@ registerGenerator("bazis-param-v6", {
 });
 registerGenerator(BAZIS_PARAM_GENERATOR, {
   validate: (params, template, catalog) => {
-    const issues = validateParam(params, template, catalog);
+    v7 = true;
+    let issues;
+    try {
+      issues = validateParam(params, template, catalog);
+    } finally {
+      v7 = false;
+    }
     if (issues.some((i) => i.severity === "error")) return issues;
     const frame = resolveParams(template, migrateV1(params)).params.frameColor;
     if (frame !== void 0 && getMaterial(catalog, frame)?.kind !== "metal")
@@ -61980,6 +62039,7 @@ var uz = {
   "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
   "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
   "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.stoneConcreteGrey": "\u0411\u0435\u0442\u043E\u043D \u0441\u0435\u0440\u044B\u0439",
   "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
   "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
   "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",

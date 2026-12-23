@@ -354,6 +354,38 @@ export async function buildOrderPdf({
     },
   );
 
+  // ADR-042: the blank is cut by the list, then milled to this shape
+  for (const p of result.panels) {
+    const c = p.contour;
+    if (!c) continue;
+    const opening = (name: string, o: typeof c.front) =>
+      o
+        ? [
+            `${name} ${Math.round(o.openMm)}/${Math.round(o.innerMm)} × ${Math.round(o.depthMm)}${o.radiusMm ? `, R${Math.round(o.radiusMm)}` : ''}`,
+          ]
+        : [];
+    w.y -= 16;
+    w.text(
+      `${ROLE_NAMES[p.role] ?? p.role} CNC'da frezalanadi: ${[
+        c.cornerCutMm
+          ? `burchaklar ${Math.round(c.cornerCutMm)} × 45° kesik`
+          : `burchaklar R${Math.round(c.cornerRadiusMm ?? 0)}`,
+        ...opening("old o'yiq", c.front),
+        ...opening("orqa o'yiq", c.back),
+      ].join('; ')} mm.`,
+      M,
+      w.y,
+      { size: 9, bold: true, maxWidth: right - M },
+    );
+    w.y -= 12;
+    w.text(
+      "O'yiqlar uzunlikning o'rtasida. Ro'yxatdagi o'lcham frezalashdan oldingi zagotovkaniki.",
+      M,
+      w.y,
+      { size: 7.5, color: MUTED },
+    );
+  }
+
   // ----- hardware + totals -----
   const section = (title: string, lines: [string, string][]) => {
     if (w.y < M + 60 + lines.length * 15) w.newPage();

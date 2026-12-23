@@ -122,6 +122,7 @@ export {
   type PriceResult,
   type PricedLine,
 } from './bom.js';
+export { contourCorners, contourPoints, type ContourCorner, type ContourPoint } from './contour.js';
 export {
   DEFAULT_KERF_MM,
   DEFAULT_SHEET,
@@ -149,6 +150,7 @@ export {
   applyCatalogExtension,
   catalogExtension,
   collectionDecors,
+  decorThickness,
   isDecorBoard,
   ownDecors,
   ownValues,

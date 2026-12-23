@@ -181,6 +181,7 @@ export const ru: Messages = {
   'decor.cashmereGrey': 'Кашемир серый',
   'decor.silkGrey': 'Шёлк серый',
   'decor.stoneGrey': 'Серый камень',
+  'decor.stoneConcreteGrey': 'Бетон серый',
   'decor.arcticGrey': 'Арктика серый',
   'decor.silverMatt': 'Серебристый матовый',
   'decor.aluminium': 'Алюминий',

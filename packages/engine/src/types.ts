@@ -365,6 +365,25 @@ export interface Rail {
  * `position` is the board centre in product coordinates (mm); `rotation` is an Euler rotation
  * in degrees, order XYZ, from the local frame to product axes.
  */
+/** an opening milled into the middle of an edge, its sides slanting in from openMm to innerMm */
+export interface EdgeOpening {
+  /** width at the edge / at its bottom, corner to corner before rounding */
+  openMm: number;
+  innerMm: number;
+  depthMm: number;
+  radiusMm: number;
+}
+
+export interface PanelContour {
+  /** the four corners: rounded, or cut off by this much along both sides */
+  cornerRadiusMm?: number;
+  cornerCutMm?: number;
+  /** the edge is rounded over (only the look: the CNC file holds the outline alone) */
+  soft?: boolean;
+  front?: EdgeOpening;
+  back?: EdgeOpening;
+}
+
 export interface Panel {
   id: string;
   role: PanelRole;
@@ -389,6 +408,11 @@ export interface Panel {
   operations: Operation[];
   /** ADR-025: the part's name in Dafna's Bazis file (Bazis models only) */
   label?: string;
+  /**
+   * ADR-042: the board is milled to this shape on the CNC (contour.ts); length × width is the
+   * blank it is cut from. Absent = a plain rectangle.
+   */
+  contour?: PanelContour;
 }
 
 export interface Section {

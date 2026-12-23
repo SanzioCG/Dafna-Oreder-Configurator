@@ -481,6 +481,54 @@
       "customerVisible": true,
       "unconfirmed": true,
       "note": "ADR-042 (founder 2026-12-23, picture with a grey and a black swatch): the electric desk's frame. Purchased part, not cut from board. Exact finish unconfirmed."
+    },
+    {
+      "id": "top_oak_wotan_19",
+      "kind": "ldsp",
+      "decorName": "decor.oakWotan",
+      "thicknessMm": 19,
+      "colorHex": "#b7874f",
+      "group": "wood",
+      "textureUrl": null,
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      "id": "top_maple_champagne_19",
+      "kind": "ldsp",
+      "decorName": "decor.mapleChampagne",
+      "thicknessMm": 19,
+      "colorHex": "#e4d6c4",
+      "group": "wood",
+      "textureUrl": null,
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      "id": "top_walnut_carini_19",
+      "kind": "ldsp",
+      "decorName": "decor.walnutCarini",
+      "thicknessMm": 19,
+      "colorHex": "#7a5b44",
+      "group": "wood",
+      "textureUrl": null,
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
+    },
+    {
+      "id": "top_stone_grey_19",
+      "kind": "ldsp",
+      "decorName": "decor.stoneConcreteGrey",
+      "thicknessMm": 19,
+      "colorHex": "#a5a19a",
+      "group": "plain",
+      "textureUrl": null,
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "ADR-042 (2026-12-23): the TINARIO 2 top, 19 mm as in 1V_stol_1380_680_5_L.MPR. Colour averaged from the founder's photo of the grey stone top; the decor's name and code wait for production."
     }
   ]
 }

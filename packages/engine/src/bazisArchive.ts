@@ -18,7 +18,8 @@ import cyberOfficeSmallV4Json from '../templates/bazis/cyber-office-small.v4.jso
 import cyberWardrobeV4Json from '../templates/bazis/cyber-wardrobe.v4.json' with { type: 'json' };
 import cyberWardrobeSmallV4Json from '../templates/bazis/cyber-wardrobe-small.v4.json' with { type: 'json' };
 import cyberCombinedV4Json from '../templates/bazis/cyber-combined.v4.json' with { type: 'json' };
-import liftDeskV1Json from '../templates/bazis/tinario-desk.v1.json' with { type: 'json' };
+import liftDesk1V1Json from '../templates/bazis/tinario-desk-1.v1.json' with { type: 'json' };
+import liftDesk2V1Json from '../templates/bazis/tinario-desk-2.v1.json' with { type: 'json' };
 import modestCombinedV1Json from '../templates/bazis/modest-combined.v1.json' with { type: 'json' };
 import modestDeskV1Json from '../templates/bazis/modest-desk.v1.json' with { type: 'json' };
 import modestOfficeOpenV1Json from '../templates/bazis/modest-office-open.v1.json' with { type: 'json' };
@@ -150,7 +151,8 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   cyberWardrobeSmallV4Json,
   cyberCombinedV4Json,
   // ADR-042 (2026-12-23): the electric height-adjustable desk
-  liftDeskV1Json,
+  liftDesk1V1Json,
+  liftDesk2V1Json,
 ]
   .map(t)
   .reduce<Record<string, Record<string, Template>>>((all, x) => {

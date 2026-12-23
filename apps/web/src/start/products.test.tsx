@@ -173,7 +173,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     render(<App />);
     pickProduct('desk');
     fireEvent.click(screen.getByTestId('collection-TINARIO'));
-    pickModel('Balandligi sozlanadigan stol TINARIO');
+    pickModel('Balandligi sozlanadigan stol TINARIO 1 (yumaloq burchakli)');
     expect(roles()).toEqual(['frame', 'worktop']);
     expect(pills()).toEqual([
       uz['step.size'],

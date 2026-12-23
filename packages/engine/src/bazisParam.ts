@@ -77,7 +77,10 @@ let v4 = false;
 let v5 = false;
 /** v6 (CYBER, founder 2026-12-21): the shelf count of a height zone (`BazisParamSpec.zones`) */
 let v6 = false;
-/** v7 (ADR-042): the purchased steel frame's finish is a choice (`frameColor`) */
+/**
+ * v7 (ADR-042): the purchased steel frame's finish is a choice (`frameColor`); the decor replaces
+ * a drawn board of any thickness, not only 16 mm
+ */
 let v7 = false;
 const r1 = (v: number) => Math.round(v * scale) / scale;
 
@@ -173,6 +176,12 @@ function wanted(template: Template, params: Params): Wanted {
   };
 }
 
+/** v7: the thickness of the drawn board (TINARIO's top is 19 mm) */
+function drawnThickness(panels: Panel[], catalog: MaterialCatalog): number {
+  const drawn = panels.map((p) => getMaterial(catalog, p.material)).find((m) => m?.kind === 'ldsp');
+  return drawn?.thicknessMm ?? 16;
+}
+
 function validateParam(params: unknown, template: Template, catalog: MaterialCatalog): Issue[] {
   if (!template.bazis?.param) {
     return [
@@ -193,8 +202,9 @@ function validateParam(params: unknown, template: Template, catalog: MaterialCat
     if (want !== drawn && planes.length === 0)
       issues.push(makeIssue('INVALID_OPTION', 'error', key, { value: String(want) }));
   // the decor replaces the drawn 16 mm board: an LDSP of the same thickness
+  const drawnMm = v7 ? drawnThickness(x.proto.panels, catalog) : 16;
   const decor = getMaterial(catalog, x.decor);
-  if (!decor || decor.kind !== 'ldsp' || decor.thicknessMm !== 16)
+  if (!decor || decor.kind !== 'ldsp' || decor.thicknessMm !== drawnMm)
     issues.push(makeIssue('MATERIAL_UNKNOWN', 'error', 'decor', { material: x.decor }));
   for (const id of new Set(x.proto.panels.map((p) => p.material)))
     if (!getMaterial(catalog, id))
@@ -1006,7 +1016,13 @@ registerGenerator('bazis-param-v6', {
 /** v7 also checks that the frame's finish is a metal of the catalogue */
 registerGenerator(BAZIS_PARAM_GENERATOR, {
   validate: (params, template, catalog) => {
-    const issues = validateParam(params, template, catalog);
+    v7 = true;
+    let issues: Issue[];
+    try {
+      issues = validateParam(params, template, catalog);
+    } finally {
+      v7 = false;
+    }
     if (issues.some((i) => i.severity === 'error')) return issues;
     const frame = resolveParams(template, migrateV1(params)).params.frameColor;
     if (frame !== undefined && getMaterial(catalog, frame)?.kind !== 'metal')

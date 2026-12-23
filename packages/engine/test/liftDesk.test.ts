@@ -3,6 +3,8 @@ import {
   allMaterials,
   catalogForTemplate,
   computeBom,
+  contourCorners,
+  contourPoints,
   computePrice,
   currentTemplate,
   defaultParams,
@@ -15,7 +17,8 @@ import {
 } from '../src/index.js';
 
 /** ADR-042 (founder 2026-12-23): the electric height-adjustable desk */
-const T = currentTemplate('tinario-desk')!;
+const T = currentTemplate('tinario-desk-1')!;
+const T2 = currentTemplate('tinario-desk-2')!;
 const gen = (over: Params = {}) => generate(T, { ...defaultParams(T), ...over });
 const bom = (over: Params = {}) => computeBom(T, { ...defaultParams(T), ...over }, gen(over));
 const part = (r: ReturnType<typeof gen>, id: string) => r.panels.find((p) => p.id === id)!;
@@ -25,11 +28,11 @@ const top = (r: ReturnType<typeof gen>) => {
 };
 
 describe('ADR-042: the electric height-adjustable desk', () => {
-  it('137 x 68, shown from 70 to 120 cm; the frame telescopes, the feet stay on the floor', () => {
+  it('138 x 68, shown from 70 to 120 cm; the frame telescopes, the feet stay on the floor', () => {
     for (const height of [700, 750, 1100, 1200]) {
       const r = gen({ height });
       expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
-      expect(r.dimensions).toMatchObject({ widthMm: 1370, depthMm: 680, heightMm: height });
+      expect(r.dimensions).toMatchObject({ widthMm: 1380, depthMm: 680, heightMm: height });
       expect(top(r)).toBe(height);
       expect(part(r, 'frame-foot-left').position[1]).toBe(32);
       // the outer tube keeps its length and always overlaps the inner one
@@ -70,7 +73,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
   it('one board to cut, the frame is bought: never a board', () => {
     const r = gen();
     const boards = bom().filter((l) => l.kind === 'board');
-    expect(boards.map((l) => l.ref)).toEqual(['ldsp_oak_wotan_16']);
+    expect(boards.map((l) => l.ref)).toEqual(['top_walnut_carini_19']);
     expect(r.hardware).toEqual([{ ref: 'lift_frame_2leg', qty: 1 }]);
     expect([...FAMILY_BOARDS].filter((id) => id.startsWith('metal'))).toEqual([]);
   });
@@ -83,8 +86,8 @@ describe('ADR-042: the electric height-adjustable desk', () => {
   });
 
   it("the decor colours the top only, the frame's colour the steel only", () => {
-    const r = gen({ decor: 'egger_h3710_st12_16', frameColor: 'metal_grey' });
-    expect(part(r, 'worktop').material).toBe('egger_h3710_st12_16');
+    const r = gen({ decor: 'top_oak_wotan_19', frameColor: 'metal_grey' });
+    expect(part(r, 'worktop').material).toBe('top_oak_wotan_19');
     expect(new Set(r.panels.filter((p) => p.role === 'frame').map((p) => p.material))).toEqual(
       new Set(['metal_grey']),
     );
@@ -93,10 +96,92 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     expect(codes.some((i) => i.severity === 'error')).toBe(true);
   });
 
-  it('catalog 1.5.0 = every 1.4.0 entry unchanged + the grey frame', () => {
+  it('catalog 1.5.0 = every 1.4.0 entry unchanged + the grey frame and the 19 mm tops', () => {
     expect(catalogForTemplate(T).catalogVersion).toBe('1.5.0');
     const n = materialsV1_4.materials.length;
     expect(allMaterials.materials.slice(0, n)).toEqual(materialsV1_4.materials);
-    expect(allMaterials.materials.slice(n).map((m) => m.id)).toEqual(['metal_grey']);
+    expect(allMaterials.materials.slice(n).map((m) => m.id)).toEqual([
+      'metal_grey',
+      'top_oak_wotan_19',
+      'top_maple_champagne_19',
+      'top_walnut_carini_19',
+      'top_stone_grey_19',
+    ]);
+  });
+
+  it("the top's contour is the CNC program's (1V_stol_1380_680_10_L.MPR)", () => {
+    const points = contourPoints(part(gen(), 'worktop'));
+    const near = (x: number, y: number) =>
+      Math.min(...points.map((p) => Math.hypot(p.x - x, p.y - y)));
+    for (const [x, y] of [
+      [50, 0],
+      [324.5615, 0],
+      [348.9735, 12.5629],
+      [381.0265, 57.4371],
+      [405.4385, 70],
+      [974.5615, 70],
+      [998.9735, 57.4371],
+      [1031.0265, 12.5629],
+      [1055.4385, 0],
+      [1380, 50],
+      [1330, 680],
+      [740, 680],
+      [735.5279, 677.2361],
+      [728.2918, 662.7639],
+      [723.8197, 660],
+      [656.1803, 660],
+      [640, 680],
+      [0, 630],
+    ] as const)
+      expect(near(x, y), `${x},${y}`).toBeLessThan(0.02);
+  });
+
+  it('another size keeps the openings as drawn, in the middle; the blank is the full rectangle', () => {
+    const top = part(gen({ width: 1800, depth: 800 }), 'worktop');
+    expect(top.contour).toEqual(part(gen(), 'worktop').contour);
+    const xs = contourCorners(top).map((c) => c.x);
+    expect(Math.min(...xs) + Math.max(...xs)).toBe(1800);
+    expect(xs[1]! + xs[4]!).toBeCloseTo(1800);
+    // drawn in for the rounded edge the outline stays inside and never crosses itself
+    const drawn = contourPoints(top);
+    contourPoints(top, 9).forEach((p, i) => {
+      const o = drawn[i]!;
+      const depth = (o.x - p.x) * p.nx + (o.y - p.y) * p.ny;
+      expect(depth).toBeGreaterThan(8.99 - 0.01);
+    });
+  });
+
+  it('only a board as thick as the drawn top can be its decor', () => {
+    const codes = validate({ ...defaultParams(T), decor: 'ldsp_oak_wotan_16' }, T);
+    expect(codes.some((i) => i.severity === 'error')).toBe(true);
+  });
+
+  it('TINARIO 2 = the same desk under the straight-lined top (1V_stol_1380_680_5_L.MPR)', () => {
+    const r = generate(T2, defaultParams(T2));
+    const top2 = part(r, 'worktop');
+    expect(top2).toMatchObject({ lengthMm: 1380, widthMm: 680, thicknessMm: 19 });
+    const xy = contourCorners(top2).map((c) => [c.x, c.y]);
+    const file = [
+      [0, 40],
+      [40, 0],
+      [340, 0],
+      [390, 70],
+      [990, 70],
+      [1040, 0],
+      [1340, 0],
+      [1380, 40],
+      [1380, 640],
+      [1340, 680],
+      [736.91, 680],
+      [726.91, 660],
+      [653.09, 660],
+      [643.09, 680],
+      [40, 680],
+      [0, 640],
+    ];
+    expect(xy).toHaveLength(file.length);
+    xy.forEach((p, i) => p.forEach((v, k) => expect(v).toBeCloseTo(file[i]![k]!, 2)));
+    const frame = (x: typeof r) => x.panels.filter((p) => p.role === 'frame');
+    expect(frame(r)).toEqual(frame(gen()));
   });
 });

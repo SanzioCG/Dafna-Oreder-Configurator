@@ -5,6 +5,7 @@ import {
   applyCatalogExtension,
   getMaterial,
   hardwareV1,
+  decorThickness,
   isDecorBoard,
   sizesWithin,
   toMaterial,
@@ -318,10 +319,10 @@ export function collectionsOf(
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
     return { ok: false, field: 'collections' };
   const out: Record<string, CollectionSettings> = {};
-  const board = (id: unknown) => {
+  const board = (id: unknown, thicknessMm: number) => {
     if (typeof id !== 'string') return false;
     const added = materials.find((m) => m.id === id);
-    return isDecorBoard(added ? toMaterial(added) : getMaterial(allMaterials, id));
+    return isDecorBoard(added ? toMaterial(added) : getMaterial(allMaterials, id), thicknessMm);
   };
   const item = (id: string) => hardwareV1.items.find((i) => i.id === id);
   for (const [family, value] of Object.entries(raw)) {
@@ -333,7 +334,8 @@ export function collectionsOf(
     if (x.decors !== undefined) {
       if (!Array.isArray(x.decors) || x.decors.length === 0 || x.decors.length > 40)
         return { ok: false, field: `${field}.decors` };
-      if (!x.decors.every(board)) return { ok: false, field: `${field}.decors` };
+      if (!x.decors.every((id) => board(id, decorThickness(models[0]))))
+        return { ok: false, field: `${field}.decors` };
       c.decors = [...new Set(x.decors as string[])];
     }
     if (x.sizes !== undefined) {

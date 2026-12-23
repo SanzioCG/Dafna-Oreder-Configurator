@@ -1,22 +1,26 @@
-import { getMaterial, type Panel } from '@dafna/engine';
-import { Edges, RoundedBox } from '@react-three/drei';
+import { getMaterial, contourPoints, type Panel } from '@dafna/engine';
+import { RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
+  BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
   Color,
   ExtrudeGeometry,
+  Float32BufferAttribute,
   MeshStandardMaterial,
   SRGBColorSpace,
   Shape,
+  ShapeUtils,
   TubeGeometry,
+  Vector2,
   Vector3,
   type Group,
 } from 'three';
 import { CATALOG } from '../state/useConfigurator';
 import { liftStep } from './liftDesk';
-import { edgeColorFor, materialFor } from './materials';
+import { materialFor } from './materials';
 import { MECH_COLOR, panelBox, type Box3mm } from './mechanisms';
 
 /**
@@ -47,7 +51,7 @@ const SPINDLE_R = 8;
  * the inner tube is one fixed length: under the drive at the lowest height (70 cm), still 4 cm
  * inside the outer tube at the highest (120 cm)
  */
-const INNER_TOP = 595;
+const INNER_TOP = 592;
 
 /** the powder-coated steel in the frame's finish; the inner tubes a touch lighter and smoother */
 const finishes = new Map<
@@ -161,41 +165,40 @@ class Helix extends CatmullRomCurve3 {
   }
 }
 
-/** the handset's face: 1, 2, up and down, as on the product's picture */
+/** the handset's face: S, 1-4, up and down, as on the product's photo */
 function handsetFace(): CanvasTexture | null {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 128;
+  c.width = 768;
+  c.height = 160;
   const g = c.getContext('2d');
   if (!g) return null;
   g.fillStyle = '#141517';
-  g.fillRect(0, 0, 512, 128);
-  g.strokeStyle = '#d4d8dc';
-  g.fillStyle = '#d4d8dc';
-  g.lineWidth = 5;
+  g.fillRect(0, 0, c.width, c.height);
+  g.lineWidth = 4;
   g.lineJoin = 'round';
-  g.font = 'bold 48px sans-serif';
+  g.font = 'bold 44px sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  ['1', '2', 'up', 'down'].forEach((k, i) => {
-    const x = 150 + i * 90;
+  ['S', '1', '2', '3', '4', 'up', 'down'].forEach((k, i) => {
+    const x = 78 + i * 102;
     g.beginPath();
-    g.roundRect(x - 34, 28, 68, 72, 14);
+    g.roundRect(x - 42, 22, 84, 116, 10);
+    g.fillStyle = '#24262a';
+    g.strokeStyle = '#4a4e54';
+    g.fill();
     g.stroke();
+    g.fillStyle = '#e4e7ea';
+    g.strokeStyle = '#e4e7ea';
     if (k === 'up' || k === 'down') {
       const d = k === 'up' ? -1 : 1;
       g.beginPath();
-      g.moveTo(x - 16, 64 - d * 8);
-      g.lineTo(x, 64 + d * 10);
-      g.lineTo(x + 16, 64 - d * 8);
+      g.moveTo(x - 18, 80 - d * 14);
+      g.lineTo(x, 80 + d * 16);
+      g.lineTo(x + 18, 80 - d * 14);
+      g.closePath();
       g.stroke();
-    } else g.fillText(k, x, 66);
+    } else g.fillText(k, x, 82);
   });
-  g.beginPath();
-  g.moveTo(24, 100);
-  g.lineTo(78, 100);
-  g.lineTo(92, 28);
-  g.stroke();
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 8;
@@ -285,6 +288,87 @@ function Motor({
   );
 }
 
+/** the soft edge of the milled top: a large rounding above, a small one below (product photos) */
+const SOFT = { top: 9, bottom: 4 };
+/** the straight edge: only the arris is broken */
+const STRAIGHT = { top: 1, bottom: 1 };
+const ROUND_STEPS = 6;
+const CORNER_STEPS = 12;
+
+/**
+ * the milled top (engine contour), centred like a box: the outline stacked in rings from the
+ * bottom face to the top one, each drawn in by the edge's rounding. The decor photo lies once over
+ * the blank and runs on over the edge.
+ */
+function topGeometry(panel: Panel) {
+  const { lengthMm: L, widthMm: W, thicknessMm: T } = panel;
+  const round = panel.contour?.soft ? SOFT : STRAIGHT;
+  // height, how far in from the outline, the normal's lean upwards, the way along the surface
+  const rings: { y: number; inset: number; lean: number; run: number }[] = [];
+  const arc = (r: number, up: boolean) => {
+    for (let i = 0; i <= ROUND_STEPS; i++) {
+      const a = ((up ? i : ROUND_STEPS - i) / ROUND_STEPS) * (Math.PI / 2);
+      rings.push({
+        y: up ? T / 2 - r * (1 - Math.sin(a)) : -T / 2 + r * (1 - Math.sin(a)),
+        inset: r * (1 - Math.cos(a)),
+        lean: up ? a : -a,
+        run: up ? r * (Math.PI / 2 - a) : r * (Math.PI / 2) + T - r + r * a,
+      });
+    }
+  };
+  arc(round.bottom, false);
+  arc(round.top, true);
+  const outline = (inset: number) => contourPoints(panel, inset, CORNER_STEPS);
+  const n = outline(0).length;
+  const position: number[] = [];
+  const normal: number[] = [];
+  const uv: number[] = [];
+  const index: number[] = [];
+  // the engine's y = 0 is the front edge, +Z in the scene
+  const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number, run = 0) => {
+    position.push(x - L / 2, y, W / 2 - z);
+    normal.push(nx, ny, -nz);
+    uv.push((x + nx * run) / L, (z + nz * run) / W);
+  };
+  rings.forEach((r, k) => {
+    for (const p of outline(r.inset))
+      push(
+        p.x,
+        r.y,
+        p.y,
+        p.nx * Math.cos(r.lean),
+        Math.sin(r.lean),
+        p.ny * Math.cos(r.lean),
+        r.run,
+      );
+    if (k === 0) return;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const [a0, a1, b0, b1] = [(k - 1) * n + i, (k - 1) * n + j, k * n + i, k * n + j];
+      index.push(a0, a1, b1, a0, b1, b0);
+    }
+  });
+  for (const [ring, up] of [
+    [rings[0]!, false],
+    [rings.at(-1)!, true],
+  ] as const) {
+    const face = outline(ring.inset);
+    const at = position.length / 3;
+    for (const p of face) push(p.x, ring.y, p.y, 0, up ? 1 : -1, 0);
+    for (const [a, b, c] of ShapeUtils.triangulateShape(
+      face.map((p) => new Vector2(p.x, p.y)),
+      [],
+    ) as [number, number, number][])
+      index.push(...(up ? [at + a, at + b, at + c] : [at + a, at + c, at + b]));
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(position, 3));
+  g.setAttribute('normal', new Float32BufferAttribute(normal, 3));
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  return g;
+}
+
 function Top({ panel, xray }: { panel: Panel; xray: boolean }) {
   const solid = materialFor(panel.material, panel.lengthMm, panel.widthMm);
   const material = useMemo(() => {
@@ -295,11 +379,16 @@ function Top({ panel, xray }: { panel: Panel; xray: boolean }) {
     m.depthWrite = false;
     return m;
   }, [solid, xray]);
+  const geometry = useMemo(() => topGeometry(panel), [panel]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <mesh position={panel.position} material={material} castShadow={!xray} receiveShadow={!xray}>
-      <boxGeometry args={[panel.lengthMm, panel.thicknessMm, panel.widthMm]} />
-      <Edges color={edgeColorFor(panel.material)} threshold={15} />
-    </mesh>
+    <mesh
+      position={panel.position}
+      geometry={geometry}
+      material={material}
+      castShadow={!xray}
+      receiveShadow={!xray}
+    />
   );
 }
 
@@ -343,9 +432,12 @@ export function LiftDesk({ panels, xray }: { panels: Panel[]; xray: boolean }) {
   const front = Math.max(...tops.map((p) => panelBox(p).max[2]));
   const drawn = box('frame-handset');
   const forward = front - 6 - drawn.max[2];
+  // and on a short top still beside the front opening, not under it
+  const opening = tops[0]!.contour?.front?.openMm ?? 0;
+  const aside = Math.max(0, tops[0]!.position[0] + opening / 2 + 20 - drawn.min[0]);
   const handset: Box3mm = {
-    min: [drawn.min[0], drawn.min[1], drawn.min[2] + forward],
-    max: [drawn.max[0], drawn.max[1], drawn.max[2] + forward],
+    min: [drawn.min[0] + aside, drawn.min[1], drawn.min[2] + forward],
+    max: [drawn.max[0] + aside, drawn.max[1], drawn.max[2] + forward],
   };
   const [cx, , cz] = centre(control);
   const [hx, hy, hz] = centre(handset);

@@ -3,6 +3,7 @@ import {
   allMaterials,
   getMaterial,
   hardwareV1,
+  decorThickness,
   isDecorBoard,
   ownDecors,
   ownValues,
@@ -356,15 +357,16 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
   const material = (id: string): Material | undefined =>
     added.find((m) => m.id === id) ?? getMaterial(allMaterials, id);
   const decorName = (m: Material) => translate('uz', m.decorName);
+  const thickness = decorThickness(c.models[0]);
   const candidates = [...allMaterials.materials, ...added]
-    .filter(isDecorBoard)
+    .filter((m) => isDecorBoard(m, thickness))
     .filter((m, i, all) => !c.decors.includes(m.id) && all.findIndex((x) => x.id === m.id) === i);
   const [pick, setPick] = useState('');
   return (
     <div data-testid="mgr-col-decors" className="mgr-col-view">
       <p className="mgr-sub">
-        Faqat 16 mm LDSP: model shu qalinlikda chizilgan. 1C&apos;dan olingan plitalar ham shu
-        yerda.
+        Faqat {thickness} mm LDSP: model shu qalinlikda chizilgan. 1C&apos;dan olingan plitalar ham
+        shu yerda.
         {c.settings.decors && (
           <>
             {' '}

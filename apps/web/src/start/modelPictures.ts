@@ -22,8 +22,9 @@ const MODELS = [
   'cyber-wardrobe',
   'cyber-wardrobe-small',
   'cyber-combined',
-  // ADR-042: the electric desk, in the same flat style
-  'tinario-desk',
+  // ADR-042: the two electric desks, in the same flat style
+  'tinario-desk-1',
+  'tinario-desk-2',
 ];
 
 export const MODEL_PICTURES: Record<string, string> = Object.fromEntries(

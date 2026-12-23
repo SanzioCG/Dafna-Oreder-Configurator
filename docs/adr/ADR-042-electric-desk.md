@@ -11,10 +11,21 @@ by the founder's choice, was not added.
 
 ## Decision
 
-- **Model** `tinario-desk` 1.0.0, collection `TINARIO` (the founder's name for it, 2026-12-23). A 16 mm
-  board as the top, banded 1 mm, on a purchased steel frame, counted as one `lift_frame_2leg`.
-- **The customer sizes the top only**: its length and width (founder, 2026-12-23). 1370 × 680 is the
-  product's; the other lengths (1200, 1500, 1600, 1800) and widths (700, 800) are placeholders the
+- **Two models** `tinario-desk-1` and `tinario-desk-2`, 1.0.0, collection `TINARIO` (the founder's name,
+  2026-12-23; "two kinds of top, so two kinds of desk"). Both stand on the same purchased steel frame,
+  counted as one `lift_frame_2leg`; only the top differs. The plain rectangular top is not offered.
+- **The tops are the workshop's CNC programs**, 1380 × 680 × 19 mm, no edge band in either file:
+  `1V_stol_1380_680_10_L.MPR` (R50 corners, front opening 700/600 × 70 with R30, back notch
+  94/74 × 20 with R5) and `1V_stol_1380_680_5_L.MPR` (straight lines only, corners cut 40 × 45°, the
+  same two openings). `Panel.contour` holds the shape and `contour.ts` turns it into the outline; a
+  test compares it with the programs' points. Length × width stays the rectangular blank: cutting
+  list, nesting, GibLab and price use the blank, and the order PDF says what is milled from it.
+- **At another size the openings and corners keep their drawn size**, the openings in the middle.
+- **The decor must be as thick as the drawn board** (`decorThickness`): 19 mm here, 16 mm for every
+  other collection, also on `/manager`. Both desks offer the same four decors; the first opens in
+  walnut and the second in grey stone, as in the founder's photos.
+- **The customer sizes the top only**: its length and width (founder, 2026-12-23). 1380 × 680 is the
+  production files'; the other lengths (1200, 1500, 1600, 1800) and widths (700, 800) are placeholders the
   office can change on `/manager` within 1100–1800 × 680–800. The rails reach to the top's length;
   the legs, feet and drive never change.
 - **Height is not a size.** `height` (700–1200, the founder's range) is only the position the desk is
@@ -23,7 +34,7 @@ by the founder's choice, was not added.
   order and the PDF say the range instead. The office cannot edit it on an order.
 - **Frame parts** have role `frame`: never cut, never nested, not in GibLab, not a 1C board.
 - **Generator `bazis-param-v7`** = v6 + `frameColor`, the frame's finish. v6 stays as it was
-  (freeze rule). **Catalog 1.5.0** = 1.4.0 + `metal_grey`.
+  (freeze rule). **Catalog 1.5.0** = 1.4.0 + `metal_grey` + four 19 mm tops.
 - **3D** (`viewer/LiftDesk.tsx`): the engine keeps plain boxes; the viewer draws the telescopic
   legs, feet, glides, brackets, rails, motors, spindles, control box, cables and handset inside
   them. A new height is driven to, about ten times faster than a real frame. On "Mexanizmlar" the
@@ -35,10 +46,14 @@ by the founder's choice, was not added.
 ## Unconfirmed (production to answer)
 
 - Which lengths and widths of the top are made, and the lengths the frame's rails reach.
-- Dafna's shop page also shows a white frame and sells the ready-made desk for 1 600 000 so'm.
+- Dafna's shop page also shows a white frame.
 - The frame's price: the founder gave 1 300 000 so'm (2026-12-23). It is the cost (founder: "tan narx"), so the
   markup is added to it like to any hardware. It is the built-in price of `lift_frame_2leg`; a price
   list saved on `/manager` holds its own value for every item and wins, so the office sets it there.
-- The top: 16 mm and its three decors (the catalogue's nearest to the picture).
+- The top's material (the file only says "stolesh FRENTE"), its price per m² (the plain board price is
+  used) and its decors: the catalogue's nearest to the photos, the grey stone averaged from one.
+- The edge: the files hold no band; the 3D rounds the first top's edge and leaves the second's
+  straight, as in the photos.
+- The back notch: 94 mm wide in both programs, much wider in a photo of the first desk; the programs win.
 - The exact grey, and that the two swatches are the frame's.
-- One picture shows a top with a cut-out; the engine makes rectangles only, so it is not offered.
+- The calculated price is above the shop page's 1 600 000 so'm; the founder keeps the calculation (2026-12-23).

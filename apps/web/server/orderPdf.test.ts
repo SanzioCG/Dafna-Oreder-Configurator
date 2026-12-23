@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { writeFileSync } from 'node:fs';
-import { PRODUCT_TEMPLATES, defaultParams, generate } from '@dafna/engine';
+import { PRODUCT_TEMPLATES, currentTemplate, defaultParams, generate } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { panelBox } from '../src/viewer/mechanisms';
 import { boardBox, buildOrderPdf, cutList, orderPdfInput } from './orderPdf';
@@ -22,7 +22,7 @@ const lead = (templateId: string): LeadRecord => ({
   lang: 'uz',
   telegram: 'pending',
   managerNote: '',
-  paramsJson: JSON.stringify(defaultParams(PRODUCT_TEMPLATES[templateId]!)),
+  paramsJson: JSON.stringify(defaultParams(currentTemplate(templateId)!)),
   schemaVersion: '',
   templateVersion: '',
   engineVersion: 'test',
@@ -69,7 +69,7 @@ describe('D-11 order PDF for the workshop', () => {
     expect(rows.some((x) => /[А-Яа-я]/.test(x.material))).toBe(true);
   });
 
-  it.each(['wardrobe', 'pedestal', 'desk'])(
+  it.each(['wardrobe', 'pedestal', 'desk', 'tinario-desk-1', 'tinario-desk-2'])(
     '%s: a valid PDF with Uzbek and Cyrillic text',
     async (id) => {
       const input = orderPdfInput(lead(id))!;

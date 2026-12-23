@@ -45,7 +45,7 @@ export const materialsV1_4: MaterialCatalog = materialsV14Json as MaterialCatalo
 
 /**
  * Material catalog 1.5.0 (ADR-042, 2026-12-23) = every 1.4.0 entry unchanged + the grey steel
- * frame of the electric height-adjustable desk. Used by the TINARIO model.
+ * frame and the 19 mm tops of the electric height-adjustable desk. Used by the TINARIO model.
  */
 export const materialsV1_5: MaterialCatalog = materialsV15Json as MaterialCatalog;
 
