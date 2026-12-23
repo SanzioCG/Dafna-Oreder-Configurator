@@ -71,6 +71,11 @@ export function materialFor(id: string): MeshStandardMaterial {
     mat.map = map;
   } else if (m?.textureUrl) {
     loader.load(m.textureUrl, (t) => {
+      for (const v of variantsOf(key)) {
+        v.map = t;
+        v.color.copy(new Color('#ffffff').multiplyScalar(v.userData.shade as number));
+        v.needsUpdate = true;
+      }
       t.colorSpace = SRGBColorSpace;
       t.wrapS = RepeatWrapping;
       t.wrapT = RepeatWrapping;
@@ -82,6 +87,58 @@ export function materialFor(id: string): MeshStandardMaterial {
   }
   cache.set(key, mat);
   return mat;
+}
+
+/**
+ * ADR-043: a board's six faces (BoxGeometry order +X, -X, +Y, -Y, +Z, -Z = right, left, face,
+ * face, front, back). A banded edge is the PVC/ABS band of the same decor: a touch darker and
+ * smoother (it catches the light), as on the TINARIO top (ADR-042). An edge without a band is
+ * the raw chipboard: darker and fully matt. The faces keep the decor material.
+ */
+export const BAND = { shade: 0.86, roughness: 0.42 } as const;
+export const RAW_EDGE = { shade: 0.72, roughness: 0.95 } as const;
+/** ADR-043: the dark edge outline (D-14) kept only as a faint line (founder: "qo'pol") */
+export const OUTLINE_OPACITY = 0.22;
+
+const variants = new Map<string, MeshStandardMaterial[]>();
+const variantCache = new Map<string, MeshStandardMaterial>();
+function variantsOf(key: string): MeshStandardMaterial[] {
+  return variants.get(key) ?? [];
+}
+
+function variant(id: string, kind: 'band' | 'raw'): MeshStandardMaterial {
+  const base = materialFor(id);
+  const tex = textureFor(id);
+  const baseKey = tex ? `${id}|${tex.url}` : id;
+  const key = `${baseKey}|${kind}`;
+  const hit = variantCache.get(key);
+  if (hit) return hit;
+  const look = kind === 'band' ? BAND : RAW_EDGE;
+  const v = base.clone();
+  v.color.multiplyScalar(look.shade);
+  v.roughness = look.roughness;
+  v.userData.shade = look.shade;
+  variantCache.set(key, v);
+  variants.set(baseKey, [...variantsOf(baseKey), v]);
+  return v;
+}
+
+/** is this edge banded (a band id or a thickness) */
+const banded = (e: { bandId: string | null; thicknessMm: number | null } | undefined) =>
+  !!e && (e.bandId !== null || (e.thicknessMm ?? 0) > 0);
+
+export function boardMaterials(
+  id: string,
+  edges: Partial<
+    Record<
+      'front' | 'back' | 'left' | 'right',
+      { bandId: string | null; thicknessMm: number | null }
+    >
+  >,
+): MeshStandardMaterial[] {
+  const face = materialFor(id);
+  const edge = (e: keyof typeof edges) => variant(id, banded(edges[e]) ? 'band' : 'raw');
+  return [edge('right'), edge('left'), face, face, edge('front'), edge('back')];
 }
 
 /**

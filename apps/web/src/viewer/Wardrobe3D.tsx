@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
 import { boardGeometry } from './boardUv';
-import { edgeColorFor, materialFor, textureSizeFor } from './materials';
+import { OUTLINE_OPACITY, boardMaterials, edgeColorFor, textureSizeFor } from './materials';
 import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
 import { isLiftDesk } from './liftMotion';
 import { LiftDesk } from './LiftDesk';
@@ -48,6 +48,7 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
       panel.widthMm,
       panel.grainDirection,
       panel.id,
+      panel.role,
       tex.widthMm,
       tex.heightMm,
     ],
@@ -57,12 +58,18 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
     <mesh
       position={position}
       rotation={[rx * DEG, ry * DEG, rz * DEG]}
-      material={materialFor(panel.material)}
+      material={boardMaterials(panel.material, panel.edges)}
       geometry={geometry}
       castShadow
       receiveShadow
     >
-      <Edges color={edgeColorFor(panel.material)} threshold={15} />
+      {/* ADR-043: a faint outline; the band and the light now draw the board's edges */}
+      <Edges
+        color={edgeColorFor(panel.material)}
+        threshold={15}
+        transparent
+        opacity={OUTLINE_OPACITY}
+      />
     </mesh>
   );
 }
