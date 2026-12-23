@@ -145,6 +145,28 @@ export function OrderEditor({
             </select>
           </label>
         )}
+        {/* ADR-042: the electric desk's steel frame */}
+        {'frameColor' in values && (
+          <label className="mgr-field">
+            <span>Karkas rangi</span>
+            <select
+              value={String(values.frameColor)}
+              onChange={(e) => set('frameColor', e.target.value)}
+              data-testid="order-edit-frameColor"
+            >
+              {withCurrent(
+                (template.parameters.find((p) => p.key === 'frameColor')?.options ?? []).map(
+                  String,
+                ),
+                String(order.choice.values.frameColor),
+              ).map((id) => (
+                <option key={id} value={id}>
+                  {decorName(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="mgr-field">
           <span>Soni</span>
           <select

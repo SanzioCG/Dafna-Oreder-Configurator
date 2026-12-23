@@ -69,14 +69,15 @@ export function cmText(mm: number): string {
 /** Overall size as one string, e.g. "136 × 190 × 60 sm". */
 export function formatSize(
   w: number,
-  h: number,
+  /** null: not a size of the product (ADR-042, a desk on a lifting frame) */
+  h: number | null,
   d: number,
   units: UnitSystem,
   unitLabel: string,
 ): string {
   const n = (mm: number) => formatLength(mm, units, '').trim();
   // founder 2026-12-01: written as Dafna writes it - width × depth × height
-  return `${n(w)} × ${n(d)} × ${n(h)} ${unitLabel}`;
+  return `${[w, d, ...(h === null ? [] : [h])].map(n).join(' × ')} ${unitLabel}`;
 }
 
 export interface DimVisibility {

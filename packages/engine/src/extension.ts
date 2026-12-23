@@ -123,9 +123,14 @@ const baseOptions = new WeakMap<object, readonly ParamValue[]>();
 /** founder 2026-12-01: the customer values each size parameter had before any extension */
 const baseValues = new WeakMap<object, readonly number[]>();
 
-/** a collection model's decor replaces its 16 mm LDSP: only such a board can be one */
-export const isDecorBoard = (m: Material | undefined): m is Material =>
-  m !== undefined && m.kind === 'ldsp' && m.thicknessMm === 16;
+/** a collection model's decor replaces its LDSP (16 mm unless told): only such a board can be one */
+export const isDecorBoard = (m: Material | undefined, thicknessMm = 16): m is Material =>
+  m !== undefined && m.kind === 'ldsp' && m.thicknessMm === thicknessMm;
+
+/** the board thickness a collection model is drawn in (ADR-042: a milled TINARIO top is 19 mm) */
+export const decorThickness = (template: Template | undefined): number =>
+  getMaterial(allMaterials, template?.parameters.find((p) => p.key === 'decor')?.default)
+    ?.thicknessMm ?? 16;
 
 /** a size list kept to integers within the parameter's range, sorted, without repeats */
 export function sizesWithin(def: ParamDef, values: readonly number[]): number[] {
@@ -144,8 +149,11 @@ export function sizesWithin(def: ParamDef, values: readonly number[]): number[] 
  */
 export function collectionDecors(template: Template, catalog: MaterialCatalog): string[] {
   if (!template.bazis) return [];
-  const list = current.collections?.[template.bazis.family]?.decors ?? ownDecors(template);
-  return list.filter((id) => isDecorBoard(getMaterial(catalog, id)));
+  const fits = (list: string[]) =>
+    list.filter((id) => isDecorBoard(getMaterial(catalog, id), decorThickness(template)));
+  // ADR-042: TINARIO's desks differ in thickness; a list without this one's boards leaves its own
+  const listed = fits(current.collections?.[template.bazis.family]?.decors ?? []);
+  return listed.length > 0 ? listed : fits(ownDecors(template));
 }
 
 /** a collection model's own decors (its template's list, whatever the manager's list) */
@@ -216,11 +224,12 @@ export function applyCatalogExtension(ext: CatalogExtension): void {
       if (def.key === 'decor' && def.options) {
         if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
         const own = baseOptions.get(def)!;
-        // every added 16 mm board stays valid (an application keeps its decor once taken out of
-        // the list); the list itself is what collectionDecors() offers
+        const mm = decorThickness(model);
+        // every added board of the model's thickness stays valid (an application keeps its decor
+        // once taken out of the list); the list itself is what collectionDecors() offers
         const extra = [
-          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m))).map((m) => m.id),
-          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id))),
+          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m), mm)).map((m) => m.id),
+          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id), mm)),
         ];
         (def as { options: ParamValue[] }).options = [
           ...own,
@@ -256,9 +265,15 @@ export function catalogExtension(): CatalogExtension {
   return current;
 }
 
-/** D-21: the decor photo of a material, if the manager uploaded one. */
+/** D-21: the decor photo of a material: the manager's upload, else the catalogue's own (ADR-042) */
 export function textureFor(id: string): MaterialTexture | undefined {
-  return current.textures?.[id];
+  const own = getMaterial(allMaterials, id);
+  return (
+    current.textures?.[id] ??
+    (own?.textureUrl && own.textureSizeMm
+      ? { url: own.textureUrl, ...own.textureSizeMm }
+      : undefined)
+  );
 }
 
 /** D-20: getMaterial() fallback for materials added on the admin page. */

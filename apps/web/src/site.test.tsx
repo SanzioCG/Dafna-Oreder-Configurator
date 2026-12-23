@@ -283,6 +283,8 @@ describe('self-test 2026-12-11: the 3D behind a models list is that product', ()
     fireEvent.click(document.querySelector('[data-product="desk"]') as HTMLElement);
     expect(app().getAttribute('data-start')).toBe('models');
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
+    // ADR-042: two desk collections - a row each
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     fireEvent.click(screen.getByRole('button', { name: `Stol MODEST: ${uz['start.choose']}` }));
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
   });

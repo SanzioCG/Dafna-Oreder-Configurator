@@ -27,6 +27,7 @@ export {
   materialsV1_2,
   materialsV1_3,
   materialsV1_4,
+  materialsV1_5,
   getMaterial,
   materialsV0,
   materialsV1,
@@ -121,6 +122,7 @@ export {
   type PriceResult,
   type PricedLine,
 } from './bom.js';
+export { contourCorners, contourPoints, type ContourCorner, type ContourPoint } from './contour.js';
 export {
   DEFAULT_KERF_MM,
   DEFAULT_SHEET,
@@ -148,6 +150,7 @@ export {
   applyCatalogExtension,
   catalogExtension,
   collectionDecors,
+  decorThickness,
   isDecorBoard,
   ownDecors,
   ownValues,

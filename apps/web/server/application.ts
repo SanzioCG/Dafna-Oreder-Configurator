@@ -112,7 +112,23 @@ export async function priceOfOrder(
  * (the collection model's "Joy" rows and "Rang"). Only a collection model (ADR-025) whose
  * template is still current: the parametric Lester models left the site.
  */
-export const EDITABLE_PARAMS = ['width', 'depth', 'height', 'shelves', 'drawers', 'decor'] as const;
+export const EDITABLE_PARAMS = [
+  'width',
+  'depth',
+  'height',
+  'shelves',
+  'drawers',
+  'decor',
+  'frameColor',
+] as const;
+
+/** the choices of one model; ADR-042: a lifting desk's height is no choice of the order */
+export const editableParams = (template: Template) =>
+  EDITABLE_PARAMS.filter(
+    (k) =>
+      template.parameters.some((p) => p.key === k) &&
+      !(k === 'height' && template.bazis?.param?.lift),
+  );
 
 /** the template an application is changed with (null = it cannot be changed here) */
 export function editableTemplate(lead: Pick<LeadRecord, 'templateId'>): Template | null {

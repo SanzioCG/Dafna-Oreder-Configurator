@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } fro
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
 import { edgeColorFor, materialFor } from './materials';
 import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
+import { isLiftDesk } from './liftMotion';
+import { LiftDesk } from './LiftDesk';
 import {
   DOOR_CLEAR,
   DRAWER_IN_MM,
@@ -512,6 +514,8 @@ export function Wardrobe3D({
     return m;
   }, [coverage]);
   const motion = useRef<MotionState>({ door: new Map(), drawer: new Map(), holdDrawers: false });
+  // ADR-042: the electric desk has no doors or drawers; its frame is drawn in detail and moves
+  if (isLiftDesk(panels)) return <LiftDesk panels={panels} xray={show} show={mech?.liftShow} />;
   return (
     <>
       <DemoDriver mech={mech} doorDemo={doorDemo} drawerDemo={drawerDemo} motion={motion.current} />

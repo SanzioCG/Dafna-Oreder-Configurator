@@ -164,9 +164,16 @@ function bazisSummary(
       return `${t(label)}: ${String(params[key] ?? def.default)}`;
     })
     .filter((x): x is string => x !== null);
-  const parts = [fills, ...counts].filter((x) => x !== '').join(' · ');
+  // ADR-042: an electric desk moves over a range; the height chosen is only the one shown
+  const lift = template.bazis!.param?.lift;
+  const range = lift
+    ? `${t('summary.lift')}: ${cm(lift.minMm)}–${cm(lift.maxMm)} ${t('unit.cm')}`
+    : '';
+  const parts = [fills, ...counts, range].filter((x) => x !== '').join(' · ');
   const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
   const board = mainBoard(result);
+  // ADR-042: the electric desk's steel frame has its own colour
+  const frame = lift ? result.panels.find((p) => p.role === 'frame')?.material : undefined;
   const name = template.bazis!.names[lang] ?? template.bazis!.names.uz ?? template.templateId;
   return {
     product: template.templateId,
@@ -174,13 +181,17 @@ function bazisSummary(
     widthMm: w,
     heightMm: h,
     depthMm: d,
-    sizeMm: `${w} × ${d} × ${h}`,
-    sizeCm: `${cm(w)} × ${cm(d)} × ${cm(h)} ${t('unit.cm')}`,
+    // ADR-042: the electric desk is ordered by its top; its height range is in `sections`
+    sizeMm: lift ? `${w} × ${d}` : `${w} × ${d} × ${h}`,
+    sizeCm: `${[w, d, ...(lift ? [] : [h])].map(cm).join(' × ')} ${t('unit.cm')}`,
     corpus: decor(board),
-    door: null,
+    door: frame ? decor(frame) : null,
     corpusCode: code(board),
     doorCode: null,
-    colorsLine: `${t('param.decor')}: ${decor(board)}`,
+    colorsLine: [
+      `${t(frame ? 'param.topMaterial' : 'param.decor')}: ${decor(board)}`,
+      ...(frame ? [`${t('param.frameColor')}: ${decor(frame)}`] : []),
+    ].join(' · '),
     sections: parts,
     doors: '',
   };

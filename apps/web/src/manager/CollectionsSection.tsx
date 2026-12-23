@@ -3,6 +3,7 @@ import {
   allMaterials,
   getMaterial,
   hardwareV1,
+  decorThickness,
   isDecorBoard,
   ownDecors,
   ownValues,
@@ -95,7 +96,7 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
       if (next[k] === undefined) delete next[k];
     setDraft({ ...draft, collections: { ...draft.collections, [family]: next } });
   };
-  const own = ownDecors(models[0]!);
+  const own = [...new Set(models.flatMap(ownDecors))];
   const decors = settings.decors ?? own;
   const used = [
     ...new Set(models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))),
@@ -113,7 +114,7 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
   const countOf = (model: Template) =>
     ['width', 'depth', 'height'].reduce((n, key) => {
       const def = model.parameters.find((p) => p.key === key);
-      return n * (sizesOf(model)[key] ?? (def ? ownValues(def) : [0])).length;
+      return n * (sizesOf(model)[key] ?? (def?.customerValues ? ownValues(def) : [0])).length;
     }, 1);
   return { models, settings, update, own, decors, used, sizesOf, countOf };
 }
@@ -356,15 +357,19 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
   const material = (id: string): Material | undefined =>
     added.find((m) => m.id === id) ?? getMaterial(allMaterials, id);
   const decorName = (m: Material) => translate('uz', m.decorName);
+  // ADR-042: TINARIO has desks of 16 and of 19 mm; each takes the decors of its own thickness
+  const thicknesses = [...new Set(c.models.map(decorThickness))].sort((a, b) => a - b);
+  const mixed = thicknesses.length > 1;
   const candidates = [...allMaterials.materials, ...added]
-    .filter(isDecorBoard)
+    .filter((m) => thicknesses.some((mm) => isDecorBoard(m, mm)))
     .filter((m, i, all) => !c.decors.includes(m.id) && all.findIndex((x) => x.id === m.id) === i);
   const [pick, setPick] = useState('');
   return (
     <div data-testid="mgr-col-decors" className="mgr-col-view">
       <p className="mgr-sub">
-        Faqat 16 mm LDSP: model shu qalinlikda chizilgan. 1C&apos;dan olingan plitalar ham shu
-        yerda.
+        Faqat {thicknesses.join(' va ')} mm LDSP:{' '}
+        {mixed ? "har model o'z qalinligida" : 'model shu qalinlikda'}
+        chizilgan. 1C&apos;dan olingan plitalar ham shu yerda.
         {c.settings.decors && (
           <>
             {' '}
@@ -389,6 +394,7 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
                 <strong>{m ? decorName(m) : id}</strong>
                 <small>
                   {[
+                    mixed && m ? `${m.thicknessMm} mm` : null,
                     m?.code,
                     list.erpCodes?.[id] ? `1C: ${list.erpCodes[id]}` : "1C bilan bog'lanmagan",
                   ]
@@ -421,6 +427,7 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
             <option key={m.id} value={m.id}>
               {decorName(m)}
               {m.code ? ` (${m.code})` : ''}
+              {mixed ? ` · ${m.thicknessMm} mm` : ''}
             </option>
           ))}
         </select>

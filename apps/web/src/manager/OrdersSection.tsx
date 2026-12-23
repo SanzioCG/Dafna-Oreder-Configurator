@@ -652,7 +652,8 @@ function OrderDrawer({
       : []),
     ["O'lcham, mm", order.sizeMm],
     ['Korpus', order.corpus],
-    ['Eshik / fasad', order.door],
+    // ADR-042: the electric desk has a steel frame instead of doors
+    [order.choice?.values.frameColor ? 'Karkas rangi' : 'Eshik / fasad', order.door],
     ['Qismlar', order.sections],
     ['Manba', orderSource(order)],
     ...(order.orderId && order.orderId !== order.id

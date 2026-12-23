@@ -80,12 +80,20 @@ export function captureView(gl: WebGLRenderer, scene: Scene, camera: Camera): st
 }
 
 /** Inside <Canvas>: publishes captureView for the current renderer / scene / camera. */
-export function RenderCapture({ target }: { target?: MutableRefObject<CaptureFn | null> }) {
+export function RenderCapture({
+  target,
+  before,
+}: {
+  target?: MutableRefObject<CaptureFn | null>;
+  /** puts what is moving at rest first (ADR-042: the desk of the presentation) */
+  before?: MutableRefObject<(() => void) | null>;
+}) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     if (!target) return;
     target.current = () => {
       try {
+        before?.current?.();
         return captureView(gl, scene, camera);
       } catch {
         return null;
@@ -94,6 +102,6 @@ export function RenderCapture({ target }: { target?: MutableRefObject<CaptureFn 
     return () => {
       target.current = null;
     };
-  }, [gl, scene, camera, target]);
+  }, [gl, scene, camera, target, before]);
   return null;
 }
