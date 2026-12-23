@@ -18,7 +18,15 @@ export async function loadCatalog(
     if (!Array.isArray(ext.materials) || !Array.isArray(ext.hardware)) return null;
     // D-21: decor photos come with it
     const textures = ext.textures && typeof ext.textures === 'object' ? ext.textures : {};
-    return { materials: ext.materials, hardware: ext.hardware, textures };
+    // founder 2026-12-01: and what each collection is sold in (sizes, decors, hinges / slides)
+    const collections =
+      ext.collections && typeof ext.collections === 'object' ? ext.collections : undefined;
+    return {
+      materials: ext.materials,
+      hardware: ext.hardware,
+      textures,
+      ...(collections ? { collections } : {}),
+    };
   } catch {
     return null;
   }
@@ -35,7 +43,8 @@ export function useCatalogExtension(): number {
         !ext ||
         (ext.materials.length === 0 &&
           ext.hardware.length === 0 &&
-          Object.keys(ext.textures ?? {}).length === 0);
+          Object.keys(ext.textures ?? {}).length === 0 &&
+          Object.keys(ext.collections ?? {}).length === 0);
       if (!alive || empty) return;
       applyCatalogExtension(ext);
       setRev((n) => n + 1);
