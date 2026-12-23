@@ -65,3 +65,17 @@ column / facts of the orders for an assistant or operator.
 - The built-in hardware catalogue's USD cost (`costUsd`, part of the public engine bundle) is only
   hidden on the page, not secret; it is a reference cost, not Dafna's price list.
 - Still open: a finer per-person switch (e.g. an operator who may see prices), if asked.
+
+## Update 2026-12-23: an assistant sees what the parts cost
+
+The constructors link the site's boards to 1C with this role. Founder (decision card): "narxini ko'rsin, foizni
+yo'q" - an assistant sees the prices of boards, edge band and hardware and takes them from 1C; the profit %, the
+services, work and assembly prices, and the price of an application stay closed.
+
+- `GET /api/manager`: `listForAssistant` leaves out only services and zeroes labour, assembly and profit %.
+  `POST /api/erp` answers with prices. Orders and the quote's breakdown are as before (`seesMoney`).
+- **An assistant still types no amount.** Price fields are read-only on the page, and the server ignores the
+  amounts of the request. For the parts they linked anew or pulled with "1C narxlarini olish" the server asks 1C
+  itself on "Saqlash" (`pricesFromErp`, at most 8 s); 1C silent = the link is saved and the twice-a-day refresh
+  brings the price. A price that jumped (ADR-045) waits for the manager: an assistant sees it, cannot accept it.
+- The hardware's reference cost in USD ("Tannarx, $") stays hidden from an assistant.

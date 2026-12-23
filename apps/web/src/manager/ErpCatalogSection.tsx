@@ -1,7 +1,8 @@
 import { notBoard } from './boardType';
-import { type PriceList } from '@dafna/engine';
+import { allMaterials, getMaterial, type PriceList } from '@dafna/engine';
 import { ChevronRight, Folder, FolderOpen, Search } from 'lucide-react';
 import { useContext, useEffect, useState, type FormEvent } from 'react';
+import { translate } from '../i18n/translate';
 import { Button } from '../ui/Button';
 import {
   ERP_ERRORS,
@@ -22,7 +23,7 @@ import {
   type HardwareDraft,
   type MaterialDraft,
 } from './model';
-import { useMoney } from './money';
+import { sameBoard, usedBoards } from './sameBoard';
 
 /**
  * D-31 "1C katalogi": the whole of Dafna's 1C (eman_materials) by kind (ЛДСП, ЛМДФ, Кромка, …),
@@ -202,7 +203,6 @@ export function ErpCatalogSection({
   setDraft: (d: CatalogDraft) => void;
 }) {
   const api = useContext(ErpContext);
-  const showMoney = useMoney();
   const groupOfKind = (k: ErpKind): KindGroup => list.erpKindGroups?.[k.key] ?? k.group ?? 'other';
   /** the tree: kinds under each loaded kind ('' = the top), which folders are open */
   const [children, setChildren] = useState<Record<string, ErpKind[]>>({});
@@ -338,6 +338,24 @@ export function ErpCatalogSection({
     return id ? { type: 'builtin' as const, index: -1, visible: true } : null;
   };
 
+  /** user 2026-12-23: the board of this name the site already has (a name only once), or null */
+  const repeatOf = (r: ErpRow, materials = draft.materials): string | null => {
+    const { kind, thicknessMm } = guessFromName(r.name);
+    if (kind !== 'ldsp' && kind !== 'mdf') return null;
+    const have = [
+      ...[...usedBoards(draft.collections)].flatMap((id) => {
+        const m = getMaterial(allMaterials, id);
+        return m
+          ? [{ name: translate('uz', m.decorName), kind: m.kind, thicknessMm: m.thicknessMm }]
+          : [];
+      }),
+      ...materials,
+    ];
+    return (
+      have.find((m) => m.kind === kind && sameBoard(m, { name: r.name, thicknessMm }))?.name ?? null
+    );
+  };
+
   /** shows / hides linked items, and takes the unlinked ones in one click (quickDraft) */
   const showOnSite = async (targets: ErpRow[], visible: boolean) => {
     let next = draft;
@@ -371,10 +389,11 @@ export function ErpCatalogSection({
           }
         }
         const d = quickDraft(r, selected?.group ?? null, list, pic);
-        if (!d) skipped.push(r.name);
+        const before = next;
+        if (!d || (d.type === 'material' && repeatOf(r, next.materials))) skipped.push(r.name);
         else if (d.type === 'material') next = { ...next, materials: [...next.materials, d.item] };
         else next = { ...next, hardware: [...next.hardware, d.item] };
-        if (d) taken++;
+        if (next !== before) taken++;
       }
     }
     setBusy(false);
@@ -384,7 +403,7 @@ export function ErpCatalogSection({
     if (taken) parts.push(`${taken} ta mahsulot saytga qo'shildi`);
     if (skipped.length)
       parts.push(
-        `${skipped.length} tasini avtomatik qo'shib bo'lmadi (turini aniqlab bo'lmadi) — ularni bittalab «Saytga qo'shish» formasi bilan qo'shing`,
+        `${skipped.length} tasini avtomatik qo'shib bo'lmadi (turi aniq emas yoki shu nomli plita bor) — ularni bittalab ko'ring`,
       );
     if (noPicture) parts.push(`${noPicture} ta: ${pictureWarning(pictureCode)}`);
     setNote(parts.length ? `${parts.join('; ')}. «Saqlash»ni bosing.` : null);
@@ -396,6 +415,11 @@ export function ErpCatalogSection({
     if ((kind === 'ldsp' || kind === 'mdf') && notBoard(r.name))
       return setNote(
         `«${r.name}» plita emas (plyonka, kromka, stoleshnitsa yoki fasad): saytga qo'shilmaydi`,
+      );
+    const has = repeatOf(r);
+    if (has)
+      return setNote(
+        `«${has}» saytda bor: ikkinchisi qo'shilmaydi. «Materiallar»da shu plitani ochib, «1C» tugmasi bilan bog'lang`,
       );
     setAdding(r);
   };
@@ -595,7 +619,7 @@ export function ErpCatalogSection({
                     </th>
                     <th>Nomi (1C)</th>
                     <th>Artikul</th>
-                    {showMoney && <th className="mgr-num">Narxi</th>}
+                    <th className="mgr-num">Narxi</th>
                     <th className="mgr-num">Qoldiq</th>
                     <th>Saytda ko&apos;rinadi</th>
                   </tr>
@@ -634,11 +658,9 @@ export function ErpCatalogSection({
                           </span>
                         </td>
                         <td>{r.article || '—'}</td>
-                        {showMoney && (
-                          <td className="mgr-num">
-                            {r.price !== null ? `${money(r.price)} ${r.currency ?? ''}` : '—'}
-                          </td>
-                        )}
+                        <td className="mgr-num">
+                          {r.price !== null ? `${money(r.price)} ${r.currency ?? ''}` : '—'}
+                        </td>
                         <td className="mgr-num">{r.stock ?? '—'}</td>
                         <td>
                           <span className="mgr-inline">

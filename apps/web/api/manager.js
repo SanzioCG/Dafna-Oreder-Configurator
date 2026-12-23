@@ -979,16 +979,16 @@ var require_common = __commonJS({
         }
       },
       // Join array of chunks to single array.
-      flattenChunks: function(chunks) {
+      flattenChunks: function(chunks2) {
         var i, l, len, pos, chunk, result;
         len = 0;
-        for (i = 0, l = chunks.length; i < l; i++) {
-          len += chunks[i].length;
+        for (i = 0, l = chunks2.length; i < l; i++) {
+          len += chunks2[i].length;
         }
         result = new Uint8Array(len);
         pos = 0;
-        for (i = 0, l = chunks.length; i < l; i++) {
-          chunk = chunks[i];
+        for (i = 0, l = chunks2.length; i < l; i++) {
+          chunk = chunks2[i];
           result.set(chunk, pos);
           pos += chunk.length;
         }
@@ -1002,8 +1002,8 @@ var require_common = __commonJS({
         }
       },
       // Join array of chunks to single array.
-      flattenChunks: function(chunks) {
-        return [].concat.apply([], chunks);
+      flattenChunks: function(chunks2) {
+        return [].concat.apply([], chunks2);
       }
     };
     exports.setTyped = function(on) {
@@ -35881,13 +35881,13 @@ var require_fontkit_umd = __commonJS({
         }
       };
       IconvLiteEncoderStream.prototype.collect = function(cb) {
-        var chunks = [];
+        var chunks2 = [];
         this.on("error", cb);
         this.on("data", function(chunk) {
-          chunks.push(chunk);
+          chunks2.push(chunk);
         });
         this.on("end", function() {
-          cb(null, Buffer$6.concat(chunks));
+          cb(null, Buffer$6.concat(chunks2));
         });
         return this;
       };
@@ -42746,16 +42746,16 @@ var require_fontkit_umd = __commonJS({
             }
           },
           // Join array of chunks to single array.
-          flattenChunks: function flattenChunks(chunks) {
+          flattenChunks: function flattenChunks(chunks2) {
             var i2, l, len2, pos, chunk, result;
             len2 = 0;
-            for (i2 = 0, l = chunks.length; i2 < l; i2++) {
-              len2 += chunks[i2].length;
+            for (i2 = 0, l = chunks2.length; i2 < l; i2++) {
+              len2 += chunks2[i2].length;
             }
             result = new Uint8Array(len2);
             pos = 0;
-            for (i2 = 0, l = chunks.length; i2 < l; i2++) {
-              chunk = chunks[i2];
+            for (i2 = 0, l = chunks2.length; i2 < l; i2++) {
+              chunk = chunks2[i2];
               result.set(chunk, pos);
               pos += chunk.length;
             }
@@ -42769,8 +42769,8 @@ var require_fontkit_umd = __commonJS({
             }
           },
           // Join array of chunks to single array.
-          flattenChunks: function flattenChunks(chunks) {
-            return [].concat.apply([], chunks);
+          flattenChunks: function flattenChunks(chunks2) {
+            return [].concat.apply([], chunks2);
           }
         };
         exports2.setTyped = function(on2) {
@@ -69471,10 +69471,10 @@ var modest_combined_v5_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/modest-desk.v5.json
-var modest_desk_v5_default = {
+// ../../packages/engine/templates/bazis/modest-desk.v6.json
+var modest_desk_v6_default = {
   templateId: "modest-desk",
-  templateVersion: "5.0.0",
+  templateVersion: "6.0.0",
   productType: "desk",
   generator: "bazis-param-v4",
   units: "mm",
@@ -69548,7 +69548,7 @@ var modest_desk_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there. 6.0.0 (founder 2026-12-23): one Kashemir board for every model, #5981 BS (this one was drawn in UFA #01901, which is no longer bought); nothing else changed.`
     }
   ],
   bazis: {
@@ -69572,7 +69572,7 @@ var modest_desk_v5_default = {
             lengthMm: 800,
             widthMm: 600,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 742, 300],
             rotation: [0, 0, 0],
             edges: {
@@ -69603,7 +69603,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 550,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [33, 369.5, 300],
             rotation: [0, 0, 90],
             edges: {
@@ -69634,7 +69634,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 550,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [767, 369.5, 300],
             rotation: [0, 0, 90],
             edges: {
@@ -69665,7 +69665,7 @@ var modest_desk_v5_default = {
             lengthMm: 718,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 559, 232],
             rotation: [90, 0, 0],
             edges: {
@@ -70204,7 +70204,7 @@ var modest_desk_v5_default = {
             lengthMm: 800,
             widthMm: 465,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 742, 232.5],
             rotation: [0, 0, 0],
             edges: {
@@ -70235,7 +70235,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [33, 369.5, 232.5],
             rotation: [0, 0, 90],
             edges: {
@@ -70266,7 +70266,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [767, 369.5, 232.5],
             rotation: [0, 0, 90],
             edges: {
@@ -70297,7 +70297,7 @@ var modest_desk_v5_default = {
             lengthMm: 718,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 559, 117],
             rotation: [90, 0, 0],
             edges: {
@@ -71643,10 +71643,10 @@ var modest_office_v5_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/modest-pedestal-2.v5.json
-var modest_pedestal_2_v5_default = {
+// ../../packages/engine/templates/bazis/modest-pedestal-2.v6.json
+var modest_pedestal_2_v6_default = {
   templateId: "modest-pedestal-2",
-  templateVersion: "5.0.0",
+  templateVersion: "6.0.0",
   productType: "pedestal",
   generator: "bazis-param-v4",
   units: "mm",
@@ -71720,7 +71720,7 @@ var modest_pedestal_2_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there. 6.0.0 (founder 2026-12-23): one Kashemir board for every model, #5981 BS (this one was drawn in UFA #01901, which is no longer bought); nothing else changed.`
     }
   ],
   bazis: {
@@ -71744,7 +71744,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 400,
             widthMm: 450,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 512, 225],
             rotation: [0, 0, 0],
             edges: {
@@ -71775,7 +71775,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 400,
             widthMm: 450,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 28, 225],
             rotation: [0, 0, 0],
             edges: {
@@ -71806,7 +71806,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 468,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [13, 270, 222.5],
             rotation: [0, 0, 90],
             edges: {
@@ -71837,7 +71837,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 468,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [387, 270, 222.5],
             rotation: [0, 0, 90],
             edges: {
@@ -71868,7 +71868,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 358,
             widthMm: 468,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 270, 24],
             rotation: [90, 0, 0],
             edges: {
@@ -71899,7 +71899,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 358,
             widthMm: 398,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 208.5, 231],
             rotation: [0, 0, 0],
             edges: {
@@ -71930,7 +71930,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 387,
             widthMm: 304,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [199.5, 190, 438],
             rotation: [90, 0, 0],
             edges: {
@@ -71964,7 +71964,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 387,
             widthMm: 155,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [199.5, 423.5, 438],
             rotation: [90, 0, 0],
             edges: {
@@ -71995,7 +71995,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 120,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [42, 432, 255],
             rotation: [0, 0, 90],
             edges: {
@@ -72026,7 +72026,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 120,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [358, 432, 255],
             rotation: [0, 0, 90],
             edges: {
@@ -72057,7 +72057,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 300,
             widthMm: 105,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 439.5, 88],
             rotation: [90, 0, 0],
             edges: {
@@ -75030,11 +75030,11 @@ var modest_workdesk_2_v5_default = {
 
 // ../../packages/engine/src/families.ts
 var FAMILY_MODELS = [
-  modest_desk_v5_default,
+  modest_desk_v6_default,
   modest_workdesk_1_v5_default,
   modest_workdesk_2_v5_default,
   modest_pedestal_3_v5_default,
-  modest_pedestal_2_v5_default,
+  modest_pedestal_2_v6_default,
   modest_wardrobe_v5_default,
   modest_office_v5_default,
   modest_office_open_v5_default,
@@ -75793,12 +75793,120 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// src/manager/boardType.ts
+var NOT_BOARD = /пл[её]нк|frente|френте?(?![а-яё])|кромк|столешниц|фасад(?!н)|hpl|пластик/i;
+var notBoard = (name) => NOT_BOARD.test(name);
+
+// src/manager/model.ts
+var EDGE_BAND_KEY = "edge_band";
+var SHEET_AREAS = [
+  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
+  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
+  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
+  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
+  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
+  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
+];
+function sheetFromName(name) {
+  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
+  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
+  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
+  if (size && size.every((v) => v >= 500 && v <= 4e3))
+    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
+  for (const [re, sheet] of SHEET_AREAS)
+    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
+  return null;
+}
+var defaultSheet = (id) => {
+  const m = getMaterial(allMaterials, id);
+  return m && m.kind === "ldsp" && !m.code ? { lengthMm: 2750, widthMm: 1830 } : { lengthMm: 2800, widthMm: 2070 };
+};
+
 // src/manager/erpApply.ts
+var erpRef = (list, id) => list.erpCodes?.[id] && list.erpKeys?.[id] || list.erpCodes?.[id] || "";
+var erpRefs = (list) => [
+  ...new Set(
+    Object.keys(list.erpCodes ?? {}).map((id) => erpRef(list, id)).filter(Boolean)
+  )
+];
 function linkErp(list, id, article, key) {
   const erpKeys = { ...list.erpKeys };
   if (key && article) erpKeys[id] = key;
   else delete erpKeys[id];
   return { ...list, erpCodes: { ...list.erpCodes, [id]: article }, erpKeys };
+}
+var SOM = /сум|sum|so'?m|uzs/i;
+var USD = /usd|доллар|dollar|\$/i;
+var PER_M2 = /м2|м²|m2|m²|кв/i;
+var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
+var HELD_CHANGE = 0.3;
+var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
+function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
+  const out = {
+    list,
+    updated: [],
+    notFound: [],
+    noPrice: [],
+    currency: [],
+    ambiguous: [],
+    held: []
+  };
+  let next = { ...list, hardware: { ...list.hardware } };
+  for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
+    if (!article) continue;
+    const p = prices[erpRef(list, id)];
+    if (!p) {
+      out.notFound.push(id);
+      continue;
+    }
+    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    if (p.ambiguous || board && notBoard(p.name)) {
+      out.ambiguous.push(id);
+      continue;
+    }
+    if (p.price === null || p.price <= 0) {
+      out.noPrice.push(id);
+      continue;
+    }
+    let som = null;
+    if (p.currency && SOM.test(p.currency)) som = p.price;
+    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    if (som === null) {
+      out.currency.push(id);
+      continue;
+    }
+    som = Math.round(som);
+    if (!board) {
+      const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
+        out.held.push({ id, from, to: som });
+        continue;
+      }
+      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      else next.hardware[id] = som;
+    } else {
+      const sheet = {
+        ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
+        ...sheetFromName(p.name)
+      };
+      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+      const was = next.boardSheets?.[id];
+      const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
+      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
+        out.held.push({
+          id,
+          from: was.price,
+          to: price,
+          sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm }
+        });
+        continue;
+      }
+      next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    out.updated.push(id);
+  }
+  out.list = next;
+  return out;
 }
 
 // server/rateLimit.ts
@@ -76200,29 +76308,15 @@ var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
-function listWithoutMoney(list) {
-  const zero = (r) => Object.fromEntries(Object.keys(r ?? {}).map((k) => [k, 0]));
-  const { assembly, boardSheets } = list;
+function listForAssistant(list) {
+  const { assembly } = list;
   const rest = { ...list };
-  delete rest.usdRate;
   delete rest.services;
   return {
     ...rest,
-    ...boardSheets ? {
-      boardSheets: Object.fromEntries(
-        Object.entries(boardSheets).map(([k, v]) => [k, { ...v, price: 0 }])
-      )
-    } : {},
-    boardPerM2: zero(list.boardPerM2),
-    boardPerM2ByThickness: zero(list.boardPerM2ByThickness),
-    boardPerM2ById: zero(list.boardPerM2ById),
-    edgePerM: 0,
-    hardware: zero(list.hardware),
     laborPerM2: 0,
-    ...assembly ? { assembly: zero(assembly) } : {},
-    markupPct: 0,
-    // ADR-045: the held 1C prices are money too
-    ...list.erpSync ? { erpSync: { ...list.erpSync, held: void 0 } } : {}
+    ...assembly ? { assembly: Object.fromEntries(Object.keys(assembly).map((k) => [k, 0])) } : {},
+    markupPct: 0
   };
 }
 function assistantSave(stored, sent) {
@@ -76244,6 +76338,44 @@ function assistantSave(stored, sent) {
     erpKeys,
     ...sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}
   };
+}
+var partPrice = (l, id) => id === EDGE_BAND_KEY ? l.edgePerM : l.boardSheets?.[id]?.price ?? l.hardware[id];
+var ERP_WAIT_MS = 8e3;
+async function pricesFromErp(list, stored, sent, ask, at) {
+  const erpCodes = Object.fromEntries(
+    Object.entries(list.erpCodes ?? {}).filter(
+      ([id, code]) => code && (erpRef(list, id) !== erpRef(stored, id) || partPrice(sent, id) !== partPrice(stored, id))
+    )
+  );
+  if (Object.keys(erpCodes).length === 0) return list;
+  const asked = { ...list, erpCodes };
+  let timer;
+  try {
+    const prices = await Promise.race([
+      ask(erpRefs(asked)),
+      new Promise((_, no) => {
+        timer = setTimeout(() => no(new Error("erp_slow")), ERP_WAIT_MS);
+      })
+    ]);
+    const a = applyErpPrices(asked, prices);
+    const held = [...(list.erpSync?.held ?? []).filter((h) => !(h.id in erpCodes)), ...a.held];
+    const sync = list.erpSync ?? {
+      at,
+      updated: a.updated.length,
+      notFound: [],
+      noPrice: [],
+      currency: []
+    };
+    return {
+      ...a.list,
+      erpCodes: list.erpCodes,
+      ...list.erpSync || held.length > 0 ? { erpSync: { ...sync, held: held.length > 0 ? held : void 0 } } : {}
+    };
+  } catch {
+    return list;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 async function handleManager(req, deps2) {
   if (req.method !== "GET" && req.method !== "PUT" && req.method !== "POST")
@@ -76293,7 +76425,7 @@ async function currentState(deps2, user) {
     version: stored ? `${fresh.version}.${stored.version}` : fresh.version
   };
 }
-var moneyFor = (user, list) => seesMoney(user) ? list : listWithoutMoney(list);
+var moneyFor = (user, list) => seesMoney(user) ? list : listForAssistant(list);
 async function saveManager(req, deps2, user) {
   let body;
   try {
@@ -76338,9 +76470,12 @@ async function saveManager(req, deps2, user) {
     const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
     return json(200, { ok: true, list: moneyFor(user, list), updatedAt: updatedAt2, catalog });
   }
+  const sent = parsed.list;
+  let before;
   if (!seesMoney(user)) {
     const stored = (await deps2.store.loadVersioned()).value;
     if (!stored) return json(403, { error: { code: "forbidden" } });
+    before = stored.list;
     parsed.list = {
       ...assistantSave(stored.list, parsed.list),
       priceListVersion: parsed.list.priceListVersion
@@ -76356,6 +76491,8 @@ async function saveManager(req, deps2, user) {
         [l.id]: { price: l.price, lengthMm: l.sheet.lengthMm, widthMm: l.sheet.widthMm }
       };
   }
+  if (before && deps2.erpPrices)
+    parsed.list = await pricesFromErp(parsed.list, before, sent, deps2.erpPrices, updatedAt);
   await deps2.store.save(parsed.list, updatedAt, base2);
   deps2.prices.set(parsed.list, updatedAt);
   return json(200, { ok: true, ...await currentState(deps2, user) });
@@ -77404,6 +77541,138 @@ function authFromEnv(env) {
 }
 var authOfEnv = (env) => (req) => workingUser(req, authFromEnv(env));
 
+// server/emanSite.ts
+var TTL = 6 * 36e5;
+var PICTURE_MAX_BYTES = 3 * 1024 * 1024;
+
+// server/erp1c.ts
+var DEFAULT_ERP_URL = "https://api.eman.uz/api/odata/eman_materials/";
+var DEFAULT_PRICE_TYPE = "1b9d6aa5-fe2c-11ea-a9b9-505dac4282cc";
+function erpFromEnv(env) {
+  const token = env.EMAN_1C_TOKEN?.trim();
+  if (!token) return null;
+  const url = env.EMAN_1C_URL?.trim() || DEFAULT_ERP_URL;
+  const priceType = env.EMAN_1C_PRICE_TYPE?.trim() || DEFAULT_PRICE_TYPE;
+  return { url: url.endsWith("/") ? url : `${url}/`, token, priceType };
+}
+var lit = (s) => `'${s.replace(/'/g, "''")}'`;
+var GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function odata(cfg, path, query) {
+  return (await odataPage(cfg, path, query)).value;
+}
+async function odataPage(cfg, path, query) {
+  const q = new URLSearchParams({ $format: "json", ...query }).toString().replace(/\+/g, "%20");
+  const url = `${cfg.url}${encodeURI(path)}?${q}`;
+  const res = await (cfg.fetchImpl ?? fetch)(url, {
+    headers: { "X-API-TOKEN": cfg.token, accept: "application/json" },
+    signal: AbortSignal.timeout(15e3)
+  });
+  if (!res.ok) throw new Error(`erp_${res.status}`);
+  const data = await res.json();
+  const count = data["odata.count"] !== void 0 ? Number(data["odata.count"]) : null;
+  return { value: data.value ?? [], count };
+}
+var ITEM_SELECT = "Ref_Key,Description,\u0410\u0440\u0442\u0438\u043A\u0443\u043B,DeletionMark,IsFolder,\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F/Description";
+var toItem = (r) => ({
+  key: r.Ref_Key,
+  name: (r.Description ?? "").trim(),
+  article: (r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B ?? "").trim(),
+  unit: (r.\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F?.Description ?? "").trim()
+});
+var chunks = (xs, n3) => Array.from({ length: Math.ceil(xs.length / n3) }, (_, i) => xs.slice(i * n3, i * n3 + n3));
+async function erpPrices(cfg, refs) {
+  const asked = [...new Set(refs.map((a) => a.trim()).filter(Boolean))];
+  const items = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(
+    asked.filter((r) => GUID_RE.test(r)),
+    15
+  )) {
+    const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+      $filter: part2.map((k) => `Ref_Key eq guid'${k}'`).join(" or "),
+      $select: ITEM_SELECT,
+      $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
+    });
+    for (const r of rows) {
+      const ref = part2.find((k) => k.toLowerCase() === r.Ref_Key.toLowerCase());
+      if (ref && !r.IsFolder && !r.DeletionMark) items.set(ref, toItem(r));
+    }
+  }
+  const wanted2 = asked.filter((r) => !GUID_RE.test(r));
+  const shared = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(wanted2, 15)) {
+    const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+      $filter: part2.map((a) => `\u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(a)}`).join(" or "),
+      $select: ITEM_SELECT,
+      $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
+    });
+    for (const r of rows) {
+      const article = r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B?.trim();
+      if (r.IsFolder || r.DeletionMark || !article) continue;
+      if (items.has(article)) shared.set(article, items.get(article));
+      else items.set(article, toItem(r));
+    }
+  }
+  for (const article of shared.keys()) items.delete(article);
+  const byKey = await pricesOf(cfg, [...items.values()]);
+  const out = {};
+  for (const [article, { name, unit }] of shared)
+    out[article] = { name, unit, price: null, currency: null, stock: null, ambiguous: true };
+  for (const [article, item] of items) out[article] = byKey.get(item.key);
+  return out;
+}
+async function pricesOf(cfg, list) {
+  const items = new Map(list.map((i) => [i.key, i]));
+  const keys = [...items.keys()].filter((k) => GUID_RE.test(k));
+  const price = /* @__PURE__ */ new Map();
+  const stock = /* @__PURE__ */ new Map();
+  const currencies = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(keys, 15)) {
+    const byKey = part2.map((k) => `\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key eq guid'${k}'`).join(" or ");
+    const prices = await odata(
+      cfg,
+      "InformationRegister_\u0426\u0435\u043D\u044B\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_RecordType/SliceLast()",
+      {
+        $filter: `\u0412\u0438\u0434\u0426\u0435\u043D\u044B_Key eq guid'${cfg.priceType}' and (${byKey})`,
+        $select: "\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key,\u0426\u0435\u043D\u0430,\u0412\u0430\u043B\u044E\u0442\u0430_Key"
+      }
+    );
+    for (const p of prices)
+      price.set(p.\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key, { price: p.\u0426\u0435\u043D\u0430, currency: p.\u0412\u0430\u043B\u044E\u0442\u0430_Key });
+    const rests = await odata(
+      cfg,
+      "AccumulationRegister_\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u044B\u0435\u041E\u0441\u0442\u0430\u0442\u043A\u0438/Balance(Dimensions='\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430, \u0421\u043A\u043B\u0430\u0434')",
+      { $filter: byKey }
+    );
+    for (const r of rests)
+      stock.set(
+        r.\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key,
+        (stock.get(r.\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key) ?? 0) + (r.\u0412\u041D\u0430\u043B\u0438\u0447\u0438\u0438Balance ?? 0)
+      );
+  }
+  const curKeys = [...new Set([...price.values()].map((p) => p.currency))].filter(
+    (k) => GUID_RE.test(k)
+  );
+  if (curKeys.length > 0) {
+    const rows = await odata(cfg, "Catalog_\u0412\u0430\u043B\u044E\u0442\u044B", {
+      $filter: curKeys.map((k) => `Ref_Key eq guid'${k}'`).join(" or "),
+      $select: "Ref_Key,Description"
+    });
+    for (const r of rows) currencies.set(r.Ref_Key, (r.Description ?? "").trim());
+  }
+  const out = /* @__PURE__ */ new Map();
+  for (const [key, item] of items) {
+    const p = price.get(key);
+    out.set(key, {
+      name: item.name,
+      unit: item.unit,
+      price: p ? p.price : null,
+      currency: p ? currencies.get(p.currency) ?? null : null,
+      stock: stock.has(key) ? stock.get(key) : null
+    });
+  }
+  return out;
+}
+
 // server/entries/manager.ts
 var deps = null;
 function handle(request) {
@@ -77417,6 +77686,7 @@ function handle(request) {
   }
   if (!deps) {
     const { store, prices } = pricesFromEnv(process.env);
+    const erp = erpFromEnv(process.env);
     deps = {
       store,
       prices,
@@ -77425,7 +77695,8 @@ function handle(request) {
       now: () => /* @__PURE__ */ new Date(),
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,
-      putTexture: blobPutter(blobTokenFrom(process.env))
+      putTexture: blobPutter(blobTokenFrom(process.env)),
+      ...erp ? { erpPrices: (refs) => erpPrices(erp, refs) } : {}
     };
   }
   return handleManager(request, deps);

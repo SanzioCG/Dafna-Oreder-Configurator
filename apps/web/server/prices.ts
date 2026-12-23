@@ -12,10 +12,12 @@ import {
   type PriceService,
   type SheetPrice,
 } from '@dafna/engine';
-import { linkErp } from '../src/manager/erpApply';
+import { applyErpPrices, erpRef, erpRefs, linkErp } from '../src/manager/erpApply';
+import { EDGE_BAND_KEY } from '../src/manager/model';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
+import type { ErpPrice } from './erp1c';
 import { clientIp, type RateLimiter } from './rateLimit';
 import { seesMoney, worksCatalogue, type StaffUser } from './staffAuth';
 
@@ -128,7 +130,7 @@ const json = (status: number, body: unknown) =>
 export interface Quote {
   total: number | null;
   incomplete?: boolean;
-  /** staff only: OrderItemPrice.problems */
+  /** staff only: OrderItemPrice.problems and demoBoards */
   problems?: string[];
   currency: string;
   demo: boolean;
@@ -272,10 +274,11 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
   await deps.catalog?.get();
   const { list } = await deps.prices.get();
   // D-60: a product alone = an order of one piece
-  const { breakdown: price, problems } = priceOrder(
-    [{ template, params: body.params as Params, quantity: 1 }],
-    list,
-  ).items[0]!;
+  const {
+    breakdown: price,
+    problems,
+    demoBoards,
+  } = priceOrder([{ template, params: body.params as Params, quantity: 1 }], list).items[0]!;
   const staff = await office();
   const quote: Quote = {
     total: staff || problems.length === 0 ? price.total : null,
@@ -286,7 +289,8 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
   };
   if (staff) {
     quote.breakdown = price;
-    if (problems.length > 0) quote.problems = problems;
+    const told = [...problems, ...demoBoards];
+    if (told.length > 0) quote.problems = told;
   }
   return json(200, quote);
 }
@@ -479,6 +483,8 @@ export interface ManagerDeps {
   putTexture?: (name: string, body: ArrayBuffer, contentType: string) => Promise<string>;
   /** dev server only: decor photos as data URLs */
   allowDataUrls?: boolean;
+  /** ADR-031 update: 1C's prices for what an assistant links; undefined = 1C is not configured */
+  erpPrices?: (refs: string[]) => Promise<Record<string, ErpPrice>>;
 }
 
 /** D-21: decor photos the manager may upload (the page shrinks them to ≤ 2048 px first) */
@@ -491,43 +497,27 @@ export function tashkentMinute(d: Date): string {
 }
 
 /**
- * ADR-031: the price list as an assistant gets it - the same shape, every amount 0, no
- * services, no profit %, no USD rate. What is not money stays: the 1C articles, the 1C groups,
- * the sheet sizes, the waste factor, how boards are billed, the last 1C refresh.
+ * ADR-031 (update 2026-12-23): the price list as an assistant gets it - the prices of the parts
+ * (boards, edge band, hardware) and what 1C says of them, but no work, no assembly, no services
+ * and no profit %: those are 0 / left out.
  */
-export function listWithoutMoney(list: PriceList): PriceList {
-  const zero = (r: Record<string, number> | undefined) =>
-    Object.fromEntries(Object.keys(r ?? {}).map((k) => [k, 0]));
-  const { assembly, boardSheets } = list;
+export function listForAssistant(list: PriceList): PriceList {
+  const { assembly } = list;
   const rest: PriceList = { ...list };
-  delete rest.usdRate;
   delete rest.services;
   return {
     ...rest,
-    ...(boardSheets
-      ? {
-          boardSheets: Object.fromEntries(
-            Object.entries(boardSheets).map(([k, v]) => [k, { ...v, price: 0 }]),
-          ),
-        }
-      : {}),
-    boardPerM2: zero(list.boardPerM2),
-    boardPerM2ByThickness: zero(list.boardPerM2ByThickness),
-    boardPerM2ById: zero(list.boardPerM2ById),
-    edgePerM: 0,
-    hardware: zero(list.hardware),
     laborPerM2: 0,
-    ...(assembly ? { assembly: zero(assembly) } : {}),
+    ...(assembly ? { assembly: Object.fromEntries(Object.keys(assembly).map((k) => [k, 0])) } : {}),
     markupPct: 0,
-    // ADR-045: the held 1C prices are money too
-    ...(list.erpSync ? { erpSync: { ...list.erpSync, held: undefined } } : {}),
   };
 }
 
 /**
- * ADR-031: an assistant's save of the price list: only what is not money is taken (the 1C
+ * ADR-031: an assistant's save of the price list: only what is no amount is taken (the 1C
  * articles and groups, the sheet sizes of boards already priced); every amount, the services
- * and the profit % stay as stored - whatever the request says.
+ * and the profit % stay as stored - whatever the request says. A part's price comes from 1C, read
+ * by the server itself (pricesFromErp).
  */
 export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
   const boardSheets = { ...stored.boardSheets };
@@ -549,6 +539,65 @@ export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
     erpKeys,
     ...(sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}),
   };
+}
+
+/** the amount a list holds for a part of ours */
+const partPrice = (l: PriceList, id: string) =>
+  id === EDGE_BAND_KEY ? l.edgePerM : (l.boardSheets?.[id]?.price ?? l.hardware[id]);
+
+/** the longest an assistant's save waits for 1C; later the twice-a-day refresh brings the price */
+const ERP_WAIT_MS = 8_000;
+
+/**
+ * ADR-031 update: an assistant never types an amount. The parts they linked anew, or pulled from
+ * 1C on the page (the price sent differs from ours), are asked from 1C here and put into the
+ * list; a price that jumped waits for the manager (ADR-045). 1C silent: the list stays as it is.
+ */
+export async function pricesFromErp(
+  list: PriceList,
+  stored: PriceList,
+  sent: PriceList,
+  ask: NonNullable<ManagerDeps['erpPrices']>,
+  at: string,
+): Promise<PriceList> {
+  const erpCodes = Object.fromEntries(
+    Object.entries(list.erpCodes ?? {}).filter(
+      ([id, code]) =>
+        code &&
+        (erpRef(list, id) !== erpRef(stored, id) || partPrice(sent, id) !== partPrice(stored, id)),
+    ),
+  );
+  if (Object.keys(erpCodes).length === 0) return list;
+  const asked = { ...list, erpCodes };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const prices = await Promise.race([
+      ask(erpRefs(asked)),
+      new Promise<never>((_, no) => {
+        timer = setTimeout(() => no(new Error('erp_slow')), ERP_WAIT_MS);
+      }),
+    ]);
+    const a = applyErpPrices(asked, prices);
+    const held = [...(list.erpSync?.held ?? []).filter((h) => !(h.id in erpCodes)), ...a.held];
+    const sync: ErpSync = list.erpSync ?? {
+      at,
+      updated: a.updated.length,
+      notFound: [],
+      noPrice: [],
+      currency: [],
+    };
+    return {
+      ...a.list,
+      erpCodes: list.erpCodes,
+      ...(list.erpSync || held.length > 0
+        ? { erpSync: { ...sync, held: held.length > 0 ? held : undefined } }
+        : {}),
+    };
+  } catch {
+    return list;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function handleManager(req: Request, deps: ManagerDeps): Promise<Response> {
@@ -613,7 +662,7 @@ async function currentState(deps: ManagerDeps, user: StaffUser) {
 
 /** ADR-031: the price list a staff member is given */
 const moneyFor = (user: StaffUser, list: PriceList) =>
-  seesMoney(user) ? list : listWithoutMoney(list);
+  seesMoney(user) ? list : listForAssistant(list);
 
 async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Promise<Response> {
   let body: { list?: unknown; catalog?: unknown; version?: unknown };
@@ -659,7 +708,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     if (!merged.ok) return json(400, { error: { code: 'invalid_catalog', field: merged.field } });
     deps.catalog.set(merged.ext);
     catalog = merged.ext;
-    // ADR-031: an assistant's new 1C item brings no price (whatever the request says)
+    // ADR-031: an assistant's new 1C item brings no price of the request (pricesFromErp asks 1C)
     links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: undefined }));
   }
   if (!parsed) {
@@ -669,9 +718,12 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   // ADR-030: saved against the version the page loaded (GET), checked once more at the write; a
   // page without one (opened before this release) saves as before
   // ADR-031: an assistant changes nothing that is money: the stored amounts are kept
+  const sent = parsed.list;
+  let before: PriceList | undefined;
   if (!seesMoney(user)) {
     const stored = (await deps.store.loadVersioned()).value;
     if (!stored) return json(403, { error: { code: 'forbidden' } });
+    before = stored.list;
     parsed.list = {
       ...assistantSave(stored.list, parsed.list),
       priceListVersion: parsed.list.priceListVersion,
@@ -688,6 +740,8 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
         [l.id]: { price: l.price, lengthMm: l.sheet.lengthMm, widthMm: l.sheet.widthMm },
       };
   }
+  if (before && deps.erpPrices)
+    parsed.list = await pricesFromErp(parsed.list, before, sent, deps.erpPrices, updatedAt);
   await deps.store.save(parsed.list, updatedAt, base);
   deps.prices.set(parsed.list, updatedAt);
   return json(200, { ok: true, ...(await currentState(deps, user)) });

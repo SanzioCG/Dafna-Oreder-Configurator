@@ -19,8 +19,9 @@ import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
 import { BoardFromErp } from './BoardFromErp';
 import { ErpContext } from './erp';
+import { linkErp } from './erpApply';
+import { offeredModels, sameBoard } from './sameBoard';
 import { erpDecor, isErpDecor, money, type CatalogDraft } from './model';
-import { useMoney } from './money';
 
 /** the size / count parameters a manager may change, in the site's order */
 const SIZE_KEYS: [string, string, string][] = [
@@ -90,7 +91,7 @@ function FolderTile({
 
 /** a collection's lists, the manager's draft of them and how to change them */
 function useCollection(family: string, draft: CatalogDraft, setDraft: (d: CatalogDraft) => void) {
-  const models = FAMILY_MODELS.filter((m) => m.bazis!.family === family);
+  const models = offeredModels().filter((m) => m.bazis!.family === family);
   const settings: CollectionSettings = draft.collections?.[family] ?? {};
   /** `materials`: the draft's boards after the change (a board just taken from 1C) */
   const update = (patch: Partial<CollectionSettings>, materials = draft.materials) => {
@@ -100,7 +101,16 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
     setDraft({ ...draft, materials, collections: { ...draft.collections, [family]: next } });
   };
   const own = [...new Set(models.flatMap(ownDecors))];
-  const decors = settings.decors ?? own;
+  // the decors of a thickness no sold model has (a desk not offered yet) are kept, not shown
+  const thicknesses = [...new Set(models.map(decorThickness))].sort((a, b) => a - b);
+  const mm = (id: string) => getMaterial(allMaterials, id)?.thicknessMm;
+  const shownHere = (id: string) => mm(id) === undefined || thicknesses.includes(mm(id)!);
+  const decors = (settings.decors ?? own).filter(shownHere);
+  const setDecors = (next: string[], materials = draft.materials) =>
+    update(
+      { decors: [...next, ...(settings.decors ?? []).filter((id) => !shownHere(id))] },
+      materials,
+    );
   const used = [
     ...new Set(models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))),
   ]
@@ -119,7 +129,19 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
       const def = model.parameters.find((p) => p.key === key);
       return n * (sizesOf(model)[key] ?? (def?.customerValues ? ownValues(def) : [0])).length;
     }, 1);
-  return { family, models, settings, update, own, decors, used, sizesOf, countOf };
+  return {
+    family,
+    models,
+    settings,
+    update,
+    own,
+    decors,
+    setDecors,
+    thicknesses,
+    used,
+    sizesOf,
+    countOf,
+  };
 }
 
 /**
@@ -133,10 +155,12 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
  */
 export function CollectionsSection({
   list,
+  edit,
   draft,
   setDraft,
 }: {
   list: PriceList;
+  edit: (l: PriceList) => void;
   draft: CatalogDraft;
   setDraft: (d: CatalogDraft) => void;
 }) {
@@ -216,6 +240,7 @@ export function CollectionsSection({
             part={part}
             modelId={modelId}
             list={list}
+            edit={edit}
             draft={draft}
             setDraft={setDraft}
             go={(p) => setPath([family, ...p])}
@@ -255,6 +280,7 @@ function CollectionView({
   part,
   modelId,
   list,
+  edit,
   draft,
   setDraft,
   go,
@@ -263,6 +289,7 @@ function CollectionView({
   part?: Part;
   modelId?: string;
   list: PriceList;
+  edit: (l: PriceList) => void;
   draft: CatalogDraft;
   setDraft: (d: CatalogDraft) => void;
   go: (path: string[]) => void;
@@ -301,7 +328,7 @@ function CollectionView({
       </div>
     );
 
-  if (part === 'decors') return <DecorsView c={c} list={list} draft={draft} />;
+  if (part === 'decors') return <DecorsView c={c} list={list} edit={edit} draft={draft} />;
   if (part === 'hardware') return <HardwareView c={c} list={list} />;
 
   const model = c.models.find((m) => m.templateId === modelId);
@@ -352,7 +379,17 @@ function CollectionView({
 
 type Collection = ReturnType<typeof useCollection>;
 
-function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft: CatalogDraft }) {
+function DecorsView({
+  c,
+  list,
+  edit,
+  draft,
+}: {
+  c: Collection;
+  list: PriceList;
+  edit: (l: PriceList) => void;
+  draft: CatalogDraft;
+}) {
   // the boards taken from 1C / added on this page (saved ones have their id)
   // a board just taken from 1C has no id until "Saqlash": it goes by its 1C key
   const added: Material[] = draft.materials.flatMap((m) => {
@@ -366,20 +403,28 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
     const used = Object.entries(draft.collections ?? {}).some(
       ([f, x]) => f !== c.family && x.decors?.includes(id),
     );
-    c.update(
-      { decors: c.decors.filter((x) => x !== id) },
+    c.setDecors(
+      c.decors.filter((x) => x !== id),
       used ? undefined : draft.materials.filter((m) => m.id || erpDecor(m.erpKey ?? '') !== id),
     );
   };
   const material = (id: string): Material | undefined =>
     added.find((m) => m.id === id) ?? getMaterial(allMaterials, id);
   const decorName = (m: Material) => translate('uz', m.decorName);
+  const named = (m: Material) => ({ name: decorName(m), thicknessMm: m.thicknessMm });
+  const same = (a: Material, b: Material | undefined) =>
+    b !== undefined && (a.id === b.id || sameBoard(named(a), named(b)));
   // ADR-042: TINARIO has desks of 16 and of 19 mm; each takes the decors of its own thickness
-  const thicknesses = [...new Set(c.models.map(decorThickness))].sort((a, b) => a - b);
+  const { thicknesses } = c;
   const mixed = thicknesses.length > 1;
   const candidates = [...allMaterials.materials, ...added]
     .filter((m) => thicknesses.some((mm) => isDecorBoard(m, mm)))
-    .filter((m, i, all) => !c.decors.includes(m.id) && all.findIndex((x) => x.id === m.id) === i);
+    .filter((m, i, all) => !c.decors.includes(m.id) && all.findIndex((x) => x.id === m.id) === i)
+    // user 2026-12-23: a name only once - in the collection or in the list to choose from
+    .filter(
+      (m, i, all) =>
+        !c.decors.some((id) => same(m, material(id))) && all.findIndex((x) => same(m, x)) === i,
+    );
   const candidatesOf = (id: string) => c.decors.includes(id) || candidates.some((m) => m.id === id);
   const [pick, setPick] = useState('');
   const api = useContext(ErpContext);
@@ -458,10 +503,37 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
               )?.[0] ?? (draft.materials.some((m) => m.erpKey === key) ? erpDecor(key) : undefined);
             const id = known ?? erpDecor(key);
             if (c.decors.includes(id)) return setNote("Bu plita ro'yxatda bor.");
-            c.update(
-              { decors: [...c.decors, id] },
-              known ? undefined : [...draft.materials, board],
-            );
+            // a decor of this name is here already: it takes the 1C item instead of a second row
+            const twin = known
+              ? undefined
+              : [...c.decors.map(material), ...candidates].find(
+                  (m) => m && !isErpDecor(m.id) && sameBoard(named(m), board),
+                );
+            if (twin) {
+              const linked = linkErp(list, twin.id, board.erpArticle!, key);
+              edit(
+                board.erpPrice === undefined || !board.erpSheet
+                  ? linked
+                  : {
+                      ...linked,
+                      boardSheets: {
+                        ...linked.boardSheets,
+                        [twin.id]: { price: board.erpPrice, ...board.erpSheet },
+                      },
+                    },
+              );
+              if (!c.decors.includes(twin.id)) c.setDecors([...c.decors, twin.id]);
+              return setNote(
+                [
+                  `«${decorName(twin)}» bitta bo'lib qoldi: tanlangan 1C tovariga ulandi`,
+                  warning,
+                  '«Saqlash»ni bosing.',
+                ]
+                  .filter(Boolean)
+                  .join('. '),
+              );
+            }
+            c.setDecors([...c.decors, id], known ? undefined : [...draft.materials, board]);
             setNote([warning, '«Saqlash»ni bosing.'].filter(Boolean).join('. '));
           }}
         />
@@ -491,7 +563,7 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
           variant="secondary"
           disabled={!pick}
           onClick={() => {
-            c.update({ decors: [...c.decors, pick] });
+            c.setDecors([...c.decors, pick]);
             setPick('');
           }}
           data-testid="mgr-col-decor-add"
@@ -506,7 +578,6 @@ function DecorsView({ c, list, draft }: { c: Collection; list: PriceList; draft:
 function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
   const swap = c.settings.hardware ?? {};
   const price = (id: string) => list.hardware[id];
-  const showMoney = useMoney();
   return (
     <div data-testid="mgr-col-hardware" className="mgr-col-view">
       <p className="mgr-sub">
@@ -521,7 +592,7 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
               <th>Turi</th>
               <th>Bazis faylida</th>
               <th>Kolleksiyada ishlatiladi</th>
-              {showMoney && <th>Narxi</th>}
+              <th>Narxi</th>
             </tr>
           </thead>
           <tbody>
@@ -558,11 +629,9 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
                       <span className="mgr-sub">faylidagidek</span>
                     )}
                   </td>
-                  {showMoney && (
-                    <td className="mgr-col-price">
-                      {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
-                    </td>
-                  )}
+                  <td className="mgr-col-price">
+                    {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
+                  </td>
                 </tr>
               );
             })}

@@ -30,7 +30,7 @@ describe('ADR-045: what needs the manager before customers see a right price', (
     // linked to 1C: its price is the office's, whatever the number
     expect(demoHardware({ ...list, erpCodes: { handle_rim_160: 'FR014' } })).toEqual([]);
     render(<PriceAlerts list={list} held={[]} onAccept={() => {}} />);
-    expect(screen.getByTestId('mgr-unpriced').textContent).toContain('Narxni menejer aytadi');
+    expect(screen.getByTestId('mgr-unpriced').textContent).toContain('sinov narxidagi');
     expect(screen.getByTestId('mgr-demo-hw')).toBeTruthy();
   });
 

@@ -1,11 +1,10 @@
-import type { PriceList } from '@dafna/engine';
+import { DEMO_BOARD_TOTALS, type PriceList } from '@dafna/engine';
 import { useContext, useState } from 'react';
 import { Button } from '../ui/Button';
 import { boardType } from './boardType';
 import { guessFromName, quickDraft, type ErpRow } from './ErpCatalogSection';
 import { ERP_ERRORS, ErpContext, ErpPicker, pictureWarning, type ErpItem } from './erp';
 import { money, type MaterialDraft } from './model';
-import { useMoney } from './money';
 
 /** the thickness a 1C name states ("16мм", "22 мм"); null when it states none */
 export const statedThickness = (name: string): number | null => {
@@ -40,7 +39,6 @@ export function BoardFromErp({
   onClose: () => void;
 }) {
   const api = useContext(ErpContext)!;
-  const showMoney = useMoney();
   const [row, setRow] = useState<ErpRow | null>(null);
   const [picture, setPicture] = useState<string | null>(null);
   const [color, setColor] = useState('');
@@ -94,8 +92,10 @@ export function BoardFromErp({
         return setError(pictureWarning(r.code));
       }
     }
-    if (row.price === null && showMoney)
-      warning = "1C da narxi yo'q: mijoz «Narxni menejer aytadi» yozuvini ko'radi";
+    if (row.price === null)
+      warning = DEMO_BOARD_TOTALS
+        ? "1C da narxi yo'q: mijoz sinov narxidagi summani ko'radi"
+        : "1C da narxi yo'q: mijoz «Narxni menejer aytadi» yozuvini ko'radi";
     onAdd(
       {
         ...board,
@@ -126,9 +126,7 @@ export function BoardFromErp({
         </p>
         <p className="mgr-note" data-testid="mgr-board-facts">
           artikul {row.article} · list {sheet.lengthMm} × {sheet.widthMm} mm
-          {showMoney &&
-            !busy &&
-            ` · ${board?.erpPrice ? `${money(board.erpPrice)} so'm` : "narxi yo'q"}`}
+          {!busy && ` · ${board?.erpPrice ? `${money(board.erpPrice)} so'm` : "narxi yo'q"}`}
         </p>
         {problem && (
           <p className="mgr-error" role="alert">

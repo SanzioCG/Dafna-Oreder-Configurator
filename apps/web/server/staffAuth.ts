@@ -33,8 +33,9 @@ import type { RateLimiter } from './rateLimit';
  * D-54 roles: the admin (everything, the staff list), the manager (every application, gives
  * them to operators; the catalogue and prices) and the operator (only the applications given to
  * them: status and note - no catalogue, no prices, no costs).
- * ADR-031: the assistant - like the manager (every application, the catalogue), but never money:
- * no prices, no services, no profit %; the server leaves them out of every answer.
+ * ADR-031: the assistant - like the manager (every application, the catalogue), but no price of an
+ * application, no services, no profit %; the server leaves them out of every answer. Update
+ * 2026-12-23: the assistant sees what the boards and the hardware cost and takes it from 1C.
  */
 export type Role = 'admin' | 'manager' | 'assistant' | 'operator';
 export const ROLES: Role[] = ['admin', 'manager', 'assistant', 'operator'];
@@ -43,9 +44,9 @@ export const ROLES: Role[] = ['admin', 'manager', 'assistant', 'operator'];
 export const isOperator = (u: Pick<StaffUser, 'role'> | null | undefined) => u?.role === 'operator';
 
 /**
- * ADR-031: who sees money - the price of each application, the price list ("Narxlar": board,
- * hardware, edge and work prices), services, the profit %, 1C prices and the cost breakdown.
- * The admin and the manager; never the assistant or the operator.
+ * ADR-031: who sees money - the price of each application, work prices, services, the profit % and
+ * the cost breakdown, and who may type a price. The admin and the manager; never the assistant (who
+ * sees the parts' prices only: listForAssistant) or the operator.
  */
 export const seesMoney = (u: Pick<StaffUser, 'role'> | null | undefined) =>
   u?.role === 'admin' || u?.role === 'manager';

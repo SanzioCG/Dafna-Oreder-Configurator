@@ -605,7 +605,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                       {erpSyncLine(list.erpSync)}
                     </p>
                   )}
-                  {!OWN_SAVE.includes(section) && seesMoney(user.role) && (
+                  {!OWN_SAVE.includes(section) && (
                     <Button
                       variant="secondary"
                       icon={<RefreshCw className="mgr-icon" aria-hidden />}
@@ -643,11 +643,11 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   {erpNote}
                 </p>
               )}
-              {list && !OWN_SAVE.includes(section) && seesMoney(user.role) && (
+              {list && !OWN_SAVE.includes(section) && (
                 <PriceAlerts
                   list={list}
                   held={pulledHeld ?? list.erpSync?.held ?? []}
-                  onAccept={takeHeld}
+                  onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
               )}
               {section === 'home' && (
@@ -691,7 +691,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 />
               )}
               {section === 'collections' && list && (
-                <CollectionsSection list={list} draft={draft} setDraft={setDraft} />
+                <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
               )}
               {section === 'services' && list && seesMoney(user.role) && (
                 <ServicesSection list={list} edit={edit} />
