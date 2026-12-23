@@ -282,4 +282,7 @@ Each model's lists could already be edited on "Kolleksiyalar"; what was missing:
 - A refused value says why (out of range, centimetres typed for millimetres, already there, the
   list is full: `MAX_SIZE_VALUES` = 12, the server's limit).
 
+- A size typed without "+" is added when the field is left, so "Saqlash" saves it too; one that
+  cannot be added stops the save with its reason (it used to be dropped without a word).
+
 The construction ranges are unchanged: a wider range is a new template version.

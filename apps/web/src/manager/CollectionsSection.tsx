@@ -15,7 +15,7 @@ import {
   type Template,
 } from '@dafna/engine';
 import { ArrowLeft, Box, ChevronRight, Folder, Layers, Palette, Ruler, Wrench } from 'lucide-react';
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
 import { BoardFromErp } from './BoardFromErp';
@@ -24,6 +24,7 @@ import { linkErp } from './erpApply';
 import { offeredModels, sameBoard } from './sameBoard';
 import { erpDecor, isErpDecor, money, type CatalogDraft } from './model';
 import { PRODUCTS, kindOf, type ProductId } from '../state/models';
+import { TypedSizeContext } from './typedSize';
 
 /** the size / count parameters a manager may change, in the site's order */
 const SIZE_KEYS: [string, string, string][] = [
@@ -910,6 +911,17 @@ function SizeRow({
     onAdd(Number(typed));
     setTyped('');
   };
+  // leaving the field adds what was typed ("Saqlash" pressed without "+"); a value that cannot be
+  // added stays with its reason and the page does not save
+  const leave = () => {
+    if (known && !known.spread) setTyped('');
+    else add();
+  };
+  const report = useContext(TypedSizeContext);
+  useEffect(() => {
+    report(id, typed === '' ? null : { what: `${label} ${typed}`, why });
+    return () => report(id, null);
+  }, [report, id, label, typed, why]);
   return (
     <div className="mgr-col-row" data-testid={`mgr-col-size-${id}`}>
       <span className="mgr-col-label">
@@ -956,6 +968,7 @@ function SizeRow({
               placeholder={unit === 'mm' ? 'mm' : 'soni'}
               onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && add()}
+              onBlur={leave}
               aria-label={`${name}: ${label} qo'shish`}
               aria-invalid={why !== null || undefined}
               data-testid={`mgr-col-size-input-${id}`}

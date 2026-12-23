@@ -5,7 +5,7 @@ import {
   type HeldPrice,
   type PriceList,
 } from '@dafna/engine';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ROLE_LABEL,
   authError,
@@ -60,6 +60,7 @@ import {
 import { ERRORS, fieldText, toServiceModel, type CatalogDraft } from './model';
 import { MoneyContext } from './money';
 import { draftOf, mergeWork, type Work } from './sharedEdit';
+import { TypedSizeContext, type TypedSize } from './typedSize';
 import { useFresh } from './useFresh';
 
 export type { CatalogDraft } from './model';
@@ -232,6 +233,15 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const [sharedNote, setSharedNote] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  /** sizes standing in a "Kolleksiyalar" field, not in a list yet (typedSize.ts) */
+  const [typedSizes, setTypedSizes] = useState<Record<string, TypedSize>>({});
+  const reportTyped = useCallback((id: string, typed: TypedSize | null) => {
+    setTypedSizes((all) => {
+      const rest = { ...all };
+      delete rest[id];
+      return typed ? { ...rest, [id]: typed } : rest;
+    });
+  }, []);
   const [section, setSection] = useState<Section>('home');
   /** D-47: an order to open in "Buyurtmalar" (a "Bosh sahifa" row) */
   const [openOrder, setOpenOrder] = useState<string | null>(null);
@@ -321,6 +331,8 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
 
   const save = async () => {
     if (!list) return;
+    const refused = Object.values(typedSizes).find((x) => x.why !== null);
+    if (refused) return setError(`Saqlanmadi. ${refused.what}: ${refused.why}`);
     setBusy(true);
     setError(null);
     setSharedNote(null);
@@ -619,7 +631,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   <Button
                     variant="primary"
                     onClick={() => void save()}
-                    disabled={busy || (!dirty && !list.demo)}
+                    disabled={
+                      busy || (!dirty && !list.demo && Object.keys(typedSizes).length === 0)
+                    }
                     data-testid="mgr-save"
                   >
                     {busy ? 'Saqlanmoqda…' : justSaved ? 'Saqlandi' : 'Saqlash'}
@@ -691,7 +705,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 />
               )}
               {section === 'collections' && list && (
-                <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
+                <TypedSizeContext.Provider value={reportTyped}>
+                  <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
+                </TypedSizeContext.Provider>
               )}
               {section === 'services' && list && seesMoney(user.role) && (
                 <ServicesSection list={list} edit={edit} />
