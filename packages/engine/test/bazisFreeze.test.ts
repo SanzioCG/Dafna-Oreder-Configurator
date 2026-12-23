@@ -24,6 +24,11 @@ const FIXTURES = Object.entries({
     eager: true,
     import: 'default',
   }),
+  // ADR-042 (2026-12-23)
+  ...import.meta.glob<Fixture>('./fixtures/applications/tinario-desk*.json', {
+    eager: true,
+    import: 'default',
+  }),
 }).map(([path, f]) => [path.split('/').pop()!, f] as const);
 
 describe('ADR-029: the Bazis models are frozen, version by version', () => {

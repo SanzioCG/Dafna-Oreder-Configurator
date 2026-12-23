@@ -3,7 +3,8 @@ import { useI18n } from '../i18n/I18n';
 import type { Mode } from '../mode';
 import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
-import { cmText, unitSystemFor } from '../viewer/dimensions';
+import { cmText, formatSize, unitSystemFor } from '../viewer/dimensions';
+import { liftRangeOf } from '../viewer/liftMotion';
 import { IconButton } from './Button';
 import { MinusIcon, PlusIcon } from './icons';
 import { NoteIcon } from './interiorIcons';
@@ -77,11 +78,17 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
   const units = unitSystemFor(mode);
   const unit = t(units === 'cm' ? 'unit.cm' : 'unit.mm');
   const hints = sizeHints(config.template, config.view.result);
+  // ADR-042: the electric desk - only its top is sized, by its length and width
+  const top = liftRangeOf(config.template);
   return (
     <section className="card step-card" data-step="size" data-card="size">
       <div className="card-head">
-        <h2>{t('step.size.title.bazis')}</h2>
-        <p className="muted">{t('step.size.hint.bazis')}</p>
+        <h2>{t(top ? 'step.size.title.top' : 'step.size.title.bazis')}</h2>
+        <p className="muted">
+          {top
+            ? t('step.size.hint.top', { min: cmText(top.minMm), max: cmText(top.maxMm) })
+            : t('step.size.hint.bazis')}
+        </p>
       </div>
       {ROWS.map(([key, labelKey, isSize]) => {
         const def = config.template.parameters.find((p) => p.key === key);
@@ -90,7 +97,7 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
         const values = optionsOf(config.template, key);
         if (values.length === 0) return null;
         const current = Number(config.params[key] ?? def.default);
-        const label = t(labelKey);
+        const label = t(top ? `param.top.${key}` : labelKey);
         const text = (v: number) => (isSize ? `${chipValue(v, units)} ${unit}` : String(v));
         const notes = hints[key] ?? [];
         return (
@@ -233,7 +240,13 @@ function SizePriceLine({ mode, config }: { mode: Mode; config: Configurator }) {
   const price = usePrice(config);
   const d = config.view.result.dimensions;
   if (!d) return null;
-  const size = `${cmText(d.widthMm)} × ${cmText(d.depthMm)} × ${cmText(d.heightMm)} ${t('unit.cm')}`;
+  const size = formatSize(
+    d.widthMm,
+    liftRangeOf(config.template) ? null : d.heightMm,
+    d.depthMm,
+    'cm',
+    t('unit.cm'),
+  );
   const shown = price && priceVisible(mode, price) && !config.hasErrors;
   return (
     <p className="size-price-line" data-testid="size-price">

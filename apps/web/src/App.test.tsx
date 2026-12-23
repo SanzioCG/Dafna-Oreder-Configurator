@@ -158,7 +158,8 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     expect(document.querySelectorAll('[data-product]')).toHaveLength(3);
     expect([...document.querySelectorAll('.product-card-count')].map((e) => e.textContent)).toEqual(
       // + CYBER's five cabinets (2026-12-21)
-      ['9 ta tayyor model', '2 ta tayyor model', '3 ta tayyor model'],
+      // + the electric desk (ADR-042)
+      ['9 ta tayyor model', '2 ta tayyor model', '4 ta tayyor model'],
     );
     fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
     // founder 2026-12-21: the collections are rows; MODEST's opens its four models

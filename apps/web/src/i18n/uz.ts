@@ -184,6 +184,7 @@ export const uz = {
   'decor.cashmereGrey': 'Кашемир серый',
   'decor.silkGrey': 'Шёлк серый',
   'decor.stoneGrey': 'Серый камень',
+  'decor.stoneConcreteGrey': 'Бетон серый',
   'decor.arcticGrey': 'Арктика серый',
   'decor.silverMatt': 'Серебристый матовый',
   'decor.aluminium': 'Алюминий',
@@ -372,6 +373,15 @@ export const uz = {
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
     "Bu modelning mexanizmlari — zavod chizmasidagidek. 3D'da sariq rangda; «Yopilishini ko'rish» — qanday yopilishini ko'rasiz.",
+  // ADR-042: the electric height-adjustable desk
+  'hw.hint.lift': "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
+  'hw.lift.title': "Ko'tarish mexanizmi",
+  'hw.lift.name': 'Elektr karkas, 2 oyoqli',
+  'hw.lift.range': 'Balandligi {min}–{max} sm',
+  'hw.lift.down': "O'tirib · {height} sm",
+  'hw.lift.up': 'Tik turib · {height} sm',
+  'hw.legend.lift': 'Motor, vint va boshqaruv bloki',
+  'summary.lift': 'Balandligi sozlanadi',
   'hw.bazis.hinge': 'Eshik petlyalari',
   'hw.bazis.slide': "Tortma yo'naltiruvchilari",
   'hw.bazis.count.hinge': '{count} ta',
@@ -481,6 +491,11 @@ export const uz = {
   'start.sizes.one': "{count} xil o'lcham",
   'start.sizes.few': "{count} xil o'lcham",
   'start.sizes.many': "{count} xil o'lcham",
+  // ADR-042: the electric desk - the customer sizes its top
+  'step.size.title.top': "Stoleshnitsa o'lchamini tanlang",
+  'step.size.hint.top': "Uzunligi va eni. Balandligi pultdan {min}–{max} sm oralig'ida o'zgaradi.",
+  'param.top.width': 'Uzunligi',
+  'param.top.depth': 'Eni',
   'step.size.title.bazis': "O'lchamni tanlang",
   'step.size.hint.bazis': "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   'c.hint.post': "O'rtada ajratuvchi ustun bo'ladi",
@@ -584,6 +599,11 @@ export const uz = {
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',
+  'decor.metalGrey': 'Металл серый',
+  'decor.whiteCraftOak': 'Дуб белый',
+  'decor.greyCraftOak': 'Дуб серый',
+  'decor.tobaccoCraftOak': 'Дуб табачный',
+  'decor.vintageMarineWood': 'Морское дерево винтаж',
 } as const;
 
 export type MessageKey = keyof typeof uz;

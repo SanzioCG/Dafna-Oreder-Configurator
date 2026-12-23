@@ -1,0 +1,653 @@
+{
+  "templateId": "tinario-desk-1",
+  "templateVersion": "1.0.0",
+  "params": {
+    "width": 1380,
+    "depth": 680,
+    "height": 750,
+    "decor": "kronospan_k004_16",
+    "frameColor": "metal_black"
+  },
+  "expected": {
+    "schemaVersion": "dafna-order/0.3-draft",
+    "productType": "desk",
+    "templateVersion": "1.0.0",
+    "catalogVersion": "1.5.0",
+    "params": {
+      "width": 1380,
+      "depth": 680,
+      "height": 750,
+      "decor": "kronospan_k004_16",
+      "frameColor": "metal_black"
+    },
+    "materials": {
+      "corpus": {
+        "id": "kronospan_k004_16",
+        "kind": "ldsp",
+        "decorName": "decor.tobaccoCraftOak",
+        "code": "KRONOSPAN K004 PW",
+        "thicknessMm": 16,
+        "colorHex": "#9b775e",
+        "group": "wood",
+        "textureUrl": "/textures/k004.jpg",
+        "textureSizeMm": {
+          "widthMm": 923,
+          "heightMm": 1400
+        },
+        "customerVisible": true,
+        "unconfirmed": false,
+        "note": "ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article \"K004 PW\". Picture: the manufacturer's decor image (kronospan.com, Tobacco Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm)."
+      },
+      "doors": null,
+      "back": null
+    },
+    "doors": [],
+    "interior": [],
+    "dimensions": {
+      "widthMm": 1380,
+      "heightMm": 750,
+      "depthMm": 680,
+      "carcassHeightMm": 750,
+      "carcassDepthMm": 680,
+      "backThicknessMm": 0,
+      "doorThicknessMm": 0,
+      "doorGapFrontMm": 0,
+      "plinthHeightMm": 0
+    },
+    "panels": [
+      {
+        "id": "worktop",
+        "role": "worktop",
+        "lengthMm": 1380,
+        "widthMm": 680,
+        "thicknessMm": 16,
+        "material": "kronospan_k004_16",
+        "position": [690, 742, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": "pvc_kronospan_k004_1_19",
+            "thicknessMm": 1
+          },
+          "back": {
+            "bandId": "pvc_kronospan_k004_1_19",
+            "thicknessMm": 1
+          },
+          "left": {
+            "bandId": "pvc_kronospan_k004_1_19",
+            "thicknessMm": 1
+          },
+          "right": {
+            "bandId": "pvc_kronospan_k004_1_19",
+            "thicknessMm": 1
+          }
+        },
+        "grainDirection": "length",
+        "operations": [],
+        "label": "Stoleshnitsa"
+      },
+      {
+        "id": "glide-left-back",
+        "role": "frame",
+        "lengthMm": 50,
+        "widthMm": 50,
+        "thicknessMm": 17,
+        "material": "metal_black",
+        "position": [195, 8.5, 80],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Sozlanadigan tayanch"
+      },
+      {
+        "id": "glide-left-front",
+        "role": "frame",
+        "lengthMm": 50,
+        "widthMm": 50,
+        "thicknessMm": 17,
+        "material": "metal_black",
+        "position": [195, 8.5, 600],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Sozlanadigan tayanch"
+      },
+      {
+        "id": "frame-foot-left",
+        "role": "frame",
+        "lengthMm": 75,
+        "widthMm": 600,
+        "thicknessMm": 30,
+        "material": "metal_black",
+        "position": [195, 32, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Oyoq tagi"
+      },
+      {
+        "id": "frame-inner-left",
+        "role": "frame",
+        "lengthMm": 353,
+        "widthMm": 72,
+        "thicknessMm": 45,
+        "material": "metal_black",
+        "position": [195, 223.5, 340],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Ichki ustun"
+      },
+      {
+        "id": "frame-column-left",
+        "role": "frame",
+        "lengthMm": 605,
+        "widthMm": 85,
+        "thicknessMm": 55,
+        "material": "metal_black",
+        "position": [195, 406.5, 340],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Tashqi ustun"
+      },
+      {
+        "id": "frame-arm-left",
+        "role": "frame",
+        "lengthMm": 60,
+        "widthMm": 500,
+        "thicknessMm": 25,
+        "material": "metal_black",
+        "position": [195, 721.5, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Ustki kronshteyn"
+      },
+      {
+        "id": "frame-motor-left",
+        "role": "frame",
+        "lengthMm": 120,
+        "widthMm": 60,
+        "thicknessMm": 60,
+        "material": "metal_black",
+        "position": [282.5, 672, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Motor"
+      },
+      {
+        "id": "glide-right-back",
+        "role": "frame",
+        "lengthMm": 50,
+        "widthMm": 50,
+        "thicknessMm": 17,
+        "material": "metal_black",
+        "position": [1185, 8.5, 80],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Sozlanadigan tayanch"
+      },
+      {
+        "id": "glide-right-front",
+        "role": "frame",
+        "lengthMm": 50,
+        "widthMm": 50,
+        "thicknessMm": 17,
+        "material": "metal_black",
+        "position": [1185, 8.5, 600],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Sozlanadigan tayanch"
+      },
+      {
+        "id": "frame-foot-right",
+        "role": "frame",
+        "lengthMm": 75,
+        "widthMm": 600,
+        "thicknessMm": 30,
+        "material": "metal_black",
+        "position": [1185, 32, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Oyoq tagi"
+      },
+      {
+        "id": "frame-inner-right",
+        "role": "frame",
+        "lengthMm": 353,
+        "widthMm": 72,
+        "thicknessMm": 45,
+        "material": "metal_black",
+        "position": [1185, 223.5, 340],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Ichki ustun"
+      },
+      {
+        "id": "frame-column-right",
+        "role": "frame",
+        "lengthMm": 605,
+        "widthMm": 85,
+        "thicknessMm": 55,
+        "material": "metal_black",
+        "position": [1185, 406.5, 340],
+        "rotation": [0, 0, 90],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Tashqi ustun"
+      },
+      {
+        "id": "frame-arm-right",
+        "role": "frame",
+        "lengthMm": 60,
+        "widthMm": 500,
+        "thicknessMm": 25,
+        "material": "metal_black",
+        "position": [1185, 721.5, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Ustki kronshteyn"
+      },
+      {
+        "id": "frame-motor-right",
+        "role": "frame",
+        "lengthMm": 120,
+        "widthMm": 60,
+        "thicknessMm": 60,
+        "material": "metal_black",
+        "position": [1097.5, 672, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Motor"
+      },
+      {
+        "id": "frame-beam-back",
+        "role": "frame",
+        "lengthMm": 930,
+        "widthMm": 30,
+        "thicknessMm": 20,
+        "material": "metal_black",
+        "position": [690, 722, 250],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Rama relsi"
+      },
+      {
+        "id": "frame-beam-front",
+        "role": "frame",
+        "lengthMm": 930,
+        "widthMm": 30,
+        "thicknessMm": 20,
+        "material": "metal_black",
+        "position": [690, 722, 430],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Rama relsi"
+      },
+      {
+        "id": "frame-control",
+        "role": "frame",
+        "lengthMm": 260,
+        "widthMm": 100,
+        "thicknessMm": 40,
+        "material": "metal_black",
+        "position": [690, 714, 340],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Boshqaruv bloki"
+      },
+      {
+        "id": "frame-handset",
+        "role": "frame",
+        "lengthMm": 110,
+        "widthMm": 62,
+        "thicknessMm": 22,
+        "material": "metal_black",
+        "position": [1115, 723, 643],
+        "rotation": [0, 0, 0],
+        "edges": {
+          "front": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "back": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "left": {
+            "bandId": null,
+            "thicknessMm": null
+          },
+          "right": {
+            "bandId": null,
+            "thicknessMm": null
+          }
+        },
+        "grainDirection": null,
+        "operations": [],
+        "label": "Pult"
+      }
+    ],
+    "rails": [],
+    "sections": [],
+    "issues": [],
+    "generatedAt": "1970-01-01T00:00:00.000Z"
+  }
+}

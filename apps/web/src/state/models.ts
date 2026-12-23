@@ -22,9 +22,15 @@ export function templateFor(id: string): Template {
   return currentTemplate(id) ?? currentTemplate(DEFAULT_MODEL)!;
 }
 
+/**
+ * ADR-042 (founder 2026-12-23: "only the 16 mm one for now"): built but not offered yet. Their
+ * templates stay registered; taking an id out of this list puts the desk on the site.
+ */
+const NOT_OFFERED: ReadonlySet<string> = new Set(['tinario-desk-2', 'tinario-desk-3']);
+
 /** every collection's models of a product, collection after collection */
 export const modelsOf = (product: ProductId): Template[] =>
-  FAMILY_MODELS.filter((m) => m.productType === product);
+  FAMILY_MODELS.filter((m) => m.productType === product && !NOT_OFFERED.has(m.templateId));
 
 /**
  * the values a collection model offers for one parameter (numbers), [] when it has none: an
@@ -49,7 +55,8 @@ export function sizeOptions(t: Template): { width: number[]; depth: number[]; he
 }
 export function sizeCount(t: Template): number {
   const s = sizeOptions(t);
-  return s.width.length * s.depth.length * s.height.length;
+  // ADR-042: a desk on a lifting frame has no height to choose
+  return s.width.length * s.depth.length * Math.max(1, s.height.length);
 }
 
 /** "Garderob MODEST" (a collection model) or "Shkaf" (a parametric product) */

@@ -181,6 +181,7 @@ export const ru: Messages = {
   'decor.cashmereGrey': 'Кашемир серый',
   'decor.silkGrey': 'Шёлк серый',
   'decor.stoneGrey': 'Серый камень',
+  'decor.stoneConcreteGrey': 'Бетон серый',
   'decor.arcticGrey': 'Арктика серый',
   'decor.silverMatt': 'Серебристый матовый',
   'decor.aluminium': 'Алюминий',
@@ -364,6 +365,15 @@ export const ru: Messages = {
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
     'Механизмы этой модели — как в заводском чертеже. В 3D они жёлтые; «Показать закрывание» — как закрывается.',
+  // ADR-042: the electric height-adjustable desk
+  'hw.hint.lift': 'В 3D столешница и колонны прозрачные: привод внутри — жёлтый.',
+  'hw.lift.title': 'Подъёмный механизм',
+  'hw.lift.name': 'Электрокаркас, 2 опоры',
+  'hw.lift.range': 'Высота {min}–{max} см',
+  'hw.lift.down': 'Сидя · {height} см',
+  'hw.lift.up': 'Стоя · {height} см',
+  'hw.legend.lift': 'Мотор, винт и блок управления',
+  'summary.lift': 'Высота регулируется',
   'hw.bazis.hinge': 'Петли дверей',
   'hw.bazis.slide': 'Направляющие ящиков',
   'hw.bazis.count.hinge': '{count} шт.',
@@ -448,6 +458,11 @@ export const ru: Messages = {
   'start.sizes.one': '{count} размер',
   'start.sizes.few': '{count} размера',
   'start.sizes.many': '{count} размеров',
+  // ADR-042: the electric desk - the customer sizes its top
+  'step.size.title.top': 'Выберите размер столешницы',
+  'step.size.hint.top': 'Длина и ширина. Высота меняется с пульта: {min}–{max} см.',
+  'param.top.width': 'Длина',
+  'param.top.depth': 'Ширина',
   'step.size.title.bazis': 'Выберите размер',
   'step.size.hint.bazis': 'Внешние размеры: ширина, глубина, высота. 3D меняется сразу.',
   'c.hint.post': 'Посередине будет разделительная стойка',
@@ -572,4 +587,9 @@ export const ru: Messages = {
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',
+  'decor.metalGrey': 'Металл серый',
+  'decor.whiteCraftOak': 'Дуб белый',
+  'decor.greyCraftOak': 'Дуб серый',
+  'decor.tobaccoCraftOak': 'Дуб табачный',
+  'decor.vintageMarineWood': 'Морское дерево винтаж',
 };

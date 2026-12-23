@@ -14,13 +14,17 @@
  *   e) settle    0.6 s  camera back to the showcase pose
  *   + candy shower over the whole screen during the 360° turn: from 0.3 s into it, 2.6 s long
  * (D-4: no celebration phase and no particles — the title is shown for the whole presentation.)
+ * The electric desk (ADR-042) has its own, quicker sequence (5 s): no doors and no camera tour, a
+ * 1.8 s turn, then it drives up and down once (`lift`). Again after an edit: the drive only.
  * Short version (presented again after an edit): doors close only (brief open, close, settle —
  * 1.5 s), no turn, no particles. Same revision again: no animation. prefers-reduced-motion:
  * final state directly.
  */
 
 export type RevealKind = 'full' | 'short' | 'none' | 'instant';
-export type RevealPhase = 'showcase' | 'close' | 'turn' | 'tour' | 'settle' | 'done';
+export type RevealPhase = 'showcase' | 'close' | 'turn' | 'tour' | 'lift' | 'settle' | 'done';
+/** what the product shows: closing doors and a camera tour, or the desk's drive */
+export type RevealShow = 'doors' | 'lift';
 
 /** One full turn (radians). */
 export const TURN_RAD = 2 * Math.PI;
@@ -71,8 +75,25 @@ export const TIMELINES: Record<'full' | 'short', Segment[]> = {
   ],
 };
 
-export function totalMs(kind: 'full' | 'short'): number {
-  return TIMELINES[kind].reduce((s, x) => s + x.ms, 0);
+/** time for the desk's drive (viewer/liftMotion.ts: up, down, back to its own height) */
+export const LIFT_MS = 2900;
+export const LIFT_TIMELINES: typeof TIMELINES = {
+  full: [
+    { phase: 'showcase', ms: 300 },
+    { phase: 'turn', ms: 1800 },
+    { phase: 'lift', ms: LIFT_MS },
+  ],
+  short: [
+    { phase: 'showcase', ms: 200 },
+    { phase: 'lift', ms: LIFT_MS },
+  ],
+};
+
+const timeline = (kind: 'full' | 'short', show: RevealShow): Segment[] =>
+  (show === 'lift' ? LIFT_TIMELINES : TIMELINES)[kind];
+
+export function totalMs(kind: 'full' | 'short', show: RevealShow = 'doors'): number {
+  return timeline(kind, show).reduce((s, x) => s + x.ms, 0);
 }
 
 /**
@@ -126,9 +147,16 @@ export const FINAL_SAMPLE: RevealSample = {
 };
 
 /** State of the reveal `t` ms after it started. `startDoor` = door progress at the start. */
-export function sampleReveal(kind: RevealKind, t: number, startDoor = 0): RevealSample {
+export function sampleReveal(
+  kind: RevealKind,
+  t: number,
+  startDoor = 0,
+  show: RevealShow = 'doors',
+): RevealSample {
   if (kind === 'none' || kind === 'instant') return FINAL_SAMPLE;
-  const segs = TIMELINES[kind];
+  const segs = timeline(kind, show);
+  // the candies start 0.3 s into the turn
+  const candyFrom = show === 'lift' ? 600 : CANDY_FROM_MS;
   let t0 = 0;
   let closedSeen = false;
   for (const seg of segs) {
@@ -139,9 +167,7 @@ export function sampleReveal(kind: RevealKind, t: number, startDoor = 0): Reveal
         turnRad: 0,
         shot: null,
         confettiMs:
-          kind === 'full' && t >= CANDY_FROM_MS && t < CANDY_FROM_MS + CANDY_MS
-            ? t - CANDY_FROM_MS
-            : null,
+          kind === 'full' && t >= candyFrom && t < candyFrom + CANDY_MS ? t - candyFrom : null,
         title: false,
         done: false,
         doorsClosed: closedSeen,
@@ -188,16 +214,18 @@ export class RevealDirector {
   kind: RevealKind = 'none';
   private t = 0;
   private startDoor = 0;
+  private show: RevealShow = 'doors';
   private running = false;
   private fired = new Set<RevealEvent>();
   private skipped = false;
 
   /** returns false if a reveal is already running (the call is ignored) */
-  start(kind: RevealKind, startDoor = 0): boolean {
+  start(kind: RevealKind, startDoor = 0, show: RevealShow = 'doors'): boolean {
     if (this.running) return false;
     this.kind = kind;
     this.t = 0;
     this.startDoor = startDoor;
+    this.show = show;
     this.fired = new Set();
     this.skipped = false;
     this.running = kind === 'full' || kind === 'short';
@@ -215,7 +243,7 @@ export class RevealDirector {
   /** current sample (final state when not running) */
   sample(): RevealSample {
     if (!this.running) return FINAL_SAMPLE;
-    return sampleReveal(this.kind, this.t, this.startDoor);
+    return sampleReveal(this.kind, this.t, this.startDoor, this.show);
   }
 
   /** advance by `dtMs`; returns the sample and the events that happened in this step */

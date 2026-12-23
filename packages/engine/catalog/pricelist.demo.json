@@ -2,7 +2,7 @@
   "priceListVersion": "demo-2026-11",
   "currency": "UZS",
   "demo": true,
-  "note": "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm.",
+  "note": "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm. lift_frame_2leg = the founder's figure (2026-12-23, ADR-042).",
   "boardPerM2": {
     "ldsp": 95000,
     "mdf": 210000,
@@ -20,7 +20,7 @@
     "hinge_strax": 12000,
     "hinge_hettich_sensys": 55000,
     "castor_standard": 20000,
-    "lift_frame_2leg": 2400000,
+    "lift_frame_2leg": 1300000,
     "rail_oval_25": 30000,
     "rail_holder": 8000,
     "hinge_samet_master_0": 12200,

@@ -1,7 +1,7 @@
 import { currentTemplate, resolveParams, type PriceList } from '@dafna/engine';
 import { MAX_QUANTITY } from '../src/lead/api';
 import {
-  EDITABLE_PARAMS,
+  editableParams,
   checkConfiguration,
   editableTemplate,
   priceOfOrder,
@@ -141,7 +141,7 @@ function choiceOf(r: StoredLead): OrderChoice | undefined {
   const stored = template ? storedParams(r) : null;
   if (!template || !stored) return undefined;
   const values: Record<string, number | string> = {};
-  for (const key of EDITABLE_PARAMS) {
+  for (const key of editableParams(template)) {
     const def = template.parameters.find((p) => p.key === key);
     if (!def) continue;
     const v = stored[key] ?? def.default;
@@ -381,9 +381,7 @@ async function editProduct(
   if (!template || !stored) return json(409, { error: { code: 'not_editable' } });
 
   // only the choices the site offers, each a number (size, count) or a decor id
-  const allowed = new Set<string>(
-    EDITABLE_PARAMS.filter((k) => template.parameters.some((p) => p.key === k)),
-  );
+  const allowed = new Set<string>(editableParams(template));
   const patchValues: Record<string, number | string> = {};
   for (const [key, v] of Object.entries(values as Record<string, unknown>)) {
     if (!allowed.has(key) || (typeof v !== 'number' && typeof v !== 'string'))

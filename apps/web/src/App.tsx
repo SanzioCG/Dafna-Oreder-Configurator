@@ -25,6 +25,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
 import { ReviewPanel, presentSubtitleKey } from './ui/ReviewPanel';
 import type { CaptureFn } from './viewer/renderCapture';
+import { liftRangeOf } from './viewer/liftMotion';
 import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
 import { useCatalogExtension } from './state/catalogSource';
@@ -104,6 +105,8 @@ function Configurator({
       : String(config.params.slideBrand ?? 'strax'),
     demo: mechDemo,
     hingesPerDoor: fileHinges && doorCount > 0 ? Math.round(fileHinges / doorCount) : null,
+    liftRange: liftRangeOf(config.template),
+    still: prefersReducedMotion(),
   };
 
   // ---- customer flow (state machine, see state/flow.ts) ----
@@ -129,7 +132,15 @@ function Configurator({
 
   const present = () => {
     if (!dispatch('present')) return;
-    const revision = JSON.stringify(config.params);
+    // ADR-042: an electric desk is presented at its standard height, whatever height was tried on
+    // "Mexanizmlar" (the height is no order size)
+    const standard = config.template.parameters.find((p) => p.key === 'height')?.default;
+    const params =
+      liftRangeOf(config.template) && standard !== undefined
+        ? { ...config.params, height: standard }
+        : config.params;
+    if (params.height !== config.params.height) config.setParam('height', params.height!);
+    const revision = JSON.stringify(params);
     const kind = planReveal({
       revision,
       lastRevealed: lastRevealed.current,

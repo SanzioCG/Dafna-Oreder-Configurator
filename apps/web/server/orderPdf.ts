@@ -221,16 +221,19 @@ export async function buildOrderPdf({
       : null;
   };
   const [mainLabel, secondLabel] = template.bazis
-    ? ['Plita (rang)', '']
+    ? // ADR-042: only the electric desk has a second colour, its steel frame's
+      ['Plita (rang)', 'Karkas rangi']
     : template.templateId === 'desk'
       ? ['Stoleshnitsa', 'Oyoq']
       : template.templateId === 'pedestal'
         ? ['Korpus', 'Old panel']
         : ['Korpus', 'Eshik'];
+  // ADR-042: the electric desk - the frame's range, not the height it was shown at
+  const lift = template.bazis?.param?.lift;
   const info: [string, string][] = [
     ['Mijoz', name || '—'],
     ['Telefon', lead.phone],
-    ["O'lcham (E × Ch × B)", `${summary.sizeMm} mm`],
+    [lift ? 'Stoleshnitsa (uzunligi × eni)' : "O'lcham (E × Ch × B)", `${summary.sizeMm} mm`],
     [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : '')],
     ...(summary.door
       ? ([[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : '')]] as [
@@ -278,12 +281,17 @@ export async function buildOrderPdf({
     size: 10,
     bold: true,
   });
-  const sideX = drawViews(w, result, {
-    x: M + 26,
-    top: w.y - 30,
-    w: right - M - 26,
-    h: w.y - 30 - (M + 40),
-  });
+  const sideX = drawViews(
+    w,
+    result,
+    {
+      x: M + 26,
+      top: w.y - 30,
+      w: right - M - 26,
+      h: w.y - 30 - (M + 40),
+    },
+    lift && `${lift.minMm}–${lift.maxMm}`,
+  );
   w.text('Yon ko‘rinish', sideX, w.y, { size: 10, bold: true });
 
   // ----- cut list -----
@@ -345,6 +353,38 @@ export async function buildOrderPdf({
       color: MUTED,
     },
   );
+
+  // ADR-042: the blank is cut by the list, then milled to this shape
+  for (const p of result.panels) {
+    const c = p.contour;
+    if (!c) continue;
+    const opening = (name: string, o: typeof c.front) =>
+      o
+        ? [
+            `${name} ${Math.round(o.openMm)}/${Math.round(o.innerMm)} × ${Math.round(o.depthMm)}${o.radiusMm ? `, R${Math.round(o.radiusMm)}` : ''}`,
+          ]
+        : [];
+    w.y -= 16;
+    w.text(
+      `${ROLE_NAMES[p.role] ?? p.role} CNC'da frezalanadi: ${[
+        c.cornerCutMm
+          ? `burchaklar ${Math.round(c.cornerCutMm)} × 45° kesik`
+          : `burchaklar R${Math.round(c.cornerRadiusMm ?? 0)}`,
+        ...opening("old o'yiq", c.front),
+        ...opening("orqa o'yiq", c.back),
+      ].join('; ')} mm.`,
+      M,
+      w.y,
+      { size: 9, bold: true, maxWidth: right - M },
+    );
+    w.y -= 12;
+    w.text(
+      "O'yiqlar uzunlikning o'rtasida. Ro'yxatdagi o'lcham frezalashdan oldingi zagotovkaniki.",
+      M,
+      w.y,
+      { size: 7.5, color: MUTED },
+    );
+  }
 
   // ----- hardware + totals -----
   const section = (title: string, lines: [string, string][]) => {
@@ -421,6 +461,8 @@ function drawViews(
   w: Writer,
   result: GenerateResult,
   area: { x: number; top: number; w: number; h: number },
+  /** the height to write instead of the drawn one */
+  heightText?: string,
 ): number {
   const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
   const lo: V3 = [Infinity, Infinity, Infinity];
@@ -486,7 +528,7 @@ function drawViews(
 
   // overall dimensions
   w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
-  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), `${Math.round(H)}`);
+  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
   // section inner widths under the product
   for (const s of result.sections) {
     if (result.sections.length < 2) break;

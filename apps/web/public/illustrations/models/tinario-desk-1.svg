@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+<title>tinario-desk-1</title>
+<path d="M90 86H6V87H90V86Z" fill="black" fill-opacity="0.12"/>
+<rect x="16" y="39" width="64" height="2" fill="#4A4D52"/>
+<rect x="18" y="41" width="6" height="33" fill="#2B2D30"/>
+<rect x="19" y="74" width="4" height="8" fill="#4A4D52"/>
+<rect x="72" y="41" width="6" height="33" fill="#2B2D30"/>
+<rect x="73" y="74" width="4" height="8" fill="#4A4D52"/>
+<rect x="13" y="82" width="16" height="3" rx="1.5" fill="#2B2D30"/>
+<rect x="67" y="82" width="16" height="3" rx="1.5" fill="#2B2D30"/>
+<rect x="15" y="85" width="4" height="1" fill="#17181A"/>
+<rect x="23" y="85" width="4" height="1" fill="#17181A"/>
+<rect x="69" y="85" width="4" height="1" fill="#17181A"/>
+<rect x="77" y="85" width="4" height="1" fill="#17181A"/>
+<rect x="8" y="23.5" width="80" height="17" rx="0.5" fill="#7A5A45"/>
+<rect x="8" y="21" width="80" height="17" rx="0.5" fill="#A0785E"/>
+<rect x="70" y="40" width="9" height="2.5" rx="1" fill="#17181A"/>
+<path d="M48 48V76M43 53L48 48L53 53M43 71L48 76L53 71" stroke="#9C988E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
