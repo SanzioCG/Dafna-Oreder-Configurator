@@ -3,7 +3,8 @@ import { Edges } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
-import { edgeColorFor, materialFor } from './materials';
+import { boardGeometry } from './boardUv';
+import { OUTLINE_OPACITY, boardMaterials, edgeColorFor, textureSizeFor } from './materials';
 import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
 import { isLiftDesk } from './liftMotion';
 import { LiftDesk } from './LiftDesk';
@@ -27,16 +28,48 @@ export const DOOR_ANIM_SECONDS = 0.4;
 /** The board itself. Engine local frame: length X, thickness Y, width Z (mm). */
 function Board({ panel, position }: { panel: Panel; position: [number, number, number] }) {
   const [rx, ry, rz] = panel.rotation;
+  const tex = textureSizeFor(panel.material);
+  // ADR-040: the decor photo at true size on every face, grain-aligned, own offset per board
+  const geometry = useMemo(
+    () =>
+      boardGeometry(
+        panel.lengthMm,
+        panel.thicknessMm,
+        panel.widthMm,
+        panel.grainDirection,
+        tex,
+        panel.id,
+        panel.role,
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      panel.lengthMm,
+      panel.thicknessMm,
+      panel.widthMm,
+      panel.grainDirection,
+      panel.id,
+      panel.role,
+      tex.widthMm,
+      tex.heightMm,
+    ],
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh
       position={position}
       rotation={[rx * DEG, ry * DEG, rz * DEG]}
-      material={materialFor(panel.material, panel.lengthMm, panel.widthMm)}
+      material={boardMaterials(panel.material, panel.edges)}
+      geometry={geometry}
       castShadow
       receiveShadow
     >
-      <boxGeometry args={[panel.lengthMm, panel.thicknessMm, panel.widthMm]} />
-      <Edges color={edgeColorFor(panel.material)} threshold={15} />
+      {/* ADR-043: a faint outline; the band and the light now draw the board's edges */}
+      <Edges
+        color={edgeColorFor(panel.material)}
+        threshold={15}
+        transparent
+        opacity={OUTLINE_OPACITY}
+      />
     </mesh>
   );
 }

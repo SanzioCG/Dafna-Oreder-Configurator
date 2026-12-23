@@ -62502,10 +62502,14 @@ function nestOnce(parts, sheet, kerfMm, trimMm, way) {
     lastSheetUse: sheets.length ? r3(area(sheets.at(-1).placed) / sheetM2) : 0
   };
 }
+function grainAcross(p) {
+  if (p.grainDirection === null) return false;
+  return p.grainDirection === "width" || p.role === "door";
+}
 function panelPart(p, catalog = allMaterials) {
   const m = getMaterial(catalog, p.material);
   const plain = !p.grainDirection || m?.group === "plain" || m?.kind === "hdf";
-  return p.grainDirection === "width" && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
+  return grainAcross(p) && !plain ? { id: p.id, lengthMm: p.widthMm, widthMm: p.lengthMm, turn: false } : { id: p.id, lengthMm: p.lengthMm, widthMm: p.widthMm, turn: plain };
 }
 function nestBoards(result, sheetOf = () => DEFAULT_SHEET, catalog = allMaterials) {
   const by = /* @__PURE__ */ new Map();
@@ -81021,10 +81025,6 @@ var TURNED = {
   left: "elb",
   right: "elt"
 };
-function grainAcross(p) {
-  if (p.grainDirection === null) return false;
-  return p.grainDirection === "width" || p.role === "door";
-}
 function giblabParts(result) {
   const rows = cutList(result);
   const rowOf = /* @__PURE__ */ new Map();

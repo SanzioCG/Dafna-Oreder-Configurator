@@ -7,8 +7,10 @@ import {
   computePrice,
   defaultParams,
   generate,
+  grainAcross,
   nestBoards,
   nestParts,
+  panelPart,
   priceListDemo,
   sheetCounts,
   type NestPart,
@@ -118,5 +120,34 @@ describe('D-48 raskroy (sheets per board)', () => {
     // a board without a sheet price: its m² price x the sheet area
     const hdf = bySheet.lines.find((l) => l.kind === 'board' && l.ref.startsWith('hdf'));
     if (hdf) expect(hdf.unitPrice).toBe(Math.round(30_000 * 2.8 * 2.07));
+  });
+});
+
+/** ADR-041: a door's grain runs up its height (its widthMm) in the nesting, as in GibLab */
+describe('ADR-041 door grain', () => {
+  const door = {
+    id: 'door-1',
+    role: 'door' as const,
+    lengthMm: 491,
+    widthMm: 1742,
+    thicknessMm: 16,
+    material: 'egger_h3710_st12_16',
+    position: [0, 0, 0] as [number, number, number],
+    rotation: [90, 0, 0] as [number, number, number],
+    edges: {} as never,
+    grainDirection: 'length' as const,
+    operations: [],
+  };
+
+  it('grainAcross: doors yes, other boards by grainDirection, no grain never', () => {
+    expect(grainAcross(door)).toBe(true);
+    expect(grainAcross({ role: 'side', grainDirection: 'length' })).toBe(false);
+    expect(grainAcross({ role: 'shelf', grainDirection: 'width' })).toBe(true);
+    expect(grainAcross({ role: 'door', grainDirection: null })).toBe(false);
+  });
+
+  it('a wood door is cut with its height along the sheet, not turned', () => {
+    const part = panelPart(door);
+    expect(part).toEqual({ id: 'door-1', lengthMm: 1742, widthMm: 491, turn: false });
   });
 });
