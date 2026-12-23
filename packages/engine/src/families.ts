@@ -3,6 +3,7 @@ import cyberOfficeSmallV4Json from '../templates/bazis/cyber-office-small.v4.jso
 import cyberWardrobeV4Json from '../templates/bazis/cyber-wardrobe.v4.json' with { type: 'json' };
 import cyberWardrobeSmallV4Json from '../templates/bazis/cyber-wardrobe-small.v4.json' with { type: 'json' };
 import cyberCombinedV4Json from '../templates/bazis/cyber-combined.v4.json' with { type: 'json' };
+import liftDeskV1Json from '../templates/bazis/lift-desk.v1.json' with { type: 'json' };
 import modestCombinedV5Json from '../templates/bazis/modest-combined.v5.json' with { type: 'json' };
 import modestDeskV5Json from '../templates/bazis/modest-desk.v5.json' with { type: 'json' };
 import modestOfficeOpenV5Json from '../templates/bazis/modest-office-open.v5.json' with { type: 'json' };
@@ -36,6 +37,8 @@ export const FAMILY_MODELS: readonly Template[] = [
   cyberWardrobeV4Json,
   cyberWardrobeSmallV4Json,
   cyberCombinedV4Json,
+  // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
+  liftDeskV1Json,
 ].map((json: unknown) => json as Template);
 
 /**
@@ -48,10 +51,14 @@ export function currentTemplate(id: string): Template | undefined {
 
 /**
  * ADR-025: every board a family model is made of or offered in (the manager page links them to
- * 1C): the drawn boards and, founder 2026-12-01, the decors of the parametric models.
+ * 1C; a bought metal frame is no board): the drawn boards and, founder 2026-12-01, the decors of the parametric models.
  */
 export const FAMILY_BOARDS: ReadonlySet<string> = new Set([
-  ...FAMILY_MODELS.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.panels.map((p) => p.material))),
+  ...FAMILY_MODELS.flatMap((m) =>
+    m.bazis!.sizes.flatMap((s) =>
+      s.panels.filter((p) => p.role !== 'frame').map((p) => p.material),
+    ),
+  ),
   ...FAMILY_MODELS.flatMap((m) =>
     (m.parameters.find((p) => p.key === 'decor')?.options ?? []).map(String),
   ),

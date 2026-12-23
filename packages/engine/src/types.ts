@@ -137,6 +137,11 @@ export interface BazisParamSpec {
    * of its drawn shelf, spread evenly; the drawn count keeps the drawn boards.
    */
   zones?: BazisShelfZone[];
+  /**
+   * ADR-042: an electric height-adjustable desk. `height` is only the height it is shown at: the
+   * frame moves over this whole range at the customer's, the parts and the price are the same.
+   */
+  lift?: { minMm: number; maxMm: number };
 }
 
 export interface BazisShelfZone {
