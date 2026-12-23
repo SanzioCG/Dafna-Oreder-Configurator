@@ -129,6 +129,9 @@ function variant(id: string, kind: 'band' | 'raw' | 'joint'): MeshStandardMateri
 export const banded = (e: { bandId: string | null; thicknessMm: number | null } | undefined) =>
   !!e && (e.bandId !== null || (e.thicknessMm ?? 0) > 0);
 
+/** the dark of a joint or a gap beside a board of this decor */
+export const jointMaterial = (id: string): MeshStandardMaterial => variant(id, 'joint');
+
 export function boardMaterials(
   id: string,
   edges: Partial<
