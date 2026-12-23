@@ -3,8 +3,8 @@ import { Edges } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
-import { boardGeometry } from './boardUv';
-import { OUTLINE_OPACITY, boardMaterials, edgeColorFor, textureSizeFor } from './materials';
+import { bandedBoardGeometry, boardGeometry } from './boardUv';
+import { OUTLINE_OPACITY, banded, boardMaterials, edgeColorFor, textureSizeFor } from './materials';
 import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
 import { isLiftDesk } from './liftMotion';
 import { LiftDesk } from './LiftDesk';
@@ -30,17 +30,37 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
   const [rx, ry, rz] = panel.rotation;
   const tex = textureSizeFor(panel.material);
   // ADR-040: the decor photo at true size on every face, grain-aligned, own offset per board
+  const sides = {
+    right: banded(panel.edges.right),
+    left: banded(panel.edges.left),
+    front: banded(panel.edges.front),
+    back: banded(panel.edges.back),
+  };
+  const bandKey = `${+sides.right}${+sides.left}${+sides.front}${+sides.back}`;
+  // ADR-040: the decor photo at true size on every face, grain-aligned, own offset per board.
+  // ADR-043 update: banded edges drawn as their own strip with a joint, as on the TINARIO top
   const geometry = useMemo(
     () =>
-      boardGeometry(
-        panel.lengthMm,
-        panel.thicknessMm,
-        panel.widthMm,
-        panel.grainDirection,
-        tex,
-        panel.id,
-        panel.role,
-      ),
+      bandKey === '0000'
+        ? boardGeometry(
+            panel.lengthMm,
+            panel.thicknessMm,
+            panel.widthMm,
+            panel.grainDirection,
+            tex,
+            panel.id,
+            panel.role,
+          )
+        : bandedBoardGeometry(
+            panel.lengthMm,
+            panel.thicknessMm,
+            panel.widthMm,
+            panel.grainDirection,
+            tex,
+            panel.id,
+            panel.role,
+            sides,
+          ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       panel.lengthMm,
@@ -51,6 +71,7 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
       panel.role,
       tex.widthMm,
       tex.heightMm,
+      bandKey,
     ],
   );
   useEffect(() => () => geometry.dispose(), [geometry]);

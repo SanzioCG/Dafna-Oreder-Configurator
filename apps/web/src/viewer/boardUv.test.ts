@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { boardGeometry, boardSeed } from './boardUv';
+import {
+  BAND_JOINT_MM,
+  JOINT_GROUP,
+  bandedBoardGeometry,
+  boardGeometry,
+  boardSeed,
+} from './boardUv';
 
 const tex = { widthMm: 500, heightMm: 1000 };
 
@@ -60,5 +66,58 @@ describe('ADR-040 board UVs', () => {
     const [a, b] = boardSeed('x');
     expect(a).toBeGreaterThanOrEqual(0);
     expect(b).toBeLessThan(1);
+  });
+});
+
+/** ADR-043 update: the band on every collection's boards, drawn like the TINARIO top */
+describe('ADR-043 banded boards', () => {
+  const g = bandedBoardGeometry(2000, 16, 600, 'length', tex, 'side-left', 'side', {
+    front: true,
+  });
+  const pos = g.getAttribute('position').array;
+  const uv = g.getAttribute('uv').array;
+  /** the vertices of one material group */
+  const verts = (group: number) => {
+    const grp = g.groups.find((x) => x.materialIndex === group)!;
+    const idx = g.getIndex()!.array.slice(grp.start, grp.start + grp.count);
+    return [...new Set(idx)];
+  };
+  const range = (vs: number[], axis: number, arr: ArrayLike<number>, n: number) => {
+    const xs = vs.map((v) => arr[v * n + axis]!);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+
+  it('the banded edge has its grain along the edge', () => {
+    const front = verts(4);
+    // u along the thickness (16 / 500), v along the 2000 mm edge (/ 1000)
+    expect(range(front, 0, uv, 2)).toBeCloseTo(16 / 500, 5);
+    expect(range(front, 1, uv, 2)).toBeCloseTo(2, 5);
+  });
+
+  it('a thin joint on both faces along the banded edge only', () => {
+    const joint = verts(JOINT_GROUP);
+    expect(joint.length).toBe(8);
+    for (const v of joint) expect(pos[v * 3 + 2]!).toBeGreaterThanOrEqual(300 - BAND_JOINT_MM);
+    // the face stops at the joint; the board stays its full size
+    expect(Math.max(...verts(2).map((v) => pos[v * 3 + 2]!))).toBeCloseTo(300 - BAND_JOINT_MM, 5);
+    g.computeBoundingBox();
+    expect(g.boundingBox!.max.z).toBeCloseTo(300, 5);
+  });
+
+  it('every face looks outwards', () => {
+    const idx = g.getIndex()!.array;
+    const nrm = g.getAttribute('normal').array;
+    for (let t = 0; t < idx.length; t += 3) {
+      const [a, b, c] = [idx[t]!, idx[t + 1]!, idx[t + 2]!];
+      const e1 = [0, 1, 2].map((k) => pos[b * 3 + k]! - pos[a * 3 + k]!);
+      const e2 = [0, 1, 2].map((k) => pos[c * 3 + k]! - pos[a * 3 + k]!);
+      const cross = [
+        e1[1]! * e2[2]! - e1[2]! * e2[1]!,
+        e1[2]! * e2[0]! - e1[0]! * e2[2]!,
+        e1[0]! * e2[1]! - e1[1]! * e2[0]!,
+      ];
+      const dot = cross.reduce((s, x, k) => s + x * nrm[a * 3 + k]!, 0);
+      expect(dot).toBeGreaterThan(0);
+    }
   });
 });
