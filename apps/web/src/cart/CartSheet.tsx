@@ -59,7 +59,11 @@ export function CartSheet({
   /** one piece: its share of the order, else its own price */
   const pieceTotal = (c: CartItem, i: number): number | null =>
     orderShown ? (order.items[i]?.total ?? null) : shown(c.price) ? c.price!.total : null;
-  const saving = orderShown ? order.alone - order.total : 0;
+  const saving =
+    orderShown && order.alone !== null && order.total !== null ? order.alone - order.total : 0;
+  /** ADR-045: this product's price is known not to be known: the manager tells it */
+  const asks = (c: CartItem, i: number) =>
+    orderShown ? order.items[i]?.total === null : shown(c.price) && c.price!.total === null;
   const boardName = (id: string) => {
     const m = getMaterial(allMaterials, id);
     if (!m) return id;
@@ -121,6 +125,11 @@ export function CartSheet({
                       {money(each)} {t('price.currency')}
                     </span>
                   )}
+                  {each === null && asks(c, i) && (
+                    <span className="cart-price" data-testid="cart-price">
+                      {t('price.ask')}
+                    </span>
+                  )}
                   <div className="cart-actions">
                     <button type="button" className="cart-edit" onClick={() => onEdit(c.uid)}>
                       {t('cart.edit')}
@@ -170,7 +179,9 @@ export function CartSheet({
             <p className="cart-total" data-testid="cart-total">
               <span>{t('cart.total')}</span>
               <strong>
-                {money(order.total)} {t('price.currency')}
+                {order.total === null
+                  ? t('price.ask')
+                  : `${money(order.total)} ${t('price.currency')}`}
               </strong>
             </p>
           )}

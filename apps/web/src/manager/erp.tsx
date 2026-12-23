@@ -300,7 +300,7 @@ function ErpPicker({
 }
 
 // D-30: the 1C prices into the price list - shared with the daily refresh (server/erpRefresh.ts)
-export { applyErpPrices, type ErpApplyResult } from './erpApply';
+export { acceptHeld, applyErpPrices, type ErpApplyResult } from './erpApply';
 
 /** D-34: the eman.uz pictures of the shown 1C articles (loaded after the list) */
 export function usePictures(articles: string[]): Record<string, string | null> {

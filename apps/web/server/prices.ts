@@ -1,14 +1,11 @@
 import {
   PRODUCT_ARCHIVE,
-  catalogForTemplate,
-  computeBom,
-  computePrice,
-  generate,
   priceListDemo,
   priceOrder,
-  sheetCounts,
   type ErpSync,
+  type HeldPrice,
   type OrderItemInput,
+  type OrderItemPrice,
   type Params,
   type PriceList,
   type PriceResult,
@@ -121,9 +118,17 @@ const json = (status: number, body: unknown) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
-/** What a customer receives: the final number only. */
+/**
+ * What a customer receives: the final number only. ADR-045: `total` null + `incomplete` = a board
+ * or hardware of this product has no price yet (or a part fits no sheet): no number is better
+ * than a wrong one, the page says the manager will tell the price. Staff who see money get the
+ * number and what is wrong with it.
+ */
 export interface Quote {
-  total: number;
+  total: number | null;
+  incomplete?: boolean;
+  /** staff only: OrderItemPrice.problems */
+  problems?: string[];
   currency: string;
   demo: boolean;
   priceListVersion: string;
@@ -153,15 +158,16 @@ export const QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1000 };
 
 /** D-60: the whole order (the cart) as one raskroy */
 export interface OrderQuote {
-  /** the order: pieces x each item's total */
-  total: number;
+  /** the order: pieces x each item's total (null: an item has no sure price, ADR-045) */
+  total: number | null;
   /** the same pieces each cut alone (the customer sees what cutting together saves) */
-  alone: number;
+  alone: number | null;
+  incomplete?: boolean;
   currency: string;
   demo: boolean;
   priceListVersion: string;
   /** per item, one piece: with its share of the order's sheets / cut alone */
-  items: { total: number; alone: number }[];
+  items: { total: number | null; alone: number | null }[];
   /** office only: the order's raskroy per board (whole sheets together / apart) */
   boards?: { material: string; sheets: number; apart: number; utilization: number }[];
 }
@@ -234,15 +240,21 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
     await deps.catalog?.get();
     const { list } = await deps.prices.get();
     const order = priceOrder(items, list);
+    const staff = await office();
+    const sure = (it: OrderItemPrice) => staff || it.problems.length === 0;
+    const allSure = order.items.every(sure);
     const quote: OrderQuote = {
-      total: order.total,
-      alone: order.alone,
+      total: allSure ? order.total : null,
+      alone: allSure ? order.alone : null,
+      ...(order.items.some((it) => it.problems.length > 0) ? { incomplete: true } : {}),
       currency: order.currency,
       demo: order.demo,
       priceListVersion: order.priceListVersion,
-      items: order.items.map((i) => ({ total: i.total, alone: i.alone })),
+      items: order.items.map((i) =>
+        sure(i) ? { total: i.total, alone: i.alone } : { total: null, alone: null },
+      ),
     };
-    if (await office())
+    if (staff)
       quote.boards = order.boards.map((b) => ({
         material: b.material,
         sheets: b.sheets,
@@ -258,24 +270,23 @@ async function quote(req: Request, deps: QuoteDeps): Promise<Response> {
 
   await deps.catalog?.get();
   const { list } = await deps.prices.get();
-  const params = body.params as Record<string, unknown>;
-  const result = generate(template, params);
-  const catalog = catalogForTemplate(template);
-  const price = computePrice(
-    computeBom(template, params as never, result),
-    catalog,
+  // D-60: a product alone = an order of one piece
+  const { breakdown: price, problems } = priceOrder(
+    [{ template, params: body.params as Params, quantity: 1 }],
     list,
-    template.productType,
-    // D-48: the raskroy (used when the list bills boards by the whole sheet)
-    sheetCounts(result, list, catalog),
-  );
+  ).items[0]!;
+  const staff = await office();
   const quote: Quote = {
-    total: price.total,
+    total: staff || problems.length === 0 ? price.total : null,
+    ...(problems.length > 0 ? { incomplete: true } : {}),
     currency: price.currency,
     demo: price.demo,
     priceListVersion: price.priceListVersion,
   };
-  if (await office()) quote.breakdown = price;
+  if (staff) {
+    quote.breakdown = price;
+    if (problems.length > 0) quote.problems = problems;
+  }
   return json(200, quote);
 }
 
@@ -410,6 +421,9 @@ function parseErpSync(raw: unknown): ErpSync | undefined {
       : [];
   if (typeof x.at !== 'string' || x.at.length > 20) return undefined;
   if (typeof x.updated !== 'number' || !(x.updated >= 0)) return undefined;
+  const held = (Array.isArray(x.held) ? x.held.slice(0, 200) : [])
+    .map(parseHeld)
+    .filter((h) => h !== null);
   return {
     at: x.at,
     updated: Math.round(x.updated),
@@ -417,6 +431,24 @@ function parseErpSync(raw: unknown): ErpSync | undefined {
     noPrice: ids(x.noPrice),
     currency: ids(x.currency),
     ...(x.failed === true ? { failed: true } : {}),
+    ...(held.length > 0 ? { held } : {}),
+  };
+}
+
+/** ADR-045: a well-formed held price (it goes to the sheet and back), else null */
+export function parseHeld(raw: unknown): HeldPrice | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { id, from, to, sheet } = raw as Partial<HeldPrice>;
+  const ok = (n: unknown, max: number): n is number =>
+    typeof n === 'number' && Number.isFinite(n) && n >= 0 && n < max;
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== undefined && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...(sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}),
   };
 }
 
@@ -474,6 +506,8 @@ export function listWithoutMoney(list: PriceList): PriceList {
     laborPerM2: 0,
     ...(assembly ? { assembly: zero(assembly) } : {}),
     markupPct: 0,
+    // ADR-045: the held 1C prices are money too
+    ...(list.erpSync ? { erpSync: { ...list.erpSync, held: undefined } } : {}),
   };
 }
 

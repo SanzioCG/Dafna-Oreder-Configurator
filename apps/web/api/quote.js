@@ -62393,17 +62393,57 @@ var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
 var DEFAULT_KERF_MM = 4;
 var DEFAULT_TRIM_MM = 10;
 var r3 = (v) => Math.round(v * 1e3) / 1e3;
+var area2 = (p) => p.lengthMm * p.widthMm;
+var FIRST = { size: area2, fit: "area", cut: "short" };
+var OTHERS = [
+  (p) => Math.max(p.lengthMm, p.widthMm),
+  (p) => Math.min(p.lengthMm, p.widthMm),
+  (p) => p.lengthMm * 1e4 + p.widthMm,
+  (p) => p.widthMm * 1e4 + p.lengthMm,
+  (p) => p.lengthMm + p.widthMm,
+  area2
+].flatMap(
+  (size) => ["area", "side"].flatMap(
+    (fit) => ["short", "long", "along", "across"].map((cut) => ({ size, fit, cut }))
+  )
+);
+var MIXED = 160;
+function mixed(n3) {
+  const way = OTHERS[n3 * 7 % OTHERS.length];
+  let seed = 7919 * (n3 + 1);
+  return {
+    ...way,
+    // nestOnce asks once per part, in the parts' order
+    size: (p) => {
+      seed = seed * 16807 % 2147483647;
+      return way.size(p) * (0.7 + 0.6 * seed / 2147483647);
+    }
+  };
+}
 function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  let best = nestOnce(parts, sheet, kerfMm, trimMm, FIRST);
+  const usable = (sheet.lengthMm - 2 * trimMm) * (sheet.widthMm - 2 * trimMm) / 1e6;
+  const least = Math.ceil(best.partsAreaM2 / usable - 1e-3);
+  const tries = OTHERS.length + (parts.length <= 80 ? MIXED : 0);
+  for (let n3 = 0; n3 < tries && best.sheets.length > Math.max(1, least); n3++) {
+    const way = OTHERS[n3] ?? mixed(n3 - OTHERS.length);
+    const r = nestOnce(parts, sheet, kerfMm, trimMm, way);
+    if (r.sheets.length < best.sheets.length) best = r;
+  }
+  return best;
+}
+function nestOnce(parts, sheet, kerfMm, trimMm, way) {
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
   const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge = [];
+  const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts.filter((p) => {
     const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
     if (!ok) tooLarge.push(p.id);
     return ok;
   }).sort(
-    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+    (a, b) => size.get(b) - size.get(a) || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
   );
   const sheets = [];
   for (const p of todo) {
@@ -62416,7 +62456,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
         const fr2 = free[f2];
         for (const [l2, w2, turned2] of ways) {
           if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
-          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          const side = Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm);
+          const score = way.fit === "side" ? side : fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + side / 1e6;
           if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
         }
       }
@@ -62434,7 +62475,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
     const cw = w + kerfMm;
     const right = fr.w - cl;
     const top = fr.h - cw;
-    const pieces = right < top ? [
+    const along = way.cut === "short" ? right < top : way.cut === "long" ? right >= top : way.cut === "along";
+    const pieces = along ? [
       { x: fr.x + cl, y: fr.y, w: right, h: cw },
       { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
     ] : [
@@ -62522,6 +62564,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
   return {
     boards,
     shares,
+    tooLarge: alone.map((bs) => bs.flatMap((b) => b.nest.tooLarge)),
     alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
   };
 }
@@ -62616,6 +62659,7 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
   if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
 }
+var hasOwnBoardPrice = (id, list) => (list.boardSheets?.[id]?.price ?? 0) > 0 || list.boardPerM2ById[id] !== void 0;
 function boardPrice(id, catalog, list) {
   const sheet = list.boardSheets?.[id];
   if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
@@ -62628,14 +62672,6 @@ function boardPrice(id, catalog, list) {
 function sheetSizeOf(id, list) {
   const s = list.boardSheets?.[id];
   return s && s.lengthMm > 0 && s.widthMm > 0 ? { lengthMm: s.lengthMm, widthMm: s.widthMm } : DEFAULT_SHEET;
-}
-function sheetCounts(result, list, catalog = allMaterials) {
-  return Object.fromEntries(
-    nestBoards(result, (id) => sheetSizeOf(id, list), catalog).map((b) => [
-      b.material,
-      b.nest.sheets.length
-    ])
-  );
 }
 function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
   const missing = [];
@@ -62700,7 +62736,10 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     subtotal,
     markup,
     total,
-    missing
+    missing,
+    unpriced: list.demo ? [] : bom.filter(
+      (l) => missing.includes(l.ref) || l.kind === "board" && !hasOwnBoardPrice(l.ref, list)
+    ).map((l) => l.ref)
   };
 }
 
@@ -123103,7 +123142,12 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
-    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown };
+    const problems = [
+      ...m.result.dimensions ? [] : ["configuration"],
+      ...breakdown.unpriced,
+      ...sheets.tooLarge[i]
+    ];
+    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown, problems };
   });
   const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
   return {
@@ -123628,6 +123672,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -123841,6 +123887,373 @@ var TabConflict = class extends Error {
 var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
+// src/lead/api.ts
+var MAX_ORDER_ITEMS = 5;
+var MAX_QUANTITY = 10;
+
+// server/rateLimit.ts
+function clientIp(req) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
+}
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t2 = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t2);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t2);
+    return true;
+  }
+  prune(t2) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
+// server/staffAuth.ts
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+var ROLES = ["admin", "manager", "assistant", "operator"];
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var ADMIN_LOGIN = "admin";
+var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
+var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+var SESSION_COOKIE = "dafna_staff";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
+function readSession(token, secret, now, purpose) {
+  const [body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const want = createHmac("sha256", secret).update(body).digest();
+  const got = Buffer.from(mac, "base64url");
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
+    if (s.p !== purpose) return null;
+    return s.e > now ? s : null;
+  } catch {
+    return null;
+  }
+}
+function cookieOf(req, name) {
+  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
+    const [k, ...v] = part2.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+function sessionSecretFrom(privateKey) {
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+}
+var STAFF_TAB = "Xodimlar";
+var HEADER = [
+  "login",
+  "ism",
+  "rol",
+  "parol (xesh)",
+  "faol",
+  "o'zgargan",
+  "email",
+  "vaqtinchalik parol"
+];
+function staffToRows(list) {
+  return [
+    HEADER,
+    ...list.map((a) => [
+      a.login,
+      a.name,
+      a.role,
+      a.hash,
+      a.active ? "ha" : "yo'q",
+      a.updatedAt,
+      a.email,
+      a.mustChange ? "ha" : "yo'q"
+    ])
+  ];
+}
+function rowsToStaff(rows) {
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
+      (c) => String(c ?? "").trim()
+    );
+    if (!login || !LOGIN_RE.test(login) || !hash) continue;
+    if (!ROLES.includes(role)) continue;
+    out.push({
+      login,
+      name: name || login,
+      role,
+      hash,
+      active: active !== "yo'q",
+      updatedAt: updatedAt ?? "",
+      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
+      mustChange: mustChange === "ha"
+    });
+  }
+  return out;
+}
+var GoogleSheetsStaffStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, STAFF_TAB, {
+      widths: [120, 180, 90, 120, 70, 140, 220, 140],
+      hidden: [3]
+    });
+  }
+  async load() {
+    return rowsToStaff(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
+  }
+};
+var CachedStaff = class {
+  constructor(store, ttlMs = 3e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t2 = this.now();
+    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t2 };
+    }
+    return this.cached.list;
+  }
+  /** `list` is a change of what get() returned */
+  async save(list) {
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
+  }
+};
+function resendMailer(apiKey, from, fetchImpl = fetch) {
+  return async (mail) => {
+    try {
+      const res = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ from, ...mail }),
+        signal: AbortSignal.timeout(1e4)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+}
+var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
+var publicOf = (a) => ({
+  login: a.login,
+  name: a.name,
+  role: a.role,
+  ...a.mustChange ? { mustChange: true } : {}
+});
+async function sessionUser(req, deps2) {
+  const token = cookieOf(req, SESSION_COOKIE);
+  if (!token) return null;
+  const s = readSession(token, deps2.secret, deps2.now());
+  if (!s) return null;
+  if (s.l === ADMIN_LOGIN)
+    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
+  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
+  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
+}
+async function workingUser(req, deps2) {
+  const u = await sessionUser(req, deps2);
+  return u && !u.mustChange ? u : null;
+}
+
+// server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t2 = this.now();
+    if (this.cached && t2 - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t2
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
+var savedPricesOnly = (prices) => ({
+  async get() {
+    const r = await prices.get();
+    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
+    return r;
+  }
+});
+var json = (status, body) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+var MAX_BODY = 2e4;
+var MAX_ORDER_BODY = 1e5;
+function templateOf(templateId, templateVersion) {
+  const versions = typeof templateId === "string" && Object.hasOwn(PRODUCT_ARCHIVE, templateId) ? PRODUCT_ARCHIVE[templateId] : void 0;
+  return versions && typeof templateVersion === "string" && Object.hasOwn(versions, templateVersion) ? versions[templateVersion] : void 0;
+}
+function orderItems(raw) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_ORDER_ITEMS) return null;
+  const items = [];
+  for (const it of raw) {
+    if (typeof it !== "object" || it === null) return null;
+    const template = templateOf(it.templateId, it.templateVersion);
+    const q = it.quantity ?? 1;
+    if (!template || typeof it.params !== "object" || it.params === null) return null;
+    if (typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > MAX_QUANTITY) return null;
+    items.push({ template, params: it.params, quantity: q });
+  }
+  return items;
+}
+async function handleQuote(req, deps2) {
+  if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
+  if (deps2.limiter && !deps2.limiter.take(clientIp(req)))
+    return json(429, { error: { code: "rate_limited" } });
+  try {
+    return await quote(req, deps2);
+  } catch (e) {
+    deps2.log?.("quote_failed", { message: e instanceof Error ? e.message : String(e) });
+    return json(503, { error: { code: "quote_failed" } });
+  }
+}
+async function quote(req, deps2) {
+  let body;
+  try {
+    const text = await req.text();
+    if (text.length > MAX_ORDER_BODY) return json(413, { error: { code: "too_large" } });
+    body = JSON.parse(text);
+    if (body.items === void 0 && text.length > MAX_BODY)
+      return json(413, { error: { code: "too_large" } });
+  } catch {
+    return json(400, { error: { code: "invalid_request" } });
+  }
+  const office = async () => {
+    const who = deps2.auth ? await deps2.auth(req) : null;
+    return deps2.breakdownWithoutPin || seesMoney(who);
+  };
+  if (body.items !== void 0) {
+    const items = orderItems(body.items);
+    if (!items) return json(400, { error: { code: "invalid_request" } });
+    await deps2.catalog?.get();
+    const { list: list2 } = await deps2.prices.get();
+    const order = priceOrder(items, list2);
+    const staff2 = await office();
+    const sure = (it) => staff2 || it.problems.length === 0;
+    const allSure = order.items.every(sure);
+    const quote3 = {
+      total: allSure ? order.total : null,
+      alone: allSure ? order.alone : null,
+      ...order.items.some((it) => it.problems.length > 0) ? { incomplete: true } : {},
+      currency: order.currency,
+      demo: order.demo,
+      priceListVersion: order.priceListVersion,
+      items: order.items.map(
+        (i) => sure(i) ? { total: i.total, alone: i.alone } : { total: null, alone: null }
+      )
+    };
+    if (staff2)
+      quote3.boards = order.boards.map((b) => ({
+        material: b.material,
+        sheets: b.sheets,
+        apart: b.apart,
+        utilization: b.utilization
+      }));
+    return json(200, quote3);
+  }
+  const template = templateOf(body.templateId, body.templateVersion);
+  if (!template || typeof body.params !== "object" || body.params === null)
+    return json(400, { error: { code: "invalid_request" } });
+  await deps2.catalog?.get();
+  const { list } = await deps2.prices.get();
+  const { breakdown: price, problems } = priceOrder(
+    [{ template, params: body.params, quantity: 1 }],
+    list
+  ).items[0];
+  const staff = await office();
+  const quote2 = {
+    total: staff || problems.length === 0 ? price.total : null,
+    ...problems.length > 0 ? { incomplete: true } : {},
+    currency: price.currency,
+    demo: price.demo,
+    priceListVersion: price.priceListVersion
+  };
+  if (staff) {
+    quote2.breakdown = price;
+    if (problems.length > 0) quote2.problems = problems;
+  }
+  return json(200, quote2);
+}
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
+  };
+}
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
+function tashkentMinute(d) {
+  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
 
 // server/sheets.ts
@@ -124093,6 +124506,16 @@ function priceListToRows(list, updatedAt) {
       [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
       ""
     ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
   }
   return rows;
 }
@@ -124163,6 +124586,17 @@ function rowsToPriceList(rows) {
             products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
             price: v
           });
+        break;
+      }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
         break;
       }
       case "1c_avto": {
@@ -124564,355 +124998,6 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
-
-// src/lead/api.ts
-var MAX_ORDER_ITEMS = 5;
-var MAX_QUANTITY = 10;
-
-// server/rateLimit.ts
-function clientIp(req) {
-  const fwd = req.headers.get("x-forwarded-for");
-  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
-}
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t2 = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t2 - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t2);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t2);
-    return true;
-  }
-  prune(t2) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t2 - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
-
-// server/staffAuth.ts
-import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-var ROLES = ["admin", "manager", "assistant", "operator"];
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
-var ADMIN_LOGIN = "admin";
-var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
-var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-var SESSION_COOKIE = "dafna_staff";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
-function readSession(token, secret, now, purpose) {
-  const [body, mac] = token.split(".");
-  if (!body || !mac) return null;
-  const want = createHmac("sha256", secret).update(body).digest();
-  const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
-  try {
-    const s = JSON.parse(Buffer.from(body, "base64url").toString());
-    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
-    if (s.p !== purpose) return null;
-    return s.e > now ? s : null;
-  } catch {
-    return null;
-  }
-}
-function cookieOf(req, name) {
-  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
-    const [k, ...v] = part2.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-function sessionSecretFrom(privateKey) {
-  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
-}
-var STAFF_TAB = "Xodimlar";
-var HEADER = [
-  "login",
-  "ism",
-  "rol",
-  "parol (xesh)",
-  "faol",
-  "o'zgargan",
-  "email",
-  "vaqtinchalik parol"
-];
-function staffToRows(list) {
-  return [
-    HEADER,
-    ...list.map((a) => [
-      a.login,
-      a.name,
-      a.role,
-      a.hash,
-      a.active ? "ha" : "yo'q",
-      a.updatedAt,
-      a.email,
-      a.mustChange ? "ha" : "yo'q"
-    ])
-  ];
-}
-function rowsToStaff(rows) {
-  const out = [];
-  for (const r of rows.slice(1)) {
-    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
-      (c) => String(c ?? "").trim()
-    );
-    if (!login || !LOGIN_RE.test(login) || !hash) continue;
-    if (!ROLES.includes(role)) continue;
-    out.push({
-      login,
-      name: name || login,
-      role,
-      hash,
-      active: active !== "yo'q",
-      updatedAt: updatedAt ?? "",
-      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
-      mustChange: mustChange === "ha"
-    });
-  }
-  return out;
-}
-var GoogleSheetsStaffStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, STAFF_TAB, {
-      widths: [120, 180, 90, 120, 70, 140, 220, 140],
-      hidden: [3]
-    });
-  }
-  async load() {
-    return rowsToStaff(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToStaff(value), version };
-  }
-  async save(list, expectVersion) {
-    await this.tab.write(staffToRows(list), expectVersion);
-  }
-};
-var CachedStaff = class {
-  constructor(store, ttlMs = 3e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t2 = this.now();
-    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
-      const { value, version } = await this.store.loadVersioned();
-      this.cached = { list: value, version, at: t2 };
-    }
-    return this.cached.list;
-  }
-  /** `list` is a change of what get() returned */
-  async save(list) {
-    const base2 = this.cached?.version;
-    this.cached = null;
-    await this.store.save(list, base2);
-  }
-};
-function resendMailer(apiKey, from, fetchImpl = fetch) {
-  return async (mail) => {
-    try {
-      const res = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from, ...mail }),
-        signal: AbortSignal.timeout(1e4)
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  };
-}
-var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
-var publicOf = (a) => ({
-  login: a.login,
-  name: a.name,
-  role: a.role,
-  ...a.mustChange ? { mustChange: true } : {}
-});
-async function sessionUser(req, deps2) {
-  const token = cookieOf(req, SESSION_COOKIE);
-  if (!token) return null;
-  const s = readSession(token, deps2.secret, deps2.now());
-  if (!s) return null;
-  if (s.l === ADMIN_LOGIN)
-    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
-  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
-  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
-}
-async function workingUser(req, deps2) {
-  const u = await sessionUser(req, deps2);
-  return u && !u.mustChange ? u : null;
-}
-
-// server/prices.ts
-var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
-var CachedPrices = class {
-  constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t2 = this.now();
-    if (this.cached && t2 - this.cached.at < this.ttlMs) return this.cached;
-    const saved = await this.store.load();
-    this.cached = {
-      list: bySheets(saved?.list ?? priceListDemo),
-      updatedAt: saved?.updatedAt ?? null,
-      at: t2
-    };
-    return this.cached;
-  }
-  /** after a save: this instance uses the new list at once (others within ttlMs) */
-  set(list, updatedAt) {
-    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
-  }
-};
-var savedPricesOnly = (prices) => ({
-  async get() {
-    const r = await prices.get();
-    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
-    return r;
-  }
-});
-var json = (status, body) => new Response(JSON.stringify(body), {
-  status,
-  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-});
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var MAX_BODY = 2e4;
-var MAX_ORDER_BODY = 1e5;
-function templateOf(templateId, templateVersion) {
-  const versions = typeof templateId === "string" && Object.hasOwn(PRODUCT_ARCHIVE, templateId) ? PRODUCT_ARCHIVE[templateId] : void 0;
-  return versions && typeof templateVersion === "string" && Object.hasOwn(versions, templateVersion) ? versions[templateVersion] : void 0;
-}
-function orderItems(raw) {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_ORDER_ITEMS) return null;
-  const items = [];
-  for (const it of raw) {
-    if (typeof it !== "object" || it === null) return null;
-    const template = templateOf(it.templateId, it.templateVersion);
-    const q = it.quantity ?? 1;
-    if (!template || typeof it.params !== "object" || it.params === null) return null;
-    if (typeof q !== "number" || !Number.isInteger(q) || q < 1 || q > MAX_QUANTITY) return null;
-    items.push({ template, params: it.params, quantity: q });
-  }
-  return items;
-}
-async function handleQuote(req, deps2) {
-  if (req.method !== "POST") return json(405, { error: { code: "method_not_allowed" } });
-  if (deps2.limiter && !deps2.limiter.take(clientIp(req)))
-    return json(429, { error: { code: "rate_limited" } });
-  try {
-    return await quote(req, deps2);
-  } catch (e) {
-    deps2.log?.("quote_failed", { message: e instanceof Error ? e.message : String(e) });
-    return json(503, { error: { code: "quote_failed" } });
-  }
-}
-async function quote(req, deps2) {
-  let body;
-  try {
-    const text = await req.text();
-    if (text.length > MAX_ORDER_BODY) return json(413, { error: { code: "too_large" } });
-    body = JSON.parse(text);
-    if (body.items === void 0 && text.length > MAX_BODY)
-      return json(413, { error: { code: "too_large" } });
-  } catch {
-    return json(400, { error: { code: "invalid_request" } });
-  }
-  const office = async () => {
-    const who = deps2.auth ? await deps2.auth(req) : null;
-    return deps2.breakdownWithoutPin || seesMoney(who);
-  };
-  if (body.items !== void 0) {
-    const items = orderItems(body.items);
-    if (!items) return json(400, { error: { code: "invalid_request" } });
-    await deps2.catalog?.get();
-    const { list: list2 } = await deps2.prices.get();
-    const order = priceOrder(items, list2);
-    const quote3 = {
-      total: order.total,
-      alone: order.alone,
-      currency: order.currency,
-      demo: order.demo,
-      priceListVersion: order.priceListVersion,
-      items: order.items.map((i) => ({ total: i.total, alone: i.alone }))
-    };
-    if (await office())
-      quote3.boards = order.boards.map((b) => ({
-        material: b.material,
-        sheets: b.sheets,
-        apart: b.apart,
-        utilization: b.utilization
-      }));
-    return json(200, quote3);
-  }
-  const template = templateOf(body.templateId, body.templateVersion);
-  if (!template || typeof body.params !== "object" || body.params === null)
-    return json(400, { error: { code: "invalid_request" } });
-  await deps2.catalog?.get();
-  const { list } = await deps2.prices.get();
-  const params = body.params;
-  const result = generate(template, params);
-  const catalog = catalogForTemplate(template);
-  const price = computePrice(
-    computeBom(template, params, result),
-    catalog,
-    list,
-    template.productType,
-    // D-48: the raskroy (used when the list bills boards by the whole sheet)
-    sheetCounts(result, list, catalog)
-  );
-  const quote2 = {
-    total: price.total,
-    currency: price.currency,
-    demo: price.demo,
-    priceListVersion: price.priceListVersion
-  };
-  if (await office()) quote2.breakdown = price;
-  return json(200, quote2);
-}
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
-function tashkentMinute(d) {
-  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
-}
 
 // server/config.ts
 var MIN_SECRET_LENGTH = 32;

@@ -3,6 +3,7 @@ import {
   applyCatalogExtension,
   type CatalogExtension,
   type ErpSync,
+  type HeldPrice,
   type PriceList,
 } from '@dafna/engine';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -47,7 +48,8 @@ import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
 import { StatsSection } from './StatsSection';
 import { ChangePasswordForm, ForgotForm, ResetForm } from './PasswordForms';
-import { ERP_ERRORS, ErpContext, applyErpPrices, erpApi } from './erp';
+import { PriceAlerts } from './PriceAlerts';
+import { ERP_ERRORS, ErpContext, acceptHeld, applyErpPrices, erpApi } from './erp';
 import { ErpCatalogSection } from './ErpCatalogSection';
 import { managerLoad, managerSave, managerUploadTexture, type ManagerOutcome } from './managerApi';
 import { ERRORS, fieldText, toServiceModel, type CatalogDraft } from './model';
@@ -206,6 +208,8 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   /** D-47: an order to open in "Buyurtmalar" (a "Bosh sahifa" row) */
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   /** D-30: the last "1C narxlarini olish" result */
+  /** ADR-045: the jumped prices of the last "1C narxlarini olish" (null: the daily refresh's) */
+  const [pulledHeld, setPulledHeld] = useState<HeldPrice[] | null>(null);
   const [erpNote, setErpNote] = useState<string | null>(null);
   // one client while the kind groups stay the same (effects depend on it)
   const kindGroups = list?.erpKindGroups;
@@ -301,6 +305,13 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     setJustSaved(true);
   };
 
+  /** ADR-045: the manager takes 1C prices that jumped into the fields (saved with "Saqlash") */
+  const takeHeld = (h: HeldPrice[]) => {
+    if (!list) return;
+    edit(acceptHeld(list, h));
+    setPulledHeld((p) => p && p.filter((x) => !h.some((y) => y.id === x.id)));
+  };
+
   /** D-30: the current 1C price of every linked item into the fields (saved with "Saqlash") */
   const pullErp = async () => {
     if (!list) return;
@@ -315,12 +326,14 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     setBusy(false);
     if (!r.ok) return setErpNote(ERP_ERRORS[r.code] ?? ERP_ERRORS.network!);
     const a = applyErpPrices(list, r.value);
+    setPulledHeld(a.held);
     if (a.updated.length > 0) edit(a.list);
     const parts = [`1C dan ${a.updated.length} ta narx olindi`];
     if (a.notFound.length)
       parts.push(`${a.notFound.length} ta artikul 1C da topilmadi (${a.notFound.join(', ')})`);
     if (a.noPrice.length)
       parts.push(`${a.noPrice.length} tasining narxi yo'q (${a.noPrice.join(', ')})`);
+    if (a.held.length) parts.push(`${a.held.length} tasi keskin o'zgargan, tasdiq kutmoqda`);
     if (a.currency.length)
       parts.push(`${a.currency.length} tasining valyutasi so'm emas (${a.currency.join(', ')})`);
     setErpNote(`${parts.join('; ')}.${a.updated.length ? ' Tekshirib, «Saqlash»ni bosing.' : ''}`);
@@ -426,6 +439,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
           ...(s.notFound.length ? [`${s.notFound.length} ta artikul topilmadi`] : []),
           ...(s.noPrice.length ? [`${s.noPrice.length} tasining narxi yo'q`] : []),
           ...(s.currency.length ? [`${s.currency.length} tasi so'mda emas`] : []),
+          ...(s.held?.length ? [`${s.held.length} tasi tasdiq kutmoqda`] : []),
         ].join(' · ');
 
   const status = dirty
@@ -555,6 +569,13 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-erp-note">
                   {erpNote}
                 </p>
+              )}
+              {list && !OWN_SAVE.includes(section) && seesMoney(user.role) && (
+                <PriceAlerts
+                  list={list}
+                  held={pulledHeld ?? list.erpSync?.held ?? []}
+                  onAccept={takeHeld}
+                />
               )}
               {section === 'home' && (
                 <HomeSection

@@ -9,6 +9,7 @@ import { parsePriceList, tashkentMinute, type PriceStore } from './prices';
  * GET /api/erp with the CRON_SECRET bearer). The same as the manager's "1C narxlarini olish" +
  * "Saqlash": every item linked to a 1C article takes its current price (boards also their sheet
  * size from the 1C name), and the list is saved with a report (erpSync) the manager page shows.
+ * ADR-045: a price that jumped is not taken: it waits in the report for the manager.
  * 1C is only read. Nothing linked or no list saved yet: nothing to do. 1C not answering: the
  * prices stay, the report says so.
  */
@@ -78,6 +79,7 @@ async function applyAndSave(
     notFound: applied.notFound,
     noPrice: applied.noPrice,
     currency: applied.currency,
+    ...(applied.held.length > 0 ? { held: applied.held } : {}),
   };
   // the prices only: the report and the version change on every run
   const pricesOf = (l: typeof saved.list) =>

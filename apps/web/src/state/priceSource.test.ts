@@ -1,5 +1,6 @@
+import { currentTemplate, generate } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
-import { pickQuote, type Quote } from './priceSource';
+import { fetchQuote, pickQuote, type Quote } from './priceSource';
 
 const quote = (total: number): Quote => ({
   total,
@@ -32,5 +33,19 @@ describe("D-59 the price on screen is this configuration's", () => {
 
   it('no answer (the server unreachable): no price', () => {
     expect(pickQuote({ ...wardrobe, quote: null }, wardrobe.key, 'wardrobe')).toBeNull();
+  });
+});
+
+describe('ADR-045: an answer without a number', () => {
+  const template = currentTemplate('modest-wardrobe')!;
+  const input = { template, params: {}, result: generate(template, {}) };
+  const answer = (body: unknown) =>
+    fetchQuote(input, undefined, (async () => new Response(JSON.stringify(body))) as typeof fetch);
+
+  it('is kept when the server says the price is not complete; anything else is no price', async () => {
+    const base = { currency: 'UZS', demo: false, priceListVersion: 'live' };
+    expect(await answer({ ...base, total: null, incomplete: true })).toMatchObject({ total: null });
+    expect(await answer({ ...base, total: null })).toBeNull();
+    expect(await answer({ ...base, total: '5' })).toBeNull();
   });
 });

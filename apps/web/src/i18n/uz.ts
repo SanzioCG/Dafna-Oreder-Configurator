@@ -438,6 +438,8 @@ export const uz = {
   'price.markup': 'Foyda',
   'price.assembly': "Yig'ish",
   'price.missing': "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  'price.ask': 'Narxni menejer aytadi',
   // D-8: office pedestal + desk
   'c.heightSit': "o'tirib ishlash",
   'c.heightStand': 'turib ishlash',

@@ -75572,6 +75572,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -75785,6 +75787,544 @@ var TabConflict = class extends Error {
 var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
+// server/rateLimit.ts
+function clientIp(req) {
+  const fwd = req.headers.get("x-forwarded-for");
+  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
+}
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t);
+    return true;
+  }
+  prune(t) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
+// server/staffAuth.ts
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+var ROLES = ["admin", "manager", "assistant", "operator"];
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var worksCatalogue = (u) => !!u && u.role !== "operator";
+var ADMIN_LOGIN = "admin";
+var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
+var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+var SESSION_COOKIE = "dafna_staff";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
+function readSession(token, secret, now, purpose) {
+  const [body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const want = createHmac("sha256", secret).update(body).digest();
+  const got = Buffer.from(mac, "base64url");
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
+    if (s.p !== purpose) return null;
+    return s.e > now ? s : null;
+  } catch {
+    return null;
+  }
+}
+function cookieOf(req, name) {
+  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
+    const [k, ...v] = part2.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+function sessionSecretFrom(privateKey) {
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+}
+var STAFF_TAB = "Xodimlar";
+var HEADER = [
+  "login",
+  "ism",
+  "rol",
+  "parol (xesh)",
+  "faol",
+  "o'zgargan",
+  "email",
+  "vaqtinchalik parol"
+];
+function staffToRows(list) {
+  return [
+    HEADER,
+    ...list.map((a) => [
+      a.login,
+      a.name,
+      a.role,
+      a.hash,
+      a.active ? "ha" : "yo'q",
+      a.updatedAt,
+      a.email,
+      a.mustChange ? "ha" : "yo'q"
+    ])
+  ];
+}
+function rowsToStaff(rows) {
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
+      (c) => String(c ?? "").trim()
+    );
+    if (!login || !LOGIN_RE.test(login) || !hash) continue;
+    if (!ROLES.includes(role)) continue;
+    out.push({
+      login,
+      name: name || login,
+      role,
+      hash,
+      active: active !== "yo'q",
+      updatedAt: updatedAt ?? "",
+      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
+      mustChange: mustChange === "ha"
+    });
+  }
+  return out;
+}
+var GoogleSheetsStaffStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, STAFF_TAB, {
+      widths: [120, 180, 90, 120, 70, 140, 220, 140],
+      hidden: [3]
+    });
+  }
+  async load() {
+    return rowsToStaff(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
+  }
+};
+var CachedStaff = class {
+  constructor(store, ttlMs = 3e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t = this.now();
+    if (!this.cached || t - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t };
+    }
+    return this.cached.list;
+  }
+  /** `list` is a change of what get() returned */
+  async save(list) {
+    const base2 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base2);
+  }
+};
+function resendMailer(apiKey, from, fetchImpl = fetch) {
+  return async (mail) => {
+    try {
+      const res = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ from, ...mail }),
+        signal: AbortSignal.timeout(1e4)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+}
+var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
+var publicOf = (a) => ({
+  login: a.login,
+  name: a.name,
+  role: a.role,
+  ...a.mustChange ? { mustChange: true } : {}
+});
+async function sessionUser(req, deps2) {
+  const token = cookieOf(req, SESSION_COOKIE);
+  if (!token) return null;
+  const s = readSession(token, deps2.secret, deps2.now());
+  if (!s) return null;
+  if (s.l === ADMIN_LOGIN)
+    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
+  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
+  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
+}
+async function workingUser(req, deps2) {
+  const u = await sessionUser(req, deps2);
+  return u && !u.mustChange ? u : null;
+}
+
+// server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t = this.now();
+    if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
+var json = (status, body) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+var MAX_BODY = 2e4;
+function parsePriceList(raw, version) {
+  if (typeof raw !== "object" || raw === null) return { ok: false, field: "list" };
+  const v = raw;
+  const money = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x < 1e10;
+  const record = (x, field) => {
+    if (x === void 0) return {};
+    if (typeof x !== "object" || x === null) return field;
+    const out = {};
+    for (const [k, n3] of Object.entries(x)) {
+      if (!money(n3)) return `${field}.${k}`;
+      out[k] = Math.round(n3);
+    }
+    return out;
+  };
+  const sheets = {};
+  if (v.boardSheets !== void 0) {
+    if (typeof v.boardSheets !== "object" || v.boardSheets === null)
+      return { ok: false, field: "boardSheets" };
+    for (const [id, s] of Object.entries(v.boardSheets)) {
+      const x = s;
+      const size = (n3) => typeof n3 === "number" && n3 >= 500 && n3 <= 6e3;
+      if (!x || !money(x.price) || !size(x.lengthMm) || !size(x.widthMm))
+        return { ok: false, field: `boardSheets.${id}` };
+      sheets[id] = {
+        price: Math.round(x.price),
+        lengthMm: Math.round(x.lengthMm),
+        widthMm: Math.round(x.widthMm)
+      };
+    }
+  }
+  const hardware = record(v.hardware, "hardware");
+  if (typeof hardware === "string") return { ok: false, field: hardware };
+  const assembly = record(v.assembly, "assembly");
+  if (typeof assembly === "string") return { ok: false, field: assembly };
+  const services = [];
+  if (v.services !== void 0) {
+    if (!Array.isArray(v.services) || v.services.length > 100)
+      return { ok: false, field: "services" };
+    for (const [i, raw2] of v.services.entries()) {
+      const x = raw2;
+      const name = typeof x?.name === "string" ? x.name.trim().slice(0, 80) : "";
+      const okBasis = ["m2", "edge_m", "product", "pct", "manual_m"].includes(String(x?.basis));
+      const products = Array.isArray(x?.products) ? x.products.filter((p) => typeof p === "string" && /^[a-z]+$/.test(p)) : [];
+      if (!x || !name || !okBasis || !money(x.price) || x.basis === "pct" && x.price > 100)
+        return { ok: false, field: `services.${i}` };
+      const id = typeof x.id === "string" && /^s_[a-z0-9_]{1,20}$/.test(x.id) ? x.id : `s_${i + 1}`;
+      services.push({ id, name, basis: x.basis, products, price: Math.round(x.price) });
+    }
+    const seen = /* @__PURE__ */ new Set();
+    for (const sv of services) {
+      let n3 = 1;
+      while (seen.has(sv.id)) sv.id = `s_${n3++}`;
+      seen.add(sv.id);
+    }
+  }
+  const erpCodes = {};
+  if (v.erpCodes !== void 0) {
+    if (typeof v.erpCodes !== "object" || v.erpCodes === null)
+      return { ok: false, field: "erpCodes" };
+    for (const [id, code] of Object.entries(v.erpCodes)) {
+      if (typeof code !== "string" || code.length > 60)
+        return { ok: false, field: `erpCodes.${id}` };
+      if (code.trim()) erpCodes[id] = code.trim();
+    }
+  }
+  const erpKindGroups = {};
+  if (v.erpKindGroups !== void 0) {
+    if (typeof v.erpKindGroups !== "object" || v.erpKindGroups === null)
+      return { ok: false, field: "erpKindGroups" };
+    const entries = Object.entries(v.erpKindGroups);
+    if (entries.length > 300) return { ok: false, field: "erpKindGroups" };
+    for (const [key, g] of entries) {
+      if (!/^[0-9a-f-]{36}$/i.test(key) || !["material", "hardware", "other"].includes(String(g)))
+        return { ok: false, field: `erpKindGroups.${key}` };
+      erpKindGroups[key] = g;
+    }
+  }
+  for (const k of ["edgePerM", "laborPerM2"])
+    if (!money(v[k])) return { ok: false, field: k };
+  const markup = v.markupPct;
+  if (typeof markup !== "number" || !(markup >= 0 && markup <= 300))
+    return { ok: false, field: "markupPct" };
+  if (v.boardBilling !== void 0 && v.boardBilling !== "area" && v.boardBilling !== "sheets")
+    return { ok: false, field: "boardBilling" };
+  const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
+  if (typeof waste !== "number" || !(waste >= 1 && waste <= 2))
+    return { ok: false, field: "wasteFactor" };
+  const erpSync = parseErpSync(v.erpSync);
+  return {
+    ok: true,
+    list: {
+      ...priceListDemo,
+      priceListVersion: version,
+      demo: false,
+      boardSheets: sheets,
+      hardware: { ...priceListDemo.hardware, ...hardware },
+      assembly,
+      services,
+      erpCodes,
+      erpKindGroups,
+      edgePerM: Math.round(v.edgePerM),
+      laborPerM2: Math.round(v.laborPerM2),
+      markupPct: markup,
+      wasteFactor: Math.round(waste * 1e3) / 1e3,
+      // D-56: always the whole sheets of the raskroy
+      boardBilling: "sheets",
+      ...erpSync ? { erpSync } : {}
+    }
+  };
+}
+function parseErpSync(raw) {
+  if (typeof raw !== "object" || raw === null) return void 0;
+  const x = raw;
+  const ids = (a) => Array.isArray(a) ? a.filter((s) => typeof s === "string" && s.length <= 60).slice(0, 200) : [];
+  if (typeof x.at !== "string" || x.at.length > 20) return void 0;
+  if (typeof x.updated !== "number" || !(x.updated >= 0)) return void 0;
+  const held = (Array.isArray(x.held) ? x.held.slice(0, 200) : []).map(parseHeld).filter((h) => h !== null);
+  return {
+    at: x.at,
+    updated: Math.round(x.updated),
+    notFound: ids(x.notFound),
+    noPrice: ids(x.noPrice),
+    currency: ids(x.currency),
+    ...x.failed === true ? { failed: true } : {},
+    ...held.length > 0 ? { held } : {}
+  };
+}
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
+  };
+}
+var TEXTURE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
+function tashkentMinute(d) {
+  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
+}
+function listWithoutMoney(list) {
+  const zero = (r) => Object.fromEntries(Object.keys(r ?? {}).map((k) => [k, 0]));
+  const { assembly, boardSheets } = list;
+  const rest = { ...list };
+  delete rest.usdRate;
+  delete rest.services;
+  return {
+    ...rest,
+    ...boardSheets ? {
+      boardSheets: Object.fromEntries(
+        Object.entries(boardSheets).map(([k, v]) => [k, { ...v, price: 0 }])
+      )
+    } : {},
+    boardPerM2: zero(list.boardPerM2),
+    boardPerM2ByThickness: zero(list.boardPerM2ByThickness),
+    boardPerM2ById: zero(list.boardPerM2ById),
+    edgePerM: 0,
+    hardware: zero(list.hardware),
+    laborPerM2: 0,
+    ...assembly ? { assembly: zero(assembly) } : {},
+    markupPct: 0,
+    // ADR-045: the held 1C prices are money too
+    ...list.erpSync ? { erpSync: { ...list.erpSync, held: void 0 } } : {}
+  };
+}
+function assistantSave(stored, sent) {
+  const boardSheets = { ...stored.boardSheets };
+  for (const [id, s] of Object.entries(sent.boardSheets ?? {})) {
+    const was = boardSheets[id];
+    if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
+  }
+  return {
+    ...stored,
+    ...stored.boardSheets || sent.boardSheets ? { boardSheets } : {},
+    erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    ...sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}
+  };
+}
+async function handleManager(req, deps2) {
+  if (req.method !== "GET" && req.method !== "PUT" && req.method !== "POST")
+    return json(405, { error: { code: "method_not_allowed" } });
+  if (!deps2.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
+  const user = await deps2.auth(req);
+  if (!user) return json(401, { error: { code: "unauthorized" } });
+  if (!worksCatalogue(user)) return json(403, { error: { code: "forbidden" } });
+  if (req.method === "POST") {
+    if (!deps2.putTexture) return json(503, { error: { code: "storage_not_configured" } });
+    const id = req.headers.get("x-material-id") ?? "";
+    const type = (req.headers.get("content-type") ?? "").split(";")[0].trim();
+    if (!/^[a-z0-9_]{1,40}$/.test(id) || !TEXTURE_TYPES.includes(type))
+      return json(400, { error: { code: "invalid_texture" } });
+    const body = await req.arrayBuffer();
+    if (body.byteLength === 0 || body.byteLength > TEXTURE_MAX_BYTES)
+      return json(413, { error: { code: "too_large" } });
+    const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+    const url = await deps2.putTexture(`textures/${id}.${ext}`, body, type);
+    return json(200, { ok: true, url });
+  }
+  if (req.method === "GET") {
+    const catalog = await deps2.catalog?.get();
+    const fresh = await deps2.store.loadVersioned();
+    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
+    const { list, updatedAt } = await deps2.prices.get();
+    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
+  }
+  try {
+    return await saveManager(req, deps2, user);
+  } catch (e) {
+    if (!(e instanceof TabConflict)) throw e;
+    const fresh = await deps2.store.loadVersioned();
+    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
+    const { list, updatedAt } = await deps2.prices.get();
+    return json(409, {
+      error: { code: "conflict", tab: e.tab },
+      list: moneyFor(user, list),
+      updatedAt,
+      catalog: await deps2.catalog?.get(),
+      version: fresh.version
+    });
+  }
+}
+var moneyFor = (user, list) => seesMoney(user) ? list : listWithoutMoney(list);
+async function saveManager(req, deps2, user) {
+  let body;
+  try {
+    const text2 = await req.text();
+    if (text2.length > (deps2.allowDataUrls ? 3e7 : MAX_BODY * 5))
+      return json(413, { error: { code: "too_large" } });
+    body = JSON.parse(text2);
+  } catch {
+    return json(400, { error: { code: "invalid_request" } });
+  }
+  const base2 = typeof body.version === "string" ? body.version : void 0;
+  if (base2 !== void 0 && body.list !== void 0) {
+    const now = await deps2.store.loadVersioned();
+    checkVersion("Narxlar", now.version, base2);
+  }
+  let catalog = deps2.catalog ? await deps2.catalog.get() : void 0;
+  let links = [];
+  if (body.catalog !== void 0) {
+    if (!deps2.catalogStore || !deps2.catalog)
+      return json(503, { error: { code: "not_configured" } });
+    let merged;
+    for (let attempt = 0; ; attempt++) {
+      const stored = await deps2.catalogStore.loadVersioned();
+      merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps2.allowDataUrls });
+      if (!merged.ok) break;
+      try {
+        await deps2.catalogStore.save(merged.ext, stored.version);
+        break;
+      } catch (e) {
+        if (!(e instanceof TabConflict) || attempt >= 1) throw e;
+      }
+    }
+    if (!merged.ok) return json(400, { error: { code: "invalid_catalog", field: merged.field } });
+    deps2.catalog.set(merged.ext);
+    catalog = merged.ext;
+    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0 }));
+  }
+  if (body.list === void 0) {
+    const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
+    return json(200, { ok: true, list: moneyFor(user, list), updatedAt: updatedAt2, catalog });
+  }
+  const updatedAt = tashkentMinute(deps2.now());
+  const parsed = parsePriceList(body.list, `live-${updatedAt}`);
+  if (!parsed.ok) return json(400, { error: { code: "invalid_price", field: parsed.field } });
+  if (!seesMoney(user)) {
+    const stored = (await deps2.store.loadVersioned()).value;
+    if (!stored) return json(403, { error: { code: "forbidden" } });
+    parsed.list = {
+      ...assistantSave(stored.list, parsed.list),
+      priceListVersion: parsed.list.priceListVersion
+    };
+  }
+  for (const l of links) {
+    parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
+    if (l.price === void 0) continue;
+    if (l.kind === "hardware") parsed.list.hardware[l.id] = l.price;
+    else if (l.sheet)
+      parsed.list.boardSheets = {
+        ...parsed.list.boardSheets,
+        [l.id]: { price: l.price, lengthMm: l.sheet.lengthMm, widthMm: l.sheet.widthMm }
+      };
+  }
+  await deps2.store.save(parsed.list, updatedAt, base2);
+  deps2.prices.set(parsed.list, updatedAt);
+  const { version } = await deps2.store.loadVersioned();
+  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
 }
 
 // server/sheets.ts
@@ -76037,6 +76577,16 @@ function priceListToRows(list, updatedAt) {
       [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
       ""
     ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
   }
   return rows;
 }
@@ -76107,6 +76657,17 @@ function rowsToPriceList(rows) {
             products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
             price: v
           });
+        break;
+      }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
         break;
       }
       case "1c_avto": {
@@ -76726,526 +77287,6 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
-
-// server/rateLimit.ts
-function clientIp(req) {
-  const fwd = req.headers.get("x-forwarded-for");
-  return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
-}
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t);
-    return true;
-  }
-  prune(t) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
-
-// server/staffAuth.ts
-import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-var ROLES = ["admin", "manager", "assistant", "operator"];
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
-var worksCatalogue = (u) => !!u && u.role !== "operator";
-var ADMIN_LOGIN = "admin";
-var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
-var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-var SESSION_COOKIE = "dafna_staff";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
-function readSession(token, secret, now, purpose) {
-  const [body, mac] = token.split(".");
-  if (!body || !mac) return null;
-  const want = createHmac("sha256", secret).update(body).digest();
-  const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
-  try {
-    const s = JSON.parse(Buffer.from(body, "base64url").toString());
-    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
-    if (s.p !== purpose) return null;
-    return s.e > now ? s : null;
-  } catch {
-    return null;
-  }
-}
-function cookieOf(req, name) {
-  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
-    const [k, ...v] = part2.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-function sessionSecretFrom(privateKey) {
-  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
-}
-var STAFF_TAB = "Xodimlar";
-var HEADER = [
-  "login",
-  "ism",
-  "rol",
-  "parol (xesh)",
-  "faol",
-  "o'zgargan",
-  "email",
-  "vaqtinchalik parol"
-];
-function staffToRows(list) {
-  return [
-    HEADER,
-    ...list.map((a) => [
-      a.login,
-      a.name,
-      a.role,
-      a.hash,
-      a.active ? "ha" : "yo'q",
-      a.updatedAt,
-      a.email,
-      a.mustChange ? "ha" : "yo'q"
-    ])
-  ];
-}
-function rowsToStaff(rows) {
-  const out = [];
-  for (const r of rows.slice(1)) {
-    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
-      (c) => String(c ?? "").trim()
-    );
-    if (!login || !LOGIN_RE.test(login) || !hash) continue;
-    if (!ROLES.includes(role)) continue;
-    out.push({
-      login,
-      name: name || login,
-      role,
-      hash,
-      active: active !== "yo'q",
-      updatedAt: updatedAt ?? "",
-      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
-      mustChange: mustChange === "ha"
-    });
-  }
-  return out;
-}
-var GoogleSheetsStaffStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, STAFF_TAB, {
-      widths: [120, 180, 90, 120, 70, 140, 220, 140],
-      hidden: [3]
-    });
-  }
-  async load() {
-    return rowsToStaff(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToStaff(value), version };
-  }
-  async save(list, expectVersion) {
-    await this.tab.write(staffToRows(list), expectVersion);
-  }
-};
-var CachedStaff = class {
-  constructor(store, ttlMs = 3e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs) {
-      const { value, version } = await this.store.loadVersioned();
-      this.cached = { list: value, version, at: t };
-    }
-    return this.cached.list;
-  }
-  /** `list` is a change of what get() returned */
-  async save(list) {
-    const base2 = this.cached?.version;
-    this.cached = null;
-    await this.store.save(list, base2);
-  }
-};
-function resendMailer(apiKey, from, fetchImpl = fetch) {
-  return async (mail) => {
-    try {
-      const res = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from, ...mail }),
-        signal: AbortSignal.timeout(1e4)
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  };
-}
-var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
-var publicOf = (a) => ({
-  login: a.login,
-  name: a.name,
-  role: a.role,
-  ...a.mustChange ? { mustChange: true } : {}
-});
-async function sessionUser(req, deps2) {
-  const token = cookieOf(req, SESSION_COOKIE);
-  if (!token) return null;
-  const s = readSession(token, deps2.secret, deps2.now());
-  if (!s) return null;
-  if (s.l === ADMIN_LOGIN)
-    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
-  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
-  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
-}
-async function workingUser(req, deps2) {
-  const u = await sessionUser(req, deps2);
-  return u && !u.mustChange ? u : null;
-}
-
-// server/prices.ts
-var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
-var CachedPrices = class {
-  constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t = this.now();
-    if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
-    const saved = await this.store.load();
-    this.cached = {
-      list: bySheets(saved?.list ?? priceListDemo),
-      updatedAt: saved?.updatedAt ?? null,
-      at: t
-    };
-    return this.cached;
-  }
-  /** after a save: this instance uses the new list at once (others within ttlMs) */
-  set(list, updatedAt) {
-    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
-  }
-};
-var json = (status, body) => new Response(JSON.stringify(body), {
-  status,
-  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-});
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var MAX_BODY = 2e4;
-function parsePriceList(raw, version) {
-  if (typeof raw !== "object" || raw === null) return { ok: false, field: "list" };
-  const v = raw;
-  const money = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x < 1e10;
-  const record = (x, field) => {
-    if (x === void 0) return {};
-    if (typeof x !== "object" || x === null) return field;
-    const out = {};
-    for (const [k, n3] of Object.entries(x)) {
-      if (!money(n3)) return `${field}.${k}`;
-      out[k] = Math.round(n3);
-    }
-    return out;
-  };
-  const sheets = {};
-  if (v.boardSheets !== void 0) {
-    if (typeof v.boardSheets !== "object" || v.boardSheets === null)
-      return { ok: false, field: "boardSheets" };
-    for (const [id, s] of Object.entries(v.boardSheets)) {
-      const x = s;
-      const size = (n3) => typeof n3 === "number" && n3 >= 500 && n3 <= 6e3;
-      if (!x || !money(x.price) || !size(x.lengthMm) || !size(x.widthMm))
-        return { ok: false, field: `boardSheets.${id}` };
-      sheets[id] = {
-        price: Math.round(x.price),
-        lengthMm: Math.round(x.lengthMm),
-        widthMm: Math.round(x.widthMm)
-      };
-    }
-  }
-  const hardware = record(v.hardware, "hardware");
-  if (typeof hardware === "string") return { ok: false, field: hardware };
-  const assembly = record(v.assembly, "assembly");
-  if (typeof assembly === "string") return { ok: false, field: assembly };
-  const services = [];
-  if (v.services !== void 0) {
-    if (!Array.isArray(v.services) || v.services.length > 100)
-      return { ok: false, field: "services" };
-    for (const [i, raw2] of v.services.entries()) {
-      const x = raw2;
-      const name = typeof x?.name === "string" ? x.name.trim().slice(0, 80) : "";
-      const okBasis = ["m2", "edge_m", "product", "pct", "manual_m"].includes(String(x?.basis));
-      const products = Array.isArray(x?.products) ? x.products.filter((p) => typeof p === "string" && /^[a-z]+$/.test(p)) : [];
-      if (!x || !name || !okBasis || !money(x.price) || x.basis === "pct" && x.price > 100)
-        return { ok: false, field: `services.${i}` };
-      const id = typeof x.id === "string" && /^s_[a-z0-9_]{1,20}$/.test(x.id) ? x.id : `s_${i + 1}`;
-      services.push({ id, name, basis: x.basis, products, price: Math.round(x.price) });
-    }
-    const seen = /* @__PURE__ */ new Set();
-    for (const sv of services) {
-      let n3 = 1;
-      while (seen.has(sv.id)) sv.id = `s_${n3++}`;
-      seen.add(sv.id);
-    }
-  }
-  const erpCodes = {};
-  if (v.erpCodes !== void 0) {
-    if (typeof v.erpCodes !== "object" || v.erpCodes === null)
-      return { ok: false, field: "erpCodes" };
-    for (const [id, code] of Object.entries(v.erpCodes)) {
-      if (typeof code !== "string" || code.length > 60)
-        return { ok: false, field: `erpCodes.${id}` };
-      if (code.trim()) erpCodes[id] = code.trim();
-    }
-  }
-  const erpKindGroups = {};
-  if (v.erpKindGroups !== void 0) {
-    if (typeof v.erpKindGroups !== "object" || v.erpKindGroups === null)
-      return { ok: false, field: "erpKindGroups" };
-    const entries = Object.entries(v.erpKindGroups);
-    if (entries.length > 300) return { ok: false, field: "erpKindGroups" };
-    for (const [key, g] of entries) {
-      if (!/^[0-9a-f-]{36}$/i.test(key) || !["material", "hardware", "other"].includes(String(g)))
-        return { ok: false, field: `erpKindGroups.${key}` };
-      erpKindGroups[key] = g;
-    }
-  }
-  for (const k of ["edgePerM", "laborPerM2"])
-    if (!money(v[k])) return { ok: false, field: k };
-  const markup = v.markupPct;
-  if (typeof markup !== "number" || !(markup >= 0 && markup <= 300))
-    return { ok: false, field: "markupPct" };
-  if (v.boardBilling !== void 0 && v.boardBilling !== "area" && v.boardBilling !== "sheets")
-    return { ok: false, field: "boardBilling" };
-  const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
-  if (typeof waste !== "number" || !(waste >= 1 && waste <= 2))
-    return { ok: false, field: "wasteFactor" };
-  const erpSync = parseErpSync(v.erpSync);
-  return {
-    ok: true,
-    list: {
-      ...priceListDemo,
-      priceListVersion: version,
-      demo: false,
-      boardSheets: sheets,
-      hardware: { ...priceListDemo.hardware, ...hardware },
-      assembly,
-      services,
-      erpCodes,
-      erpKindGroups,
-      edgePerM: Math.round(v.edgePerM),
-      laborPerM2: Math.round(v.laborPerM2),
-      markupPct: markup,
-      wasteFactor: Math.round(waste * 1e3) / 1e3,
-      // D-56: always the whole sheets of the raskroy
-      boardBilling: "sheets",
-      ...erpSync ? { erpSync } : {}
-    }
-  };
-}
-function parseErpSync(raw) {
-  if (typeof raw !== "object" || raw === null) return void 0;
-  const x = raw;
-  const ids = (a) => Array.isArray(a) ? a.filter((s) => typeof s === "string" && s.length <= 60).slice(0, 200) : [];
-  if (typeof x.at !== "string" || x.at.length > 20) return void 0;
-  if (typeof x.updated !== "number" || !(x.updated >= 0)) return void 0;
-  return {
-    at: x.at,
-    updated: Math.round(x.updated),
-    notFound: ids(x.notFound),
-    noPrice: ids(x.noPrice),
-    currency: ids(x.currency),
-    ...x.failed === true ? { failed: true } : {}
-  };
-}
-var TEXTURE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
-function tashkentMinute(d) {
-  return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
-}
-function listWithoutMoney(list) {
-  const zero = (r) => Object.fromEntries(Object.keys(r ?? {}).map((k) => [k, 0]));
-  const { assembly, boardSheets } = list;
-  const rest = { ...list };
-  delete rest.usdRate;
-  delete rest.services;
-  return {
-    ...rest,
-    ...boardSheets ? {
-      boardSheets: Object.fromEntries(
-        Object.entries(boardSheets).map(([k, v]) => [k, { ...v, price: 0 }])
-      )
-    } : {},
-    boardPerM2: zero(list.boardPerM2),
-    boardPerM2ByThickness: zero(list.boardPerM2ByThickness),
-    boardPerM2ById: zero(list.boardPerM2ById),
-    edgePerM: 0,
-    hardware: zero(list.hardware),
-    laborPerM2: 0,
-    ...assembly ? { assembly: zero(assembly) } : {},
-    markupPct: 0
-  };
-}
-function assistantSave(stored, sent) {
-  const boardSheets = { ...stored.boardSheets };
-  for (const [id, s] of Object.entries(sent.boardSheets ?? {})) {
-    const was = boardSheets[id];
-    if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
-  }
-  return {
-    ...stored,
-    ...stored.boardSheets || sent.boardSheets ? { boardSheets } : {},
-    erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
-    ...sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}
-  };
-}
-async function handleManager(req, deps2) {
-  if (req.method !== "GET" && req.method !== "PUT" && req.method !== "POST")
-    return json(405, { error: { code: "method_not_allowed" } });
-  if (!deps2.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
-  const user = await deps2.auth(req);
-  if (!user) return json(401, { error: { code: "unauthorized" } });
-  if (!worksCatalogue(user)) return json(403, { error: { code: "forbidden" } });
-  if (req.method === "POST") {
-    if (!deps2.putTexture) return json(503, { error: { code: "storage_not_configured" } });
-    const id = req.headers.get("x-material-id") ?? "";
-    const type = (req.headers.get("content-type") ?? "").split(";")[0].trim();
-    if (!/^[a-z0-9_]{1,40}$/.test(id) || !TEXTURE_TYPES.includes(type))
-      return json(400, { error: { code: "invalid_texture" } });
-    const body = await req.arrayBuffer();
-    if (body.byteLength === 0 || body.byteLength > TEXTURE_MAX_BYTES)
-      return json(413, { error: { code: "too_large" } });
-    const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
-    const url = await deps2.putTexture(`textures/${id}.${ext}`, body, type);
-    return json(200, { ok: true, url });
-  }
-  if (req.method === "GET") {
-    const catalog = await deps2.catalog?.get();
-    const fresh = await deps2.store.loadVersioned();
-    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps2.prices.get();
-    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
-  }
-  try {
-    return await saveManager(req, deps2, user);
-  } catch (e) {
-    if (!(e instanceof TabConflict)) throw e;
-    const fresh = await deps2.store.loadVersioned();
-    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps2.prices.get();
-    return json(409, {
-      error: { code: "conflict", tab: e.tab },
-      list: moneyFor(user, list),
-      updatedAt,
-      catalog: await deps2.catalog?.get(),
-      version: fresh.version
-    });
-  }
-}
-var moneyFor = (user, list) => seesMoney(user) ? list : listWithoutMoney(list);
-async function saveManager(req, deps2, user) {
-  let body;
-  try {
-    const text2 = await req.text();
-    if (text2.length > (deps2.allowDataUrls ? 3e7 : MAX_BODY * 5))
-      return json(413, { error: { code: "too_large" } });
-    body = JSON.parse(text2);
-  } catch {
-    return json(400, { error: { code: "invalid_request" } });
-  }
-  const base2 = typeof body.version === "string" ? body.version : void 0;
-  if (base2 !== void 0 && body.list !== void 0) {
-    const now = await deps2.store.loadVersioned();
-    checkVersion("Narxlar", now.version, base2);
-  }
-  let catalog = deps2.catalog ? await deps2.catalog.get() : void 0;
-  let links = [];
-  if (body.catalog !== void 0) {
-    if (!deps2.catalogStore || !deps2.catalog)
-      return json(503, { error: { code: "not_configured" } });
-    let merged;
-    for (let attempt = 0; ; attempt++) {
-      const stored = await deps2.catalogStore.loadVersioned();
-      merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps2.allowDataUrls });
-      if (!merged.ok) break;
-      try {
-        await deps2.catalogStore.save(merged.ext, stored.version);
-        break;
-      } catch (e) {
-        if (!(e instanceof TabConflict) || attempt >= 1) throw e;
-      }
-    }
-    if (!merged.ok) return json(400, { error: { code: "invalid_catalog", field: merged.field } });
-    deps2.catalog.set(merged.ext);
-    catalog = merged.ext;
-    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0 }));
-  }
-  if (body.list === void 0) {
-    const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
-    return json(200, { ok: true, list: moneyFor(user, list), updatedAt: updatedAt2, catalog });
-  }
-  const updatedAt = tashkentMinute(deps2.now());
-  const parsed = parsePriceList(body.list, `live-${updatedAt}`);
-  if (!parsed.ok) return json(400, { error: { code: "invalid_price", field: parsed.field } });
-  if (!seesMoney(user)) {
-    const stored = (await deps2.store.loadVersioned()).value;
-    if (!stored) return json(403, { error: { code: "forbidden" } });
-    parsed.list = {
-      ...assistantSave(stored.list, parsed.list),
-      priceListVersion: parsed.list.priceListVersion
-    };
-  }
-  for (const l of links) {
-    parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
-    if (l.price === void 0) continue;
-    if (l.kind === "hardware") parsed.list.hardware[l.id] = l.price;
-    else if (l.sheet)
-      parsed.list.boardSheets = {
-        ...parsed.list.boardSheets,
-        [l.id]: { price: l.price, lengthMm: l.sheet.lengthMm, widthMm: l.sheet.widthMm }
-      };
-  }
-  await deps2.store.save(parsed.list, updatedAt, base2);
-  deps2.prices.set(parsed.list, updatedAt);
-  const { version } = await deps2.store.loadVersioned();
-  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
-}
 
 // server/config.ts
 var MIN_SECRET_LENGTH = 32;

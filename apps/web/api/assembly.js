@@ -79062,6 +79062,8 @@ var ru = {
   "price.markup": "\u041F\u0440\u0438\u0431\u044B\u043B\u044C",
   "price.assembly": "\u0421\u0431\u043E\u0440\u043A\u0430",
   "price.missing": "\u041D\u0435\u0442 \u0446\u0435\u043D\u044B",
+  // ADR-045: a part has no price yet
+  "price.ask": "\u0426\u0435\u043D\u0443 \u0441\u043E\u043E\u0431\u0449\u0438\u0442 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440",
   // D-8: office pedestal + desk
   "c.heightSit": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0438\u0434\u044F",
   "c.heightStand": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0442\u043E\u044F",
@@ -79627,6 +79629,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -81818,6 +81822,23 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// server/staffAuth.ts
+import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+
+// server/prices.ts
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -82967,23 +82988,6 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
-
-// server/staffAuth.ts
-import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-
-// server/prices.ts
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/config.ts
 var REQUIRED_ENV = [

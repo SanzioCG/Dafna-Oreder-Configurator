@@ -37,12 +37,12 @@ export function ReviewPanel({
   onStep,
 }: {
   config: Configurator;
-  /** the price the customer may see (null: none yet, or not shown) */
-  price: number | null;
+  /** the price the customer may see (null: none yet, or not shown; 'ask': the manager tells it) */
+  price: number | 'ask' | null;
   /** other products already in the cart */
   cartCount: number;
   /** D-60: the whole order with this product (its pieces nested together; null: not known) */
-  orderTotal: number | null;
+  orderTotal: number | 'ask' | null;
   canAddMore: boolean;
   onConfirm: () => void;
   onAddMore: () => void;
@@ -144,7 +144,7 @@ export function ReviewPanel({
           <div className="review-price" data-testid="review-price">
             <span>{t('price.total')}</span>
             <strong>
-              {money(price)} {t('price.currency')}
+              {price === 'ask' ? t('price.ask') : `${money(price)} ${t('price.currency')}`}
             </strong>
           </div>
         )}
@@ -163,7 +163,9 @@ export function ReviewPanel({
           <div className="review-order" data-testid="review-order-total">
             <span>{t('cart.orderTotal')}</span>
             <strong>
-              {money(orderTotal)} {t('price.currency')}
+              {orderTotal === 'ask'
+                ? t('price.ask')
+                : `${money(orderTotal)} ${t('price.currency')}`}
             </strong>
           </div>
         )}

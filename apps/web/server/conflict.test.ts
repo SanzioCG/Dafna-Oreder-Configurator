@@ -48,12 +48,12 @@ describe('ADR-030: the 1C cron and a manager saving at the same time', () => {
       prices: async () => {
         // the manager saves a new markup while the cron waits for 1C
         await store.save({ ...store.saved!.list, markupPct: 77 }, '2026-12-02 05:59');
-        return { FN004: bingo(4200) };
+        return { FN004: bingo(3800) };
       },
     });
     expect(report).toMatchObject({ status: 'refreshed', changed: true });
     expect(store.saved!.list.markupPct).toBe(77);
-    expect(store.saved!.list.hardware.foot_bingo_20).toBe(4200);
+    expect(store.saved!.list.hardware.foot_bingo_20).toBe(3800);
   });
 
   it('a list that keeps changing: the run gives up and writes nothing over it', async () => {

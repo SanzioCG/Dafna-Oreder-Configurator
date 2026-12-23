@@ -1,4 +1,4 @@
-import { hardwareV1, type PriceList } from '@dafna/engine';
+import { hardwareV1, type HeldPrice, type PriceList } from '@dafna/engine';
 import { EDGE_BAND_KEY, defaultSheet, sheetFromName } from './model';
 
 /**
@@ -17,6 +17,44 @@ const SOM = /сум|sum|so'?m|uzs/i;
 const USD = /usd|доллар|dollar|\$/i;
 const PER_M2 = /м2|м²|m2|m²|кв/i;
 
+/** a pack / roll / weight: never the price of one piece or one metre */
+const PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
+
+/**
+ * ADR-045: a price that moved more than this between two refreshes (up or down) is not taken by
+ * itself: a slipped zero or a pack's price in 1C would go straight to the customers
+ */
+export const HELD_CHANGE = 0.3;
+const jumps = (from: number, to: number) =>
+  from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
+
+/** the manager accepted held prices: they are put into the list and leave the report */
+export function acceptHeld(
+  list: PriceList,
+  held: HeldPrice[],
+  hardwareIds: ReadonlySet<string> = new Set(hardwareV1.items.map((i) => i.id)),
+): PriceList {
+  const next: PriceList = {
+    ...list,
+    hardware: { ...list.hardware },
+    boardSheets: { ...list.boardSheets },
+  };
+  for (const h of held) {
+    if (h.id === EDGE_BAND_KEY) next.edgePerM = h.to;
+    else if (hardwareIds.has(h.id)) next.hardware[h.id] = h.to;
+    else
+      next.boardSheets![h.id] = {
+        ...(next.boardSheets![h.id] ?? defaultSheet(h.id)),
+        ...h.sheet,
+        price: h.to,
+      };
+  }
+  const taken = new Set(held.map((h) => h.id));
+  if (list.erpSync?.held)
+    next.erpSync = { ...list.erpSync, held: list.erpSync.held.filter((h) => !taken.has(h.id)) };
+  return next;
+}
+
 export interface ErpApplyResult {
   list: PriceList;
   updated: string[];
@@ -24,19 +62,29 @@ export interface ErpApplyResult {
   noPrice: string[];
   /** a currency the page cannot turn into so'm (USD without a rate, unknown) */
   currency: string[];
+  /** ADR-045: too far from our price, or a pack's price: ours stays until the manager accepts */
+  held: HeldPrice[];
 }
 
 /**
  * D-30: the 1C prices of every linked item into the price list: hardware per unit, the edge band
  * per metre, boards per sheet (a price per m² is turned into the sheet price). USD becomes so'm
  * with the list's usdRate; other currencies are left alone.
+ * ADR-045: a price that jumped (HELD_CHANGE), or a first price given per pack, is held.
  */
 export function applyErpPrices(
   list: PriceList,
   prices: Record<string, ErpPrice>,
   hardwareIds: ReadonlySet<string> = new Set(hardwareV1.items.map((i) => i.id)),
 ): ErpApplyResult {
-  const out: ErpApplyResult = { list, updated: [], notFound: [], noPrice: [], currency: [] };
+  const out: ErpApplyResult = {
+    list,
+    updated: [],
+    notFound: [],
+    noPrice: [],
+    currency: [],
+    held: [],
+  };
   let next: PriceList = { ...list, hardware: { ...list.hardware } };
   for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
     if (!article) continue;
@@ -57,9 +105,15 @@ export function applyErpPrices(
       continue;
     }
     som = Math.round(som);
-    if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
-    else if (hardwareIds.has(id)) next.hardware[id] = som;
-    else {
+    if (id === EDGE_BAND_KEY || hardwareIds.has(id)) {
+      const from = id === EDGE_BAND_KEY ? next.edgePerM : (next.hardware[id] ?? 0);
+      if (jumps(from, som) || (from === 0 && PACK.test(p.unit))) {
+        out.held.push({ id, from, to: som });
+        continue;
+      }
+      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      else next.hardware[id] = som;
+    } else {
       // founder 2026-12-01: the sheet size comes from 1C too - from the item's name ("4.57 кв",
       // "5,796", "2800*2070"); a name that states none keeps the size the board has
       const sheet = {
@@ -69,6 +123,19 @@ export function applyErpPrices(
       const price = PER_M2.test(p.unit)
         ? Math.round((som * sheet.lengthMm * sheet.widthMm) / 1e6)
         : som;
+      // compared per m²: another sheet size is no price jump
+      const was = next.boardSheets?.[id];
+      const perM2 = (s: { price: number; lengthMm: number; widthMm: number }) =>
+        (s.price * 1e6) / (s.lengthMm * s.widthMm);
+      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
+        out.held.push({
+          id,
+          from: was.price,
+          to: price,
+          sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm },
+        });
+        continue;
+      }
       next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
     }
     out.updated.push(id);

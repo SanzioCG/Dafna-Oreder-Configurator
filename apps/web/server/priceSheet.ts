@@ -1,7 +1,7 @@
 import { allMaterials, getMaterial, priceListDemo, type PriceList } from '@dafna/engine';
 import { uz } from '../src/i18n/uz';
 import { checkVersion, versionOf, type Versioned } from './conflict';
-import type { PriceStore } from './prices';
+import { parseHeld, type PriceStore } from './prices';
 import { serviceAccountJwt, type ServiceAccount } from './sheets';
 import {
   TAB_FORMAT_KEY,
@@ -92,6 +92,17 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
       [s.notFound.join(','), s.noPrice.join(','), s.currency.join(',')].join(';'),
       '',
     ]);
+    // ADR-045: the 1C prices that wait for the manager: id, new price, our price, sheet size
+    for (const h of s.held ?? [])
+      rows.push([
+        '1c_kutmoqda',
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : '',
+        '',
+      ]);
   }
   return rows;
 }
@@ -168,6 +179,17 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
               .filter(Boolean),
             price: v,
           });
+        break;
+      }
+      case '1c_kutmoqda': {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ''));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...(size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}),
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
         break;
       }
       case '1c_avto': {

@@ -2,6 +2,7 @@
 import { priceListDemo, type PriceList } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { refreshErpPrices } from './erpRefresh';
+import { acceptHeld, applyErpPrices } from '../src/manager/erpApply';
 import type { ErpConfig, ErpPrice } from './erp1c';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
 import { MemoryPriceStore, parsePriceList } from './prices';
@@ -143,5 +144,68 @@ describe("founder 2026-12-01: 1C's prices refresh by themselves every day", () =
     expect(failed?.list.erpSync?.failed).toBe(true);
     const parsed = parsePriceList(list, 'live-x');
     expect(parsed.ok && parsed.list.erpSync).toEqual(list.erpSync);
+  });
+
+  it('ADR-045: a price that jumped is not taken; it waits in the sheet for the manager', async () => {
+    const store = await setup();
+    const first = store.saved!.list;
+    const report = await refreshErpPrices({
+      erp: cfg,
+      store,
+      now,
+      prices: async () => ({
+        'K-01901': price('ЛДСП Кашемир 4.57 кв. УФА', 100000, 'кв.м'),
+        // a slipped zero, and a pack's price in place of one handle's
+        FN004: price('Бинго 2 см', 300),
+        FR014: price('Ручка рим 160мм (100 шт)', 1_500_000, 'упак'),
+      }),
+    });
+    expect(report).toMatchObject({ status: 'refreshed', sync: { updated: 1 } });
+    const saved = store.saved!.list;
+    expect(saved.hardware.foot_bingo_20).toBe(first.hardware.foot_bingo_20);
+    expect(saved.hardware.handle_rim_160).toBe(first.hardware.handle_rim_160);
+    const held = [
+      { id: 'foot_bingo_20', from: 3000, to: 300 },
+      { id: 'handle_rim_160', from: 15000, to: 1_500_000 },
+    ];
+    expect(saved.erpSync?.held).toEqual(held);
+    // the next night the board falls 100 times
+    await refreshErpPrices({
+      erp: cfg,
+      store,
+      now,
+      prices: async () => ({ 'K-01901': price('ЛДСП Кашемир 4.57 кв. УФА', 1000, 'кв.м') }),
+    });
+    const board = store.saved!.list;
+    expect(board.boardSheets?.ldsp_kashemir_01901_16?.price).toBe(457500);
+    const waits = board.erpSync!.held!;
+    expect(waits).toEqual([
+      {
+        id: 'ldsp_kashemir_01901_16',
+        from: 457500,
+        to: 4575,
+        sheet: { lengthMm: 2500, widthMm: 1830 },
+      },
+    ]);
+    // the sheet keeps them; accepted, they are in the list and leave the report
+    const back = rowsToPriceList(priceListToRows(board, '2026-12-02 06:00'))!.list;
+    expect(back.erpSync?.held).toEqual(waits);
+    const taken = acceptHeld(back, waits);
+    expect(taken.boardSheets?.ldsp_kashemir_01901_16?.price).toBe(4575);
+    expect(taken.erpSync?.held).toEqual([]);
+  });
+
+  it('ADR-045: a normal change is taken; another sheet size of the same m² price is no jump', () => {
+    const list: PriceList = {
+      ...savedList(),
+      boardSheets: { ldsp_kashemir_01901_16: { price: 600000, lengthMm: 2800, widthMm: 2070 } },
+    };
+    const r = applyErpPrices(list, {
+      'K-01901': price('ЛДСП Кашемир 4.57', 473000, 'лист'),
+      FN004: price('Бинго 2 см', 3800),
+      FR014: price('Ручка', 11000),
+    });
+    expect(r.held).toEqual([]);
+    expect(r.updated).toHaveLength(3);
   });
 });
