@@ -62,27 +62,100 @@ interface Free {
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
+/** one way to run the greedy raskroy: the parts' order, the free rectangle taken, the first cut */
+interface Strategy {
+  /** the parts are laid in the decreasing order of this */
+  size: (p: NestPart) => number;
+  /** area = the least area left over; side = the least shorter leftover side */
+  fit: 'area' | 'side';
+  /** the guillotine cut: along the shorter / longer leftover, always across / along the sheet */
+  cut: 'short' | 'long' | 'along' | 'across';
+}
+
+const area2 = (p: NestPart) => p.lengthMm * p.widthMm;
+/** D-48: the raskroy as it was first; kept whenever no other way takes fewer sheets */
+const FIRST: Strategy = { size: area2, fit: 'area', cut: 'short' };
+const OTHERS: Strategy[] = [
+  (p: NestPart) => Math.max(p.lengthMm, p.widthMm),
+  (p: NestPart) => Math.min(p.lengthMm, p.widthMm),
+  (p: NestPart) => p.lengthMm * 1e4 + p.widthMm,
+  (p: NestPart) => p.widthMm * 1e4 + p.lengthMm,
+  (p: NestPart) => p.lengthMm + p.widthMm,
+  area2,
+].flatMap((size) =>
+  (['area', 'side'] as const).flatMap((fit) =>
+    (['short', 'long', 'along', 'across'] as const).map((cut) => ({ size, fit, cut })),
+  ),
+);
+
+/** how many mixed orders are tried after OTHERS */
+const MIXED = 160;
+
+/**
+ * a mixed order: one of OTHERS with every part's size moved by up to 30 % - by a fixed number
+ * series, so the same parts always give the same raskroy
+ */
+function mixed(n: number): Strategy {
+  const way = OTHERS[(n * 7) % OTHERS.length]!;
+  let seed = 7919 * (n + 1);
+  return {
+    ...way,
+    // nestOnce asks once per part, in the parts' order
+    size: (p) => {
+      seed = (seed * 16807) % 2147483647;
+      return way.size(p) * (0.7 + (0.6 * seed) / 2147483647);
+    },
+  };
+}
+
+/**
+ * Audit 2026-12-23 (ADR-045): one greedy run sometimes took a sheet more than the parts need, so
+ * a bigger cabinet could cost less than a smaller one. When the first run takes more sheets than
+ * the parts' area alone asks for, the same guillotine raskroy is tried in other orders and cuts;
+ * the first that takes the fewest sheets wins. Always the same answer for the same parts.
+ */
 export function nestParts(
   parts: NestPart[],
   sheet: SheetSize = DEFAULT_SHEET,
   kerfMm = DEFAULT_KERF_MM,
   trimMm = DEFAULT_TRIM_MM,
 ): NestResult {
+  let best = nestOnce(parts, sheet, kerfMm, trimMm, FIRST);
+  const usable = ((sheet.lengthMm - 2 * trimMm) * (sheet.widthMm - 2 * trimMm)) / 1e6;
+  const least = Math.ceil(best.partsAreaM2 / usable - 1e-3);
+  // a big order has many small offcuts to fill: the first ways are enough, and the answer quick
+  const tries = OTHERS.length + (parts.length <= 80 ? MIXED : 0);
+  for (let n = 0; n < tries && best.sheets.length > Math.max(1, least); n++) {
+    const way = OTHERS[n] ?? mixed(n - OTHERS.length);
+    const r = nestOnce(parts, sheet, kerfMm, trimMm, way);
+    if (r.sheets.length < best.sheets.length) best = r;
+  }
+  return best;
+}
+
+function nestOnce(
+  parts: NestPart[],
+  sheet: SheetSize,
+  kerfMm: number,
+  trimMm: number,
+  way: Strategy,
+): NestResult {
   // usable area; one kerf more so the last part may touch the trimmed edge
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
   const fits = (l: number, w: number) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge: string[] = [];
+  const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts
     .filter((p) => {
       const ok = fits(p.lengthMm, p.widthMm) || (p.turn && fits(p.widthMm, p.lengthMm));
       if (!ok) tooLarge.push(p.id);
       return ok;
     })
-    // biggest first (area, then the longer side): the classic first-fit-decreasing order
+    // biggest first, then the longer side: the classic first-fit-decreasing order
     .sort(
       (a, b) =>
-        b.lengthMm * b.widthMm - a.lengthMm * a.widthMm ||
+        size.get(b)! - size.get(a)! ||
         Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) ||
         a.id.localeCompare(b.id),
     );
@@ -100,11 +173,10 @@ export function nestParts(
         const fr = free[f]!;
         for (const [l, w, turned] of ways) {
           if (l + kerfMm > fr.w || w + kerfMm > fr.h) continue;
-          // best area fit, then the shorter leftover side
+          // best area fit, then the shorter leftover side (or that side alone)
+          const side = Math.min(fr.w - l - kerfMm, fr.h - w - kerfMm);
           const score =
-            fr.w * fr.h -
-            (l + kerfMm) * (w + kerfMm) +
-            Math.min(fr.w - l - kerfMm, fr.h - w - kerfMm) / 1e6;
+            way.fit === 'side' ? side : fr.w * fr.h - (l + kerfMm) * (w + kerfMm) + side / 1e6;
           if (best === null || score < best.score) best = { s, f, l, w, turned, score };
         }
       }
@@ -118,21 +190,22 @@ export function nestParts(
     const sh = sheets[s]!;
     const fr = sh.free[f]!;
     sh.placed.push({ id: p.id, x: fr.x, y: fr.y, lengthMm: l, widthMm: w, turned });
-    // guillotine split along the shorter leftover (keeps the bigger offcut whole)
+    // guillotine split; 'short' = along the shorter leftover (keeps the bigger offcut whole)
     const cl = l + kerfMm;
     const cw = w + kerfMm;
     const right = fr.w - cl;
     const top = fr.h - cw;
-    const pieces: Free[] =
-      right < top
-        ? [
-            { x: fr.x + cl, y: fr.y, w: right, h: cw },
-            { x: fr.x, y: fr.y + cw, w: fr.w, h: top },
-          ]
-        : [
-            { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
-            { x: fr.x, y: fr.y + cw, w: cl, h: top },
-          ];
+    const along =
+      way.cut === 'short' ? right < top : way.cut === 'long' ? right >= top : way.cut === 'along';
+    const pieces: Free[] = along
+      ? [
+          { x: fr.x + cl, y: fr.y, w: right, h: cw },
+          { x: fr.x, y: fr.y + cw, w: fr.w, h: top },
+        ]
+      : [
+          { x: fr.x + cl, y: fr.y, w: right, h: fr.h },
+          { x: fr.x, y: fr.y + cw, w: cl, h: top },
+        ];
     sh.free.splice(f, 1, ...pieces.filter((r) => r.w > kerfMm && r.h > kerfMm));
   }
 
@@ -226,6 +299,8 @@ export interface OrderSheets {
   shares: Record<string, number>[];
   /** per order item, one piece: whole sheets when it is cut alone */
   alone: Record<string, number>[];
+  /** ADR-045: per order item, its parts that fit no sheet (counted in no sheet) */
+  tooLarge: string[][];
 }
 
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
@@ -294,6 +369,7 @@ export function nestOrder(
   return {
     boards,
     shares,
+    tooLarge: alone.map((bs) => bs.flatMap((b) => b.nest.tooLarge)),
     alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length]))),
   };
 }

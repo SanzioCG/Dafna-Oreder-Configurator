@@ -60664,8 +60664,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
           axis: "x"
         };
       } else {
-        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
-        const hanger = fits.at(-1) ?? spec.pullOuts[0];
+        const fits2 = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
+        const hanger = fits2.at(-1) ?? spec.pullOuts[0];
         const length = hanger.lengthMm;
         add(hanger.ref, 1);
         rail = {
@@ -62094,11 +62094,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -62277,8 +62278,6 @@ var uz = {
   "hw.lift.title": "Ko'tarish mexanizmi",
   "hw.lift.name": "Elektr karkas, 2 oyoqli",
   "hw.lift.range": "Balandligi {min}\u2013{max} sm",
-  "hw.lift.down": "O'tirib \xB7 {height} sm",
-  "hw.lift.up": "Tik turib \xB7 {height} sm",
   "hw.legend.lift": "Motor, vint va boshqaruv bloki",
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
@@ -62337,6 +62336,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -62487,10 +62488,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -62552,513 +62553,122 @@ function checkVersion(tab, current, expected) {
   if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
 }
 
-// server/sheets.ts
-import { createSign } from "node:crypto";
-
-// server/columns.ts
-var COLUMNS = [
-  { key: "id", header: "ID" },
-  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
-  { key: "status", header: "Holat" },
-  { key: "firstName", header: "Ism" },
-  { key: "lastName", header: "Familiya" },
-  { key: "phone", header: "Telefon" },
-  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
-  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
-  { key: "corpus", header: "Korpus" },
-  { key: "door", header: "Eshik" },
-  { key: "sections", header: "Qismlar + ichki" },
-  { key: "doors", header: "Eshiklar" },
-  { key: "kiosk", header: "Filial/Kiosk" },
-  { key: "lang", header: "Til" },
-  { key: "telegram", header: "Telegram holati" },
-  { key: "managerNote", header: "Menejer izohi" },
-  { key: "paramsJson", header: "params JSON" },
-  { key: "schemaVersion", header: "schemaVersion" },
-  { key: "templateVersion", header: "templateVersion" },
-  { key: "engineVersion", header: "engineVersion" },
-  { key: "idempotencyKey", header: "idempotencyKey" },
-  { key: "telegramAttempts", header: "Telegram urinishlar" },
-  // D-8 (appended: existing sheets keep their columns)
-  { key: "product", header: "Mahsulot" },
-  { key: "templateId", header: "templateId" },
-  // D-25: several products in one order (appended: existing sheets keep their columns)
-  { key: "orderId", header: "Buyurtma" },
-  { key: "orderItem", header: "Buyurtmada" },
-  { key: "quantity", header: "Soni" },
-  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
-  { key: "manager", header: "Menejer" },
-  // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" },
-  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
-  { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" },
-  // ADR-026 update: the office's change of the product, and the application as sent (appended)
-  { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+// src/manager/boardType.ts
+var NOT_BOARD = /пл[её]нк|frente|френте?(?![а-яё])|кромк|столешниц|фасад(?!н)|hpl|пластик/i;
+var TYPES = [
+  ["hdf", /хдф|двп|hdf/i],
+  ["mdf", /мдф|mdf/i],
+  ["ldsp", /дсп|ldsp/i]
 ];
-var HEADERS = COLUMNS.map((c) => c.header);
-var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
-var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
-function columnLetter(index) {
-  if (!Number.isInteger(index) || index < 0 || index > 701)
-    throw new Error(`column index out of range: ${index}`);
-  const last = String.fromCharCode(65 + index % 26);
-  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
-}
-var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
+var typeIn = (s) => TYPES.find(([, re]) => re.test(s))?.[0] ?? null;
+var notBoard = (name) => NOT_BOARD.test(name);
+var boardType = (name, kind = "") => notBoard(name) ? null : typeIn(name) ?? (NOT_BOARD.test(kind) ? null : typeIn(kind));
 
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
-
-// server/sheetFormat.ts
-var HEADER_BG = "#191d24";
-function hex(h) {
-  const n3 = parseInt(h.replace("#", ""), 16);
-  return { red: (n3 >> 16 & 255) / 255, green: (n3 >> 8 & 255) / 255, blue: (n3 & 255) / 255 };
-}
-var TAB_FORMAT_VERSION = "1";
-var TAB_FORMAT_KEY = "dafna.tabFormat";
-var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
-function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
-  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
-  return [
-    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
-    ...existing.protectedRangeIds.map((protectedRangeId) => ({
-      deleteProtectedRange: { protectedRangeId }
-    })),
-    ...existing.metadataIds.map((metadataId) => ({
-      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
-    })),
-    {
-      updateSheetProperties: {
-        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
-        fields: "gridProperties.frozenRowCount"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
-        cell: {
-          userEnteredFormat: {
-            backgroundColor: hex(HEADER_BG),
-            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
-            verticalAlignment: "MIDDLE",
-            wrapStrategy: "WRAP",
-            padding: { top: 6, bottom: 6, left: 6, right: 6 }
-          }
-        },
-        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
-      }
-    },
-    {
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
-        properties: { pixelSize: 36 },
-        fields: "pixelSize"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 1 },
-        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
-        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
-      }
-    },
-    ...(look.widths ?? []).map((pixelSize, i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { pixelSize },
-        fields: "pixelSize"
-      }
-    })),
-    ...(look.hidden ?? []).map((i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { hiddenByUser: true },
-        fields: "hiddenByUser"
-      }
-    })),
-    {
-      addBanding: {
-        bandedRange: {
-          range: { ...all, startRowIndex: 1 },
-          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
-        }
-      }
-    },
-    {
-      addProtectedRange: {
-        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
-      }
-    },
-    {
-      createDeveloperMetadata: {
-        developerMetadata: {
-          metadataKey: TAB_FORMAT_KEY,
-          metadataValue: TAB_FORMAT_VERSION,
-          location: { sheetId },
-          visibility: "DOCUMENT"
-        }
-      }
-    }
-  ];
-}
-
-// server/sheets.ts
-var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
-var TOKEN_URL = "https://oauth2.googleapis.com/token";
-var STUCK_PENDING_MS = 2 * 60 * 1e3;
-function parseServiceAccount(raw) {
-  if (!raw) return null;
-  try {
-    const v = JSON.parse(raw);
-    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
-    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
-  } catch {
-    return null;
-  }
-}
-var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-function serviceAccountJwt(sa, nowSec) {
-  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64url(
-    JSON.stringify({
-      iss: sa.client_email,
-      scope: SCOPE,
-      aud: TOKEN_URL,
-      iat: nowSec,
-      exp: nowSec + 3600
-    })
-  );
-  const signer = createSign("RSA-SHA256");
-  signer.update(`${header}.${claims}`);
-  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
-}
-
-// server/priceSheet.ts
-var PRICE_TAB = "Narxlar";
-var PRICE_HEADER = [
-  "Turi",
-  "Kod",
-  "Nomi",
-  "Narx (so'm)",
-  "Varaq uzunligi (mm) / hisob turi",
-  "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
+// src/manager/model.ts
+var EDGE_BAND_KEY = "edge_band";
+var SHEET_AREAS = [
+  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
+  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
+  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
+  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
+  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
+  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
 ];
-var boardName = (id) => {
+function sheetFromName(name) {
+  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
+  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
+  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
+  if (size && size.every((v) => v >= 500 && v <= 4e3))
+    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
+  for (const [re, sheet] of SHEET_AREAS)
+    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
+  return null;
+}
+var defaultSheet = (id) => {
   const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  const decor = uz[m.decorName] ?? m.decorName;
-  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+  return m && m.kind === "ldsp" && !m.code ? { lengthMm: 2750, widthMm: 1830 } : { lengthMm: 2800, widthMm: 2070 };
 };
-function priceListToRows(list, updatedAt) {
-  const rows = [PRICE_HEADER];
-  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
-  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
-  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
-  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
-  rows.push([
-    "chiqindi_foiz",
-    "",
-    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
-    Math.round((list.wasteFactor - 1) * 100),
-    "",
-    "",
-    ""
-  ]);
-  rows.push([
-    "plita_hisobi",
-    "",
-    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
-    list.boardBilling ?? "area",
-    "",
-    "",
-    ""
-  ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
-  for (const [type, v] of Object.entries(list.assembly ?? {}))
-    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
-  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
-  for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
-  for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
-  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
-    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
-  if (list.erpSync) {
-    const s = list.erpSync;
-    rows.push([
-      "1c_avto",
-      s.failed ? "xato" : "",
-      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
-      s.at,
-      s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
-      ""
-    ]);
-  }
-  return rows;
-}
-var num = (x) => {
-  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
-  return Number.isFinite(n3) ? n3 : NaN;
-};
-function rowsToPriceList(rows) {
-  let updatedAt = "";
-  const list = {
-    ...priceListDemo,
-    demo: false,
-    boardSheets: {},
-    assembly: {},
-    hardware: { ...priceListDemo.hardware },
-    services: [],
-    erpCodes: {},
-    erpKindGroups: {}
+
+// src/manager/erpApply.ts
+var erpRef = (list, id) => list.erpCodes?.[id] && list.erpKeys?.[id] || list.erpCodes?.[id] || "";
+var erpRefs = (list) => [
+  ...new Set(
+    Object.keys(list.erpCodes ?? {}).map((id) => erpRef(list, id)).filter(Boolean)
+  )
+];
+var SOM = /сум|sum|so'?m|uzs/i;
+var USD = /usd|доллар|dollar|\$/i;
+var PER_M2 = /м2|м²|m2|m²|кв/i;
+var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
+var HELD_CHANGE = 0.3;
+var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
+function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
+  const out = {
+    list,
+    updated: [],
+    notFound: [],
+    noPrice: [],
+    currency: [],
+    ambiguous: [],
+    held: []
   };
-  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
-  for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
-    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
-    const v = num(value);
-    const id = String(code ?? "");
-    switch (type) {
-      case "yangilangan":
-        updatedAt = String(value ?? "");
-        break;
-      case "foyda_foiz":
-        if (v >= 0) list.markupPct = v;
-        break;
-      case "ish_haqi_m2":
-        if (v >= 0) list.laborPerM2 = v;
-        break;
-      case "kromka_m":
-        if (v >= 0) list.edgePerM = v;
-        break;
-      case "chiqindi_foiz":
-        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
-        break;
-      case "plita_hisobi":
-        if (value === "area" || value === "sheets") list.boardBilling = value;
-        break;
-      case "yigish":
-        if (id && v >= 0) list.assembly[id] = v;
-        break;
-      case "list":
-        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
-          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
-        break;
-      case "furnitura":
-        if (id && v >= 0) list.hardware[id] = v;
-        break;
-      case "erp_tur": {
-        const g = String(value ?? "").trim();
-        if (id && (g === "material" || g === "hardware" || g === "other"))
-          list.erpKindGroups[id] = g;
-        break;
-      }
-      case "xizmat": {
-        const basis = BASES.find((b) => b === len);
-        if (id && v >= 0 && basis)
-          list.services.push({
-            id,
-            name: String(name ?? id),
-            basis,
-            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
-            price: v
-          });
-        break;
-      }
-      case "1c_avto": {
-        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
-        if (value)
-          list.erpSync = {
-            at: String(value),
-            updated: num(len) >= 0 ? num(len) : 0,
-            notFound: ids(notFound),
-            noPrice: ids(noPrice),
-            currency: ids(currency),
-            ...id === "xato" ? { failed: true } : {}
-          };
-        break;
-      }
+  let next = { ...list, hardware: { ...list.hardware } };
+  for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
+    if (!article) continue;
+    const p = prices[erpRef(list, id)];
+    if (!p) {
+      out.notFound.push(id);
+      continue;
     }
+    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    if (p.ambiguous || board && notBoard(p.name)) {
+      out.ambiguous.push(id);
+      continue;
+    }
+    if (p.price === null || p.price <= 0) {
+      out.noPrice.push(id);
+      continue;
+    }
+    let som = null;
+    if (p.currency && SOM.test(p.currency)) som = p.price;
+    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    if (som === null) {
+      out.currency.push(id);
+      continue;
+    }
+    som = Math.round(som);
+    if (!board) {
+      const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
+        out.held.push({ id, from, to: som });
+        continue;
+      }
+      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      else next.hardware[id] = som;
+    } else {
+      const sheet = {
+        ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
+        ...sheetFromName(p.name)
+      };
+      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+      const was = next.boardSheets?.[id];
+      const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
+      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
+        out.held.push({
+          id,
+          from: was.price,
+          to: price,
+          sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm }
+        });
+        continue;
+      }
+      next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    out.updated.push(id);
   }
-  if (!updatedAt) return null;
-  list.priceListVersion = `live-${updatedAt}`;
-  return { list, updatedAt };
+  out.list = next;
+  return out;
 }
-var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
-var API = "https://sheets.googleapis.com/v4/spreadsheets";
-var SheetTab = class {
-  constructor(config, title, look) {
-    this.config = config;
-    this.title = title;
-    this.look = look;
-    this.fetchImpl = config.fetch ?? fetch;
-    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
-  }
-  config;
-  title;
-  look;
-  fetchImpl;
-  now;
-  token = null;
-  tabReady = false;
-  formatChecked = false;
-  async accessToken() {
-    const nowSec = Math.floor(this.now().getTime() / 1e3);
-    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
-    const res = await this.fetchImpl(TOKEN_URL2, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: serviceAccountJwt(this.config.account, nowSec)
-      }),
-      signal: AbortSignal.timeout(8e3)
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
-    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
-    return data.access_token;
-  }
-  async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
-      method: init.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${await this.accessToken()}`,
-        "content-type": "application/json"
-      },
-      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(8e3)
-    });
-    if (!res.ok)
-      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
-    return await res.json();
-  }
-  /** creates the tab on the first use (reading a missing tab is a 400) */
-  async ensureTab() {
-    if (this.tabReady) return;
-    const meta = await this.api(
-      "?fields=sheets(properties(title))"
-    );
-    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
-      });
-    }
-    this.tabReady = true;
-  }
-  range(a1) {
-    return encodeURIComponent(`${this.title}!${a1}`);
-  }
-  async read(a1 = "A1:Z") {
-    await this.ensureTab();
-    const data = await this.api(`/values/${this.range(a1)}`);
-    return data.values ?? [];
-  }
-  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
-  async readVersioned() {
-    const rows = await this.read();
-    return { value: rows, version: versionOf(rows) };
-  }
-  /**
-   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
-   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
-   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
-   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
-   * holds what the caller read (someone saved in between).
-   */
-  async write(rows, expectVersion) {
-    await this.ensureTab();
-    const old = await this.read();
-    checkVersion(this.title, versionOf(old), expectVersion);
-    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
-    const height = Math.max(rows.length, old.length);
-    const grid = Array.from({ length: height }, (_, i) => {
-      const row = rows[i] ?? [];
-      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
-    });
-    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
-      method: "PUT",
-      body: { values: grid }
-    });
-    await this.ensureFormat(rows[0]?.length ?? 1);
-  }
-  /**
-   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
-   * ("Statistika"). Never rewrites what is there.
-   */
-  async append(rows) {
-    await this.ensureTab();
-    await this.api(
-      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-      { method: "POST", body: { values: rows } }
-    );
-  }
-  /**
-   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
-   * swallowed - the data is already written.
-   */
-  async ensureFormat(columnCount) {
-    if (!this.look || this.formatChecked) return;
-    try {
-      const meta = await this.api(
-        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
-      );
-      const own = meta.sheets?.find((s) => s.properties.title === this.title);
-      if (!own) return;
-      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
-      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
-        this.formatChecked = true;
-        return;
-      }
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: {
-          requests: tabFormatRequests(
-            own.properties.sheetId,
-            columnCount,
-            {
-              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
-              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
-              metadataIds: marks.map((m) => m.metadataId)
-            },
-            this.look
-          )
-        }
-      });
-      this.formatChecked = true;
-    } catch {
-    }
-  }
-};
-var GoogleSheetsPriceStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
-    });
-  }
-  async load() {
-    return rowsToPriceList(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToPriceList(value), version };
-  }
-  async save(list, updatedAt, expectVersion) {
-    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
-  }
-};
 
 // server/rateLimit.ts
 var RateLimiter = class {
@@ -63094,7 +62704,6 @@ var RateLimiter = class {
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "assistant", "operator"];
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
 var worksCatalogue = (u) => !!u && u.role !== "operator";
 var ADMIN_LOGIN = "admin";
 var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
@@ -63358,6 +62967,15 @@ function parsePriceList(raw, version) {
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  const erpKeys = {};
+  if (v.erpKeys !== void 0) {
+    if (typeof v.erpKeys !== "object" || v.erpKeys === null) return { ok: false, field: "erpKeys" };
+    for (const [id, key] of Object.entries(v.erpKeys)) {
+      if (typeof key !== "string" || !/^[0-9a-f-]{36}$/i.test(key))
+        return { ok: false, field: `erpKeys.${id}` };
+      if (erpCodes[id]) erpKeys[id] = key;
+    }
+  }
   const erpKindGroups = {};
   if (v.erpKindGroups !== void 0) {
     if (typeof v.erpKindGroups !== "object" || v.erpKindGroups === null)
@@ -63392,6 +63010,7 @@ function parsePriceList(raw, version) {
       assembly,
       services,
       erpCodes,
+      erpKeys,
       erpKindGroups,
       edgePerM: Math.round(v.edgePerM),
       laborPerM2: Math.round(v.laborPerM2),
@@ -63409,19 +63028,575 @@ function parseErpSync(raw) {
   const ids = (a) => Array.isArray(a) ? a.filter((s) => typeof s === "string" && s.length <= 60).slice(0, 200) : [];
   if (typeof x.at !== "string" || x.at.length > 20) return void 0;
   if (typeof x.updated !== "number" || !(x.updated >= 0)) return void 0;
+  const held = (Array.isArray(x.held) ? x.held.slice(0, 200) : []).map(parseHeld).filter((h) => h !== null);
   return {
     at: x.at,
     updated: Math.round(x.updated),
     notFound: ids(x.notFound),
     noPrice: ids(x.noPrice),
     currency: ids(x.currency),
-    ...x.failed === true ? { failed: true } : {}
+    ...ids(x.ambiguous).length > 0 ? { ambiguous: ids(x.ambiguous) } : {},
+    ...x.failed === true ? { failed: true } : {},
+    ...held.length > 0 ? { held } : {}
+  };
+}
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
   };
 }
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
+
+// server/sheets.ts
+import { createSign } from "node:crypto";
+
+// server/columns.ts
+var COLUMNS = [
+  { key: "id", header: "ID" },
+  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
+  { key: "status", header: "Holat" },
+  { key: "firstName", header: "Ism" },
+  { key: "lastName", header: "Familiya" },
+  { key: "phone", header: "Telefon" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
+  { key: "corpus", header: "Korpus" },
+  { key: "door", header: "Eshik" },
+  { key: "sections", header: "Qismlar + ichki" },
+  { key: "doors", header: "Eshiklar" },
+  { key: "kiosk", header: "Filial/Kiosk" },
+  { key: "lang", header: "Til" },
+  { key: "telegram", header: "Telegram holati" },
+  { key: "managerNote", header: "Menejer izohi" },
+  { key: "paramsJson", header: "params JSON" },
+  { key: "schemaVersion", header: "schemaVersion" },
+  { key: "templateVersion", header: "templateVersion" },
+  { key: "engineVersion", header: "engineVersion" },
+  { key: "idempotencyKey", header: "idempotencyKey" },
+  { key: "telegramAttempts", header: "Telegram urinishlar" },
+  // D-8 (appended: existing sheets keep their columns)
+  { key: "product", header: "Mahsulot" },
+  { key: "templateId", header: "templateId" },
+  // D-25: several products in one order (appended: existing sheets keep their columns)
+  { key: "orderId", header: "Buyurtma" },
+  { key: "orderItem", header: "Buyurtmada" },
+  { key: "quantity", header: "Soni" },
+  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
+  { key: "manager", header: "Menejer" },
+  // D-54: who the application is given to (an operator's login; appended)
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
+];
+var HEADERS = COLUMNS.map((c) => c.header);
+var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
+var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
+function columnLetter(index) {
+  if (!Number.isInteger(index) || index < 0 || index > 701)
+    throw new Error(`column index out of range: ${index}`);
+  const last = String.fromCharCode(65 + index % 26);
+  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
+}
+var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/sheetFormat.ts
+var HEADER_BG = "#191d24";
+function hex(h) {
+  const n3 = parseInt(h.replace("#", ""), 16);
+  return { red: (n3 >> 16 & 255) / 255, green: (n3 >> 8 & 255) / 255, blue: (n3 & 255) / 255 };
+}
+var TAB_FORMAT_VERSION = "1";
+var TAB_FORMAT_KEY = "dafna.tabFormat";
+var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
+function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
+  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
+  return [
+    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
+    ...existing.protectedRangeIds.map((protectedRangeId) => ({
+      deleteProtectedRange: { protectedRangeId }
+    })),
+    ...existing.metadataIds.map((metadataId) => ({
+      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
+    })),
+    {
+      updateSheetProperties: {
+        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
+        fields: "gridProperties.frozenRowCount"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
+        cell: {
+          userEnteredFormat: {
+            backgroundColor: hex(HEADER_BG),
+            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
+            verticalAlignment: "MIDDLE",
+            wrapStrategy: "WRAP",
+            padding: { top: 6, bottom: 6, left: 6, right: 6 }
+          }
+        },
+        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
+      }
+    },
+    {
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
+        properties: { pixelSize: 36 },
+        fields: "pixelSize"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 1 },
+        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
+        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
+      }
+    },
+    ...(look.widths ?? []).map((pixelSize, i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { pixelSize },
+        fields: "pixelSize"
+      }
+    })),
+    ...(look.hidden ?? []).map((i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { hiddenByUser: true },
+        fields: "hiddenByUser"
+      }
+    })),
+    {
+      addBanding: {
+        bandedRange: {
+          range: { ...all, startRowIndex: 1 },
+          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
+        }
+      }
+    },
+    {
+      addProtectedRange: {
+        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
+      }
+    },
+    {
+      createDeveloperMetadata: {
+        developerMetadata: {
+          metadataKey: TAB_FORMAT_KEY,
+          metadataValue: TAB_FORMAT_VERSION,
+          location: { sheetId },
+          visibility: "DOCUMENT"
+        }
+      }
+    }
+  ];
+}
+
+// server/sheets.ts
+var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+var TOKEN_URL = "https://oauth2.googleapis.com/token";
+var STUCK_PENDING_MS = 2 * 60 * 1e3;
+function parseServiceAccount(raw) {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
+    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
+  } catch {
+    return null;
+  }
+}
+var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+function serviceAccountJwt(sa, nowSec) {
+  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = b64url(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: SCOPE,
+      aud: TOKEN_URL,
+      iat: nowSec,
+      exp: nowSec + 3600
+    })
+  );
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${header}.${claims}`);
+  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
+}
+
+// server/priceSheet.ts
+var PRICE_TAB = "Narxlar";
+var PRICE_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi",
+  "Narx (so'm)",
+  "Varaq uzunligi (mm) / hisob turi",
+  "Varaq eni (mm) / mahsulotlar",
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
+];
+var boardName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const decor = uz[m.decorName] ?? m.decorName;
+  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+};
+function priceListToRows(list, updatedAt) {
+  const rows = [PRICE_HEADER];
+  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
+  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
+  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
+  rows.push([
+    "chiqindi_foiz",
+    "",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
+    Math.round((list.wasteFactor - 1) * 100),
+    "",
+    "",
+    ""
+  ]);
+  rows.push([
+    "plita_hisobi",
+    "",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
+    list.boardBilling ?? "area",
+    "",
+    "",
+    ""
+  ]);
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
+  for (const [type, v] of Object.entries(list.assembly ?? {}))
+    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
+  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
+  for (const [id, v] of Object.entries(list.hardware))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
+    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
+  for (const sv of list.services ?? [])
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
+    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
+      ""
+    ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
+  }
+  return rows;
+}
+var num = (x) => {
+  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n3) ? n3 : NaN;
+};
+function rowsToPriceList(rows) {
+  let updatedAt = "";
+  const list = {
+    ...priceListDemo,
+    demo: false,
+    boardSheets: {},
+    assembly: {},
+    hardware: { ...priceListDemo.hardware },
+    services: [],
+    erpCodes: {},
+    erpKeys: {},
+    erpKindGroups: {}
+  };
+  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
+    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
+    const v = num(value);
+    const id = String(code ?? "");
+    switch (type) {
+      case "yangilangan":
+        updatedAt = String(value ?? "");
+        break;
+      case "foyda_foiz":
+        if (v >= 0) list.markupPct = v;
+        break;
+      case "ish_haqi_m2":
+        if (v >= 0) list.laborPerM2 = v;
+        break;
+      case "kromka_m":
+        if (v >= 0) list.edgePerM = v;
+        break;
+      case "chiqindi_foiz":
+        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
+        break;
+      case "plita_hisobi":
+        if (value === "area" || value === "sheets") list.boardBilling = value;
+        break;
+      case "yigish":
+        if (id && v >= 0) list.assembly[id] = v;
+        break;
+      case "list":
+        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
+          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
+        break;
+      case "furnitura":
+        if (id && v >= 0) list.hardware[id] = v;
+        break;
+      case "erp_tur": {
+        const g = String(value ?? "").trim();
+        if (id && (g === "material" || g === "hardware" || g === "other"))
+          list.erpKindGroups[id] = g;
+        break;
+      }
+      case "xizmat": {
+        const basis = BASES.find((b) => b === len);
+        if (id && v >= 0 && basis)
+          list.services.push({
+            id,
+            name: String(name ?? id),
+            basis,
+            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+            price: v
+          });
+        break;
+      }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
+            ...id === "xato" ? { failed: true } : {}
+          };
+        break;
+      }
+    }
+  }
+  if (!updatedAt) return null;
+  list.priceListVersion = `live-${updatedAt}`;
+  return { list, updatedAt };
+}
+var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
+var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var SheetTab = class {
+  constructor(config, title, look) {
+    this.config = config;
+    this.title = title;
+    this.look = look;
+    this.fetchImpl = config.fetch ?? fetch;
+    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
+  }
+  config;
+  title;
+  look;
+  fetchImpl;
+  now;
+  token = null;
+  tabReady = false;
+  formatChecked = false;
+  async accessToken() {
+    const nowSec = Math.floor(this.now().getTime() / 1e3);
+    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
+    const res = await this.fetchImpl(TOKEN_URL2, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: serviceAccountJwt(this.config.account, nowSec)
+      }),
+      signal: AbortSignal.timeout(8e3)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
+    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
+    return data.access_token;
+  }
+  async api(path, init = {}) {
+    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        authorization: `Bearer ${await this.accessToken()}`,
+        "content-type": "application/json"
+      },
+      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
+      signal: AbortSignal.timeout(8e3)
+    });
+    if (!res.ok)
+      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
+    return await res.json();
+  }
+  /** creates the tab on the first use (reading a missing tab is a 400) */
+  async ensureTab() {
+    if (this.tabReady) return;
+    const meta = await this.api(
+      "?fields=sheets(properties(title))"
+    );
+    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
+      });
+    }
+    this.tabReady = true;
+  }
+  range(a1) {
+    return encodeURIComponent(`${this.title}!${a1}`);
+  }
+  async read(a1 = "A1:Z") {
+    await this.ensureTab();
+    const data = await this.api(`/values/${this.range(a1)}`);
+    return data.values ?? [];
+  }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
+  /**
+   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
+   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
+   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
+   */
+  async write(rows, expectVersion) {
+    await this.ensureTab();
+    const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const height = Math.max(rows.length, old.length);
+    const grid = Array.from({ length: height }, (_, i) => {
+      const row = rows[i] ?? [];
+      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
+    });
+    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: { values: grid }
+    });
+    await this.ensureFormat(rows[0]?.length ?? 1);
+  }
+  /**
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ("Statistika"). Never rewrites what is there.
+   */
+  async append(rows) {
+    await this.ensureTab();
+    await this.api(
+      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: "POST", body: { values: rows } }
+    );
+  }
+  /**
+   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
+   * swallowed - the data is already written.
+   */
+  async ensureFormat(columnCount) {
+    if (!this.look || this.formatChecked) return;
+    try {
+      const meta = await this.api(
+        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
+      );
+      const own = meta.sheets?.find((s) => s.properties.title === this.title);
+      if (!own) return;
+      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
+      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
+        this.formatChecked = true;
+        return;
+      }
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: {
+          requests: tabFormatRequests(
+            own.properties.sheetId,
+            columnCount,
+            {
+              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
+              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
+              metadataIds: marks.map((m) => m.metadataId)
+            },
+            this.look
+          )
+        }
+      });
+      this.formatChecked = true;
+    } catch {
+    }
+  }
+};
+var GoogleSheetsPriceStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, PRICE_TAB, {
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
+    });
+  }
+  async load() {
+    return rowsToPriceList(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
+  }
+};
 
 // server/config.ts
 var MIN_SECRET_LENGTH = 32;
@@ -63520,7 +63695,7 @@ async function emanPicture(article, fetchImpl = fetch, now = Date.now()) {
   return url;
 }
 var PICTURE_MAX_BYTES = 3 * 1024 * 1024;
-var TYPES = {
+var TYPES2 = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp"
@@ -63536,11 +63711,11 @@ async function copyPicture(src, name, put, fetchImpl = fetch, dataUrls = false) 
   if (u.origin !== EMAN_SITE || !u.pathname.startsWith("/media/")) return null;
   const res = await fetchImpl(u.toString(), { signal: AbortSignal.timeout(15e3) });
   const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
-  if (!res.ok || !TYPES[type]) return null;
+  if (!res.ok || !TYPES2[type]) return null;
   const body = await res.arrayBuffer();
   if (body.byteLength === 0 || body.byteLength > PICTURE_MAX_BYTES) return null;
   if (!put) return `data:${type};base64,${Buffer.from(body).toString("base64")}`;
-  return put(`${name}.${TYPES[type]}`, body, type);
+  return put(`${name}.${TYPES2[type]}`, body, type);
 }
 
 // server/erp1c.ts
@@ -63596,7 +63771,7 @@ async function erpSearch(cfg, q, top = 30, only) {
       const info = tree.info(r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key ?? "");
       item.kind = info.path;
       if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !SUB[only.sub].test(`${info.path} ${item.name}`)) continue;
+      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -63617,8 +63792,11 @@ function groupOf(top, groups = {}) {
 }
 var SUB = {
   hinge: /петл|hinge|sensys|intermat/i,
-  slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i
+  slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
+  edge: /кромк/i
 };
+var SEARCH_SUBS = ["hinge", "slide", "edge", "ldsp", "mdf", "hdf"];
+var fits = (sub, name, kind) => SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
 var treeCache = null;
 async function kindTree(cfg, now = Date.now()) {
   if (!treeCache || treeCache.url !== cfg.url || now - treeCache.at > 10 * 6e4) {
@@ -63688,21 +63866,43 @@ async function erpKindCounts(cfg, now = Date.now()) {
   return counts;
 }
 var chunks = (xs, n3) => Array.from({ length: Math.ceil(xs.length / n3) }, (_, i) => xs.slice(i * n3, i * n3 + n3));
-async function erpPrices(cfg, articles) {
-  const wanted2 = [...new Set(articles.map((a) => a.trim()).filter(Boolean))];
+async function erpPrices(cfg, refs) {
+  const asked = [...new Set(refs.map((a) => a.trim()).filter(Boolean))];
   const items = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(
+    asked.filter((r) => GUID_RE.test(r)),
+    15
+  )) {
+    const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+      $filter: part2.map((k) => `Ref_Key eq guid'${k}'`).join(" or "),
+      $select: ITEM_SELECT,
+      $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
+    });
+    for (const r of rows) {
+      const ref = part2.find((k) => k.toLowerCase() === r.Ref_Key.toLowerCase());
+      if (ref && !r.IsFolder && !r.DeletionMark) items.set(ref, toItem(r));
+    }
+  }
+  const wanted2 = asked.filter((r) => !GUID_RE.test(r));
+  const shared = /* @__PURE__ */ new Map();
   for (const part2 of chunks(wanted2, 15)) {
     const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
       $filter: part2.map((a) => `\u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(a)}`).join(" or "),
       $select: ITEM_SELECT,
       $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
     });
-    for (const r of rows)
-      if (!r.IsFolder && !r.DeletionMark && r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B && !items.has(r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B.trim()))
-        items.set(r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B.trim(), toItem(r));
+    for (const r of rows) {
+      const article = r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B?.trim();
+      if (r.IsFolder || r.DeletionMark || !article) continue;
+      if (items.has(article)) shared.set(article, items.get(article));
+      else items.set(article, toItem(r));
+    }
   }
+  for (const article of shared.keys()) items.delete(article);
   const byKey = await pricesOf(cfg, [...items.values()]);
   const out = {};
+  for (const [article, { name, unit }] of shared)
+    out[article] = { name, unit, price: null, currency: null, stock: null, ambiguous: true };
   for (const [article, item] of items) out[article] = byKey.get(item.key);
   return out;
 }
@@ -63837,7 +64037,7 @@ async function handleErp(req, deps) {
       if (q.trim().length < 2) return json(400, { error: { code: "invalid_request" } });
       const b = body;
       const group = b.group === "material" || b.group === "hardware" ? b.group : void 0;
-      const sub = b.sub === "hinge" || b.sub === "slide" ? b.sub : void 0;
+      const sub = SEARCH_SUBS.find((s) => s === b.sub);
       const groups = {};
       if (b.groups && typeof b.groups === "object") {
         for (const [k, g] of Object.entries(b.groups).slice(0, 300))
@@ -63890,20 +64090,13 @@ async function handleErp(req, deps) {
       const skip = Number.isInteger(b.skip) && b.skip >= 0 ? b.skip : 0;
       const kind = typeof b.kind === "string" ? b.kind : "";
       const page = await erpItemsOfKind(deps.erp, kind, Math.min(skip, 1e5));
-      if (seesMoney(user)) return json(200, page);
-      return json(200, {
-        ...page,
-        items: page.items.map((i) => ({ ...i, price: null, currency: null }))
-      });
+      return json(200, page);
     }
     if (body.action === "prices") {
       const articles = Array.isArray(body.articles) ? body.articles.filter((a) => typeof a === "string" && a.length <= 40) : null;
       if (!articles || articles.length > 300)
         return json(400, { error: { code: "invalid_request" } });
       const prices = await erpPrices(deps.erp, articles);
-      if (!seesMoney(user))
-        for (const k of Object.keys(prices))
-          prices[k] = { ...prices[k], price: null, currency: null };
       return json(200, { prices });
     }
     return json(400, { error: { code: "invalid_request" } });
@@ -63913,78 +64106,11 @@ async function handleErp(req, deps) {
   }
 }
 
-// src/manager/model.ts
-var EDGE_BAND_KEY = "edge_band";
-var SHEET_AREAS = [
-  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
-  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
-  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
-  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
-  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
-  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
-];
-function sheetFromName(name) {
-  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
-  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
-  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
-  if (size && size.every((v) => v >= 500 && v <= 4e3))
-    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
-  for (const [re, sheet] of SHEET_AREAS)
-    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
-  return null;
-}
-var defaultSheet = (id) => {
-  const m = getMaterial(allMaterials, id);
-  return m && m.kind === "ldsp" && !m.code ? { lengthMm: 2750, widthMm: 1830 } : { lengthMm: 2800, widthMm: 2070 };
-};
-
-// src/manager/erpApply.ts
-var SOM = /сум|sum|so'?m|uzs/i;
-var USD = /usd|доллар|dollar|\$/i;
-var PER_M2 = /м2|м²|m2|m²|кв/i;
-function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
-  const out = { list, updated: [], notFound: [], noPrice: [], currency: [] };
-  let next = { ...list, hardware: { ...list.hardware } };
-  for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
-    if (!article) continue;
-    const p = prices[article];
-    if (!p) {
-      out.notFound.push(id);
-      continue;
-    }
-    if (p.price === null || p.price <= 0) {
-      out.noPrice.push(id);
-      continue;
-    }
-    let som = null;
-    if (p.currency && SOM.test(p.currency)) som = p.price;
-    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
-    if (som === null) {
-      out.currency.push(id);
-      continue;
-    }
-    som = Math.round(som);
-    if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
-    else if (hardwareIds.has(id)) next.hardware[id] = som;
-    else {
-      const sheet = {
-        ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
-        ...sheetFromName(p.name)
-      };
-      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
-      next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
-    }
-    out.updated.push(id);
-  }
-  out.list = next;
-  return out;
-}
-
 // server/erpRefresh.ts
 async function refreshErpPrices(deps) {
   const first = await deps.store.loadVersioned();
   if (!first.value) return { status: "nothing_to_do", reason: "no_list" };
-  const articles = [...new Set(Object.values(first.value.list.erpCodes ?? {}).filter(Boolean))];
+  const articles = erpRefs(first.value.list);
   if (articles.length === 0) return { status: "nothing_to_do", reason: "nothing_linked" };
   const at = tashkentMinute(deps.now());
   let prices;
@@ -64023,7 +64149,9 @@ async function applyAndSave(deps, saved, version, prices, at) {
     updated: applied.updated.length,
     notFound: applied.notFound,
     noPrice: applied.noPrice,
-    currency: applied.currency
+    currency: applied.currency,
+    ...applied.ambiguous.length > 0 ? { ambiguous: applied.ambiguous } : {},
+    ...applied.held.length > 0 ? { held: applied.held } : {}
   };
   const pricesOf2 = (l) => JSON.stringify({ ...l, erpSync: void 0, priceListVersion: void 0 });
   const changed = pricesOf2(applied.list) !== pricesOf2(saved.list);

@@ -1,8 +1,9 @@
 /**
  * Vercel Function entry: POST /api/erp (D-30: Dafna's 1C for the manager page; env
- * EMAN_1C_TOKEN; D-38: staff signed in). GET /api/erp = the daily 1C price refresh (Vercel Cron,
- * vercel.json, 01:00 UTC = 06:00 Tashkent; the CRON_SECRET bearer). Bundled by
- * scripts/build-api.mjs into api/erp.js.
+ * EMAN_1C_TOKEN; D-38: staff signed in). GET /api/erp = the 1C price refresh, twice a day
+ * (Vercel Cron, vercel.json: 01:00 and 08:00 UTC = 06:00 and 13:00 Tashkent; the CRON_SECRET
+ * bearer). The Hobby plan allows one run a day per entry, so each time has its own entry, and
+ * starts it at any minute of that hour. Bundled by scripts/build-api.mjs into api/erp.js.
  */
 import { bearerMatches } from '../bearer';
 import { blobPutter, blobTokenFrom } from '../blob';

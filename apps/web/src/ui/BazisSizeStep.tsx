@@ -255,7 +255,7 @@ function SizePriceLine({ mode, config }: { mode: Mode; config: Configurator }) {
         <>
           {' · '}
           <strong>
-            {money(price.total)} {t('price.currency')}
+            {price.total === null ? t('price.ask') : `${money(price.total)} ${t('price.currency')}`}
           </strong>
         </>
       )}

@@ -62328,17 +62328,57 @@ var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
 var DEFAULT_KERF_MM = 4;
 var DEFAULT_TRIM_MM = 10;
 var r3 = (v) => Math.round(v * 1e3) / 1e3;
+var area2 = (p) => p.lengthMm * p.widthMm;
+var FIRST = { size: area2, fit: "area", cut: "short" };
+var OTHERS = [
+  (p) => Math.max(p.lengthMm, p.widthMm),
+  (p) => Math.min(p.lengthMm, p.widthMm),
+  (p) => p.lengthMm * 1e4 + p.widthMm,
+  (p) => p.widthMm * 1e4 + p.lengthMm,
+  (p) => p.lengthMm + p.widthMm,
+  area2
+].flatMap(
+  (size) => ["area", "side"].flatMap(
+    (fit) => ["short", "long", "along", "across"].map((cut) => ({ size, fit, cut }))
+  )
+);
+var MIXED = 160;
+function mixed(n3) {
+  const way = OTHERS[n3 * 7 % OTHERS.length];
+  let seed = 7919 * (n3 + 1);
+  return {
+    ...way,
+    // nestOnce asks once per part, in the parts' order
+    size: (p) => {
+      seed = seed * 16807 % 2147483647;
+      return way.size(p) * (0.7 + 0.6 * seed / 2147483647);
+    }
+  };
+}
 function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  let best = nestOnce(parts, sheet, kerfMm, trimMm, FIRST);
+  const usable = (sheet.lengthMm - 2 * trimMm) * (sheet.widthMm - 2 * trimMm) / 1e6;
+  const least = Math.ceil(best.partsAreaM2 / usable - 1e-3);
+  const tries = OTHERS.length + (parts.length <= 80 ? MIXED : 0);
+  for (let n3 = 0; n3 < tries && best.sheets.length > Math.max(1, least); n3++) {
+    const way = OTHERS[n3] ?? mixed(n3 - OTHERS.length);
+    const r = nestOnce(parts, sheet, kerfMm, trimMm, way);
+    if (r.sheets.length < best.sheets.length) best = r;
+  }
+  return best;
+}
+function nestOnce(parts, sheet, kerfMm, trimMm, way) {
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
   const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge = [];
+  const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts.filter((p) => {
     const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
     if (!ok) tooLarge.push(p.id);
     return ok;
   }).sort(
-    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+    (a, b) => size.get(b) - size.get(a) || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
   );
   const sheets = [];
   for (const p of todo) {
@@ -62351,7 +62391,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
         const fr2 = free[f2];
         for (const [l2, w2, turned2] of ways) {
           if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
-          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          const side = Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm);
+          const score = way.fit === "side" ? side : fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + side / 1e6;
           if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
         }
       }
@@ -62369,7 +62410,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
     const cw = w + kerfMm;
     const right = fr.w - cl;
     const top = fr.h - cw;
-    const pieces = right < top ? [
+    const along = way.cut === "short" ? right < top : way.cut === "long" ? right >= top : way.cut === "along";
+    const pieces = along ? [
       { x: fr.x + cl, y: fr.y, w: right, h: cw },
       { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
     ] : [
@@ -73058,10 +73100,10 @@ var modest_combined_v5_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/modest-desk.v5.json
-var modest_desk_v5_default = {
+// ../../packages/engine/templates/bazis/modest-desk.v6.json
+var modest_desk_v6_default = {
   templateId: "modest-desk",
-  templateVersion: "5.0.0",
+  templateVersion: "6.0.0",
   productType: "desk",
   generator: "bazis-param-v4",
   units: "mm",
@@ -73135,7 +73177,7 @@ var modest_desk_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there. 6.0.0 (founder 2026-12-23): one Kashemir board for every model, #5981 BS (this one was drawn in UFA #01901, which is no longer bought); nothing else changed.`
     }
   ],
   bazis: {
@@ -73159,7 +73201,7 @@ var modest_desk_v5_default = {
             lengthMm: 800,
             widthMm: 600,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 742, 300],
             rotation: [0, 0, 0],
             edges: {
@@ -73190,7 +73232,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 550,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [33, 369.5, 300],
             rotation: [0, 0, 90],
             edges: {
@@ -73221,7 +73263,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 550,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [767, 369.5, 300],
             rotation: [0, 0, 90],
             edges: {
@@ -73252,7 +73294,7 @@ var modest_desk_v5_default = {
             lengthMm: 718,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 559, 232],
             rotation: [90, 0, 0],
             edges: {
@@ -73791,7 +73833,7 @@ var modest_desk_v5_default = {
             lengthMm: 800,
             widthMm: 465,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 742, 232.5],
             rotation: [0, 0, 0],
             edges: {
@@ -73822,7 +73864,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [33, 369.5, 232.5],
             rotation: [0, 0, 90],
             edges: {
@@ -73853,7 +73895,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [767, 369.5, 232.5],
             rotation: [0, 0, 90],
             edges: {
@@ -73884,7 +73926,7 @@ var modest_desk_v5_default = {
             lengthMm: 718,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 559, 117],
             rotation: [90, 0, 0],
             edges: {
@@ -75230,10 +75272,10 @@ var modest_office_v5_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/modest-pedestal-2.v5.json
-var modest_pedestal_2_v5_default = {
+// ../../packages/engine/templates/bazis/modest-pedestal-2.v6.json
+var modest_pedestal_2_v6_default = {
   templateId: "modest-pedestal-2",
-  templateVersion: "5.0.0",
+  templateVersion: "6.0.0",
   productType: "pedestal",
   generator: "bazis-param-v4",
   units: "mm",
@@ -75307,7 +75349,7 @@ var modest_pedestal_2_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there. 6.0.0 (founder 2026-12-23): one Kashemir board for every model, #5981 BS (this one was drawn in UFA #01901, which is no longer bought); nothing else changed.`
     }
   ],
   bazis: {
@@ -75331,7 +75373,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 400,
             widthMm: 450,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 512, 225],
             rotation: [0, 0, 0],
             edges: {
@@ -75362,7 +75404,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 400,
             widthMm: 450,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 28, 225],
             rotation: [0, 0, 0],
             edges: {
@@ -75393,7 +75435,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 468,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [13, 270, 222.5],
             rotation: [0, 0, 90],
             edges: {
@@ -75424,7 +75466,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 468,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [387, 270, 222.5],
             rotation: [0, 0, 90],
             edges: {
@@ -75455,7 +75497,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 358,
             widthMm: 468,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 270, 24],
             rotation: [90, 0, 0],
             edges: {
@@ -75486,7 +75528,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 358,
             widthMm: 398,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 208.5, 231],
             rotation: [0, 0, 0],
             edges: {
@@ -75517,7 +75559,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 387,
             widthMm: 304,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [199.5, 190, 438],
             rotation: [90, 0, 0],
             edges: {
@@ -75551,7 +75593,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 387,
             widthMm: 155,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [199.5, 423.5, 438],
             rotation: [90, 0, 0],
             edges: {
@@ -75582,7 +75624,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 120,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [42, 432, 255],
             rotation: [0, 0, 90],
             edges: {
@@ -75613,7 +75655,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 120,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [358, 432, 255],
             rotation: [0, 0, 90],
             edges: {
@@ -75644,7 +75686,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 300,
             widthMm: 105,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 439.5, 88],
             rotation: [90, 0, 0],
             edges: {
@@ -78617,11 +78659,11 @@ var modest_workdesk_2_v5_default = {
 
 // ../../packages/engine/src/families.ts
 var FAMILY_MODELS = [
-  modest_desk_v5_default,
+  modest_desk_v6_default,
   modest_workdesk_1_v5_default,
   modest_workdesk_2_v5_default,
   modest_pedestal_3_v5_default,
-  modest_pedestal_2_v5_default,
+  modest_pedestal_2_v6_default,
   modest_wardrobe_v5_default,
   modest_office_v5_default,
   modest_office_open_v5_default,
@@ -79100,8 +79142,6 @@ var ru = {
   "hw.lift.title": "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C",
   "hw.lift.name": "\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043A\u0430\u0440\u043A\u0430\u0441, 2 \u043E\u043F\u043E\u0440\u044B",
   "hw.lift.range": "\u0412\u044B\u0441\u043E\u0442\u0430 {min}\u2013{max} \u0441\u043C",
-  "hw.lift.down": "\u0421\u0438\u0434\u044F \xB7 {height} \u0441\u043C",
-  "hw.lift.up": "\u0421\u0442\u043E\u044F \xB7 {height} \u0441\u043C",
   "hw.legend.lift": "\u041C\u043E\u0442\u043E\u0440, \u0432\u0438\u043D\u0442 \u0438 \u0431\u043B\u043E\u043A \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F",
   "summary.lift": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u0442\u0441\u044F",
   "hw.bazis.hinge": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
@@ -79159,6 +79199,8 @@ var ru = {
   "price.markup": "\u041F\u0440\u0438\u0431\u044B\u043B\u044C",
   "price.assembly": "\u0421\u0431\u043E\u0440\u043A\u0430",
   "price.missing": "\u041D\u0435\u0442 \u0446\u0435\u043D\u044B",
+  // ADR-045: a part has no price yet
+  "price.ask": "\u0426\u0435\u043D\u0443 \u0441\u043E\u043E\u0431\u0449\u0438\u0442 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440",
   // D-8: office pedestal + desk
   "c.heightSit": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0438\u0434\u044F",
   "c.heightStand": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0442\u043E\u044F",
@@ -79481,11 +79523,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -79664,8 +79707,6 @@ var uz = {
   "hw.lift.title": "Ko'tarish mexanizmi",
   "hw.lift.name": "Elektr karkas, 2 oyoqli",
   "hw.lift.range": "Balandligi {min}\u2013{max} sm",
-  "hw.lift.down": "O'tirib \xB7 {height} sm",
-  "hw.lift.up": "Tik turib \xB7 {height} sm",
   "hw.legend.lift": "Motor, vint va boshqaruv bloki",
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
@@ -79724,6 +79765,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -79874,10 +79917,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -80950,6 +80993,23 @@ var versionOf = (x) => createHash3("sha256").update(JSON.stringify(x) ?? "null")
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
+
+// server/staffAuth.ts
+import { createHash as createHash4, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+
+// server/prices.ts
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/sheets.ts
 import { createSign } from "node:crypto";
@@ -82101,23 +82161,6 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
-
-// server/staffAuth.ts
-import { createHash as createHash4, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-
-// server/prices.ts
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/telegram.ts
 var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

@@ -1,11 +1,11 @@
 import {
   EMPTY_EXTENSION,
   applyCatalogExtension,
-  type CatalogExtension,
   type ErpSync,
+  type HeldPrice,
   type PriceList,
 } from '@dafna/engine';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   ROLE_LABEL,
   authError,
@@ -47,11 +47,20 @@ import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
 import { StatsSection } from './StatsSection';
 import { ChangePasswordForm, ForgotForm, ResetForm } from './PasswordForms';
-import { ERP_ERRORS, ErpContext, applyErpPrices, erpApi } from './erp';
+import { PriceAlerts, priceName } from './PriceAlerts';
+import { ERP_ERRORS, ErpContext, acceptHeld, applyErpPrices, erpApi, erpRefs } from './erp';
 import { ErpCatalogSection } from './ErpCatalogSection';
-import { managerLoad, managerSave, managerUploadTexture, type ManagerOutcome } from './managerApi';
+import {
+  managerLoad,
+  managerSave,
+  managerUploadTexture,
+  type ManagerOutcome,
+  type ManagerState,
+} from './managerApi';
 import { ERRORS, fieldText, toServiceModel, type CatalogDraft } from './model';
 import { MoneyContext } from './money';
+import { draftOf, mergeWork, type Work } from './sharedEdit';
+import { useFresh } from './useFresh';
 
 export type { CatalogDraft } from './model';
 
@@ -142,6 +151,25 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('');
 
+/** ADR-030 update: what both people changed, by name ("boardSheets.x_m1.price" -> the board) */
+function clashText(paths: string[]): string {
+  const LABELS: Record<string, string> = {
+    services: 'xizmatlar',
+    markupPct: 'foyda foizi',
+    edgePerM: 'kromka narxi',
+    collections: 'kolleksiya',
+    materials: 'material',
+    textures: 'rasm',
+  };
+  const names = paths.map((p) => {
+    const [part = '', id] = p.replace(/^(list|draft)\./, '').split('.');
+    if (['boardSheets', 'hardware', 'erpCodes', 'erpKeys'].includes(part) && id)
+      return priceName(id);
+    return part === 'collections' && id ? `${LABELS[part]} ${id}` : (LABELS[part] ?? 'sozlama');
+  });
+  return `Boshqa xodim ham xuddi shu joyni o'zgartirgan: ${[...new Set(names)].join(', ')}. Hozir sizniki turibdi, hali saqlanmadi. Tekshirib, «Saqlash»ni yana bosing`;
+}
+
 const errorText = (o: Extract<ManagerOutcome, { ok: false }>) =>
   (ERRORS[o.code] ?? ERRORS.network!) + fieldText(o.field);
 
@@ -198,28 +226,40 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   const [list, setList] = useState<PriceList | null>(null);
   const [draft, setDraftState] = useState<CatalogDraft>(EMPTY_EXTENSION);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
-  /** ADR-030: the version of "Narxlar" the page's list started from */
-  const [version, setVersion] = useState<string | undefined>(undefined);
+  /** ADR-030: what is stored, as this page last saw it: its edits started from here */
+  const base = useRef<(Work & { version?: string }) | null>(null);
+  /** ADR-030 update: a colleague's change reached this page / waits for my "Saqlash" */
+  const [sharedNote, setSharedNote] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [section, setSection] = useState<Section>('home');
   /** D-47: an order to open in "Buyurtmalar" (a "Bosh sahifa" row) */
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   /** D-30: the last "1C narxlarini olish" result */
+  /** ADR-045: the jumped prices of the last "1C narxlarini olish" (null: the daily refresh's) */
+  const [pulledHeld, setPulledHeld] = useState<HeldPrice[] | null>(null);
   const [erpNote, setErpNote] = useState<string | null>(null);
   // one client while the kind groups stay the same (effects depend on it)
   const kindGroups = list?.erpKindGroups;
   const erp = useMemo(() => erpApi(fetchImpl, kindGroups), [fetchImpl, kindGroups]);
 
-  /** the stored catalog becomes the engine's (labels, preview) and the editable draft */
-  const takeCatalog = (c: CatalogExtension) => {
-    applyCatalogExtension(c);
-    setDraftState({
-      materials: c.materials,
-      hardware: c.hardware,
-      textures: c.textures ?? {},
-      collections: c.collections ?? {},
-    });
+  /** the stored catalog becomes the engine's (labels, preview); the page's edits start here */
+  const setBase = (s: ManagerState): Work => {
+    if (s.catalog) applyCatalogExtension(s.catalog);
+    const work = {
+      list: toServiceModel(s.list),
+      draft: s.catalog ? draftOf(s.catalog) : (base.current?.draft ?? draftOf(EMPTY_EXTENSION)),
+    };
+    base.current = { ...work, version: s.version };
+    setUpdatedAt(s.updatedAt);
+    return work;
+  };
+  /** shows what is stored, with nothing of mine on top */
+  const takeState = (s: ManagerState) => {
+    const work = setBase(s);
+    setList(work.list);
+    setDraftState(work.draft);
+    setDirty(false);
   };
 
   /** the price list and catalog of a signed-in staff member */
@@ -233,10 +273,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     }
     const r = await managerLoad(fetchImpl);
     if (!r.ok) return setError(errorText(r));
-    takeCatalog(r.catalog ?? EMPTY_EXTENSION);
-    setList(toServiceModel(r.list));
-    setUpdatedAt(r.updatedAt);
-    setVersion(r.version);
+    takeState(r);
     setUser(who);
   };
 
@@ -286,25 +323,62 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     if (!list) return;
     setBusy(true);
     setError(null);
-    const r = await managerSave(list, draft, version, fetchImpl);
-    setBusy(false);
-    if (!r.ok) {
-      // ADR-030: the edits stay on the page; a second "Saqlash" knowingly writes over the change
-      if (r.code === 'conflict') setVersion(r.version);
-      return setError(errorText(r));
+    setSharedNote(null);
+    let mine: Work = { list, draft };
+    let r = await managerSave(mine.list, mine.draft, base.current?.version, fetchImpl);
+    // ADR-030 update: someone saved first - both people's changes are put together and saved.
+    // Only when both changed the same value does the person decide (mine stays on the page)
+    for (let i = 0; i < 3 && !r.ok && r.code === 'conflict' && r.current && base.current; i++) {
+      const before = base.current;
+      const { clashes, ...merged } = mergeWork(before, mine, setBase(r.current));
+      mine = merged;
+      setList(mine.list);
+      setDraftState(mine.draft);
+      if (clashes.length > 0) {
+        setBusy(false);
+        return setError(clashText(clashes));
+      }
+      r = await managerSave(mine.list, mine.draft, base.current.version, fetchImpl);
+      if (r.ok)
+        setSharedNote("Boshqa xodim saqlagan o'zgarishlar ham shu yerda, ikkalasi saqlandi");
     }
-    if (r.catalog) takeCatalog(r.catalog);
-    setList(toServiceModel(r.list));
-    setUpdatedAt(r.updatedAt);
-    setVersion(r.version);
-    setDirty(false);
+    setBusy(false);
+    if (!r.ok) return setError(errorText(r));
+    takeState(r);
     setJustSaved(true);
+  };
+
+  /** ADR-030 update: what a colleague (or the 1C refresh) saved comes to this page by itself */
+  const now = useRef({ dirty, busy });
+  now.current = { dirty, busy };
+  useFresh(user !== null && list !== null, () => {
+    const seen = base.current?.version;
+    if (seen === undefined || now.current.busy) return;
+    void managerLoad(fetchImpl).then((r) => {
+      // a failed quiet check changes nothing; a save made meanwhile is newer than this answer
+      if (!r.ok || r.version === seen || base.current?.version !== seen || now.current.busy) return;
+      if (now.current.dirty)
+        return setSharedNote(
+          "Boshqa xodim yoki 1C yangi o'zgarish saqladi. «Saqlash»ni bossangiz, ikkalasi birlashadi",
+        );
+      takeState(r);
+      setPulledHeld(null);
+      setJustSaved(false);
+      setSharedNote("Boshqa xodim yoki 1C saqlagan yangi o'zgarishlar ko'rsatildi");
+    });
+  });
+
+  /** ADR-045: the manager takes 1C prices that jumped into the fields (saved with "Saqlash") */
+  const takeHeld = (h: HeldPrice[]) => {
+    if (!list) return;
+    edit(acceptHeld(list, h));
+    setPulledHeld((p) => p && p.filter((x) => !h.some((y) => y.id === x.id)));
   };
 
   /** D-30: the current 1C price of every linked item into the fields (saved with "Saqlash") */
   const pullErp = async () => {
     if (!list) return;
-    const articles = Object.values(list.erpCodes ?? {}).filter(Boolean);
+    const articles = erpRefs(list);
     if (articles.length === 0)
       return setErpNote(
         "Hali hech narsa 1C ga bog'lanmagan: «1C kodi» yonidagi «1C» tugmasi bilan toping",
@@ -315,12 +389,18 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     setBusy(false);
     if (!r.ok) return setErpNote(ERP_ERRORS[r.code] ?? ERP_ERRORS.network!);
     const a = applyErpPrices(list, r.value);
+    setPulledHeld(a.held);
     if (a.updated.length > 0) edit(a.list);
     const parts = [`1C dan ${a.updated.length} ta narx olindi`];
     if (a.notFound.length)
       parts.push(`${a.notFound.length} ta artikul 1C da topilmadi (${a.notFound.join(', ')})`);
     if (a.noPrice.length)
       parts.push(`${a.noPrice.length} tasining narxi yo'q (${a.noPrice.join(', ')})`);
+    if (a.ambiguous.length)
+      parts.push(
+        `${a.ambiguous.length} tasining artikuli 1C da bir nechta tovarda bor, «1C» tugmasi bilan aniq tovarni tanlang (${a.ambiguous.map(priceName).join(', ')})`,
+      );
+    if (a.held.length) parts.push(`${a.held.length} tasi keskin o'zgargan, tasdiq kutmoqda`);
     if (a.currency.length)
       parts.push(`${a.currency.length} tasining valyutasi so'm emas (${a.currency.join(', ')})`);
     setErpNote(`${parts.join('; ')}.${a.updated.length ? ' Tekshirib, «Saqlash»ni bosing.' : ''}`);
@@ -426,6 +506,8 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
           ...(s.notFound.length ? [`${s.notFound.length} ta artikul topilmadi`] : []),
           ...(s.noPrice.length ? [`${s.noPrice.length} tasining narxi yo'q`] : []),
           ...(s.currency.length ? [`${s.currency.length} tasi so'mda emas`] : []),
+          ...(s.ambiguous?.length ? [`${s.ambiguous.length} tasida aniq tovar tanlanmagan`] : []),
+          ...(s.held?.length ? [`${s.held.length} tasi tasdiq kutmoqda`] : []),
         ].join(' · ');
 
   const status = dirty
@@ -523,7 +605,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                       {erpSyncLine(list.erpSync)}
                     </p>
                   )}
-                  {!OWN_SAVE.includes(section) && seesMoney(user.role) && (
+                  {!OWN_SAVE.includes(section) && (
                     <Button
                       variant="secondary"
                       icon={<RefreshCw className="mgr-icon" aria-hidden />}
@@ -551,10 +633,22 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   {error}
                 </p>
               )}
+              {sharedNote && !OWN_SAVE.includes(section) && (
+                <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-shared-note">
+                  {sharedNote}
+                </p>
+              )}
               {erpNote && (
                 <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-erp-note">
                   {erpNote}
                 </p>
+              )}
+              {list && !OWN_SAVE.includes(section) && (
+                <PriceAlerts
+                  list={list}
+                  held={pulledHeld ?? list.erpSync?.held ?? []}
+                  onAccept={seesMoney(user.role) ? takeHeld : undefined}
+                />
               )}
               {section === 'home' && (
                 <HomeSection
@@ -597,7 +691,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 />
               )}
               {section === 'collections' && list && (
-                <CollectionsSection list={list} draft={draft} setDraft={setDraft} />
+                <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
               )}
               {section === 'services' && list && seesMoney(user.role) && (
                 <ServicesSection list={list} edit={edit} />

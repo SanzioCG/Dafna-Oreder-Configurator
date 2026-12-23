@@ -13,7 +13,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Mode } from '../mode';
 import { isCustomerBlocking } from './blocking';
-import { DEFAULT_MODEL, templateFor } from './models';
+import { DEFAULT_MODEL, startParams, templateFor } from './models';
 
 /** the default product (ADR-025 M-2: the configurator starts with a collection's wardrobe) */
 export const TEMPLATE = templateFor(DEFAULT_MODEL);
@@ -194,7 +194,7 @@ export function useConfigurator(mode: Mode = 'customer'): Configurator {
 
   const switchProduct = useCallback((product: string, initial?: Params) => {
     const next = templateFor(product);
-    const p = initial ?? defaultParams(next);
+    const p = initial ?? startParams(next);
     templateRef.current = next;
     paramsRef.current = p;
     lastValid.current = null;

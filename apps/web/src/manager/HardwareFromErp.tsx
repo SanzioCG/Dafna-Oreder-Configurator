@@ -52,9 +52,9 @@ export function HardwareFromErp({
       setBusy(false);
       return setError(ERP_ERRORS[r.code] ?? ERP_ERRORS.network!);
     }
-    const p = await api.prices(r.value.map((i) => i.article).filter(Boolean));
+    const p = await api.prices(r.value.map((i) => i.key));
     setBusy(false);
-    setRows(r.value.map((i) => ({ ...i, ...(p.ok ? p.value[i.article] : {}), name: i.name })));
+    setRows(r.value.map((i) => ({ ...i, ...(p.ok ? p.value[i.key] : {}), name: i.name })));
   };
 
   return (
@@ -257,6 +257,7 @@ function HardwareForm({
                 info: info.trim() || undefined,
                 note: `1C: ${row.name}`.slice(0, 200),
                 erpArticle: row.article,
+                erpKey: row.key,
                 erpPrice: price,
                 photoUrl,
               },

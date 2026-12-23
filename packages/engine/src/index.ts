@@ -106,6 +106,7 @@ export {
   computeBom,
   computePrice,
   hardwareV1,
+  hasOwnBoardPrice,
   hingeCount,
   hingesForDoor,
   doorWeightKg,
@@ -114,6 +115,7 @@ export {
   sheetSizeOf,
   type BomLine,
   type ErpSync,
+  type HeldPrice,
   type HardwareCatalog,
   type HardwareItem,
   type PriceList,
@@ -142,6 +144,7 @@ export {
   type SheetSize,
 } from './nesting.js';
 export {
+  DEMO_BOARD_TOTALS,
   priceOrder,
   type OrderItemInput,
   type OrderItemPrice,

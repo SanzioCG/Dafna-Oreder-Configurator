@@ -378,13 +378,13 @@ describe('D-19 manager price page', () => {
     );
     await login('aziz-pass-1');
     await openCatalog();
-    for (const id of ['ldsp_kashemir_5981_16', 'ldsp_kashemir_01901_16']) {
-      const row = screen.getByTestId(`mgr-material-row-${id}`);
-      expect(row.textContent).toContain('Kashemir');
-    }
-    expect(screen.getByTestId('mgr-material-row-ldsp_kashemir_01901_16').textContent).toContain(
-      'Кашемир 4.57 кв. УФА #01901',
+    expect(screen.getByTestId('mgr-material-row-ldsp_kashemir_5981_16').textContent).toContain(
+      'Кашемир',
     );
+    // user 2026-12-23: one Kashemir only; no boards of desks that are not sold yet
+    expect(screen.queryByTestId('mgr-material-row-ldsp_kashemir_01901_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-material-row-top_walnut_carini_19')).toBeNull();
+    expect(screen.getByTestId('mgr-material-row-egger_h3710_st12_16')).toBeTruthy();
     fireEvent.click(screen.getByTestId('mgr-material-row-ldsp_kashemir_5981_16'));
     const card = screen.getByTestId('mgr-material-card');
     expect(card.textContent).toContain('Oila modellari (Bazis)');
@@ -907,7 +907,7 @@ describe('D-54 roles: a manager gives applications to operators', () => {
     expect((screen.getByTestId('order-assignee') as HTMLSelectElement).value).toBe('dilnoza');
   });
 
-  it('ADR-031: an assistant has the catalogue and orders, no services, profit % or prices', async () => {
+  it('ADR-031: an assistant sees the parts with their prices (typing none), no services, profit % or order price', async () => {
     const api = fakeManagerApi();
     render(
       <ThemeProvider>
@@ -925,8 +925,8 @@ describe('D-54 roles: a manager gives applications to operators', () => {
     expect(tabs).not.toContain('mgr-tab-staff');
     fireEvent.click(screen.getByTestId('mgr-tab-materials'));
     await screen.findByTestId('mgr-edge-band');
-    expect(screen.queryByTestId('mgr-edge-price')).toBeNull();
-    expect(screen.queryByTestId('mgr-erp-pull')).toBeNull();
+    expect((screen.getByTestId('mgr-edge-price') as HTMLInputElement).readOnly).toBe(true);
+    expect(screen.getByTestId('mgr-erp-pull')).toBeTruthy();
     fireEvent.click(screen.getByTestId('mgr-tab-orders'));
     await screen.findByTestId('orders-row-DFN-251101-BBBB');
     expect(screen.queryByTestId('orders-price-DFN-251101-BBBB')).toBeNull();

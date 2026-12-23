@@ -12,11 +12,15 @@ export function ServicesSection({ list, edit }: { list: PriceList; edit: (l: Pri
   const set = (i: number, patch: Partial<PriceService>) =>
     edit({ ...list, services: services.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const add = () => {
-    let n = services.length + 1;
-    while (services.some((s) => s.id === `s_${n}`)) n++;
+    // not a running number: two people adding a service at once must not get the same id
+    let n = Date.now();
+    while (services.some((s) => s.id === `s_${n.toString(36)}`)) n++;
     edit({
       ...list,
-      services: [...services, { id: `s_${n}`, name: '', basis: 'm2', products: [], price: 0 }],
+      services: [
+        ...services,
+        { id: `s_${n.toString(36)}`, name: '', basis: 'm2', products: [], price: 0 },
+      ],
     });
   };
   return (

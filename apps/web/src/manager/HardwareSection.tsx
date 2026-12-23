@@ -1,7 +1,7 @@
 import { hardwareV1, type PriceList } from '@dafna/engine';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
-import { ErpCodeInput } from './erp';
+import { ErpCodeInput, linkErp } from './erp';
 import { HardwareFromErp } from './HardwareFromErp';
 import { shrinkImage } from './image';
 import { useMoney } from './money';
@@ -199,14 +199,14 @@ export function HardwareSection({
               <th>Birlik</th>
               <th>Yumshoq yopiladi</th>
               <th>1C kodi</th>
-              {showMoney && <th>Narxi, so&apos;m</th>}
+              <th>Narxi, so&apos;m</th>
               <th>Holati</th>
             </tr>
           </thead>
           {brands.map((b) => (
             <tbody key={b} data-testid={`mgr-hw-brand-${b}`}>
               <tr className="mgr-group-row">
-                <th colSpan={showMoney ? 8 : 6}>
+                <th colSpan={showMoney ? 8 : 7}>
                   {b} <small>({sorted.filter((h) => brandOf(h) === b).length} ta)</small>
                 </th>
               </tr>
@@ -239,9 +239,7 @@ export function HardwareSection({
                       <td>
                         <ErpCodeInput
                           value={list.erpCodes?.[h.id] ?? ''}
-                          onChange={(v) =>
-                            edit({ ...list, erpCodes: { ...list.erpCodes, [h.id]: v } })
-                          }
+                          onChange={(v, key) => edit(linkErp(list, h.id, v, key))}
                           label={`${name}: 1C kodi`}
                           testId={`mgr-erp-${h.id}`}
                           scope={{
@@ -251,24 +249,23 @@ export function HardwareSection({
                           }}
                         />
                       </td>
-                      {showMoney && (
-                        <td>
-                          <input
-                            type="number"
-                            min={0}
-                            value={price}
-                            onChange={(e) =>
-                              edit({
-                                ...list,
-                                hardware: { ...list.hardware, [h.id]: Number(e.target.value) },
-                              })
-                            }
-                            aria-label={`${name}: narxi`}
-                            data-testid={`mgr-hw-${h.id}`}
-                          />
-                          {price > 0 && <small className="mgr-sub">{money(price)}</small>}
-                        </td>
-                      )}
+                      <td>
+                        <input
+                          type="number"
+                          min={0}
+                          value={price}
+                          readOnly={!showMoney}
+                          onChange={(e) =>
+                            edit({
+                              ...list,
+                              hardware: { ...list.hardware, [h.id]: Number(e.target.value) },
+                            })
+                          }
+                          aria-label={`${name}: narxi`}
+                          data-testid={`mgr-hw-${h.id}`}
+                        />
+                        {price > 0 && <small className="mgr-sub">{money(price)}</small>}
+                      </td>
                       <td>
                         {added ? (
                           <span className="mgr-inline">

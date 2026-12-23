@@ -2385,3 +2385,30 @@
   border-color: var(--adm-danger);
   color: #fff;
 }
+/* ADR-045: prices that need the manager, on top of the catalogue pages */
+.mgr-alerts {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.mgr-alerts ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-alerts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* ADR-031 update: a price an assistant sees but does not type */
+.mgr-shell input[type='number'][readonly][readonly][readonly] {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}

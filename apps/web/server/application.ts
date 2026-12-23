@@ -92,13 +92,16 @@ export async function priceOfOrder(
   items: PricedItem[],
   prices: { get(): Promise<{ list: PriceList }> } | undefined,
   log: (event: string, detail?: Record<string, unknown>) => void,
-): Promise<{ lines: number[]; priceList: string } | null> {
+): Promise<{ lines: (number | null)[]; priceList: string } | null> {
   if (!prices || items.length === 0) return null;
   try {
     const { list } = await prices.get();
     const order = priceOrder(items, list);
     return {
-      lines: order.items.map((p, i) => p.total * items[i]!.quantity),
+      // ADR-045: a product without a sure price is saved without one, never with a wrong number
+      lines: order.items.map((p, i) =>
+        p.problems.length > 0 ? null : p.total * items[i]!.quantity,
+      ),
       priceList: order.priceListVersion,
     };
   } catch (e) {
