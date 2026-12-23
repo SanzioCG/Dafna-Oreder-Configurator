@@ -1,6 +1,6 @@
 import type { ErpSync, PriceList } from '@dafna/engine';
 import { TabConflict } from './conflict';
-import { applyErpPrices } from '../src/manager/erpApply';
+import { applyErpPrices, erpRefs } from '../src/manager/erpApply';
 import { erpPrices, type ErpConfig, type ErpPrice } from './erp1c';
 import { parsePriceList, tashkentMinute, type PriceStore } from './prices';
 
@@ -28,7 +28,7 @@ export type ErpRefreshReport =
 export async function refreshErpPrices(deps: ErpRefreshDeps): Promise<ErpRefreshReport> {
   const first = await deps.store.loadVersioned();
   if (!first.value) return { status: 'nothing_to_do', reason: 'no_list' };
-  const articles = [...new Set(Object.values(first.value.list.erpCodes ?? {}).filter(Boolean))];
+  const articles = erpRefs(first.value.list);
   if (articles.length === 0) return { status: 'nothing_to_do', reason: 'nothing_linked' };
   const at = tashkentMinute(deps.now());
   let prices: Record<string, ErpPrice> | null;
@@ -79,6 +79,7 @@ async function applyAndSave(
     notFound: applied.notFound,
     noPrice: applied.noPrice,
     currency: applied.currency,
+    ...(applied.ambiguous.length > 0 ? { ambiguous: applied.ambiguous } : {}),
     ...(applied.held.length > 0 ? { held: applied.held } : {}),
   };
   // the prices only: the report and the version change on every run

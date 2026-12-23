@@ -104,6 +104,11 @@ export interface PriceList {
   /** D-20: our material / hardware id -> its ERP article (the ERP price sync matches on it) */
   erpCodes?: Record<string, string>;
   /**
+   * ADR-045: our id -> the key (Ref_Key) of the exact 1C item it is linked to. 1C repeats an article
+   * (5981 BS is seven boards of different size and price), so the article alone cannot name one
+   */
+  erpKeys?: Record<string, string>;
+  /**
    * D-32: the manager's group of each top 1C item kind (its key): material / hardware / other;
    * a kind not listed takes the default group of its name (apps/web/server/erp1c.ts)
    */
@@ -144,6 +149,8 @@ export interface ErpSync {
   notFound: string[];
   noPrice: string[];
   currency: string[];
+  /** ADR-045: ids linked by an article several 1C items share: the manager picks the item */
+  ambiguous?: string[];
   /** ADR-045: prices too far from ours to be taken by themselves; the manager accepts them */
   held?: HeldPrice[];
   /** 1C did not answer: nothing changed */

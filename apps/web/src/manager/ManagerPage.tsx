@@ -48,8 +48,8 @@ import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
 import { StatsSection } from './StatsSection';
 import { ChangePasswordForm, ForgotForm, ResetForm } from './PasswordForms';
-import { PriceAlerts } from './PriceAlerts';
-import { ERP_ERRORS, ErpContext, acceptHeld, applyErpPrices, erpApi } from './erp';
+import { PriceAlerts, priceName } from './PriceAlerts';
+import { ERP_ERRORS, ErpContext, acceptHeld, applyErpPrices, erpApi, erpRefs } from './erp';
 import { ErpCatalogSection } from './ErpCatalogSection';
 import { managerLoad, managerSave, managerUploadTexture, type ManagerOutcome } from './managerApi';
 import { ERRORS, fieldText, toServiceModel, type CatalogDraft } from './model';
@@ -315,7 +315,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   /** D-30: the current 1C price of every linked item into the fields (saved with "Saqlash") */
   const pullErp = async () => {
     if (!list) return;
-    const articles = Object.values(list.erpCodes ?? {}).filter(Boolean);
+    const articles = erpRefs(list);
     if (articles.length === 0)
       return setErpNote(
         "Hali hech narsa 1C ga bog'lanmagan: «1C kodi» yonidagi «1C» tugmasi bilan toping",
@@ -333,6 +333,10 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
       parts.push(`${a.notFound.length} ta artikul 1C da topilmadi (${a.notFound.join(', ')})`);
     if (a.noPrice.length)
       parts.push(`${a.noPrice.length} tasining narxi yo'q (${a.noPrice.join(', ')})`);
+    if (a.ambiguous.length)
+      parts.push(
+        `${a.ambiguous.length} tasining artikuli 1C da bir nechta tovarda bor, «1C» tugmasi bilan aniq tovarni tanlang (${a.ambiguous.map(priceName).join(', ')})`,
+      );
     if (a.held.length) parts.push(`${a.held.length} tasi keskin o'zgargan, tasdiq kutmoqda`);
     if (a.currency.length)
       parts.push(`${a.currency.length} tasining valyutasi so'm emas (${a.currency.join(', ')})`);
@@ -439,6 +443,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
           ...(s.notFound.length ? [`${s.notFound.length} ta artikul topilmadi`] : []),
           ...(s.noPrice.length ? [`${s.noPrice.length} tasining narxi yo'q`] : []),
           ...(s.currency.length ? [`${s.currency.length} tasi so'mda emas`] : []),
+          ...(s.ambiguous?.length ? [`${s.ambiguous.length} tasida aniq tovar tanlanmagan`] : []),
           ...(s.held?.length ? [`${s.held.length} tasi tasdiq kutmoqda`] : []),
         ].join(' · ');
 

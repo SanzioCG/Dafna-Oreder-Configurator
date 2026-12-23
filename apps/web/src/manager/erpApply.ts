@@ -11,6 +11,29 @@ export interface ErpPrice {
   price: number | null;
   currency: string | null;
   stock: number | null;
+  /** ADR-045: several 1C items share the article asked for: no price until one is picked */
+  ambiguous?: boolean;
+}
+
+/** ADR-045: what 1C is asked for an item of ours: the exact 1C item, else its article */
+export const erpRef = (list: PriceList, id: string): string =>
+  (list.erpCodes?.[id] && list.erpKeys?.[id]) || list.erpCodes?.[id] || '';
+
+/** the distinct 1C items / articles the list is linked to */
+export const erpRefs = (list: PriceList): string[] => [
+  ...new Set(
+    Object.keys(list.erpCodes ?? {})
+      .map((id) => erpRef(list, id))
+      .filter(Boolean),
+  ),
+];
+
+/** links our item to a 1C article; an article typed by hand carries no key */
+export function linkErp(list: PriceList, id: string, article: string, key?: string): PriceList {
+  const erpKeys = { ...list.erpKeys };
+  if (key && article) erpKeys[id] = key;
+  else delete erpKeys[id];
+  return { ...list, erpCodes: { ...list.erpCodes, [id]: article }, erpKeys };
 }
 
 const SOM = /сум|sum|so'?m|uzs/i;
@@ -62,6 +85,8 @@ export interface ErpApplyResult {
   noPrice: string[];
   /** a currency the page cannot turn into so'm (USD without a rate, unknown) */
   currency: string[];
+  /** ADR-045: the article names several 1C items: nothing is taken */
+  ambiguous: string[];
   /** ADR-045: too far from our price, or a pack's price: ours stays until the manager accepts */
   held: HeldPrice[];
 }
@@ -83,14 +108,19 @@ export function applyErpPrices(
     notFound: [],
     noPrice: [],
     currency: [],
+    ambiguous: [],
     held: [],
   };
   let next: PriceList = { ...list, hardware: { ...list.hardware } };
   for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
     if (!article) continue;
-    const p = prices[article];
+    const p = prices[erpRef(list, id)];
     if (!p) {
       out.notFound.push(id);
+      continue;
+    }
+    if (p.ambiguous) {
+      out.ambiguous.push(id);
       continue;
     }
     if (p.price === null || p.price <= 0) {

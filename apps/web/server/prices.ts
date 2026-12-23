@@ -12,6 +12,7 @@ import {
   type PriceService,
   type SheetPrice,
 } from '@dafna/engine';
+import { linkErp } from '../src/manager/erpApply';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
@@ -362,6 +363,16 @@ export function parsePriceList(
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  // ADR-045: the exact 1C item of a link (never without its article)
+  const erpKeys: Record<string, string> = {};
+  if (v.erpKeys !== undefined) {
+    if (typeof v.erpKeys !== 'object' || v.erpKeys === null) return { ok: false, field: 'erpKeys' };
+    for (const [id, key] of Object.entries(v.erpKeys)) {
+      if (typeof key !== 'string' || !/^[0-9a-f-]{36}$/i.test(key))
+        return { ok: false, field: `erpKeys.${id}` };
+      if (erpCodes[id]) erpKeys[id] = key;
+    }
+  }
   // D-32: the manager's group of each top 1C kind
   const erpKindGroups: Record<string, 'material' | 'hardware' | 'other'> = {};
   if (v.erpKindGroups !== undefined) {
@@ -399,6 +410,7 @@ export function parsePriceList(
       assembly,
       services,
       erpCodes,
+      erpKeys,
       erpKindGroups,
       edgePerM: Math.round(v.edgePerM as number),
       laborPerM2: Math.round(v.laborPerM2 as number),
@@ -430,6 +442,7 @@ function parseErpSync(raw: unknown): ErpSync | undefined {
     notFound: ids(x.notFound),
     noPrice: ids(x.noPrice),
     currency: ids(x.currency),
+    ...(ids(x.ambiguous).length > 0 ? { ambiguous: ids(x.ambiguous) } : {}),
     ...(x.failed === true ? { failed: true } : {}),
     ...(held.length > 0 ? { held } : {}),
   };
@@ -522,10 +535,18 @@ export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
     const was = boardSheets[id];
     if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
   }
+  // a link sent replaces the stored one whole: its article and its key (or none)
+  const erpKeys = { ...stored.erpKeys };
+  for (const id of Object.keys(sent.erpCodes ?? {})) {
+    const key = sent.erpKeys?.[id];
+    if (key) erpKeys[id] = key;
+    else delete erpKeys[id];
+  }
   return {
     ...stored,
     ...(stored.boardSheets || sent.boardSheets ? { boardSheets } : {}),
     erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    erpKeys,
     ...(sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}),
   };
 }
@@ -646,7 +667,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   }
   // D-31: an item just taken from 1C keeps its 1C article and price under its new id
   for (const l of links) {
-    parsed.list.erpCodes = { ...parsed.list.erpCodes, [l.id]: l.article };
+    parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
     if (l.price === undefined) continue;
     if (l.kind === 'hardware') parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)

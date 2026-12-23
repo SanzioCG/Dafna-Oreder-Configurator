@@ -2,7 +2,7 @@
 import { priceListDemo, type PriceList } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { refreshErpPrices } from './erpRefresh';
-import { acceptHeld, applyErpPrices } from '../src/manager/erpApply';
+import { acceptHeld, applyErpPrices, linkErp } from '../src/manager/erpApply';
 import type { ErpConfig, ErpPrice } from './erp1c';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
 import { MemoryPriceStore, parsePriceList } from './prices';
@@ -207,5 +207,71 @@ describe("founder 2026-12-01: 1C's prices refresh by themselves every day", () =
     });
     expect(r.held).toEqual([]);
     expect(r.updated).toHaveLength(3);
+  });
+});
+
+describe('ADR-045: a link names the exact 1C item (1C repeats its articles)', () => {
+  const KEY = '115514ae-80f4-4095-9117-42bae0a43d76';
+  const linked = () => ({
+    ...savedList(),
+    erpCodes: { ldsp_kashemir_5981_16: '5981 BS', ldsp_kashemir_01901_16: '5981 BS' },
+    erpKeys: { ldsp_kashemir_5981_16: KEY },
+  });
+
+  it('the picked item gives its price every day; a shared article alone gives none and is reported', async () => {
+    const store = new MemoryPriceStore();
+    await store.save(linked(), '2026-12-01 10:00');
+    const asked: string[][] = [];
+    const report = await refreshErpPrices({
+      erp: cfg,
+      store,
+      now,
+      prices: async (_c, refs) => {
+        asked.push(refs);
+        return {
+          [KEY]: price('ЛДСП Ультрадекор 4,575 Кашемир 16мм', 329400),
+          '5981 BS': { ...price('ЛМДФ Ультрадекор 5,175 Кашемир 16мм', null), ambiguous: true },
+        };
+      },
+    });
+    expect(asked).toEqual([[KEY, '5981 BS']]);
+    expect(report).toMatchObject({ sync: { updated: 1, ambiguous: ['ldsp_kashemir_01901_16'] } });
+    const list = (await store.load())!.list;
+    expect(list.boardSheets!.ldsp_kashemir_5981_16).toEqual({
+      price: 329400,
+      lengthMm: 2500,
+      widthMm: 1830,
+    });
+    expect(list.boardSheets!.ldsp_kashemir_01901_16).toBeUndefined();
+  });
+
+  it('the key and the report survive the sheet; a key without an article is dropped', () => {
+    const parsed = parsePriceList(
+      {
+        ...linked(),
+        erpKeys: { ldsp_kashemir_5981_16: KEY, hdf_white_3: KEY },
+        erpSync: {
+          at: '2026-12-02 06:00',
+          updated: 1,
+          notFound: [],
+          noPrice: [],
+          currency: [],
+          ambiguous: ['ldsp_kashemir_01901_16'],
+        },
+      },
+      'live-x',
+    );
+    if (!parsed.ok) throw new Error(parsed.field);
+    expect(parsed.list.erpKeys).toEqual({ ldsp_kashemir_5981_16: KEY });
+    const back = rowsToPriceList(priceListToRows(parsed.list, 'x'))!.list;
+    expect(back.erpKeys).toEqual(parsed.list.erpKeys);
+    expect(back.erpCodes).toEqual(parsed.list.erpCodes);
+    expect(back.erpSync).toEqual(parsed.list.erpSync);
+  });
+
+  it('an article typed by hand drops the key of the item picked before', () => {
+    const list = linkErp(linked(), 'ldsp_kashemir_5981_16', '5981 PE');
+    expect(list.erpKeys).toEqual({});
+    expect(list.erpCodes!.ldsp_kashemir_5981_16).toBe('5981 PE');
   });
 });

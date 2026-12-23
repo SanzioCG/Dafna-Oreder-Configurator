@@ -123429,11 +123429,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -123822,10 +123823,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -124447,7 +124448,9 @@ var PRICE_HEADER = [
   "Narx (so'm)",
   "Varaq uzunligi (mm) / hisob turi",
   "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
 ];
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
@@ -124479,16 +124482,16 @@ function priceListToRows(list, updatedAt) {
     "",
     ""
   ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
   for (const [type, v] of Object.entries(list.assembly ?? {}))
     rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
   for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
     if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
     rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
@@ -124501,7 +124504,12 @@ function priceListToRows(list, updatedAt) {
       "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
       s.at,
       s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
       ""
     ]);
     for (const h of s.held ?? [])
@@ -124531,12 +124539,14 @@ function rowsToPriceList(rows) {
     hardware: { ...priceListDemo.hardware },
     services: [],
     erpCodes: {},
+    erpKeys: {},
     erpKindGroups: {}
   };
   const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
   for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
     if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
     const v = num(value);
     const id = String(code ?? "");
     switch (type) {
@@ -124599,7 +124609,7 @@ function rowsToPriceList(rows) {
       }
       case "1c_avto": {
         const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
         if (value)
           list.erpSync = {
             at: String(value),
@@ -124607,6 +124617,7 @@ function rowsToPriceList(rows) {
             notFound: ids(notFound),
             noPrice: ids(noPrice),
             currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
             ...id === "xato" ? { failed: true } : {}
           };
         break;
@@ -124768,7 +124779,7 @@ var GoogleSheetsPriceStore = class {
   tab;
   constructor(config) {
     this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
     });
   }
   async load() {

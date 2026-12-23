@@ -9,7 +9,7 @@ import { X } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
-import { ErpCodeInput, ErpContext, pictureWarning } from './erp';
+import { ErpCodeInput, ErpContext, linkErp, pictureWarning } from './erp';
 import {
   EDGE_BAND_KEY,
   KIND_LABEL,
@@ -100,6 +100,17 @@ function rows(draft: CatalogDraft): Row[] {
   return [...added, ...builtIn];
 }
 
+/**
+ * ADR-045: what a board is looked for in 1C with: its article (the supplier's number after "#", or
+ * the maker's code without the maker), then its name - always the original one
+ */
+export function erpQueries(row: Pick<Row, 'name' | 'code' | 'kind'>): string[] {
+  const code = row.code ?? '';
+  const article = /#\s*(.+)$/.exec(code)?.[1] ?? code.replace(/^(egger|kronospan)\s+/i, '');
+  const name = row.kind === 'hdf' ? `ХДФ ${row.name}` : row.name;
+  return [article, name].map((x) => x.trim()).filter((x) => x.length >= 2);
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="mgr-field">
@@ -145,8 +156,7 @@ export function MaterialsSection({
   const sheet = (id: string) => list.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) };
   const putSheet = (id: string, patch: Partial<ReturnType<typeof sheet>>) =>
     edit({ ...list, boardSheets: { ...list.boardSheets, [id]: { ...sheet(id), ...patch } } });
-  const putErp = (id: string, v: string) =>
-    edit({ ...list, erpCodes: { ...list.erpCodes, [id]: v } });
+  const putErp = (id: string, v: string, key?: string) => edit(linkErp(list, id, v, key));
   const setM = (i: number, patch: Partial<MaterialDraft>) =>
     setDraft({
       ...draft,
@@ -216,7 +226,7 @@ export function MaterialsSection({
         <Field label="1C kodi">
           <ErpCodeInput
             value={list.erpCodes?.[EDGE_BAND_KEY] ?? ''}
-            onChange={(v) => putErp(EDGE_BAND_KEY, v)}
+            onChange={(v, key) => putErp(EDGE_BAND_KEY, v, key)}
             label="Kromka: 1C kodi"
             testId="mgr-erp-edge"
             scope={{ group: 'material' }}
@@ -355,7 +365,7 @@ export function MaterialsSection({
                 sheet={openRow.id ? sheet(openRow.id) : null}
                 putSheet={(patch) => openRow.id && putSheet(openRow.id, patch)}
                 erp={openRow.id ? (list.erpCodes?.[openRow.id] ?? '') : ''}
-                putErp={(v) => openRow.id && putErp(openRow.id, v)}
+                putErp={(v, key) => openRow.id && putErp(openRow.id, v, key)}
                 texture={openRow.id ? draft.textures?.[openRow.id] : undefined}
                 putTexture={(t) => openRow.id && putTexture(openRow.id, t)}
                 uploadTexture={uploadTexture}
@@ -402,7 +412,7 @@ function MaterialCard({
   sheet: { price: number; lengthMm: number; widthMm: number } | null;
   putSheet: (patch: Partial<{ price: number; lengthMm: number; widthMm: number }>) => void;
   erp: string;
-  putErp: (v: string) => void;
+  putErp: (v: string, key?: string) => void;
 }) {
   const showMoney = useMoney();
   const locked = row.builtIn || draft?.id !== undefined;
@@ -570,6 +580,7 @@ function MaterialCard({
                 label="1C kodi"
                 testId={`mgr-erp-${row.id}`}
                 scope={{ group: 'material' }}
+                suggest={erpQueries(row)}
               />
             </Field>
             {showMoney && (

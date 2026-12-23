@@ -390,6 +390,7 @@ describe('D-19 "Narxlar" sheet tab', () => {
       'Varaq uzunligi (mm) / hisob turi',
       'Varaq eni (mm) / mahsulotlar',
       'ERP kodi',
+      '1C kaliti',
     ]);
     expect(rows.find((r) => r[1] === 'ldsp_white_16')?.[2]).toContain('16 mm');
     // the sheet may hand numbers back as text with spaces ("579 600")

@@ -62094,11 +62094,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -62487,10 +62488,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -62550,6 +62551,111 @@ var TabConflict = class extends Error {
 var versionOf = (x) => createHash2("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
 function checkVersion(tab, current, expected) {
   if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
+}
+
+// src/manager/model.ts
+var EDGE_BAND_KEY = "edge_band";
+var SHEET_AREAS = [
+  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
+  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
+  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
+  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
+  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
+  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
+];
+function sheetFromName(name) {
+  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
+  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
+  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
+  if (size && size.every((v) => v >= 500 && v <= 4e3))
+    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
+  for (const [re, sheet] of SHEET_AREAS)
+    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
+  return null;
+}
+var defaultSheet = (id) => {
+  const m = getMaterial(allMaterials, id);
+  return m && m.kind === "ldsp" && !m.code ? { lengthMm: 2750, widthMm: 1830 } : { lengthMm: 2800, widthMm: 2070 };
+};
+
+// src/manager/erpApply.ts
+var erpRef = (list, id) => list.erpCodes?.[id] && list.erpKeys?.[id] || list.erpCodes?.[id] || "";
+var erpRefs = (list) => [
+  ...new Set(
+    Object.keys(list.erpCodes ?? {}).map((id) => erpRef(list, id)).filter(Boolean)
+  )
+];
+var SOM = /сум|sum|so'?m|uzs/i;
+var USD = /usd|доллар|dollar|\$/i;
+var PER_M2 = /м2|м²|m2|m²|кв/i;
+var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
+var HELD_CHANGE = 0.3;
+var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
+function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
+  const out = {
+    list,
+    updated: [],
+    notFound: [],
+    noPrice: [],
+    currency: [],
+    ambiguous: [],
+    held: []
+  };
+  let next = { ...list, hardware: { ...list.hardware } };
+  for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
+    if (!article) continue;
+    const p = prices[erpRef(list, id)];
+    if (!p) {
+      out.notFound.push(id);
+      continue;
+    }
+    if (p.ambiguous) {
+      out.ambiguous.push(id);
+      continue;
+    }
+    if (p.price === null || p.price <= 0) {
+      out.noPrice.push(id);
+      continue;
+    }
+    let som = null;
+    if (p.currency && SOM.test(p.currency)) som = p.price;
+    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    if (som === null) {
+      out.currency.push(id);
+      continue;
+    }
+    som = Math.round(som);
+    if (id === EDGE_BAND_KEY || hardwareIds.has(id)) {
+      const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
+        out.held.push({ id, from, to: som });
+        continue;
+      }
+      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      else next.hardware[id] = som;
+    } else {
+      const sheet = {
+        ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
+        ...sheetFromName(p.name)
+      };
+      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+      const was = next.boardSheets?.[id];
+      const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
+      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
+        out.held.push({
+          id,
+          from: was.price,
+          to: price,
+          sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm }
+        });
+        continue;
+      }
+      next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    out.updated.push(id);
+  }
+  out.list = next;
+  return out;
 }
 
 // server/rateLimit.ts
@@ -62850,6 +62956,15 @@ function parsePriceList(raw, version) {
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  const erpKeys = {};
+  if (v.erpKeys !== void 0) {
+    if (typeof v.erpKeys !== "object" || v.erpKeys === null) return { ok: false, field: "erpKeys" };
+    for (const [id, key] of Object.entries(v.erpKeys)) {
+      if (typeof key !== "string" || !/^[0-9a-f-]{36}$/i.test(key))
+        return { ok: false, field: `erpKeys.${id}` };
+      if (erpCodes[id]) erpKeys[id] = key;
+    }
+  }
   const erpKindGroups = {};
   if (v.erpKindGroups !== void 0) {
     if (typeof v.erpKindGroups !== "object" || v.erpKindGroups === null)
@@ -62884,6 +62999,7 @@ function parsePriceList(raw, version) {
       assembly,
       services,
       erpCodes,
+      erpKeys,
       erpKindGroups,
       edgePerM: Math.round(v.edgePerM),
       laborPerM2: Math.round(v.laborPerM2),
@@ -62908,6 +63024,7 @@ function parseErpSync(raw) {
     notFound: ids(x.notFound),
     noPrice: ids(x.noPrice),
     currency: ids(x.currency),
+    ...ids(x.ambiguous).length > 0 ? { ambiguous: ids(x.ambiguous) } : {},
     ...x.failed === true ? { failed: true } : {},
     ...held.length > 0 ? { held } : {}
   };
@@ -63124,7 +63241,9 @@ var PRICE_HEADER = [
   "Narx (so'm)",
   "Varaq uzunligi (mm) / hisob turi",
   "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
 ];
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
@@ -63156,16 +63275,16 @@ function priceListToRows(list, updatedAt) {
     "",
     ""
   ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
   for (const [type, v] of Object.entries(list.assembly ?? {}))
     rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
   for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
     if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
     rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
@@ -63178,7 +63297,12 @@ function priceListToRows(list, updatedAt) {
       "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
       s.at,
       s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
       ""
     ]);
     for (const h of s.held ?? [])
@@ -63208,12 +63332,14 @@ function rowsToPriceList(rows) {
     hardware: { ...priceListDemo.hardware },
     services: [],
     erpCodes: {},
+    erpKeys: {},
     erpKindGroups: {}
   };
   const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
   for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
     if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
     const v = num(value);
     const id = String(code ?? "");
     switch (type) {
@@ -63276,7 +63402,7 @@ function rowsToPriceList(rows) {
       }
       case "1c_avto": {
         const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
         if (value)
           list.erpSync = {
             at: String(value),
@@ -63284,6 +63410,7 @@ function rowsToPriceList(rows) {
             notFound: ids(notFound),
             noPrice: ids(noPrice),
             currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
             ...id === "xato" ? { failed: true } : {}
           };
         break;
@@ -63445,7 +63572,7 @@ var GoogleSheetsPriceStore = class {
   tab;
   constructor(config) {
     this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
     });
   }
   async load() {
@@ -63725,21 +63852,43 @@ async function erpKindCounts(cfg, now = Date.now()) {
   return counts;
 }
 var chunks = (xs, n3) => Array.from({ length: Math.ceil(xs.length / n3) }, (_, i) => xs.slice(i * n3, i * n3 + n3));
-async function erpPrices(cfg, articles) {
-  const wanted2 = [...new Set(articles.map((a) => a.trim()).filter(Boolean))];
+async function erpPrices(cfg, refs) {
+  const asked = [...new Set(refs.map((a) => a.trim()).filter(Boolean))];
   const items = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(
+    asked.filter((r) => GUID_RE.test(r)),
+    15
+  )) {
+    const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+      $filter: part2.map((k) => `Ref_Key eq guid'${k}'`).join(" or "),
+      $select: ITEM_SELECT,
+      $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
+    });
+    for (const r of rows) {
+      const ref = part2.find((k) => k.toLowerCase() === r.Ref_Key.toLowerCase());
+      if (ref && !r.IsFolder && !r.DeletionMark) items.set(ref, toItem(r));
+    }
+  }
+  const wanted2 = asked.filter((r) => !GUID_RE.test(r));
+  const shared = /* @__PURE__ */ new Map();
   for (const part2 of chunks(wanted2, 15)) {
     const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
       $filter: part2.map((a) => `\u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(a)}`).join(" or "),
       $select: ITEM_SELECT,
       $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
     });
-    for (const r of rows)
-      if (!r.IsFolder && !r.DeletionMark && r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B && !items.has(r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B.trim()))
-        items.set(r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B.trim(), toItem(r));
+    for (const r of rows) {
+      const article = r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B?.trim();
+      if (r.IsFolder || r.DeletionMark || !article) continue;
+      if (items.has(article)) shared.set(article, items.get(article));
+      else items.set(article, toItem(r));
+    }
   }
+  for (const article of shared.keys()) items.delete(article);
   const byKey = await pricesOf(cfg, [...items.values()]);
   const out = {};
+  for (const [article, { name, unit }] of shared)
+    out[article] = { name, unit, price: null, currency: null, stock: null, ambiguous: true };
   for (const [article, item] of items) out[article] = byKey.get(item.key);
   return out;
 }
@@ -63950,105 +64099,11 @@ async function handleErp(req, deps) {
   }
 }
 
-// src/manager/model.ts
-var EDGE_BAND_KEY = "edge_band";
-var SHEET_AREAS = [
-  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
-  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
-  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
-  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
-  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
-  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
-];
-function sheetFromName(name) {
-  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
-  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
-  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
-  if (size && size.every((v) => v >= 500 && v <= 4e3))
-    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
-  for (const [re, sheet] of SHEET_AREAS)
-    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
-  return null;
-}
-var defaultSheet = (id) => {
-  const m = getMaterial(allMaterials, id);
-  return m && m.kind === "ldsp" && !m.code ? { lengthMm: 2750, widthMm: 1830 } : { lengthMm: 2800, widthMm: 2070 };
-};
-
-// src/manager/erpApply.ts
-var SOM = /сум|sum|so'?m|uzs/i;
-var USD = /usd|доллар|dollar|\$/i;
-var PER_M2 = /м2|м²|m2|m²|кв/i;
-var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
-var HELD_CHANGE = 0.3;
-var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
-function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
-  const out = {
-    list,
-    updated: [],
-    notFound: [],
-    noPrice: [],
-    currency: [],
-    held: []
-  };
-  let next = { ...list, hardware: { ...list.hardware } };
-  for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
-    if (!article) continue;
-    const p = prices[article];
-    if (!p) {
-      out.notFound.push(id);
-      continue;
-    }
-    if (p.price === null || p.price <= 0) {
-      out.noPrice.push(id);
-      continue;
-    }
-    let som = null;
-    if (p.currency && SOM.test(p.currency)) som = p.price;
-    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
-    if (som === null) {
-      out.currency.push(id);
-      continue;
-    }
-    som = Math.round(som);
-    if (id === EDGE_BAND_KEY || hardwareIds.has(id)) {
-      const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
-      if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
-        out.held.push({ id, from, to: som });
-        continue;
-      }
-      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
-      else next.hardware[id] = som;
-    } else {
-      const sheet = {
-        ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
-        ...sheetFromName(p.name)
-      };
-      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
-      const was = next.boardSheets?.[id];
-      const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
-      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
-        out.held.push({
-          id,
-          from: was.price,
-          to: price,
-          sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm }
-        });
-        continue;
-      }
-      next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
-    }
-    out.updated.push(id);
-  }
-  out.list = next;
-  return out;
-}
-
 // server/erpRefresh.ts
 async function refreshErpPrices(deps) {
   const first = await deps.store.loadVersioned();
   if (!first.value) return { status: "nothing_to_do", reason: "no_list" };
-  const articles = [...new Set(Object.values(first.value.list.erpCodes ?? {}).filter(Boolean))];
+  const articles = erpRefs(first.value.list);
   if (articles.length === 0) return { status: "nothing_to_do", reason: "nothing_linked" };
   const at = tashkentMinute(deps.now());
   let prices;
@@ -64088,6 +64143,7 @@ async function applyAndSave(deps, saved, version, prices, at) {
     notFound: applied.notFound,
     noPrice: applied.noPrice,
     currency: applied.currency,
+    ...applied.ambiguous.length > 0 ? { ambiguous: applied.ambiguous } : {},
     ...applied.held.length > 0 ? { held: applied.held } : {}
   };
   const pricesOf2 = (l) => JSON.stringify({ ...l, erpSync: void 0, priceListVersion: void 0 });

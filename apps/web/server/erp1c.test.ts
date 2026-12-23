@@ -5,6 +5,7 @@ import {
   defaultGroup,
   erpFromEnv,
   erpKindCounts,
+  erpPrices,
   handleErp,
   resetKindTree,
   type ErpConfig,
@@ -302,5 +303,34 @@ describe('D-32 materials / hardware groups of the 1C kinds', () => {
     // through the API, for signed-in staff
     const r = await handleErp(req({ action: 'counts' }), deps(c));
     expect(((await r.json()) as { counts: Record<string, number> }).counts[TOP]).toBe(4);
+  });
+});
+
+describe('ADR-045: 1C repeats an article over different boards', () => {
+  const A = '115514ae-80f4-4095-9117-42bae0a43d76';
+  const B = '225514ae-80f4-4095-9117-42bae0a43d76';
+  const rows = [
+    { Ref_Key: A, Description: 'ЛМДФ Ультрадекор 5,175 Кашемир 16мм', Артикул: '5981 BS' },
+    { Ref_Key: B, Description: 'ЛДСП Ультрадекор 4,575 Кашемир 16мм', Артикул: '5981 BS' },
+  ];
+  const shop = (async (input: RequestInfo | URL) => {
+    const url = decodeURIComponent(String(input));
+    const value = url.includes('Catalog_Номенклатура')
+      ? rows.filter((r) => url.includes('Артикул eq') || url.includes(r.Ref_Key))
+      : url.includes('ЦеныНоменклатуры')
+        ? [
+            { Номенклатура_Key: A, Цена: 530700, Валюта_Key: UZS },
+            { Номенклатура_Key: B, Цена: 329400, Валюта_Key: UZS },
+          ]
+        : url.includes('Catalog_Валюты')
+          ? [{ Ref_Key: UZS, Description: 'UZS' }]
+          : [];
+    return new Response(JSON.stringify({ value }), { status: 200 });
+  }) as typeof fetch;
+
+  it('asked by the item: its own price; asked by the article: no price, never the first found', async () => {
+    const r = await erpPrices(cfg(shop), [B, '5981 BS']);
+    expect(r[B]).toMatchObject({ name: rows[1]!.Description, price: 329400 });
+    expect(r['5981 BS']).toMatchObject({ price: null, ambiguous: true });
   });
 });

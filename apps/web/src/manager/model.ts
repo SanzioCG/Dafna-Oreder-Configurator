@@ -119,6 +119,8 @@ export const defaultSheet = (id: string) => {
  */
 interface ErpFields {
   erpArticle?: string;
+  /** ADR-045: the exact 1C item */
+  erpKey?: string;
   erpPrice?: number;
   erpSheet?: { lengthMm: number; widthMm: number };
   /** D-34: the eman.uz picture copied into our store (a board's decor photo) */
@@ -245,3 +247,10 @@ export function fieldText(field: string | undefined): string {
   };
   return ` — ${where[part ?? ''] ?? part}${row ? `: ${row}` : ''}`;
 }
+
+/**
+ * ADR-045: a board taken from 1C on "Kolleksiyalar" gets its id on "Saqlash"; until then the
+ * collection names it by its 1C key and the server puts the new id in (server/catalog.ts)
+ */
+export const erpDecor = (key: string) => `erp:${key}`;
+export const isErpDecor = (id: string) => id.startsWith('erp:');
