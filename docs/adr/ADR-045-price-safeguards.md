@@ -74,3 +74,16 @@ or grain formulas passed every test.
   a film, an edge band and a work top. A board's 1C search shows boards of its own type only (ЛДСП / МДФ /
   ХДФ, `src/manager/boardType.ts`), "1C katalogi" refuses the others, and a board linked to one by its article
   takes no price from it.
+
+## Update 2026-12-23 (2): one Kashemir; a name once
+
+- **One Kashemir board** (user: "bitta bittasini olamiz"): #5981 BS. `modest-desk` and `modest-pedestal-2`
+  6.0.0 are 5.0.0 with the drawn UFA #01901 replaced by it; sizes, bands, hardware and the generator are the
+  same. #01901 stays in the catalogue for the applications already sent.
+- **A name appears once** (user: "bir nomdagilar faqat bitta bo'ladi"; `src/manager/sameBoard.ts` compares the
+  decor's own words and the thickness). "Materiallar" lists only the boards the sold models use, and names an
+  added board that repeats one and is sold nowhere under the table instead of listing it. On "Kolleksiyalar" a
+  1C item whose decor the site already has does not make a second board: that board is linked to the item and
+  takes its price and sheet. "1C katalogi" refuses such a repeat.
+- One decor in two thicknesses is still two boards, when sold models are drawn in both. Today none are: the
+  19 mm tops belong to the two TINARIO desks that are not offered, and are no longer listed.

@@ -29,6 +29,11 @@ const V2_MODELS = MODEST.map((m) => v2(m.templateId));
 const v3 = (id: string) => BAZIS_ARCHIVE[id]!['4.0.0']!;
 const v1 = (id: string) => BAZIS_ARCHIVE[id]!['1.0.0']!;
 const gen = (t: Template, p: Params) => generate(t, { ...defaultParams(t), ...p });
+/** 6.0.0 (founder 2026-12-23) put the two models drawn in UFA #01901 on the one Kashemir board */
+const oneKashemir = (panels: Panel[]) =>
+  panels.map((p) =>
+    p.material === 'ldsp_kashemir_01901_16' ? { ...p, material: 'ldsp_kashemir_5981_16' } : p,
+  );
 const qty = (r: GenerateResult, ref: string) => r.hardware?.find((h) => h.ref === ref)?.qty ?? 0;
 
 function box(p: Panel) {
@@ -55,16 +60,32 @@ function sane(r: GenerateResult) {
 }
 
 describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and decors', () => {
-  it('nine models, each the current version 5.0.0 of its v1 Bazis import (2.0.0-4.0.0 archived)', () => {
+  it('nine models, each the current version (5.0.0; two are 6.0.0: one Kashemir board) of its v1 Bazis import (2.0.0-4.0.0 archived)', () => {
     expect(MODEST).toHaveLength(9);
     for (const m of MODEST) {
-      expect(m.templateVersion).toBe('5.0.0');
+      const one = ['modest-desk', 'modest-pedestal-2'].includes(m.templateId);
+      expect(m.templateVersion).toBe(one ? '6.0.0' : '5.0.0');
       expect(m.generator).toBe('bazis-param-v4');
       expect(BAZIS_ARCHIVE[m.templateId]!['4.0.0']!.generator).toBe('bazis-param-v3');
       expect(BAZIS_ARCHIVE[m.templateId]!['1.0.0']).toBeTruthy();
       expect(BAZIS_ARCHIVE[m.templateId]!['2.0.0']!.generator).toBe('bazis-param-v1');
       expect(BAZIS_ARCHIVE[m.templateId]!['3.0.0']!.generator).toBe('bazis-param-v2');
     }
+  });
+
+  it('founder 2026-12-23: one Kashemir board, #5981 BS; only the board differs from 5.0.0', () => {
+    const UFA = /ldsp_kashemir_01901_16/g;
+    for (const m of FAMILY_MODELS) expect(JSON.stringify(m.bazis)).not.toMatch(UFA);
+    for (const id of ['modest-desk', 'modest-pedestal-2'])
+      for (const s of cur(id).bazis!.sizes) {
+        const size = { width: s.widthMm, height: s.heightMm, depth: s.depthMm };
+        const old = gen(BAZIS_ARCHIVE[id]!['5.0.0']!, size);
+        const now = gen(cur(id), size);
+        expect(JSON.stringify(now.panels)).toBe(
+          JSON.stringify(old.panels).replace(UFA, 'ldsp_kashemir_5981_16'),
+        );
+        expect(now.hardware).toEqual(old.hardware);
+      }
   });
 
   it('a drawn size with its drawn counts comes out exactly as its Bazis file (v1)', () => {
@@ -76,7 +97,7 @@ describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and 
           a.issues.filter((i) => i.severity === 'error'),
           `${m.templateId} ${s.id}`,
         ).toEqual([]);
-        expect(a.panels, `${m.templateId} ${s.id}`).toEqual(b.panels);
+        expect(oneKashemir(a.panels), `${m.templateId} ${s.id}`).toEqual(oneKashemir(b.panels));
         expect(a.hardware, `${m.templateId} ${s.id}`).toEqual(b.hardware);
       }
     }
@@ -479,7 +500,7 @@ describe('founder 2026-12-04: desk heights, cabinet sizes and a post from 80 cm 
                 // rules, tested on their own
                 if (b.rails.length > 0 && !a.hardware?.some((h) => h.ref.startsWith('hanger')))
                   continue;
-                expect(b.panels, what).toEqual(a.panels);
+                expect(b.panels, what).toEqual(oneKashemir(a.panels));
                 const fixed = (r: GenerateResult) =>
                   r.hardware?.filter((h) => !/^(hanger|rail)/.test(h.ref));
                 expect(fixed(b), what).toEqual(fixed(a));

@@ -691,7 +691,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 />
               )}
               {section === 'collections' && list && (
-                <CollectionsSection list={list} draft={draft} setDraft={setDraft} />
+                <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
               )}
               {section === 'services' && list && seesMoney(user.role) && (
                 <ServicesSection list={list} edit={edit} />

@@ -10,6 +10,7 @@ import { X } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
+import { sameBoard, usedBoards } from './sameBoard';
 import { ErpCodeInput, ErpContext, linkErp, pictureWarning } from './erp';
 import {
   EDGE_BAND_KEY,
@@ -59,12 +60,15 @@ const usageOf = (m: Material) =>
         ? 'Fasad'
         : 'Korpus / fasad';
 
-function rows(draft: CatalogDraft): Row[] {
+/** the boards of the page; `repeats`: the names of added boards that repeat a board shown */
+function rows(draft: CatalogDraft): { shown: Row[]; repeats: string[] } {
   // D-35: of the built-in boards only the back panel (HDF) stays; the demo decors are gone -
   // the boards come from 1C ("1C katalogi"). ADR-025: + the boards of the family models (MODEST
-  // Kashemir), so the office links each to its 1C article
+  // Kashemir), so the office links each to its 1C article. User 2026-12-23: only what the sold
+  // models use, and a name only once
+  const used = usedBoards(draft.collections);
   const builtIn: Row[] = allMaterials.materials
-    .filter((m) => m.kind === 'hdf' || FAMILY_BOARDS.has(m.id))
+    .filter((m) => m.kind === 'hdf' || used.has(m.id))
     .map((m) => ({
       key: m.id,
       id: m.id,
@@ -98,7 +102,16 @@ function rows(draft: CatalogDraft): Row[] {
       .join(', '),
     visible: m.visible,
   }));
-  return [...added, ...builtIn];
+  // an added board that repeats one shown is left out, unless a collection sells it (or it is new)
+  const inUse = (r: Row) => r.id === undefined || used.has(r.id);
+  const repeat = (r: Row, i: number) =>
+    !inUse(r) &&
+    (builtIn.some((x) => sameBoard(x, r)) ||
+      added.some((x, j) => j !== i && sameBoard(x, r) && (inUse(x) || j < i)));
+  return {
+    shown: [...added.filter((r, i) => !repeat(r, i)), ...builtIn],
+    repeats: added.filter(repeat).map((r) => r.name),
+  };
 }
 
 /**
@@ -148,7 +161,7 @@ export function MaterialsSection({
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
   const [open, setOpen] = useState<string | null>(null);
-  const all = useMemo(() => rows(draft), [draft]);
+  const { shown: all, repeats } = useMemo(() => rows(draft), [draft]);
   const q = query.trim().toLowerCase();
   const shown = all.filter(
     (r) =>
@@ -256,6 +269,12 @@ export function MaterialsSection({
         </select>
         <span className="mgr-count">{shown.length} ta</span>
       </div>
+      {repeats.length > 0 && (
+        <p className="mgr-note" data-testid="mgr-material-repeats">
+          Bir nomdagi plita bir marta ko&apos;rsatiladi. Hech bir modelda ishlatilmaydigan takrori:{' '}
+          {repeats.join(', ')}.
+        </p>
+      )}
 
       <div className="mgr-card mgr-table-wrap">
         <table className="mgr-table mgr-rows">
