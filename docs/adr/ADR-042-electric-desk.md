@@ -93,3 +93,10 @@ After seeing the three desks the founder asked for the 16 mm one alone for now, 
 The founder: no height is entered in the mechanism. "Mexanizmlar" shows the frame and its range (70–120 cm)
 only; the "75 / 110 cm" buttons are gone. The desk is always shown at its standard 750 and moves only in the
 presentation. `height` stays in the released template (freeze rule) with its default.
+
+## Update (2026-12-23): sizes added on `/manager` did not reach the site
+
+`GET /api/catalog` answered with the saved collections, but the site's `loadCatalog` kept only materials,
+hardware and textures, so a collection's decors, hardware and sizes ("Kolleksiyalar") were never applied for
+any collection. It keeps them now. A model whose standard size was taken off the list opens in the nearest
+size on sale (`startParams`).
