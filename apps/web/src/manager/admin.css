@@ -2444,3 +2444,11 @@
   border-color: transparent;
   cursor: default;
 }
+/* a board colour as text beside the picker (hex, pasted from a decor datasheet) */
+.mgr-hex {
+  width: 92px !important;
+  font-family: ui-monospace, monospace;
+}
+.mgr-hex.bad {
+  border-color: #c0392b !important;
+}
