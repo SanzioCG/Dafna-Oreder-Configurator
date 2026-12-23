@@ -84,6 +84,12 @@ const tab = (label: string) =>
   within(screen.getByRole('navigation')).getByRole('button', { name: new RegExp(label) });
 const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 
+/** founder 2026-12-21: a product of several collections lists them as rows - open the model's */
+const openCollection = (family: string) => {
+  const row = document.querySelector(`[data-testid="collection-${family}"]`) as HTMLElement | null;
+  if (row?.getAttribute('aria-expanded') === 'false') fireEvent.click(row);
+};
+const familyOf = (model: string) => (/cyber/i.test(model) ? 'CYBER' : 'MODEST');
 /**
  * Renders the app and picks a collection model (ADR-025 M-2: a product's screen lists its
  * collections' models; default Garderob MODEST, sizes 50 × 40 × 183 / 50 × 40 × 220 sm, founder 2026-12-04).
@@ -91,6 +97,7 @@ const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
 function renderApp(model = 'modest-wardrobe', product = 'wardrobe') {
   const r = render(<App />);
   fireEvent.click(document.querySelector(`[data-product="${product}"]`) as HTMLElement);
+  openCollection(familyOf(model));
   // Figma B7: the whole model card is the button
   fireEvent.click(document.querySelector(`[data-model="${model}"]`) as HTMLElement);
   return r;
@@ -150,19 +157,28 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
     expect(screen.getByRole('heading', { name: uz['start.whatTitle'] })).toBeTruthy();
     expect(document.querySelectorAll('[data-product]')).toHaveLength(3);
     expect([...document.querySelectorAll('.product-card-count')].map((e) => e.textContent)).toEqual(
-      ['4 ta tayyor model', '2 ta tayyor model', '3 ta tayyor model'],
+      // + CYBER's five cabinets (2026-12-21)
+      ['9 ta tayyor model', '2 ta tayyor model', '3 ta tayyor model'],
     );
     fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement);
-    expect(screen.getByRole('heading', { name: 'MODEST kolleksiyasi' })).toBeTruthy();
+    // founder 2026-12-21: the collections are rows; MODEST's opens its four models
+    expect(screen.getByTestId('collection-CYBER')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     expect(screen.getAllByTestId('model-thumb')).toHaveLength(4);
-    expect([...document.querySelectorAll('.model-name')].map((e) => e.textContent)).toEqual([
+    // MODEST's four (CYBER's five: src/start/products.test.tsx)
+    const modest = '[data-collection="MODEST"] ';
+    expect(
+      [...document.querySelectorAll(`${modest}.model-name`)].map((e) => e.textContent),
+    ).toEqual([
       'Garderob MODEST',
       'Ofis shkafi MODEST',
       'Ofis shkafi MODEST, ochiq tepa',
       'Kombinatsiyalangan shkaf MODEST',
     ]);
     // founder 2026-12-01: each model's widths, and how many sizes it is sold in
-    const widths = [...document.querySelectorAll('.model-width')].map((e) => e.textContent!);
+    const widths = [...document.querySelectorAll(`${modest}.model-width`)].map(
+      (e) => e.textContent!,
+    );
     // Figma B7: a range never breaks after "–" nor before its unit
     expect(widths[0]).toBe('50\u2060–\u2060100 × 40\u2060–\u206060 × 150\u2060–\u2060220\u00a0sm');
     expect(widths.map((w) => w.replace(/\u2060/g, '').replace(/\u00a0/g, ' '))).toEqual([
@@ -172,12 +188,9 @@ describe('start screen (step 0): collections, not types (ADR-025 M-2)', () => {
       '50–100 × 40–60 × 150–220 sm',
       '80–100 × 40–60 × 150–220 sm',
     ]);
-    expect([...document.querySelectorAll('.model-parts')].map((e) => e.textContent)).toEqual([
-      "240 xil o'lcham",
-      "240 xil o'lcham",
-      "240 xil o'lcham",
-      "120 xil o'lcham",
-    ]);
+    expect(
+      [...document.querySelectorAll(`${modest}.model-parts`)].map((e) => e.textContent),
+    ).toEqual(["240 xil o'lcham", "240 xil o'lcham", "240 xil o'lcham", "120 xil o'lcham"]);
     expect(screen.queryByRole('button', { name: uz['start.scratch'] })).toBeNull();
   });
 
@@ -434,6 +447,21 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
     expect(drawn()).toEqual(['short_hang', 'shelves']);
     // Figma B1: the shelves' count is the selected "Javonlar" compartment's
     expect(screen.queryByRole('radiogroup', { name: uz['param.shelfCount'] })).toBeNull();
+  });
+
+  it('CYBER office (2026-12-21): the shelves behind the doors and in the open part', () => {
+    renderApp('cyber-office');
+    fireEvent.click(tab(uz['step.interior']));
+    expect(screen.getByText(uz['step.interior.title.zones'])).toBeTruthy();
+    const closed = document.querySelector('[data-param="shelvesClosed"]') as HTMLElement;
+    const open = document.querySelector('[data-param="shelvesOpen"]') as HTMLElement;
+    expect([...closed.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      '0',
+      '1',
+      '2',
+    ]);
+    expect([...open.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1', '2', '3']);
+    expect(screen.queryByTestId('bazis-fills')).toBeNull();
   });
 });
 

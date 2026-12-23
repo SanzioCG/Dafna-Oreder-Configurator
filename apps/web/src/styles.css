@@ -1153,6 +1153,59 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+/* founder 2026-12-21 (CYBER): a product's collections as rows that open their models - one
+   compact line each ("joylarni ekonom qil"): name, count, chevron */
+.collection-fold {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.start:has(.collection-fold) {
+  gap: var(--space-2);
+}
+
+.start:has(.collection-fold) .step-intro {
+  margin-bottom: var(--space-2);
+}
+
+.collection-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  /* founder 2026-12-21: "outlinelar juda qalin" - no outline, a plain paper row like the models */
+  border: 0;
+  background: var(--paper);
+}
+
+.collection-toggle-name {
+  flex: 1;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.collection-toggle-count {
+  font-size: var(--fs-sm);
+}
+
+.collection-chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+.collection-toggle[aria-expanded='true'] .collection-chevron {
+  transform: rotate(180deg);
+}
+
 /* D-8 start screen: product choice (Shkaf / Ofis tumbasi / Stol) */
 .product-tabs {
   display: grid;
@@ -4204,6 +4257,10 @@ html[lang='ru'] .step-tab.done .step-label {
   .app.site .model-grid {
     max-width: 34.5rem;
     gap: 0.75rem;
+  }
+  /* founder 2026-12-21: a collection's row as wide as its models */
+  .app.site .collection-toggle {
+    max-width: 34.5rem;
   }
 }
 @media (max-width: 768px) {

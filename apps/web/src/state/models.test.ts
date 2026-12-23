@@ -15,9 +15,20 @@ import {
 import { isCustomerBlocking } from './useConfigurator';
 
 describe("ADR-025 M-2: what the site sells - the collections' models per product", () => {
-  it('Shkaf 4, Tumba 2, Stol 3 models, all MODEST; no parametric product on the start screen', () => {
+  it('Shkaf 4 + 5 (CYBER), Tumba 2, Stol 3 models; no parametric product on the start screen', () => {
     expect(PRODUCTS.map((p) => modelsOf(p).map((m) => m.templateId))).toEqual([
-      ['modest-wardrobe', 'modest-office', 'modest-office-open', 'modest-combined'],
+      [
+        'modest-wardrobe',
+        'modest-office',
+        'modest-office-open',
+        'modest-combined',
+        // CYBER (2026-12-21)
+        'cyber-office',
+        'cyber-office-small',
+        'cyber-wardrobe',
+        'cyber-wardrobe-small',
+        'cyber-combined',
+      ],
       ['modest-pedestal-3', 'modest-pedestal-2'],
       ['modest-desk', 'modest-workdesk-1', 'modest-workdesk-2'],
     ]);

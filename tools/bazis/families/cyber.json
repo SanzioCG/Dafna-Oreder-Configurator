@@ -1,0 +1,71 @@
+{
+  "family": "CYBER",
+  "source": "docs/production/bazis/CYBER",
+  "out": "packages/engine/templates/bazis",
+  "templateVersion": "1.0.0",
+  "decor": "cyber",
+  "materials": {
+    "0100": "ldsp_white_ufa_0100_16",
+    "C521": "ldsp_smoky_green_c521_16",
+    "05679": "hdf_white_3"
+  },
+  "bands": {
+    "Кромка 19,04 Белый Гладкий": "pvc_white_ufa_0_4_19",
+    "Кромка 19,1 ПХВ Белый Гладкий": "pvc_white_ufa_1_19",
+    "Кромка 19/1 ПВХ Дымчатый зеленый": "pvc_smoky_green_c521_1_19"
+  },
+  "hardware": [
+    {
+      "match": "Петля горбат",
+      "refs": { "hinge_samet_master_18": 1, "plate_samet_5": 1 },
+      "hinge": "inset"
+    },
+    { "match": "Бинго 2 см", "refs": { "foot_bingo_20": 1 } },
+    { "match": "Полкодержатель", "refs": { "shelf_pin_kp003": 1 } },
+    { "match": "Вешалка гардеробн", "refs": { "hanger_pullout_350": 1 } },
+    { "match": "Тип он (откидной", "refs": { "push_tipon_fz003": 1 } },
+    { "match": "Тип он Hettich", "refs": { "push_tipon_hettich": 1 } },
+    { "match": "Евровинт", "refs": { "screw_confirmat_6_2x50": 1 } },
+    {
+      "match": "Болт эксцентриковой стяжки",
+      "refs": { "conn_samet_samfix_cam": 1, "conn_samet_samfix_bolt": 1 }
+    }
+  ],
+  "slide": "slide_samet_so_ball",
+  "ignore": ["3x2,5", "3x5", "Шуруп 3x16", "Саморез", "саморез"],
+  "models": [
+    {
+      "templateId": "cyber-office",
+      "productType": "wardrobe",
+      "names": { "uz": "Ofis shkafi CYBER", "ru": "Шкаф офисный CYBER" },
+      "sizes": ["shkaf_offis.b3d"]
+    },
+    {
+      "templateId": "cyber-office-small",
+      "productType": "wardrobe",
+      "names": { "uz": "Ofis shkafi CYBER, past", "ru": "Шкаф офисный CYBER малый" },
+      "sizes": ["shkaf_offis_small.b3d"],
+      "mainOnly": true
+    },
+    {
+      "templateId": "cyber-wardrobe",
+      "productType": "wardrobe",
+      "names": { "uz": "Garderob CYBER", "ru": "Шкаф гардеробный CYBER" },
+      "sizes": ["shkaf_garder.b3d"]
+    },
+    {
+      "templateId": "cyber-wardrobe-small",
+      "productType": "wardrobe",
+      "names": { "uz": "Garderob CYBER, past", "ru": "Шкаф гардеробный CYBER малый" },
+      "sizes": ["shkaf_garder_small.b3d"],
+      "mainOnly": true
+    },
+    {
+      "templateId": "cyber-combined",
+      "productType": "wardrobe",
+      "names": { "uz": "Kombinatsiyalangan shkaf CYBER", "ru": "Шкаф комбинированный CYBER" },
+      "sizes": ["shkaf_kombo.b3d"],
+      "mainOnly": true
+    }
+  ]
+}

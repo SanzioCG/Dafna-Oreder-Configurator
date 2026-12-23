@@ -23,7 +23,9 @@ import {
  */
 const v2 = (id: string) => BAZIS_ARCHIVE[id]!['3.0.0']!;
 const cur = (id: string) => FAMILY_MODELS.find((m) => m.templateId === id)!;
-const V2_MODELS = FAMILY_MODELS.map((m) => v2(m.templateId));
+// MODEST's parametric models (CYBER's: test/cyber.test.ts)
+const MODEST = FAMILY_MODELS.filter((m) => m.bazis!.family === 'MODEST');
+const V2_MODELS = MODEST.map((m) => v2(m.templateId));
 const v3 = (id: string) => BAZIS_ARCHIVE[id]!['4.0.0']!;
 const v1 = (id: string) => BAZIS_ARCHIVE[id]!['1.0.0']!;
 const gen = (t: Template, p: Params) => generate(t, { ...defaultParams(t), ...p });
@@ -54,8 +56,8 @@ function sane(r: GenerateResult) {
 
 describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and decors', () => {
   it('nine models, each the current version 5.0.0 of its v1 Bazis import (2.0.0-4.0.0 archived)', () => {
-    expect(FAMILY_MODELS).toHaveLength(9);
-    for (const m of FAMILY_MODELS) {
+    expect(MODEST).toHaveLength(9);
+    for (const m of MODEST) {
       expect(m.templateVersion).toBe('5.0.0');
       expect(m.generator).toBe('bazis-param-v4');
       expect(BAZIS_ARCHIVE[m.templateId]!['4.0.0']!.generator).toBe('bazis-param-v3');
@@ -66,7 +68,7 @@ describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and 
   });
 
   it('a drawn size with its drawn counts comes out exactly as its Bazis file (v1)', () => {
-    for (const m of [...FAMILY_MODELS, ...V2_MODELS]) {
+    for (const m of [...MODEST, ...V2_MODELS]) {
       for (const s of m.bazis!.sizes) {
         const a = gen(m, { width: s.widthMm, height: s.heightMm, depth: s.depthMm });
         const b = generate(v1(m.templateId), { ...defaultParams(v1(m.templateId)), size: s.id });
@@ -89,7 +91,7 @@ describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and 
   });
 
   it('every offered value of every model generates, every board inside the product', () => {
-    for (const m of FAMILY_MODELS) {
+    for (const m of MODEST) {
       const opts = (k: string) =>
         m.parameters.find((p) => p.key === k)?.customerValues ?? [undefined];
       for (const width of opts('width'))
@@ -114,7 +116,7 @@ describe('founder 2026-12-01: MODEST models in more sizes, shelves, drawers and 
   });
 
   it('the ends of every range (what staff may type) generate, every board inside', () => {
-    for (const m of FAMILY_MODELS) {
+    for (const m of MODEST) {
       const ends = (k: string) => {
         const def = m.parameters.find((p) => p.key === k);
         return def ? [def.min!, def.max!] : [undefined];
