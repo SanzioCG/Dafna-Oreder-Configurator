@@ -26,6 +26,8 @@ const priceNumber = () => Number(screen.getByTestId('price').dataset.total);
 /** picks a collection model (ADR-025 M-2: no configuration from scratch) */
 const pickWardrobe = () => {
   fireEvent.click(document.querySelector('[data-product="wardrobe"]') as HTMLElement); // D-24
+  // founder 2026-12-21: the cabinets' collections are rows; MODEST's opens its models
+  fireEvent.click(screen.getByTestId('collection-MODEST'));
   fireEvent.click(screen.getByRole('button', { name: `Garderob MODEST: ${uz['start.choose']}` }));
 };
 

@@ -11,3 +11,5 @@ coverage/
 Thumbs.db
 # tools/bazis (ADR-025) is Python
 __pycache__/
+# Dafna's Bazis files stay out of the repo (as MODEST's): tools/bazis reads them locally
+docs/production/bazis/**/*.b3d

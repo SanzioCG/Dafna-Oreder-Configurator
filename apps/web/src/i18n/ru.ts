@@ -111,6 +111,9 @@ export const ru: Messages = {
   'param.height': 'Высота',
   'param.depth': 'Глубина',
   'param.shelfCount': 'Количество полок',
+  // CYBER (2026-12-21): the shelf count of a zone
+  'param.shelvesClosed': 'Полки за дверцами',
+  'param.shelvesOpen': 'Полки в открытой части',
   'param.drawerCount': 'Количество ящиков',
   'param.sections': 'Количество секций',
   'param.corpusMaterial': 'Цвет корпуса',
@@ -439,6 +442,8 @@ export const ru: Messages = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   'start.hint.collections': 'Выберите модель коллекции — затем её размер и цвет.',
   'start.collection': 'Коллекция {name}',
+  // founder 2026-12-21: a collection row's count, short
+  'start.modelCount': 'моделей: {count}',
   'start.sizes': '{count} размера',
   'start.sizes.one': '{count} размер',
   'start.sizes.few': '{count} размера',
@@ -451,6 +456,9 @@ export const ru: Messages = {
   'c.hint.flangeRail': 'Одежда висит на трубе с фланцами',
   'c.partFillNamed': '{part}: что внутри?',
   'c.partFillOne': 'Что внутри шкафа?',
+  // CYBER (2026-12-21): the office's shelves (a zone each)
+  'step.interior.title.zones': 'Сколько нужно полок?',
+  'step.interior.hint.zones': 'Полки располагаются на равном расстоянии.',
   'step.interior.title.drawers': 'Сколько нужно ящиков?',
   'c.drawers': '{count} ящика',
   'c.drawers.one': '{count} ящик',
@@ -558,6 +566,9 @@ export const ru: Messages = {
   'decor.oakSonoma': 'Дуб Сонома',
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
   'decor.kashemir': 'Кашемир',
+  // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
+  'decor.whiteUfa': 'Белый гладкий',
+  'decor.smokyGreen': 'Дымчатый зелёный',
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',

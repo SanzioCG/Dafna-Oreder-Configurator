@@ -113,6 +113,9 @@ export const uz = {
   'param.height': 'Balandlik',
   'param.depth': 'Chuqurlik',
   'param.shelfCount': 'Polkalar soni',
+  // CYBER (2026-12-21): the shelf count of a zone
+  'param.shelvesClosed': 'Eshik ortidagi polkalar',
+  'param.shelvesOpen': 'Ochiq qismdagi polkalar',
   'param.drawerCount': 'Tortmalar soni',
   'param.sections': "Bo'limlar soni",
   'param.corpusMaterial': 'Korpus rangi',
@@ -471,6 +474,8 @@ export const uz = {
   // ADR-025 M-2: a product's screen lists its models collection by collection
   'start.hint.collections': "Kolleksiyadan modelni tanlang — keyin o'lchami va rangini tanlaysiz.",
   'start.collection': '{name} kolleksiyasi',
+  // founder 2026-12-21: a collection row's count, short
+  'start.modelCount': '{count} ta model',
   'start.sizes': "{count} xil o'lcham",
   // Figma B7: the plural forms (Russian needs them; Uzbek has one)
   'start.sizes.one': "{count} xil o'lcham",
@@ -484,6 +489,9 @@ export const uz = {
   'c.hint.flangeRail': 'Kiyim flanetsli trubada osiladi',
   'c.partFillNamed': '{part}: ichida nima?',
   'c.partFillOne': 'Shkaf ichida nima?',
+  // CYBER (2026-12-21): the office's shelves (a zone each)
+  'step.interior.title.zones': 'Nechta polka kerak?',
+  'step.interior.hint.zones': 'Polkalar bir xil oraliqda joylashadi.',
   'step.interior.title.drawers': 'Nechta tortma kerak?',
   'c.drawers': '{count} tortma',
   'c.drawers.one': '{count} tortma',
@@ -570,6 +578,9 @@ export const uz = {
   'decor.oakSonoma': 'Дуб Сонома',
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
   'decor.kashemir': 'Kashemir',
+  // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
+  'decor.whiteUfa': 'Oq silliq',
+  'decor.smokyGreen': 'Tutunsimon yashil',
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',

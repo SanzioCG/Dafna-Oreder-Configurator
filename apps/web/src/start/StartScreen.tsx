@@ -11,7 +11,7 @@ import {
   type ProductId,
 } from '../state/models';
 import { Button } from '../ui/Button';
-import { ArrowLeftIcon, ChevronRightIcon } from '../ui/icons';
+import { ArrowLeftIcon, ChevronIcon, ChevronRightIcon } from '../ui/icons';
 import { toDisplay, unitSystemFor } from '../viewer/dimensions';
 import { ModelThumbnail } from './ModelThumbnail';
 import { MODEL_PICTURES, PRODUCT_PICTURES } from './modelPictures';
@@ -40,6 +40,12 @@ const MODEL_FILLS = [
  *    boshlash"; "Mahsulotlar" goes back to screen 1.
  * D-55: the website's product screen ends with a quiet "Xodimlar uchun kirish" (/manager).
  */
+/**
+ * founder 2026-12-21: the open collection outlives the screen, so the back button from a model
+ * returns to the list as it was; picking a product closes it again
+ */
+let openFamily: string | null = null;
+
 export function StartScreen({
   mode,
   onPick,
@@ -63,8 +69,15 @@ export function StartScreen({
   const { t, lang } = useI18n();
   const [own, setOwn] = useState<ProductId | null>(shown ?? null);
   const product = shown !== undefined ? shown : own;
+  /** founder 2026-12-21: the open collection (null = every collection closed) */
+  const [family, setOpenFamily] = useState<string | null>(openFamily);
+  const setFamily = (f: string | null) => {
+    openFamily = f;
+    setOpenFamily(f);
+  };
   const setProduct = (p: ProductId | null) => {
     setOwn(p);
+    setFamily(null);
     onProductChange?.(p);
   };
   const units = unitSystemFor(mode);
@@ -136,7 +149,11 @@ export function StartScreen({
     );
 
   const models = modelsOf(product);
-  const collections = [...new Set(models.map((m) => m.bazis!.family))];
+  const all = [...new Set(models.map((m) => m.bazis!.family))];
+  // founder 2026-12-21 (CYBER): "dropdown emas, ustiga bosganda turlari chiqadi" - with more than
+  // one collection each is a row that opens its models (one open at a time)
+  const accordion = all.length > 1;
+  const active = family && all.includes(family) ? family : null;
   // Figma B7 (2026-12-05): every dimension's range, width × depth × height -
   // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
@@ -158,48 +175,84 @@ export function StartScreen({
         <h1>{t(`start.title.${product}`)}</h1>
         <p className="muted">{t('start.hint.collections')}</p>
       </div>
-      {collections.map((family) => (
-        <section className="collection" key={family} data-collection={family}>
-          <h2 className="collection-title">{t('start.collection', { name: family })}</h2>
-          <div className="model-grid">
-            {models
-              .filter((m) => m.bazis!.family === family)
-              .map((m, i) => {
-                const name = modelName(m, lang);
-                const sizes = sizeCount(m);
-                // Figma B7: the whole card is the choice (a row with a chevron on a phone)
-                return (
-                  <button
-                    type="button"
-                    key={m.templateId}
-                    className="card model-card"
-                    style={
-                      { '--card-fill': MODEL_FILLS[i % MODEL_FILLS.length] } as React.CSSProperties
-                    }
-                    data-model={m.templateId}
-                    aria-label={`${name}: ${t('start.choose')}`}
-                    onClick={() => onPick(m.templateId)}
-                  >
-                    <ModelPicture template={m} label={name} />
-                    <span className="model-meta">
-                      <span className="model-name">{name}</span>
-                      <span className="model-line">
-                        <span className="model-width">{sizesLine(m)}</span>
-                        {sizes > 1 && (
-                          <span className="model-parts">{t('start.sizes', { count: sizes })}</span>
-                        )}
-                      </span>
-                    </span>
-                    <span className="btn btn-secondary btn-wide model-choose" aria-hidden="true">
-                      {t('start.choose')}
-                    </span>
-                    <ChevronRightIcon className="model-chevron" />
-                  </button>
-                );
-              })}
-          </div>
-        </section>
-      ))}
+      {all.map((family) => {
+        const open = !accordion || family === active;
+        const count = models.filter((m) => m.bazis!.family === family).length;
+        return (
+          <section
+            className={accordion ? 'collection collection-fold' : 'collection'}
+            key={family}
+            data-collection={family}
+            data-open={open}
+          >
+            {accordion ? (
+              <button
+                type="button"
+                className="card collection-toggle"
+                aria-expanded={open}
+                data-testid={`collection-${family}`}
+                onClick={() => setFamily(open ? null : family)}
+              >
+                <span className="collection-toggle-name">
+                  {t('start.collection', { name: family })}
+                </span>
+                <span className="collection-toggle-count muted">
+                  {t('start.modelCount', { count })}
+                </span>
+                <ChevronIcon className="collection-chevron" />
+              </button>
+            ) : (
+              <h2 className="collection-title">{t('start.collection', { name: family })}</h2>
+            )}
+            {open && (
+              <div className="model-grid">
+                {models
+                  .filter((m) => m.bazis!.family === family)
+                  .map((m, i) => {
+                    const name = modelName(m, lang);
+                    const sizes = sizeCount(m);
+                    // Figma B7: the whole card is the choice (a row with a chevron on a phone)
+                    return (
+                      <button
+                        type="button"
+                        key={m.templateId}
+                        className="card model-card"
+                        style={
+                          {
+                            '--card-fill': MODEL_FILLS[i % MODEL_FILLS.length],
+                          } as React.CSSProperties
+                        }
+                        data-model={m.templateId}
+                        aria-label={`${name}: ${t('start.choose')}`}
+                        onClick={() => onPick(m.templateId)}
+                      >
+                        <ModelPicture template={m} label={name} />
+                        <span className="model-meta">
+                          <span className="model-name">{name}</span>
+                          <span className="model-line">
+                            <span className="model-width">{sizesLine(m)}</span>
+                            {sizes > 1 && (
+                              <span className="model-parts">
+                                {t('start.sizes', { count: sizes })}
+                              </span>
+                            )}
+                          </span>
+                        </span>
+                        <span
+                          className="btn btn-secondary btn-wide model-choose"
+                          aria-hidden="true"
+                        >
+                          {t('start.choose')}
+                        </span>
+                        <ChevronRightIcon className="model-chevron" />
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

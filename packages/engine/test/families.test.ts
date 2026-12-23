@@ -36,7 +36,10 @@ import modestWardrobe5Fills from './fixtures/applications/modest-wardrobe.5.0.0.
 
 // founder 2026-12-01: the site's models are 2.0.0 (bazis-param-v1, test/bazisParam.test.ts); these
 // tests keep checking the Bazis import itself, the archived 1.0.0 (bazis-model-v1)
-const V1_MODELS = FAMILY_MODELS.map((m) => BAZIS_ARCHIVE[m.templateId]!['1.0.0']!);
+// (MODEST's import; CYBER's is test/cyber.test.ts)
+const V1_MODELS = FAMILY_MODELS.filter((m) => m.bazis!.family === 'MODEST').map(
+  (m) => BAZIS_ARCHIVE[m.templateId]!['1.0.0']!,
+);
 const model = (id: string) => V1_MODELS.find((m) => m.templateId === id)!;
 const gen = (t: Template, size: string) => generate(t, { ...defaultParams(t), size });
 
@@ -83,7 +86,7 @@ const BAZIS_AREAS: Record<string, Record<string, [number, number]>> = {
 
 describe("ADR-025: family models from Dafna's Bazis files", () => {
   it('MODEST: 9 models, 15 sizes, in the order the site shows them', () => {
-    expect(FAMILY_MODELS.map((m) => m.templateId)).toEqual([
+    expect(V1_MODELS.map((m) => m.templateId)).toEqual([
       'modest-desk',
       'modest-workdesk-1',
       'modest-workdesk-2',
@@ -103,7 +106,8 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       const size = m.parameters.find((p) => p.key === 'size')!;
       expect(size.options).toEqual(m.bazis!.sizes.map((s) => s.id));
     }
-    expect(Object.keys(BAZIS_ARCHIVE)).toHaveLength(9);
+    // + CYBER's five (2026-12-21)
+    expect(Object.keys(BAZIS_ARCHIVE)).toHaveLength(14);
   });
 
   it('every size keeps every part of its file (areas as summed from the Bazis dumps)', () => {
@@ -143,7 +147,10 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'ldsp_kashemir_01901_16',
       'ldsp_kashemir_5981_16',
       'ldsp_oak_sonoma_16',
+      // CYBER (2026-12-21): its smoky green fronts and white body
+      'ldsp_smoky_green_c521_16',
       'ldsp_white_16',
+      'ldsp_white_ufa_0100_16',
     ]);
   });
 

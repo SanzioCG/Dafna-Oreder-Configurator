@@ -272,9 +272,13 @@ def hinges_for_doors(doors, leaves, rules):
 
 # ---------- a size ----------
 
-def import_size(path, product, cfg):
+def import_size(path, product, cfg, main_only=False):
     tops = read_tops(open(path, 'rb').read())
     main, members = select_model(tops)
+    if main_only:
+        # CYBER (2026-12-21): the small cabinets' files keep other cabinets (an 800 high one, a
+        # mirrored copy) right after the model, inside its box and of its boards: only the block
+        members = [main]
     raw = [p for m in members for p in boards(m)]
     for p in raw:
         ext = [p['max'][i] - p['min'][i] for i in range(3)]
@@ -357,7 +361,9 @@ def main(config_path):
     os.makedirs(out, exist_ok=True)
     major = cfg['templateVersion'].split('.')[0]
     for model in cfg['models']:
-        sizes = [import_size(os.path.join(src, f), model['productType'], cfg) for f in model['sizes']]
+        sizes = [import_size(os.path.join(src, f), model['productType'], cfg, model.get('mainOnly', False))
+                 for f in model['sizes']]
+        decor = cfg.get('decor', 'kashemir')
         default = next(s['id'] for s in sizes if s['file'] == model.get('default', model['sizes'][0]))
         template = {
             'templateId': model['templateId'],
@@ -368,7 +374,7 @@ def main(config_path):
             'parameters': [
                 {'key': 'size', 'type': 'enum', 'default': default, 'options': [s['id'] for s in sizes],
                  'labelKey': 'param.size', 'uiStep': 'size', 'customerVisible': True, 'unconfirmed': False},
-                {'key': 'decor', 'type': 'enum', 'default': 'kashemir', 'options': ['kashemir'],
+                {'key': 'decor', 'type': 'enum', 'default': decor, 'options': [decor],
                  'labelKey': 'param.decor', 'uiStep': 'color', 'customerVisible': True, 'unconfirmed': False},
             ],
             'constants': {},
