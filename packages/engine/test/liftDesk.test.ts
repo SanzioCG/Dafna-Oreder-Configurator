@@ -200,13 +200,13 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     const r = generate(RECT, params);
     expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
     const board = part(r, 'worktop');
-    expect(board).toMatchObject({ lengthMm: 1370, widthMm: 680, thicknessMm: 16 });
+    expect(board).toMatchObject({ lengthMm: 1380, widthMm: 680, thicknessMm: 16 });
     expect(board.contour).toBeUndefined();
     expect(Object.values(board.edges).every((e) => e.thicknessMm === 1)).toBe(true);
     expect(contourCorners(board).map((p) => [p.x, p.y])).toEqual([
       [0, 0],
-      [1370, 0],
-      [1370, 680],
+      [1380, 0],
+      [1380, 680],
       [0, 680],
     ]);
     const codes = validate({ ...params, decor: 'top_oak_wotan_19' }, RECT);
@@ -232,7 +232,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
 
   it("TINARIO 1 is offered in its standard size and the founder's four 1C decors, each with its photo", () => {
     const values = (key: string) => RECT.parameters.find((p) => p.key === key)!.customerValues;
-    expect([values('width'), values('depth')]).toEqual([[1370], [680]]);
+    expect([values('width'), values('depth')]).toEqual([[1380], [680]]);
     const decors = collectionDecors(RECT, allMaterials);
     expect(decors.map((id) => getMaterial(allMaterials, id)!.code)).toEqual([
       'KRONOSPAN K001 PW',
@@ -246,9 +246,9 @@ describe('ADR-042: the electric height-adjustable desk', () => {
       applyCatalogExtension({
         ...EMPTY_EXTENSION,
         textures: { [decors[0]!]: { url: '/x.jpg', widthMm: 1, heightMm: 1 } },
-        collections: { TINARIO: { sizes: { 'tinario-desk-1': { width: [1370, 1600] } } } },
+        collections: { TINARIO: { sizes: { 'tinario-desk-1': { width: [1380, 1600] } } } },
       });
-      expect(values('width')).toEqual([1370, 1600]);
+      expect(values('width')).toEqual([1380, 1600]);
       expect(textureFor(decors[0]!)?.url).toBe('/x.jpg');
     } finally {
       applyCatalogExtension(EMPTY_EXTENSION);

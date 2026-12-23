@@ -105,7 +105,8 @@ function Configurator({
       : String(config.params.slideBrand ?? 'strax'),
     demo: mechDemo,
     hingesPerDoor: fileHinges && doorCount > 0 ? Math.round(fileHinges / doorCount) : null,
-    liftTopMm: liftRangeOf(config.template)?.maxMm ?? null,
+    liftRange: liftRangeOf(config.template),
+    still: prefersReducedMotion(),
   };
 
   // ---- customer flow (state machine, see state/flow.ts) ----

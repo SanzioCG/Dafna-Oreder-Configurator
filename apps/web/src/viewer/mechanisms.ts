@@ -1,3 +1,4 @@
+import type { LiftShow } from './liftMotion';
 import {
   brandItem,
   collectionHardware,
@@ -32,6 +33,8 @@ export interface MechanismView {
   demo: MechanismDemo | null;
   /** ADR-025: a collection model's hinges per door leaf from its Bazis file (else the rule) */
   hingesPerDoor?: number | null;
+  /** ADR-042: the electric desk going up and down in the presentation */
+  liftShow?: LiftShow | null;
 }
 
 /** ADR-025: one mechanism of a collection model, as its Bazis file has it */

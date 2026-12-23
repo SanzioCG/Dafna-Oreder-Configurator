@@ -515,7 +515,7 @@ export function Wardrobe3D({
   }, [coverage]);
   const motion = useRef<MotionState>({ door: new Map(), drawer: new Map(), holdDrawers: false });
   // ADR-042: the electric desk has no doors or drawers; its frame is drawn in detail and moves
-  if (isLiftDesk(panels)) return <LiftDesk panels={panels} xray={show} />;
+  if (isLiftDesk(panels)) return <LiftDesk panels={panels} xray={show} show={mech?.liftShow} />;
   return (
     <>
       <DemoDriver mech={mech} doorDemo={doorDemo} drawerDemo={drawerDemo} motion={motion.current} />

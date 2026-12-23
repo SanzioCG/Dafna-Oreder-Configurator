@@ -70133,11 +70133,11 @@ var tinario_desk_1_v1_default = {
     {
       key: "width",
       type: "int",
-      default: 1370,
+      default: 1380,
       min: 1100,
       max: 1800,
       step: 10,
-      customerValues: [1370],
+      customerValues: [1380],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
@@ -70223,20 +70223,20 @@ var tinario_desk_1_v1_default = {
     source: "founder pictures 2026-12-23 (ADR-042)",
     sizes: [
       {
-        id: "1370x750x680",
+        id: "1380x750x680",
         file: "",
-        widthMm: 1370,
+        widthMm: 1380,
         heightMm: 750,
         depthMm: 680,
         panels: [
           {
             id: "worktop",
             role: "worktop",
-            lengthMm: 1370,
+            lengthMm: 1380,
             widthMm: 680,
             thicknessMm: 16,
             material: "kronospan_k004_16",
-            position: [685, 742, 340],
+            position: [690, 742, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70267,7 +70267,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 50,
             thicknessMm: 17,
             material: "metal_black",
-            position: [190, 8.5, 80],
+            position: [195, 8.5, 80],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70298,7 +70298,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 50,
             thicknessMm: 17,
             material: "metal_black",
-            position: [190, 8.5, 600],
+            position: [195, 8.5, 600],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70329,7 +70329,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 600,
             thicknessMm: 30,
             material: "metal_black",
-            position: [190, 32, 340],
+            position: [195, 32, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70360,7 +70360,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 72,
             thicknessMm: 45,
             material: "metal_black",
-            position: [190, 223.5, 340],
+            position: [195, 223.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -70391,7 +70391,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 85,
             thicknessMm: 55,
             material: "metal_black",
-            position: [190, 406.5, 340],
+            position: [195, 406.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -70422,7 +70422,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 500,
             thicknessMm: 25,
             material: "metal_black",
-            position: [190, 721.5, 340],
+            position: [195, 721.5, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70453,7 +70453,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 60,
             thicknessMm: 60,
             material: "metal_black",
-            position: [277.5, 672, 340],
+            position: [282.5, 672, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70484,7 +70484,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 50,
             thicknessMm: 17,
             material: "metal_black",
-            position: [1180, 8.5, 80],
+            position: [1185, 8.5, 80],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70515,7 +70515,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 50,
             thicknessMm: 17,
             material: "metal_black",
-            position: [1180, 8.5, 600],
+            position: [1185, 8.5, 600],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70546,7 +70546,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 600,
             thicknessMm: 30,
             material: "metal_black",
-            position: [1180, 32, 340],
+            position: [1185, 32, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70577,7 +70577,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 72,
             thicknessMm: 45,
             material: "metal_black",
-            position: [1180, 223.5, 340],
+            position: [1185, 223.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -70608,7 +70608,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 85,
             thicknessMm: 55,
             material: "metal_black",
-            position: [1180, 406.5, 340],
+            position: [1185, 406.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -70639,7 +70639,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 500,
             thicknessMm: 25,
             material: "metal_black",
-            position: [1180, 721.5, 340],
+            position: [1185, 721.5, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70670,7 +70670,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 60,
             thicknessMm: 60,
             material: "metal_black",
-            position: [1092.5, 672, 340],
+            position: [1097.5, 672, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70701,7 +70701,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 30,
             thicknessMm: 20,
             material: "metal_black",
-            position: [685, 722, 250],
+            position: [690, 722, 250],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70732,7 +70732,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 30,
             thicknessMm: 20,
             material: "metal_black",
-            position: [685, 722, 430],
+            position: [690, 722, 430],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70763,7 +70763,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 100,
             thicknessMm: 40,
             material: "metal_black",
-            position: [685, 714, 340],
+            position: [690, 714, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
@@ -70794,7 +70794,7 @@ var tinario_desk_1_v1_default = {
             widthMm: 62,
             thicknessMm: 22,
             material: "metal_black",
-            position: [1105, 723, 643],
+            position: [1115, 723, 643],
             rotation: [0, 0, 0],
             edges: {
               front: {

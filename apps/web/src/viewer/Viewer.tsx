@@ -34,7 +34,7 @@ import { hingesForDoor } from '@dafna/engine';
 import { DRAWER_SHOW_PULL, MECH_COLOR, type MechanismDemo, type MechanismView } from './mechanisms';
 import { MM, Scene } from './Scene';
 import type { SectionBox } from './SectionPicker';
-import { isLiftDesk } from './liftMotion';
+import { isLiftDesk, type LiftRange, type LiftShow } from './liftMotion';
 
 interface ViewerProps {
   view: ViewGeometry;
@@ -67,8 +67,10 @@ interface ViewerProps {
     demo: MechanismDemo | null;
     /** ADR-025: a collection model's hinges per leaf (its Bazis file) */
     hingesPerDoor?: number | null;
-    /** ADR-042: an electric desk's highest position */
-    liftTopMm?: number | null;
+    /** ADR-042: an electric desk's height range */
+    liftRange?: LiftRange | null;
+    /** no motion of its own in the presentation (prefers-reduced-motion) */
+    still?: boolean;
   };
 }
 
@@ -184,6 +186,26 @@ export function Viewer({
   const hasDoors = view.result.panels.some((p) => p.role === 'door');
   const hasDrawers = view.result.panels.some((p) => p.role === 'drawer_front');
   // D-10: the mechanisms step shows hinges / slides; the legend counts them like the BOM
+  // ADR-042 (founder 2026-12-23): in the presentation the electric desk shows its mechanism, up and
+  // down, once the opening turn is over
+  const [director] = useState(() => new RevealDirector());
+  const liftSettle = useRef<(() => void) | null>(null);
+  const liftRange = mechanism?.liftRange ?? null;
+  const liftStill = mechanism?.still ?? false;
+  const liftShow = useMemo<LiftShow | null>(
+    () =>
+      presenting && liftRange && !liftStill
+        ? {
+            range: liftRange,
+            active: () => {
+              const { phase } = director.sample();
+              return phase === 'tour' || phase === 'settle' || phase === 'done';
+            },
+            settle: liftSettle,
+          }
+        : null,
+    [presenting, liftRange, liftStill, director],
+  );
   const mech = useMemo<MechanismView>(
     () => ({
       show: hardwareStep,
@@ -191,6 +213,7 @@ export function Viewer({
       slideBrand: mechanism?.slideBrand ?? 'strax',
       demo: mechanism?.demo ?? null,
       hingesPerDoor: mechanism?.hingesPerDoor ?? null,
+      liftShow,
     }),
     [
       hardwareStep,
@@ -198,18 +221,18 @@ export function Viewer({
       mechanism?.slideBrand,
       mechanism?.demo,
       mechanism?.hingesPerDoor,
+      liftShow,
     ],
   );
-  const liftTopMm = mechanism?.liftTopMm ?? null;
   const hingeTotal = view.result.panels
     .filter((p) => p.role === 'door')
     .reduce((n, d) => n + (mech.hingesPerDoor ?? hingesForDoor(d)), 0);
   const slidePairs = view.result.panels.filter((p) => p.role === 'drawer_front').length;
 
-  // ADR-042: on "Mexanizmlar" the electric desk goes up and down - the camera keeps still, framed
-  // for its highest position
+  // ADR-042: on "Mexanizmlar" and in the presentation the electric desk goes up and down - the
+  // camera keeps still, framed for its highest position
   const lifting = hardwareStep && isLiftDesk(view.result.panels);
-  const frameH = lifting ? Math.max(H, liftTopMm ?? H) : H;
+  const frameH = lifting || liftShow ? Math.max(H, liftRange?.maxMm ?? H) : H;
 
   // World space is metres with the product centred on the origin, standing on the floor (y=0).
   const product = useMemo<FrameBox>(
@@ -347,7 +370,6 @@ export function Viewer({
   ].join(' · ');
 
   // ---- presentation reveal (driven in the render loop; React hears discrete events) ----
-  const [director] = useState(() => new RevealDirector());
   const [generation, setGeneration] = useState(0);
   const [revealUi, setRevealUi] = useState<RevealUi>(REVEAL_IDLE);
   const doorOverride = useRef<number | null>(null);

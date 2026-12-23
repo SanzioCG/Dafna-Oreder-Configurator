@@ -192,8 +192,8 @@ describe('ADR-042: the electric height-adjustable desk', () => {
       [...document.querySelectorAll('[data-step="size"] [data-value]')].map((e) =>
         e.getAttribute('data-value'),
       ),
-    ).toEqual(['1370', '680']);
-    expect(screen.getByTestId('summary').textContent).toBe('137 × 68 sm');
+    ).toEqual(['1380', '680']);
+    expect(screen.getByTestId('summary').textContent).toBe('138 × 68 sm');
     step(uz['step.color']);
     const frame = document.querySelector('[data-param="frameColor"]')!;
     expect(
@@ -209,7 +209,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const review = screen.getByTestId('review-panel').textContent!;
     expect(review).toContain('70–120 sm');
-    expect(review).toContain('137 × 68 sm');
+    expect(review).toContain('138 × 68 sm');
     expect(review).not.toContain('× 75');
     expect(review).toContain(uz['decor.metalGrey']);
     expect(review).toContain(uz['hw.lift.name']);

@@ -19,7 +19,7 @@ import {
   type Group,
 } from 'three';
 import { CATALOG } from '../state/useConfigurator';
-import { liftStep } from './liftMotion';
+import { SHOW_SPEED_MM_S, liftStep, showTarget, type LiftShow } from './liftMotion';
 import { materialFor } from './materials';
 import { MECH_COLOR, panelBox, type Box3mm } from './mechanisms';
 
@@ -288,6 +288,8 @@ function Motor({
   );
 }
 
+type V3 = [number, number, number];
+
 /** the soft edge of the milled top: a large rounding above, a small one below (product photos) */
 const SOFT = { top: 9, bottom: 4 };
 /** the straight edge: only the arris is broken */
@@ -295,14 +297,29 @@ const STRAIGHT = { top: 1, bottom: 1 };
 const ROUND_STEPS = 6;
 const CORNER_STEPS = 12;
 
+/** the glue line between a banded edge and the board's face, mm */
+const JOINT = 0.5;
+/** the top's materials: 0 the faces, 1 the edge, 2 the joint of a banded edge */
+const FACE = 0;
+const EDGE = 1;
+const LINE = 2;
+
+/** the thickness of the board's edge band, null when its edge is not banded (or milled) */
+const bandOf = (panel: Panel): number | null =>
+  panel.contour ? null : (panel.edges.front.thicknessMm ?? null);
+
 /**
- * the milled top (engine contour), centred like a box: the outline stacked in rings from the
- * bottom face to the top one, each drawn in by the edge's rounding. The decor photo lies once over
- * the blank and runs on over the edge.
+ * the top (engine contour, or the plain rectangle), centred like a box: the outline stacked in
+ * rings from the bottom face to the top one, each drawn in by the edge's rounding.
+ *
+ * A milled edge is the board itself: the decor photo runs on over it. A banded one is its own
+ * strip (founder 2026-12-23: the band's thickness is to be seen): as wide on the face as the band
+ * is thick, its grain along the edge, a thin joint against the board.
  */
 function topGeometry(panel: Panel) {
   const { lengthMm: L, widthMm: W, thicknessMm: T } = panel;
-  const round = panel.contour?.soft ? SOFT : STRAIGHT;
+  const band = bandOf(panel);
+  const round = band !== null ? { top: band, bottom: band } : panel.contour?.soft ? SOFT : STRAIGHT;
   // height, how far in from the outline, the normal's lean upwards, the way along the surface
   const rings: { y: number; inset: number; lean: number; run: number }[] = [];
   const arc = (r: number, up: boolean) => {
@@ -318,82 +335,126 @@ function topGeometry(panel: Panel) {
   };
   arc(round.bottom, false);
   arc(round.top, true);
-  const outline = (inset: number) => contourPoints(panel, inset, CORNER_STEPS);
+  // the first point again at the end: the band's grain runs on to the full way round
+  const outline = (inset: number) => {
+    const points = contourPoints(panel, inset, CORNER_STEPS);
+    return [...points, points[0]!];
+  };
   const n = outline(0).length;
+  const along = [0];
+  outline(0).forEach((p, i, all) => {
+    if (i > 0) along.push(along[i - 1]! + Math.hypot(p.x - all[i - 1]!.x, p.y - all[i - 1]!.y));
+  });
   const position: number[] = [];
   const normal: number[] = [];
   const uv: number[] = [];
-  const index: number[] = [];
-  // the engine's y = 0 is the front edge, +Z in the scene
-  const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number, run = 0) => {
+  const index: Record<number, number[]> = { [FACE]: [], [EDGE]: [], [LINE]: [] };
+  // the engine's y = 0 is the front edge, +Z in the scene. The grain runs up a decor photo and
+  // along the top
+  const push = (x: number, y: number, z: number, normalAt: V3, across = z, down = x) => {
     position.push(x - L / 2, y, W / 2 - z);
-    normal.push(nx, ny, -nz);
-    // the grain runs up a decor photo and along the top
-    uv.push((z + nz * run) / W, (x + nx * run) / L);
+    normal.push(normalAt[0], normalAt[1], -normalAt[2]);
+    uv.push(across / W, down / L);
+  };
+  const strip = (group: number, from: number, to: number) => {
+    for (let i = 0; i < n - 1; i++)
+      index[group]!.push(from + i, from + i + 1, to + i + 1, from + i, to + i + 1, to + i);
   };
   rings.forEach((r, k) => {
-    for (const p of outline(r.inset))
-      push(
-        p.x,
-        r.y,
-        p.y,
-        p.nx * Math.cos(r.lean),
-        Math.sin(r.lean),
-        p.ny * Math.cos(r.lean),
-        r.run,
-      );
-    if (k === 0) return;
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      const [a0, a1, b0, b1] = [(k - 1) * n + i, (k - 1) * n + j, k * n + i, k * n + j];
-      index.push(a0, a1, b1, a0, b1, b0);
-    }
+    outline(r.inset).forEach((p, i) => {
+      const at: V3 = [p.nx * Math.cos(r.lean), Math.sin(r.lean), p.ny * Math.cos(r.lean)];
+      if (band !== null) push(p.x, r.y, p.y, at, r.run, along[i]!);
+      else push(p.x, r.y, p.y, at, p.y + p.ny * r.run, p.x + p.nx * r.run);
+    });
+    if (k > 0) strip(EDGE, (k - 1) * n, k * n);
   });
   for (const [ring, up] of [
     [rings[0]!, false],
     [rings.at(-1)!, true],
   ] as const) {
-    const face = outline(ring.inset);
-    const at = position.length / 3;
-    for (const p of face) push(p.x, ring.y, p.y, 0, up ? 1 : -1, 0);
-    for (const [a, b, c] of ShapeUtils.triangulateShape(
-      face.map((p) => new Vector2(p.x, p.y)),
+    const at: V3 = [0, up ? 1 : -1, 0];
+    const flat = (inset: number) => {
+      const first = position.length / 3;
+      const points = outline(inset);
+      for (const p of points) push(p.x, ring.y, p.y, at);
+      return { first, points };
+    };
+    let face = flat(ring.inset);
+    if (band !== null) {
+      const inner = flat(ring.inset + JOINT);
+      if (up) strip(LINE, face.first, inner.first);
+      else strip(LINE, inner.first, face.first);
+      face = inner;
+    }
+    const triangles = ShapeUtils.triangulateShape(
+      face.points.slice(0, -1).map((p) => new Vector2(p.x, p.y)),
       [],
-    ) as [number, number, number][])
-      index.push(...(up ? [at + a, at + b, at + c] : [at + a, at + c, at + b]));
+    ) as [number, number, number][];
+    for (const [a, b, c] of triangles)
+      index[FACE]!.push(...(up ? [a, b, c] : [a, c, b]).map((i) => face.first + i));
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(position, 3));
   g.setAttribute('normal', new Float32BufferAttribute(normal, 3));
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  g.setIndex(index);
+  const order = [FACE, EDGE, LINE];
+  g.setIndex(order.flatMap((k) => index[k]!));
+  let start = 0;
+  for (const k of order) {
+    g.addGroup(start, index[k]!.length, k);
+    start += index[k]!.length;
+  }
   return g;
 }
 
 function Top({ panel, xray }: { panel: Panel; xray: boolean }) {
   const solid = materialFor(panel.material, panel.widthMm, panel.lengthMm);
-  const material = useMemo(() => {
-    if (!xray) return solid;
-    const m = solid.clone();
-    m.transparent = true;
-    m.opacity = 0.3;
-    m.depthWrite = false;
-    return m;
-  }, [solid, xray]);
+  const banded = bandOf(panel) !== null;
+  const materials = useMemo(() => {
+    // the band is a PVC strip of the same decor: a touch darker and smoother than the board
+    const variant = (shade: number, roughness: number) => {
+      const m = solid.clone();
+      m.color.multiplyScalar(shade);
+      m.roughness = roughness;
+      return m;
+    };
+    const list = [
+      variant(1, solid.roughness),
+      banded ? variant(0.8, 0.45) : variant(1, solid.roughness),
+      variant(0.3, 1),
+    ];
+    if (xray)
+      for (const m of list) {
+        m.transparent = true;
+        m.opacity = 0.3;
+        m.depthWrite = false;
+      }
+    return list;
+  }, [solid, banded, xray]);
+  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
   const geometry = useMemo(() => topGeometry(panel), [panel]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh
       position={panel.position}
       geometry={geometry}
-      material={material}
+      material={materials}
       castShadow={!xray}
       receiveShadow={!xray}
     />
   );
 }
 
-export function LiftDesk({ panels, xray }: { panels: Panel[]; xray: boolean }) {
+export function LiftDesk({
+  panels,
+  xray,
+  show = null,
+}: {
+  panels: Panel[];
+  xray: boolean;
+  /** the presentation: the desk goes up and down by itself */
+  show?: LiftShow | null;
+}) {
   const boxes = useMemo(() => new Map(panels.map((p) => [p.id, panelBox(p)])), [panels]);
   const box = (id: string) => boxes.get(id)!;
   const finish = panels.find((p) => p.role === 'frame')!.material;
@@ -404,8 +465,29 @@ export function LiftDesk({ panels, xray }: { panels: Panel[]; xray: boolean }) {
   const shown = useRef(target);
   const carriage = useRef<Group>(null);
   const spindles = useRef<(Group | null)[]>([]);
+  const showMs = useRef(0);
+  useEffect(() => {
+    if (!show) return;
+    showMs.current = 0;
+    const settle = () => {
+      shown.current = target;
+      if (carriage.current) carriage.current.position.y = 0;
+    };
+    show.settle.current = settle;
+    return () => {
+      show.settle.current = null;
+      settle();
+    };
+  }, [show, target]);
   useFrame((_, dt) => {
-    shown.current = liftStep(shown.current, target, dt);
+    const moving = show?.active() ?? false;
+    if (moving) showMs.current += Math.min(dt, 0.1) * 1000;
+    shown.current = liftStep(
+      shown.current,
+      show && moving ? showTarget(showMs.current, show.range, target) : target,
+      dt,
+      show ? SHOW_SPEED_MM_S : undefined,
+    );
     if (carriage.current) carriage.current.position.y = shown.current - target;
     for (const s of spindles.current) if (s) s.rotation.y = (shown.current * 2 * Math.PI) / PITCH;
   });

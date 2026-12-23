@@ -14,7 +14,7 @@ by the founder's choice, was not added.
 - **Three models** `tinario-desk-1`, `-2` and `-3`, 1.0.0, collection `TINARIO` (the founder's name,
   2026-12-23: "bring out these three desks"). All stand on the same purchased steel frame, counted as
   one `lift_frame_2leg`; only the top differs. The first is a plain rectangle, 16 mm (founder), banded
-  1 mm, 1370 × 680 as on the shop page; the other two are milled.
+  1 mm, 1380 × 680 (founder, 2026-12-23; the shop page says 1370); the other two are milled.
 - **The milled tops are the workshop's CNC programs**, 1380 × 680 × 19 mm, no edge band in either file:
   `1V_stol_1380_680_10_L.MPR` (R50 corners, front opening 700/600 × 70 with R30, back notch
   94/74 × 20 with R5) and `1V_stol_1380_680_5_L.MPR` (straight lines only, corners cut 40 × 45°, the
@@ -27,8 +27,8 @@ by the founder's choice, was not added.
   for everything else. On `/manager` a decor list belongs to the whole collection, so TINARIO's takes
   boards of both thicknesses and each desk offers those of its own. The rounded desk opens in walnut
   and the cut one in grey stone, as in the founder's photos.
-- **The customer sizes the top only**: its length and width (founder, 2026-12-23). 1380 × 680 (1370 × 680 for the
-  rectangle) is the drawn one; the other lengths (1200, 1500, 1600, 1800) and widths (700, 800) are placeholders the
+- **The customer sizes the top only**: its length and width (founder, 2026-12-23). 1380 × 680 is the
+  drawn one; the other lengths (1200, 1500, 1600, 1800) and widths (700, 800) are placeholders the
   office can change on `/manager` within 1100–1800 × 680–800. The rails reach to the top's length;
   the legs, feet and drive never change.
 - **Height is not a size.** `height` (700–1200, the founder's range) is only the position the desk is
@@ -52,7 +52,7 @@ After seeing the three desks the founder asked for the 16 mm one alone for now, 
 
 - `tinario-desk-2` and `-3` stay built and registered but are not on the site (`NOT_OFFERED` in
   `state/models.ts`). Taking an id out of that list offers the desk.
-- **Size:** the standard 1370 × 680 only. The office adds sizes on `/manager` (Kolleksiyalar) within
+- **Size:** the standard 1380 × 680 only (founder, 2026-12-23: 138, not 137). The office adds sizes on `/manager` (Kolleksiyalar) within
   1100–1800 × 680–800, with no code change.
 - **Decors:** Дуб белый, Дуб серый, Дуб табачный, Морское дерево винтаж = 1C articles `K001 PW`,
   `K002 PW`, `K004 PW`, `K015 PW` (Kronospan), found on eman.uz, which shows the 1C articles.
@@ -76,3 +76,13 @@ After seeing the three desks the founder asked for the 16 mm one alone for now, 
 - The back notch: 94 mm wide in both programs, much wider in a photo of the second desk; the programs win.
 - The exact grey, and that the two swatches are the frame's.
 - The calculated price is above the shop page's 1 600 000 so'm; the founder keeps the calculation (2026-12-23).
+
+## Update (2026-12-23): the desk moves in the presentation; the edge band is visible
+
+- **Presentation** ("Ko'rib chiqish"): after the opening turn the desk drives up to 1200, down to 700 and
+  back to its own height, round and round (`showTarget` in `viewer/liftMotion.ts`). The camera stands
+  still, framed for the highest position. With prefers-reduced-motion it does not move. The picture
+  sent with the order is always taken at the desk's own height.
+- **Edge band:** the banded top is drawn with its band as a strip of its real thickness (1 mm), slightly
+  darker, with a thin joint against the board. The milled tops have no band and are drawn as before.
+  Only the lift desk is drawn this way; the other furniture is unchanged.

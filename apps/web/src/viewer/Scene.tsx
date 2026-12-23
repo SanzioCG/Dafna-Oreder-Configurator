@@ -235,7 +235,7 @@ export function Scene({
         presenting={reveal !== null}
         onHighlight={setHighlight}
       />
-      <RenderCapture target={capture} />
+      <RenderCapture target={capture} before={mech?.liftShow?.settle} />
     </Canvas>
   );
 }

@@ -93,7 +93,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [190, 8.5, 140],
+        "position": [195, 8.5, 140],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -124,7 +124,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [190, 8.5, 660],
+        "position": [195, 8.5, 660],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -155,7 +155,7 @@
         "widthMm": 600,
         "thicknessMm": 30,
         "material": "metal_grey",
-        "position": [190, 32, 400],
+        "position": [195, 32, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -186,7 +186,7 @@
         "widthMm": 72,
         "thicknessMm": 45,
         "material": "metal_grey",
-        "position": [190, 398.5, 400],
+        "position": [195, 398.5, 400],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -217,7 +217,7 @@
         "widthMm": 85,
         "thicknessMm": 55,
         "material": "metal_grey",
-        "position": [190, 756.5, 400],
+        "position": [195, 756.5, 400],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -248,7 +248,7 @@
         "widthMm": 500,
         "thicknessMm": 25,
         "material": "metal_grey",
-        "position": [190, 1071.5, 400],
+        "position": [195, 1071.5, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -279,7 +279,7 @@
         "widthMm": 60,
         "thicknessMm": 60,
         "material": "metal_grey",
-        "position": [277.5, 1022, 400],
+        "position": [282.5, 1022, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -310,7 +310,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [1410, 8.5, 140],
+        "position": [1405, 8.5, 140],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -341,7 +341,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [1410, 8.5, 660],
+        "position": [1405, 8.5, 660],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -372,7 +372,7 @@
         "widthMm": 600,
         "thicknessMm": 30,
         "material": "metal_grey",
-        "position": [1410, 32, 400],
+        "position": [1405, 32, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -403,7 +403,7 @@
         "widthMm": 72,
         "thicknessMm": 45,
         "material": "metal_grey",
-        "position": [1410, 398.5, 400],
+        "position": [1405, 398.5, 400],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -434,7 +434,7 @@
         "widthMm": 85,
         "thicknessMm": 55,
         "material": "metal_grey",
-        "position": [1410, 756.5, 400],
+        "position": [1405, 756.5, 400],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -465,7 +465,7 @@
         "widthMm": 500,
         "thicknessMm": 25,
         "material": "metal_grey",
-        "position": [1410, 1071.5, 400],
+        "position": [1405, 1071.5, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -496,7 +496,7 @@
         "widthMm": 60,
         "thicknessMm": 60,
         "material": "metal_grey",
-        "position": [1322.5, 1022, 400],
+        "position": [1317.5, 1022, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -523,7 +523,7 @@
       {
         "id": "frame-beam-back",
         "role": "frame",
-        "lengthMm": 1160,
+        "lengthMm": 1150,
         "widthMm": 30,
         "thicknessMm": 20,
         "material": "metal_grey",
@@ -554,7 +554,7 @@
       {
         "id": "frame-beam-front",
         "role": "frame",
-        "lengthMm": 1160,
+        "lengthMm": 1150,
         "widthMm": 30,
         "thicknessMm": 20,
         "material": "metal_grey",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liftStep } from './liftMotion';
+import { SHOW_CYCLE_MS, SHOW_SPEED_MM_S, liftStep, showTarget } from './liftMotion';
 
 describe('ADR-042: the desk drives to its height', () => {
   const run = (from: number, to: number) => {
@@ -25,5 +25,22 @@ describe('ADR-042: the desk drives to its height', () => {
   it('stands still at its height; a long pause between frames does not jump', () => {
     expect(liftStep(750, 750, 1)).toBe(750);
     expect(liftStep(720, 1200, 30)).toBeLessThan(760);
+  });
+
+  it('the presentation: up to the top, down to the bottom, back to its height, again and again', () => {
+    const range = { minMm: 700, maxMm: 1200 };
+    let y = 750;
+    const at: number[] = [];
+    const dt = 1 / 60;
+    for (let t = 0; t < 2 * SHOW_CYCLE_MS; t += dt * 1000) {
+      y = liftStep(y, showTarget(t, range, 750), dt, SHOW_SPEED_MM_S);
+      at.push(y);
+    }
+    expect(Math.max(...at)).toBe(1200);
+    expect(Math.min(...at)).toBe(700);
+    // it arrives before it turns round, and ends every round at the chosen height
+    expect(at.filter((v) => v === 1200).length * dt).toBeGreaterThan(1);
+    expect(at[Math.floor(SHOW_CYCLE_MS / 1000 / dt) - 2]).toBe(750);
+    expect(at.at(-2)).toBe(750);
   });
 });
