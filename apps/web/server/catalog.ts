@@ -1,6 +1,7 @@
 import {
   EMPTY_EXTENSION,
   FAMILY_MODELS,
+  MAX_SIZE_VALUES,
   allMaterials,
   applyCatalogExtension,
   getMaterial,
@@ -381,7 +382,11 @@ export function collectionsOf(
           const f = `${field}.sizes.${modelId}.${key}`;
           if (!def?.customerValues || !Array.isArray(values)) return { ok: false, field: f };
           const kept = sizesWithin(def, values as number[]);
-          if (kept.length === 0 || kept.length !== new Set(values).size || kept.length > 12)
+          if (
+            kept.length === 0 ||
+            kept.length !== new Set(values).size ||
+            kept.length > MAX_SIZE_VALUES
+          )
             return { ok: false, field: f };
           own[key] = kept;
         }
