@@ -47,6 +47,7 @@ export function sizeHints(
 ): Partial<Record<RowKey, string[]>> {
   const rules = template.bazis?.param;
   if (!rules) return {};
+  if (rules.lift) return { height: ['c.hint.lift'] };
   const width: string[] = [];
   const depth: string[] = [];
   const posts = result.panels.filter((p) => p.role === 'partition').length;

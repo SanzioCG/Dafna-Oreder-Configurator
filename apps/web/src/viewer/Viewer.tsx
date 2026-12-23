@@ -34,6 +34,7 @@ import { hingesForDoor } from '@dafna/engine';
 import { DRAWER_SHOW_PULL, MECH_COLOR, type MechanismDemo, type MechanismView } from './mechanisms';
 import { MM, Scene } from './Scene';
 import type { SectionBox } from './SectionPicker';
+import { isLiftDesk } from './liftDesk';
 
 interface ViewerProps {
   view: ViewGeometry;
@@ -66,6 +67,8 @@ interface ViewerProps {
     demo: MechanismDemo | null;
     /** ADR-025: a collection model's hinges per leaf (its Bazis file) */
     hingesPerDoor?: number | null;
+    /** ADR-042: an electric desk's highest position */
+    liftTopMm?: number | null;
   };
 }
 
@@ -197,15 +200,24 @@ export function Viewer({
       mechanism?.hingesPerDoor,
     ],
   );
+  const liftTopMm = mechanism?.liftTopMm ?? null;
   const hingeTotal = view.result.panels
     .filter((p) => p.role === 'door')
     .reduce((n, d) => n + (mech.hingesPerDoor ?? hingesForDoor(d)), 0);
   const slidePairs = view.result.panels.filter((p) => p.role === 'drawer_front').length;
 
+  // ADR-042: on "Mexanizmlar" the electric desk goes up and down - the camera keeps still, framed
+  // for its highest position
+  const lifting = hardwareStep && isLiftDesk(view.result.panels);
+  const frameH = lifting ? Math.max(H, liftTopMm ?? H) : H;
+
   // World space is metres with the product centred on the origin, standing on the floor (y=0).
   const product = useMemo<FrameBox>(
-    () => ({ min: [(-W / 2) * MM, 0, (-D / 2) * MM], max: [(W / 2) * MM, H * MM, (D / 2) * MM] }),
-    [W, H, D],
+    () => ({
+      min: [(-W / 2) * MM, 0, (-D / 2) * MM],
+      max: [(W / 2) * MM, frameH * MM, (D / 2) * MM],
+    }),
+    [W, frameH, D],
   );
   const extent = useMemo<FrameBox>(
     () => ({
@@ -213,12 +225,12 @@ export function Viewer({
       // label margins shrink with small products (pedestal, D-8); a wardrobe keeps the full ones
       max: [
         (W / 2 + Math.min(DIMENSION_MARGIN.right, W * 0.25)) * MM,
-        (H + Math.min(DIMENSION_MARGIN.top, H * 0.2)) * MM,
+        (frameH + Math.min(DIMENSION_MARGIN.top, frameH * 0.2)) * MM,
         // D-10: pulled-out drawers stick out in front on the mechanisms step
         (D / 2 + (hardwareStep && hasDrawers ? DRAWER_SHOW_PULL * D : 0)) * MM,
       ],
     }),
-    [W, H, D, hardwareStep, hasDrawers],
+    [W, frameH, D, hardwareStep, hasDrawers],
   );
 
   const sections = view.result.sections;
@@ -435,6 +447,15 @@ export function Viewer({
               })}
             </li>
           )}
+        </ul>
+      )}
+
+      {lifting && (
+        <ul className="mech-legend lift-legend" data-testid="mech-legend">
+          <li>
+            <span className="mech-dot" style={{ background: MECH_COLOR }} />
+            {t('hw.legend.lift')}
+          </li>
         </ul>
       )}
 

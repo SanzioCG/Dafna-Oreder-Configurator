@@ -221,7 +221,8 @@ export async function buildOrderPdf({
       : null;
   };
   const [mainLabel, secondLabel] = template.bazis
-    ? ['Plita (rang)', '']
+    ? // ADR-042: only the electric desk has a second colour, its steel frame's
+      ['Plita (rang)', 'Karkas rangi']
     : template.templateId === 'desk'
       ? ['Stoleshnitsa', 'Oyoq']
       : template.templateId === 'pedestal'

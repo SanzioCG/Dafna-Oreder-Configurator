@@ -25,6 +25,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
 import { ReviewPanel, presentSubtitleKey } from './ui/ReviewPanel';
 import type { CaptureFn } from './viewer/renderCapture';
+import { liftRangeOf } from './viewer/liftDesk';
 import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
 import { useCatalogExtension } from './state/catalogSource';
@@ -104,6 +105,7 @@ function Configurator({
       : String(config.params.slideBrand ?? 'strax'),
     demo: mechDemo,
     hingesPerDoor: fileHinges && doorCount > 0 ? Math.round(fileHinges / doorCount) : null,
+    liftTopMm: liftRangeOf(config.template)?.maxMm ?? null,
   };
 
   // ---- customer flow (state machine, see state/flow.ts) ----

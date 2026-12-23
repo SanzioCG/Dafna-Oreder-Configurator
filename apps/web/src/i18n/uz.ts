@@ -372,6 +372,17 @@ export const uz = {
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
     "Bu modelning mexanizmlari — zavod chizmasidagidek. 3D'da sariq rangda; «Yopilishini ko'rish» — qanday yopilishini ko'rasiz.",
+  // ADR-042: the electric height-adjustable desk
+  'hw.hint.lift': "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
+  'hw.lift.title': "Ko'tarish mexanizmi",
+  'hw.lift.name': 'Elektr karkas, 2 oyoqli',
+  'hw.lift.range': 'Balandligi {min}–{max} sm',
+  'hw.lift.down': "O'tirib · {height} sm",
+  'hw.lift.up': 'Tik turib · {height} sm',
+  'hw.legend.lift': 'Motor, vint va boshqaruv bloki',
+  'summary.lift': 'Balandligi sozlanadi',
+  'c.hint.lift':
+    "Balandlik pultdan o'zgaradi. Bu yerda 3D'da ko'rinadigan holatni tanlaysiz, narx o'zgarmaydi.",
   'hw.bazis.hinge': 'Eshik petlyalari',
   'hw.bazis.slide': "Tortma yo'naltiruvchilari",
   'hw.bazis.count.hinge': '{count} ta',
@@ -584,6 +595,7 @@ export const uz = {
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',
+  'decor.metalGrey': 'Металл серый',
 } as const;
 
 export type MessageKey = keyof typeof uz;

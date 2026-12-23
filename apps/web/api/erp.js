@@ -58636,9 +58636,9 @@ function blobPutter(token, fetchImpl = fetch) {
   };
 }
 
-// ../../packages/engine/catalog/materials.v1_4.json
-var materials_v1_4_default = {
-  catalogVersion: "1.4.0",
+// ../../packages/engine/catalog/materials.v1_5.json
+var materials_v1_5_default = {
+  catalogVersion: "1.5.0",
   materials: [
     {
       id: "ldsp_white_16",
@@ -59108,13 +59108,25 @@ var materials_v1_4_default = {
       customerVisible: true,
       unconfirmed: true,
       note: "CYBER (2026-12-21): a CYBER board, as named in Dafna's Bazis files (docs/production/bazis/CYBER). Colour taken from the name; no texture yet. The office links it to its 1C article on the manager page."
+    },
+    {
+      id: "metal_grey",
+      kind: "metal",
+      decorName: "decor.metalGrey",
+      thicknessMm: 2,
+      colorHex: "#808285",
+      group: "plain",
+      textureUrl: null,
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042 (founder 2026-12-23, picture with a grey and a black swatch): the electric desk's frame. Purchased part, not cut from board. Exact finish unconfirmed."
     }
   ]
 };
 
 // ../../packages/engine/src/catalog.ts
-var materialsV1_4 = materials_v1_4_default;
-var allMaterials = materialsV1_4;
+var materialsV1_5 = materials_v1_5_default;
+var allMaterials = materialsV1_5;
 var materialFallback = null;
 function getMaterial(catalog, id) {
   if (typeof id !== "string") return void 0;
@@ -60055,7 +60067,7 @@ function hingeCount(heightMm, hw = hardwareV1) {
 }
 
 // ../../packages/engine/src/bazisParam.ts
-var BAZIS_PARAM_GENERATOR = "bazis-param-v6";
+var BAZIS_PARAM_GENERATOR = "bazis-param-v7";
 var KASHEMIR_BOARD = "ldsp_kashemir_5981_16";
 function fieldsOf(p) {
   const [rx, ry, rz] = p.rotation;
@@ -60070,6 +60082,7 @@ var v3 = false;
 var v4 = false;
 var v5 = false;
 var v6 = false;
+var v7 = false;
 var r1 = (v) => Math.round(v * scale) / scale;
 function extent(p, axis) {
   const f = fieldsOf(p);
@@ -60704,6 +60717,9 @@ function generateParam(template, params, catalog) {
       for (const e of Object.values(p.edges)) if (e.bandId) e.bandId = bandFor(e.bandId, decor.id);
     }
   }
+  if (v7 && resolvedParams.frameColor !== void 0) {
+    for (const p of panels) if (p.role === "frame") p.material = String(resolvedParams.frameColor);
+  }
   const bottomOf = (p) => extent(p, 1)[0];
   const floor = Math.min(...panels.map(bottomOf));
   const back = panels.find((p) => p.role === "back");
@@ -60734,18 +60750,19 @@ function generateParam(template, params, catalog) {
     ) : hardwareFor(x, panels, spec.drawers?.perDrawer ?? {}, group)
   };
 }
-var withScale = (s, rules = false, postInside = false, twoColour = false, shelfZones = false) => (template, params, catalog) => {
-  const was = [scale, exact, v3, v4, v5, v6];
+var withScale = (s, rules = false, postInside = false, twoColour = false, shelfZones = false, frameColour = false) => (template, params, catalog) => {
+  const was = [scale, exact, v3, v4, v5, v6, v7];
   scale = s;
   exact = s !== 10;
   v3 = rules;
   v4 = postInside;
   v5 = twoColour;
   v6 = shelfZones;
+  v7 = frameColour;
   try {
     return generateParam(template, params, catalog);
   } finally {
-    [scale, exact, v3, v4, v5, v6] = was;
+    [scale, exact, v3, v4, v5, v6, v7] = was;
   }
 };
 registerGenerator("bazis-param-v1", { validate: validateParam, generate: withScale(10) });
@@ -60759,9 +60776,22 @@ registerGenerator("bazis-param-v5", {
   validate: validateParam,
   generate: withScale(1e3, true, true, true)
 });
-registerGenerator(BAZIS_PARAM_GENERATOR, {
+registerGenerator("bazis-param-v6", {
   validate: validateParam,
   generate: withScale(1e3, true, true, true, true)
+});
+registerGenerator(BAZIS_PARAM_GENERATOR, {
+  validate: (params, template, catalog) => {
+    const issues = validateParam(params, template, catalog);
+    if (issues.some((i) => i.severity === "error")) return issues;
+    const frame = resolveParams(template, migrateV1(params)).params.frameColor;
+    if (frame !== void 0 && getMaterial(catalog, frame)?.kind !== "metal")
+      issues.push(
+        issue("MATERIAL_UNKNOWN", "error", "frameColor", { material: String(frame) })
+      );
+    return issues;
+  },
+  generate: withScale(1e3, true, true, true, true, true)
 });
 
 // ../../packages/engine/src/parts.ts
@@ -62114,6 +62144,16 @@ var uz = {
   "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   "hw.hint.bazis": "Bu modelning mexanizmlari \u2014 zavod chizmasidagidek. 3D'da sariq rangda; \xABYopilishini ko'rish\xBB \u2014 qanday yopilishini ko'rasiz.",
+  // ADR-042: the electric height-adjustable desk
+  "hw.hint.lift": "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
+  "hw.lift.title": "Ko'tarish mexanizmi",
+  "hw.lift.name": "Elektr karkas, 2 oyoqli",
+  "hw.lift.range": "Balandligi {min}\u2013{max} sm",
+  "hw.lift.down": "O'tirib \xB7 {height} sm",
+  "hw.lift.up": "Tik turib \xB7 {height} sm",
+  "hw.legend.lift": "Motor, vint va boshqaruv bloki",
+  "summary.lift": "Balandligi sozlanadi",
+  "c.hint.lift": "Balandlik pultdan o'zgaradi. Bu yerda 3D'da ko'rinadigan holatni tanlaysiz, narx o'zgarmaydi.",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
   "hw.bazis.count.hinge": "{count} ta",
@@ -62321,7 +62361,8 @@ var uz = {
   "decor.smokyGreen": "Tutunsimon yashil",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
-  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439"
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
+  "decor.metalGrey": "\u041C\u0435\u0442\u0430\u043B\u043B \u0441\u0435\u0440\u044B\u0439"
 };
 
 // server/pdfKit.ts

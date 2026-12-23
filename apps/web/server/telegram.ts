@@ -25,7 +25,8 @@ function productLines(lead: LeadRecord): string[] {
   // ADR-025: a collection model ('modest-desk', …) has one decor: its board
   const collection = !['', 'wardrobe', 'pedestal', 'desk'].includes(lead.templateId);
   const [main, second] = collection
-    ? ['Rang', '']
+    ? // ADR-042: only the electric desk has a second colour, its steel frame's
+      ['Rang', 'Karkas']
     : lead.templateId === 'desk'
       ? ['Stoleshnitsa', 'Oyoq']
       : lead.templateId === 'pedestal'

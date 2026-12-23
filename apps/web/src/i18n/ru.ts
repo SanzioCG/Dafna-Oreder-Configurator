@@ -364,6 +364,16 @@ export const ru: Messages = {
   // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
   'hw.hint.bazis':
     'Механизмы этой модели — как в заводском чертеже. В 3D они жёлтые; «Показать закрывание» — как закрывается.',
+  // ADR-042: the electric height-adjustable desk
+  'hw.hint.lift': 'В 3D столешница и колонны прозрачные: привод внутри — жёлтый.',
+  'hw.lift.title': 'Подъёмный механизм',
+  'hw.lift.name': 'Электрокаркас, 2 опоры',
+  'hw.lift.range': 'Высота {min}–{max} см',
+  'hw.lift.down': 'Сидя · {height} см',
+  'hw.lift.up': 'Стоя · {height} см',
+  'hw.legend.lift': 'Мотор, винт и блок управления',
+  'summary.lift': 'Высота регулируется',
+  'c.hint.lift': 'Высота меняется с пульта. Здесь выбирается положение в 3D, цена не меняется.',
   'hw.bazis.hinge': 'Петли дверей',
   'hw.bazis.slide': 'Направляющие ящиков',
   'hw.bazis.count.hinge': '{count} шт.',
@@ -572,4 +582,5 @@ export const ru: Messages = {
   'decor.walnutPacific': 'Орех Пацифик натуральный',
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',
+  'decor.metalGrey': 'Металл серый',
 };

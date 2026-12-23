@@ -112,7 +112,15 @@ export async function priceOfOrder(
  * (the collection model's "Joy" rows and "Rang"). Only a collection model (ADR-025) whose
  * template is still current: the parametric Lester models left the site.
  */
-export const EDITABLE_PARAMS = ['width', 'depth', 'height', 'shelves', 'drawers', 'decor'] as const;
+export const EDITABLE_PARAMS = [
+  'width',
+  'depth',
+  'height',
+  'shelves',
+  'drawers',
+  'decor',
+  'frameColor',
+] as const;
 
 /** the template an application is changed with (null = it cannot be changed here) */
 export function editableTemplate(lead: Pick<LeadRecord, 'templateId'>): Template | null {

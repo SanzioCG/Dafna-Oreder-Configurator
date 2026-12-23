@@ -61,13 +61,15 @@ describe('ADR-025 M-2 start screen: Shkaf / Ofis tumbasi / Stol, then every coll
     expect(document.querySelectorAll('.model-card')).toHaveLength(2);
     fireEvent.click(screen.getByTestId('start-back'));
     pickProduct('desk');
+    // ADR-042: MODEST's desks and the electric one
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     expect(document.querySelectorAll('.model-card')).toHaveLength(3);
     // every card sits under its collection's heading
     expect(
       [...document.querySelectorAll('[data-collection]')].map((c) =>
         c.getAttribute('data-collection'),
       ),
-    ).toEqual(['MODEST']);
+    ).toEqual(['MODEST', 'LIFT']);
   });
 });
 
@@ -145,15 +147,57 @@ describe('MODEST desks', () => {
   it('Stol MODEST: a top, two legs and the modesty panel; the work desks add a drawer / a pedestal', () => {
     render(<App />);
     pickProduct('desk');
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     pickModel('Stol MODEST');
     expect(roles()).toEqual(['leg', 'modesty', 'worktop']);
     // no door, no drawer: no mechanism step
     expect(pills()).toEqual([uz['step.size'], uz['step.color'], uz['step.review']]);
     fireEvent.click(screen.getByRole('button', { name: uz['nav.back'] }));
     pickProduct('desk');
+    fireEvent.click(screen.getByTestId('collection-MODEST'));
     pickModel('Ish stoli MODEST 2');
     for (const r of ['worktop', 'leg', 'door', 'drawer_front', 'shelf', 'back'])
       expect(roles()).toContain(r);
+  });
+});
+
+describe('ADR-042: the electric height-adjustable desk', () => {
+  const step = (name: string) =>
+    fireEvent.click(
+      within(screen.getByRole('navigation')).getByRole('button', { name: new RegExp(name) }),
+    );
+
+  it("LIFT: its frame's colour next to the top's; Mexanizmlar moves it; the review says the range", () => {
+    // the website's review (the kiosk shows the presentation instead)
+    window.localStorage.setItem('dafna.kiosk', '0');
+    render(<App />);
+    pickProduct('desk');
+    fireEvent.click(screen.getByTestId('collection-LIFT'));
+    pickModel('Balandligi sozlanadigan stol');
+    expect(roles()).toEqual(['frame', 'worktop']);
+    expect(pills()).toEqual([
+      uz['step.size'],
+      uz['step.color'],
+      uz['step.hardware'],
+      uz['step.review'],
+    ]);
+    step(uz['step.color']);
+    const frame = document.querySelector('[data-param="frameColor"]')!;
+    expect(
+      [...frame.querySelectorAll('[data-material]')].map((b) => b.getAttribute('data-material')),
+    ).toEqual(['metal_grey', 'metal_black']);
+    fireEvent.click(frame.querySelector('[data-material="metal_grey"]')!);
+    step(uz['step.hardware']);
+    fireEvent.click(screen.getByTestId('lift-up'));
+    expect(stub().dataset.height).toBe('1100');
+    fireEvent.click(screen.getByTestId('lift-down'));
+    expect(stub().dataset.height).toBe('750');
+    step(uz['step.review']);
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    const review = screen.getByTestId('review-panel').textContent!;
+    expect(review).toContain('72–120 sm');
+    expect(review).toContain(uz['decor.metalGrey']);
+    expect(review).toContain(uz['hw.lift.name']);
   });
 });
 

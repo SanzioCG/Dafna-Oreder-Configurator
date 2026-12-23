@@ -103,6 +103,17 @@ const NOTE_ICONS: Record<string, string[]> = {
     'M15.5 18.5H21',
     'M19 16.5L21 18.5L19 20.5',
   ],
+  // ADR-042: the electric desk moves up and down
+  'c.hint.lift': [
+    'M2.5 9H21.5',
+    'M6 9V20',
+    'M18 9V20',
+    'M3.5 20H8.5',
+    'M15.5 20H20.5',
+    'M12 12V20',
+    'M9.5 14L12 11.5L14.5 14',
+    'M9.5 18L12 20.5L14.5 18',
+  ],
   'c.hint.flangeRail': [
     'M3.5 5H4.5Q5 5 5 5.5V10.5Q5 11 4.5 11H3.5Q3 11 3 10.5V5.5Q3 5 3.5 5Z',
     'M19.5 5H20.5Q21 5 21 5.5V10.5Q21 11 20.5 11H19.5Q19 11 19 10.5V5.5Q19 5 19.5 5Z',

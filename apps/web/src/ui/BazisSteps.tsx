@@ -2,9 +2,11 @@ import { allMaterials, collectionDecors, KASHEMIR_BOARD } from '@dafna/engine';
 import { useI18n } from '../i18n/I18n';
 import { kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
+import { liftFrameOf, liftRangeOf } from '../viewer/liftDesk';
 import { modelHangers, modelMechanisms, type MechanismKind } from '../viewer/mechanisms';
 import { HangerPicture } from './HangerPicture';
 import { MaterialSwatch } from './MaterialSwatch';
+import { LiftCard } from './LiftCard';
 import { MechPhoto } from './MechPhoto';
 
 /**
@@ -24,6 +26,8 @@ export function BazisMechanismStep({
   const mechs = modelMechanisms(config.view.result, config.template);
   // founder 2026-12-05 (Figma B4): the hanger follows the depth - the customer pays for it
   const hangers = modelHangers(config.view.result, config.template);
+  // ADR-042: the electric desk's lifting frame, moved up and down from here
+  const lift = liftFrameOf(config.view.result) && liftRangeOf(config.template);
   const depthCm = Math.round(Number(config.params.depth ?? 400) / 10);
   return (
     <section
@@ -34,8 +38,9 @@ export function BazisMechanismStep({
     >
       <div className="card-head">
         <h2>{t('hw.title')}</h2>
-        <p className="muted">{t('hw.hint.bazis')}</p>
+        <p className="muted">{t(lift ? 'hw.hint.lift' : 'hw.hint.bazis')}</p>
       </div>
+      {lift && <LiftCard config={config} range={lift} />}
       {mechs.map((m) => (
         <div className="param" key={m.ref} data-testid={`mech-${m.kind}`}>
           <div className="hw-head">
@@ -99,7 +104,9 @@ export function BazisMechanismStep({
  */
 export function BazisColorStep({ config }: { config: Configurator }) {
   const { t } = useI18n();
-  const label = t('param.decor');
+  // ADR-042: the electric desk - the top's decor and the steel frame's colour
+  const frame = config.template.parameters.find((p) => p.key === 'frameColor');
+  const label = t(frame ? 'param.topMaterial' : 'param.decor');
   const options = collectionDecors(config.template, allMaterials);
   const value = String(config.params.decor ?? KASHEMIR_BOARD);
   return (
@@ -121,6 +128,19 @@ export function BazisColorStep({ config }: { config: Configurator }) {
           onChange={(id) => config.setParam('decor', id)}
         />
       </div>
+      {frame && (
+        <div className="param" data-param="frameColor">
+          <span className="param-label">{t('param.frameColor')}</span>
+          <MaterialSwatch
+            options={frame.options ?? []}
+            value={String(config.params.frameColor ?? frame.default)}
+            corpusValue={value}
+            mode="customer"
+            label={t('param.frameColor')}
+            onChange={(id) => config.setParam('frameColor', id)}
+          />
+        </div>
+      )}
     </section>
   );
 }

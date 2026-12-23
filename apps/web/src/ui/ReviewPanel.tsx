@@ -4,6 +4,7 @@ import { summarizeResult } from '../lead/summary';
 import { isBazis, kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
+import { liftFrameOf } from '../viewer/liftDesk';
 import { modelHangers, modelMechanisms } from '../viewer/mechanisms';
 import { Button } from './Button';
 import { StepNavigation } from './StepNavigation';
@@ -93,12 +94,17 @@ export function ReviewPanel({
     ? [
         [t('summary.model'), summary.productName],
         [t('summary.size'), summary.sizeCm],
-        [t('param.decor'), summary.corpus],
+        // ADR-042: the electric desk's top and its frame's colour
+        [t(summary.door ? 'param.topMaterial' : 'param.decor'), summary.corpus],
+        ...(summary.door ? ([[t('param.frameColor'), summary.door]] as [string, string][]) : []),
         // founder 2026-12-01: "Polkalar soni: 5" / "Tortmalar soni: 4" where it is a choice
         ...summary.sections
           .split(' · ')
           .filter(Boolean)
           .map((s) => s.split(': ') as [string, string]),
+        ...(liftFrameOf(view.result)
+          ? ([[t('hw.lift.title'), t('hw.lift.name')]] as [string, string][])
+          : []),
         ...(mechs ? ([[t('summary.mechanisms'), mechs]] as [string, string][]) : []),
       ]
     : [
