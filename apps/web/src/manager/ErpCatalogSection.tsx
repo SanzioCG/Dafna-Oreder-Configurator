@@ -1,3 +1,4 @@
+import { notBoard } from './boardType';
 import { type PriceList } from '@dafna/engine';
 import { ChevronRight, Folder, FolderOpen, Search } from 'lucide-react';
 import { useContext, useEffect, useState, type FormEvent } from 'react';
@@ -149,7 +150,7 @@ export function quickDraft(
   if (!row.article) return null;
   const g = guessFromName(row.name);
   const board = g.kind === 'ldsp' || g.kind === 'mdf';
-  if (board && group !== 'material') return null;
+  if (board && (group !== 'material' || notBoard(row.name))) return null;
   if (!board && group === 'other') return null;
   const price = somPrice(row, list, board ? g.sheet : undefined);
   const erp = { erpArticle: row.article, erpKey: row.key, erpPrice: price };
@@ -389,10 +390,20 @@ export function ErpCatalogSection({
     setNote(parts.length ? `${parts.join('; ')}. «Saqlash»ni bosing.` : null);
   };
 
+  /** opens the form; a film, an edge band or a work top is no board and is not offered */
+  const add = (r: ErpRow) => {
+    const { kind } = guessFromName(r.name);
+    if ((kind === 'ldsp' || kind === 'mdf') && notBoard(r.name))
+      return setNote(
+        `«${r.name}» plita emas (plyonka, kromka, stoleshnitsa yoki fasad): saytga qo'shilmaydi`,
+      );
+    setAdding(r);
+  };
+
   /** one row's switch: a known item flips, a new one opens the form */
   const toggle = (r: ErpRow) => {
     const l = linkOf(r);
-    if (!l) return setAdding(r);
+    if (!l) return add(r);
     if (l.type !== 'builtin') void showOnSite([r], !l.visible);
   };
 
@@ -646,7 +657,7 @@ export function ErpCatalogSection({
                                 type="button"
                                 className="mgr-link"
                                 disabled={!r.article}
-                                onClick={() => setAdding(r)}
+                                onClick={() => add(r)}
                               >
                                 Batafsil
                               </button>

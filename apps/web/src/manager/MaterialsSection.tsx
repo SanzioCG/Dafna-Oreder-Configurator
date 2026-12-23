@@ -1,3 +1,4 @@
+import type { BoardType } from './boardType';
 import {
   FAMILY_BOARDS,
   allMaterials,
@@ -104,6 +105,9 @@ function rows(draft: CatalogDraft): Row[] {
  * ADR-045: what a board is looked for in 1C with: its article (the supplier's number after "#", or
  * the maker's code without the maker), then its name - always the original one
  */
+const boardSub = (kind: string): BoardType | undefined =>
+  kind === 'ldsp' || kind === 'mdf' || kind === 'hdf' ? kind : undefined;
+
 export function erpQueries(row: Pick<Row, 'name' | 'code' | 'kind'>): string[] {
   const code = row.code ?? '';
   const article = /#\s*(.+)$/.exec(code)?.[1] ?? code.replace(/^(egger|kronospan)\s+/i, '');
@@ -229,7 +233,7 @@ export function MaterialsSection({
             onChange={(v, key) => putErp(EDGE_BAND_KEY, v, key)}
             label="Kromka: 1C kodi"
             testId="mgr-erp-edge"
-            scope={{ group: 'material' }}
+            scope={{ group: 'material', sub: 'edge' }}
           />
         </Field>
         <p className="mgr-note">Kromkalash ishi «Xizmatlar» bo&apos;limida (1 metr uchun).</p>
@@ -579,7 +583,7 @@ function MaterialCard({
                 onChange={putErp}
                 label="1C kodi"
                 testId={`mgr-erp-${row.id}`}
-                scope={{ group: 'material' }}
+                scope={{ group: 'material', sub: boardSub(row.kind) }}
                 suggest={erpQueries(row)}
               />
             </Field>

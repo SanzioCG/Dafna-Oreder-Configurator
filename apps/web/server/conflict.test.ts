@@ -2,6 +2,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { priceListDemo, type PriceList } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
+import { CachedCatalog, MemoryCatalogStore } from './catalog';
 import { TabConflict } from './conflict';
 import type { ErpPrice } from './erp1c';
 import { refreshErpPrices } from './erpRefresh';
@@ -135,6 +136,70 @@ describe('ADR-030: the 1C cron and a manager saving at the same time', () => {
     // a page opened before this release (no version) saves as before
     const old = await handleManager(req('PUT', { list: { ...loaded.list, markupPct: 31 } }), deps);
     expect(old.status).toBe(200);
+  });
+});
+
+describe('ADR-030 update: the version names the catalogue too', () => {
+  it('a page with older collections cannot undo newer ones; a wrong price leaves nothing saved', async () => {
+    const store = new MemoryPriceStore();
+    const catalogStore = new MemoryCatalogStore();
+    const deps: ManagerDeps = {
+      store,
+      prices: new CachedPrices(store, 60_000),
+      catalogStore,
+      catalog: new CachedCatalog(catalogStore, 60_000),
+      auth: headerAuth('9137'),
+      limiter: new RateLimiter(100, 60_000),
+      now: () => new Date('2026-12-23T09:05:00Z'),
+    };
+    const call = async (method: string, body?: unknown) => {
+      const res = await handleManager(
+        new Request('http://x/api/manager', {
+          method,
+          headers: { 'content-type': 'application/json', 'x-test-staff': '9137' },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        }),
+        deps,
+      );
+      return { status: res.status, body: (await res.json()) as Record<string, never> };
+    };
+    const page = (await call('GET')).body as unknown as {
+      list: PriceList;
+      version: string;
+    };
+    const sizes = (width: number[]) => ({
+      materials: [],
+      hardware: [],
+      textures: {},
+      collections: { TINARIO: { sizes: { 'tinario-desk-1': { width } } } },
+    });
+    // someone else saves the collections only: "Narxlar" stays as it was
+    await catalogStore.save(sizes([1380, 1500]));
+    const stale = await call('PUT', {
+      list: page.list,
+      catalog: sizes([1200]),
+      version: page.version,
+    });
+    expect(stale.status).toBe(409);
+    expect(catalogStore.saved).toEqual(sizes([1380, 1500]));
+    // the answer is the current state, read from the tab and not from this instance's cache
+    expect(stale.body.catalog).toEqual(sizes([1380, 1500]));
+
+    const wrong = await call('PUT', {
+      list: { ...page.list, markupPct: -5 },
+      catalog: sizes([1200]),
+      version: stale.body.version,
+    });
+    expect(wrong.status).toBe(400);
+    expect(catalogStore.saved).toEqual(sizes([1380, 1500]));
+
+    const fine = await call('PUT', {
+      list: page.list,
+      catalog: sizes([1200]),
+      version: stale.body.version,
+    });
+    expect(fine.status).toBe(200);
+    expect(catalogStore.saved.collections).toEqual(sizes([1200]).collections);
   });
 });
 

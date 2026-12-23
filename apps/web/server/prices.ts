@@ -575,12 +575,7 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     return json(200, { ok: true, url });
   }
   if (req.method === 'GET') {
-    const catalog = await deps.catalog?.get();
-    // ADR-030: the tab itself (not the cache), so the page saves against its true version
-    const fresh = await deps.store.loadVersioned();
-    if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps.prices.get();
-    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
+    return json(200, await currentState(deps, user));
   }
   try {
     return await saveManager(req, deps, user);
@@ -588,17 +583,32 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     // ADR-030: "Narxlar" / "Katalog" changed meanwhile (the 1C cron, another manager): nothing
     // was written; the page gets the current list to start again from
     if (!(e instanceof TabConflict)) throw e;
-    const fresh = await deps.store.loadVersioned();
-    if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps.prices.get();
     return json(409, {
       error: { code: 'conflict', tab: e.tab },
-      list: moneyFor(user, list),
-      updatedAt,
-      catalog: await deps.catalog?.get(),
-      version: fresh.version,
+      ...(await currentState(deps, user)),
     });
   }
+}
+
+/**
+ * What the manager page works on, read from the tabs themselves (not the caches), so the page
+ * saves against its true version. ADR-030 update: the version names both tabs,
+ * "<Narxlar>.<Katalog>", so a page with older collections or photos cannot undo newer ones.
+ */
+async function currentState(deps: ManagerDeps, user: StaffUser) {
+  const [fresh, stored] = await Promise.all([
+    deps.store.loadVersioned(),
+    deps.catalogStore?.loadVersioned(),
+  ]);
+  if (fresh.value) deps.prices.set(fresh.value.list, fresh.value.updatedAt);
+  if (stored) deps.catalog?.set(stored.value);
+  const { list, updatedAt } = await deps.prices.get();
+  return {
+    list: moneyFor(user, list),
+    updatedAt,
+    catalog: stored?.value ?? (await deps.catalog?.get()),
+    version: stored ? `${fresh.version}.${stored.version}` : fresh.version,
+  };
 }
 
 /** ADR-031: the price list a staff member is given */
@@ -616,13 +626,17 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     return json(400, { error: { code: 'invalid_request' } });
   }
   // ADR-030: a page that loaded an older "Narxlar" is told so before anything is written
-  const base = typeof body.version === 'string' ? body.version : undefined;
-  if (base !== undefined && body.list !== undefined) {
-    const now = await deps.store.loadVersioned();
-    checkVersion('Narxlar', now.version, base);
-  }
-  // D-20: the catalog first (append-only merge on the stored one), then the prices
+  // (a page opened before the version named both tabs sends the "Narxlar" part only)
+  const [base, baseCatalog] = typeof body.version === 'string' ? body.version.split('.') : [];
+  if (base !== undefined && body.list !== undefined)
+    checkVersion('Narxlar', (await deps.store.loadVersioned()).version, base);
+  // D-20: the catalog first (append-only merge on the stored one), then the prices; the prices
+  // are checked before anything is written, so a wrong one never leaves half a save behind
   let catalog = deps.catalog ? await deps.catalog.get() : undefined;
+  const updatedAt = tashkentMinute(deps.now());
+  const parsed = body.list === undefined ? null : parsePriceList(body.list, `live-${updatedAt}`);
+  if (parsed && !parsed.ok)
+    return json(400, { error: { code: 'invalid_price', field: parsed.field } });
   let links: ErpLink[] = [];
   if (body.catalog !== undefined) {
     if (!deps.catalogStore || !deps.catalog)
@@ -632,6 +646,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     let merged: ReturnType<typeof mergeCatalog> | undefined;
     for (let attempt = 0; ; attempt++) {
       const stored = await deps.catalogStore.loadVersioned();
+      checkVersion('Katalog', stored.version, baseCatalog);
       merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps.allowDataUrls });
       if (!merged.ok) break;
       try {
@@ -647,15 +662,12 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     // ADR-031: an assistant's new 1C item brings no price (whatever the request says)
     links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: undefined }));
   }
-  if (body.list === undefined) {
+  if (!parsed) {
     const { list, updatedAt } = await deps.prices.get();
     return json(200, { ok: true, list: moneyFor(user, list), updatedAt, catalog });
   }
   // ADR-030: saved against the version the page loaded (GET), checked once more at the write; a
   // page without one (opened before this release) saves as before
-  const updatedAt = tashkentMinute(deps.now());
-  const parsed = parsePriceList(body.list, `live-${updatedAt}`);
-  if (!parsed.ok) return json(400, { error: { code: 'invalid_price', field: parsed.field } });
   // ADR-031: an assistant changes nothing that is money: the stored amounts are kept
   if (!seesMoney(user)) {
     const stored = (await deps.store.loadVersioned()).value;
@@ -678,6 +690,5 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   }
   await deps.store.save(parsed.list, updatedAt, base);
   deps.prices.set(parsed.list, updatedAt);
-  const { version } = await deps.store.loadVersioned();
-  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
+  return json(200, { ok: true, ...(await currentState(deps, user)) });
 }

@@ -63,10 +63,14 @@ or grain formulas passed every test.
   ours and is reported (`erpSync.ambiguous`) until the manager picks the item again.
 - **"1C" on a board** opens with a search already run: the board's article, then its original name.
 - **Kolleksiyalar → Materiallar** has "1C dan izlab qo'shish": the item found becomes a board of the
-  collection with its 1C name, price and sheet, linked by its key, so the daily refresh covers it. Only ЛДСП
+  collection with its 1C name, price and sheet, linked by its key, so the refresh covers it. Only ЛДСП
   of the collection's thickness is taken. Its photo comes from eman.uz; without one the manager must choose
   the colour. The board gets its id on "Saqlash" (until then the collection holds `erp:<key>`).
 - A model whose drawn decor was taken off its collection opens with the collection's first decor.
 - **Material names are never translated** (user 2026-12-23): the Uzbek texts carry the original names.
 - The back panel (HDF) and CYBER's green fronts are part of the construction, not a decor: they are linked
   under "Materiallar".
+- **Films are not boards** (user 2026-12-23: "frent plyonkalari qo'shilmasin"). 1C sells one decor as a board,
+  a film, an edge band and a work top. A board's 1C search shows boards of its own type only (ЛДСП / МДФ /
+  ХДФ, `src/manager/boardType.ts`), "1C katalogi" refuses the others, and a board linked to one by its article
+  takes no price from it.

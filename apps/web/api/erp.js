@@ -60664,8 +60664,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
           axis: "x"
         };
       } else {
-        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
-        const hanger = fits.at(-1) ?? spec.pullOuts[0];
+        const fits2 = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
+        const hanger = fits2.at(-1) ?? spec.pullOuts[0];
         const length = hanger.lengthMm;
         add(hanger.ref, 1);
         rail = {
@@ -62553,6 +62553,17 @@ function checkVersion(tab, current, expected) {
   if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
 }
 
+// src/manager/boardType.ts
+var NOT_BOARD = /пл[её]нк|frente|френте?(?![а-яё])|кромк|столешниц|фасад(?!н)|hpl|пластик/i;
+var TYPES = [
+  ["hdf", /хдф|двп|hdf/i],
+  ["mdf", /мдф|mdf/i],
+  ["ldsp", /дсп|ldsp/i]
+];
+var typeIn = (s) => TYPES.find(([, re]) => re.test(s))?.[0] ?? null;
+var notBoard = (name) => NOT_BOARD.test(name);
+var boardType = (name, kind = "") => notBoard(name) ? null : typeIn(name) ?? (NOT_BOARD.test(kind) ? null : typeIn(kind));
+
 // src/manager/model.ts
 var EDGE_BAND_KEY = "edge_band";
 var SHEET_AREAS = [
@@ -62609,7 +62620,8 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
       out.notFound.push(id);
       continue;
     }
-    if (p.ambiguous) {
+    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    if (p.ambiguous || board && notBoard(p.name)) {
       out.ambiguous.push(id);
       continue;
     }
@@ -62625,7 +62637,7 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
       continue;
     }
     som = Math.round(som);
-    if (id === EDGE_BAND_KEY || hardwareIds.has(id)) {
+    if (!board) {
       const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
         out.held.push({ id, from, to: som });
@@ -63684,7 +63696,7 @@ async function emanPicture(article, fetchImpl = fetch, now = Date.now()) {
   return url;
 }
 var PICTURE_MAX_BYTES = 3 * 1024 * 1024;
-var TYPES = {
+var TYPES2 = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp"
@@ -63700,11 +63712,11 @@ async function copyPicture(src, name, put, fetchImpl = fetch, dataUrls = false) 
   if (u.origin !== EMAN_SITE || !u.pathname.startsWith("/media/")) return null;
   const res = await fetchImpl(u.toString(), { signal: AbortSignal.timeout(15e3) });
   const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
-  if (!res.ok || !TYPES[type]) return null;
+  if (!res.ok || !TYPES2[type]) return null;
   const body = await res.arrayBuffer();
   if (body.byteLength === 0 || body.byteLength > PICTURE_MAX_BYTES) return null;
   if (!put) return `data:${type};base64,${Buffer.from(body).toString("base64")}`;
-  return put(`${name}.${TYPES[type]}`, body, type);
+  return put(`${name}.${TYPES2[type]}`, body, type);
 }
 
 // server/erp1c.ts
@@ -63760,7 +63772,7 @@ async function erpSearch(cfg, q, top = 30, only) {
       const info = tree.info(r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key ?? "");
       item.kind = info.path;
       if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !SUB[only.sub].test(`${info.path} ${item.name}`)) continue;
+      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -63781,8 +63793,11 @@ function groupOf(top, groups = {}) {
 }
 var SUB = {
   hinge: /петл|hinge|sensys|intermat/i,
-  slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i
+  slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
+  edge: /кромк/i
 };
+var SEARCH_SUBS = ["hinge", "slide", "edge", "ldsp", "mdf", "hdf"];
+var fits = (sub, name, kind) => SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
 var treeCache = null;
 async function kindTree(cfg, now = Date.now()) {
   if (!treeCache || treeCache.url !== cfg.url || now - treeCache.at > 10 * 6e4) {
@@ -64023,7 +64038,7 @@ async function handleErp(req, deps) {
       if (q.trim().length < 2) return json(400, { error: { code: "invalid_request" } });
       const b = body;
       const group = b.group === "material" || b.group === "hardware" ? b.group : void 0;
-      const sub = b.sub === "hinge" || b.sub === "slide" ? b.sub : void 0;
+      const sub = SEARCH_SUBS.find((s) => s === b.sub);
       const groups = {};
       if (b.groups && typeof b.groups === "object") {
         for (const [k, g] of Object.entries(b.groups).slice(0, 300))

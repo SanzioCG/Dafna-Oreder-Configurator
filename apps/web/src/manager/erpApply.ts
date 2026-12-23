@@ -1,3 +1,4 @@
+import { notBoard } from './boardType';
 import { hardwareV1, type HeldPrice, type PriceList } from '@dafna/engine';
 import { EDGE_BAND_KEY, defaultSheet, sheetFromName } from './model';
 
@@ -119,7 +120,10 @@ export function applyErpPrices(
       out.notFound.push(id);
       continue;
     }
-    if (p.ambiguous) {
+    // a board linked to a film or an edge band of its decor (a shared or mistyped article)
+    // (x_h…: a hinge / slide the manager added - its price is per piece, not per sheet)
+    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    if (p.ambiguous || (board && notBoard(p.name))) {
       out.ambiguous.push(id);
       continue;
     }
@@ -135,7 +139,7 @@ export function applyErpPrices(
       continue;
     }
     som = Math.round(som);
-    if (id === EDGE_BAND_KEY || hardwareIds.has(id)) {
+    if (!board) {
       const from = id === EDGE_BAND_KEY ? next.edgePerM : (next.hardware[id] ?? 0);
       if (jumps(from, som) || (from === 0 && PACK.test(p.unit))) {
         out.held.push({ id, from, to: som });

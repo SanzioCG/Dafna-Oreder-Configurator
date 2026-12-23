@@ -1,3 +1,4 @@
+import type { BoardType } from './boardType';
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import type { ErpPrice } from './erpApply';
@@ -21,9 +22,11 @@ export interface ErpItem {
 
 /** D-32: what a search looks for: materials or hardware (hinges / slides only) */
 export type KindGroup = 'material' | 'hardware' | 'other';
+
 export interface SearchScope {
   group?: 'material' | 'hardware';
-  sub?: 'hinge' | 'slide';
+  /** a board's search shows boards of its type only (no films, edge bands, work tops) */
+  sub?: 'hinge' | 'slide' | 'edge' | BoardType;
 }
 export type { ErpPrice } from './erpApply';
 
@@ -157,6 +160,10 @@ const SCOPE_LABEL: Record<string, string> = {
   hardware: 'furnitura',
   hinge: 'petlyalar',
   slide: "yo'naltiruvchilar",
+  edge: 'kromkalar',
+  ldsp: 'ЛДСП plitalar',
+  mdf: 'МДФ plitalar',
+  hdf: 'ХДФ plitalar',
 };
 
 /** "1C kodi" field with a "1C dan topish" button (a search over 1C's items) */

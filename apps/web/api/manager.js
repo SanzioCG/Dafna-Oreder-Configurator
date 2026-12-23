@@ -48389,7 +48389,7 @@ var require_fontkit_umd = __commonJS({
         }
         var _proto = AATStateMachine2.prototype;
         _proto.process = function process3(glyphs, reverse, processEntry) {
-          var currentState = START_OF_TEXT_STATE;
+          var currentState2 = START_OF_TEXT_STATE;
           var index = reverse ? glyphs.length - 1 : 0;
           var dir = reverse ? -1 : 1;
           while (dir === 1 && index <= glyphs.length || dir === -1 && index >= -1) {
@@ -48409,14 +48409,14 @@ var require_fontkit_umd = __commonJS({
                 }
               }
             }
-            var row = this.stateTable.stateArray.getItem(currentState);
+            var row = this.stateTable.stateArray.getItem(currentState2);
             var entryIndex = row[classCode];
             var entry = this.stateTable.entryTable.getItem(entryIndex);
             if (classCode !== END_OF_TEXT_CLASS && classCode !== DELETED_GLYPH_CLASS) {
               processEntry(glyph2, entry, index);
               shouldAdvance = !(entry.flags & DONT_ADVANCE);
             }
-            currentState = entry.newState;
+            currentState2 = entry.newState;
             if (shouldAdvance) {
               index += dir;
             }
@@ -76261,27 +76261,32 @@ async function handleManager(req, deps2) {
     return json(200, { ok: true, url });
   }
   if (req.method === "GET") {
-    const catalog = await deps2.catalog?.get();
-    const fresh = await deps2.store.loadVersioned();
-    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps2.prices.get();
-    return json(200, { list: moneyFor(user, list), updatedAt, catalog, version: fresh.version });
+    return json(200, await currentState(deps2, user));
   }
   try {
     return await saveManager(req, deps2, user);
   } catch (e) {
     if (!(e instanceof TabConflict)) throw e;
-    const fresh = await deps2.store.loadVersioned();
-    if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
-    const { list, updatedAt } = await deps2.prices.get();
     return json(409, {
       error: { code: "conflict", tab: e.tab },
-      list: moneyFor(user, list),
-      updatedAt,
-      catalog: await deps2.catalog?.get(),
-      version: fresh.version
+      ...await currentState(deps2, user)
     });
   }
+}
+async function currentState(deps2, user) {
+  const [fresh, stored] = await Promise.all([
+    deps2.store.loadVersioned(),
+    deps2.catalogStore?.loadVersioned()
+  ]);
+  if (fresh.value) deps2.prices.set(fresh.value.list, fresh.value.updatedAt);
+  if (stored) deps2.catalog?.set(stored.value);
+  const { list, updatedAt } = await deps2.prices.get();
+  return {
+    list: moneyFor(user, list),
+    updatedAt,
+    catalog: stored?.value ?? await deps2.catalog?.get(),
+    version: stored ? `${fresh.version}.${stored.version}` : fresh.version
+  };
 }
 var moneyFor = (user, list) => seesMoney(user) ? list : listWithoutMoney(list);
 async function saveManager(req, deps2, user) {
@@ -76294,12 +76299,14 @@ async function saveManager(req, deps2, user) {
   } catch {
     return json(400, { error: { code: "invalid_request" } });
   }
-  const base2 = typeof body.version === "string" ? body.version : void 0;
-  if (base2 !== void 0 && body.list !== void 0) {
-    const now = await deps2.store.loadVersioned();
-    checkVersion("Narxlar", now.version, base2);
-  }
+  const [base2, baseCatalog] = typeof body.version === "string" ? body.version.split(".") : [];
+  if (base2 !== void 0 && body.list !== void 0)
+    checkVersion("Narxlar", (await deps2.store.loadVersioned()).version, base2);
   let catalog = deps2.catalog ? await deps2.catalog.get() : void 0;
+  const updatedAt = tashkentMinute(deps2.now());
+  const parsed = body.list === void 0 ? null : parsePriceList(body.list, `live-${updatedAt}`);
+  if (parsed && !parsed.ok)
+    return json(400, { error: { code: "invalid_price", field: parsed.field } });
   let links = [];
   if (body.catalog !== void 0) {
     if (!deps2.catalogStore || !deps2.catalog)
@@ -76307,6 +76314,7 @@ async function saveManager(req, deps2, user) {
     let merged;
     for (let attempt = 0; ; attempt++) {
       const stored = await deps2.catalogStore.loadVersioned();
+      checkVersion("Katalog", stored.version, baseCatalog);
       merged = mergeCatalog(stored.value, body.catalog, { allowDataUrls: deps2.allowDataUrls });
       if (!merged.ok) break;
       try {
@@ -76321,13 +76329,10 @@ async function saveManager(req, deps2, user) {
     catalog = merged.ext;
     links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0 }));
   }
-  if (body.list === void 0) {
+  if (!parsed) {
     const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
     return json(200, { ok: true, list: moneyFor(user, list), updatedAt: updatedAt2, catalog });
   }
-  const updatedAt = tashkentMinute(deps2.now());
-  const parsed = parsePriceList(body.list, `live-${updatedAt}`);
-  if (!parsed.ok) return json(400, { error: { code: "invalid_price", field: parsed.field } });
   if (!seesMoney(user)) {
     const stored = (await deps2.store.loadVersioned()).value;
     if (!stored) return json(403, { error: { code: "forbidden" } });
@@ -76348,8 +76353,7 @@ async function saveManager(req, deps2, user) {
   }
   await deps2.store.save(parsed.list, updatedAt, base2);
   deps2.prices.set(parsed.list, updatedAt);
-  const { version } = await deps2.store.loadVersioned();
-  return json(200, { ok: true, list: moneyFor(user, parsed.list), updatedAt, catalog, version });
+  return json(200, { ok: true, ...await currentState(deps2, user) });
 }
 
 // server/sheets.ts
@@ -77412,7 +77416,7 @@ function handle(request) {
       store,
       prices,
       auth: authOfEnv(process.env),
-      limiter: new RateLimiter(30, 10 * 60 * 1e3),
+      limiter: new RateLimiter(200, 10 * 60 * 1e3),
       now: () => /* @__PURE__ */ new Date(),
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,

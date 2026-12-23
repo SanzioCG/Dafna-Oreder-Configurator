@@ -28,7 +28,7 @@ import type { CaptureFn } from './viewer/renderCapture';
 import { liftRangeOf } from './viewer/liftMotion';
 import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
-import { useCatalogExtension } from './state/catalogSource';
+import { useCatalogExtension, useCatalogRefresh } from './state/catalogSource';
 import { STAFF_EXIT_EVENT, STAFF_REQUEST_EVENT, exitStaff } from './state/staffAccess';
 import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
 import { IdleWarning } from './ui/IdleWarning';
@@ -111,6 +111,8 @@ function Configurator({
 
   // ---- customer flow (state machine, see state/flow.ts) ----
   const [flow, setFlow] = useState<FlowState>('configurator');
+  // founder 2026-12-23: what the office saves reaches an open page (between two customers)
+  useCatalogRefresh(step === 'start' && flow === 'configurator' && cart.length === 0);
   const flowRef = useRef(flow);
   flowRef.current = flow;
   /** applies an event; a rejected transition changes nothing and returns false */

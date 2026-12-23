@@ -1,3 +1,4 @@
+import { boardType } from '../src/manager/boardType';
 import { copyPicture, emanPicture } from './emanSite';
 import type { AuthOf } from './prices';
 import { seesMoney, worksCatalogue } from './staffAuth';
@@ -105,7 +106,7 @@ export async function erpSearch(
   cfg: ErpConfig,
   q: string,
   top = 30,
-  only?: { group?: KindGroup; sub?: 'hinge' | 'slide'; groups?: Record<string, KindGroup> },
+  only?: { group?: KindGroup; sub?: SearchSub; groups?: Record<string, KindGroup> },
 ): Promise<ErpItem[]> {
   const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 4);
   if (words.length === 0) return [];
@@ -126,7 +127,7 @@ export async function erpSearch(
       const info = tree.info(r.ВидНоменклатуры_Key ?? '');
       item.kind = info.path;
       if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !SUB[only.sub].test(`${info.path} ${item.name}`)) continue;
+      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -162,10 +163,16 @@ export function groupOf(
 }
 
 /** D-32: hinges / slides inside the hardware group, by the kind path or the name */
-const SUB = {
+const SUB: Partial<Record<SearchSub, RegExp>> = {
   hinge: /петл|hinge|sensys|intermat/i,
   slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
+  edge: /кромк/i,
 };
+/** what a search may be narrowed to; user 2026-12-23: a board's search shows boards of its type */
+export const SEARCH_SUBS = ['hinge', 'slide', 'edge', 'ldsp', 'mdf', 'hdf'] as const;
+export type SearchSub = (typeof SEARCH_SUBS)[number];
+const fits = (sub: SearchSub, name: string, kind: string) =>
+  SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
 
 interface KindNode {
   key: string;
@@ -499,7 +506,7 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
       // D-32: search within a group (materials / hardware), the manager's groups sent along
       const b = body as { group?: unknown; sub?: unknown; groups?: unknown };
       const group = b.group === 'material' || b.group === 'hardware' ? b.group : undefined;
-      const sub = b.sub === 'hinge' || b.sub === 'slide' ? b.sub : undefined;
+      const sub = SEARCH_SUBS.find((s) => s === b.sub);
       const groups: Record<string, KindGroup> = {};
       if (b.groups && typeof b.groups === 'object')
         for (const [k, g] of Object.entries(b.groups as Record<string, unknown>).slice(0, 300))

@@ -1,6 +1,7 @@
 import type { PriceList } from '@dafna/engine';
 import { useContext, useState } from 'react';
 import { Button } from '../ui/Button';
+import { boardType } from './boardType';
 import { guessFromName, quickDraft, type ErpRow } from './ErpCatalogSection';
 import { ERP_ERRORS, ErpContext, ErpPicker, pictureWarning, type ErpItem } from './erp';
 import { money, type MaterialDraft } from './model';
@@ -14,7 +15,7 @@ export const statedThickness = (name: string): number | null => {
 
 /** why a 1C item cannot be a decor of the collection (null: it can) */
 export function misfit(name: string, thicknesses: number[]): string | null {
-  if (!/лдсп/i.test(name))
+  if (boardType(name) !== 'ldsp')
     return 'Bu tovar ЛДСП emas: kolleksiya modellari faqat ЛДСП plitadan yasaladi';
   const t = statedThickness(name);
   if (t !== null && !thicknesses.includes(t))
@@ -67,7 +68,7 @@ export function BoardFromErp({
     return (
       <ErpPicker
         api={api}
-        scope={{ group: 'material' }}
+        scope={{ group: 'material', sub: 'ldsp' }}
         onPick={(_article, _key, item) => void pick(item)}
         onClose={onClose}
       />
