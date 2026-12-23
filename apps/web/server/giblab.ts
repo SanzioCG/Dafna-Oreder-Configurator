@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { allMaterials, getMaterial, type GenerateResult, type Panel } from '@dafna/engine';
+import {
+  allMaterials,
+  getMaterial,
+  grainAcross,
+  type GenerateResult,
+  type Panel,
+} from '@dafna/engine';
 import { translate } from '../src/i18n/translate';
 import { cutList, orderPdfInput } from './orderPdf';
 import type { LeadRecord } from './types';
@@ -113,15 +119,8 @@ const TURNED: Record<keyof Panel['edges'], GibEdge> = {
   right: 'elt',
 };
 
-/**
- * The grain runs across the panel's length (written turned). The engine's grainDirection is a
- * placeholder ('length' on every board); a door leaf's length is its WIDTH, and a door's grain
- * runs up its height — the shop's usual rule for wood decors.
- */
-export function grainAcross(p: Panel): boolean {
-  if (p.grainDirection === null) return false;
-  return p.grainDirection === 'width' || p.role === 'door';
-}
+/** ADR-041: the shop's grain rule now lives in the engine (nesting, 3D and GibLab share it) */
+export { grainAcross } from '@dafna/engine';
 
 interface GibPart {
   name: string;
