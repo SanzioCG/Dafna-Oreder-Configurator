@@ -1,11 +1,11 @@
 {
-  "templateId": "tinario-desk-1",
+  "templateId": "tinario-desk-3",
   "templateVersion": "1.0.0",
   "params": {
-    "width": 1600,
-    "depth": 800,
-    "height": 1100,
-    "decor": "top_oak_wotan_19",
+    "width": 1200,
+    "depth": 700,
+    "height": 700,
+    "decor": "top_maple_champagne_19",
     "frameColor": "metal_grey"
   },
   "expected": {
@@ -14,19 +14,19 @@
     "templateVersion": "1.0.0",
     "catalogVersion": "1.5.0",
     "params": {
-      "width": 1600,
-      "depth": 800,
-      "height": 1100,
-      "decor": "top_oak_wotan_19",
+      "width": 1200,
+      "depth": 700,
+      "height": 700,
+      "decor": "top_maple_champagne_19",
       "frameColor": "metal_grey"
     },
     "materials": {
       "corpus": {
-        "id": "top_oak_wotan_19",
+        "id": "top_maple_champagne_19",
         "kind": "ldsp",
-        "decorName": "decor.oakWotan",
+        "decorName": "decor.mapleChampagne",
         "thicknessMm": 19,
-        "colorHex": "#b7874f",
+        "colorHex": "#e4d6c4",
         "group": "wood",
         "textureUrl": null,
         "customerVisible": true,
@@ -39,11 +39,11 @@
     "doors": [],
     "interior": [],
     "dimensions": {
-      "widthMm": 1600,
-      "heightMm": 1100,
-      "depthMm": 800,
-      "carcassHeightMm": 1100,
-      "carcassDepthMm": 800,
+      "widthMm": 1200,
+      "heightMm": 700,
+      "depthMm": 700,
+      "carcassHeightMm": 700,
+      "carcassDepthMm": 700,
       "backThicknessMm": 0,
       "doorThicknessMm": 0,
       "doorGapFrontMm": 0,
@@ -53,11 +53,11 @@
       {
         "id": "worktop",
         "role": "worktop",
-        "lengthMm": 1600,
-        "widthMm": 800,
+        "lengthMm": 1200,
+        "widthMm": 700,
         "thicknessMm": 19,
-        "material": "top_oak_wotan_19",
-        "position": [800, 1090.5, 400],
+        "material": "top_maple_champagne_19",
+        "position": [600, 690.5, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -79,21 +79,20 @@
         },
         "grainDirection": "length",
         "operations": [],
-        "label": "stolesh1",
+        "label": "stolesh2",
         "contour": {
-          "soft": true,
-          "cornerRadiusMm": 50,
+          "cornerCutMm": 40,
           "front": {
             "openMm": 700,
             "innerMm": 600,
             "depthMm": 70,
-            "radiusMm": 30
+            "radiusMm": 0
           },
           "back": {
             "openMm": 93.82,
             "innerMm": 73.82,
             "depthMm": 20,
-            "radiusMm": 5
+            "radiusMm": 0
           }
         }
       },
@@ -104,7 +103,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [195, 8.5, 140],
+        "position": [195, 8.5, 90],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -135,7 +134,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [195, 8.5, 660],
+        "position": [195, 8.5, 610],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -166,7 +165,7 @@
         "widthMm": 600,
         "thicknessMm": 30,
         "material": "metal_grey",
-        "position": [195, 32, 400],
+        "position": [195, 32, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -193,11 +192,11 @@
       {
         "id": "frame-inner-left",
         "role": "frame",
-        "lengthMm": 703,
+        "lengthMm": 303,
         "widthMm": 72,
         "thicknessMm": 45,
         "material": "metal_grey",
-        "position": [195, 398.5, 400],
+        "position": [195, 198.5, 350],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -228,7 +227,7 @@
         "widthMm": 85,
         "thicknessMm": 55,
         "material": "metal_grey",
-        "position": [195, 753.5, 400],
+        "position": [195, 353.5, 350],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -259,7 +258,7 @@
         "widthMm": 500,
         "thicknessMm": 25,
         "material": "metal_grey",
-        "position": [195, 1068.5, 400],
+        "position": [195, 668.5, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -290,7 +289,7 @@
         "widthMm": 60,
         "thicknessMm": 60,
         "material": "metal_grey",
-        "position": [282.5, 1019, 400],
+        "position": [282.5, 619, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -321,7 +320,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [1405, 8.5, 140],
+        "position": [1005, 8.5, 90],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -352,7 +351,7 @@
         "widthMm": 50,
         "thicknessMm": 17,
         "material": "metal_grey",
-        "position": [1405, 8.5, 660],
+        "position": [1005, 8.5, 610],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -383,7 +382,7 @@
         "widthMm": 600,
         "thicknessMm": 30,
         "material": "metal_grey",
-        "position": [1405, 32, 400],
+        "position": [1005, 32, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -410,11 +409,11 @@
       {
         "id": "frame-inner-right",
         "role": "frame",
-        "lengthMm": 703,
+        "lengthMm": 303,
         "widthMm": 72,
         "thicknessMm": 45,
         "material": "metal_grey",
-        "position": [1405, 398.5, 400],
+        "position": [1005, 198.5, 350],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -445,7 +444,7 @@
         "widthMm": 85,
         "thicknessMm": 55,
         "material": "metal_grey",
-        "position": [1405, 753.5, 400],
+        "position": [1005, 353.5, 350],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -476,7 +475,7 @@
         "widthMm": 500,
         "thicknessMm": 25,
         "material": "metal_grey",
-        "position": [1405, 1068.5, 400],
+        "position": [1005, 668.5, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -507,7 +506,7 @@
         "widthMm": 60,
         "thicknessMm": 60,
         "material": "metal_grey",
-        "position": [1317.5, 1019, 400],
+        "position": [917.5, 619, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -534,11 +533,11 @@
       {
         "id": "frame-beam-back",
         "role": "frame",
-        "lengthMm": 1150,
+        "lengthMm": 750,
         "widthMm": 30,
         "thicknessMm": 20,
         "material": "metal_grey",
-        "position": [800, 1069, 310],
+        "position": [600, 669, 260],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -565,11 +564,11 @@
       {
         "id": "frame-beam-front",
         "role": "frame",
-        "lengthMm": 1150,
+        "lengthMm": 750,
         "widthMm": 30,
         "thicknessMm": 20,
         "material": "metal_grey",
-        "position": [800, 1069, 490],
+        "position": [600, 669, 440],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -600,7 +599,7 @@
         "widthMm": 100,
         "thicknessMm": 40,
         "material": "metal_grey",
-        "position": [800, 1061, 400],
+        "position": [600, 661, 350],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -631,7 +630,7 @@
         "widthMm": 62,
         "thicknessMm": 22,
         "material": "metal_grey",
-        "position": [1335, 1070, 703],
+        "position": [935, 670, 653],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {

@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   allMaterials,
+  applyCatalogExtension,
   catalogForTemplate,
+  collectionDecors,
   computeBom,
   contourCorners,
   contourPoints,
   computePrice,
   currentTemplate,
   defaultParams,
+  EMPTY_EXTENSION,
   FAMILY_BOARDS,
   generate,
   materialsV1_4,
@@ -17,8 +20,9 @@ import {
 } from '../src/index.js';
 
 /** ADR-042 (founder 2026-12-23): the electric height-adjustable desk */
-const T = currentTemplate('tinario-desk-1')!;
-const T2 = currentTemplate('tinario-desk-2')!;
+const RECT = currentTemplate('tinario-desk-1')!;
+const T = currentTemplate('tinario-desk-2')!;
+const T3 = currentTemplate('tinario-desk-3')!;
 const gen = (over: Params = {}) => generate(T, { ...defaultParams(T), ...over });
 const bom = (over: Params = {}) => computeBom(T, { ...defaultParams(T), ...over }, gen(over));
 const part = (r: ReturnType<typeof gen>, id: string) => r.panels.find((p) => p.id === id)!;
@@ -156,11 +160,11 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     expect(codes.some((i) => i.severity === 'error')).toBe(true);
   });
 
-  it('TINARIO 2 = the same desk under the straight-lined top (1V_stol_1380_680_5_L.MPR)', () => {
-    const r = generate(T2, defaultParams(T2));
-    const top2 = part(r, 'worktop');
-    expect(top2).toMatchObject({ lengthMm: 1380, widthMm: 680, thicknessMm: 19 });
-    const xy = contourCorners(top2).map((c) => [c.x, c.y]);
+  it('TINARIO 3 = the same desk under the straight-lined top (1V_stol_1380_680_5_L.MPR)', () => {
+    const r = generate(T3, defaultParams(T3));
+    const top3 = part(r, 'worktop');
+    expect(top3).toMatchObject({ lengthMm: 1380, widthMm: 680, thicknessMm: 19 });
+    const xy = contourCorners(top3).map((c) => [c.x, c.y]);
     const file = [
       [0, 40],
       [40, 0],
@@ -183,5 +187,40 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     xy.forEach((p, i) => p.forEach((v, k) => expect(v).toBeCloseTo(file[i]![k]!, 2)));
     const frame = (x: typeof r) => x.panels.filter((p) => p.role === 'frame');
     expect(frame(r)).toEqual(frame(gen()));
+  });
+
+  it('TINARIO 1 = the plain rectangle: a 16 mm board, banded all round, nothing milled', () => {
+    const params = defaultParams(RECT);
+    const r = generate(RECT, params);
+    expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
+    const board = part(r, 'worktop');
+    expect(board).toMatchObject({ lengthMm: 1370, widthMm: 680, thicknessMm: 16 });
+    expect(board.contour).toBeUndefined();
+    expect(Object.values(board.edges).every((e) => e.thicknessMm === 1)).toBe(true);
+    expect(contourCorners(board).map((p) => [p.x, p.y])).toEqual([
+      [0, 0],
+      [1370, 0],
+      [1370, 680],
+      [0, 680],
+    ]);
+    const codes = validate({ ...params, decor: 'top_oak_wotan_19' }, RECT);
+    expect(codes.some((i) => i.severity === 'error')).toBe(true);
+  });
+
+  it("the manager's list is the collection's: each desk offers the boards of its own thickness", () => {
+    const at = (decors?: string[]) => {
+      applyCatalogExtension({ ...EMPTY_EXTENSION, collections: { TINARIO: { decors } } });
+      return [RECT, T].map((t) => collectionDecors(t, allMaterials));
+    };
+    try {
+      expect(at(['ldsp_white_16', 'top_stone_grey_19'])).toEqual([
+        ['ldsp_white_16'],
+        ['top_stone_grey_19'],
+      ]);
+      // nothing listed in 19 mm: the desk keeps its own decors
+      expect(at(['ldsp_white_16'])[1]).toEqual(at()[1]);
+    } finally {
+      applyCatalogExtension(EMPTY_EXTENSION);
+    }
   });
 });

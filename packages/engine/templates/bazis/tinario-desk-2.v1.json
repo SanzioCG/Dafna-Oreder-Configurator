@@ -52,7 +52,7 @@
     {
       "key": "decor",
       "type": "enum",
-      "default": "top_stone_grey_19",
+      "default": "top_walnut_carini_19",
       "options": [
         "top_stone_grey_19",
         "top_oak_wotan_19",
@@ -86,16 +86,16 @@
     {
       "id": "tinario-desk",
       "unconfirmed": true,
-      "note": "ADR-042 (founder 2026-12-23): the frame is measured from the product pictures, not a drawing; production to confirm. The top comes from the production files (1V_stol_1380_680_5_L.MPR, 2026-12-23): 19 mm, milled, no edge band; it stands on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
+      "note": "ADR-042 (founder 2026-12-23): the frame is measured from the product pictures, not a drawing; production to confirm. The top comes from the production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR / .dxf, 2026-12-23): 19 mm, milled, no edge band; it stands on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
     }
   ],
   "bazis": {
     "family": "TINARIO",
     "names": {
-      "uz": "Balandligi sozlanadigan stol TINARIO 2 (kesik burchakli)",
-      "ru": "Стол с регулируемой высотой TINARIO 2 (со срезанными углами)"
+      "uz": "Balandligi sozlanadigan stol TINARIO 2 (yumaloq burchakli)",
+      "ru": "Стол с регулируемой высотой TINARIO 2 (скруглённый)"
     },
-    "source": "1V_stol_1380_680_5_L.MPR + founder pictures, 2026-12-23 (ADR-042)",
+    "source": "stolesh2.b3d + founder pictures, 2026-12-23 (ADR-042)",
     "sizes": [
       {
         "id": "1380x750x680",
@@ -110,7 +110,7 @@
             "lengthMm": 1380,
             "widthMm": 680,
             "thicknessMm": 19,
-            "material": "top_stone_grey_19",
+            "material": "top_walnut_carini_19",
             "position": [690, 740.5, 340],
             "rotation": [0, 0, 0],
             "edges": {
@@ -133,20 +133,21 @@
             },
             "grainDirection": "length",
             "operations": [],
-            "label": "stolesh2",
+            "label": "stolesh1",
             "contour": {
-              "cornerCutMm": 40,
+              "soft": true,
+              "cornerRadiusMm": 50,
               "front": {
                 "openMm": 700,
                 "innerMm": 600,
                 "depthMm": 70,
-                "radiusMm": 0
+                "radiusMm": 30
               },
               "back": {
                 "openMm": 93.82,
                 "innerMm": 73.82,
                 "depthMm": 20,
-                "radiusMm": 0
+                "radiusMm": 5
               }
             }
           },

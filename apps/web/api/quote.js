@@ -90855,6 +90855,746 @@ var tinario_desk_1_v1_default = {
     {
       key: "width",
       type: "int",
+      default: 1370,
+      min: 1100,
+      max: 1800,
+      step: 10,
+      customerValues: [1200, 1370, 1500, 1600, 1800],
+      unit: "mm",
+      labelKey: "param.width",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1370 is the product's, the range and the other lengths wait for production"
+    },
+    {
+      key: "depth",
+      type: "int",
+      default: 680,
+      min: 680,
+      max: 800,
+      step: 10,
+      customerValues: [680, 700, 800],
+      unit: "mm",
+      labelKey: "param.depth",
+      uiStep: "size",
+      customerVisible: true,
+      unconfirmed: true,
+      note: "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the product's, the range and the other widths wait for production"
+    },
+    {
+      key: "height",
+      type: "int",
+      default: 750,
+      min: 700,
+      max: 1200,
+      step: 10,
+      unit: "mm",
+      labelKey: "param.height",
+      uiStep: "hardware",
+      customerVisible: true,
+      unconfirmed: false,
+      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 700-1200: the founder, 2026-12-23."
+    },
+    {
+      key: "decor",
+      type: "enum",
+      default: "ldsp_oak_wotan_16",
+      options: ["ldsp_oak_wotan_16", "egger_h3860_st9_16", "egger_h3710_st12_16"],
+      labelKey: "param.decor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["ldsp"],
+      note: "ADR-042: the catalogue's nearest to the three swatches of the product picture (golden, light, dark wood)"
+    },
+    {
+      key: "frameColor",
+      type: "enum",
+      default: "metal_black",
+      options: ["metal_grey", "metal_black"],
+      labelKey: "param.frameColor",
+      uiStep: "color",
+      customerVisible: true,
+      unconfirmed: true,
+      control: "swatch",
+      materialKinds: ["metal"],
+      note: "ADR-042: grey and black as on the founder's picture (black selected); taken as the steel frame's finish"
+    }
+  ],
+  constants: {},
+  constructionRules: [
+    {
+      id: "tinario-desk",
+      unconfirmed: true,
+      note: "ADR-042 (founder 2026-12-23): measured from the product pictures, not a drawing; production to confirm: one 16 mm sheet as the top, banded 1 mm all round, on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
+    }
+  ],
+  bazis: {
+    family: "TINARIO",
+    names: {
+      uz: "Balandligi sozlanadigan stol TINARIO 1 (to'rtburchak)",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 1 (\u043F\u0440\u044F\u043C\u043E\u0443\u0433\u043E\u043B\u044C\u043D\u044B\u0439)"
+    },
+    source: "founder pictures 2026-12-23 (ADR-042)",
+    sizes: [
+      {
+        id: "1370x750x680",
+        file: "",
+        widthMm: 1370,
+        heightMm: 750,
+        depthMm: 680,
+        panels: [
+          {
+            id: "worktop",
+            role: "worktop",
+            lengthMm: 1370,
+            widthMm: 680,
+            thicknessMm: 16,
+            material: "ldsp_oak_wotan_16",
+            position: [685, 742, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: "pvc_oak_wotan_1_19",
+                thicknessMm: 1
+              },
+              back: {
+                bandId: "pvc_oak_wotan_1_19",
+                thicknessMm: 1
+              },
+              left: {
+                bandId: "pvc_oak_wotan_1_19",
+                thicknessMm: 1
+              },
+              right: {
+                bandId: "pvc_oak_wotan_1_19",
+                thicknessMm: 1
+              }
+            },
+            grainDirection: "length",
+            operations: [],
+            label: "Stoleshnitsa"
+          },
+          {
+            id: "glide-left-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [190, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-left-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [190, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-left",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [190, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-left",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [190, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-left",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [190, 406.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-left",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [190, 721.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-left",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [277.5, 672, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "glide-right-back",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1180, 8.5, 80],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "glide-right-front",
+            role: "frame",
+            lengthMm: 50,
+            widthMm: 50,
+            thicknessMm: 17,
+            material: "metal_black",
+            position: [1180, 8.5, 600],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Sozlanadigan tayanch"
+          },
+          {
+            id: "frame-foot-right",
+            role: "frame",
+            lengthMm: 75,
+            widthMm: 600,
+            thicknessMm: 30,
+            material: "metal_black",
+            position: [1180, 32, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Oyoq tagi"
+          },
+          {
+            id: "frame-inner-right",
+            role: "frame",
+            lengthMm: 353,
+            widthMm: 72,
+            thicknessMm: 45,
+            material: "metal_black",
+            position: [1180, 223.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ichki ustun"
+          },
+          {
+            id: "frame-column-right",
+            role: "frame",
+            lengthMm: 605,
+            widthMm: 85,
+            thicknessMm: 55,
+            material: "metal_black",
+            position: [1180, 406.5, 340],
+            rotation: [0, 0, 90],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Tashqi ustun"
+          },
+          {
+            id: "frame-arm-right",
+            role: "frame",
+            lengthMm: 60,
+            widthMm: 500,
+            thicknessMm: 25,
+            material: "metal_black",
+            position: [1180, 721.5, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Ustki kronshteyn"
+          },
+          {
+            id: "frame-motor-right",
+            role: "frame",
+            lengthMm: 120,
+            widthMm: 60,
+            thicknessMm: 60,
+            material: "metal_black",
+            position: [1092.5, 672, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Motor"
+          },
+          {
+            id: "frame-beam-back",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [685, 722, 250],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-beam-front",
+            role: "frame",
+            lengthMm: 930,
+            widthMm: 30,
+            thicknessMm: 20,
+            material: "metal_black",
+            position: [685, 722, 430],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Rama relsi"
+          },
+          {
+            id: "frame-control",
+            role: "frame",
+            lengthMm: 260,
+            widthMm: 100,
+            thicknessMm: 40,
+            material: "metal_black",
+            position: [685, 714, 340],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Boshqaruv bloki"
+          },
+          {
+            id: "frame-handset",
+            role: "frame",
+            lengthMm: 110,
+            widthMm: 62,
+            thicknessMm: 22,
+            material: "metal_black",
+            position: [1105, 723, 643],
+            rotation: [0, 0, 0],
+            edges: {
+              front: {
+                bandId: null,
+                thicknessMm: null
+              },
+              back: {
+                bandId: null,
+                thicknessMm: null
+              },
+              left: {
+                bandId: null,
+                thicknessMm: null
+              },
+              right: {
+                bandId: null,
+                thicknessMm: null
+              }
+            },
+            grainDirection: null,
+            operations: [],
+            label: "Pult"
+          }
+        ],
+        hardware: [
+          {
+            ref: "lift_frame_2leg",
+            qty: 1
+          }
+        ],
+        bazisHardware: [],
+        ignored: [],
+        notes: [
+          "ADR-042 (founder 2026-12-23): measured from the product pictures, not a drawing; production to confirm"
+        ]
+      }
+    ],
+    param: {
+      x: [
+        {
+          at: 0.3,
+          share: 0.5
+        },
+        {
+          at: 0.63,
+          share: 0.5
+        }
+      ],
+      y: [
+        {
+          at: 0.12,
+          share: 1
+        }
+      ],
+      z: [
+        {
+          at: 0.03,
+          share: 0.5
+        },
+        {
+          at: 0.995,
+          share: 0.5
+        }
+      ],
+      lift: {
+        minMm: 700,
+        maxMm: 1200
+      }
+    }
+  }
+};
+
+// ../../packages/engine/templates/bazis/tinario-desk-2.v1.json
+var tinario_desk_2_v1_default = {
+  templateId: "tinario-desk-2",
+  templateVersion: "1.0.0",
+  productType: "desk",
+  generator: "bazis-param-v7",
+  units: "mm",
+  parameters: [
+    {
+      key: "width",
+      type: "int",
       default: 1380,
       min: 1100,
       max: 1800,
@@ -90939,8 +91679,8 @@ var tinario_desk_1_v1_default = {
   bazis: {
     family: "TINARIO",
     names: {
-      uz: "Balandligi sozlanadigan stol TINARIO 1 (yumaloq burchakli)",
-      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 1 (\u0441\u043A\u0440\u0443\u0433\u043B\u0451\u043D\u043D\u044B\u0439)"
+      uz: "Balandligi sozlanadigan stol TINARIO 2 (yumaloq burchakli)",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 2 (\u0441\u043A\u0440\u0443\u0433\u043B\u0451\u043D\u043D\u044B\u0439)"
     },
     source: "stolesh2.b3d + founder pictures, 2026-12-23 (ADR-042)",
     sizes: [
@@ -91605,9 +92345,9 @@ var tinario_desk_1_v1_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/tinario-desk-2.v1.json
-var tinario_desk_2_v1_default = {
-  templateId: "tinario-desk-2",
+// ../../packages/engine/templates/bazis/tinario-desk-3.v1.json
+var tinario_desk_3_v1_default = {
+  templateId: "tinario-desk-3",
   templateVersion: "1.0.0",
   productType: "desk",
   generator: "bazis-param-v7",
@@ -91700,8 +92440,8 @@ var tinario_desk_2_v1_default = {
   bazis: {
     family: "TINARIO",
     names: {
-      uz: "Balandligi sozlanadigan stol TINARIO 2 (kesik burchakli)",
-      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 2 (\u0441\u043E \u0441\u0440\u0435\u0437\u0430\u043D\u043D\u044B\u043C\u0438 \u0443\u0433\u043B\u0430\u043C\u0438)"
+      uz: "Balandligi sozlanadigan stol TINARIO 3 (kesik burchakli)",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO 3 (\u0441\u043E \u0441\u0440\u0435\u0437\u0430\u043D\u043D\u044B\u043C\u0438 \u0443\u0433\u043B\u0430\u043C\u0438)"
     },
     source: "1V_stol_1380_680_5_L.MPR + founder pictures, 2026-12-23 (ADR-042)",
     sizes: [
@@ -122167,7 +122907,8 @@ var BAZIS_ARCHIVE = [
   cyber_combined_v4_default,
   // ADR-042 (2026-12-23): the electric height-adjustable desk
   tinario_desk_1_v1_default,
-  tinario_desk_2_v1_default
+  tinario_desk_2_v1_default,
+  tinario_desk_3_v1_default
 ].map(t).reduce((all, x) => {
   (all[x.templateId] ??= {})[x.templateVersion] = x;
   return all;
@@ -122261,7 +123002,8 @@ var FAMILY_MODELS = [
   cyber_combined_v4_default,
   // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
   tinario_desk_1_v1_default,
-  tinario_desk_2_v1_default
+  tinario_desk_2_v1_default,
+  tinario_desk_3_v1_default
 ].map((json2) => json2);
 var FAMILY_BOARDS = /* @__PURE__ */ new Set([
   ...FAMILY_MODELS.flatMap(

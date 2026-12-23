@@ -302,6 +302,7 @@ describe('D-8 reproducibility per product', () => {
       // ADR-042: the electric height-adjustable desks
       'tinario-desk-1',
       'tinario-desk-2',
+      'tinario-desk-3',
     ]);
     expect(regenerateApplication({}, '0.1.0', { templateId: 'sofa' })).toMatchObject({
       ok: false,

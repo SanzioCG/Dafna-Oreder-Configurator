@@ -5,7 +5,7 @@
     "width": 1380,
     "depth": 680,
     "height": 750,
-    "decor": "top_stone_grey_19",
+    "decor": "top_walnut_carini_19",
     "frameColor": "metal_black"
   },
   "expected": {
@@ -17,21 +17,21 @@
       "width": 1380,
       "depth": 680,
       "height": 750,
-      "decor": "top_stone_grey_19",
+      "decor": "top_walnut_carini_19",
       "frameColor": "metal_black"
     },
     "materials": {
       "corpus": {
-        "id": "top_stone_grey_19",
+        "id": "top_walnut_carini_19",
         "kind": "ldsp",
-        "decorName": "decor.stoneConcreteGrey",
+        "decorName": "decor.walnutCarini",
         "thicknessMm": 19,
-        "colorHex": "#a5a19a",
-        "group": "plain",
+        "colorHex": "#7a5b44",
+        "group": "wood",
         "textureUrl": null,
         "customerVisible": true,
         "unconfirmed": true,
-        "note": "ADR-042 (2026-12-23): the TINARIO 2 top, 19 mm as in 1V_stol_1380_680_5_L.MPR. Colour averaged from the founder's photo of the grey stone top; the decor's name and code wait for production."
+        "note": "ADR-042 (2026-12-23): the TINARIO top. 19 mm as in Dafna's production files (stolesh2.b3d, 1V_stol_1380_680_10_L.MPR); the material itself (the file says only 'stolesh FRENTE') and this decor wait for production."
       },
       "doors": null,
       "back": null
@@ -56,7 +56,7 @@
         "lengthMm": 1380,
         "widthMm": 680,
         "thicknessMm": 19,
-        "material": "top_stone_grey_19",
+        "material": "top_walnut_carini_19",
         "position": [690, 740.5, 340],
         "rotation": [0, 0, 0],
         "edges": {
@@ -79,20 +79,21 @@
         },
         "grainDirection": "length",
         "operations": [],
-        "label": "stolesh2",
+        "label": "stolesh1",
         "contour": {
-          "cornerCutMm": 40,
+          "soft": true,
+          "cornerRadiusMm": 50,
           "front": {
             "openMm": 700,
             "innerMm": 600,
             "depthMm": 70,
-            "radiusMm": 0
+            "radiusMm": 30
           },
           "back": {
             "openMm": 93.82,
             "innerMm": 73.82,
             "depthMm": 20,
-            "radiusMm": 0
+            "radiusMm": 5
           }
         }
       },

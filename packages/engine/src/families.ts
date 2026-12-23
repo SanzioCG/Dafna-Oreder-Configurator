@@ -5,6 +5,7 @@ import cyberWardrobeSmallV4Json from '../templates/bazis/cyber-wardrobe-small.v4
 import cyberCombinedV4Json from '../templates/bazis/cyber-combined.v4.json' with { type: 'json' };
 import liftDesk1V1Json from '../templates/bazis/tinario-desk-1.v1.json' with { type: 'json' };
 import liftDesk2V1Json from '../templates/bazis/tinario-desk-2.v1.json' with { type: 'json' };
+import liftDesk3V1Json from '../templates/bazis/tinario-desk-3.v1.json' with { type: 'json' };
 import modestCombinedV5Json from '../templates/bazis/modest-combined.v5.json' with { type: 'json' };
 import modestDeskV5Json from '../templates/bazis/modest-desk.v5.json' with { type: 'json' };
 import modestOfficeOpenV5Json from '../templates/bazis/modest-office-open.v5.json' with { type: 'json' };
@@ -41,6 +42,7 @@ export const FAMILY_MODELS: readonly Template[] = [
   // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
   liftDesk1V1Json,
   liftDesk2V1Json,
+  liftDesk3V1Json,
 ].map((json: unknown) => json as Template);
 
 /**

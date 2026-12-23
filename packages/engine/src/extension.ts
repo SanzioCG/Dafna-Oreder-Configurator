@@ -127,7 +127,7 @@ const baseValues = new WeakMap<object, readonly number[]>();
 export const isDecorBoard = (m: Material | undefined, thicknessMm = 16): m is Material =>
   m !== undefined && m.kind === 'ldsp' && m.thicknessMm === thicknessMm;
 
-/** the board thickness a collection model is drawn in (ADR-042: TINARIO's top is 19 mm) */
+/** the board thickness a collection model is drawn in (ADR-042: a milled TINARIO top is 19 mm) */
 export const decorThickness = (template: Template | undefined): number =>
   getMaterial(allMaterials, template?.parameters.find((p) => p.key === 'decor')?.default)
     ?.thicknessMm ?? 16;
@@ -149,8 +149,11 @@ export function sizesWithin(def: ParamDef, values: readonly number[]): number[] 
  */
 export function collectionDecors(template: Template, catalog: MaterialCatalog): string[] {
   if (!template.bazis) return [];
-  const list = current.collections?.[template.bazis.family]?.decors ?? ownDecors(template);
-  return list.filter((id) => isDecorBoard(getMaterial(catalog, id), decorThickness(template)));
+  const fits = (list: string[]) =>
+    list.filter((id) => isDecorBoard(getMaterial(catalog, id), decorThickness(template)));
+  // ADR-042: TINARIO's desks differ in thickness; a list without this one's boards leaves its own
+  const listed = fits(current.collections?.[template.bazis.family]?.decors ?? []);
+  return listed.length > 0 ? listed : fits(ownDecors(template));
 }
 
 /** a collection model's own decors (its template's list, whatever the manager's list) */
@@ -222,8 +225,8 @@ export function applyCatalogExtension(ext: CatalogExtension): void {
         if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
         const own = baseOptions.get(def)!;
         const mm = decorThickness(model);
-        // every added board of the model's thickness stays valid (an application keeps its decor once taken out of
-        // the list); the list itself is what collectionDecors() offers
+        // every added board of the model's thickness stays valid (an application keeps its decor
+        // once taken out of the list); the list itself is what collectionDecors() offers
         const extra = [
           ...ext.materials.filter((m) => isDecorBoard(toMaterial(m), mm)).map((m) => m.id),
           ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id), mm)),

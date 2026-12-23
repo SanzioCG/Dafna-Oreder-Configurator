@@ -11,21 +11,24 @@ by the founder's choice, was not added.
 
 ## Decision
 
-- **Two models** `tinario-desk-1` and `tinario-desk-2`, 1.0.0, collection `TINARIO` (the founder's name,
-  2026-12-23; "two kinds of top, so two kinds of desk"). Both stand on the same purchased steel frame,
-  counted as one `lift_frame_2leg`; only the top differs. The plain rectangular top is not offered.
-- **The tops are the workshop's CNC programs**, 1380 × 680 × 19 mm, no edge band in either file:
+- **Three models** `tinario-desk-1`, `-2` and `-3`, 1.0.0, collection `TINARIO` (the founder's name,
+  2026-12-23: "bring out these three desks"). All stand on the same purchased steel frame, counted as
+  one `lift_frame_2leg`; only the top differs. The first is a plain rectangle, 16 mm (founder), banded
+  1 mm, 1370 × 680 as on the shop page; the other two are milled.
+- **The milled tops are the workshop's CNC programs**, 1380 × 680 × 19 mm, no edge band in either file:
   `1V_stol_1380_680_10_L.MPR` (R50 corners, front opening 700/600 × 70 with R30, back notch
   94/74 × 20 with R5) and `1V_stol_1380_680_5_L.MPR` (straight lines only, corners cut 40 × 45°, the
   same two openings). `Panel.contour` holds the shape and `contour.ts` turns it into the outline; a
   test compares it with the programs' points. Length × width stays the rectangular blank: cutting
   list, nesting, GibLab and price use the blank, and the order PDF says what is milled from it.
+  The workshop mills other sizes on its own CNC (founder, 2026-12-23).
 - **At another size the openings and corners keep their drawn size**, the openings in the middle.
-- **The decor must be as thick as the drawn board** (`decorThickness`): 19 mm here, 16 mm for every
-  other collection, also on `/manager`. Both desks offer the same four decors; the first opens in
-  walnut and the second in grey stone, as in the founder's photos.
-- **The customer sizes the top only**: its length and width (founder, 2026-12-23). 1380 × 680 is the
-  production files'; the other lengths (1200, 1500, 1600, 1800) and widths (700, 800) are placeholders the
+- **The decor must be as thick as the drawn board** (`decorThickness`): 19 mm for the milled tops, 16 mm
+  for everything else. On `/manager` a decor list belongs to the whole collection, so TINARIO's takes
+  boards of both thicknesses and each desk offers those of its own. The rounded desk opens in walnut
+  and the cut one in grey stone, as in the founder's photos.
+- **The customer sizes the top only**: its length and width (founder, 2026-12-23). 1380 × 680 (1370 × 680 for the
+  rectangle) is the drawn one; the other lengths (1200, 1500, 1600, 1800) and widths (700, 800) are placeholders the
   office can change on `/manager` within 1100–1800 × 680–800. The rails reach to the top's length;
   the legs, feet and drive never change.
 - **Height is not a size.** `height` (700–1200, the founder's range) is only the position the desk is
@@ -52,8 +55,8 @@ by the founder's choice, was not added.
   list saved on `/manager` holds its own value for every item and wins, so the office sets it there.
 - The top's material (the file only says "stolesh FRENTE"), its price per m² (the plain board price is
   used) and its decors: the catalogue's nearest to the photos, the grey stone averaged from one.
-- The edge: the files hold no band; the 3D rounds the first top's edge and leaves the second's
+- The edge: the files hold no band; the 3D rounds the second desk's edge and leaves the third's
   straight, as in the photos.
-- The back notch: 94 mm wide in both programs, much wider in a photo of the first desk; the programs win.
+- The back notch: 94 mm wide in both programs, much wider in a photo of the second desk; the programs win.
 - The exact grey, and that the two swatches are the frame's.
 - The calculated price is above the shop page's 1 600 000 so'm; the founder keeps the calculation (2026-12-23).

@@ -69,7 +69,7 @@ describe('D-11 order PDF for the workshop', () => {
     expect(rows.some((x) => /[А-Яа-я]/.test(x.material))).toBe(true);
   });
 
-  it.each(['wardrobe', 'pedestal', 'desk', 'tinario-desk-1', 'tinario-desk-2'])(
+  it.each(['wardrobe', 'pedestal', 'desk', 'tinario-desk-1', 'tinario-desk-2', 'tinario-desk-3'])(
     '%s: a valid PDF with Uzbek and Cyrillic text',
     async (id) => {
       const input = orderPdfInput(lead(id))!;

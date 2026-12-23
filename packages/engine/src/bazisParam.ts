@@ -176,7 +176,7 @@ function wanted(template: Template, params: Params): Wanted {
   };
 }
 
-/** v7: the thickness of the drawn board (TINARIO's top is 19 mm) */
+/** v7: the thickness of the drawn board (a milled TINARIO top is 19 mm) */
 function drawnThickness(panels: Panel[], catalog: MaterialCatalog): number {
   const drawn = panels.map((p) => getMaterial(catalog, p.material)).find((m) => m?.kind === 'ldsp');
   return drawn?.thicknessMm ?? 16;
