@@ -36,3 +36,11 @@ Measured on a flat board in three 0.187 with the scene's lights:
 - Visual only: geometry, BOM, price, workshop files and stored applications do not change. The
   3D picture attached to a new application (D-5) is taken with the new light.
 - The dark theme's rim light is unchanged.
+
+## Update 2026-12-23: colour as a hex code on /manager
+
+The founder set the colours of three 1C boards and they did not stick (the sizes saved with
+them did; the save path was checked and keeps a colour). The browser colour picker on Windows
+takes a value only through its own dialog. Beside the picker, the material card and "1C
+katalogi" now have a text field for the hex code (`#69615e`, `69615E` or `#abc`); a whole code
+changes the colour at once, a half-typed one is marked red and changes nothing.

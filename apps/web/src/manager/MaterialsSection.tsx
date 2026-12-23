@@ -1,4 +1,5 @@
 import type { BoardType } from './boardType';
+import { ColorField } from './ColorField';
 import {
   FAMILY_BOARDS,
   allMaterials,
@@ -512,11 +513,11 @@ function MaterialCard({
           </Field>
           <Field label="Rangi">
             <span className="mgr-color">
-              <input
-                type="color"
+              <ColorField
                 value={row.colorHex}
                 disabled={!draft}
-                onChange={(e) => setDraft({ colorHex: e.target.value })}
+                onChange={(hex) => setDraft({ colorHex: hex })}
+                testId="mgr-material-hex"
               />
               <select
                 value={draft ? draft.group : row.grain ? 'wood' : 'plain'}

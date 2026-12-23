@@ -1,4 +1,5 @@
 import { notBoard } from './boardType';
+import { ColorField } from './ColorField';
 import { allMaterials, getMaterial, type PriceList } from '@dafna/engine';
 import { ChevronRight, Folder, FolderOpen, Search } from 'lucide-react';
 import { useContext, useEffect, useState, type FormEvent } from 'react';
@@ -881,10 +882,12 @@ function AddFromErp({
                   ))}
                 </select>
               </label>
-              <label className="mgr-field">
+              <div className="mgr-field">
                 <span>Rangi</span>
-                <input type="color" value={colorHex} onChange={(e) => setColor(e.target.value)} />
-              </label>
+                <span className="mgr-color">
+                  <ColorField value={colorHex} onChange={setColor} />
+                </span>
+              </div>
               <label className="mgr-field">
                 <span>Guruh</span>
                 <select
