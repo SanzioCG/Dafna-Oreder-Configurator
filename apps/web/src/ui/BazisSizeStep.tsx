@@ -4,7 +4,7 @@ import type { Mode } from '../mode';
 import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { cmText, formatSize, unitSystemFor } from '../viewer/dimensions';
-import { liftRangeOf } from '../viewer/liftDesk';
+import { liftRangeOf } from '../viewer/liftMotion';
 import { IconButton } from './Button';
 import { MinusIcon, PlusIcon } from './icons';
 import { NoteIcon } from './interiorIcons';

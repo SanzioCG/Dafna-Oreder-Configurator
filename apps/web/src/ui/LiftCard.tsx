@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n/I18n';
 import type { Configurator } from '../state/useConfigurator';
-import type { LiftRange } from '../viewer/liftDesk';
+import type { LiftRange } from '../viewer/liftMotion';
 
 /** the two positions the card drives to: working height sitting and standing (mm) */
 export const SIT_MM = 750;

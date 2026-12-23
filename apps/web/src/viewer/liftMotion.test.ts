@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liftStep } from './liftDesk';
+import { liftStep } from './liftMotion';
 
 describe('ADR-042: the desk drives to its height', () => {
   const run = (from: number, to: number) => {

@@ -25,7 +25,7 @@ import { ThemeProvider, useTheme } from './theme/ThemeProvider';
 import { StepPanel } from './ui/StepPanel';
 import { ReviewPanel, presentSubtitleKey } from './ui/ReviewPanel';
 import type { CaptureFn } from './viewer/renderCapture';
-import { liftRangeOf } from './viewer/liftDesk';
+import { liftRangeOf } from './viewer/liftMotion';
 import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
 import { useCatalogExtension } from './state/catalogSource';

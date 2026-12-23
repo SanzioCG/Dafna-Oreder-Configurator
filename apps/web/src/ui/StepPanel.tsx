@@ -9,7 +9,7 @@ import { neighbourStep, stepsFor } from '../steps';
 import { StartScreen } from '../start/StartScreen';
 import { useTheme } from '../theme/ThemeProvider';
 import { formatSize, unitSystemFor } from '../viewer/dimensions';
-import { liftRangeOf } from '../viewer/liftDesk';
+import { liftRangeOf } from '../viewer/liftMotion';
 import { BazisColorStep, BazisMechanismStep } from './BazisSteps';
 import { BazisSizeStep } from './BazisSizeStep';
 import { BazisInteriorStep } from './BazisInteriorStep';

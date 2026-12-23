@@ -2,7 +2,7 @@ import { allMaterials, collectionDecors, KASHEMIR_BOARD } from '@dafna/engine';
 import { useI18n } from '../i18n/I18n';
 import { kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
-import { liftFrameOf, liftRangeOf } from '../viewer/liftDesk';
+import { liftFrameOf, liftRangeOf } from '../viewer/liftMotion';
 import { modelHangers, modelMechanisms, type MechanismKind } from '../viewer/mechanisms';
 import { HangerPicture } from './HangerPicture';
 import { MaterialSwatch } from './MaterialSwatch';

@@ -34,7 +34,7 @@ import { hingesForDoor } from '@dafna/engine';
 import { DRAWER_SHOW_PULL, MECH_COLOR, type MechanismDemo, type MechanismView } from './mechanisms';
 import { MM, Scene } from './Scene';
 import type { SectionBox } from './SectionPicker';
-import { isLiftDesk } from './liftDesk';
+import { isLiftDesk } from './liftMotion';
 
 interface ViewerProps {
   view: ViewGeometry;

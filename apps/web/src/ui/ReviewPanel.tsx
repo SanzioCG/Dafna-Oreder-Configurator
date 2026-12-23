@@ -4,7 +4,7 @@ import { summarizeResult } from '../lead/summary';
 import { isBazis, kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
-import { liftFrameOf } from '../viewer/liftDesk';
+import { liftFrameOf } from '../viewer/liftMotion';
 import { modelHangers, modelMechanisms } from '../viewer/mechanisms';
 import { Button } from './Button';
 import { StepNavigation } from './StepNavigation';

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } fro
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
 import { edgeColorFor, materialFor } from './materials';
 import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
-import { isLiftDesk } from './liftDesk';
+import { isLiftDesk } from './liftMotion';
 import { LiftDesk } from './LiftDesk';
 import {
   DOOR_CLEAR,

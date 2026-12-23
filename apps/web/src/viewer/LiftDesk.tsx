@@ -19,7 +19,7 @@ import {
   type Group,
 } from 'three';
 import { CATALOG } from '../state/useConfigurator';
-import { liftStep } from './liftDesk';
+import { liftStep } from './liftMotion';
 import { materialFor } from './materials';
 import { MECH_COLOR, panelBox, type Box3mm } from './mechanisms';
 

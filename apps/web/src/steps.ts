@@ -1,5 +1,5 @@
 import type { GenerateResult, Template } from '@dafna/engine';
-import { isLiftDesk } from './viewer/liftDesk';
+import { isLiftDesk } from './viewer/liftMotion';
 
 /**
  * Wizard steps (D-4, ADR-010): one colored card each. Step 0 ("start", ready-made models) is
