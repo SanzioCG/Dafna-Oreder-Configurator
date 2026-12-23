@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { handleAssembly } from './assemblyLink';
 import { FakeNotifier, MemoryLeadStore } from './memory';
 import { CachedCatalog, MemoryCatalogStore, handleCatalog } from './catalog';
-import { erpFromEnv, handleErp } from './erp1c';
+import { erpFromEnv, erpPrices, handleErp } from './erp1c';
 import {
   CachedPrices,
   MemoryPriceStore,
@@ -188,9 +188,11 @@ export function createDevErpHandler() {
 
 export function createDevManagerHandler() {
   const limiter = new RateLimiter(100, 60_000);
+  const erp = erpFromEnv(process.env);
   return adapt(
     (r) =>
       handleManager(r, {
+        ...(erp ? { erpPrices: (refs: string[]) => erpPrices(erp, refs) } : {}),
         ...devPrices,
         ...devCatalog,
         auth: devAuthOf,

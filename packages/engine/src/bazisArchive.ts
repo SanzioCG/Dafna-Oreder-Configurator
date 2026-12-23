@@ -59,9 +59,11 @@ import modestWorkdesk1V4Json from '../templates/bazis/modest-workdesk-1.v4.json'
 import modestWorkdesk2V4Json from '../templates/bazis/modest-workdesk-2.v4.json' with { type: 'json' };
 import modestCombinedV5Json from '../templates/bazis/modest-combined.v5.json' with { type: 'json' };
 import modestDeskV5Json from '../templates/bazis/modest-desk.v5.json' with { type: 'json' };
+import modestDeskV6Json from '../templates/bazis/modest-desk.v6.json' with { type: 'json' };
 import modestOfficeOpenV5Json from '../templates/bazis/modest-office-open.v5.json' with { type: 'json' };
 import modestOfficeV5Json from '../templates/bazis/modest-office.v5.json' with { type: 'json' };
 import modestPedestal2V5Json from '../templates/bazis/modest-pedestal-2.v5.json' with { type: 'json' };
+import modestPedestal2V6Json from '../templates/bazis/modest-pedestal-2.v6.json' with { type: 'json' };
 import modestPedestal3V5Json from '../templates/bazis/modest-pedestal-3.v5.json' with { type: 'json' };
 import modestWardrobeV5Json from '../templates/bazis/modest-wardrobe.v5.json' with { type: 'json' };
 import modestWorkdesk1V5Json from '../templates/bazis/modest-workdesk-1.v5.json' with { type: 'json' };
@@ -129,6 +131,9 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   modestOfficeV5Json,
   modestOfficeOpenV5Json,
   modestCombinedV5Json,
+  // founder 2026-12-23: one Kashemir board (#5981 BS) - these two were drawn in UFA #01901
+  modestDeskV6Json,
+  modestPedestal2V6Json,
   // CYBER (2026-12-21): the five cabinets read from Dafna's files (1.0.0) and as sold (2.0.0,
   // bazis-param-v5: the decor replaces the body's board, the fronts stay green)
   cyberOfficeV1Json,

@@ -16,12 +16,23 @@ const item = (key: string, name: string): ErpItem => ({
   article: '5981 BS',
   unit: 'шт',
 });
-const LDSP = item('115514ae-80f4-4095-9117-42bae0a43d76', 'ЛДСП Ультрадекор 4,575 Кашемир 16мм');
-const LMDF = item('225514ae-80f4-4095-9117-42bae0a43d76', 'ЛМДФ Ультрадекор 5,175 Кашемир 16мм');
+const LDSP = item(
+  '115514ae-80f4-4095-9117-42bae0a43d76',
+  'ЛДСП Ультрадекор 4,575 Железный камень 16мм',
+);
+const LMDF = item(
+  '225514ae-80f4-4095-9117-42bae0a43d76',
+  'ЛМДФ Ультрадекор 5,175 Железный камень 16мм',
+);
+
+const KASHEMIR = item(
+  '335514ae-80f4-4095-9117-42bae0a43d76',
+  'ЛДСП Ультрадекор 4,575 Кашемир 16мм',
+);
 
 const api = (picture: string | null) =>
   ({
-    search: async () => ({ ok: true, value: [LMDF, LDSP] }),
+    search: async () => ({ ok: true, value: [LMDF, LDSP, KASHEMIR] }),
     prices: async (refs: string[]) => ({
       ok: true,
       value: Object.fromEntries(
@@ -30,7 +41,7 @@ const api = (picture: string | null) =>
           {
             name: '',
             unit: 'шт',
-            price: r === LDSP.key ? 329400 : 530700,
+            price: r !== LMDF.key ? 329400 : 530700,
             currency: 'UZS',
             stock: 1,
           },
@@ -42,13 +53,15 @@ const api = (picture: string | null) =>
   }) as unknown as ErpApi;
 
 let draft: CatalogDraft;
+let list: PriceList;
 function Page({ erp }: { erp: ErpApi }) {
   const [d, setD] = useState<CatalogDraft>({ materials: [], hardware: [], textures: {} });
   draft = d;
-  const list: PriceList = { ...priceListDemo, demo: false };
+  const [l, setL] = useState<PriceList>({ ...priceListDemo, demo: false });
+  list = l;
   return (
     <ErpContext.Provider value={erp}>
-      <CollectionsSection list={list} draft={d} setDraft={setD} />
+      <CollectionsSection list={l} edit={setL} draft={d} setDraft={setD} />
     </ErpContext.Provider>
   );
 }
@@ -72,16 +85,37 @@ describe('ADR-045 (user 2026-12-23): a board from 1C straight into a collection'
     fireEvent.click(addButton());
     await waitFor(() => expect(draft.materials).toHaveLength(1));
     expect(draft.materials[0]).toMatchObject({
-      name: 'Ультрадекор Кашемир 16мм',
+      name: 'Ультрадекор Железный камень 16мм',
       erpKey: LDSP.key,
       erpPrice: 329400,
       erpSheet: { lengthMm: 2500, widthMm: 1830 },
       erpPicture: 'https://x.example/k.jpg',
     });
     expect(draft.collections!.MODEST!.decors).toContain(`erp:${LDSP.key}`);
-    fireEvent.click(screen.getByRole('button', { name: /Ультрадекор Кашемир 16мм: olib/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Ультрадекор Железный камень 16мм: olib/ }));
     expect(draft.materials).toHaveLength(0);
     expect(draft.collections!.MODEST!.decors).not.toContain(`erp:${LDSP.key}`);
+  });
+
+  it('a decor of the same name stays one: it takes the 1C item (user 2026-12-23)', async () => {
+    await openPicker(api('https://eman.example/k.jpg'), KASHEMIR.name);
+    await waitFor(() => expect(addButton().disabled).toBe(false));
+    fireEvent.click(addButton());
+    await waitFor(() => expect(list.erpKeys).toEqual({ ldsp_kashemir_5981_16: KASHEMIR.key }));
+    expect(list.boardSheets!.ldsp_kashemir_5981_16).toEqual({
+      price: 329400,
+      lengthMm: 2500,
+      widthMm: 1830,
+    });
+    expect(draft.materials).toHaveLength(0);
+    expect(draft.collections).toBeUndefined();
+    expect(screen.getAllByText('Кашемир')).toHaveLength(1);
+    expect(screen.getByTestId('mgr-col-note').textContent).toContain('bitta');
+    // and the list to choose from does not offer another Kashemir (UFA #01901)
+    const pick = screen.getByTestId('mgr-col-decor-pick');
+    expect([...pick.querySelectorAll('option')].map((o) => o.textContent)).not.toContainEqual(
+      expect.stringMatching(/^Кашемир( \(|$)/),
+    );
   });
 
   it('no photo: the manager sets the colour first', async () => {

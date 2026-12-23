@@ -4,6 +4,7 @@
  */
 import { blobPutter, blobTokenFrom } from '../blob';
 import { authOfEnv, catalogFromEnv, pricesFromEnv } from '../config';
+import { erpFromEnv, erpPrices } from '../erp1c';
 import { handleManager, type ManagerDeps } from '../prices';
 import { RateLimiter } from '../rateLimit';
 
@@ -20,6 +21,7 @@ function handle(request: Request): Promise<Response> {
   }
   if (!deps) {
     const { store, prices } = pricesFromEnv(process.env);
+    const erp = erpFromEnv(process.env);
     // 200 requests per IP per 10 minutes: every open page of the office (one IP) asks once a
     // minute whether a colleague saved something
     deps = {
@@ -31,6 +33,7 @@ function handle(request: Request): Promise<Response> {
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,
       putTexture: blobPutter(blobTokenFrom(process.env)),
+      ...(erp ? { erpPrices: (refs: string[]) => erpPrices(erp, refs) } : {}),
     };
   }
   return handleManager(request, deps);

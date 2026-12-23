@@ -62709,7 +62709,6 @@ var RateLimiter = class {
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "assistant", "operator"];
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
 var worksCatalogue = (u) => !!u && u.role !== "operator";
 var ADMIN_LOGIN = "admin";
 var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
@@ -64096,20 +64095,13 @@ async function handleErp(req, deps) {
       const skip = Number.isInteger(b.skip) && b.skip >= 0 ? b.skip : 0;
       const kind = typeof b.kind === "string" ? b.kind : "";
       const page = await erpItemsOfKind(deps.erp, kind, Math.min(skip, 1e5));
-      if (seesMoney(user)) return json(200, page);
-      return json(200, {
-        ...page,
-        items: page.items.map((i) => ({ ...i, price: null, currency: null }))
-      });
+      return json(200, page);
     }
     if (body.action === "prices") {
       const articles = Array.isArray(body.articles) ? body.articles.filter((a) => typeof a === "string" && a.length <= 40) : null;
       if (!articles || articles.length > 300)
         return json(400, { error: { code: "invalid_request" } });
       const prices = await erpPrices(deps.erp, articles);
-      if (!seesMoney(user))
-        for (const k of Object.keys(prices))
-          prices[k] = { ...prices[k], price: null, currency: null };
       return json(200, { prices });
     }
     return json(400, { error: { code: "invalid_request" } });

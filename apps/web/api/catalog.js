@@ -69365,10 +69365,10 @@ var modest_combined_v5_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/modest-desk.v5.json
-var modest_desk_v5_default = {
+// ../../packages/engine/templates/bazis/modest-desk.v6.json
+var modest_desk_v6_default = {
   templateId: "modest-desk",
-  templateVersion: "5.0.0",
+  templateVersion: "6.0.0",
   productType: "desk",
   generator: "bazis-param-v4",
   units: "mm",
@@ -69442,7 +69442,7 @@ var modest_desk_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there. 6.0.0 (founder 2026-12-23): one Kashemir board for every model, #5981 BS (this one was drawn in UFA #01901, which is no longer bought); nothing else changed.`
     }
   ],
   bazis: {
@@ -69466,7 +69466,7 @@ var modest_desk_v5_default = {
             lengthMm: 800,
             widthMm: 600,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 742, 300],
             rotation: [0, 0, 0],
             edges: {
@@ -69497,7 +69497,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 550,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [33, 369.5, 300],
             rotation: [0, 0, 90],
             edges: {
@@ -69528,7 +69528,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 550,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [767, 369.5, 300],
             rotation: [0, 0, 90],
             edges: {
@@ -69559,7 +69559,7 @@ var modest_desk_v5_default = {
             lengthMm: 718,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 559, 232],
             rotation: [90, 0, 0],
             edges: {
@@ -70098,7 +70098,7 @@ var modest_desk_v5_default = {
             lengthMm: 800,
             widthMm: 465,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 742, 232.5],
             rotation: [0, 0, 0],
             edges: {
@@ -70129,7 +70129,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [33, 369.5, 232.5],
             rotation: [0, 0, 90],
             edges: {
@@ -70160,7 +70160,7 @@ var modest_desk_v5_default = {
             lengthMm: 729,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [767, 369.5, 232.5],
             rotation: [0, 0, 90],
             edges: {
@@ -70191,7 +70191,7 @@ var modest_desk_v5_default = {
             lengthMm: 718,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [400, 559, 117],
             rotation: [90, 0, 0],
             edges: {
@@ -71537,10 +71537,10 @@ var modest_office_v5_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/modest-pedestal-2.v5.json
-var modest_pedestal_2_v5_default = {
+// ../../packages/engine/templates/bazis/modest-pedestal-2.v6.json
+var modest_pedestal_2_v6_default = {
   templateId: "modest-pedestal-2",
-  templateVersion: "5.0.0",
+  templateVersion: "6.0.0",
   productType: "pedestal",
   generator: "bazis-param-v4",
   units: "mm",
@@ -71614,7 +71614,7 @@ var modest_pedestal_2_v5_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there.`
+      note: `Founder 2026-12-01: MODEST in more sizes (3 widths / heights, standard depths), a choice of shelves (office) and drawers (pedestal 3) and 5 decors. The drawn sizes are the prototypes; 'at' is a share of the drawn size along the axis (x from the left, y from the floor, z from the back). 'range' is what the construction allows (one door up to 60 cm, the pull-out hanger from 40 cm deep, a work desk's pedestal from 50 cm deep); 'values' what customers are offered. Technologist to check sample cut lists and the ranges. 3.0.0 (founder 2026-12-02): bazis-param-v2 keeps every joint exact (2.0.0 / v1 rounded places to 0.1 mm). 4.0.0 (founder 2026-12-04): desks 70 / 75 / 80 / 85 cm high; cabinets 50-100 cm wide, 40-60 cm deep, 183-220 cm high, from 80 cm wide one dividing post in the middle (bazis-param-v3: the shelves it crosses split in two, a door leaf over 60 cm split in two, the office's open top keeps one shelf per 35 cm). 5.0.0 (founder 2026-12-05): the post from 90 cm wide, inside behind the doors - its front flush with the shelves' front (bazis-param-v4); the cabinets sold from 150 cm high (150 / 160 / 170 / 183-220). Founder 2026-12-05: "Ichki" - each cabinet compartment holds long clothes, short clothes + shelves or shelves (interior1 / interior2); the shelves' count (now the garderob and the combined too) and the pedestal's drawers are chosen there. 6.0.0 (founder 2026-12-23): one Kashemir board for every model, #5981 BS (this one was drawn in UFA #01901, which is no longer bought); nothing else changed.`
     }
   ],
   bazis: {
@@ -71638,7 +71638,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 400,
             widthMm: 450,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 512, 225],
             rotation: [0, 0, 0],
             edges: {
@@ -71669,7 +71669,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 400,
             widthMm: 450,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 28, 225],
             rotation: [0, 0, 0],
             edges: {
@@ -71700,7 +71700,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 468,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [13, 270, 222.5],
             rotation: [0, 0, 90],
             edges: {
@@ -71731,7 +71731,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 468,
             widthMm: 415,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [387, 270, 222.5],
             rotation: [0, 0, 90],
             edges: {
@@ -71762,7 +71762,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 358,
             widthMm: 468,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 270, 24],
             rotation: [90, 0, 0],
             edges: {
@@ -71793,7 +71793,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 358,
             widthMm: 398,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 208.5, 231],
             rotation: [0, 0, 0],
             edges: {
@@ -71824,7 +71824,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 387,
             widthMm: 304,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [199.5, 190, 438],
             rotation: [90, 0, 0],
             edges: {
@@ -71858,7 +71858,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 387,
             widthMm: 155,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [199.5, 423.5, 438],
             rotation: [90, 0, 0],
             edges: {
@@ -71889,7 +71889,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 120,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [42, 432, 255],
             rotation: [0, 0, 90],
             edges: {
@@ -71920,7 +71920,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 120,
             widthMm: 350,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [358, 432, 255],
             rotation: [0, 0, 90],
             edges: {
@@ -71951,7 +71951,7 @@ var modest_pedestal_2_v5_default = {
             lengthMm: 300,
             widthMm: 105,
             thicknessMm: 16,
-            material: "ldsp_kashemir_01901_16",
+            material: "ldsp_kashemir_5981_16",
             position: [200, 439.5, 88],
             rotation: [90, 0, 0],
             edges: {
@@ -74924,11 +74924,11 @@ var modest_workdesk_2_v5_default = {
 
 // ../../packages/engine/src/families.ts
 var FAMILY_MODELS = [
-  modest_desk_v5_default,
+  modest_desk_v6_default,
   modest_workdesk_1_v5_default,
   modest_workdesk_2_v5_default,
   modest_pedestal_3_v5_default,
-  modest_pedestal_2_v5_default,
+  modest_pedestal_2_v6_default,
   modest_wardrobe_v5_default,
   modest_office_v5_default,
   modest_office_open_v5_default,
