@@ -95,7 +95,9 @@ export function materialFor(id: string): MeshStandardMaterial {
  * smoother (it catches the light), as on the TINARIO top (ADR-042). An edge without a band is
  * the raw chipboard: darker and fully matt. The faces keep the decor material.
  */
-export const BAND = { shade: 0.86, roughness: 0.42 } as const;
+export const BAND = { shade: 0.8, roughness: 0.45 } as const;
+/** ADR-043 update: the glue line where a band meets the face (the TINARIO top's) */
+export const JOINT = { shade: 0.3, roughness: 1 } as const;
 export const RAW_EDGE = { shade: 0.72, roughness: 0.95 } as const;
 /** ADR-043: the dark edge outline (D-14) kept only as a faint line (founder: "qo'pol") */
 export const OUTLINE_OPACITY = 0.22;
@@ -106,14 +108,14 @@ function variantsOf(key: string): MeshStandardMaterial[] {
   return variants.get(key) ?? [];
 }
 
-function variant(id: string, kind: 'band' | 'raw'): MeshStandardMaterial {
+function variant(id: string, kind: 'band' | 'raw' | 'joint'): MeshStandardMaterial {
   const base = materialFor(id);
   const tex = textureFor(id);
   const baseKey = tex ? `${id}|${tex.url}` : id;
   const key = `${baseKey}|${kind}`;
   const hit = variantCache.get(key);
   if (hit) return hit;
-  const look = kind === 'band' ? BAND : RAW_EDGE;
+  const look = kind === 'band' ? BAND : kind === 'joint' ? JOINT : RAW_EDGE;
   const v = base.clone();
   v.color.multiplyScalar(look.shade);
   v.roughness = look.roughness;
@@ -124,7 +126,7 @@ function variant(id: string, kind: 'band' | 'raw'): MeshStandardMaterial {
 }
 
 /** is this edge banded (a band id or a thickness) */
-const banded = (e: { bandId: string | null; thicknessMm: number | null } | undefined) =>
+export const banded = (e: { bandId: string | null; thicknessMm: number | null } | undefined) =>
   !!e && (e.bandId !== null || (e.thicknessMm ?? 0) > 0);
 
 export function boardMaterials(
@@ -138,7 +140,16 @@ export function boardMaterials(
 ): MeshStandardMaterial[] {
   const face = materialFor(id);
   const edge = (e: keyof typeof edges) => variant(id, banded(edges[e]) ? 'band' : 'raw');
-  return [edge('right'), edge('left'), face, face, edge('front'), edge('back')];
+  // group 6: the joints of a banded board (bandedBoardGeometry), unused on a plain box
+  return [
+    edge('right'),
+    edge('left'),
+    face,
+    face,
+    edge('front'),
+    edge('back'),
+    variant(id, 'joint'),
+  ];
 }
 
 /**

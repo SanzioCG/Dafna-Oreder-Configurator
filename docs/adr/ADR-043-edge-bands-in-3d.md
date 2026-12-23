@@ -19,3 +19,14 @@ hard black outline (D-14) and its edges were the same material as its faces. The
 - The dark outline of D-14 stays only as a faint line (opacity 0.22): the band and the light
   now draw the edges.
 - Visual only; the band data itself (`panel.edges`) is unchanged.
+
+## Update 2026-12-23: the band on every collection's boards, as on the TINARIO top
+
+The founder saw the band clearly on the TINARIO top only ("kromkalar faqat stol uchun emas,
+hamma kolleksiya modellari uchun"). Every box board (MODEST, CYBER cabinets, pedestals, desks)
+with a banded edge is now drawn the way the TINARIO top draws its band
+(`bandedBoardGeometry`): the banded edge is its own strip, the decor's grain running along the
+edge, in the top's band look (shade 0.8, roughness 0.45, `BAND`); both faces get a 0.5 mm dark
+joint (`JOINT`, shade 0.3) where the band meets the board. Unbanded edges stay raw board.
+Appearance only: templates, catalogue, prices and cutting are unchanged. The TINARIO top's
+rounded band edge is not copied to the 0.4-1 mm cabinet bands (it is under a pixel there).
