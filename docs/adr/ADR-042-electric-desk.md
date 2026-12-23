@@ -79,9 +79,11 @@ After seeing the three desks the founder asked for the 16 mm one alone for now, 
 
 ## Update (2026-12-23): the desk moves in the presentation; the edge band is visible
 
-- **Presentation** ("Ko'rib chiqish"): after the opening turn the desk drives up to 1200, down to 700 and
-  back to its own height, round and round (`showTarget` in `viewer/liftMotion.ts`). The camera stands
-  still, framed for the highest position. With prefers-reduced-motion it does not move. The picture
+- **Presentation** ("Ko'rib chiqish"): after a quick opening turn the desk drives up to 1200, down to 700 and
+  back to its own height, once (founder: "once is enough, much faster"); 5 s in all, against 8 s for the
+  other products (`LIFT_TIMELINES`). No camera tour: it stands still, framed for the highest position, and
+  the desk is always solid, never the see-through view of "Mexanizmlar". With prefers-reduced-motion it does not move. It opens at the
+  standard 750, not at the height tried on "Mexanizmlar". The picture
   sent with the order is always taken at the desk's own height.
 - **Edge band:** the banded top is drawn with its band as a strip of its real thickness (1 mm), slightly
   darker, with a thin joint against the board. The milled tops have no band and are drawn as before.

@@ -186,8 +186,8 @@ export function Viewer({
   const hasDoors = view.result.panels.some((p) => p.role === 'door');
   const hasDrawers = view.result.panels.some((p) => p.role === 'drawer_front');
   // D-10: the mechanisms step shows hinges / slides; the legend counts them like the BOM
-  // ADR-042 (founder 2026-12-23): in the presentation the electric desk shows its mechanism, up and
-  // down, once the opening turn is over
+  // ADR-042 (founder 2026-12-23): in the presentation the electric desk goes up and down, one time,
+  // when the opening turn is over
   const [director] = useState(() => new RevealDirector());
   const liftSettle = useRef<(() => void) | null>(null);
   const liftRange = mechanism?.liftRange ?? null;
@@ -198,8 +198,10 @@ export function Viewer({
         ? {
             range: liftRange,
             active: () => {
+              if (director.wasSkipped || (director.kind !== 'full' && director.kind !== 'short'))
+                return false;
               const { phase } = director.sample();
-              return phase === 'tour' || phase === 'settle' || phase === 'done';
+              return phase === 'lift' || phase === 'done';
             },
             settle: liftSettle,
           }
@@ -396,7 +398,11 @@ export function Viewer({
       return;
     }
     director.cancel();
-    director.start(presentation.kind, hasDoors && doorsOpen ? 1 : 0);
+    director.start(
+      presentation.kind,
+      hasDoors && doorsOpen ? 1 : 0,
+      isLiftDesk(view.result.panels) ? 'lift' : 'doors',
+    );
     setDoorsOpen(false); // the reveal ends with closed doors; they stay closed afterwards
     setGeneration((g) => g + 1);
     if (director.isRunning) {

@@ -19,7 +19,7 @@ import {
   type Group,
 } from 'three';
 import { CATALOG } from '../state/useConfigurator';
-import { SHOW_SPEED_MM_S, liftStep, showTarget, type LiftShow } from './liftMotion';
+import { SHOW_SPEED_MM_S, liftStep, showStops, type LiftShow } from './liftMotion';
 import { materialFor } from './materials';
 import { MECH_COLOR, panelBox, type Box3mm } from './mechanisms';
 
@@ -465,29 +465,29 @@ export function LiftDesk({
   const shown = useRef(target);
   const carriage = useRef<Group>(null);
   const spindles = useRef<(Group | null)[]>([]);
-  const showMs = useRef(0);
+  // the presentation's stops already passed
+  const stop = useRef(0);
+  const stops = useMemo(() => (show ? showStops(show.range, target) : []), [show, target]);
   useEffect(() => {
     if (!show) return;
-    showMs.current = 0;
     const settle = () => {
+      stop.current = stops.length;
       shown.current = target;
       if (carriage.current) carriage.current.position.y = 0;
     };
+    settle();
+    stop.current = 0;
     show.settle.current = settle;
     return () => {
       show.settle.current = null;
       settle();
     };
-  }, [show, target]);
+  }, [show, stops, target]);
   useFrame((_, dt) => {
-    const moving = show?.active() ?? false;
-    if (moving) showMs.current += Math.min(dt, 0.1) * 1000;
-    shown.current = liftStep(
-      shown.current,
-      show && moving ? showTarget(showMs.current, show.range, target) : target,
-      dt,
-      show ? SHOW_SPEED_MM_S : undefined,
-    );
+    while (stop.current < stops.length && shown.current === stops[stop.current] && show?.active())
+      stop.current += 1;
+    const to = show?.active() ? (stops[stop.current] ?? target) : target;
+    shown.current = liftStep(shown.current, to, dt, show ? SHOW_SPEED_MM_S : undefined);
     if (carriage.current) carriage.current.position.y = shown.current - target;
     for (const s of spindles.current) if (s) s.rotation.y = (shown.current * 2 * Math.PI) / PITCH;
   });

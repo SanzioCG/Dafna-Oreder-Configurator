@@ -205,7 +205,10 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     expect(stub().dataset.height).toBe('1100');
     fireEvent.click(screen.getByTestId('lift-down'));
     expect(stub().dataset.height).toBe('750');
+    // the height tried here does not go into the presentation
+    fireEvent.click(screen.getByTestId('lift-up'));
     step(uz['step.review']);
+    expect(stub().dataset.height).toBe('750');
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const review = screen.getByTestId('review-panel').textContent!;
     expect(review).toContain('70–120 sm');

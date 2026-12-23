@@ -44,31 +44,20 @@ export function liftStep(
   return current + Math.sign(left) * Math.min(distance, speed * Math.min(dtSeconds, 0.1));
 }
 
-/** the presentation (founder 2026-12-23: show the mechanism working) has its own speed: 220 at first, then
- * "a bit faster" (founder, the same day) */
-export const SHOW_SPEED_MM_S = 340;
-/** up, down, back to its own height; every stop leaves time to arrive and to look */
-const SHOW_LEGS: { to: 'max' | 'min' | 'rest'; ms: number }[] = [
-  { to: 'max', ms: 2700 },
-  { to: 'min', ms: 2900 },
-  { to: 'rest', ms: 1800 },
-];
-export const SHOW_CYCLE_MS = SHOW_LEGS.reduce((n, l) => n + l.ms, 0);
+/** the presentation shows the mechanism working (founder 2026-12-23), much faster than a real frame */
+export const SHOW_SPEED_MM_S = 520;
 
-/** the height the desk is driving to, `ms` after the show began; it goes round and round */
-export function showTarget(ms: number, range: LiftRange, restMm: number): number {
-  let t = ms % SHOW_CYCLE_MS;
-  for (const { to, ms: length } of SHOW_LEGS) {
-    if (t < length) return to === 'max' ? range.maxMm : to === 'min' ? range.minMm : restMm;
-    t -= length;
-  }
-  return restMm;
-}
+/** the heights the desk drives to in the presentation: up, down, back to its own - once */
+export const showStops = (range: LiftRange, restMm: number): number[] => [
+  range.maxMm,
+  range.minMm,
+  restMm,
+];
 
 /** the desk's part in the presentation, handed down to LiftDesk */
 export interface LiftShow {
   range: LiftRange;
-  /** may it move now (the opening turn is over)? */
+  /** may it move now (the opening turn is over, nobody skipped)? */
   active: () => boolean;
   /** filled by LiftDesk: put the desk at its own height at once (before a picture is taken) */
   settle: { current: (() => void) | null };

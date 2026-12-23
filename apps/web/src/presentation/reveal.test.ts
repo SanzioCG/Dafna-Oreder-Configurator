@@ -154,6 +154,21 @@ describe('sequence order (full)', () => {
   });
 });
 
+describe('the electric desk (ADR-042)', () => {
+  it('a quick turn, then the drive: no camera tour, clearly shorter than the other products', () => {
+    const phases = new Set<string>();
+    for (let t = 0; t < totalMs('full', 'lift'); t += 20) {
+      const s = sampleReveal('full', t, 0, 'lift');
+      phases.add(s.phase);
+      expect(s.shot).toBeNull();
+    }
+    expect([...phases]).toEqual(['showcase', 'turn', 'lift']);
+    expect(totalMs('full', 'lift')).toBeLessThan(totalMs('full') * 0.7);
+    expect(sampleReveal('short', 300, 0, 'lift').phase).toBe('lift');
+    expect(sampleReveal('full', totalMs('full', 'lift'), 0, 'lift')).toEqual(FINAL_SAMPLE);
+  });
+});
+
 describe('RevealDirector', () => {
   const run = (d: RevealDirector, ms: number, step = 16) => {
     const events: RevealEvent[] = [];
