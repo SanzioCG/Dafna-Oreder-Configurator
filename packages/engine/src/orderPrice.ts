@@ -11,6 +11,13 @@ import { nestOrder, type OrderBoard } from './nesting.js';
 import type { Params, Template } from './types.js';
 import { generate } from './wardrobe.js';
 
+/**
+ * ADR-045 update 3 (founder 2026-12-23: the boards "stay demo for now", the constructors replace
+ * them from 1C): a board without a price of its own is counted at the demo price of its kind and
+ * the customer sees that total. false = such a product shows no total ("Narxni menejer aytadi").
+ */
+export const DEMO_BOARD_TOTALS: boolean = true;
+
 /** D-60: one product of an order */
 export interface OrderItemInput {
   template: Template;
@@ -32,6 +39,8 @@ export interface OrderItemPrice {
    * price), 'configuration' = the params do not build a product
    */
   problems: string[];
+  /** boards counted at the demo price of their kind (DEMO_BOARD_TOTALS): staff are told */
+  demoBoards: string[];
 }
 
 export interface OrderPrice {
@@ -66,12 +75,21 @@ export function priceOrder(items: OrderItemInput[], list: PriceList = priceListD
     const price = (counts: Record<string, number>) =>
       computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]!);
+    const demoBoards = DEMO_BOARD_TOTALS
+      ? breakdown.unpriced.filter((id) => !breakdown.missing.includes(id))
+      : [];
     const problems = [
       ...(m.result.dimensions ? [] : ['configuration']),
-      ...breakdown.unpriced,
+      ...breakdown.unpriced.filter((id) => !demoBoards.includes(id)),
       ...sheets.tooLarge[i]!,
     ];
-    return { total: breakdown.total, alone: price(sheets.alone[i]!).total, breakdown, problems };
+    return {
+      total: breakdown.total,
+      alone: price(sheets.alone[i]!).total,
+      breakdown,
+      problems,
+      demoBoards,
+    };
   });
   const sum = (k: 'total' | 'alone') => priced.reduce((s, p, i) => s + p[k] * made[i]!.quantity, 0);
   return {

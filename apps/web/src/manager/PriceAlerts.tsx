@@ -1,4 +1,5 @@
 import {
+  DEMO_BOARD_TOTALS,
   allMaterials,
   collectionHardware,
   getMaterial,
@@ -91,8 +92,10 @@ export function PriceAlerts({
       )}
       {boards.length > 0 && (
         <p className="mgr-warn-text" data-testid="mgr-unpriced">
-          Narxi kiritilmagan plitalar: {boards.map(priceName).join(', ')}. Mijoz shu plitali mebelda
-          summa o&apos;rniga «Narxni menejer aytadi» yozuvini ko&apos;radi.
+          Narxi kiritilmagan plitalar: {boards.map(priceName).join(', ')}.{' '}
+          {DEMO_BOARD_TOTALS
+            ? "Mijoz shu plitali mebelning sinov narxidagi summasini ko'radi."
+            : "Mijoz shu plitali mebelda summa o'rniga «Narxni menejer aytadi» yozuvini ko'radi."}
         </p>
       )}
       {hardware.length > 0 && (

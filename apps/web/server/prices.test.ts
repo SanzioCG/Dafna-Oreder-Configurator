@@ -500,14 +500,14 @@ describe('ADR-045: no price is better than a wrong one', () => {
     >;
   };
 
-  it('a board nobody priced: the customer gets no number, the office gets it and the reason', async () => {
-    expect(await ask(unpriced, wardrobe)).toMatchObject({ total: null, incomplete: true });
-    expect(await ask(unpriced, { items })).toMatchObject({
-      total: null,
-      alone: null,
-      incomplete: true,
-      items: [{ total: null, alone: null }],
-    });
+  it('a board nobody priced: the demo total for now (update 3), and the office is told which', async () => {
+    const q = await ask(unpriced, wardrobe);
+    expect(q.total).toBeGreaterThan(0);
+    expect(q.incomplete).toBeUndefined();
+    expect(q.problems).toBeUndefined();
+    const cart = await ask(unpriced, { items });
+    expect(cart.total).toBe(q.total);
+    expect(cart.incomplete).toBeUndefined();
     const staff = await ask(unpriced, wardrobe, { 'x-test-staff': '9137' });
     expect(staff.total).toBeGreaterThan(0);
     expect(staff.problems).toEqual(['hdf_white_3']);
@@ -525,12 +525,12 @@ describe('ADR-045: no price is better than a wrong one', () => {
   });
 
   it('an application is saved without a price rather than with a wrong one, line by line', async () => {
-    const list = (await ask(live, wardrobe)) && parsePriceList(unpriced, 'live-x');
+    const list = parsePriceList(live, 'live-x');
     if (!list.ok) throw new Error(list.field);
     const desk = PRODUCT_TEMPLATES.desk!;
     const priced = await priceOfOrder(
       [
-        { template: W, params: defaultParams(W), quantity: 1 },
+        { template: W, params: { ...defaultParams(W), width: 99999 }, quantity: 1 },
         { template: desk, params: defaultParams(desk), quantity: 2 },
       ],
       { get: async () => ({ list: list.list }) },
