@@ -381,8 +381,6 @@ export const uz = {
   'hw.lift.up': 'Tik turib · {height} sm',
   'hw.legend.lift': 'Motor, vint va boshqaruv bloki',
   'summary.lift': 'Balandligi sozlanadi',
-  'c.hint.lift':
-    "Balandlik pultdan o'zgaradi. Bu yerda 3D'da ko'rinadigan holatni tanlaysiz, narx o'zgarmaydi.",
   'hw.bazis.hinge': 'Eshik petlyalari',
   'hw.bazis.slide': "Tortma yo'naltiruvchilari",
   'hw.bazis.count.hinge': '{count} ta',
@@ -492,6 +490,11 @@ export const uz = {
   'start.sizes.one': "{count} xil o'lcham",
   'start.sizes.few': "{count} xil o'lcham",
   'start.sizes.many': "{count} xil o'lcham",
+  // ADR-042: the electric desk - the customer sizes its top
+  'step.size.title.top': "Stoleshnitsa o'lchamini tanlang",
+  'step.size.hint.top': "Uzunligi va eni. Balandligi pultdan {min}–{max} sm oralig'ida o'zgaradi.",
+  'param.top.width': 'Uzunligi',
+  'param.top.depth': 'Eni',
   'step.size.title.bazis': "O'lchamni tanlang",
   'step.size.hint.bazis': "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   'c.hint.post': "O'rtada ajratuvchi ustun bo'ladi",

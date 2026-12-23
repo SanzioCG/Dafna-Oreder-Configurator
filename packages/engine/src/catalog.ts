@@ -45,7 +45,7 @@ export const materialsV1_4: MaterialCatalog = materialsV14Json as MaterialCatalo
 
 /**
  * Material catalog 1.5.0 (ADR-042, 2026-12-23) = every 1.4.0 entry unchanged + the grey steel
- * frame of the electric height-adjustable desk. Used by the LIFT models.
+ * frame of the electric height-adjustable desk. Used by the TINARIO model.
  */
 export const materialsV1_5: MaterialCatalog = materialsV15Json as MaterialCatalog;
 
@@ -72,7 +72,7 @@ export function catalogForTemplate(template: Template): MaterialCatalog {
   // CYBER (2026-12-21): its own boards (catalog 1.4.0)
   if (template.bazis?.family === 'CYBER') return materialsV1_4;
   // ADR-042: the electric desk's frame finishes (catalog 1.5.0)
-  if (template.bazis?.family === 'LIFT') return materialsV1_5;
+  if (template.bazis?.family === 'TINARIO') return materialsV1_5;
   if (template.bazis) return template.bazis.param ? materialsV1_3 : materialsV1_2;
   if (template.templateId === 'wardrobe') {
     if (before(template.templateVersion, '0.6.0')) return materialsV0;

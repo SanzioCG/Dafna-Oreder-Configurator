@@ -300,7 +300,7 @@ describe('D-8 reproducibility per product', () => {
       'cyber-wardrobe-small',
       'cyber-combined',
       // ADR-042: the electric height-adjustable desk
-      'lift-desk',
+      'tinario-desk',
     ]);
     expect(regenerateApplication({}, '0.1.0', { templateId: 'sofa' })).toMatchObject({
       ok: false,

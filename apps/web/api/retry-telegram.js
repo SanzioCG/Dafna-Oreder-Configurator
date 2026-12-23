@@ -61321,7 +61321,7 @@ var before = (a, b) => {
 };
 function catalogForTemplate(template) {
   if (template.bazis?.family === "CYBER") return materialsV1_4;
-  if (template.bazis?.family === "LIFT") return materialsV1_5;
+  if (template.bazis?.family === "TINARIO") return materialsV1_5;
   if (template.bazis) return template.bazis.param ? materialsV1_3 : materialsV1_2;
   if (template.templateId === "wardrobe") {
     if (before(template.templateVersion, "0.6.0")) return materialsV0;
@@ -69995,9 +69995,9 @@ var cyber_combined_v4_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/lift-desk.v1.json
-var lift_desk_v1_default = {
-  templateId: "lift-desk",
+// ../../packages/engine/templates/bazis/tinario-desk.v1.json
+var tinario_desk_v1_default = {
+  templateId: "tinario-desk",
   templateVersion: "1.0.0",
   productType: "desk",
   generator: "bazis-param-v7",
@@ -70007,44 +70007,45 @@ var lift_desk_v1_default = {
       key: "width",
       type: "int",
       default: 1370,
-      min: 1370,
-      max: 1370,
+      min: 1100,
+      max: 1800,
       step: 10,
-      customerValues: [1370],
+      customerValues: [1200, 1370, 1500, 1600, 1800],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1370 is the product's, the range and the other lengths wait for production"
     },
     {
       key: "depth",
       type: "int",
       default: 680,
       min: 680,
-      max: 680,
+      max: 800,
       step: 10,
-      customerValues: [680],
+      customerValues: [680, 700, 800],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the product's, the range and the other widths wait for production"
     },
     {
       key: "height",
       type: "int",
       default: 750,
-      min: 720,
+      min: 700,
       max: 1200,
       step: 10,
-      customerValues: [720, 750, 1100, 1200],
       unit: "mm",
       labelKey: "param.height",
-      uiStep: "size",
+      uiStep: "hardware",
       customerVisible: true,
-      unconfirmed: true,
-      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 720-1200 from the product's specification; one of its pictures says 725-1180: production to confirm."
+      unconfirmed: false,
+      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 700-1200: the founder, 2026-12-23."
     },
     {
       key: "decor",
@@ -70076,16 +70077,16 @@ var lift_desk_v1_default = {
   constants: {},
   constructionRules: [
     {
-      id: "lift-desk",
+      id: "tinario-desk",
       unconfirmed: true,
       note: "ADR-042 (founder 2026-12-23): measured from the product pictures, not a drawing; production to confirm: one 16 mm sheet as the top, banded 1 mm all round, on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
     }
   ],
   bazis: {
-    family: "LIFT",
+    family: "TINARIO",
     names: {
-      uz: "Balandligi sozlanadigan stol",
-      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u043E\u0432\u043A\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u044B"
+      uz: "Balandligi sozlanadigan stol TINARIO",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO"
     },
     source: "founder pictures 2026-12-23 (ADR-042)",
     sizes: [
@@ -70254,11 +70255,11 @@ var lift_desk_v1_default = {
           {
             id: "frame-column-left",
             role: "frame",
-            lengthMm: 579,
+            lengthMm: 605,
             widthMm: 85,
             thicknessMm: 55,
             material: "metal_black",
-            position: [190, 419.5, 340],
+            position: [190, 406.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -70471,11 +70472,11 @@ var lift_desk_v1_default = {
           {
             id: "frame-column-right",
             role: "frame",
-            lengthMm: 579,
+            lengthMm: 605,
             widthMm: 85,
             thicknessMm: 55,
             material: "metal_black",
-            position: [1180, 419.5, 340],
+            position: [1180, 406.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -70700,16 +70701,34 @@ var lift_desk_v1_default = {
       }
     ],
     param: {
-      x: [],
+      x: [
+        {
+          at: 0.3,
+          share: 0.5
+        },
+        {
+          at: 0.63,
+          share: 0.5
+        }
+      ],
       y: [
         {
           at: 0.12,
           share: 1
         }
       ],
-      z: [],
+      z: [
+        {
+          at: 0.03,
+          share: 0.5
+        },
+        {
+          at: 0.995,
+          share: 0.5
+        }
+      ],
       lift: {
-        minMm: 720,
+        minMm: 700,
         maxMm: 1200
       }
     }
@@ -76957,7 +76976,7 @@ var FAMILY_MODELS = [
   cyber_wardrobe_small_v4_default,
   cyber_combined_v4_default,
   // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
-  lift_desk_v1_default
+  tinario_desk_v1_default
 ].map((json) => json);
 function currentTemplate(id) {
   return FAMILY_MODELS.find((m) => m.templateId === id) ?? PRODUCT_TEMPLATES[id];
@@ -77423,7 +77442,6 @@ var ru = {
   "hw.lift.up": "\u0421\u0442\u043E\u044F \xB7 {height} \u0441\u043C",
   "hw.legend.lift": "\u041C\u043E\u0442\u043E\u0440, \u0432\u0438\u043D\u0442 \u0438 \u0431\u043B\u043E\u043A \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F",
   "summary.lift": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u0442\u0441\u044F",
-  "c.hint.lift": "\u0412\u044B\u0441\u043E\u0442\u0430 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441 \u043F\u0443\u043B\u044C\u0442\u0430. \u0417\u0434\u0435\u0441\u044C \u0432\u044B\u0431\u0438\u0440\u0430\u0435\u0442\u0441\u044F \u043F\u043E\u043B\u043E\u0436\u0435\u043D\u0438\u0435 \u0432 3D, \u0446\u0435\u043D\u0430 \u043D\u0435 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F.",
   "hw.bazis.hinge": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
   "hw.bazis.slide": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u044F\u0449\u0438\u043A\u043E\u0432",
   "hw.bazis.count.hinge": "{count} \u0448\u0442.",
@@ -77508,6 +77526,11 @@ var ru = {
   "start.sizes.one": "{count} \u0440\u0430\u0437\u043C\u0435\u0440",
   "start.sizes.few": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u0430",
   "start.sizes.many": "{count} \u0440\u0430\u0437\u043C\u0435\u0440\u043E\u0432",
+  // ADR-042: the electric desk - the customer sizes its top
+  "step.size.title.top": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440 \u0441\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u044B",
+  "step.size.hint.top": "\u0414\u043B\u0438\u043D\u0430 \u0438 \u0448\u0438\u0440\u0438\u043D\u0430. \u0412\u044B\u0441\u043E\u0442\u0430 \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441 \u043F\u0443\u043B\u044C\u0442\u0430: {min}\u2013{max} \u0441\u043C.",
+  "param.top.width": "\u0414\u043B\u0438\u043D\u0430",
+  "param.top.depth": "\u0428\u0438\u0440\u0438\u043D\u0430",
   "step.size.title.bazis": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0440\u0430\u0437\u043C\u0435\u0440",
   "step.size.hint.bazis": "\u0412\u043D\u0435\u0448\u043D\u0438\u0435 \u0440\u0430\u0437\u043C\u0435\u0440\u044B: \u0448\u0438\u0440\u0438\u043D\u0430, \u0433\u043B\u0443\u0431\u0438\u043D\u0430, \u0432\u044B\u0441\u043E\u0442\u0430. 3D \u043C\u0435\u043D\u044F\u0435\u0442\u0441\u044F \u0441\u0440\u0430\u0437\u0443.",
   "c.hint.post": "\u041F\u043E\u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0435 \u0431\u0443\u0434\u0435\u0442 \u0440\u0430\u0437\u0434\u0435\u043B\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0439\u043A\u0430",
@@ -77978,7 +78001,6 @@ var uz = {
   "hw.lift.up": "Tik turib \xB7 {height} sm",
   "hw.legend.lift": "Motor, vint va boshqaruv bloki",
   "summary.lift": "Balandligi sozlanadi",
-  "c.hint.lift": "Balandlik pultdan o'zgaradi. Bu yerda 3D'da ko'rinadigan holatni tanlaysiz, narx o'zgarmaydi.",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
   "hw.bazis.count.hinge": "{count} ta",
@@ -78088,6 +78110,11 @@ var uz = {
   "start.sizes.one": "{count} xil o'lcham",
   "start.sizes.few": "{count} xil o'lcham",
   "start.sizes.many": "{count} xil o'lcham",
+  // ADR-042: the electric desk - the customer sizes its top
+  "step.size.title.top": "Stoleshnitsa o'lchamini tanlang",
+  "step.size.hint.top": "Uzunligi va eni. Balandligi pultdan {min}\u2013{max} sm oralig'ida o'zgaradi.",
+  "param.top.width": "Uzunligi",
+  "param.top.depth": "Eni",
   "step.size.title.bazis": "O'lchamni tanlang",
   "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
   "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
@@ -78482,8 +78509,9 @@ function bazisSummary(result, template, lang, t3, decor, code, params) {
     widthMm: w,
     heightMm: h,
     depthMm: d,
-    sizeMm: `${w} \xD7 ${d} \xD7 ${h}`,
-    sizeCm: `${cm(w)} \xD7 ${cm(d)} \xD7 ${cm(h)} ${t3("unit.cm")}`,
+    // ADR-042: the electric desk is ordered by its top; its height range is in `sections`
+    sizeMm: lift ? `${w} \xD7 ${d}` : `${w} \xD7 ${d} \xD7 ${h}`,
+    sizeCm: `${[w, d, ...lift ? [] : [h]].map(cm).join(" \xD7 ")} ${t3("unit.cm")}`,
     corpus: decor(board),
     door: frame ? decor(frame) : null,
     corpusCode: code(board),
@@ -78642,10 +78670,11 @@ async function buildOrderPdf({
     // ADR-042: only the electric desk has a second colour, its steel frame's
     ["Plita (rang)", "Karkas rangi"]
   ) : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const lift = template.bazis?.param?.lift;
   const info = [
     ["Mijoz", name || "\u2014"],
     ["Telefon", lead.phone],
-    ["O'lcham (E \xD7 Ch \xD7 B)", `${summary.sizeMm} mm`],
+    [lift ? "Stoleshnitsa (uzunligi \xD7 eni)" : "O'lcham (E \xD7 Ch \xD7 B)", `${summary.sizeMm} mm`],
     [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : "")],
     ...summary.door ? [[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : "")]] : [],
     ...summary.sections ? [[template.templateId === "wardrobe" ? "Bo'limlar" : "Tuzilishi", summary.sections]] : [],
@@ -78675,12 +78704,17 @@ async function buildOrderPdf({
     size: 10,
     bold: true
   });
-  const sideX = drawViews(w, result, {
-    x: M + 26,
-    top: w.y - 30,
-    w: right - M - 26,
-    h: w.y - 30 - (M + 40)
-  });
+  const sideX = drawViews(
+    w,
+    result,
+    {
+      x: M + 26,
+      top: w.y - 30,
+      w: right - M - 26,
+      h: w.y - 30 - (M + 40)
+    },
+    lift && `${lift.minMm}\u2013${lift.maxMm}`
+  );
   w.text("Yon ko\u2018rinish", sideX, w.y, { size: 10, bold: true });
   w.newPage();
   w.text("Detallar ro\u2018yxati", M, w.y, { size: 14, bold: true });
@@ -78800,7 +78834,7 @@ async function buildOrderPdf({
   });
   return doc.save();
 }
-function drawViews(w, result, area) {
+function drawViews(w, result, area, heightText) {
   const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
@@ -78859,7 +78893,7 @@ function drawViews(w, result, area) {
     }
   }
   w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
-  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), `${Math.round(H)}`);
+  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
   for (const s of result.sections) {
     if (result.sections.length < 2) break;
     w.dim(
@@ -80403,8 +80437,8 @@ function priceLine(lead) {
   return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
 }
 function productLines(lead) {
-  const [w, h, d] = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
-  const sizeCm = [w, h, d].every((x) => Number.isFinite(x)) ? `${w} \xD7 ${h} \xD7 ${d} sm` : "";
+  const cm2 = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
+  const sizeCm = cm2.length >= 2 && cm2.every((x) => Number.isFinite(x)) ? `${cm2.join(" \xD7 ")} sm` : "";
   const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
   const [main, second] = collection ? (
     // ADR-042: only the electric desk has a second colour, its steel frame's

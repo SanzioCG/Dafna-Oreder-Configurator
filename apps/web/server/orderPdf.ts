@@ -228,10 +228,12 @@ export async function buildOrderPdf({
       : template.templateId === 'pedestal'
         ? ['Korpus', 'Old panel']
         : ['Korpus', 'Eshik'];
+  // ADR-042: the electric desk - the frame's range, not the height it was shown at
+  const lift = template.bazis?.param?.lift;
   const info: [string, string][] = [
     ['Mijoz', name || '—'],
     ['Telefon', lead.phone],
-    ["O'lcham (E × Ch × B)", `${summary.sizeMm} mm`],
+    [lift ? 'Stoleshnitsa (uzunligi × eni)' : "O'lcham (E × Ch × B)", `${summary.sizeMm} mm`],
     [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : '')],
     ...(summary.door
       ? ([[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : '')]] as [
@@ -279,12 +281,17 @@ export async function buildOrderPdf({
     size: 10,
     bold: true,
   });
-  const sideX = drawViews(w, result, {
-    x: M + 26,
-    top: w.y - 30,
-    w: right - M - 26,
-    h: w.y - 30 - (M + 40),
-  });
+  const sideX = drawViews(
+    w,
+    result,
+    {
+      x: M + 26,
+      top: w.y - 30,
+      w: right - M - 26,
+      h: w.y - 30 - (M + 40),
+    },
+    lift && `${lift.minMm}–${lift.maxMm}`,
+  );
   w.text('Yon ko‘rinish', sideX, w.y, { size: 10, bold: true });
 
   // ----- cut list -----
@@ -422,6 +429,8 @@ function drawViews(
   w: Writer,
   result: GenerateResult,
   area: { x: number; top: number; w: number; h: number },
+  /** the height to write instead of the drawn one */
+  heightText?: string,
 ): number {
   const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
   const lo: V3 = [Infinity, Infinity, Infinity];
@@ -487,7 +496,7 @@ function drawViews(
 
   // overall dimensions
   w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
-  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), `${Math.round(H)}`);
+  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
   // section inner widths under the product
   for (const s of result.sections) {
     if (result.sections.length < 2) break;

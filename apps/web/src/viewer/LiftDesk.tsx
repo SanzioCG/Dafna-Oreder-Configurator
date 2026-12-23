@@ -43,8 +43,11 @@ const glass = new MeshStandardMaterial({
 /** the thread's pitch in the 3D (mm of travel per turn) and the spindle's radius */
 const PITCH = 24;
 const SPINDLE_R = 8;
-/** the inner tube is one fixed length: inside the outer one at the lowest height */
-const INNER_TOP = 640;
+/**
+ * the inner tube is one fixed length: under the drive at the lowest height (70 cm), still 4 cm
+ * inside the outer tube at the highest (120 cm)
+ */
+const INNER_TOP = 595;
 
 /** the powder-coated steel in the frame's finish; the inner tubes a touch lighter and smoother */
 const finishes = new Map<
@@ -336,7 +339,14 @@ export function LiftDesk({ panels, xray }: { panels: Panel[]; xray: boolean }) {
   const tube = xray ? glass : steel;
   const inner = xray ? glass : steelInner;
   const control = box('frame-control');
-  const handset = box('frame-handset');
+  // the handset sits under the front edge, whatever the top's width
+  const front = Math.max(...tops.map((p) => panelBox(p).max[2]));
+  const drawn = box('frame-handset');
+  const forward = front - 6 - drawn.max[2];
+  const handset: Box3mm = {
+    min: [drawn.min[0], drawn.min[1], drawn.min[2] + forward],
+    max: [drawn.max[0], drawn.max[1], drawn.max[2] + forward],
+  };
   const [cx, , cz] = centre(control);
   const [hx, hy, hz] = centre(handset);
   const [hw, hh, hd] = size(handset);
@@ -427,7 +437,7 @@ export function LiftDesk({ panels, xray }: { panels: Panel[]; xray: boolean }) {
                   <mesh position={[x, motorY, z]} material={amber}>
                     <cylinderGeometry args={[cw * 0.34, cw * 0.22, 22, 24]} />
                   </mesh>
-                  <mesh position={[x, c.max[1] - 40 - 48, z]} material={steelInner}>
+                  <mesh position={[x, c.max[1] - 54, z]} material={steelInner}>
                     <boxGeometry args={[cw - 8, 8, cd - 8]} />
                   </mesh>
                   <group

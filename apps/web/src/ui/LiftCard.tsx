@@ -23,7 +23,7 @@ export function LiftCard({ config, range }: { config: Configurator; range: LiftR
       </div>
       <div className="mech-card">
         <span className="mech-photo">
-          <img src="/illustrations/models/lift-desk.svg" alt="" draggable={false} />
+          <img src="/illustrations/models/tinario-desk.svg" alt="" draggable={false} />
         </span>
         <span className="option-text">
           <span className="option-title">{t('hw.lift.name')}</span>

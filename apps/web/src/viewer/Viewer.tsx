@@ -336,7 +336,13 @@ export function Viewer({
 
   // presentation summary line: overall size + the product's decors (lead/summary)
   const presentSummaryLine = [
-    formatSize(engineSize.widthMm, engineSize.heightMm, engineSize.depthMm, units, unitLabel),
+    formatSize(
+      engineSize.widthMm,
+      isLiftDesk(view.result.panels) ? null : engineSize.heightMm,
+      engineSize.depthMm,
+      units,
+      unitLabel,
+    ),
     ...(summaryColors ? [summaryColors] : []),
   ].join(' · ');
 

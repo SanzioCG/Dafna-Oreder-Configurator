@@ -181,8 +181,9 @@ function bazisSummary(
     widthMm: w,
     heightMm: h,
     depthMm: d,
-    sizeMm: `${w} × ${d} × ${h}`,
-    sizeCm: `${cm(w)} × ${cm(d)} × ${cm(h)} ${t('unit.cm')}`,
+    // ADR-042: the electric desk is ordered by its top; its height range is in `sections`
+    sizeMm: lift ? `${w} × ${d}` : `${w} × ${d} × ${h}`,
+    sizeCm: `${[w, d, ...(lift ? [] : [h])].map(cm).join(' × ')} ${t('unit.cm')}`,
     corpus: decor(board),
     door: frame ? decor(frame) : null,
     corpusCode: code(board),

@@ -1,12 +1,12 @@
 {
-  "templateId": "lift-desk",
+  "templateId": "tinario-desk",
   "templateVersion": "1.0.0",
   "params": {
     "width": 1370,
     "depth": 680,
-    "height": 1200,
-    "decor": "egger_h3710_st12_16",
-    "frameColor": "metal_grey"
+    "height": 750,
+    "decor": "ldsp_oak_wotan_16",
+    "frameColor": "metal_black"
   },
   "expected": {
     "schemaVersion": "dafna-order/0.3-draft",
@@ -16,18 +16,17 @@
     "params": {
       "width": 1370,
       "depth": 680,
-      "height": 1200,
-      "decor": "egger_h3710_st12_16",
-      "frameColor": "metal_grey"
+      "height": 750,
+      "decor": "ldsp_oak_wotan_16",
+      "frameColor": "metal_black"
     },
     "materials": {
       "corpus": {
-        "id": "egger_h3710_st12_16",
+        "id": "ldsp_oak_wotan_16",
         "kind": "ldsp",
-        "decorName": "decor.walnutCarini",
-        "code": "EGGER H3710 ST12",
+        "decorName": "decor.oakWotan",
         "thicknessMm": 16,
-        "colorHex": "#7a5b44",
+        "colorHex": "#b7874f",
         "group": "wood",
         "textureUrl": null,
         "customerVisible": true,
@@ -41,9 +40,9 @@
     "interior": [],
     "dimensions": {
       "widthMm": 1370,
-      "heightMm": 1200,
+      "heightMm": 750,
       "depthMm": 680,
-      "carcassHeightMm": 1200,
+      "carcassHeightMm": 750,
       "carcassDepthMm": 680,
       "backThicknessMm": 0,
       "doorThicknessMm": 0,
@@ -57,24 +56,24 @@
         "lengthMm": 1370,
         "widthMm": 680,
         "thicknessMm": 16,
-        "material": "egger_h3710_st12_16",
-        "position": [685, 1192, 340],
+        "material": "ldsp_oak_wotan_16",
+        "position": [685, 742, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_oak_wotan_1_19",
             "thicknessMm": 1
           },
           "back": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_oak_wotan_1_19",
             "thicknessMm": 1
           },
           "left": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_oak_wotan_1_19",
             "thicknessMm": 1
           },
           "right": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_oak_wotan_1_19",
             "thicknessMm": 1
           }
         },
@@ -88,7 +87,7 @@
         "lengthMm": 50,
         "widthMm": 50,
         "thicknessMm": 17,
-        "material": "metal_grey",
+        "material": "metal_black",
         "position": [190, 8.5, 80],
         "rotation": [0, 0, 0],
         "edges": {
@@ -119,7 +118,7 @@
         "lengthMm": 50,
         "widthMm": 50,
         "thicknessMm": 17,
-        "material": "metal_grey",
+        "material": "metal_black",
         "position": [190, 8.5, 600],
         "rotation": [0, 0, 0],
         "edges": {
@@ -150,7 +149,7 @@
         "lengthMm": 75,
         "widthMm": 600,
         "thicknessMm": 30,
-        "material": "metal_grey",
+        "material": "metal_black",
         "position": [190, 32, 340],
         "rotation": [0, 0, 0],
         "edges": {
@@ -178,11 +177,11 @@
       {
         "id": "frame-inner-left",
         "role": "frame",
-        "lengthMm": 803,
+        "lengthMm": 353,
         "widthMm": 72,
         "thicknessMm": 45,
-        "material": "metal_grey",
-        "position": [190, 448.5, 340],
+        "material": "metal_black",
+        "position": [190, 223.5, 340],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -209,11 +208,11 @@
       {
         "id": "frame-column-left",
         "role": "frame",
-        "lengthMm": 579,
+        "lengthMm": 605,
         "widthMm": 85,
         "thicknessMm": 55,
-        "material": "metal_grey",
-        "position": [190, 869.5, 340],
+        "material": "metal_black",
+        "position": [190, 406.5, 340],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -243,8 +242,8 @@
         "lengthMm": 60,
         "widthMm": 500,
         "thicknessMm": 25,
-        "material": "metal_grey",
-        "position": [190, 1171.5, 340],
+        "material": "metal_black",
+        "position": [190, 721.5, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -274,8 +273,8 @@
         "lengthMm": 120,
         "widthMm": 60,
         "thicknessMm": 60,
-        "material": "metal_grey",
-        "position": [277.5, 1122, 340],
+        "material": "metal_black",
+        "position": [277.5, 672, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -305,7 +304,7 @@
         "lengthMm": 50,
         "widthMm": 50,
         "thicknessMm": 17,
-        "material": "metal_grey",
+        "material": "metal_black",
         "position": [1180, 8.5, 80],
         "rotation": [0, 0, 0],
         "edges": {
@@ -336,7 +335,7 @@
         "lengthMm": 50,
         "widthMm": 50,
         "thicknessMm": 17,
-        "material": "metal_grey",
+        "material": "metal_black",
         "position": [1180, 8.5, 600],
         "rotation": [0, 0, 0],
         "edges": {
@@ -367,7 +366,7 @@
         "lengthMm": 75,
         "widthMm": 600,
         "thicknessMm": 30,
-        "material": "metal_grey",
+        "material": "metal_black",
         "position": [1180, 32, 340],
         "rotation": [0, 0, 0],
         "edges": {
@@ -395,11 +394,11 @@
       {
         "id": "frame-inner-right",
         "role": "frame",
-        "lengthMm": 803,
+        "lengthMm": 353,
         "widthMm": 72,
         "thicknessMm": 45,
-        "material": "metal_grey",
-        "position": [1180, 448.5, 340],
+        "material": "metal_black",
+        "position": [1180, 223.5, 340],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -426,11 +425,11 @@
       {
         "id": "frame-column-right",
         "role": "frame",
-        "lengthMm": 579,
+        "lengthMm": 605,
         "widthMm": 85,
         "thicknessMm": 55,
-        "material": "metal_grey",
-        "position": [1180, 869.5, 340],
+        "material": "metal_black",
+        "position": [1180, 406.5, 340],
         "rotation": [0, 0, 90],
         "edges": {
           "front": {
@@ -460,8 +459,8 @@
         "lengthMm": 60,
         "widthMm": 500,
         "thicknessMm": 25,
-        "material": "metal_grey",
-        "position": [1180, 1171.5, 340],
+        "material": "metal_black",
+        "position": [1180, 721.5, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -491,8 +490,8 @@
         "lengthMm": 120,
         "widthMm": 60,
         "thicknessMm": 60,
-        "material": "metal_grey",
-        "position": [1092.5, 1122, 340],
+        "material": "metal_black",
+        "position": [1092.5, 672, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -522,8 +521,8 @@
         "lengthMm": 930,
         "widthMm": 30,
         "thicknessMm": 20,
-        "material": "metal_grey",
-        "position": [685, 1172, 250],
+        "material": "metal_black",
+        "position": [685, 722, 250],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -553,8 +552,8 @@
         "lengthMm": 930,
         "widthMm": 30,
         "thicknessMm": 20,
-        "material": "metal_grey",
-        "position": [685, 1172, 430],
+        "material": "metal_black",
+        "position": [685, 722, 430],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -584,8 +583,8 @@
         "lengthMm": 260,
         "widthMm": 100,
         "thicknessMm": 40,
-        "material": "metal_grey",
-        "position": [685, 1164, 340],
+        "material": "metal_black",
+        "position": [685, 714, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
@@ -615,8 +614,8 @@
         "lengthMm": 110,
         "widthMm": 62,
         "thicknessMm": 22,
-        "material": "metal_grey",
-        "position": [1000, 1173, 643],
+        "material": "metal_black",
+        "position": [1000, 723, 643],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {

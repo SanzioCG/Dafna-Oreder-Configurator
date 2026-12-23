@@ -158,7 +158,9 @@ export function StartScreen({
   // "50–100 × 40–60 × 150–220 sm"; one value stays one number ("40 × 45 × 52 sm")
   const sizesLine = (m: Template) => {
     const s = sizeOptions(m);
-    return `${range(s.width)} × ${range(s.depth)} × ${range(s.height)}\u00a0${unit}`;
+    // ADR-042: the electric desk is sized by its top only
+    const sides = [s.width, s.depth, s.height].filter((v) => v.length > 0);
+    return `${sides.map(range).join(' × ')}\u00a0${unit}`;
   };
 
   return (

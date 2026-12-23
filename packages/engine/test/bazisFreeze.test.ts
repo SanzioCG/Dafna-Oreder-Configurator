@@ -25,7 +25,7 @@ const FIXTURES = Object.entries({
     import: 'default',
   }),
   // ADR-042 (2026-12-23)
-  ...import.meta.glob<Fixture>('./fixtures/applications/lift-desk*.json', {
+  ...import.meta.glob<Fixture>('./fixtures/applications/tinario-desk*.json', {
     eager: true,
     import: 'default',
   }),

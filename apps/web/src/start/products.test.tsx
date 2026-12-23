@@ -69,7 +69,7 @@ describe('ADR-025 M-2 start screen: Shkaf / Ofis tumbasi / Stol, then every coll
       [...document.querySelectorAll('[data-collection]')].map((c) =>
         c.getAttribute('data-collection'),
       ),
-    ).toEqual(['MODEST', 'LIFT']);
+    ).toEqual(['MODEST', 'TINARIO']);
   });
 });
 
@@ -167,13 +167,13 @@ describe('ADR-042: the electric height-adjustable desk', () => {
       within(screen.getByRole('navigation')).getByRole('button', { name: new RegExp(name) }),
     );
 
-  it("LIFT: its frame's colour next to the top's; Mexanizmlar moves it; the review says the range", () => {
+  it("TINARIO: only the top is sized; its frame's colour next to the top's; Mexanizmlar moves it; the review says the range", () => {
     // the website's review (the kiosk shows the presentation instead)
     window.localStorage.setItem('dafna.kiosk', '0');
     render(<App />);
     pickProduct('desk');
-    fireEvent.click(screen.getByTestId('collection-LIFT'));
-    pickModel('Balandligi sozlanadigan stol');
+    fireEvent.click(screen.getByTestId('collection-TINARIO'));
+    pickModel('Balandligi sozlanadigan stol TINARIO');
     expect(roles()).toEqual(['frame', 'worktop']);
     expect(pills()).toEqual([
       uz['step.size'],
@@ -181,6 +181,17 @@ describe('ADR-042: the electric height-adjustable desk', () => {
       uz['step.hardware'],
       uz['step.review'],
     ]);
+    // founder 2026-12-23: the customer chooses the top's length and width, never a height
+    expect(
+      [...document.querySelectorAll('[data-step="size"] [data-param]')].map((e) =>
+        e.getAttribute('data-param'),
+      ),
+    ).toEqual(['width', 'depth']);
+    fireEvent.click(
+      document.querySelector('[data-param="width"] [data-value="1600"]') as HTMLElement,
+    );
+    expect(stub().dataset.width).toBe('1600');
+    expect(screen.getByTestId('summary').textContent).toBe('160 × 68 sm');
     step(uz['step.color']);
     const frame = document.querySelector('[data-param="frameColor"]')!;
     expect(
@@ -195,7 +206,9 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     step(uz['step.review']);
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const review = screen.getByTestId('review-panel').textContent!;
-    expect(review).toContain('72–120 sm');
+    expect(review).toContain('70–120 sm');
+    expect(review).toContain('160 × 68 sm');
+    expect(review).not.toContain('× 75');
     expect(review).toContain(uz['decor.metalGrey']);
     expect(review).toContain(uz['hw.lift.name']);
   });

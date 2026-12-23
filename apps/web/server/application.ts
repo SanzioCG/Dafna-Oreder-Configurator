@@ -122,6 +122,14 @@ export const EDITABLE_PARAMS = [
   'frameColor',
 ] as const;
 
+/** the choices of one model; ADR-042: a lifting desk's height is no choice of the order */
+export const editableParams = (template: Template) =>
+  EDITABLE_PARAMS.filter(
+    (k) =>
+      template.parameters.some((p) => p.key === k) &&
+      !(k === 'height' && template.bazis?.param?.lift),
+  );
+
 /** the template an application is changed with (null = it cannot be changed here) */
 export function editableTemplate(lead: Pick<LeadRecord, 'templateId'>): Template | null {
   const template = currentTemplate(lead.templateId || 'wardrobe');

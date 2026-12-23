@@ -113,7 +113,7 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
   const countOf = (model: Template) =>
     ['width', 'depth', 'height'].reduce((n, key) => {
       const def = model.parameters.find((p) => p.key === key);
-      return n * (sizesOf(model)[key] ?? (def ? ownValues(def) : [0])).length;
+      return n * (sizesOf(model)[key] ?? (def?.customerValues ? ownValues(def) : [0])).length;
     }, 1);
   return { models, settings, update, own, decors, used, sizesOf, countOf };
 }

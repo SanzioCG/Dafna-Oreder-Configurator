@@ -9,6 +9,7 @@ import { neighbourStep, stepsFor } from '../steps';
 import { StartScreen } from '../start/StartScreen';
 import { useTheme } from '../theme/ThemeProvider';
 import { formatSize, unitSystemFor } from '../viewer/dimensions';
+import { liftRangeOf } from '../viewer/liftDesk';
 import { BazisColorStep, BazisMechanismStep } from './BazisSteps';
 import { BazisSizeStep } from './BazisSizeStep';
 import { BazisInteriorStep } from './BazisInteriorStep';
@@ -156,7 +157,14 @@ export function StepPanel({
   );
   const units = unitSystemFor(mode);
   const unit = t(units === 'cm' ? 'unit.cm' : 'unit.mm');
-  const v = config.view;
+  // ADR-042: the height is not a size of a desk on a lifting frame
+  const sizeText = formatSize(
+    config.view.widthMm,
+    liftRangeOf(config.template) ? null : config.view.heightMm,
+    config.view.depthMm,
+    units,
+    unit,
+  );
 
   return (
     <aside className="panel" hidden={hidden}>
@@ -260,7 +268,7 @@ export function StepPanel({
       <div className="panel-body" hidden={step === 'start'} ref={bodyRef}>
         <PriceTag mode={mode} config={config} />
         <p className="summary" data-testid="summary">
-          <strong>{formatSize(v.widthMm, v.heightMm, v.depthMm, units, unit)}</strong>
+          <strong>{sizeText}</strong>
           {sectionCount > 0 && config.product === 'wardrobe' && (
             <span className="summary-sections">
               {t(staff ? 'summary.sections' : 'c.parts', { count: sectionCount })}
@@ -344,13 +352,7 @@ export function StepPanel({
         >
           <span className="btn-back-label">{t('nav.back')}</span>
         </Button>
-        {site && (
-          <FooterPrice
-            mode={mode}
-            config={config}
-            size={formatSize(v.widthMm, v.heightMm, v.depthMm, units, unit)}
-          />
-        )}
+        {site && <FooterPrice mode={mode} config={config} size={sizeText} />}
         <div className="footer-center">
           {/* D-43: the website jumps to the review from any step (the kiosk uses the pill) */}
           {site && next && step !== 'review' && (

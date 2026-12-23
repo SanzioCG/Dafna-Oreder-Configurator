@@ -49,9 +49,8 @@ export function sizeOptions(t: Template): { width: number[]; depth: number[]; he
 }
 export function sizeCount(t: Template): number {
   const s = sizeOptions(t);
-  // ADR-042: an electric desk's heights are one desk, not sizes to choose from
-  const heights = t.bazis?.param?.lift ? 1 : s.height.length;
-  return s.width.length * s.depth.length * heights;
+  // ADR-042: a desk on a lifting frame has no height to choose
+  return s.width.length * s.depth.length * Math.max(1, s.height.length);
 }
 
 /** "Garderob MODEST" (a collection model) or "Shkaf" (a parametric product) */

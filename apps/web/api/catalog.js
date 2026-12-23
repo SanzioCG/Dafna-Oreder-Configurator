@@ -66306,9 +66306,9 @@ var cyber_combined_v4_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/lift-desk.v1.json
-var lift_desk_v1_default = {
-  templateId: "lift-desk",
+// ../../packages/engine/templates/bazis/tinario-desk.v1.json
+var tinario_desk_v1_default = {
+  templateId: "tinario-desk",
   templateVersion: "1.0.0",
   productType: "desk",
   generator: "bazis-param-v7",
@@ -66318,44 +66318,45 @@ var lift_desk_v1_default = {
       key: "width",
       type: "int",
       default: 1370,
-      min: 1370,
-      max: 1370,
+      min: 1100,
+      max: 1800,
       step: 10,
-      customerValues: [1370],
+      customerValues: [1200, 1370, 1500, 1600, 1800],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1370 is the product's, the range and the other lengths wait for production"
     },
     {
       key: "depth",
       type: "int",
       default: 680,
       min: 680,
-      max: 680,
+      max: 800,
       step: 10,
-      customerValues: [680],
+      customerValues: [680, 700, 800],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
-      unconfirmed: false
+      unconfirmed: true,
+      note: "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the product's, the range and the other widths wait for production"
     },
     {
       key: "height",
       type: "int",
       default: 750,
-      min: 720,
+      min: 700,
       max: 1200,
       step: 10,
-      customerValues: [720, 750, 1100, 1200],
       unit: "mm",
       labelKey: "param.height",
-      uiStep: "size",
+      uiStep: "hardware",
       customerVisible: true,
-      unconfirmed: true,
-      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 720-1200 from the product's specification; one of its pictures says 725-1180: production to confirm."
+      unconfirmed: false,
+      note: "ADR-042: the height the desk is SHOWN at - the frame moves over the whole range at the customer's, the parts are the same. 700-1200: the founder, 2026-12-23."
     },
     {
       key: "decor",
@@ -66387,16 +66388,16 @@ var lift_desk_v1_default = {
   constants: {},
   constructionRules: [
     {
-      id: "lift-desk",
+      id: "tinario-desk",
       unconfirmed: true,
       note: "ADR-042 (founder 2026-12-23): measured from the product pictures, not a drawing; production to confirm: one 16 mm sheet as the top, banded 1 mm all round, on a purchased electric 2-leg steel frame. The frame boxes are for the picture only (role frame: never cut, counted as lift_frame_2leg)."
     }
   ],
   bazis: {
-    family: "LIFT",
+    family: "TINARIO",
     names: {
-      uz: "Balandligi sozlanadigan stol",
-      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u043E\u0432\u043A\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u044B"
+      uz: "Balandligi sozlanadigan stol TINARIO",
+      ru: "\u0421\u0442\u043E\u043B \u0441 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u043C\u043E\u0439 \u0432\u044B\u0441\u043E\u0442\u043E\u0439 TINARIO"
     },
     source: "founder pictures 2026-12-23 (ADR-042)",
     sizes: [
@@ -66565,11 +66566,11 @@ var lift_desk_v1_default = {
           {
             id: "frame-column-left",
             role: "frame",
-            lengthMm: 579,
+            lengthMm: 605,
             widthMm: 85,
             thicknessMm: 55,
             material: "metal_black",
-            position: [190, 419.5, 340],
+            position: [190, 406.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -66782,11 +66783,11 @@ var lift_desk_v1_default = {
           {
             id: "frame-column-right",
             role: "frame",
-            lengthMm: 579,
+            lengthMm: 605,
             widthMm: 85,
             thicknessMm: 55,
             material: "metal_black",
-            position: [1180, 419.5, 340],
+            position: [1180, 406.5, 340],
             rotation: [0, 0, 90],
             edges: {
               front: {
@@ -67011,16 +67012,34 @@ var lift_desk_v1_default = {
       }
     ],
     param: {
-      x: [],
+      x: [
+        {
+          at: 0.3,
+          share: 0.5
+        },
+        {
+          at: 0.63,
+          share: 0.5
+        }
+      ],
       y: [
         {
           at: 0.12,
           share: 1
         }
       ],
-      z: [],
+      z: [
+        {
+          at: 0.03,
+          share: 0.5
+        },
+        {
+          at: 0.995,
+          share: 0.5
+        }
+      ],
       lift: {
-        minMm: 720,
+        minMm: 700,
         maxMm: 1200
       }
     }
@@ -73268,7 +73287,7 @@ var FAMILY_MODELS = [
   cyber_wardrobe_small_v4_default,
   cyber_combined_v4_default,
   // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
-  lift_desk_v1_default
+  tinario_desk_v1_default
 ].map((json2) => json2);
 var FAMILY_BOARDS = /* @__PURE__ */ new Set([
   ...FAMILY_MODELS.flatMap(
