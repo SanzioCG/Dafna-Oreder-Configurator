@@ -149,7 +149,6 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
       'kronospan_k002_16',
       'kronospan_k004_16',
       'kronospan_k015_16',
-      'ldsp_kashemir_01901_16',
       'ldsp_kashemir_5981_16',
       'ldsp_oak_sonoma_16',
       // CYBER (2026-12-21): its smoky green fronts and white body

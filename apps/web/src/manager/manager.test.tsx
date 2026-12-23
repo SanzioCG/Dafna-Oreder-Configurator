@@ -378,13 +378,13 @@ describe('D-19 manager price page', () => {
     );
     await login('aziz-pass-1');
     await openCatalog();
-    for (const id of ['ldsp_kashemir_5981_16', 'ldsp_kashemir_01901_16']) {
-      const row = screen.getByTestId(`mgr-material-row-${id}`);
-      expect(row.textContent).toContain('Кашемир');
-    }
-    expect(screen.getByTestId('mgr-material-row-ldsp_kashemir_01901_16').textContent).toContain(
-      'Кашемир 4.57 кв. УФА #01901',
+    expect(screen.getByTestId('mgr-material-row-ldsp_kashemir_5981_16').textContent).toContain(
+      'Кашемир',
     );
+    // user 2026-12-23: one Kashemir only; no boards of desks that are not sold yet
+    expect(screen.queryByTestId('mgr-material-row-ldsp_kashemir_01901_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-material-row-top_walnut_carini_19')).toBeNull();
+    expect(screen.getByTestId('mgr-material-row-egger_h3710_st12_16')).toBeTruthy();
     fireEvent.click(screen.getByTestId('mgr-material-row-ldsp_kashemir_5981_16'));
     const card = screen.getByTestId('mgr-material-card');
     expect(card.textContent).toContain('Oila modellari (Bazis)');

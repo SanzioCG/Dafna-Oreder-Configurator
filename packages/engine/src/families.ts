@@ -7,10 +7,10 @@ import liftDesk1V1Json from '../templates/bazis/tinario-desk-1.v1.json' with { t
 import liftDesk2V1Json from '../templates/bazis/tinario-desk-2.v1.json' with { type: 'json' };
 import liftDesk3V1Json from '../templates/bazis/tinario-desk-3.v1.json' with { type: 'json' };
 import modestCombinedV5Json from '../templates/bazis/modest-combined.v5.json' with { type: 'json' };
-import modestDeskV5Json from '../templates/bazis/modest-desk.v5.json' with { type: 'json' };
+import modestDeskV6Json from '../templates/bazis/modest-desk.v6.json' with { type: 'json' };
 import modestOfficeOpenV5Json from '../templates/bazis/modest-office-open.v5.json' with { type: 'json' };
 import modestOfficeV5Json from '../templates/bazis/modest-office.v5.json' with { type: 'json' };
-import modestPedestal2V5Json from '../templates/bazis/modest-pedestal-2.v5.json' with { type: 'json' };
+import modestPedestal2V6Json from '../templates/bazis/modest-pedestal-2.v6.json' with { type: 'json' };
 import modestPedestal3V5Json from '../templates/bazis/modest-pedestal-3.v5.json' with { type: 'json' };
 import modestWardrobeV5Json from '../templates/bazis/modest-wardrobe.v5.json' with { type: 'json' };
 import modestWorkdesk1V5Json from '../templates/bazis/modest-workdesk-1.v5.json' with { type: 'json' };
@@ -24,11 +24,11 @@ import type { Template } from './types.js';
  * version in bazisArchive.ts (a test checks it); a new version is added there and here.
  */
 export const FAMILY_MODELS: readonly Template[] = [
-  modestDeskV5Json,
+  modestDeskV6Json,
   modestWorkdesk1V5Json,
   modestWorkdesk2V5Json,
   modestPedestal3V5Json,
-  modestPedestal2V5Json,
+  modestPedestal2V6Json,
   modestWardrobeV5Json,
   modestOfficeV5Json,
   modestOfficeOpenV5Json,

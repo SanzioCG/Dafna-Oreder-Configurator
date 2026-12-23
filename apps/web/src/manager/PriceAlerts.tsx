@@ -1,20 +1,17 @@
 import {
   allMaterials,
-  collectionDecors,
   collectionHardware,
-  generate,
   getMaterial,
   hardwareV1,
   hasOwnBoardPrice,
   priceListDemo,
   type HeldPrice,
   type PriceList,
-  type Template,
 } from '@dafna/engine';
 import { translate } from '../i18n/translate';
-import { PRODUCTS as SITE_PRODUCTS, modelsOf } from '../state/models';
 import { Button } from '../ui/Button';
 import { EDGE_BAND_KEY, money } from './model';
+import { offeredModels, usedBoards } from './sameBoard';
 
 /** a board's / hardware item's / the edge band's name as the office reads it */
 export function priceName(id: string): string {
@@ -30,20 +27,9 @@ export function priceName(id: string): string {
   return no ? `${name} (${no})` : name;
 }
 
-const offered = (): Template[] => SITE_PRODUCTS.flatMap(modelsOf);
-
 /** ADR-045: boards the site offers that have no price: a customer who picks one sees no price */
-export function unpricedBoards(list: PriceList): string[] {
-  const ids = new Set<string>();
-  for (const t of offered()) {
-    const decors = collectionDecors(t, allMaterials);
-    for (const d of decors) ids.add(d);
-    // the boards no decor replaces: the back, the drawer bottoms, CYBER's green fronts
-    for (const p of generate(t, { decor: decors[0] }).panels)
-      if (p.role !== 'frame') ids.add(p.material);
-  }
-  return [...ids].filter((id) => !hasOwnBoardPrice(id, list));
-}
+export const unpricedBoards = (list: PriceList): string[] =>
+  [...usedBoards()].filter((id) => !hasOwnBoardPrice(id, list));
 
 /**
  * ADR-045: hardware of the site's models still at the demo list's price and in no 1C link: it may
@@ -51,7 +37,7 @@ export function unpricedBoards(list: PriceList): string[] {
  */
 export function demoHardware(list: PriceList): string[] {
   const ids = new Set<string>();
-  for (const t of offered())
+  for (const t of offeredModels())
     for (const s of t.bazis!.sizes)
       for (const h of collectionHardware(t, s.hardware)) {
         const item = hardwareV1.items.find((i) => i.id === h.ref);
