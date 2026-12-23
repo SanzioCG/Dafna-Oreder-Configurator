@@ -1,21 +1,14 @@
 import { useI18n } from '../i18n/I18n';
-import type { Configurator } from '../state/useConfigurator';
 import type { LiftRange } from '../viewer/liftMotion';
-
-/** the two positions the card drives to: working height sitting and standing (mm) */
-export const SIT_MM = 750;
-export const STAND_MM = 1100;
 
 const cm = (mm: number) => Math.round(mm / 10);
 
 /**
- * ADR-042 (founder 2026-12-23): "Mexanizmlar" of the electric desk - its frame, its height range
- * and two buttons that drive the desk in 3D. They set the shown height (the same parameter as on
- * "Joy"): the parts and the price do not depend on it.
+ * ADR-042 (founder 2026-12-23): "Mexanizmlar" of the electric desk - its frame, its height range.
+ * No height is entered (founder, the same day): the desk is set at the customer's.
  */
-export function LiftCard({ config, range }: { config: Configurator; range: LiftRange }) {
+export function LiftCard({ range }: { range: LiftRange }) {
   const { t } = useI18n();
-  const height = Number(config.params.height);
   return (
     <div className="param" data-testid="mech-lift">
       <div className="hw-head">
@@ -31,30 +24,6 @@ export function LiftCard({ config, range }: { config: Configurator; range: LiftR
             {t('hw.lift.range', { min: cm(range.minMm), max: cm(range.maxMm) })}
           </span>
         </span>
-      </div>
-      <div
-        className="chips size-chips lift-moves"
-        role="radiogroup"
-        aria-label={t('hw.lift.title')}
-      >
-        {(
-          [
-            ['down', SIT_MM],
-            ['up', STAND_MM],
-          ] as const
-        ).map(([key, mm]) => (
-          <button
-            key={key}
-            type="button"
-            role="radio"
-            aria-checked={height === mm}
-            className={height === mm ? 'segment chip active' : 'segment chip'}
-            data-testid={`lift-${key}`}
-            onClick={() => config.setParam('height', mm)}
-          >
-            {t(`hw.lift.${key}`, { height: cm(mm) })}
-          </button>
-        ))}
       </div>
     </div>
   );

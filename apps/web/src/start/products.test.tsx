@@ -201,12 +201,10 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     ).toEqual(['metal_grey', 'metal_black']);
     fireEvent.click(frame.querySelector('[data-material="metal_grey"]')!);
     step(uz['step.hardware']);
-    fireEvent.click(screen.getByTestId('lift-up'));
-    expect(stub().dataset.height).toBe('1100');
-    fireEvent.click(screen.getByTestId('lift-down'));
-    expect(stub().dataset.height).toBe('750');
-    // the height tried here does not go into the presentation
-    fireEvent.click(screen.getByTestId('lift-up'));
+    // the frame and its range are shown, no height is entered (founder 2026-12-23)
+    const card = screen.getByTestId('mech-lift');
+    expect(card.textContent).toContain('70–120 sm');
+    expect(card.querySelectorAll('button, input')).toHaveLength(0);
     step(uz['step.review']);
     expect(stub().dataset.height).toBe('750');
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));

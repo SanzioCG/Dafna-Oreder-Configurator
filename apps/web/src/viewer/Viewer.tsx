@@ -231,10 +231,9 @@ export function Viewer({
     .reduce((n, d) => n + (mech.hingesPerDoor ?? hingesForDoor(d)), 0);
   const slidePairs = view.result.panels.filter((p) => p.role === 'drawer_front').length;
 
-  // ADR-042: on "Mexanizmlar" and in the presentation the electric desk goes up and down - the
-  // camera keeps still, framed for its highest position
-  const lifting = hardwareStep && isLiftDesk(view.result.panels);
-  const frameH = lifting || liftShow ? Math.max(H, liftRange?.maxMm ?? H) : H;
+  // ADR-042: in the presentation the electric desk goes up and down - the camera keeps still,
+  // framed for its highest position
+  const frameH = liftShow ? Math.max(H, liftRange?.maxMm ?? H) : H;
 
   // World space is metres with the product centred on the origin, standing on the floor (y=0).
   const product = useMemo<FrameBox>(
@@ -484,7 +483,7 @@ export function Viewer({
         </ul>
       )}
 
-      {lifting && (
+      {hardwareStep && isLiftDesk(view.result.panels) && (
         <ul className="mech-legend lift-legend" data-testid="mech-legend">
           <li>
             <span className="mech-dot" style={{ background: MECH_COLOR }} />
