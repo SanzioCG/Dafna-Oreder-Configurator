@@ -33,7 +33,7 @@ by the founder's choice, was not added.
   the legs, feet and drive never change.
 - **Height is not a size.** `height` (700–1200, the founder's range) is only the position the desk is
   shown in: parts, cutting and price are the same (`BazisParamSpec.lift`). It has no
-  `customerValues`, is set on "Mexanizmlar" and is left out of every size line; the review, the
+  `customerValues` and is left out of every size line; the review, the
   order and the PDF say the range instead. The office cannot edit it on an order.
 - **Frame parts** have role `frame`: never cut, never nested, not in GibLab, not a 1C board.
 - **Generator `bazis-param-v7`** = v6 + `frameColor`, the frame's finish. v6 stays as it was
@@ -82,9 +82,21 @@ After seeing the three desks the founder asked for the 16 mm one alone for now, 
 - **Presentation** ("Ko'rib chiqish"): after a quick opening turn the desk drives up to 1200, down to 700 and
   back to its own height, once (founder: "once is enough, much faster"); 5 s in all, against 8 s for the
   other products (`LIFT_TIMELINES`). No camera tour: it stands still, framed for the highest position, and
-  the desk is always solid, never the see-through view of "Mexanizmlar". With prefers-reduced-motion it does not move. It opens at the
-  standard 750, not at the height tried on "Mexanizmlar". The picture
+  the desk is always solid, never the see-through view of "Mexanizmlar". With prefers-reduced-motion it does not move. The picture
   sent with the order is always taken at the desk's own height.
 - **Edge band:** the banded top is drawn with its band as a strip of its real thickness (1 mm), slightly
   darker, with a thin joint against the board. The milled tops have no band and are drawn as before.
   Only the lift desk is drawn this way; the other furniture is unchanged.
+
+## Update (2026-12-23): no height is entered
+
+The founder: no height is entered in the mechanism. "Mexanizmlar" shows the frame and its range (70–120 cm)
+only; the "75 / 110 cm" buttons are gone. The desk is always shown at its standard 750 and moves only in the
+presentation. `height` stays in the released template (freeze rule) with its default.
+
+## Update (2026-12-23): sizes added on `/manager` did not reach the site
+
+`GET /api/catalog` answered with the saved collections, but the site's `loadCatalog` kept only materials,
+hardware and textures, so a collection's decors, hardware and sizes ("Kolleksiyalar") were never applied for
+any collection. It keeps them now. A model whose standard size was taken off the list opens in the nearest
+size on sale (`startParams`).

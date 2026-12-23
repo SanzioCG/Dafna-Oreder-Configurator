@@ -79004,8 +79004,6 @@ var ru = {
   "hw.lift.title": "\u041F\u043E\u0434\u044A\u0451\u043C\u043D\u044B\u0439 \u043C\u0435\u0445\u0430\u043D\u0438\u0437\u043C",
   "hw.lift.name": "\u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043A\u0430\u0440\u043A\u0430\u0441, 2 \u043E\u043F\u043E\u0440\u044B",
   "hw.lift.range": "\u0412\u044B\u0441\u043E\u0442\u0430 {min}\u2013{max} \u0441\u043C",
-  "hw.lift.down": "\u0421\u0438\u0434\u044F \xB7 {height} \u0441\u043C",
-  "hw.lift.up": "\u0421\u0442\u043E\u044F \xB7 {height} \u0441\u043C",
   "hw.legend.lift": "\u041C\u043E\u0442\u043E\u0440, \u0432\u0438\u043D\u0442 \u0438 \u0431\u043B\u043E\u043A \u0443\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u044F",
   "summary.lift": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u0442\u0441\u044F",
   "hw.bazis.hinge": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
@@ -79063,6 +79061,8 @@ var ru = {
   "price.markup": "\u041F\u0440\u0438\u0431\u044B\u043B\u044C",
   "price.assembly": "\u0421\u0431\u043E\u0440\u043A\u0430",
   "price.missing": "\u041D\u0435\u0442 \u0446\u0435\u043D\u044B",
+  // ADR-045: a part has no price yet
+  "price.ask": "\u0426\u0435\u043D\u0443 \u0441\u043E\u043E\u0431\u0449\u0438\u0442 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440",
   // D-8: office pedestal + desk
   "c.heightSit": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0438\u0434\u044F",
   "c.heightStand": "\u0440\u0430\u0431\u043E\u0442\u0430 \u0441\u0442\u043E\u044F",
@@ -79387,11 +79387,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -79572,8 +79573,6 @@ var uz = {
   "hw.lift.title": "Ko'tarish mexanizmi",
   "hw.lift.name": "Elektr karkas, 2 oyoqli",
   "hw.lift.range": "Balandligi {min}\u2013{max} sm",
-  "hw.lift.down": "O'tirib \xB7 {height} sm",
-  "hw.lift.up": "Tik turib \xB7 {height} sm",
   "hw.legend.lift": "Motor, vint va boshqaruv bloki",
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
@@ -79632,6 +79631,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -79785,10 +79786,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -81826,6 +81827,23 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// server/staffAuth.ts
+import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+
+// server/prices.ts
+var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
+
 // server/sheets.ts
 import { createSign } from "node:crypto";
 
@@ -82975,23 +82993,6 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
-
-// server/staffAuth.ts
-import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-
-// server/prices.ts
-var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
-var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/config.ts
 var REQUIRED_ENV = [

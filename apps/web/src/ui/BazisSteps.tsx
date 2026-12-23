@@ -26,7 +26,7 @@ export function BazisMechanismStep({
   const mechs = modelMechanisms(config.view.result, config.template);
   // founder 2026-12-05 (Figma B4): the hanger follows the depth - the customer pays for it
   const hangers = modelHangers(config.view.result, config.template);
-  // ADR-042: the electric desk's lifting frame, moved up and down from here
+  // ADR-042: the electric desk's lifting frame
   const lift = liftFrameOf(config.view.result) && liftRangeOf(config.template);
   const depthCm = Math.round(Number(config.params.depth ?? 400) / 10);
   return (
@@ -40,7 +40,7 @@ export function BazisMechanismStep({
         <h2>{t('hw.title')}</h2>
         <p className="muted">{t(lift ? 'hw.hint.lift' : 'hw.hint.bazis')}</p>
       </div>
-      {lift && <LiftCard config={config} range={lift} />}
+      {lift && <LiftCard range={lift} />}
       {mechs.map((m) => (
         <div className="param" key={m.ref} data-testid={`mech-${m.kind}`}>
           <div className="hw-head">

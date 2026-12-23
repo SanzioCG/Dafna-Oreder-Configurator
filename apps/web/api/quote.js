@@ -62393,17 +62393,57 @@ var DEFAULT_SHEET = { lengthMm: 2800, widthMm: 2070 };
 var DEFAULT_KERF_MM = 4;
 var DEFAULT_TRIM_MM = 10;
 var r3 = (v) => Math.round(v * 1e3) / 1e3;
+var area2 = (p) => p.lengthMm * p.widthMm;
+var FIRST = { size: area2, fit: "area", cut: "short" };
+var OTHERS = [
+  (p) => Math.max(p.lengthMm, p.widthMm),
+  (p) => Math.min(p.lengthMm, p.widthMm),
+  (p) => p.lengthMm * 1e4 + p.widthMm,
+  (p) => p.widthMm * 1e4 + p.lengthMm,
+  (p) => p.lengthMm + p.widthMm,
+  area2
+].flatMap(
+  (size) => ["area", "side"].flatMap(
+    (fit) => ["short", "long", "along", "across"].map((cut) => ({ size, fit, cut }))
+  )
+);
+var MIXED = 160;
+function mixed(n3) {
+  const way = OTHERS[n3 * 7 % OTHERS.length];
+  let seed = 7919 * (n3 + 1);
+  return {
+    ...way,
+    // nestOnce asks once per part, in the parts' order
+    size: (p) => {
+      seed = seed * 16807 % 2147483647;
+      return way.size(p) * (0.7 + 0.6 * seed / 2147483647);
+    }
+  };
+}
 function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimMm = DEFAULT_TRIM_MM) {
+  let best = nestOnce(parts, sheet, kerfMm, trimMm, FIRST);
+  const usable = (sheet.lengthMm - 2 * trimMm) * (sheet.widthMm - 2 * trimMm) / 1e6;
+  const least = Math.ceil(best.partsAreaM2 / usable - 1e-3);
+  const tries = OTHERS.length + (parts.length <= 80 ? MIXED : 0);
+  for (let n3 = 0; n3 < tries && best.sheets.length > Math.max(1, least); n3++) {
+    const way = OTHERS[n3] ?? mixed(n3 - OTHERS.length);
+    const r = nestOnce(parts, sheet, kerfMm, trimMm, way);
+    if (r.sheets.length < best.sheets.length) best = r;
+  }
+  return best;
+}
+function nestOnce(parts, sheet, kerfMm, trimMm, way) {
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
   const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge = [];
+  const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts.filter((p) => {
     const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
     if (!ok) tooLarge.push(p.id);
     return ok;
   }).sort(
-    (a, b) => b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
+    (a, b) => size.get(b) - size.get(a) || Math.max(b.lengthMm, b.widthMm) - Math.max(a.lengthMm, a.widthMm) || a.id.localeCompare(b.id)
   );
   const sheets = [];
   for (const p of todo) {
@@ -62416,7 +62456,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
         const fr2 = free[f2];
         for (const [l2, w2, turned2] of ways) {
           if (l2 + kerfMm > fr2.w || w2 + kerfMm > fr2.h) continue;
-          const score = fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm) / 1e6;
+          const side = Math.min(fr2.w - l2 - kerfMm, fr2.h - w2 - kerfMm);
+          const score = way.fit === "side" ? side : fr2.w * fr2.h - (l2 + kerfMm) * (w2 + kerfMm) + side / 1e6;
           if (best === null || score < best.score) best = { s: s2, f: f2, l: l2, w: w2, turned: turned2, score };
         }
       }
@@ -62434,7 +62475,8 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
     const cw = w + kerfMm;
     const right = fr.w - cl;
     const top = fr.h - cw;
-    const pieces = right < top ? [
+    const along = way.cut === "short" ? right < top : way.cut === "long" ? right >= top : way.cut === "along";
+    const pieces = along ? [
       { x: fr.x + cl, y: fr.y, w: right, h: cw },
       { x: fr.x, y: fr.y + cw, w: fr.w, h: top }
     ] : [
@@ -62522,6 +62564,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
   return {
     boards,
     shares,
+    tooLarge: alone.map((bs) => bs.flatMap((b) => b.nest.tooLarge)),
     alone: alone.map((bs) => Object.fromEntries(bs.map((b) => [b.material, b.nest.sheets.length])))
   };
 }
@@ -62616,6 +62659,7 @@ function ruleHardware(template, params, result, hw, addHw, hardware) {
   addHw("castor_standard", result.panels.filter((p) => p.id.startsWith("castor-")).length);
   if (template.templateId === "desk" && params.legs === "metal_lift") addHw("lift_frame_2leg", 1);
 }
+var hasOwnBoardPrice = (id, list) => (list.boardSheets?.[id]?.price ?? 0) > 0 || list.boardPerM2ById[id] !== void 0;
 function boardPrice(id, catalog, list) {
   const sheet = list.boardSheets?.[id];
   if (sheet && sheet.price > 0 && sheet.lengthMm > 0 && sheet.widthMm > 0)
@@ -62628,14 +62672,6 @@ function boardPrice(id, catalog, list) {
 function sheetSizeOf(id, list) {
   const s = list.boardSheets?.[id];
   return s && s.lengthMm > 0 && s.widthMm > 0 ? { lengthMm: s.lengthMm, widthMm: s.widthMm } : DEFAULT_SHEET;
-}
-function sheetCounts(result, list, catalog = allMaterials) {
-  return Object.fromEntries(
-    nestBoards(result, (id) => sheetSizeOf(id, list), catalog).map((b) => [
-      b.material,
-      b.nest.sheets.length
-    ])
-  );
 }
 function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
   const missing = [];
@@ -62700,7 +62736,10 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     subtotal,
     markup,
     total,
-    missing
+    missing,
+    unpriced: list.demo ? [] : bom.filter(
+      (l) => missing.includes(l.ref) || l.kind === "board" && !hasOwnBoardPrice(l.ref, list)
+    ).map((l) => l.ref)
   };
 }
 
@@ -123103,7 +123142,12 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
-    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown };
+    const problems = [
+      ...m.result.dimensions ? [] : ["configuration"],
+      ...breakdown.unpriced,
+      ...sheets.tooLarge[i]
+    ];
+    return { total: breakdown.total, alone: price(sheets.alone[i]).total, breakdown, problems };
   });
   const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
   return {
@@ -123385,11 +123429,12 @@ var uz = {
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
   "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
-  "decor.white": "Oq",
-  "decor.lightGrey": "Och kulrang",
-  "decor.beige": "Bej",
-  "decor.oakLight": "Och eman",
-  "decor.anthracite": "Antratsit",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
   // decor names are Dafna catalog names: NOT translated (same as ru)
   "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
   "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
@@ -123570,8 +123615,6 @@ var uz = {
   "hw.lift.title": "Ko'tarish mexanizmi",
   "hw.lift.name": "Elektr karkas, 2 oyoqli",
   "hw.lift.range": "Balandligi {min}\u2013{max} sm",
-  "hw.lift.down": "O'tirib \xB7 {height} sm",
-  "hw.lift.up": "Tik turib \xB7 {height} sm",
   "hw.legend.lift": "Motor, vint va boshqaruv bloki",
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
@@ -123630,6 +123673,8 @@ var uz = {
   "price.markup": "Foyda",
   "price.assembly": "Yig'ish",
   "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
   // D-8: office pedestal + desk
   "c.heightSit": "o'tirib ishlash",
   "c.heightStand": "turib ishlash",
@@ -123783,10 +123828,10 @@ var uz = {
   "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
   "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
   // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
-  "decor.kashemir": "Kashemir",
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
   // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
-  "decor.whiteUfa": "Oq silliq",
-  "decor.smokyGreen": "Tutunsimon yashil",
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
@@ -123847,728 +123892,6 @@ var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
-
-// server/sheets.ts
-import { createSign } from "node:crypto";
-
-// server/columns.ts
-var COLUMNS = [
-  { key: "id", header: "ID" },
-  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
-  { key: "status", header: "Holat" },
-  { key: "firstName", header: "Ism" },
-  { key: "lastName", header: "Familiya" },
-  { key: "phone", header: "Telefon" },
-  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
-  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
-  { key: "corpus", header: "Korpus" },
-  { key: "door", header: "Eshik" },
-  { key: "sections", header: "Qismlar + ichki" },
-  { key: "doors", header: "Eshiklar" },
-  { key: "kiosk", header: "Filial/Kiosk" },
-  { key: "lang", header: "Til" },
-  { key: "telegram", header: "Telegram holati" },
-  { key: "managerNote", header: "Menejer izohi" },
-  { key: "paramsJson", header: "params JSON" },
-  { key: "schemaVersion", header: "schemaVersion" },
-  { key: "templateVersion", header: "templateVersion" },
-  { key: "engineVersion", header: "engineVersion" },
-  { key: "idempotencyKey", header: "idempotencyKey" },
-  { key: "telegramAttempts", header: "Telegram urinishlar" },
-  // D-8 (appended: existing sheets keep their columns)
-  { key: "product", header: "Mahsulot" },
-  { key: "templateId", header: "templateId" },
-  // D-25: several products in one order (appended: existing sheets keep their columns)
-  { key: "orderId", header: "Buyurtma" },
-  { key: "orderItem", header: "Buyurtmada" },
-  { key: "quantity", header: "Soni" },
-  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
-  { key: "manager", header: "Menejer" },
-  // D-54: who the application is given to (an operator's login; appended)
-  { key: "assignee", header: "Mas'ul" },
-  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
-  { key: "price", header: "Narx, so'm" },
-  { key: "priceList", header: "Narxlar" },
-  // ADR-026 update: the office's change of the product, and the application as sent (appended)
-  { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
-];
-var HEADERS = COLUMNS.map((c) => c.header);
-var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
-var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
-function columnLetter(index) {
-  if (!Number.isInteger(index) || index < 0 || index > 701)
-    throw new Error(`column index out of range: ${index}`);
-  const last = String.fromCharCode(65 + index % 26);
-  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
-}
-var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
-
-// server/sheetFormat.ts
-var HEADER_BG = "#191d24";
-function hex(h) {
-  const n3 = parseInt(h.replace("#", ""), 16);
-  return { red: (n3 >> 16 & 255) / 255, green: (n3 >> 8 & 255) / 255, blue: (n3 & 255) / 255 };
-}
-var TAB_FORMAT_VERSION = "1";
-var TAB_FORMAT_KEY = "dafna.tabFormat";
-var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
-function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
-  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
-  return [
-    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
-    ...existing.protectedRangeIds.map((protectedRangeId) => ({
-      deleteProtectedRange: { protectedRangeId }
-    })),
-    ...existing.metadataIds.map((metadataId) => ({
-      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
-    })),
-    {
-      updateSheetProperties: {
-        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
-        fields: "gridProperties.frozenRowCount"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
-        cell: {
-          userEnteredFormat: {
-            backgroundColor: hex(HEADER_BG),
-            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
-            verticalAlignment: "MIDDLE",
-            wrapStrategy: "WRAP",
-            padding: { top: 6, bottom: 6, left: 6, right: 6 }
-          }
-        },
-        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
-      }
-    },
-    {
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
-        properties: { pixelSize: 36 },
-        fields: "pixelSize"
-      }
-    },
-    {
-      repeatCell: {
-        range: { ...all, startRowIndex: 1 },
-        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
-        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
-      }
-    },
-    ...(look.widths ?? []).map((pixelSize, i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { pixelSize },
-        fields: "pixelSize"
-      }
-    })),
-    ...(look.hidden ?? []).map((i) => ({
-      updateDimensionProperties: {
-        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
-        properties: { hiddenByUser: true },
-        fields: "hiddenByUser"
-      }
-    })),
-    {
-      addBanding: {
-        bandedRange: {
-          range: { ...all, startRowIndex: 1 },
-          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
-        }
-      }
-    },
-    {
-      addProtectedRange: {
-        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
-      }
-    },
-    {
-      createDeveloperMetadata: {
-        developerMetadata: {
-          metadataKey: TAB_FORMAT_KEY,
-          metadataValue: TAB_FORMAT_VERSION,
-          location: { sheetId },
-          visibility: "DOCUMENT"
-        }
-      }
-    }
-  ];
-}
-
-// server/sheets.ts
-var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
-var TOKEN_URL = "https://oauth2.googleapis.com/token";
-var STUCK_PENDING_MS = 2 * 60 * 1e3;
-function parseServiceAccount(raw) {
-  if (!raw) return null;
-  try {
-    const v = JSON.parse(raw);
-    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
-    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
-  } catch {
-    return null;
-  }
-}
-var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-function serviceAccountJwt(sa, nowSec) {
-  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64url(
-    JSON.stringify({
-      iss: sa.client_email,
-      scope: SCOPE,
-      aud: TOKEN_URL,
-      iat: nowSec,
-      exp: nowSec + 3600
-    })
-  );
-  const signer = createSign("RSA-SHA256");
-  signer.update(`${header}.${claims}`);
-  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
-}
-
-// server/priceSheet.ts
-var PRICE_TAB = "Narxlar";
-var PRICE_HEADER = [
-  "Turi",
-  "Kod",
-  "Nomi",
-  "Narx (so'm)",
-  "Varaq uzunligi (mm) / hisob turi",
-  "Varaq eni (mm) / mahsulotlar",
-  "ERP kodi"
-];
-var boardName = (id) => {
-  const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  const decor = uz[m.decorName] ?? m.decorName;
-  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
-};
-function priceListToRows(list, updatedAt) {
-  const rows = [PRICE_HEADER];
-  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
-  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
-  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
-  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
-  rows.push([
-    "chiqindi_foiz",
-    "",
-    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
-    Math.round((list.wasteFactor - 1) * 100),
-    "",
-    "",
-    ""
-  ]);
-  rows.push([
-    "plita_hisobi",
-    "",
-    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
-    list.boardBilling ?? "area",
-    "",
-    "",
-    ""
-  ]);
-  const erp = (id) => list.erpCodes?.[id] ?? "";
-  for (const [type, v] of Object.entries(list.assembly ?? {}))
-    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
-  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
-    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, erp(id)]);
-  for (const [id, v] of Object.entries(list.hardware))
-    rows.push(["furnitura", id, id, v, "", "", erp(id)]);
-  for (const [id, code] of Object.entries(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
-      rows.push(["erp_kod", id, id, "", "", "", code]);
-  for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
-  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
-    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
-  if (list.erpSync) {
-    const s = list.erpSync;
-    rows.push([
-      "1c_avto",
-      s.failed ? "xato" : "",
-      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
-      s.at,
-      s.updated,
-      [s.notFound.join(","), s.noPrice.join(","), s.currency.join(",")].join(";"),
-      ""
-    ]);
-  }
-  return rows;
-}
-var num = (x) => {
-  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
-  return Number.isFinite(n3) ? n3 : NaN;
-};
-function rowsToPriceList(rows) {
-  let updatedAt = "";
-  const list = {
-    ...priceListDemo,
-    demo: false,
-    boardSheets: {},
-    assembly: {},
-    hardware: { ...priceListDemo.hardware },
-    services: [],
-    erpCodes: {},
-    erpKindGroups: {}
-  };
-  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
-  for (const r of rows.slice(1)) {
-    const [type, code, name, value, len, wid, erpCode] = r;
-    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
-    const v = num(value);
-    const id = String(code ?? "");
-    switch (type) {
-      case "yangilangan":
-        updatedAt = String(value ?? "");
-        break;
-      case "foyda_foiz":
-        if (v >= 0) list.markupPct = v;
-        break;
-      case "ish_haqi_m2":
-        if (v >= 0) list.laborPerM2 = v;
-        break;
-      case "kromka_m":
-        if (v >= 0) list.edgePerM = v;
-        break;
-      case "chiqindi_foiz":
-        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
-        break;
-      case "plita_hisobi":
-        if (value === "area" || value === "sheets") list.boardBilling = value;
-        break;
-      case "yigish":
-        if (id && v >= 0) list.assembly[id] = v;
-        break;
-      case "list":
-        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
-          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
-        break;
-      case "furnitura":
-        if (id && v >= 0) list.hardware[id] = v;
-        break;
-      case "erp_tur": {
-        const g = String(value ?? "").trim();
-        if (id && (g === "material" || g === "hardware" || g === "other"))
-          list.erpKindGroups[id] = g;
-        break;
-      }
-      case "xizmat": {
-        const basis = BASES.find((b) => b === len);
-        if (id && v >= 0 && basis)
-          list.services.push({
-            id,
-            name: String(name ?? id),
-            basis,
-            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
-            price: v
-          });
-        break;
-      }
-      case "1c_avto": {
-        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
-        const [notFound, noPrice, currency] = String(wid ?? "").split(";");
-        if (value)
-          list.erpSync = {
-            at: String(value),
-            updated: num(len) >= 0 ? num(len) : 0,
-            notFound: ids(notFound),
-            noPrice: ids(noPrice),
-            currency: ids(currency),
-            ...id === "xato" ? { failed: true } : {}
-          };
-        break;
-      }
-    }
-  }
-  if (!updatedAt) return null;
-  list.priceListVersion = `live-${updatedAt}`;
-  return { list, updatedAt };
-}
-var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
-var API = "https://sheets.googleapis.com/v4/spreadsheets";
-var SheetTab = class {
-  constructor(config, title, look) {
-    this.config = config;
-    this.title = title;
-    this.look = look;
-    this.fetchImpl = config.fetch ?? fetch;
-    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
-  }
-  config;
-  title;
-  look;
-  fetchImpl;
-  now;
-  token = null;
-  tabReady = false;
-  formatChecked = false;
-  async accessToken() {
-    const nowSec = Math.floor(this.now().getTime() / 1e3);
-    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
-    const res = await this.fetchImpl(TOKEN_URL2, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: serviceAccountJwt(this.config.account, nowSec)
-      }),
-      signal: AbortSignal.timeout(8e3)
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
-    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
-    return data.access_token;
-  }
-  async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
-      method: init.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${await this.accessToken()}`,
-        "content-type": "application/json"
-      },
-      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(8e3)
-    });
-    if (!res.ok)
-      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
-    return await res.json();
-  }
-  /** creates the tab on the first use (reading a missing tab is a 400) */
-  async ensureTab() {
-    if (this.tabReady) return;
-    const meta = await this.api(
-      "?fields=sheets(properties(title))"
-    );
-    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
-      });
-    }
-    this.tabReady = true;
-  }
-  range(a1) {
-    return encodeURIComponent(`${this.title}!${a1}`);
-  }
-  async read(a1 = "A1:Z") {
-    await this.ensureTab();
-    const data = await this.api(`/values/${this.range(a1)}`);
-    return data.values ?? [];
-  }
-  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
-  async readVersioned() {
-    const rows = await this.read();
-    return { value: rows, version: versionOf(rows) };
-  }
-  /**
-   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
-   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
-   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
-   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
-   * holds what the caller read (someone saved in between).
-   */
-  async write(rows, expectVersion) {
-    await this.ensureTab();
-    const old = await this.read();
-    checkVersion(this.title, versionOf(old), expectVersion);
-    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
-    const height = Math.max(rows.length, old.length);
-    const grid = Array.from({ length: height }, (_, i) => {
-      const row = rows[i] ?? [];
-      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
-    });
-    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
-      method: "PUT",
-      body: { values: grid }
-    });
-    await this.ensureFormat(rows[0]?.length ?? 1);
-  }
-  /**
-   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
-   * ("Statistika"). Never rewrites what is there.
-   */
-  async append(rows) {
-    await this.ensureTab();
-    await this.api(
-      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
-      { method: "POST", body: { values: rows } }
-    );
-  }
-  /**
-   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
-   * swallowed - the data is already written.
-   */
-  async ensureFormat(columnCount) {
-    if (!this.look || this.formatChecked) return;
-    try {
-      const meta = await this.api(
-        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
-      );
-      const own = meta.sheets?.find((s) => s.properties.title === this.title);
-      if (!own) return;
-      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
-      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
-        this.formatChecked = true;
-        return;
-      }
-      await this.api(":batchUpdate", {
-        method: "POST",
-        body: {
-          requests: tabFormatRequests(
-            own.properties.sheetId,
-            columnCount,
-            {
-              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
-              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
-              metadataIds: marks.map((m) => m.metadataId)
-            },
-            this.look
-          )
-        }
-      });
-      this.formatChecked = true;
-    } catch {
-    }
-  }
-};
-var GoogleSheetsPriceStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, PRICE_TAB, {
-      widths: [110, 170, 280, 120, 100, 160, 140]
-    });
-  }
-  async load() {
-    return rowsToPriceList(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToPriceList(value), version };
-  }
-  async save(list, updatedAt, expectVersion) {
-    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
-  }
-};
-
-// server/catalog.ts
-var CachedCatalog = class {
-  constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t2 = this.now();
-    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
-      this.cached = { ext: await this.store.load(), at: t2 };
-    }
-    applyCatalogExtension(this.cached.ext);
-    return this.cached.ext;
-  }
-  set(ext) {
-    this.cached = { ext, at: this.now() };
-    applyCatalogExtension(ext);
-  }
-};
-var USAGES = ["corpus", "door", "top"];
-var HEX = /^#[0-9a-f]{6}$/i;
-function textureUrlAllowed(url, allowDataUrls = false) {
-  if (allowDataUrls && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return true;
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
-var CATALOG_TAB = "Katalog";
-var CATALOG_HEADER = [
-  "Turi",
-  "Kod",
-  "Nomi / brend",
-  "Dekor kodi / model",
-  "Material turi / furnitura turi",
-  "Qalinligi (mm)",
-  "Rang",
-  "Guruh / yumshoq yopiladi",
-  "Ishlatilishi / brend kaliti",
-  "Mijozga ko'rinadi",
-  "Ishlab chiqaruvchi",
-  "Tekstura yo'nalishi",
-  "Namlikka chidamli",
-  "Izoh",
-  // D-33: furnitura only
-  "Mijoz uchun ma'lumot",
-  "Rasm"
-];
-function catalogToRows(ext) {
-  return [
-    CATALOG_HEADER,
-    ...ext.materials.map((m) => [
-      "material",
-      m.id,
-      m.name,
-      m.code ?? "",
-      m.kind,
-      m.thicknessMm,
-      m.colorHex,
-      m.group,
-      m.usage.join(","),
-      m.visible ? "ha" : "yo'q",
-      m.brand ?? "",
-      m.grain ? "ha" : "yo'q",
-      m.moistureResistant ? "ha" : "yo'q",
-      m.note ?? ""
-    ]),
-    ...ext.hardware.map((h) => [
-      "furnitura",
-      h.id,
-      h.brand,
-      h.model,
-      h.kind,
-      "",
-      "",
-      h.softClose ? "ha" : "yo'q",
-      h.brandKey,
-      h.visible ? "ha" : "yo'q",
-      "",
-      "",
-      "",
-      h.note ?? "",
-      h.info ?? "",
-      h.photoUrl ?? ""
-    ]),
-    ...Object.entries(ext.textures ?? {}).map(([id, t2]) => [
-      "tekstura",
-      id,
-      t2.url,
-      "",
-      "",
-      t2.widthMm,
-      t2.heightMm
-    ]),
-    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
-    // "furnitura:<item>")
-    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
-      ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
-      ...Object.entries(c.sizes ?? {}).flatMap(
-        ([model, keys]) => Object.entries(keys).map(([key, v]) => [
-          "kolleksiya",
-          family,
-          `olcham:${model}:${key}`,
-          v.join(",")
-        ])
-      ),
-      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
-        "kolleksiya",
-        family,
-        `furnitura:${from}`,
-        to
-      ])
-    ])
-  ];
-}
-function rowsToCatalog(rows) {
-  const materials = [];
-  const hardware = [];
-  const textures = {};
-  const collections = {};
-  const s = (v) => String(v ?? "").trim();
-  for (const r of rows.slice(1)) {
-    const c = (i) => s(r[i]);
-    const [type, id, name, code, kind, thick, color, group, usage, visible] = [
-      c(0),
-      c(1),
-      c(2),
-      c(3),
-      c(4),
-      c(5),
-      c(6),
-      c(7),
-      c(8),
-      c(9)
-    ];
-    if (type === "material" && id && (kind === "ldsp" || kind === "mdf")) {
-      materials.push({
-        id,
-        kind,
-        name: name || id,
-        code: code || void 0,
-        thicknessMm: Number(thick.replace(",", ".")) || 16,
-        colorHex: HEX.test(color) ? color : "#cccccc",
-        group: group === "wood" ? "wood" : "plain",
-        usage: USAGES.filter((u) => usage.split(",").includes(u)),
-        visible: visible !== "yo'q",
-        brand: c(10) || void 0,
-        grain: c(11) === "ha",
-        moistureResistant: c(12) === "ha",
-        note: c(13) || void 0
-      });
-    } else if (type === "kolleksiya" && id && name && code) {
-      const c2 = collections[id] ??= {};
-      const list = code.split(",").map((x) => x.trim()).filter(Boolean);
-      if (name === "ranglar") c2.decors = list;
-      else if (name.startsWith("olcham:")) {
-        const [, model, key] = name.split(":");
-        if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
-      } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
-    } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
-      textures[id] = {
-        url: name,
-        widthMm: Number(thick) || 1e3,
-        heightMm: Number(color) || 1e3
-      };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
-      hardware.push({
-        id,
-        kind,
-        brandKey: usage,
-        brand: name || id,
-        model: code,
-        softClose: group === "ha",
-        visible: visible !== "yo'q",
-        note: c(13) || void 0,
-        // D-33: what the customer reads, and the photo
-        info: c(14) || void 0,
-        photoUrl: c(15) || void 0
-      });
-    }
-  }
-  return {
-    materials,
-    hardware,
-    textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
-  };
-}
-var GoogleSheetsCatalogStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, CATALOG_TAB, {
-      widths: [90, 150, 220, 160, 130, 90, 80, 120, 160, 90, 130, 90, 90, 220, 260, 220]
-    });
-  }
-  async load() {
-    return rowsToCatalog(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToCatalog(value), version };
-  }
-  async save(ext, expectVersion) {
-    await this.tab.write(catalogToRows(ext), expectVersion);
-  }
-};
 
 // src/lead/api.ts
 var MAX_ORDER_ITEMS = 5;
@@ -124872,15 +124195,21 @@ async function quote(req, deps2) {
     await deps2.catalog?.get();
     const { list: list2 } = await deps2.prices.get();
     const order = priceOrder(items, list2);
+    const staff2 = await office();
+    const sure = (it) => staff2 || it.problems.length === 0;
+    const allSure = order.items.every(sure);
     const quote3 = {
-      total: order.total,
-      alone: order.alone,
+      total: allSure ? order.total : null,
+      alone: allSure ? order.alone : null,
+      ...order.items.some((it) => it.problems.length > 0) ? { incomplete: true } : {},
       currency: order.currency,
       demo: order.demo,
       priceListVersion: order.priceListVersion,
-      items: order.items.map((i) => ({ total: i.total, alone: i.alone }))
+      items: order.items.map(
+        (i) => sure(i) ? { total: i.total, alone: i.alone } : { total: null, alone: null }
+      )
     };
-    if (await office())
+    if (staff2)
       quote3.boards = order.boards.map((b) => ({
         material: b.material,
         sheets: b.sheets,
@@ -124894,30 +124223,795 @@ async function quote(req, deps2) {
     return json(400, { error: { code: "invalid_request" } });
   await deps2.catalog?.get();
   const { list } = await deps2.prices.get();
-  const params = body.params;
-  const result = generate(template, params);
-  const catalog = catalogForTemplate(template);
-  const price = computePrice(
-    computeBom(template, params, result),
-    catalog,
-    list,
-    template.productType,
-    // D-48: the raskroy (used when the list bills boards by the whole sheet)
-    sheetCounts(result, list, catalog)
-  );
+  const { breakdown: price, problems } = priceOrder(
+    [{ template, params: body.params, quantity: 1 }],
+    list
+  ).items[0];
+  const staff = await office();
   const quote2 = {
-    total: price.total,
+    total: staff || problems.length === 0 ? price.total : null,
+    ...problems.length > 0 ? { incomplete: true } : {},
     currency: price.currency,
     demo: price.demo,
     priceListVersion: price.priceListVersion
   };
-  if (await office()) quote2.breakdown = price;
+  if (staff) {
+    quote2.breakdown = price;
+    if (problems.length > 0) quote2.problems = problems;
+  }
   return json(200, quote2);
+}
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
+  };
 }
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 function tashkentMinute(d) {
   return new Date(d.getTime() + 5 * 36e5).toISOString().slice(0, 16).replace("T", " ");
 }
+
+// server/sheets.ts
+import { createSign } from "node:crypto";
+
+// server/columns.ts
+var COLUMNS = [
+  { key: "id", header: "ID" },
+  { key: "createdAt", header: "Sana (Asia/Tashkent)" },
+  { key: "status", header: "Holat" },
+  { key: "firstName", header: "Ism" },
+  { key: "lastName", header: "Familiya" },
+  { key: "phone", header: "Telefon" },
+  // founder 2026-12-01: width × depth × height (the rows before that day: W×H×D)
+  { key: "sizeMm", header: "O'lcham E\xD7Ch\xD7B mm" },
+  { key: "corpus", header: "Korpus" },
+  { key: "door", header: "Eshik" },
+  { key: "sections", header: "Qismlar + ichki" },
+  { key: "doors", header: "Eshiklar" },
+  { key: "kiosk", header: "Filial/Kiosk" },
+  { key: "lang", header: "Til" },
+  { key: "telegram", header: "Telegram holati" },
+  { key: "managerNote", header: "Menejer izohi" },
+  { key: "paramsJson", header: "params JSON" },
+  { key: "schemaVersion", header: "schemaVersion" },
+  { key: "templateVersion", header: "templateVersion" },
+  { key: "engineVersion", header: "engineVersion" },
+  { key: "idempotencyKey", header: "idempotencyKey" },
+  { key: "telegramAttempts", header: "Telegram urinishlar" },
+  // D-8 (appended: existing sheets keep their columns)
+  { key: "product", header: "Mahsulot" },
+  { key: "templateId", header: "templateId" },
+  // D-25: several products in one order (appended: existing sheets keep their columns)
+  { key: "orderId", header: "Buyurtma" },
+  { key: "orderItem", header: "Buyurtmada" },
+  { key: "quantity", header: "Soni" },
+  // D-47: who changed the status on the manager page (appended: existing sheets keep theirs)
+  { key: "manager", header: "Menejer" },
+  // D-54: who the application is given to (an operator's login; appended)
+  { key: "assignee", header: "Mas'ul" },
+  // founder 2026-12-03: the price the customer saw, and the price list behind it (appended)
+  { key: "price", header: "Narx, so'm" },
+  { key: "priceList", header: "Narxlar" },
+  // ADR-026 update: the office's change of the product, and the application as sent (appended)
+  { key: "edited", header: "O'zgartirildi" },
+  { key: "original", header: "Asl ariza" }
+];
+var HEADERS = COLUMNS.map((c) => c.header);
+var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
+var TELEGRAM_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "telegram");
+function columnLetter(index) {
+  if (!Number.isInteger(index) || index < 0 || index > 701)
+    throw new Error(`column index out of range: ${index}`);
+  const last = String.fromCharCode(65 + index % 26);
+  return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
+}
+var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/sheetFormat.ts
+var HEADER_BG = "#191d24";
+function hex(h) {
+  const n3 = parseInt(h.replace("#", ""), 16);
+  return { red: (n3 >> 16 & 255) / 255, green: (n3 >> 8 & 255) / 255, blue: (n3 & 255) / 255 };
+}
+var TAB_FORMAT_VERSION = "1";
+var TAB_FORMAT_KEY = "dafna.tabFormat";
+var TAB_PROTECTION = "dafna: dastur yozadi (o'zgartirish /manager sahifasida)";
+function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
+  const all = { sheetId, startColumnIndex: 0, endColumnIndex: columnCount };
+  return [
+    ...existing.bandedRangeIds.map((bandedRangeId) => ({ deleteBanding: { bandedRangeId } })),
+    ...existing.protectedRangeIds.map((protectedRangeId) => ({
+      deleteProtectedRange: { protectedRangeId }
+    })),
+    ...existing.metadataIds.map((metadataId) => ({
+      deleteDeveloperMetadata: { dataFilter: { developerMetadataLookup: { metadataId } } }
+    })),
+    {
+      updateSheetProperties: {
+        properties: { sheetId, gridProperties: { frozenRowCount: 1 } },
+        fields: "gridProperties.frozenRowCount"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 0, endRowIndex: 1 },
+        cell: {
+          userEnteredFormat: {
+            backgroundColor: hex(HEADER_BG),
+            textFormat: { foregroundColor: hex("#ffffff"), bold: true, fontSize: 10 },
+            verticalAlignment: "MIDDLE",
+            wrapStrategy: "WRAP",
+            padding: { top: 6, bottom: 6, left: 6, right: 6 }
+          }
+        },
+        fields: "userEnteredFormat(backgroundColor,textFormat,verticalAlignment,wrapStrategy,padding)"
+      }
+    },
+    {
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "ROWS", startIndex: 0, endIndex: 1 },
+        properties: { pixelSize: 36 },
+        fields: "pixelSize"
+      }
+    },
+    {
+      repeatCell: {
+        range: { ...all, startRowIndex: 1 },
+        cell: { userEnteredFormat: { verticalAlignment: "MIDDLE", wrapStrategy: "CLIP" } },
+        fields: "userEnteredFormat(verticalAlignment,wrapStrategy)"
+      }
+    },
+    ...(look.widths ?? []).map((pixelSize, i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { pixelSize },
+        fields: "pixelSize"
+      }
+    })),
+    ...(look.hidden ?? []).map((i) => ({
+      updateDimensionProperties: {
+        range: { sheetId, dimension: "COLUMNS", startIndex: i, endIndex: i + 1 },
+        properties: { hiddenByUser: true },
+        fields: "hiddenByUser"
+      }
+    })),
+    {
+      addBanding: {
+        bandedRange: {
+          range: { ...all, startRowIndex: 1 },
+          rowProperties: { firstBandColor: hex("#ffffff"), secondBandColor: hex("#f6f7f9") }
+        }
+      }
+    },
+    {
+      addProtectedRange: {
+        protectedRange: { range: { sheetId }, description: TAB_PROTECTION, warningOnly: true }
+      }
+    },
+    {
+      createDeveloperMetadata: {
+        developerMetadata: {
+          metadataKey: TAB_FORMAT_KEY,
+          metadataValue: TAB_FORMAT_VERSION,
+          location: { sheetId },
+          visibility: "DOCUMENT"
+        }
+      }
+    }
+  ];
+}
+
+// server/sheets.ts
+var SCOPE = "https://www.googleapis.com/auth/spreadsheets";
+var TOKEN_URL = "https://oauth2.googleapis.com/token";
+var STUCK_PENDING_MS = 2 * 60 * 1e3;
+function parseServiceAccount(raw) {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    if (typeof v.client_email !== "string" || typeof v.private_key !== "string") return null;
+    return { client_email: v.client_email, private_key: v.private_key.replace(/\\n/g, "\n") };
+  } catch {
+    return null;
+  }
+}
+var b64url = (s) => Buffer.from(s).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+function serviceAccountJwt(sa, nowSec) {
+  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = b64url(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: SCOPE,
+      aud: TOKEN_URL,
+      iat: nowSec,
+      exp: nowSec + 3600
+    })
+  );
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${header}.${claims}`);
+  return `${header}.${claims}.${b64url(signer.sign(sa.private_key))}`;
+}
+
+// server/priceSheet.ts
+var PRICE_TAB = "Narxlar";
+var PRICE_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi",
+  "Narx (so'm)",
+  "Varaq uzunligi (mm) / hisob turi",
+  "Varaq eni (mm) / mahsulotlar",
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
+];
+var boardName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const decor = uz[m.decorName] ?? m.decorName;
+  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+};
+function priceListToRows(list, updatedAt) {
+  const rows = [PRICE_HEADER];
+  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
+  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
+  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
+  rows.push([
+    "chiqindi_foiz",
+    "",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
+    Math.round((list.wasteFactor - 1) * 100),
+    "",
+    "",
+    ""
+  ]);
+  rows.push([
+    "plita_hisobi",
+    "",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
+    list.boardBilling ?? "area",
+    "",
+    "",
+    ""
+  ]);
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
+  for (const [type, v] of Object.entries(list.assembly ?? {}))
+    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
+  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
+  for (const [id, v] of Object.entries(list.hardware))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
+    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
+  for (const sv of list.services ?? [])
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
+    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
+      ""
+    ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
+  }
+  return rows;
+}
+var num = (x) => {
+  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n3) ? n3 : NaN;
+};
+function rowsToPriceList(rows) {
+  let updatedAt = "";
+  const list = {
+    ...priceListDemo,
+    demo: false,
+    boardSheets: {},
+    assembly: {},
+    hardware: { ...priceListDemo.hardware },
+    services: [],
+    erpCodes: {},
+    erpKeys: {},
+    erpKindGroups: {}
+  };
+  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
+    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
+    const v = num(value);
+    const id = String(code ?? "");
+    switch (type) {
+      case "yangilangan":
+        updatedAt = String(value ?? "");
+        break;
+      case "foyda_foiz":
+        if (v >= 0) list.markupPct = v;
+        break;
+      case "ish_haqi_m2":
+        if (v >= 0) list.laborPerM2 = v;
+        break;
+      case "kromka_m":
+        if (v >= 0) list.edgePerM = v;
+        break;
+      case "chiqindi_foiz":
+        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
+        break;
+      case "plita_hisobi":
+        if (value === "area" || value === "sheets") list.boardBilling = value;
+        break;
+      case "yigish":
+        if (id && v >= 0) list.assembly[id] = v;
+        break;
+      case "list":
+        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
+          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
+        break;
+      case "furnitura":
+        if (id && v >= 0) list.hardware[id] = v;
+        break;
+      case "erp_tur": {
+        const g = String(value ?? "").trim();
+        if (id && (g === "material" || g === "hardware" || g === "other"))
+          list.erpKindGroups[id] = g;
+        break;
+      }
+      case "xizmat": {
+        const basis = BASES.find((b) => b === len);
+        if (id && v >= 0 && basis)
+          list.services.push({
+            id,
+            name: String(name ?? id),
+            basis,
+            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+            price: v
+          });
+        break;
+      }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
+            ...id === "xato" ? { failed: true } : {}
+          };
+        break;
+      }
+    }
+  }
+  if (!updatedAt) return null;
+  list.priceListVersion = `live-${updatedAt}`;
+  return { list, updatedAt };
+}
+var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
+var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var SheetTab = class {
+  constructor(config, title, look) {
+    this.config = config;
+    this.title = title;
+    this.look = look;
+    this.fetchImpl = config.fetch ?? fetch;
+    this.now = config.now ?? (() => /* @__PURE__ */ new Date());
+  }
+  config;
+  title;
+  look;
+  fetchImpl;
+  now;
+  token = null;
+  tabReady = false;
+  formatChecked = false;
+  async accessToken() {
+    const nowSec = Math.floor(this.now().getTime() / 1e3);
+    if (this.token && this.token.exp - 60 > nowSec) return this.token.value;
+    const res = await this.fetchImpl(TOKEN_URL2, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion: serviceAccountJwt(this.config.account, nowSec)
+      }),
+      signal: AbortSignal.timeout(8e3)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
+    this.token = { value: data.access_token, exp: nowSec + (data.expires_in ?? 3600) };
+    return data.access_token;
+  }
+  async api(path, init = {}) {
+    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        authorization: `Bearer ${await this.accessToken()}`,
+        "content-type": "application/json"
+      },
+      body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
+      signal: AbortSignal.timeout(8e3)
+    });
+    if (!res.ok)
+      throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
+    return await res.json();
+  }
+  /** creates the tab on the first use (reading a missing tab is a 400) */
+  async ensureTab() {
+    if (this.tabReady) return;
+    const meta = await this.api(
+      "?fields=sheets(properties(title))"
+    );
+    if (!meta.sheets?.some((s) => s.properties.title === this.title)) {
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: { requests: [{ addSheet: { properties: { title: this.title } } }] }
+      });
+    }
+    this.tabReady = true;
+  }
+  range(a1) {
+    return encodeURIComponent(`${this.title}!${a1}`);
+  }
+  async read(a1 = "A1:Z") {
+    await this.ensureTab();
+    const data = await this.api(`/values/${this.range(a1)}`);
+    return data.values ?? [];
+  }
+  /** ADR-030: the rows and their version (a save may name it to refuse a lost update) */
+  async readVersioned() {
+    const rows = await this.read();
+    return { value: rows, version: versionOf(rows) };
+  }
+  /**
+   * Rewrites the tab in ONE request: the new rows, padded with empty cells over whatever the
+   * tab held beyond them. It used to clear the tab first and then write: a failed or timed-out
+   * write left "Xodimlar" / "Narxlar" / "Katalog" empty. Now a failure leaves the old content.
+   * ADR-030: with `expectVersion`, the write is refused (TabConflict) when the tab no longer
+   * holds what the caller read (someone saved in between).
+   */
+  async write(rows, expectVersion) {
+    await this.ensureTab();
+    const old = await this.read();
+    checkVersion(this.title, versionOf(old), expectVersion);
+    const width = Math.max(1, ...rows.map((r) => r.length), ...old.map((r) => r.length));
+    const height = Math.max(rows.length, old.length);
+    const grid = Array.from({ length: height }, (_, i) => {
+      const row = rows[i] ?? [];
+      return Array.from({ length: width }, (_2, j) => row[j] ?? "");
+    });
+    await this.api(`/values/${this.range("A1")}?valueInputOption=RAW`, {
+      method: "PUT",
+      body: { values: grid }
+    });
+    await this.ensureFormat(rows[0]?.length ?? 1);
+  }
+  /**
+   * ADR-032: adds rows after the tab's last one (one request, no read), for an append-only log
+   * ("Statistika"). Never rewrites what is there.
+   */
+  async append(rows) {
+    await this.ensureTab();
+    await this.api(
+      `/values/${this.range("A1")}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      { method: "POST", body: { values: rows } }
+    );
+  }
+  /**
+   * D-46: the tab's look, once (developer metadata). Never fails a save: a formatting error is
+   * swallowed - the data is already written.
+   */
+  async ensureFormat(columnCount) {
+    if (!this.look || this.formatChecked) return;
+    try {
+      const meta = await this.api(
+        "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
+      );
+      const own = meta.sheets?.find((s) => s.properties.title === this.title);
+      if (!own) return;
+      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
+      if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
+        this.formatChecked = true;
+        return;
+      }
+      await this.api(":batchUpdate", {
+        method: "POST",
+        body: {
+          requests: tabFormatRequests(
+            own.properties.sheetId,
+            columnCount,
+            {
+              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
+              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
+              metadataIds: marks.map((m) => m.metadataId)
+            },
+            this.look
+          )
+        }
+      });
+      this.formatChecked = true;
+    } catch {
+    }
+  }
+};
+var GoogleSheetsPriceStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, PRICE_TAB, {
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
+    });
+  }
+  async load() {
+    return rowsToPriceList(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
+  }
+};
+
+// server/catalog.ts
+var CachedCatalog = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t2 = this.now();
+    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
+      this.cached = { ext: await this.store.load(), at: t2 };
+    }
+    applyCatalogExtension(this.cached.ext);
+    return this.cached.ext;
+  }
+  set(ext) {
+    this.cached = { ext, at: this.now() };
+    applyCatalogExtension(ext);
+  }
+};
+var USAGES = ["corpus", "door", "top"];
+var HEX = /^#[0-9a-f]{6}$/i;
+function textureUrlAllowed(url, allowDataUrls = false) {
+  if (allowDataUrls && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return true;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com");
+  } catch {
+    return false;
+  }
+}
+var CATALOG_TAB = "Katalog";
+var CATALOG_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi / brend",
+  "Dekor kodi / model",
+  "Material turi / furnitura turi",
+  "Qalinligi (mm)",
+  "Rang",
+  "Guruh / yumshoq yopiladi",
+  "Ishlatilishi / brend kaliti",
+  "Mijozga ko'rinadi",
+  "Ishlab chiqaruvchi",
+  "Tekstura yo'nalishi",
+  "Namlikka chidamli",
+  "Izoh",
+  // D-33: furnitura only
+  "Mijoz uchun ma'lumot",
+  "Rasm"
+];
+function catalogToRows(ext) {
+  return [
+    CATALOG_HEADER,
+    ...ext.materials.map((m) => [
+      "material",
+      m.id,
+      m.name,
+      m.code ?? "",
+      m.kind,
+      m.thicknessMm,
+      m.colorHex,
+      m.group,
+      m.usage.join(","),
+      m.visible ? "ha" : "yo'q",
+      m.brand ?? "",
+      m.grain ? "ha" : "yo'q",
+      m.moistureResistant ? "ha" : "yo'q",
+      m.note ?? ""
+    ]),
+    ...ext.hardware.map((h) => [
+      "furnitura",
+      h.id,
+      h.brand,
+      h.model,
+      h.kind,
+      "",
+      "",
+      h.softClose ? "ha" : "yo'q",
+      h.brandKey,
+      h.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      h.note ?? "",
+      h.info ?? "",
+      h.photoUrl ?? ""
+    ]),
+    ...Object.entries(ext.textures ?? {}).map(([id, t2]) => [
+      "tekstura",
+      id,
+      t2.url,
+      "",
+      "",
+      t2.widthMm,
+      t2.heightMm
+    ]),
+    // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
+    // "furnitura:<item>")
+    ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
+      ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...Object.entries(c.sizes ?? {}).flatMap(
+        ([model, keys]) => Object.entries(keys).map(([key, v]) => [
+          "kolleksiya",
+          family,
+          `olcham:${model}:${key}`,
+          v.join(",")
+        ])
+      ),
+      ...Object.entries(c.hardware ?? {}).map(([from, to]) => [
+        "kolleksiya",
+        family,
+        `furnitura:${from}`,
+        to
+      ])
+    ])
+  ];
+}
+function rowsToCatalog(rows) {
+  const materials = [];
+  const hardware = [];
+  const textures = {};
+  const collections = {};
+  const s = (v) => String(v ?? "").trim();
+  for (const r of rows.slice(1)) {
+    const c = (i) => s(r[i]);
+    const [type, id, name, code, kind, thick, color, group, usage, visible] = [
+      c(0),
+      c(1),
+      c(2),
+      c(3),
+      c(4),
+      c(5),
+      c(6),
+      c(7),
+      c(8),
+      c(9)
+    ];
+    if (type === "material" && id && (kind === "ldsp" || kind === "mdf")) {
+      materials.push({
+        id,
+        kind,
+        name: name || id,
+        code: code || void 0,
+        thicknessMm: Number(thick.replace(",", ".")) || 16,
+        colorHex: HEX.test(color) ? color : "#cccccc",
+        group: group === "wood" ? "wood" : "plain",
+        usage: USAGES.filter((u) => usage.split(",").includes(u)),
+        visible: visible !== "yo'q",
+        brand: c(10) || void 0,
+        grain: c(11) === "ha",
+        moistureResistant: c(12) === "ha",
+        note: c(13) || void 0
+      });
+    } else if (type === "kolleksiya" && id && name && code) {
+      const c2 = collections[id] ??= {};
+      const list = code.split(",").map((x) => x.trim()).filter(Boolean);
+      if (name === "ranglar") c2.decors = list;
+      else if (name.startsWith("olcham:")) {
+        const [, model, key] = name.split(":");
+        if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
+      } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
+      textures[id] = {
+        url: name,
+        widthMm: Number(thick) || 1e3,
+        heightMm: Number(color) || 1e3
+      };
+    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+      hardware.push({
+        id,
+        kind,
+        brandKey: usage,
+        brand: name || id,
+        model: code,
+        softClose: group === "ha",
+        visible: visible !== "yo'q",
+        note: c(13) || void 0,
+        // D-33: what the customer reads, and the photo
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0
+      });
+    }
+  }
+  return {
+    materials,
+    hardware,
+    textures,
+    ...Object.keys(collections).length > 0 ? { collections } : {}
+  };
+}
+var GoogleSheetsCatalogStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, CATALOG_TAB, {
+      widths: [90, 150, 220, 160, 130, 90, 80, 120, 160, 90, 130, 90, 90, 220, 260, 220]
+    });
+  }
+  async load() {
+    return rowsToCatalog(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToCatalog(value), version };
+  }
+  async save(ext, expectVersion) {
+    await this.tab.write(catalogToRows(ext), expectVersion);
+  }
+};
 
 // server/config.ts
 var MIN_SECRET_LENGTH = 32;

@@ -367,7 +367,7 @@ describe('ADR-026 update: the office changes the product as agreed on the phone'
         // sent before 2026-12-04: 35 cm deep and 180 cm high are no longer sold
         paramsJson: paramsOf(office, { width: 720, depth: 350, height: 1800, shelves: 4 }),
         sizeMm: '720 × 350 × 1800',
-        corpus: 'Kashemir',
+        corpus: 'Кашемир',
         price: 1_000_000,
         priceList: 'live-1',
         ...extra,

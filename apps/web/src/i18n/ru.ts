@@ -371,8 +371,6 @@ export const ru: Messages = {
   'hw.lift.title': 'Подъёмный механизм',
   'hw.lift.name': 'Электрокаркас, 2 опоры',
   'hw.lift.range': 'Высота {min}–{max} см',
-  'hw.lift.down': 'Сидя · {height} см',
-  'hw.lift.up': 'Стоя · {height} см',
   'hw.legend.lift': 'Мотор, винт и блок управления',
   'summary.lift': 'Высота регулируется',
   'hw.bazis.hinge': 'Петли дверей',
@@ -430,6 +428,8 @@ export const ru: Messages = {
   'price.markup': 'Прибыль',
   'price.assembly': 'Сборка',
   'price.missing': 'Нет цены',
+  // ADR-045: a part has no price yet
+  'price.ask': 'Цену сообщит менеджер',
   // D-8: office pedestal + desk
   'c.heightSit': 'работа сидя',
   'c.heightStand': 'работа стоя',

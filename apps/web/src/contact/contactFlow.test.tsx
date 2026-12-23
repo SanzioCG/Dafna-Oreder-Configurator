@@ -159,7 +159,7 @@ describe('D-5 contact screen', () => {
     expect(screen.getByText(uz['submitted.title'])).toBeTruthy();
     expect(screen.getByText(uz['submitted.text'])).toBeTruthy();
     expect(screen.getByTestId('submitted-summary').textContent).toBe(
-      '50 × 40 × 183 sm · Rang: Kashemir',
+      '50 × 40 × 183 sm · Rang: Кашемир',
     );
   });
 

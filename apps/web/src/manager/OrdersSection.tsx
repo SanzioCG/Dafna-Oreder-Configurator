@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Role } from '../auth/staffSession';
+import { useFresh } from './useFresh';
 import { Button } from '../ui/Button';
 import { money } from './model';
 import { useMoney } from './money';
@@ -92,7 +93,7 @@ function AssigneeOptions({ people, current }: { people: Person[]; current: strin
   );
 }
 
-/** the applications, loaded once per visit of a section ("Yangilash" loads them again) */
+/** the applications: loaded on opening a section, then kept fresh ("Yangilash" asks at once) */
 export function useOrders(fetchImpl?: typeof fetch) {
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [sheetUrl, setSheetUrl] = useState<string | null>(null);
@@ -114,8 +115,21 @@ export function useOrders(fetchImpl?: typeof fetch) {
     void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchImpl]);
-  const replace = (o: OrderRow) =>
+  // a colleague's change (status, note, who works on it) shows up by itself; a failed quiet
+  // check changes nothing, and one that started before my own change is dropped
+  const changes = useRef(0);
+  useFresh(orders !== null && !loading, () => {
+    const at = changes.current;
+    void listOrders(fetchImpl).then((r) => {
+      if (!r.ok || at !== changes.current) return;
+      setOrders(r.value.orders);
+      setPeople(r.value.people);
+    });
+  });
+  const replace = (o: OrderRow) => {
+    changes.current++;
     setOrders((list) => list?.map((x) => (x.ref === o.ref && x.id === o.id ? o : x)) ?? null);
+  };
   return { orders, sheetUrl, people, error, loading, reload, replace };
 }
 

@@ -1,4 +1,12 @@
-import { FAMILY_MODELS, currentTemplate, type Template } from '@dafna/engine';
+import {
+  FAMILY_MODELS,
+  allMaterials,
+  collectionDecors,
+  currentTemplate,
+  defaultParams,
+  type Params,
+  type Template,
+} from '@dafna/engine';
 import { translate, type Lang } from '../i18n/translate';
 
 /**
@@ -40,6 +48,24 @@ export const modelsOf = (product: ProductId): Template[] =>
 export function optionsOf(t: Template, key: string): number[] {
   const def = t.parameters.find((p) => p.key === key);
   return (def?.customerValues ?? def?.options ?? []).map(Number).sort((a, b) => a - b);
+}
+
+/**
+ * What a model opens with: its defaults, a size the manager took off the list ("Kolleksiyalar")
+ * moved to the nearest one on sale
+ */
+export function startParams(t: Template): Params {
+  const out = defaultParams(t);
+  // ADR-045: the model's own decor may be off the collection's list: the first one on sale
+  const decors = collectionDecors(t, allMaterials);
+  if (decors.length > 0 && !decors.includes(String(out.decor))) out.decor = decors[0]!;
+  for (const def of t.parameters) {
+    const v = Number(out[def.key]);
+    if (def.type !== 'int' || !def.customerValues?.length || def.customerValues.includes(v))
+      continue;
+    out[def.key] = def.customerValues.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+  }
+  return out;
 }
 
 /**
