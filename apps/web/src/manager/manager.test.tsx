@@ -1153,4 +1153,34 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
       'modest-combined': { width: [700, 800, 900, 1000] },
     });
   });
+
+  it('user 2026-12-23: a size typed without "+" is added by "Saqlash", or refused aloud', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    fireEvent.click(await screen.findByTestId('mgr-tab-collections'));
+    for (const id of ['TINARIO', 'TINARIO-sizes', 'TINARIO-sizes-tinario-desk-1'])
+      fireEvent.click(screen.getByTestId(`mgr-folder-${id}`));
+    const input = screen.getByTestId('mgr-col-size-input-tinario-desk-1-depth');
+    const save = () => {
+      fireEvent.blur(input);
+      fireEvent.click(screen.getByTestId('mgr-save'));
+    };
+    // out of the range: nothing is saved, the page says why
+    fireEvent.change(input, { target: { value: '70' } });
+    save();
+    expect(screen.getByText(/Saqlanmadi\. Chuqurlik 70: .*70 sm = 700 mm/)).toBeTruthy();
+    expect(api.calls.some((c) => c.method === 'PUT')).toBe(false);
+    fireEvent.change(input, { target: { value: '700' } });
+    save();
+    await waitFor(() => expect(api.calls.some((c) => c.method === 'PUT')).toBe(true));
+    const put = api.calls.find((c) => c.method === 'PUT')!.body as { catalog: CatalogExtension };
+    expect(put.catalog.collections!.TINARIO!.sizes).toEqual({
+      'tinario-desk-1': { depth: [680, 700] },
+    });
+  });
 });
