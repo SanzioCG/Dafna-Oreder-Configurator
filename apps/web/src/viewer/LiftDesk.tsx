@@ -328,7 +328,8 @@ function topGeometry(panel: Panel) {
   const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number, run = 0) => {
     position.push(x - L / 2, y, W / 2 - z);
     normal.push(nx, ny, -nz);
-    uv.push((x + nx * run) / L, (z + nz * run) / W);
+    // the grain runs up a decor photo and along the top
+    uv.push((z + nz * run) / W, (x + nx * run) / L);
   };
   rings.forEach((r, k) => {
     for (const p of outline(r.inset))
@@ -370,7 +371,7 @@ function topGeometry(panel: Panel) {
 }
 
 function Top({ panel, xray }: { panel: Panel; xray: boolean }) {
-  const solid = materialFor(panel.material, panel.lengthMm, panel.widthMm);
+  const solid = materialFor(panel.material, panel.widthMm, panel.lengthMm);
   const material = useMemo(() => {
     if (!xray) return solid;
     const m = solid.clone();

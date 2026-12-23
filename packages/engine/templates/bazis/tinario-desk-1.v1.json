@@ -12,13 +12,13 @@
       "min": 1100,
       "max": 1800,
       "step": 10,
-      "customerValues": [1200, 1370, 1500, 1600, 1800],
+      "customerValues": [1370],
       "unit": "mm",
       "labelKey": "param.width",
       "uiStep": "size",
       "customerVisible": true,
       "unconfirmed": true,
-      "note": "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1370 is the product's, the range and the other lengths wait for production"
+      "note": "ADR-042: the top's length. Only the standard size is offered (founder 2026-12-23); the office adds others on /manager (Kolleksiyalar) within this range"
     },
     {
       "key": "depth",
@@ -27,13 +27,13 @@
       "min": 680,
       "max": 800,
       "step": 10,
-      "customerValues": [680, 700, 800],
+      "customerValues": [680],
       "unit": "mm",
       "labelKey": "param.depth",
       "uiStep": "size",
       "customerVisible": true,
       "unconfirmed": true,
-      "note": "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the product's, the range and the other widths wait for production"
+      "note": "ADR-042: the top's width. Only the standard size is offered (founder 2026-12-23); the office adds others on /manager (Kolleksiyalar) within this range"
     },
     {
       "key": "height",
@@ -52,15 +52,20 @@
     {
       "key": "decor",
       "type": "enum",
-      "default": "ldsp_oak_wotan_16",
-      "options": ["ldsp_oak_wotan_16", "egger_h3860_st9_16", "egger_h3710_st12_16"],
+      "default": "kronospan_k004_16",
+      "options": [
+        "kronospan_k001_16",
+        "kronospan_k002_16",
+        "kronospan_k004_16",
+        "kronospan_k015_16"
+      ],
       "labelKey": "param.decor",
       "uiStep": "color",
       "customerVisible": true,
-      "unconfirmed": true,
+      "unconfirmed": false,
       "control": "swatch",
       "materialKinds": ["ldsp"],
-      "note": "ADR-042: the catalogue's nearest to the three swatches of the product picture (golden, light, dark wood)"
+      "note": "ADR-042: the founder's four decors from 1C (2026-12-23)"
     },
     {
       "key": "frameColor",
@@ -105,24 +110,24 @@
             "lengthMm": 1370,
             "widthMm": 680,
             "thicknessMm": 16,
-            "material": "ldsp_oak_wotan_16",
+            "material": "kronospan_k004_16",
             "position": [685, 742, 340],
             "rotation": [0, 0, 0],
             "edges": {
               "front": {
-                "bandId": "pvc_oak_wotan_1_19",
+                "bandId": "pvc_kronospan_k004_1_19",
                 "thicknessMm": 1
               },
               "back": {
-                "bandId": "pvc_oak_wotan_1_19",
+                "bandId": "pvc_kronospan_k004_1_19",
                 "thicknessMm": 1
               },
               "left": {
-                "bandId": "pvc_oak_wotan_1_19",
+                "bandId": "pvc_kronospan_k004_1_19",
                 "thicknessMm": 1
               },
               "right": {
-                "bandId": "pvc_oak_wotan_1_19",
+                "bandId": "pvc_kronospan_k004_1_19",
                 "thicknessMm": 1
               }
             },

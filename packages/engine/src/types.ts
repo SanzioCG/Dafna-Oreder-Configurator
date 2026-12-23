@@ -198,6 +198,8 @@ export interface Material {
   group?: 'plain' | 'wood';
   /** null until real decor textures exist */
   textureUrl: string | null;
+  /** ADR-042: the real size textureUrl shows (it repeats without a seam); the grain runs up it */
+  textureSizeMm?: { widthMm: number; heightMm: number };
   /** false = staff-only (e.g. back panel HDF, legacy 18 mm board) */
   customerVisible: boolean;
   unconfirmed: boolean;

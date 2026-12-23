@@ -46,6 +46,22 @@ by the founder's choice, was not added.
 - The office can change the frame's colour on `/manager` (`EDITABLE_PARAMS`). The frame's colour
   uses the existing second-colour column; no sheet column is added.
 
+## Update (2026-12-23): only the 16 mm desk is offered
+
+After seeing the three desks the founder asked for the 16 mm one alone for now, in four decors from 1C.
+
+- `tinario-desk-2` and `-3` stay built and registered but are not on the site (`NOT_OFFERED` in
+  `state/models.ts`). Taking an id out of that list offers the desk.
+- **Size:** the standard 1370 × 680 only. The office adds sizes on `/manager` (Kolleksiyalar) within
+  1100–1800 × 680–800, with no code change.
+- **Decors:** Дуб белый, Дуб серый, Дуб табачный, Морское дерево винтаж = 1C articles `K001 PW`,
+  `K002 PW`, `K004 PW`, `K015 PW` (Kronospan), found on eman.uz, which shows the 1C articles.
+- **Textures** ship with the site (`public/textures`): the manufacturer's own decor images, cut to one
+  repeat so they tile without a seam. `Material.textureSizeMm` holds the real size; a photo uploaded
+  on `/manager` still wins. Kronospan's page states no real size: the repeat is taken as 1400 mm.
+- Prices come from 1C once the office links the articles on `/manager`. One article covers sheets of two
+  sizes (5.796 and 4.575 m²) and an MDF board, so the right item has to be picked there.
+
 ## Unconfirmed (production to answer)
 
 - Which lengths and widths of the top are made, and the lengths the frame's rails reach.

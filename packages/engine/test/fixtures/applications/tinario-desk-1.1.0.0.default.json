@@ -5,7 +5,7 @@
     "width": 1370,
     "depth": 680,
     "height": 750,
-    "decor": "ldsp_oak_wotan_16",
+    "decor": "kronospan_k004_16",
     "frameColor": "metal_black"
   },
   "expected": {
@@ -17,21 +17,26 @@
       "width": 1370,
       "depth": 680,
       "height": 750,
-      "decor": "ldsp_oak_wotan_16",
+      "decor": "kronospan_k004_16",
       "frameColor": "metal_black"
     },
     "materials": {
       "corpus": {
-        "id": "ldsp_oak_wotan_16",
+        "id": "kronospan_k004_16",
         "kind": "ldsp",
-        "decorName": "decor.oakWotan",
+        "decorName": "decor.tobaccoCraftOak",
+        "code": "KRONOSPAN K004 PW",
         "thicknessMm": 16,
-        "colorHex": "#b7874f",
+        "colorHex": "#9b775e",
         "group": "wood",
-        "textureUrl": null,
+        "textureUrl": "/textures/k004.jpg",
+        "textureSizeMm": {
+          "widthMm": 923,
+          "heightMm": 1400
+        },
         "customerVisible": true,
-        "unconfirmed": true,
-        "note": "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+        "unconfirmed": false,
+        "note": "ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article \"K004 PW\". Picture: the manufacturer's decor image (kronospan.com, Tobacco Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm)."
       },
       "doors": null,
       "back": null
@@ -56,24 +61,24 @@
         "lengthMm": 1370,
         "widthMm": 680,
         "thicknessMm": 16,
-        "material": "ldsp_oak_wotan_16",
+        "material": "kronospan_k004_16",
         "position": [685, 742, 340],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
-            "bandId": "pvc_oak_wotan_1_19",
+            "bandId": "pvc_kronospan_k004_1_19",
             "thicknessMm": 1
           },
           "back": {
-            "bandId": "pvc_oak_wotan_1_19",
+            "bandId": "pvc_kronospan_k004_1_19",
             "thicknessMm": 1
           },
           "left": {
-            "bandId": "pvc_oak_wotan_1_19",
+            "bandId": "pvc_kronospan_k004_1_19",
             "thicknessMm": 1
           },
           "right": {
-            "bandId": "pvc_oak_wotan_1_19",
+            "bandId": "pvc_kronospan_k004_1_19",
             "thicknessMm": 1
           }
         },

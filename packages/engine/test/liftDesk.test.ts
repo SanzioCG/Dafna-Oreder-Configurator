@@ -13,8 +13,10 @@ import {
   EMPTY_EXTENSION,
   FAMILY_BOARDS,
   generate,
+  getMaterial,
   materialsV1_4,
   priceListDemo,
+  textureFor,
   type Params,
   validate,
 } from '../src/index.js';
@@ -100,7 +102,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     expect(codes.some((i) => i.severity === 'error')).toBe(true);
   });
 
-  it('catalog 1.5.0 = every 1.4.0 entry unchanged + the grey frame and the 19 mm tops', () => {
+  it('catalog 1.5.0 = every 1.4.0 entry unchanged + the grey frame and the desk tops', () => {
     expect(catalogForTemplate(T).catalogVersion).toBe('1.5.0');
     const n = materialsV1_4.materials.length;
     expect(allMaterials.materials.slice(0, n)).toEqual(materialsV1_4.materials);
@@ -110,6 +112,10 @@ describe('ADR-042: the electric height-adjustable desk', () => {
       'top_maple_champagne_19',
       'top_walnut_carini_19',
       'top_stone_grey_19',
+      'kronospan_k001_16',
+      'kronospan_k002_16',
+      'kronospan_k004_16',
+      'kronospan_k015_16',
     ]);
   });
 
@@ -222,5 +228,32 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     } finally {
       applyCatalogExtension(EMPTY_EXTENSION);
     }
+  });
+
+  it("TINARIO 1 is offered in its standard size and the founder's four 1C decors, each with its photo", () => {
+    const values = (key: string) => RECT.parameters.find((p) => p.key === key)!.customerValues;
+    expect([values('width'), values('depth')]).toEqual([[1370], [680]]);
+    const decors = collectionDecors(RECT, allMaterials);
+    expect(decors.map((id) => getMaterial(allMaterials, id)!.code)).toEqual([
+      'KRONOSPAN K001 PW',
+      'KRONOSPAN K002 PW',
+      'KRONOSPAN K004 PW',
+      'KRONOSPAN K015 PW',
+    ]);
+    for (const id of decors) expect(textureFor(id)?.url).toMatch(/^\/textures\/k\d{3}\.jpg$/);
+    // the office adds a size on /manager; the construction takes it already
+    try {
+      applyCatalogExtension({
+        ...EMPTY_EXTENSION,
+        textures: { [decors[0]!]: { url: '/x.jpg', widthMm: 1, heightMm: 1 } },
+        collections: { TINARIO: { sizes: { 'tinario-desk-1': { width: [1370, 1600] } } } },
+      });
+      expect(values('width')).toEqual([1370, 1600]);
+      expect(textureFor(decors[0]!)?.url).toBe('/x.jpg');
+    } finally {
+      applyCatalogExtension(EMPTY_EXTENSION);
+    }
+    const r = generate(RECT, { ...defaultParams(RECT), width: 1600, depth: 800 });
+    expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
   });
 });

@@ -173,7 +173,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     render(<App />);
     pickProduct('desk');
     fireEvent.click(screen.getByTestId('collection-TINARIO'));
-    pickModel('Balandligi sozlanadigan stol TINARIO 2 (yumaloq burchakli)');
+    pickModel("Balandligi sozlanadigan stol TINARIO 1 (to'rtburchak)");
     expect(roles()).toEqual(['frame', 'worktop']);
     expect(pills()).toEqual([
       uz['step.size'],
@@ -187,11 +187,13 @@ describe('ADR-042: the electric height-adjustable desk', () => {
         e.getAttribute('data-param'),
       ),
     ).toEqual(['width', 'depth']);
-    fireEvent.click(
-      document.querySelector('[data-param="width"] [data-value="1600"]') as HTMLElement,
-    );
-    expect(stub().dataset.width).toBe('1600');
-    expect(screen.getByTestId('summary').textContent).toBe('160 × 68 sm');
+    // the standard size only, until the office adds others on /manager
+    expect(
+      [...document.querySelectorAll('[data-step="size"] [data-value]')].map((e) =>
+        e.getAttribute('data-value'),
+      ),
+    ).toEqual(['1370', '680']);
+    expect(screen.getByTestId('summary').textContent).toBe('137 × 68 sm');
     step(uz['step.color']);
     const frame = document.querySelector('[data-param="frameColor"]')!;
     expect(
@@ -207,7 +209,7 @@ describe('ADR-042: the electric height-adjustable desk', () => {
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const review = screen.getByTestId('review-panel').textContent!;
     expect(review).toContain('70–120 sm');
-    expect(review).toContain('160 × 68 sm');
+    expect(review).toContain('137 × 68 sm');
     expect(review).not.toContain('× 75');
     expect(review).toContain(uz['decor.metalGrey']);
     expect(review).toContain(uz['hw.lift.name']);

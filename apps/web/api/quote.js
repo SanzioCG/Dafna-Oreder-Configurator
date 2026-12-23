@@ -61339,6 +61339,74 @@ var materials_v1_5_default = {
       customerVisible: true,
       unconfirmed: true,
       note: "ADR-042 (2026-12-23): the TINARIO 2 top, 19 mm as in 1V_stol_1380_680_5_L.MPR. Colour averaged from the founder's photo of the grey stone top; the decor's name and code wait for production."
+    },
+    {
+      id: "kronospan_k001_16",
+      kind: "ldsp",
+      decorName: "decor.whiteCraftOak",
+      code: "KRONOSPAN K001 PW",
+      thicknessMm: 16,
+      colorHex: "#e2dfd6",
+      group: "wood",
+      textureUrl: "/textures/k001.jpg",
+      textureSizeMm: {
+        widthMm: 923,
+        heightMm: 1400
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K001 PW". Picture: the manufacturer's decor image (kronospan.com, White Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    },
+    {
+      id: "kronospan_k002_16",
+      kind: "ldsp",
+      decorName: "decor.greyCraftOak",
+      code: "KRONOSPAN K002 PW",
+      thicknessMm: 16,
+      colorHex: "#ae9e87",
+      group: "wood",
+      textureUrl: "/textures/k002.jpg",
+      textureSizeMm: {
+        widthMm: 923,
+        heightMm: 1400
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K002 PW". Picture: the manufacturer's decor image (kronospan.com, Grey Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    },
+    {
+      id: "kronospan_k004_16",
+      kind: "ldsp",
+      decorName: "decor.tobaccoCraftOak",
+      code: "KRONOSPAN K004 PW",
+      thicknessMm: 16,
+      colorHex: "#9b775e",
+      group: "wood",
+      textureUrl: "/textures/k004.jpg",
+      textureSizeMm: {
+        widthMm: 923,
+        heightMm: 1400
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K004 PW". Picture: the manufacturer's decor image (kronospan.com, Tobacco Craft Oak), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
+    },
+    {
+      id: "kronospan_k015_16",
+      kind: "ldsp",
+      decorName: "decor.vintageMarineWood",
+      code: "KRONOSPAN K015 PW",
+      thicknessMm: 16,
+      colorHex: "#6b4d3d",
+      group: "wood",
+      textureUrl: "/textures/k015.jpg",
+      textureSizeMm: {
+        widthMm: 769,
+        heightMm: 1384
+      },
+      customerVisible: true,
+      unconfirmed: false,
+      note: `ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article "K015 PW". Picture: the manufacturer's decor image (kronospan.com, Vintage Marine Wood), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm).`
     }
   ]
 };
@@ -90859,13 +90927,13 @@ var tinario_desk_1_v1_default = {
       min: 1100,
       max: 1800,
       step: 10,
-      customerValues: [1200, 1370, 1500, 1600, 1800],
+      customerValues: [1370],
       unit: "mm",
       labelKey: "param.width",
       uiStep: "size",
       customerVisible: true,
       unconfirmed: true,
-      note: "ADR-042: the top's length, the customer's choice (founder 2026-12-23); 1370 is the product's, the range and the other lengths wait for production"
+      note: "ADR-042: the top's length. Only the standard size is offered (founder 2026-12-23); the office adds others on /manager (Kolleksiyalar) within this range"
     },
     {
       key: "depth",
@@ -90874,13 +90942,13 @@ var tinario_desk_1_v1_default = {
       min: 680,
       max: 800,
       step: 10,
-      customerValues: [680, 700, 800],
+      customerValues: [680],
       unit: "mm",
       labelKey: "param.depth",
       uiStep: "size",
       customerVisible: true,
       unconfirmed: true,
-      note: "ADR-042: the top's width, the customer's choice (founder 2026-12-23); 680 is the product's, the range and the other widths wait for production"
+      note: "ADR-042: the top's width. Only the standard size is offered (founder 2026-12-23); the office adds others on /manager (Kolleksiyalar) within this range"
     },
     {
       key: "height",
@@ -90899,15 +90967,20 @@ var tinario_desk_1_v1_default = {
     {
       key: "decor",
       type: "enum",
-      default: "ldsp_oak_wotan_16",
-      options: ["ldsp_oak_wotan_16", "egger_h3860_st9_16", "egger_h3710_st12_16"],
+      default: "kronospan_k004_16",
+      options: [
+        "kronospan_k001_16",
+        "kronospan_k002_16",
+        "kronospan_k004_16",
+        "kronospan_k015_16"
+      ],
       labelKey: "param.decor",
       uiStep: "color",
       customerVisible: true,
-      unconfirmed: true,
+      unconfirmed: false,
       control: "swatch",
       materialKinds: ["ldsp"],
-      note: "ADR-042: the catalogue's nearest to the three swatches of the product picture (golden, light, dark wood)"
+      note: "ADR-042: the founder's four decors from 1C (2026-12-23)"
     },
     {
       key: "frameColor",
@@ -90952,24 +91025,24 @@ var tinario_desk_1_v1_default = {
             lengthMm: 1370,
             widthMm: 680,
             thicknessMm: 16,
-            material: "ldsp_oak_wotan_16",
+            material: "kronospan_k004_16",
             position: [685, 742, 340],
             rotation: [0, 0, 0],
             edges: {
               front: {
-                bandId: "pvc_oak_wotan_1_19",
+                bandId: "pvc_kronospan_k004_1_19",
                 thicknessMm: 1
               },
               back: {
-                bandId: "pvc_oak_wotan_1_19",
+                bandId: "pvc_kronospan_k004_1_19",
                 thicknessMm: 1
               },
               left: {
-                bandId: "pvc_oak_wotan_1_19",
+                bandId: "pvc_kronospan_k004_1_19",
                 thicknessMm: 1
               },
               right: {
-                bandId: "pvc_oak_wotan_1_19",
+                bandId: "pvc_kronospan_k004_1_19",
                 thicknessMm: 1
               }
             },
@@ -123712,7 +123785,11 @@ var uz = {
   "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
   "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
-  "decor.metalGrey": "\u041C\u0435\u0442\u0430\u043B\u043B \u0441\u0435\u0440\u044B\u0439"
+  "decor.metalGrey": "\u041C\u0435\u0442\u0430\u043B\u043B \u0441\u0435\u0440\u044B\u0439",
+  "decor.whiteCraftOak": "\u0414\u0443\u0431 \u0431\u0435\u043B\u044B\u0439",
+  "decor.greyCraftOak": "\u0414\u0443\u0431 \u0441\u0435\u0440\u044B\u0439",
+  "decor.tobaccoCraftOak": "\u0414\u0443\u0431 \u0442\u0430\u0431\u0430\u0447\u043D\u044B\u0439",
+  "decor.vintageMarineWood": "\u041C\u043E\u0440\u0441\u043A\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E \u0432\u0438\u043D\u0442\u0430\u0436"
 };
 
 // server/pdfKit.ts

@@ -5,7 +5,7 @@
     "width": 1600,
     "depth": 800,
     "height": 1100,
-    "decor": "egger_h3710_st12_16",
+    "decor": "kronospan_k015_16",
     "frameColor": "metal_grey"
   },
   "expected": {
@@ -17,22 +17,26 @@
       "width": 1600,
       "depth": 800,
       "height": 1100,
-      "decor": "egger_h3710_st12_16",
+      "decor": "kronospan_k015_16",
       "frameColor": "metal_grey"
     },
     "materials": {
       "corpus": {
-        "id": "egger_h3710_st12_16",
+        "id": "kronospan_k015_16",
         "kind": "ldsp",
-        "decorName": "decor.walnutCarini",
-        "code": "EGGER H3710 ST12",
+        "decorName": "decor.vintageMarineWood",
+        "code": "KRONOSPAN K015 PW",
         "thicknessMm": 16,
-        "colorHex": "#7a5b44",
+        "colorHex": "#6b4d3d",
         "group": "wood",
-        "textureUrl": null,
+        "textureUrl": "/textures/k015.jpg",
+        "textureSizeMm": {
+          "widthMm": 769,
+          "heightMm": 1384
+        },
         "customerVisible": true,
-        "unconfirmed": true,
-        "note": "Dafna price-list decor (2026-11). Colour sampled from the catalog swatch; no texture yet."
+        "unconfirmed": false,
+        "note": "ADR-042: the founder's choice for the TINARIO 1 top (2026-12-23); 1C article \"K015 PW\". Picture: the manufacturer's decor image (kronospan.com, Vintage Marine Wood), cut to one repeat; its real size is an estimate (the repeat taken as 1400 mm)."
       },
       "doors": null,
       "back": null
@@ -57,24 +61,24 @@
         "lengthMm": 1600,
         "widthMm": 800,
         "thicknessMm": 16,
-        "material": "egger_h3710_st12_16",
+        "material": "kronospan_k015_16",
         "position": [800, 1092, 400],
         "rotation": [0, 0, 0],
         "edges": {
           "front": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_kronospan_k015_16_1_19",
             "thicknessMm": 1
           },
           "back": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_kronospan_k015_16_1_19",
             "thicknessMm": 1
           },
           "left": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_kronospan_k015_16_1_19",
             "thicknessMm": 1
           },
           "right": {
-            "bandId": "pvc_egger_h3710_st12_16_1_19",
+            "bandId": "pvc_kronospan_k015_16_1_19",
             "thicknessMm": 1
           }
         },

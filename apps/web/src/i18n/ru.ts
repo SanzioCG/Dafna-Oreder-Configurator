@@ -588,4 +588,8 @@ export const ru: Messages = {
   'decor.metalBlack': 'Металл чёрный',
   'decor.metalWhite': 'Металл белый',
   'decor.metalGrey': 'Металл серый',
+  'decor.whiteCraftOak': 'Дуб белый',
+  'decor.greyCraftOak': 'Дуб серый',
+  'decor.tobaccoCraftOak': 'Дуб табачный',
+  'decor.vintageMarineWood': 'Морское дерево винтаж',
 };

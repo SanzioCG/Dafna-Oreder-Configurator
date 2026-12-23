@@ -142,14 +142,16 @@ describe("ADR-025: family models from Dafna's Bazis files", () => {
     // founder 2026-12-01: and the decors the 2.0.0 models are offered in
     expect([...FAMILY_BOARDS].sort()).toEqual([
       'egger_h3710_st12_16',
-      // ADR-042: the electric desks' tops, 16 and (last) 19 mm
-      'egger_h3860_st9_16',
       'egger_u963_st9_16',
       'hdf_white_3',
+      // ADR-042: the electric desks' tops, 16 and (last) 19 mm
+      'kronospan_k001_16',
+      'kronospan_k002_16',
+      'kronospan_k004_16',
+      'kronospan_k015_16',
       'ldsp_kashemir_01901_16',
       'ldsp_kashemir_5981_16',
       'ldsp_oak_sonoma_16',
-      'ldsp_oak_wotan_16',
       // CYBER (2026-12-21): its smoky green fronts and white body
       'ldsp_smoky_green_c521_16',
       'ldsp_white_16',

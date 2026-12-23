@@ -265,9 +265,15 @@ export function catalogExtension(): CatalogExtension {
   return current;
 }
 
-/** D-21: the decor photo of a material, if the manager uploaded one. */
+/** D-21: the decor photo of a material: the manager's upload, else the catalogue's own (ADR-042) */
 export function textureFor(id: string): MaterialTexture | undefined {
-  return current.textures?.[id];
+  const own = getMaterial(allMaterials, id);
+  return (
+    current.textures?.[id] ??
+    (own?.textureUrl && own.textureSizeMm
+      ? { url: own.textureUrl, ...own.textureSizeMm }
+      : undefined)
+  );
 }
 
 /** D-20: getMaterial() fallback for materials added on the admin page. */
