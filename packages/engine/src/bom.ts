@@ -123,6 +123,18 @@ export interface PriceList {
   erpSync?: ErpSync;
 }
 
+/** ADR-045: a 1C price that waits for the manager: ours stays until it is accepted */
+export interface HeldPrice {
+  /** board / hardware id, or the edge band's key */
+  id: string;
+  /** our price (a board: one sheet), 0 = none yet */
+  from: number;
+  /** the 1C price in the same unit */
+  to: number;
+  /** a board: the sheet size the new price is for */
+  sheet?: { lengthMm: number; widthMm: number };
+}
+
 /** What the daily 1C refresh did: when (Tashkent time) and per item id what it found. */
 export interface ErpSync {
   at: string;
@@ -132,6 +144,8 @@ export interface ErpSync {
   notFound: string[];
   noPrice: string[];
   currency: string[];
+  /** ADR-045: prices too far from ours to be taken by themselves; the manager accepts them */
+  held?: HeldPrice[];
   /** 1C did not answer: nothing changed */
   failed?: boolean;
 }
@@ -310,7 +324,16 @@ export interface PriceResult {
   total: number;
   /** BOM refs without a price in the list (counted as 0; the UI shows them) */
   missing: string[];
+  /**
+   * ADR-045: refs of a saved (not demo) list the total is not to be trusted for: `missing`, and
+   * the boards nobody priced, for which the demo price of their kind was taken
+   */
+  unpriced: string[];
 }
+
+/** a board has its own price (a sheet price or a per-m² price), not the demo one of its kind */
+export const hasOwnBoardPrice = (id: string, list: PriceList): boolean =>
+  (list.boardSheets?.[id]?.price ?? 0) > 0 || list.boardPerM2ById[id] !== undefined;
 
 export function boardPrice(
   id: string,
@@ -430,5 +453,13 @@ export function computePrice(
     markup,
     total,
     missing,
+    unpriced: list.demo
+      ? []
+      : bom
+          .filter(
+            (l) =>
+              missing.includes(l.ref) || (l.kind === 'board' && !hasOwnBoardPrice(l.ref, list)),
+          )
+          .map((l) => l.ref),
   };
 }

@@ -26,6 +26,12 @@ export interface OrderItemPrice {
   alone: number;
   /** one piece, with its share of the order's sheets */
   breakdown: PriceResult;
+  /**
+   * ADR-045: why the total must not be shown to a customer (none = it is right): boards and
+   * hardware without a price, parts larger than their sheet (they are in no sheet, so in no
+   * price), 'configuration' = the params do not build a product
+   */
+  problems: string[];
 }
 
 export interface OrderPrice {
@@ -60,7 +66,12 @@ export function priceOrder(items: OrderItemInput[], list: PriceList = priceListD
     const price = (counts: Record<string, number>) =>
       computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]!);
-    return { total: breakdown.total, alone: price(sheets.alone[i]!).total, breakdown };
+    const problems = [
+      ...(m.result.dimensions ? [] : ['configuration']),
+      ...breakdown.unpriced,
+      ...sheets.tooLarge[i]!,
+    ];
+    return { total: breakdown.total, alone: price(sheets.alone[i]!).total, breakdown, problems };
   });
   const sum = (k: 'total' | 'alone') => priced.reduce((s, p, i) => s + p[k] * made[i]!.quantity, 0);
   return {
