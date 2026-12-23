@@ -3,7 +3,7 @@ import { Edges } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { MeshBasicMaterial, MeshStandardMaterial, type Group, type Mesh } from 'three';
-import { bandedBoardGeometry, boardGeometry } from './boardUv';
+import { bandedBoardGeometry, boardGeometry, type BoardSide } from './boardUv';
 import { OUTLINE_OPACITY, banded, boardMaterials, edgeColorFor, textureSizeFor } from './materials';
 import { DOOR_OPEN_DEG, openAngles } from './doorSwing';
 import { isLiftDesk } from './liftMotion';
@@ -30,18 +30,18 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
   const [rx, ry, rz] = panel.rotation;
   const tex = textureSizeFor(panel.material);
   // ADR-040: the decor photo at true size on every face, grain-aligned, own offset per board
-  const sides = {
-    right: banded(panel.edges.right),
-    left: banded(panel.edges.left),
-    front: banded(panel.edges.front),
-    back: banded(panel.edges.back),
-  };
-  const bandKey = `${+sides.right}${+sides.left}${+sides.front}${+sides.back}`;
+  // the band thickness per banded side (a band without its thickness: 1 mm, the usual one)
+  const bands: Partial<Record<BoardSide, number>> = {};
+  for (const side of ['right', 'left', 'front', 'back'] as const) {
+    const e = panel.edges[side];
+    if (banded(e)) bands[side] = e?.thicknessMm || 1;
+  }
+  const bandKey = JSON.stringify(bands);
   // ADR-040: the decor photo at true size on every face, grain-aligned, own offset per board.
   // ADR-043 update: banded edges drawn as their own strip with a joint, as on the TINARIO top
   const geometry = useMemo(
     () =>
-      bandKey === '0000'
+      bandKey === '{}'
         ? boardGeometry(
             panel.lengthMm,
             panel.thicknessMm,
@@ -59,7 +59,7 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
             tex,
             panel.id,
             panel.role,
-            sides,
+            bands,
           ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -84,13 +84,16 @@ function Board({ panel, position }: { panel: Panel; position: [number, number, n
       castShadow
       receiveShadow
     >
-      {/* ADR-043: a faint outline; the band and the light now draw the board's edges */}
-      <Edges
-        color={edgeColorFor(panel.material)}
-        threshold={15}
-        transparent
-        opacity={OUTLINE_OPACITY}
-      />
+      {/* ADR-043: a faint outline on raw boards only; a band draws its own edges (as on the
+          TINARIO top, which has none) */}
+      {bandKey === '{}' && (
+        <Edges
+          color={edgeColorFor(panel.material)}
+          threshold={15}
+          transparent
+          opacity={OUTLINE_OPACITY}
+        />
+      )}
     </mesh>
   );
 }
