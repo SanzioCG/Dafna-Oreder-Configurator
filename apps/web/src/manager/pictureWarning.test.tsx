@@ -67,3 +67,38 @@ describe('D-53 eman.uz pictures', () => {
     );
   });
 });
+
+/** founder 2026-12-24: "tekstura bor joyda rang kerak emas" */
+describe('the colour of a board with a decor photo', () => {
+  const board = {
+    id: 'x_m1',
+    kind: 'ldsp' as const,
+    name: 'Test 16mm',
+    thicknessMm: 16,
+    colorHex: '#c8b49a',
+    group: 'plain' as const,
+    usage: ['corpus' as const],
+    visible: true,
+  };
+  const open = (textures: Record<string, { url: string; widthMm: number; heightMm: number }>) => {
+    render(
+      <MaterialsSection
+        list={priceListDemo}
+        edit={() => {}}
+        draft={{ ...EMPTY_EXTENSION, materials: [board], textures }}
+        setDraft={() => {}}
+        uploadTexture={() => Promise.resolve({ ok: false as const, code: 'network' })}
+        onFromErp={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('mgr-material-row-x_m1'));
+  };
+
+  it('is asked for only without a photo', () => {
+    open({});
+    expect(screen.queryByTestId('mgr-material-hex')).not.toBeNull();
+    cleanup();
+    open({ x_m1: { url: 'https://blob.example/a.jpg', widthMm: 400, heightMm: 565 } });
+    expect(screen.queryByTestId('mgr-material-hex')).toBeNull();
+  });
+});

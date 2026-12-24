@@ -511,14 +511,17 @@ function MaterialCard({
                 ))}
             </select>
           </Field>
-          <Field label="Rangi">
+          {/* founder 2026-12-24: a board with a decor photo needs no colour (the photo is shown) */}
+          <Field label={texture ? 'Dekor' : 'Rangi'}>
             <span className="mgr-color">
-              <ColorField
-                value={row.colorHex}
-                disabled={!draft}
-                onChange={(hex) => setDraft({ colorHex: hex })}
-                testId="mgr-material-hex"
-              />
+              {!texture && (
+                <ColorField
+                  value={row.colorHex}
+                  disabled={!draft}
+                  onChange={(hex) => setDraft({ colorHex: hex })}
+                  testId="mgr-material-hex"
+                />
+              )}
               <select
                 value={draft ? draft.group : row.grain ? 'wood' : 'plain'}
                 disabled={!draft}
@@ -655,7 +658,7 @@ function MaterialCard({
             putTexture={putTexture}
             uploadTexture={uploadTexture}
             erp={erp}
-            colorHex={row.colorHex}
+            colorHex={row.builtIn ? row.colorHex : undefined}
           />
         )}
         {onDrop && (
@@ -691,7 +694,8 @@ function TextureBlock({
   uploadTexture: UploadTexture;
   /** D-53: the board's 1C article - its eman.uz picture can be taken again */
   erp?: string;
-  /** ADR-039: the catalogue colour a new photo is compared with */
+  /** ADR-039: the catalogue colour a new photo is compared with (a built-in board's only: an
+      added one with a photo is not asked for its colour) */
   colorHex?: string;
 }) {
   const api = useContext(ErpContext);
