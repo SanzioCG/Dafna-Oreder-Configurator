@@ -78,19 +78,23 @@ def _scalar(b, p, t):
     raise Bad('scalar type %d at %x' % (t, p - 1))
 
 
-def parse_field(b, p):
-    """One field at offset p -> ((fid, kind, value), next offset)."""
+def parse_field(b, p, lists=False):
+    """One field at offset p -> ((fid, kind, value), next offset).
+
+    `lists`: also accept the id 0xffffffff, which marks an item of a plain list (a product's extra
+    materials, a fastener's composition). The family importer (ADR-025) reads without it.
+    """
     if p + 9 > len(b):
         raise Bad('eof')
     fid, cnt = struct.unpack_from('<II', b, p)
     t = b[p + 8]
     p += 9
-    if fid > 0x10000:
+    if fid > 0x10000 and not (lists and fid == 0xffffffff):
         raise Bad('fid %x at %x' % (fid, p - 9))
     if t == 0:
         kids = []
         for _ in range(cnt):
-            k, p = parse_field(b, p)
+            k, p = parse_field(b, p, lists)
             kids.append(k)
         return (fid, 'obj', kids), p
     if cnt != 0:

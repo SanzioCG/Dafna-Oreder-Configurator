@@ -16,6 +16,11 @@ python -I tools/bazis/import_family.py tools/bazis/families/modest.json
   left out), each board as an engine panel (size, centre, rotation, the edge band of each edge, the Bazis
   name as `label`), the role from the name and the place, doors' hinge side and mounting from the hinges,
   drawer parts grouped by their front; hardware mapped to catalogue items (each place counted once).
+- `parts.py` — the part list of any `.b3d`, custom furniture included, with no config: boards, cut-outs,
+  edge bands, grooves (name only), holes, hardware, extra materials. Run
+  `python -I tools/bazis/parts.py "<file>.b3d" [out.json]`. It reads only the live model: a `.b3d` also
+  keeps the undo history after it. Hole positions are not yet compared with a real CNC program, and the
+  file holds Bazis's cost figures, so the raw file is not for workshop operators.
 - `families/<family>.json` — the family's config: its files and models (a model = one construction; its
   sizes = the files that differ only in size), boards and edge bands by Bazis name / article, hardware
   rules, the founder's changes on top of the files (`additions`).
