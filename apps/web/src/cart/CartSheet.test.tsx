@@ -41,6 +41,7 @@ const show = (o: OrderQuote | null, mode: 'customer' | 'staff' = 'customer') =>
         onRemove={vi.fn()}
         onEdit={vi.fn()}
         onOrder={vi.fn()}
+        onCompare={vi.fn()}
         onClose={vi.fn()}
       />
     </I18nProvider>,
@@ -73,10 +74,15 @@ describe('D-60 the cart is priced as one raskroy', () => {
   });
 
   it('the office sees the sheets per board: together / apart', () => {
-    show({
+    const priced = {
       ...order,
       boards: [{ material: 'ldsp_white_16', sheets: 3, apart: 5, utilization: 0.81 }],
-    });
+    };
+    // ADR-046: a signed-in staff member showing the site to a customer: still no sheets
+    show(priced);
+    expect(screen.queryByTestId('cart-boards')).toBeNull();
+    cleanup();
+    show(priced, 'staff');
     expect(text('cart-boards')).toContain('3 list (alohida 5) · 81%');
   });
 

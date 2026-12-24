@@ -4462,3 +4462,310 @@ html[lang='ru'] .step-tab.done .step-label {
   gap: var(--space-1);
   text-align: center;
 }
+
+/* ADR-046: the staff's way back to the panel (signed-in staff only, never a customer) */
+.site-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--selected-on-bg);
+  color: var(--on-selected-on-bg);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+.site-admin:focus-visible {
+  outline: var(--focus-line);
+  outline-offset: 2px;
+}
+.site-admin .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ADR-046: the cart's products side by side (Figma page B9), over the page and under the website's
+   header. Each card's parts sit on the rows of the list's grid, so the same fact is on the same
+   line in every card; a browser without subgrid shows plain cards. */
+.compare {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  background: var(--bg);
+  color: var(--text);
+}
+.app.site .compare {
+  top: 4rem;
+}
+.compare-short {
+  display: none;
+}
+.compare-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.compare-titles {
+  flex: 1;
+  min-width: 0;
+}
+.compare-head h1 {
+  font-size: 1.75rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.compare-head .btn {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.compare-head .icon-btn {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+.compare-list {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(17rem, 1fr);
+  grid-template-rows: minmax(14rem, 1fr) repeat(calc(var(--compare-rows) - 1), auto);
+  column-gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.compare-card {
+  display: grid;
+  grid-row: 1 / span var(--compare-rows);
+  align-content: start;
+  padding: var(--space-4);
+  border-radius: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+@supports (grid-template-rows: subgrid) {
+  .compare-card {
+    grid-template-rows: subgrid;
+  }
+  .compare-card dl {
+    display: contents;
+  }
+}
+.compare-3d {
+  position: relative;
+  min-height: 14rem;
+  border-radius: 1rem;
+  background: var(--tile);
+  overflow: hidden;
+  cursor: grab;
+}
+.compare-3d > * {
+  position: absolute !important;
+  inset: 0;
+}
+.compare-3d img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.compare-card h2 {
+  margin-top: var(--space-3);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+}
+.compare-price {
+  min-height: 1.75rem;
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: 1.375rem;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+}
+.compare-pieces {
+  margin-left: var(--space-2);
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tile);
+  font-size: var(--fs-xs);
+}
+.compare-card dl {
+  margin: 0;
+}
+.compare-card dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 0.55rem 0;
+  box-shadow: inset 0 1px 0 var(--tile);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.compare-card dt {
+  opacity: 0.72;
+}
+.compare-card dd {
+  margin: 0;
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+.compare-actions {
+  align-self: end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.compare-actions .btn {
+  grid-column: 1 / -1;
+  min-height: 2.75rem;
+  font-size: var(--fs-sm);
+}
+.compare-edit,
+.compare-remove {
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.compare-edit {
+  background: var(--tile);
+}
+.compare-edit:focus-visible,
+.compare-remove:focus-visible {
+  outline: var(--focus-line);
+  outline-offset: 2px;
+}
+.compare-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.compare-together {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+.compare-together small {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+}
+.compare-foot strong {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .site-admin {
+    justify-content: center;
+    width: 2.5rem;
+    padding: 0;
+  }
+  .site-admin-label,
+  .compare-long {
+    display: none;
+  }
+  .compare-short {
+    display: inline;
+  }
+  .compare {
+    gap: var(--space-3);
+    padding: var(--space-2) 0 0;
+  }
+  .app.site .compare {
+    top: 3.5rem;
+  }
+  .compare-head {
+    flex-wrap: wrap;
+    padding: 0 var(--space-4);
+  }
+  .compare-titles {
+    flex: 1 0 60%;
+  }
+  .compare-head h1 {
+    font-size: 1.5rem;
+  }
+  .compare-head .icon-btn {
+    order: 1;
+  }
+  .compare-head .btn {
+    order: 2;
+    flex: 1;
+    min-height: 2.5rem;
+  }
+  /* two cards and the edge of the next one: it can be swiped */
+  .compare-list {
+    grid-auto-columns: 43vw;
+    grid-template-rows: 12rem repeat(calc(var(--compare-rows) - 1), auto);
+    align-content: start;
+    column-gap: var(--space-2);
+    padding: 0 var(--space-4);
+  }
+  .compare-card {
+    padding: 0.625rem;
+    border-radius: 1.25rem;
+  }
+  .compare-3d {
+    min-height: 12rem;
+  }
+  .compare-card h2 {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+  }
+  .compare-price {
+    font-size: 1rem;
+  }
+  .compare-card dl > div {
+    display: block;
+    padding: 0.4rem 0;
+    font-size: 0.75rem;
+  }
+  .compare-card dt {
+    font-size: 0.6875rem;
+  }
+  .compare-actions {
+    grid-template-columns: 1fr;
+  }
+  .compare-actions .btn {
+    padding: 0 var(--space-2);
+  }
+  .compare-foot {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+  .compare-foot strong {
+    font-size: 1.25rem;
+  }
+  .compare-foot .btn {
+    flex: 1 0 100%;
+  }
+}

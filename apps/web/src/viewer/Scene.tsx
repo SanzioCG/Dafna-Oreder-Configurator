@@ -82,6 +82,8 @@ export interface SceneProps {
   theme?: string;
   /** filled with a PNG capture of the 3D view (contact screen, D-5) */
   capture?: MutableRefObject<CaptureFn | null>;
+  /** nobody sees it now (behind the comparison, scrolled away): no frames are drawn */
+  paused?: boolean;
 }
 
 /**
@@ -115,6 +117,7 @@ export function Scene({
   turn,
   reveal = null,
   capture,
+  paused = false,
 }: SceneProps) {
   // no WebGL (hardware acceleration off, sandboxed browser): the surrounding ErrorBoundary
   // shows the "enable graphics acceleration" note instead of letting three.js throw
@@ -130,6 +133,7 @@ export function Scene({
   const rimLight = Number(cssToken('--rim-light', '0')) || 0;
   return (
     <Canvas
+      frameloop={paused ? 'never' : 'always'}
       dpr={[1, 2]}
       shadows="soft"
       camera={{ fov: 32, near: 0.05, far: 200, position: [2, 1.6, 5] }}

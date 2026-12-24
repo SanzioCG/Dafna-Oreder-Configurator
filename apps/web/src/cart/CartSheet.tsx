@@ -31,6 +31,7 @@ export function CartSheet({
   onRemove,
   onEdit,
   onOrder,
+  onCompare,
   onClose,
 }: {
   mode: Mode;
@@ -41,6 +42,8 @@ export function CartSheet({
   onRemove: (uid: string) => void;
   onEdit: (uid: string) => void;
   onOrder: () => void;
+  /** ADR-046: the products next to each other (offered from two products on) */
+  onCompare: () => void;
   onClose: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -185,7 +188,7 @@ export function CartSheet({
               </strong>
             </p>
           )}
-          {order?.boards && order.boards.length > 0 && (
+          {mode === 'staff' && order?.boards && order.boards.length > 0 && (
             <div className="cart-boards" data-testid="cart-boards">
               <p className="cart-boards-head">
                 <strong>{t('cart.boards')}</strong>
@@ -204,6 +207,11 @@ export function CartSheet({
                 ))}
               </ul>
             </div>
+          )}
+          {cart.length > 1 && (
+            <Button variant="secondary" wide onClick={onCompare} data-testid="cart-compare">
+              {t('compare.open')}
+            </Button>
           )}
           <Button variant="primary" large wide onClick={onOrder} data-testid="cart-order">
             {t('cart.order')}

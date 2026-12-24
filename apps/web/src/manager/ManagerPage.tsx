@@ -10,6 +10,7 @@ import {
   ROLE_LABEL,
   authError,
   getMe,
+  setStaffHint,
   signIn,
   seesMoney,
   signOut,
@@ -17,6 +18,7 @@ import {
   type StaffUser,
 } from '../auth/staffSession';
 import {
+  ArrowRight,
   ChartColumn,
   ClipboardList,
   Database,
@@ -275,6 +277,8 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   /** the price list and catalog of a signed-in staff member */
   const load = async (who: StaffUser) => {
     if (who.mustChange) return setPending(who);
+    // ADR-046: the site shows this browser the way back to the panel
+    setStaffHint(true);
     setPending(null);
     // D-54: an operator works only on their applications - no price list, no catalogue
     if (who.role === 'operator') {
@@ -538,6 +542,18 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               <span>Admin</span>
               <ThemeSwitch />
             </div>
+            {/* ADR-046: straight to the configurator, still signed in; with unsaved changes it
+                opens beside this page, so nothing typed is lost */}
+            <a
+              className="mgr-open-site"
+              href="/"
+              target={dirty || Object.keys(typedSizes).length > 0 ? '_blank' : undefined}
+              rel="noreferrer"
+              data-testid="mgr-open-site"
+            >
+              <ArrowRight className="mgr-icon" aria-hidden />
+              <span>Konfiguratorni ochish</span>
+            </a>
             <nav aria-label="Bo'limlar">
               {NAV.map((g) => ({
                 ...g,

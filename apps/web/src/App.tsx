@@ -3,6 +3,7 @@ import { I18nProvider } from './i18n/I18n';
 import { isKioskDevice } from './site';
 import { SiteHeader } from './ui/SiteHeader';
 import { CartSheet } from './cart/CartSheet';
+import { CompareSheet } from './cart/CompareSheet';
 import { MAX_ORDER_ITEMS, clampQuantity, newCartUid, orderItems, type CartItem } from './cart/cart';
 import { ContactScreen } from './contact/ContactScreen';
 import { SubmittedScreen } from './contact/SubmittedScreen';
@@ -28,6 +29,7 @@ import type { CaptureFn } from './viewer/renderCapture';
 import { liftRangeOf } from './viewer/liftMotion';
 import { modelMechanisms, type MechanismDemo, type MechanismKind } from './viewer/mechanisms';
 import { Viewer } from './viewer/Viewer';
+import { useStaffHere } from './state/useStaffHere';
 import { useCatalogExtension, useCatalogRefresh } from './state/catalogSource';
 import { STAFF_EXIT_EVENT, STAFF_REQUEST_EVENT, exitStaff } from './state/staffAccess';
 import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
@@ -73,6 +75,12 @@ function Configurator({
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutFrom, setCheckoutFrom] = useState<'review' | 'cart'>('review');
+  // ADR-046: the cart's products next to each other; "Faqat shuni olish" orders that one alone (the
+  // others stay in the cart until the application is sent)
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [onlyUid, setOnlyUid] = useState<string | null>(null);
+  const ordered = onlyUid === null ? cart : cart.filter((c) => c.uid === onlyUid);
+  const staffHere = useStaffHere(!kiosk && mode === 'customer');
   const price = usePrice(config);
   // shared by the sheet and the 3D view: the interior step opens the doors and selects sections
   // everyone starts on the products / models screen (step 0); ADR-025 M-2: staff too - there is no
@@ -176,6 +184,36 @@ function Configurator({
     edit('start');
   };
   const canAddMore = cart.length + 1 < MAX_ORDER_ITEMS;
+  /** ADR-046: the finished product joins the cart and stands next to the ones already there */
+  const compareWithCart =
+    cart.length > 0 && cart.length < MAX_ORDER_ITEMS && !config.hasErrors
+      ? () => {
+          addToCart();
+          setCompareOpen(true);
+        }
+      : undefined;
+  const editItem = (uid: string) => {
+    const item = cart.find((x) => x.uid === uid);
+    if (!item) return;
+    setCart((c) => c.filter((x) => x.uid !== uid));
+    config.switchProduct(item.product, item.params);
+    setCartOpen(false);
+    setCompareOpen(false);
+    setStep('size');
+  };
+  /** the contact form for the cart, or for one of its products */
+  const checkoutCart = (only: string | null) => {
+    setCartOpen(false);
+    setCompareOpen(false);
+    setOnlyUid(only);
+    setCheckoutFrom('cart');
+    dispatch('checkout');
+  };
+  const confirmReview = () => {
+    setOnlyUid(null);
+    setCheckoutFrom('review');
+    dispatch('confirm');
+  };
   const cartPieces = cart.reduce((n, c) => n + c.quantity, 0);
   /** the cart opens over the configurator (from the review: back to it first) */
   const openCart = () => {
@@ -229,6 +267,13 @@ function Configurator({
   }, [navKey, kiosk]);
   const onHistoryBack = useRef<(key: string) => void>(() => {});
   onHistoryBack.current = (key: string) => {
+    // the comparison covers the page: back closes it, the page under it stays
+    if (compareOpen) {
+      setCompareOpen(false);
+      setCartOpen(true);
+      window.history.pushState({ dafna: navKeyRef.current }, '');
+      return;
+    }
     const [to = 'start', product = '', contact = ''] = key.split('|');
     const now = flowRef.current;
     let ok = true;
@@ -302,7 +347,7 @@ function Configurator({
       // the model's own step order (a collection cabinet: Joy → Ichki → Rang)
       steps: stepsFor(config.template, config.view.result).map((s) => s.key as Screen),
     };
-  const visit = useVisitStats(mode === 'customer', screen, config.hasErrors, {
+  const visit = useVisitStats(mode === 'customer' && !staffHere.maybe, screen, config.hasErrors, {
     channel: kiosk ? 'kiosk' : 'site',
     device: deviceKind(),
     lang,
@@ -338,6 +383,7 @@ function Configurator({
                 ? { count: cartPieces, onOpen: openCart }
                 : null
             }
+            staff={staffHere.signedIn}
           />
         )}
         {/* the website: a 3D failure (no WebGL, out of GPU memory) keeps the steps and the form */}
@@ -353,6 +399,7 @@ function Configurator({
         >
           <Viewer
             view={config.view}
+            paused={compareOpen}
             mode={mode}
             invalid={config.hasErrors}
             activeStep={step}
@@ -395,19 +442,21 @@ function Configurator({
                       </strong>
                     </p>
                   )}
-                  <Button
-                    variant="success"
-                    large
-                    onClick={() => {
-                      setCheckoutFrom('review');
-                      dispatch('confirm');
-                    }}
-                  >
+                  <Button variant="success" large onClick={confirmReview}>
                     {t(cart.length > 0 ? 'cart.orderAll' : 'present.confirm')}
                   </Button>
                   {canAddMore && (
                     <Button variant="secondary" onClick={addToCart} data-testid="cart-add">
                       {t('cart.addMore')}
+                    </Button>
+                  )}
+                  {compareWithCart && (
+                    <Button
+                      variant="secondary"
+                      onClick={compareWithCart}
+                      data-testid="present-compare"
+                    >
+                      {t('compare.open')}
                     </Button>
                   )}
                   <Button variant="secondary" onClick={() => edit()}>
@@ -430,10 +479,8 @@ function Configurator({
             cartCount={cart.length}
             orderTotal={orderTotal}
             canAddMore={canAddMore}
-            onConfirm={() => {
-              setCheckoutFrom('review');
-              dispatch('confirm');
-            }}
+            onConfirm={confirmReview}
+            onCompare={compareWithCart}
             onAddMore={addToCart}
             onEdit={() => edit()}
             onStep={(target) => (target === 'review' ? undefined : edit(target))}
@@ -475,20 +522,41 @@ function Configurator({
               setCart(rest);
               if (rest.length === 0) setCartOpen(false);
             }}
-            onEdit={(uid) => {
-              const item = cart.find((x) => x.uid === uid);
-              if (!item) return;
-              setCart((c) => c.filter((x) => x.uid !== uid));
-              config.switchProduct(item.product, item.params);
+            onEdit={editItem}
+            onOrder={() => checkoutCart(null)}
+            onCompare={() => {
               setCartOpen(false);
-              setStep('size');
-            }}
-            onOrder={() => {
-              setCartOpen(false);
-              setCheckoutFrom('cart');
-              dispatch('checkout');
+              setCompareOpen(true);
             }}
             onClose={() => setCartOpen(false)}
+          />
+        )}
+        {compareOpen && flow === 'configurator' && (
+          <CompareSheet
+            mode={mode}
+            cart={cart}
+            order={cartQuote}
+            canAdd={cart.length < MAX_ORDER_ITEMS}
+            onAdd={() => {
+              setCompareOpen(false);
+              setStep('start');
+            }}
+            onOnly={(uid) => checkoutCart(uid)}
+            onOrder={() => checkoutCart(null)}
+            onEdit={editItem}
+            onRemove={(uid) => {
+              const rest = cart.filter((x) => x.uid !== uid);
+              setCart(rest);
+              // one product has nothing to stand next to
+              if (rest.length < 2) {
+                setCompareOpen(false);
+                setCartOpen(rest.length > 0);
+              }
+            }}
+            onClose={() => {
+              setCompareOpen(false);
+              setCartOpen(true);
+            }}
           />
         )}
         {flow === 'contact' && (
@@ -497,7 +565,7 @@ function Configurator({
             params={config.params}
             kioskId={kioskId()}
             nativeKeyboard={!kiosk}
-            cart={cart}
+            cart={ordered}
             includeCurrent={checkoutFrom === 'review'}
             onBack={() => dispatch(checkoutFrom === 'cart' ? 'cancel' : 'back')}
             captureRender={() => captureRef.current?.() ?? null}
@@ -505,7 +573,7 @@ function Configurator({
               // D-25: every product of the order with its ID and assembly link
               const ids = order?.ids ?? [];
               const sent = orderItems(
-                cart,
+                ordered,
                 checkoutFrom === 'review'
                   ? { product: config.product, params: config.params }
                   : null,

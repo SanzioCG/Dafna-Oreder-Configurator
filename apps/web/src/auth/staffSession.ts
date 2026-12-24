@@ -68,12 +68,36 @@ export const getMe = (fetchImpl?: typeof fetch) => call({ method: 'GET' }, userO
 export const signIn = (login: string, password: string, fetchImpl?: typeof fetch) =>
   call({ method: 'POST', body: { action: 'login', login, password } }, userOf, fetchImpl);
 
-export const signOut = (fetchImpl?: typeof fetch) =>
-  call(
+/**
+ * ADR-046: this browser has a staff session (the cookie itself is HttpOnly, the page can't see it).
+ * Only a hint, never a right: the site asks the server who is signed in when it is set, so a
+ * customer's visit costs no extra request.
+ */
+export const STAFF_HINT_KEY = 'dafna.staff';
+export function hasStaffHint(): boolean {
+  try {
+    return window.localStorage.getItem(STAFF_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+export function setStaffHint(on: boolean) {
+  try {
+    if (on) window.localStorage.setItem(STAFF_HINT_KEY, '1');
+    else window.localStorage.removeItem(STAFF_HINT_KEY);
+  } catch {
+    // private mode: the site just shows no "Admin" button
+  }
+}
+
+export const signOut = (fetchImpl?: typeof fetch) => {
+  setStaffHint(false);
+  return call(
     { method: 'POST', body: { action: 'logout' } },
     (d) => d.ok === true || undefined,
     fetchImpl,
   );
+};
 
 /** D-39: one's own new password (stays signed in) */
 export const changePassword = (old: string, password: string, fetchImpl?: typeof fetch) =>

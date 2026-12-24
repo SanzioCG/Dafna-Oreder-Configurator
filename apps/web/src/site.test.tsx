@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { STAFF_HINT_KEY } from './auth/staffSession';
 import { uz } from './i18n/uz';
 import { DAFNA_CONTACT, KIOSK_KEY, isKioskDevice } from './site';
 import { clearBoards, offerBuiltInBoards } from './testBoards';
@@ -287,5 +288,49 @@ describe('self-test 2026-12-11: the 3D behind a models list is that product', ()
     fireEvent.click(screen.getByTestId('collection-MODEST'));
     fireEvent.click(screen.getByRole('button', { name: `Stol MODEST: ${uz['start.choose']}` }));
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
+  });
+});
+
+describe('ADR-046 the "Admin" button on the site', () => {
+  const answer = (status: number, body: unknown) => {
+    const f = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(new Response(JSON.stringify(body), { status })),
+    );
+    vi.stubGlobal('fetch', f);
+    return () => f.mock.calls.filter(([url]) => url === '/api/auth').length;
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('a customer: no button and no request', () => {
+    const asked = answer(200, { user: { login: 'aziz', name: 'Aziz', role: 'manager' } });
+    render(<App />);
+    expect(screen.queryByTestId('site-admin')).toBeNull();
+    expect(asked()).toBe(0);
+  });
+
+  it('a signed-in staff member: straight back to /manager', async () => {
+    window.localStorage.setItem(STAFF_HINT_KEY, '1');
+    answer(200, { user: { login: 'aziz', name: 'Aziz', role: 'manager' } });
+    render(<App />);
+    expect((await screen.findByTestId('site-admin')).getAttribute('href')).toBe('/manager');
+  });
+
+  it('the session is over: no button, and the next visit does not ask', async () => {
+    window.localStorage.setItem(STAFF_HINT_KEY, '1');
+    answer(401, { error: { code: 'unauthorized' } });
+    render(<App />);
+    await act(async () => {});
+    await vi.waitFor(() => expect(window.localStorage.getItem(STAFF_HINT_KEY)).toBeNull());
+    expect(screen.queryByTestId('site-admin')).toBeNull();
+  });
+
+  it('a shop kiosk never shows it', async () => {
+    window.localStorage.setItem(KIOSK_KEY, '1');
+    window.localStorage.setItem(STAFF_HINT_KEY, '1');
+    const asked = answer(200, { user: { login: 'aziz', name: 'Aziz', role: 'manager' } });
+    render(<App />);
+    await act(async () => {});
+    expect(screen.queryByTestId('site-admin')).toBeNull();
+    expect(asked()).toBe(0);
   });
 });
