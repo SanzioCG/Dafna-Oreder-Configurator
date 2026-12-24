@@ -60,6 +60,8 @@ interface ViewerProps {
   summaryColors?: string;
   /** the line under "Ajoyib tanlov!" for this product (the wardrobe's when absent) */
   presentSubtitle?: string;
+  /** hidden behind the comparison: draws nothing */
+  paused?: boolean;
   /** D-10: chosen mechanism brands and the closing demo to play ("Ko'rish") */
   mechanism?: {
     hingeBrand: string;
@@ -157,6 +159,7 @@ export function Viewer({
   summaryColors,
   presentSubtitle,
   mechanism,
+  paused = false,
 }: ViewerProps) {
   const { t } = useI18n();
   const { theme, logoUrl } = useTheme();
@@ -435,6 +438,7 @@ export function Viewer({
     <div className={presenting ? 'viewer presenting' : 'viewer'} {...tap} data-testid="viewer">
       <Scene
         onOrbit={() => setTouched(true)}
+        paused={paused}
         capture={captureRef}
         view={view}
         dims={dims}

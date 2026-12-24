@@ -151,6 +151,26 @@
   outline: none;
   box-shadow: var(--adm-ring);
 }
+/* ADR-046: from the panel to the configurator */
+.mgr-open-site {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-accent);
+  color: var(--adm-on-accent);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mgr-open-site:focus-visible {
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
 .mgr-side nav {
   display: flex;
   flex-direction: column;

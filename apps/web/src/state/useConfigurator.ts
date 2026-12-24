@@ -50,7 +50,7 @@ export interface Configurator {
   dismissNotice: () => void;
 }
 
-function toView(result: GenerateResult, p: Params, template?: Template): ViewGeometry {
+export function toView(result: GenerateResult, p: Params, template?: Template): ViewGeometry {
   // ADR-025: a collection model's size is its drawn size (no width / height / depth params)
   const dims = template?.bazis ? result.dimensions : null;
   return {

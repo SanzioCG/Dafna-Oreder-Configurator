@@ -15,7 +15,7 @@ import { RevealDriver } from '../presentation/RevealDriver';
 import type { RevealDirector, RevealEvent, RevealKind } from '../presentation/reveal';
 import { SectionPicker, type SectionBox } from './SectionPicker';
 import { RenderCapture, type CaptureFn } from './renderCapture';
-import { RoomLight } from './RoomLight';
+import { StageLights } from './StageLights';
 import { SoftFloorShadow } from './SoftFloorShadow';
 import type { MechanismView } from './mechanisms';
 import { Wardrobe3D } from './Wardrobe3D';
@@ -82,6 +82,8 @@ export interface SceneProps {
   theme?: string;
   /** filled with a PNG capture of the 3D view (contact screen, D-5) */
   capture?: MutableRefObject<CaptureFn | null>;
+  /** nobody sees it now (behind the comparison, scrolled away): no frames are drawn */
+  paused?: boolean;
 }
 
 /**
@@ -115,6 +117,7 @@ export function Scene({
   turn,
   reveal = null,
   capture,
+  paused = false,
 }: SceneProps) {
   // no WebGL (hardware acceleration off, sandboxed browser): the surrounding ErrorBoundary
   // shows the "enable graphics acceleration" note instead of letting three.js throw
@@ -127,9 +130,9 @@ export function Scene({
   const highlightIndex = highlight ? Number(highlight.split('-')[1]) : null;
   const shadowColor = cssToken('--stage-shadow', '#2a2928');
   const shadowOpacity = Number(cssToken('--stage-shadow-opacity', '0.8')) || 0.8;
-  const rimLight = Number(cssToken('--rim-light', '0')) || 0;
   return (
     <Canvas
+      frameloop={paused ? 'never' : 'always'}
       dpr={[1, 2]}
       shadows="soft"
       camera={{ fov: 32, near: 0.05, far: 200, position: [2, 1.6, 5] }}
@@ -139,42 +142,7 @@ export function Scene({
       flat
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
-      {/*
-        Lighting for legibility on a light background: ONE directional key light (front-left,
-        above) casting shadows into the carcass and door gaps, plus a soft hemisphere ambient
-        (sky slightly brighter than ground) so faces facing away stay readable but darker.
-        Founder 2026-12-05 ("soyalar juda qattiq"): soft-edged shadows (PCF soft) at half strength -
-        the shelves' shadows inside the carcass read as shade, not black bands; the lit faces (and
-        so the decor colours) are unchanged.
-      */}
-      {/*
-        ADR-039 (founder 2026-12-17, "ba'zi materiallar juda qora"): no tone mapping, a soft room
-        environment, and the hemisphere / key light lowered to match. Measured on a flat board
-        (front face): white #f4f4f1 -> #efefed, oak #c69661 -> #c39666, Antratsit #3b3c3e ->
-        #464748; the side away from the key light went from #1c1d1e to #29292b on Antratsit.
-      */}
-      <RoomLight intensity={0.25} />
-      <hemisphereLight args={['#ffffff', '#b9bcc2', 0.7]} />
-      <directionalLight
-        position={[-2.2, 4.5, 4]}
-        intensity={1.9}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-4}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-intensity={0.5}
-      />
-      {/*
-        Rim / back light (Dark theme only, --rim-light): from behind and above, no shadows. It
-        lights top faces and the silhouette from behind, never the front faces the customer
-        judges the decor on, so decor colours do not shift; it separates dark decors
-        (Antratsit) from the graphite background.
-      */}
-      {rimLight > 0 && <directionalLight position={[1.8, 3.2, -4.5]} intensity={rimLight} />}
+      <StageLights />
 
       <Turntable angle={turn}>
         <group scale={MM} position={[(-W / 2) * MM, 0, (-D / 2) * MM]}>

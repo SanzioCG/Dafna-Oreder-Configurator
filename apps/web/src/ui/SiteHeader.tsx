@@ -1,4 +1,4 @@
-import { Phone, Send, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Phone, Send, ShoppingCart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LANGS, useI18n } from '../i18n/I18n';
 import { DAFNA_CONTACT } from '../site';
@@ -15,9 +15,12 @@ import { CloseIcon, MoonIcon, SunIcon } from './icons';
  */
 export function SiteHeader({
   cart,
+  staff = false,
 }: {
   /** pieces in the cart and opening it (null or 0 pieces: no cart button) */
   cart?: { count: number; onOpen: () => void } | null;
+  /** ADR-046: a signed-in staff member (never a customer): the way back to /manager */
+  staff?: boolean;
 } = {}) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme, logoUrl } = useTheme();
@@ -72,6 +75,17 @@ export function SiteHeader({
             <MoonIcon />
           </button>
         </div>
+        {staff && (
+          <a
+            className="site-admin"
+            href="/manager"
+            aria-label={t('site.admin')}
+            data-testid="site-admin"
+          >
+            <ArrowLeft className="icon" aria-hidden />
+            <span className="site-admin-label">{t('site.admin')}</span>
+          </a>
+        )}
         {cart && cart.count > 0 && (
           <button
             type="button"

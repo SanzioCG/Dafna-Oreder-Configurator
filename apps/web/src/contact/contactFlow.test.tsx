@@ -342,4 +342,73 @@ describe('D-25 several products in one order (cart)', () => {
     expect(stub().dataset.height).toBe('2200');
     expect(screen.queryByTestId('cart-button')).toBeNull();
   });
+
+  it('ADR-046: side by side - all in one 3D scene, the same rows; "Faqat shuni olish" sends that one', async () => {
+    stubFetch(ok());
+    start();
+    toPresentation();
+    // nothing to compare the first product with
+    expect(screen.queryByTestId('present-compare')).toBeNull();
+    fireEvent.click(screen.getByTestId('cart-add'));
+    fireEvent.click(screen.getByTestId('cart-button'));
+    expect(screen.queryByTestId('cart-compare')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: uz['cart.close'] }));
+    pickDesk();
+    toPresentation();
+    fireEvent.click(screen.getByTestId('present-compare'));
+    const compare = screen.getByTestId('compare');
+    const cards = within(compare).getAllByTestId('compare-item');
+    expect(cards.map((c) => c.querySelector('h2')!.textContent)).toEqual([
+      '1Garderob MODEST',
+      '2Stol MODEST',
+    ]);
+    expect(within(compare).getAllByTestId('compare-stage')).toHaveLength(1);
+    // one line per fact: both cards have the same labels in the same order
+    const labels = cards.map((c) => [...c.querySelectorAll('dt')].map((d) => d.textContent));
+    expect(labels[0]).toEqual(labels[1]);
+    expect(labels[0]).toContain(uz['summary.size']);
+    for (const p of within(compare).getAllByTestId('compare-price'))
+      expect(p.textContent).toMatch(/\d/);
+    expect(screen.getByTestId('compare-total').textContent).toMatch(/\d/);
+
+    // the arrows change places: name, number and price move together
+    const facts = () =>
+      within(compare)
+        .getAllByTestId('compare-item')
+        .map((c) => [
+          c.querySelector('h2')!.textContent!.slice(1),
+          within(c).getByTestId('compare-price').textContent,
+        ]);
+    const before = facts();
+    expect(within(cards[0]!).getByTestId('compare-left')).toHaveProperty('disabled', true);
+    fireEvent.click(within(cards[0]!).getByTestId('compare-right'));
+    expect(facts()).toEqual([before[1], before[0]]);
+    fireEvent.click(within(compare).getAllByTestId('compare-left')[1]!);
+    expect(facts()).toEqual(before);
+
+    fireEvent.click(within(cards[1]!).getByRole('button', { name: uz['compare.only'] }));
+    expect(flow()).toBe('contact');
+    // back: nothing is lost from the cart
+    fireEvent.click(screen.getByRole('button', { name: uz['contact.back'] }));
+    expect(screen.getByTestId('cart-button').textContent).toContain('2');
+    fireEvent.click(screen.getByTestId('cart-button'));
+    fireEvent.click(screen.getByTestId('cart-compare'));
+    fireEvent.click(screen.getAllByRole('button', { name: uz['compare.only'] })[1]!);
+    fillValid();
+    await act(async () => fireEvent.click(submitBtn()));
+    const body = sent[0]!.body as { items: { product: string }[] };
+    expect(body.items.map((i) => i.product)).toEqual(['modest-desk']);
+  });
+
+  it('ADR-046: removing down to one product goes back to the cart', () => {
+    start();
+    toPresentation();
+    fireEvent.click(screen.getByTestId('cart-add'));
+    pickDesk();
+    toPresentation();
+    fireEvent.click(screen.getByTestId('present-compare'));
+    fireEvent.click(screen.getAllByRole('button', { name: uz['cart.remove'] })[0]!);
+    expect(screen.queryByTestId('compare')).toBeNull();
+    expect(within(screen.getByTestId('cart-sheet')).getAllByTestId('cart-item')).toHaveLength(1);
+  });
 });
