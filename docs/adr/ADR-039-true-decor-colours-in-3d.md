@@ -44,3 +44,10 @@ them did; the save path was checked and keeps a colour). The browser colour pick
 takes a value only through its own dialog. Beside the picker, the material card and "1C
 katalogi" now have a text field for the hex code (`#69615e`, `69615E` or `#abc`); a whole code
 changes the colour at once, a half-typed one is marked red and changes nothing.
+
+## Update 2026-12-24: no colour where there is a decor photo
+
+Founder: "tekstura bor joyda rang kerak emas". The 3D view draws a board with a photo from the
+photo alone, so the material card asks for a colour only while the board has none; removing the
+photo brings the field back. A photo of an added (1C) board is no longer compared with its
+colour, which may still be the default; built-in boards keep the dark-photo warning.
