@@ -78,6 +78,8 @@ function Configurator({
   // ADR-046: the cart's products next to each other; "Faqat shuni olish" orders that one alone (the
   // others stay in the cart until the application is sent)
   const [compareOpen, setCompareOpen] = useState(false);
+  /** ADR-046: the compared products' uids as the customer placed them, left to right */
+  const [comparePlaces, setComparePlaces] = useState<string[]>([]);
   const [onlyUid, setOnlyUid] = useState<string | null>(null);
   const ordered = onlyUid === null ? cart : cart.filter((c) => c.uid === onlyUid);
   const staffHere = useStaffHere(!kiosk && mode === 'customer');
@@ -536,6 +538,8 @@ function Configurator({
             mode={mode}
             cart={cart}
             order={cartQuote}
+            places={comparePlaces}
+            onPlaces={setComparePlaces}
             canAdd={cart.length < MAX_ORDER_ITEMS}
             onAdd={() => {
               setCompareOpen(false);

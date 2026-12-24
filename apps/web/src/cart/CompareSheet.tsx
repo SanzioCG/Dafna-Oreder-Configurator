@@ -6,10 +6,11 @@ import type { OrderQuote } from '../state/priceSource';
 import { isBazis, modelName, templateFor } from '../state/models';
 import { toView } from '../state/useConfigurator';
 import { Button, IconButton } from '../ui/Button';
-import { CloseIcon } from '../ui/icons';
+import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from '../ui/icons';
 import { money, priceVisible } from '../ui/PriceTag';
 import { specRows } from '../ui/specRows';
 import { CompareStage } from './CompareStage';
+import { moveItem } from './compareRow';
 import type { CartItem } from './cart';
 
 /**
@@ -22,6 +23,8 @@ export function CompareSheet({
   mode,
   cart,
   order,
+  places,
+  onPlaces,
   canAdd,
   onAdd,
   onOnly,
@@ -34,6 +37,9 @@ export function CompareSheet({
   cart: CartItem[];
   /** D-60: the whole cart's price (null: not known yet) */
   order: OrderQuote | null;
+  /** uids left to right, as the customer placed them; products not in it follow in cart order */
+  places: string[];
+  onPlaces: (uids: string[]) => void;
   canAdd: boolean;
   onAdd: () => void;
   /** order this product alone */
@@ -57,14 +63,16 @@ export function CompareSheet({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const items = useMemo(
+  const products = useMemo(
     () =>
-      cart.map((c) => {
+      cart.map((c, cartIndex) => {
         const template = templateFor(c.product);
         const result = generate(template, c.params);
         const rows = specRows(c.params, result, lang, template);
         return {
           ...c,
+          /** the prices come in cart order */
+          cartIndex,
           name: modelName(template, lang),
           view: toView(result, c.params, template),
           // a collection model's first row is its name: the card's heading already says it
@@ -73,6 +81,10 @@ export function CompareSheet({
       }),
     [cart, lang],
   );
+  const items = useMemo(() => {
+    const at = (uid: string) => (places.includes(uid) ? places.indexOf(uid) : places.length);
+    return [...products].sort((a, b) => at(a.uid) - at(b.uid) || a.cartIndex - b.cartIndex);
+  }, [products, places]);
   const stage = useMemo(
     () =>
       items.map(({ uid, name, view, renderPng }) => ({
@@ -87,11 +99,19 @@ export function CompareSheet({
   // the fullest product's rows give the order, so "Polkalar soni" stays under "Ichki"
   const labels = [
     ...new Set(
-      [...items]
+      [...products]
         .sort((a, b) => b.rows.length - a.rows.length)
         .flatMap((i) => i.rows.map(([label]) => label)),
     ),
   ];
+  const move = (from: number, to: number) =>
+    onPlaces(
+      moveItem(
+        items.map((i) => i.uid),
+        from,
+        to,
+      ),
+    );
   const hasDoors = items.some((i) => i.view.result.panels.some((p) => p.role === 'door'));
 
   const orderShown = order !== null && priceVisible(mode, order);
@@ -145,16 +165,38 @@ export function CompareSheet({
         />
       </header>
       <div className="compare-body">
-        <CompareStage items={stage} doorsOpen={doorsOpen} label={t('compare.view3d')} />
+        <CompareStage
+          items={stage}
+          doorsOpen={doorsOpen}
+          label={t('compare.view3d')}
+          hint={t('compare.tip')}
+          onReorder={onPlaces}
+        />
         <ul className="compare-list">
           {items.map((item, i) => (
             <li key={item.uid} className="compare-card" data-testid="compare-item">
               <h2>
                 <b className="compare-number">{i + 1}</b>
-                {item.name}
+                <span>{item.name}</span>
+                <IconButton
+                  className="compare-move"
+                  label={t('compare.left', { name: item.name })}
+                  icon={<ArrowLeftIcon />}
+                  disabled={i === 0}
+                  onClick={() => move(i, i - 1)}
+                  data-testid="compare-left"
+                />
+                <IconButton
+                  className="compare-move"
+                  label={t('compare.right', { name: item.name })}
+                  icon={<ArrowRightIcon />}
+                  disabled={i === items.length - 1}
+                  onClick={() => move(i, i + 1)}
+                  data-testid="compare-right"
+                />
               </h2>
               <p className="compare-price" data-testid="compare-price">
-                {aloneText(i)}
+                {aloneText(item.cartIndex)}
                 {item.quantity > 1 && (
                   <span className="compare-pieces">
                     {t('compare.pieces', { count: item.quantity })}

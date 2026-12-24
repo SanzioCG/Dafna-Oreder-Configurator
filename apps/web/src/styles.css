@@ -4619,6 +4619,16 @@ html[lang='ru'] .step-tab.done .step-label {
 .compare-number {
   margin-right: var(--space-2);
 }
+.compare-stage > .compare-tip {
+  inset: auto 0 0;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  text-align: center;
+  opacity: 0.72;
+  pointer-events: none;
+}
 .compare-pictures {
   display: flex;
   justify-content: center;
@@ -4631,9 +4641,26 @@ html[lang='ru'] .step-tab.done .step-label {
   object-fit: contain;
 }
 .compare-card h2 {
+  display: flex;
+  align-items: center;
   font-size: var(--fs-lg);
   font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
+}
+.compare-card h2 > span {
+  flex: 1;
+  min-width: 0;
+}
+.compare-card h2 .compare-move {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  margin-left: var(--space-1);
+}
+.compare-move:disabled {
+  opacity: 0.3;
 }
 .compare-price {
   min-height: 1.75rem;
@@ -4794,8 +4821,19 @@ html[lang='ru'] .step-tab.done .step-label {
   .compare-stage[data-many] .compare-tag span {
     display: none;
   }
+  /* the number and the arrows on one line, the name under them */
   .compare-card h2 {
+    flex-wrap: wrap;
+    align-content: start;
     font-size: var(--fs-sm);
+  }
+  .compare-card h2 .compare-number {
+    margin-right: auto;
+  }
+  .compare-card h2 > span {
+    order: 1;
+    flex: 1 0 100%;
+    margin-top: var(--space-1);
   }
   .compare-price {
     font-size: 1rem;

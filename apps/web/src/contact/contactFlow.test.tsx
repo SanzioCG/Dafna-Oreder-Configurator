@@ -371,6 +371,21 @@ describe('D-25 several products in one order (cart)', () => {
       expect(p.textContent).toMatch(/\d/);
     expect(screen.getByTestId('compare-total').textContent).toMatch(/\d/);
 
+    // the arrows change places: name, number and price move together
+    const facts = () =>
+      within(compare)
+        .getAllByTestId('compare-item')
+        .map((c) => [
+          c.querySelector('h2')!.textContent!.slice(1),
+          within(c).getByTestId('compare-price').textContent,
+        ]);
+    const before = facts();
+    expect(within(cards[0]!).getByTestId('compare-left')).toHaveProperty('disabled', true);
+    fireEvent.click(within(cards[0]!).getByTestId('compare-right'));
+    expect(facts()).toEqual([before[1], before[0]]);
+    fireEvent.click(within(compare).getAllByTestId('compare-left')[1]!);
+    expect(facts()).toEqual(before);
+
     fireEvent.click(within(cards[1]!).getByRole('button', { name: uz['compare.only'] }));
     expect(flow()).toBe('contact');
     // back: nothing is lost from the cart
