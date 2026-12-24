@@ -343,7 +343,7 @@ describe('D-25 several products in one order (cart)', () => {
     expect(screen.queryByTestId('cart-button')).toBeNull();
   });
 
-  it('ADR-046: side by side - each in 3D, the same rows; "Faqat shuni olish" sends that one', async () => {
+  it('ADR-046: side by side - all in one 3D scene, the same rows; "Faqat shuni olish" sends that one', async () => {
     stubFetch(ok());
     start();
     toPresentation();
@@ -359,10 +359,10 @@ describe('D-25 several products in one order (cart)', () => {
     const compare = screen.getByTestId('compare');
     const cards = within(compare).getAllByTestId('compare-item');
     expect(cards.map((c) => c.querySelector('h2')!.textContent)).toEqual([
-      'Garderob MODEST',
-      'Stol MODEST',
+      '1Garderob MODEST',
+      '2Stol MODEST',
     ]);
-    for (const c of cards) expect(within(c).getByTestId('viewer-stub')).toBeTruthy();
+    expect(within(compare).getAllByTestId('compare-stage')).toHaveLength(1);
     // one line per fact: both cards have the same labels in the same order
     const labels = cards.map((c) => [...c.querySelectorAll('dt')].map((d) => d.textContent));
     expect(labels[0]).toEqual(labels[1]);

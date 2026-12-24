@@ -9,12 +9,12 @@ import { Button, IconButton } from '../ui/Button';
 import { CloseIcon } from '../ui/icons';
 import { money, priceVisible } from '../ui/PriceTag';
 import { specRows } from '../ui/specRows';
-import { CompareModel, commonFrame } from './CompareModel';
+import { CompareStage } from './CompareStage';
 import type { CartItem } from './cart';
 
 /**
- * ADR-046 (founder 2026-12-24): the cart's products next to each other, each in live 3D at one
- * common scale, with the same rows (price, size, decor, inside, mechanisms) on the same lines.
+ * ADR-046 (founder 2026-12-24): the cart's products next to each other in one 3D scene at true
+ * size, and under it the same rows (price, size, decor, inside, mechanisms) on the same lines.
  * A product's price here is its price when it is bought alone, because the customer may take only
  * that one; the foot has the price of everything together.
  */
@@ -73,7 +73,17 @@ export function CompareSheet({
       }),
     [cart, lang],
   );
-  const frame = useMemo(() => commonFrame(items.map((i) => i.view)), [items]);
+  const stage = useMemo(
+    () =>
+      items.map(({ uid, name, view, renderPng }) => ({
+        uid,
+        name,
+        view,
+        size: `${[view.widthMm, view.depthMm, view.heightMm].map((mm) => mm / 10).join(' × ')} ${t('unit.cm')}`,
+        picture: renderPng,
+      })),
+    [items, t],
+  );
   // the fullest product's rows give the order, so "Polkalar soni" stays under "Ichki"
   const labels = [
     ...new Set(
@@ -101,7 +111,7 @@ export function CompareSheet({
       role="dialog"
       aria-labelledby="compare-title"
       data-testid="compare"
-      style={{ '--compare-rows': labels.length + 4 } as React.CSSProperties}
+      style={{ '--compare-rows': labels.length + 3 } as React.CSSProperties}
     >
       <header className="compare-head">
         <div className="compare-titles">
@@ -134,47 +144,46 @@ export function CompareSheet({
           data-testid="compare-close"
         />
       </header>
-      <ul className="compare-list">
-        {items.map((item, i) => (
-          <li key={item.uid} className="compare-card" data-testid="compare-item">
-            <CompareModel
-              view={item.view}
-              frame={frame}
-              doorsOpen={doorsOpen}
-              label={t('compare.view3d', { name: item.name })}
-              picture={item.renderPng}
-            />
-            <h2>{item.name}</h2>
-            <p className="compare-price" data-testid="compare-price">
-              {aloneText(i)}
-              {item.quantity > 1 && (
-                <span className="compare-pieces">
-                  {t('compare.pieces', { count: item.quantity })}
-                </span>
-              )}
-            </p>
-            <dl>
-              {labels.map((label) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{item.rows.find(([l]) => l === label)?.[1] ?? '—'}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="compare-actions">
-              <Button variant="primary" wide onClick={() => onOnly(item.uid)}>
-                {t('compare.only')}
-              </Button>
-              <button type="button" className="compare-edit" onClick={() => onEdit(item.uid)}>
-                {t('cart.edit')}
-              </button>
-              <button type="button" className="compare-remove" onClick={() => onRemove(item.uid)}>
-                {t('cart.remove')}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="compare-body">
+        <CompareStage items={stage} doorsOpen={doorsOpen} label={t('compare.view3d')} />
+        <ul className="compare-list">
+          {items.map((item, i) => (
+            <li key={item.uid} className="compare-card" data-testid="compare-item">
+              <h2>
+                <b className="compare-number">{i + 1}</b>
+                {item.name}
+              </h2>
+              <p className="compare-price" data-testid="compare-price">
+                {aloneText(i)}
+                {item.quantity > 1 && (
+                  <span className="compare-pieces">
+                    {t('compare.pieces', { count: item.quantity })}
+                  </span>
+                )}
+              </p>
+              <dl>
+                {labels.map((label) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{item.rows.find(([l]) => l === label)?.[1] ?? '—'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="compare-actions">
+                <Button variant="primary" wide onClick={() => onOnly(item.uid)}>
+                  {t('compare.only')}
+                </Button>
+                <button type="button" className="compare-edit" onClick={() => onEdit(item.uid)}>
+                  {t('cart.edit')}
+                </button>
+                <button type="button" className="compare-remove" onClick={() => onRemove(item.uid)}>
+                  {t('cart.remove')}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
       <footer className="compare-foot">
         <p className="compare-together">
           <span>{t('compare.together')}</span>

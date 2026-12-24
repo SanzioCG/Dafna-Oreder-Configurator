@@ -15,9 +15,13 @@ the configurator without signing in again, with a button there that only signed-
 - The cart is the list of what is compared (up to 5 products). From two products on it has
   "Yonma-yon solishtirish"; the review has the same button once the cart holds something: it puts
   the finished product into the cart and opens the comparison.
-- Every card is live 3D (`cart/CompareModel.tsx`, the viewer's own `Scene`). All cards frame one
-  common box, so sizes compare truthfully. A card out of sight draws nothing; the page's own 3D is
-  paused behind the comparison. A browser without 3D shows the picture taken for the cart.
+- All products stand together in ONE live 3D scene (`cart/CompareStage.tsx`), on one floor, fronts on
+  one line, at true size, each with its number and size above it. The first version had a 3D window
+  per card; the founder (2026-12-24, 07:29Z) meant the models themselves next to each other, to see
+  their proportions. A long lens (12°) keeps two products of one height equally tall on the screen;
+  the row turns up to 40° to each side, so the products do not hide each other. The page's own 3D is
+  paused behind the comparison. A browser without 3D shows the pictures taken for the cart.
+- Under the scene: one card per product with the same number.
 - The rows are the review's (`ui/specRows.ts`), the same fact on the same line in every card.
 - A card's price is the product's price bought alone; the foot has the price of all together and
   what cutting together saves.

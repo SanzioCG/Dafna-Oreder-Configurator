@@ -523,7 +523,7 @@ export const ru: Messages = {
   'compare.only': 'Беру только этот',
   'compare.together': 'Всё вместе',
   'compare.pieces': '{count} шт.',
-  'compare.view3d': '{name}: вид в 3D',
+  'compare.view3d': 'Мебель рядом, в реальных пропорциях: вид в 3D',
   'site.admin': 'Admin',
   'cart.addMore': 'В корзину и выбрать ещё',
   'cart.note': 'В корзине ещё {count} — всё уйдёт одним заказом.',

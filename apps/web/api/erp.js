@@ -62380,7 +62380,7 @@ var uz = {
   "compare.only": "Faqat shuni olish",
   "compare.together": "Hammasi birga",
   "compare.pieces": "{count} ta",
-  "compare.view3d": "{name}: 3D ko'rinish",
+  "compare.view3d": "Mebellar yonma-yon, haqiqiy o'lcham nisbatida: 3D ko'rinish",
   "site.admin": "Admin",
   "cart.addMore": "Savatga qo'shish va yana tanlash",
   "cart.note": "Savatda yana {count} ta mahsulot bor \u2014 hammasi bitta buyurtmada yuboriladi.",
