@@ -1,0 +1,441 @@
+/* ADR-047: the B2B cost calculator, in the admin panel's tokens (--adm-*, manager/admin.css). */
+.mgr-shell.b2b {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.b2b h1,
+.b2b h2,
+.b2b h3,
+.b2b p,
+.b2b ul {
+  margin: 0;
+}
+.b2b-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--adm-surface);
+  border-bottom: 1px solid var(--adm-border);
+}
+.b2b-head img {
+  height: 26px;
+  width: auto;
+}
+.b2b-title {
+  color: var(--adm-text-2);
+}
+.b2b-head h1 {
+  flex: 1;
+  padding-left: 12px;
+  border-left: 1px solid var(--adm-border);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.b2b-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--adm-accent);
+  text-decoration: none;
+}
+.b2b-user {
+  color: var(--adm-text-2);
+}
+.b2b-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text-2);
+  cursor: pointer;
+}
+.b2b button:focus-visible,
+.b2b a:focus-visible {
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
+
+.b2b-body {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 384px;
+  flex: 1;
+  min-height: 0;
+}
+.b2b-form,
+.b2b-cost {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  touch-action: auto;
+  background: var(--adm-surface);
+}
+.b2b-form > *,
+.b2b-cost > * {
+  flex: none;
+}
+.b2b-form {
+  border-right: 1px solid var(--adm-border);
+}
+.b2b-cost {
+  border-left: 1px solid var(--adm-border);
+}
+.b2b-cost h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.b2b-cost h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- the furniture ---------- */
+.b2b-tabs {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface-2);
+}
+.b2b-tabs button,
+.b2b-models button,
+.b2b-chips button {
+  font: inherit;
+  color: var(--adm-text);
+  cursor: pointer;
+}
+.b2b-tabs button {
+  flex: 1;
+  height: 32px;
+  border: 0;
+  border-radius: var(--adm-radius-sm);
+  background: none;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.b2b-tabs button[aria-pressed='true'] {
+  background: var(--adm-surface);
+  color: var(--adm-text);
+}
+.b2b-models {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.b2b-models button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b-models img {
+  width: 100%;
+  height: 52px;
+  object-fit: contain;
+}
+.b2b-models button[aria-pressed='true'],
+.b2b-chips button[aria-pressed='true'] {
+  border-color: var(--adm-accent);
+  box-shadow: inset 0 0 0 1px var(--adm-accent);
+  background: var(--adm-accent-soft);
+}
+.b2b-size {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.b2b .b2b-size > input {
+  flex: none;
+  width: 72px !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mgr-shell.b2b input[aria-invalid='true'] {
+  border-color: var(--adm-danger);
+}
+.b2b-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.b2b-chips button {
+  min-width: 40px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-hint,
+.b2b-bad {
+  font-size: 12px;
+  font-style: normal;
+  line-height: 16px;
+}
+.b2b-hint {
+  color: var(--adm-warning);
+}
+.b2b-bad {
+  color: var(--adm-danger);
+}
+.b2b-decors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 3px;
+}
+.b2b-decors button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius);
+  cursor: pointer;
+}
+.b2b-decors button[aria-pressed='true'] {
+  outline: 2px solid var(--adm-accent);
+  outline-offset: 2px;
+}
+.b2b-decor-name {
+  font-weight: 500;
+}
+
+/* ---------- 3D ---------- */
+.b2b-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.b2b-stage .viewer {
+  position: absolute;
+  inset: 0;
+}
+.b2b-no3d {
+  padding: 24px;
+  color: var(--adm-text-2);
+}
+
+/* ---------- the cost ---------- */
+.b2b-total {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-total[data-stale] strong {
+  opacity: 0.45;
+}
+.b2b-total > div > span,
+.b2b-total > label > span {
+  display: block;
+  color: var(--adm-text-2);
+}
+.b2b-total strong {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+  white-space: nowrap;
+}
+.b2b-total strong.b2b-order {
+  font-size: 20px;
+  line-height: 28px;
+}
+.b2b-total label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.b2b .b2b-total input {
+  width: 72px !important;
+}
+.b2b-trust {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
+}
+.b2b-trust .mgr-icon {
+  margin-top: 2px;
+}
+.b2b-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.b2b-group h3 {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--adm-border);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-group ul {
+  padding: 0;
+  list-style: none;
+}
+.b2b-group li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.b2b-group li[data-off] {
+  color: var(--adm-text-3);
+}
+.b2b-line-name small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-line-cost {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-tag {
+  padding: 0 6px;
+  border-radius: var(--adm-radius-sm);
+  background: var(--adm-surface-2);
+  color: var(--adm-text-2);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}
+.b2b-tag.erp {
+  background: var(--adm-success-soft);
+  color: var(--adm-success);
+}
+.b2b-tag.demo {
+  background: var(--adm-warning-soft);
+  color: var(--adm-warning);
+}
+.b2b-tag.none {
+  background: var(--adm-danger-soft);
+  color: var(--adm-danger);
+}
+
+/* ---------- what the cost counts ---------- */
+.b2b-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.b2b-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.b2b-switch small {
+  display: block;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--adm-accent);
+}
+.b2b-own {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+.b2b-own-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mgr-shell.b2b .b2b-own-row > input[type='text'],
+.mgr-shell.b2b .b2b-own-row > select {
+  flex: 1;
+  min-width: 0 !important;
+  width: 0 !important;
+  max-width: none !important;
+}
+.b2b-actions {
+  position: sticky;
+  bottom: -20px;
+  display: flex;
+  gap: 8px;
+  margin: 0 -20px -20px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+}
+
+/* a tablet or a phone: 3D first, then the furniture, then the cost, one scroll */
+@media (max-width: 1100px) {
+  .mgr-shell.b2b {
+    overflow-y: auto;
+    touch-action: auto;
+  }
+  .b2b-body {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+  }
+  .b2b-stage {
+    order: -1;
+    height: 45vh;
+  }
+  .b2b-form,
+  .b2b-cost {
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--adm-border);
+  }
+  .b2b-user {
+    display: none;
+  }
+  .b2b-actions {
+    bottom: 0;
+  }
+}
+@media (max-width: 600px) {
+  .b2b-head-link {
+    font-size: 0;
+    gap: 0;
+  }
+}

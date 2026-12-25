@@ -182,7 +182,7 @@ const MAX_ORDER_BODY = 100_000;
 type TemplateOf = (typeof PRODUCT_ARCHIVE)[string][string];
 
 /** the archived template a request names (an old kiosk keeps its own version) */
-function templateOf(templateId: unknown, templateVersion: unknown): TemplateOf | undefined {
+export function templateOf(templateId: unknown, templateVersion: unknown): TemplateOf | undefined {
   const versions =
     typeof templateId === 'string' && Object.hasOwn(PRODUCT_ARCHIVE, templateId)
       ? PRODUCT_ARCHIVE[templateId]

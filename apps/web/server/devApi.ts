@@ -22,6 +22,7 @@ import {
 import { handleSubmit, type SubmitDeps } from './submit';
 import { handleOrders } from './orders';
 import { MemoryStatsStore, handleStats } from './stats';
+import { MemoryCostSettingsStore, handleB2b } from './b2bCost';
 
 /**
  * `vite dev` only (loaded by vite.config.ts through server.ssrLoadModule): POST /api/submit with
@@ -241,5 +242,22 @@ export function createDevStatsHandler() {
         log: (event, detail) => console.warn('[dev api]', event, detail ?? ''),
       }),
     '/api/stats',
+  );
+}
+
+/** ADR-047 `vite dev`: the B2B cost calculator on the dev price list; its settings in memory. */
+export function createDevB2bHandler() {
+  const store = new MemoryCostSettingsStore();
+  return adapt(
+    (r) =>
+      handleB2b(r, {
+        store,
+        prices: devPrices.prices,
+        catalog: devCatalog.catalog,
+        auth: devAuthOf,
+        limiter: new RateLimiter(1000, 60_000),
+        now: () => new Date(),
+      }),
+    '/api/b2b',
   );
 }

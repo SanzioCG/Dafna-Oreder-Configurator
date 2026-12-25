@@ -14,7 +14,9 @@ if (!root) throw new Error('#root missing');
 const ManagerPage = lazy(() =>
   import('./manager/ManagerPage').then((m) => ({ default: m.ManagerPage })),
 );
-const manager = window.location.pathname.replace(/\/+$/, '') === '/manager';
+// ADR-047: the B2B staff's cost calculator, apart from the configurator's screens
+const B2bPage = lazy(() => import('./b2b/B2bPage').then((m) => ({ default: m.B2bPage })));
+const page = window.location.pathname.replace(/\/+$/, '');
 // 2026-12-11: a browser without WebGL is handled by the 3D's ErrorBoundary (friendly note);
 // React's default "caught error" console dump is skipped for it, everything else is logged
 createRoot(root, {
@@ -25,11 +27,9 @@ createRoot(root, {
 }).render(
   <StrictMode>
     <ErrorBoundary fallback={<PageFailed />}>
-      {manager ? (
+      {page === '/manager' || page === '/b2b' ? (
         <ThemeProvider fallback="light">
-          <Suspense fallback={null}>
-            <ManagerPage />
-          </Suspense>
+          <Suspense fallback={null}>{page === '/b2b' ? <B2bPage /> : <ManagerPage />}</Suspense>
         </ThemeProvider>
       ) : (
         <App />

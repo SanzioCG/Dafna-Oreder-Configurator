@@ -19,6 +19,7 @@ import {
 } from '../auth/staffSession';
 import {
   ArrowRight,
+  Calculator,
   ChartColumn,
   ClipboardList,
   Database,
@@ -554,6 +555,19 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               <ArrowRight className="mgr-icon" aria-hidden />
               <span>Konfiguratorni ochish</span>
             </a>
+            {/* ADR-047: the B2B cost calculator, for those who see money */}
+            {seesMoney(user.role) && (
+              <a
+                className="mgr-nav mgr-open-b2b"
+                href="/b2b"
+                target="_blank"
+                rel="noreferrer"
+                data-testid="mgr-open-b2b"
+              >
+                <Calculator className="mgr-icon" aria-hidden />
+                <span>B2B tannarx</span>
+              </a>
+            )}
             <nav aria-label="Bo'limlar">
               {NAV.map((g) => ({
                 ...g,

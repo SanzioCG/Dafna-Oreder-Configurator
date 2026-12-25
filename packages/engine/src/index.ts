@@ -129,6 +129,16 @@ export {
   type PriceResult,
   type PricedLine,
 } from './bom.js';
+export {
+  NO_COST_SETTINGS,
+  costOf,
+  workItems,
+  type CostGroup,
+  type CostLine,
+  type CostResult,
+  type CostSettings,
+  type CostSource,
+} from './cost.js';
 export { contourCorners, contourPoints, type ContourCorner, type ContourPoint } from './contour.js';
 export {
   DEFAULT_KERF_MM,
