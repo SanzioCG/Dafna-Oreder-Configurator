@@ -1,7 +1,9 @@
 import type { BoardType } from './boardType';
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
-import type { ErpPrice } from './erpApply';
+import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
+import { money } from './model';
+import type { PriceList } from '@dafna/engine';
 
 /**
  * D-30: Dafna's 1C on the manager page. Dafna takes only part of 1C (laminate, chipboard, some
@@ -154,6 +156,55 @@ export const PICTURE_ERRORS: Record<string, string> = {
 };
 export const pictureWarning = (code: string) =>
   `Rasm saqlanmadi: ${PICTURE_ERRORS[code] ?? errText(code)}`;
+
+const NOT_TAKEN: Record<Exclude<PickedPrice, 'taken'>, string> = {
+  notFound: '1C bu tovarni bermadi, narx olinmadi',
+  noPrice: "1C da narxi yo'q, narx olinmadi",
+  currency: "1C dagi narxi so'mda emas, narx olinmadi",
+  ambiguous: 'Bu tovar plita emas, narx olinmadi',
+  held: "1C da narx qadoq uchun ko'rsatilgan, narx olinmadi",
+};
+
+/**
+ * Links our item to a 1C item. One picked in the search (it has a key) brings its price, and a
+ * board its sheet size, at once; `notes` say per item what 1C gave, to be checked before "Saqlash".
+ */
+export function useErpLink(list: PriceList, edit: (l: PriceList) => void) {
+  const api = useContext(ErpContext);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  // the answer goes into the list as it is when it comes, not as it was when asked
+  const now = useRef<{ list: PriceList; edit: typeof edit } | null>(null);
+  useEffect(() => {
+    now.current = { list, edit };
+  });
+  useEffect(
+    () => () => {
+      now.current = null;
+    },
+    [],
+  );
+  const link = async (id: string, article: string, key?: string) => {
+    const say = (text: string) => setNotes((n) => ({ ...n, [id]: text }));
+    edit(linkErp(list, id, article, key));
+    say('');
+    if (!api || !key) return;
+    say('1C dan narx olinmoqda…');
+    const r = await api.prices([key]);
+    // another item was picked meanwhile, or the page was left: "1C narxlarini olish" still works
+    if (now.current?.list.erpKeys?.[id] !== key) return;
+    if (!r.ok) return say(errText(r.code));
+    const price = r.value[key];
+    const taken = takePicked(now.current.list, id, price);
+    if (taken.outcome !== 'taken') return say(`${NOT_TAKEN[taken.outcome]}.`);
+    now.current.edit(taken.list);
+    const sheet = taken.list.boardSheets?.[id];
+    const facts = sheet
+      ? ` · ${sheet.lengthMm} × ${sheet.widthMm} mm · ${money(sheet.price)} so'm`
+      : '';
+    say(`1C dan olindi: ${price!.name}${facts}. Tekshirib, «Saqlash»ni bosing.`);
+  };
+  return { link, notes };
+}
 
 const SCOPE_LABEL: Record<string, string> = {
   material: 'materiallar',

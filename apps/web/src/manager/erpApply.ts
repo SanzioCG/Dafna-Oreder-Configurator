@@ -41,6 +41,20 @@ const SOM = /сум|sum|so'?m|uzs/i;
 const USD = /usd|доллар|dollar|\$/i;
 const PER_M2 = /м2|м²|m2|m²|кв/i;
 
+/** a 1C price in so'm; null = none, or a currency that cannot be turned into so'm */
+export function inSom(p: Pick<ErpPrice, 'price' | 'currency'>, usdRate?: number): number | null {
+  if (p.price === null || p.price <= 0 || !p.currency) return null;
+  if (SOM.test(p.currency)) return Math.round(p.price);
+  return USD.test(p.currency) && usdRate ? Math.round(p.price * usdRate) : null;
+}
+
+/** 1C prices a board by the sheet or by the m² (its unit tells) */
+export const sheetPrice = (
+  som: number,
+  unit: string,
+  sheet: { lengthMm: number; widthMm: number },
+): number => (PER_M2.test(unit) ? Math.round((som * sheet.lengthMm * sheet.widthMm) / 1e6) : som);
+
 /** a pack / roll / weight: never the price of one piece or one metre */
 const PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 
@@ -131,14 +145,11 @@ export function applyErpPrices(
       out.noPrice.push(id);
       continue;
     }
-    let som: number | null = null;
-    if (p.currency && SOM.test(p.currency)) som = p.price;
-    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    const som = inSom(p, list.usdRate);
     if (som === null) {
       out.currency.push(id);
       continue;
     }
-    som = Math.round(som);
     if (!board) {
       const from = id === EDGE_BAND_KEY ? next.edgePerM : (next.hardware[id] ?? 0);
       if (jumps(from, som) || (from === 0 && PACK.test(p.unit))) {
@@ -154,9 +165,7 @@ export function applyErpPrices(
         ...(next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) }),
         ...sheetFromName(p.name),
       };
-      const price = PER_M2.test(p.unit)
-        ? Math.round((som * sheet.lengthMm * sheet.widthMm) / 1e6)
-        : som;
+      const price = sheetPrice(som, p.unit, sheet);
       // compared per m²: another sheet size is no price jump
       const was = next.boardSheets?.[id];
       const perM2 = (s: { price: number; lengthMm: number; widthMm: number }) =>
@@ -176,4 +185,40 @@ export function applyErpPrices(
   }
   out.list = next;
   return out;
+}
+
+export type PickedPrice = 'taken' | 'notFound' | 'noPrice' | 'currency' | 'ambiguous' | 'held';
+
+/**
+ * Founder 2026-12-25 ("razmerlari o'zgarmayapti"): the item just picked in 1C gives its price, and a
+ * board its sheet size, at once. The old price was another item's, so nothing is compared with
+ * it; a pack's price is still not taken. Not taken: the price stays, and the outcome says why.
+ */
+export function takePicked(
+  list: PriceList,
+  id: string,
+  price: ErpPrice | undefined,
+  hardwareIds?: ReadonlySet<string>,
+): { list: PriceList; outcome: PickedPrice } {
+  const ref = erpRef(list, id);
+  const was = list.boardSheets?.[id];
+  const blank: PriceList = {
+    ...list,
+    edgePerM: id === EDGE_BAND_KEY ? 0 : list.edgePerM,
+    hardware: id in list.hardware ? { ...list.hardware, [id]: 0 } : list.hardware,
+    ...(was ? { boardSheets: { ...list.boardSheets, [id]: { ...was, price: 0 } } } : {}),
+    erpCodes: { [id]: list.erpCodes?.[id] ?? '' },
+  };
+  const r = applyErpPrices(blank, price ? { [ref]: price } : {}, hardwareIds);
+  if (r.updated.length > 0) {
+    const next: PriceList = { ...r.list, erpCodes: list.erpCodes };
+    // what the daily refresh held for the item linked before is no longer asked about
+    if (list.erpSync?.held)
+      next.erpSync = { ...list.erpSync, held: list.erpSync.held.filter((h) => h.id !== id) };
+    return { list: next, outcome: 'taken' };
+  }
+  const outcome = (['notFound', 'noPrice', 'currency', 'ambiguous', 'held'] as const).find(
+    (k) => r[k].length > 0,
+  );
+  return { list, outcome: outcome ?? 'notFound' };
 }

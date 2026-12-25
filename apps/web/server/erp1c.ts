@@ -1,4 +1,5 @@
 import { boardType } from '../src/manager/boardType';
+import { codeSpellings, matchesSearch, wordParts } from '../src/manager/erpText';
 import { copyPicture, emanPicture } from './emanSite';
 import type { AuthOf } from './prices';
 import { worksCatalogue } from './staffAuth';
@@ -101,28 +102,37 @@ const toItem = (r: RawItem): ErpItem => ({
   unit: (r.ЕдиницаИзмерения?.Description ?? '').trim(),
 });
 
-/** search by a word of the name or an exact article; folders and deleted items left out */
+/**
+ * search by the words of the name or an exact article; folders and deleted items left out. 1C is
+ * asked a little wider than typed (erpText.ts), the answer is then compared here
+ */
 export async function erpSearch(
   cfg: ErpConfig,
   q: string,
   top = 30,
   only?: { group?: KindGroup; sub?: SearchSub; groups?: Record<string, KindGroup> },
 ): Promise<ErpItem[]> {
-  const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  const all = q.trim().split(/\s+/).filter(Boolean);
+  const words = all.slice(0, 4);
   if (words.length === 0) return [];
-  const byName = words.map((w) => `substringof(${lit(w)}, Description)`).join(' and ');
+  const byName = words
+    .map((w) => wordParts(w).map((p) => `substringof(${lit(p)}, Description)`))
+    .map((any) => (any.length > 1 ? `(${any.join(' or ')})` : any[0]!))
+    .join(' and ');
+  const byArticle = codeSpellings(all.join(' ')).map((a) => `Артикул eq ${lit(a)}`);
   // D-32: within a group, ask for more and keep the items of that group
   const rows = await odata<RawItem>(cfg, 'Catalog_Номенклатура', {
-    $filter: `(${byName}) or Артикул eq ${lit(q.trim())}`,
+    $filter: `(${byName}) or ${byArticle.join(' or ')}`,
     $select: `${ITEM_SELECT},ВидНоменклатуры_Key`,
     $expand: 'ЕдиницаИзмерения',
-    $top: String(only?.group ? 200 : top),
+    $top: String(only?.group ? 500 : 200),
   });
   const tree = only?.group ? await kindTree(cfg) : null;
   const out: ErpItem[] = [];
   for (const r of rows) {
     if (r.IsFolder || r.DeletionMark) continue;
     const item = toItem(r);
+    if (!matchesSearch(words, item) && !matchesSearch(all, item)) continue;
     if (tree && only?.group) {
       const info = tree.info(r.ВидНоменклатуры_Key ?? '');
       item.kind = info.path;

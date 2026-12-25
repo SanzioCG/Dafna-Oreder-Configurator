@@ -1,7 +1,7 @@
 import { hardwareV1, type PriceList } from '@dafna/engine';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
-import { ErpCodeInput, linkErp } from './erp';
+import { ErpCodeInput, useErpLink } from './erp';
 import { HardwareFromErp } from './HardwareFromErp';
 import { shrinkImage } from './image';
 import { useMoney } from './money';
@@ -40,6 +40,7 @@ export function HardwareSection({
   uploadTexture?: UploadTexture;
 }) {
   const showMoney = useMoney();
+  const { link, notes } = useErpLink(list, edit);
   const [query, setQuery] = useState('');
   /** D-33: "+ Yangi furnitura" picks from 1C first */
   const [fromErp, setFromErp] = useState(false);
@@ -239,7 +240,7 @@ export function HardwareSection({
                       <td>
                         <ErpCodeInput
                           value={list.erpCodes?.[h.id] ?? ''}
-                          onChange={(v, key) => edit(linkErp(list, h.id, v, key))}
+                          onChange={(v, key) => void link(h.id, v, key)}
                           label={`${name}: 1C kodi`}
                           testId={`mgr-erp-${h.id}`}
                           scope={{
@@ -248,6 +249,11 @@ export function HardwareSection({
                             sub: h.kind === 'hinge' || h.kind === 'slide' ? h.kind : undefined,
                           }}
                         />
+                        {notes[h.id] && (
+                          <small className="mgr-sub" role="status">
+                            {notes[h.id]}
+                          </small>
+                        )}
                       </td>
                       <td>
                         <input

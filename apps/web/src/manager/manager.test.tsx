@@ -384,7 +384,9 @@ describe('D-19 manager price page', () => {
     // user 2026-12-23: one Kashemir only; no boards of desks that are not sold yet
     expect(screen.queryByTestId('mgr-material-row-ldsp_kashemir_01901_16')).toBeNull();
     expect(screen.queryByTestId('mgr-material-row-top_walnut_carini_19')).toBeNull();
-    expect(screen.getByTestId('mgr-material-row-egger_h3710_st12_16')).toBeTruthy();
+    expect(screen.getByTestId('mgr-material-row-egger_u963_st9_16')).toBeTruthy();
+    // founder 2026-12-25: walnut H3710 is no longer offered
+    expect(screen.queryByTestId('mgr-material-row-egger_h3710_st12_16')).toBeNull();
     fireEvent.click(screen.getByTestId('mgr-material-row-ldsp_kashemir_5981_16'));
     const card = screen.getByTestId('mgr-material-card');
     expect(card.textContent).toContain('Oila modellari (Bazis)');
@@ -1026,12 +1028,12 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     // folders to enter (founder: "folder uslubida kirgan yaxshi"), one level on the screen
     const path = () => screen.getByRole('navigation', { name: "Papka yo'li" }).textContent;
     const folder = (id: string) => screen.getByTestId(`mgr-folder-${id}`);
-    expect(folder('MODEST').textContent).toContain('9 ta model · 5 ta rang');
+    expect(folder('MODEST').textContent).toContain('9 ta model · 4 ta rang');
     expect(screen.queryByTestId('mgr-folder-MODEST-decors')).toBeNull();
     fireEvent.click(folder('MODEST'));
     expect(path()).toBe('KolleksiyalarMODEST');
     expect(screen.queryByTestId('mgr-col-decors')).toBeNull();
-    // Materiallar: the models' own five decors, Kashemir first
+    // Materiallar: the models' own four decors, Kashemir first
     fireEvent.click(folder('MODEST-decors'));
     expect(path()).toBe('KolleksiyalarMODESTMateriallar (ranglar)');
     const decors = screen.getByTestId('mgr-col-decors');
@@ -1044,7 +1046,6 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
       'mgr-col-decor-ldsp_white_16',
       'mgr-col-decor-ldsp_oak_sonoma_16',
       'mgr-col-decor-egger_u963_st9_16',
-      'mgr-col-decor-egger_h3710_st12_16',
     ]);
     // only 16 mm boards can be added (no 22 mm table top)
     const pick = screen.getByTestId('mgr-col-decor-pick') as HTMLSelectElement;
@@ -1055,7 +1056,7 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
     fireEvent.change(pick, { target: { value: 'egger_u727_st9_16' } });
     fireEvent.click(screen.getByTestId('mgr-col-decor-add'));
     fireEvent.click(
-      within(screen.getByTestId('mgr-col-decor-egger_h3710_st12_16')).getByRole('button'),
+      within(screen.getByTestId('mgr-col-decor-egger_u963_st9_16')).getByRole('button'),
     );
     // back one level (the arrow), into Furnitura: Samet Master 18 mm -> 8 mm; feet stay as drawn
     fireEvent.click(screen.getByTestId('mgr-path-back'));
@@ -1100,7 +1101,6 @@ describe('founder 2026-12-01: "Kolleksiyalar" - a collection\'s decors, hardware
           'ldsp_kashemir_5981_16',
           'ldsp_white_16',
           'ldsp_oak_sonoma_16',
-          'egger_u963_st9_16',
           'egger_u727_st9_16',
         ],
         hardware: { hinge_samet_master_18: 'hinge_samet_master_8' },

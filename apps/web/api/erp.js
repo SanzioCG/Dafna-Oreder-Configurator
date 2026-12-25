@@ -22565,7 +22565,7 @@ var require_fontkit_umd = __commonJS({
           }
         }
         Buffer3.prototype._isBuffer = true;
-        function swap2(b, n3, m) {
+        function swap3(b, n3, m) {
           var i2 = b[n3];
           b[n3] = b[m];
           b[m] = i2;
@@ -22576,7 +22576,7 @@ var require_fontkit_umd = __commonJS({
             throw new RangeError("Buffer size must be a multiple of 16-bits");
           }
           for (var i2 = 0; i2 < len2; i2 += 2) {
-            swap2(this, i2, i2 + 1);
+            swap3(this, i2, i2 + 1);
           }
           return this;
         };
@@ -22586,8 +22586,8 @@ var require_fontkit_umd = __commonJS({
             throw new RangeError("Buffer size must be a multiple of 32-bits");
           }
           for (var i2 = 0; i2 < len2; i2 += 4) {
-            swap2(this, i2, i2 + 3);
-            swap2(this, i2 + 1, i2 + 2);
+            swap3(this, i2, i2 + 3);
+            swap3(this, i2 + 1, i2 + 2);
           }
           return this;
         };
@@ -22597,10 +22597,10 @@ var require_fontkit_umd = __commonJS({
             throw new RangeError("Buffer size must be a multiple of 64-bits");
           }
           for (var i2 = 0; i2 < len2; i2 += 8) {
-            swap2(this, i2, i2 + 7);
-            swap2(this, i2 + 1, i2 + 6);
-            swap2(this, i2 + 2, i2 + 5);
-            swap2(this, i2 + 3, i2 + 4);
+            swap3(this, i2, i2 + 7);
+            swap3(this, i2 + 1, i2 + 6);
+            swap3(this, i2 + 2, i2 + 5);
+            swap3(this, i2 + 3, i2 + 4);
           }
           return this;
         };
@@ -35976,10 +35976,10 @@ var require_fontkit_umd = __commonJS({
                 length = void 0;
               }
             } else {
-              var swap2 = encoding;
+              var swap3 = encoding;
               encoding = offset;
               offset = length;
-              length = swap2;
+              length = swap3;
             }
             offset = +offset || 0;
             var remaining = this.length - offset;
@@ -36026,10 +36026,10 @@ var require_fontkit_umd = __commonJS({
                 length = void 0;
               }
             } else {
-              var swap2 = encoding;
+              var swap3 = encoding;
               encoding = offset;
               offset = length;
-              length = swap2;
+              length = swap3;
             }
             encoding = String(encoding || "utf8").toLowerCase();
             if (Buffer$7.isNativeEncoding(encoding)) return original.BufferWrite.call(this, string, _offset, _length, _encoding);
@@ -48796,7 +48796,7 @@ var require_fontkit_umd = __commonJS({
         };
         return AATMorxProcessor2;
       })(), _applyDecoratedDescriptor$2(_class$2.prototype, "getStateMachine", [cache2], Object.getOwnPropertyDescriptor(_class$2.prototype, "getStateMachine"), _class$2.prototype), _class$2);
-      function swap(glyphs, rangeA, rangeB, reverseA, reverseB) {
+      function swap2(glyphs, rangeA, rangeB, reverseA, reverseB) {
         if (reverseA === void 0) {
           reverseA = false;
         }
@@ -48819,35 +48819,35 @@ var require_fontkit_umd = __commonJS({
           case 0:
             return glyphs;
           case 1:
-            return swap(glyphs, [firstGlyph, 1], [lastGlyph, 0]);
+            return swap2(glyphs, [firstGlyph, 1], [lastGlyph, 0]);
           case 2:
-            return swap(glyphs, [firstGlyph, 0], [lastGlyph, 1]);
+            return swap2(glyphs, [firstGlyph, 0], [lastGlyph, 1]);
           case 3:
-            return swap(glyphs, [firstGlyph, 1], [lastGlyph, 1]);
+            return swap2(glyphs, [firstGlyph, 1], [lastGlyph, 1]);
           case 4:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 0]);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 0]);
           case 5:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 0], true, false);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 0], true, false);
           case 6:
-            return swap(glyphs, [firstGlyph, 0], [lastGlyph, 2]);
+            return swap2(glyphs, [firstGlyph, 0], [lastGlyph, 2]);
           case 7:
-            return swap(glyphs, [firstGlyph, 0], [lastGlyph, 2], false, true);
+            return swap2(glyphs, [firstGlyph, 0], [lastGlyph, 2], false, true);
           case 8:
-            return swap(glyphs, [firstGlyph, 1], [lastGlyph, 2]);
+            return swap2(glyphs, [firstGlyph, 1], [lastGlyph, 2]);
           case 9:
-            return swap(glyphs, [firstGlyph, 1], [lastGlyph, 2], false, true);
+            return swap2(glyphs, [firstGlyph, 1], [lastGlyph, 2], false, true);
           case 10:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 1]);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 1]);
           case 11:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 1], true, false);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 1], true, false);
           case 12:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 2]);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 2]);
           case 13:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 2], true, false);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 2], true, false);
           case 14:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 2], false, true);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 2], false, true);
           case 15:
-            return swap(glyphs, [firstGlyph, 2], [lastGlyph, 2], true, true);
+            return swap2(glyphs, [firstGlyph, 2], [lastGlyph, 2], true, true);
           default:
             throw new Error("Unknown verb: " + verb);
         }
@@ -62625,6 +62625,12 @@ var erpRefs = (list) => [
 var SOM = /сум|sum|so'?m|uzs/i;
 var USD = /usd|доллар|dollar|\$/i;
 var PER_M2 = /м2|м²|m2|m²|кв/i;
+function inSom(p, usdRate) {
+  if (p.price === null || p.price <= 0 || !p.currency) return null;
+  if (SOM.test(p.currency)) return Math.round(p.price);
+  return USD.test(p.currency) && usdRate ? Math.round(p.price * usdRate) : null;
+}
+var sheetPrice = (som, unit, sheet) => PER_M2.test(unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
 var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 var HELD_CHANGE = 0.3;
 var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
@@ -62655,14 +62661,11 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
       out.noPrice.push(id);
       continue;
     }
-    let som = null;
-    if (p.currency && SOM.test(p.currency)) som = p.price;
-    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    const som = inSom(p, list.usdRate);
     if (som === null) {
       out.currency.push(id);
       continue;
     }
-    som = Math.round(som);
     if (!board) {
       const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
@@ -62676,7 +62679,7 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
         ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
         ...sheetFromName(p.name)
       };
-      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+      const price = sheetPrice(som, p.unit, sheet);
       const was = next.boardSheets?.[id];
       const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
       if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
@@ -63674,6 +63677,34 @@ function authFromEnv(env) {
 }
 var authOfEnv = (env) => (req) => workingUser(req, authFromEnv(env));
 
+// src/manager/erpText.ts
+var LATIN = "abcehkmoptxy";
+var CYRILLIC = "\u0430\u0432\u0441\u0435\u043D\u043A\u043C\u043E\u0440\u0442\u0445\u0443";
+var swap = (s, from, to) => [...s].map((ch) => from.includes(ch) ? to[from.indexOf(ch)] : ch).join("");
+var foldText = (s) => swap(s.toLowerCase().replace(/ё/g, "\u0435"), LATIN, CYRILLIC);
+function codeSpellings(code) {
+  const up = code.toUpperCase();
+  return [
+    .../* @__PURE__ */ new Set([
+      code,
+      up,
+      swap(up, LATIN.toUpperCase(), CYRILLIC.toUpperCase()),
+      swap(up, CYRILLIC.toUpperCase(), LATIN.toUpperCase())
+    ])
+  ];
+}
+function wordParts(word) {
+  const digits = /^\d[\d.,]*/.exec(word)?.[0];
+  if (digits) return [digits.length > 1 ? digits.replace(/[.,]$/, "") : word];
+  if (word.length < 3) return [.../* @__PURE__ */ new Set([...codeSpellings(word), word.toLowerCase()])];
+  const part2 = word.slice(1).split(/ё/i).reduce((a, b) => b.length > a.length ? b : a);
+  return [.../* @__PURE__ */ new Set([part2, part2.toLowerCase(), part2.toUpperCase()])];
+}
+function matchesSearch(words, item) {
+  const name = foldText(item.name);
+  return words.every((w) => name.includes(foldText(w))) || item.article !== "" && foldText(item.article) === foldText(words.join(" "));
+}
+
 // server/emanSite.ts
 var EMAN_SITE = "https://eman.uz";
 var norm = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
@@ -63779,20 +63810,23 @@ var toItem = (r) => ({
   unit: (r.\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F?.Description ?? "").trim()
 });
 async function erpSearch(cfg, q, top = 30, only) {
-  const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  const all = q.trim().split(/\s+/).filter(Boolean);
+  const words = all.slice(0, 4);
   if (words.length === 0) return [];
-  const byName = words.map((w) => `substringof(${lit(w)}, Description)`).join(" and ");
+  const byName = words.map((w) => wordParts(w).map((p) => `substringof(${lit(p)}, Description)`)).map((any) => any.length > 1 ? `(${any.join(" or ")})` : any[0]).join(" and ");
+  const byArticle = codeSpellings(all.join(" ")).map((a) => `\u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(a)}`);
   const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
-    $filter: `(${byName}) or \u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(q.trim())}`,
+    $filter: `(${byName}) or ${byArticle.join(" or ")}`,
     $select: `${ITEM_SELECT},\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key`,
     $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F",
-    $top: String(only?.group ? 200 : top)
+    $top: String(only?.group ? 500 : 200)
   });
   const tree = only?.group ? await kindTree(cfg) : null;
   const out = [];
   for (const r of rows) {
     if (r.IsFolder || r.DeletionMark) continue;
     const item = toItem(r);
+    if (!matchesSearch(words, item) && !matchesSearch(all, item)) continue;
     if (tree && only?.group) {
       const info = tree.info(r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key ?? "");
       item.kind = info.path;

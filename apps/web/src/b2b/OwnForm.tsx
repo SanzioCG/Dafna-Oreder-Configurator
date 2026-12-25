@@ -1,0 +1,255 @@
+import {
+  MAX_B2B_DRAWERS,
+  MAX_B2B_SECTIONS,
+  MAX_B2B_SHELVES,
+  allMaterials,
+  b2bModel,
+  type B2bPiece,
+  type B2bSection,
+} from '@dafna/engine';
+import { Minus, Plus } from 'lucide-react';
+import { Decors, SizeField } from './FurnitureForm';
+
+const SIZES = [
+  ['width', 'Eni'],
+  ['depth', 'Chuqurligi'],
+  ['height', 'Balandligi'],
+] as const;
+
+/** the boards a body or a work top may be of (another one: from 1C, in the cost) */
+const boards = (from: number, to: number) =>
+  allMaterials.materials
+    .filter((m) => m.kind === 'ldsp' && m.thicknessMm >= from && m.thicknessMm <= to)
+    .map((m) => m.id);
+
+/** ADR-048: a piece put together freely: its size, its compartments, its boards. */
+export function OwnForm({
+  id,
+  piece,
+  onChange,
+}: {
+  id: string;
+  piece: B2bPiece;
+  onChange: (p: B2bPiece) => void;
+}) {
+  const model = b2bModel(piece.model)!;
+  const set = (patch: Partial<B2bPiece>) => onChange({ ...piece, ...patch });
+  const setSection = (i: number, patch: Partial<B2bSection>) =>
+    set({ sections: piece.sections.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
+  const cabinet = model.shape === 'cabinet';
+  const most = Math.min(MAX_B2B_SECTIONS, Math.floor(piece.width / 250));
+  const lowerFits = piece.height >= 1200 && piece.depth >= 350;
+  return (
+    <>
+      {SIZES.map(([key, label]) => (
+        <SizeField
+          key={`${id}-${key}`}
+          name={key}
+          label={label}
+          min={model[key][0]}
+          max={model[key][1]}
+          value={piece[key]}
+          standard={[]}
+          onChange={(v) => {
+            const next = { ...piece, [key]: v };
+            // what no longer fits goes with the size
+            if (cabinet) next.sections = next.sections.slice(0, Math.floor(next.width / 250));
+            if (next.doors === 'lower' && (next.height < 1200 || next.depth < 350))
+              next.doors = 'none';
+            onChange(next);
+          }}
+        />
+      ))}
+
+      {model.shape === 'metal' && (
+        <label className="b2b-switch">
+          <input
+            type="checkbox"
+            checked={piece.panels}
+            onChange={() => set({ panels: !piece.panels })}
+          />
+          <span>Oyoqlar orasida plita</span>
+        </label>
+      )}
+
+      {model.shape === 'pedestal' && (
+        <>
+          <Stepper
+            label="Tortmalar"
+            value={piece.drawers}
+            min={1}
+            max={MAX_B2B_DRAWERS}
+            onChange={(drawers) => set({ drawers })}
+          />
+          <Choice
+            label="Tagi"
+            value={piece.castors ? 'castor' : 'foot'}
+            options={[
+              ['castor', "G'ildirak"],
+              ['foot', 'Oyoqcha'],
+            ]}
+            onChange={(v) => set({ castors: v === 'castor' })}
+          />
+        </>
+      )}
+
+      {cabinet && (
+        <>
+          <Choice
+            label="Eshik"
+            value={piece.doors}
+            options={[
+              ['none', "Yo'q"],
+              ['full', "To'liq"],
+              ...(lowerFits ? [['lower', 'Faqat pastda'] as const] : []),
+            ]}
+            onChange={(doors) => set({ doors })}
+          />
+          <Stepper
+            label="Bo'limlar"
+            value={piece.sections.length}
+            min={1}
+            max={most}
+            onChange={(n) =>
+              set({
+                sections: Array.from({ length: n }, (_, i) => ({
+                  ...(piece.sections[i] ?? piece.sections.at(-1)!),
+                })),
+              })
+            }
+          />
+          {piece.sections.map((s, i) => (
+            <fieldset className="b2b-section" key={i} data-testid={`b2b-section-${i + 1}`}>
+              <legend>{i + 1}-bo&apos;lim</legend>
+              <Stepper
+                label={piece.doors === 'lower' ? 'Tepadagi polkalar' : 'Polkalar'}
+                value={s.shelves}
+                min={0}
+                max={MAX_B2B_SHELVES}
+                onChange={(shelves) => setSection(i, { shelves })}
+              />
+              {piece.doors !== 'lower' && (
+                <>
+                  <Stepper
+                    label="Tortmalar"
+                    value={s.drawers}
+                    min={0}
+                    max={MAX_B2B_DRAWERS}
+                    onChange={(drawers) => setSection(i, { drawers })}
+                  />
+                  <label className="b2b-switch">
+                    <input
+                      type="checkbox"
+                      checked={s.rail}
+                      onChange={() => setSection(i, { rail: !s.rail })}
+                    />
+                    <span>Kiyim ilgichi</span>
+                  </label>
+                </>
+              )}
+            </fieldset>
+          ))}
+        </>
+      )}
+
+      {(model.shape === 'metal' || model.shape === 'manager') && (
+        <Decors
+          label="Stol usti"
+          name="top"
+          options={boards(16, 40)}
+          value={piece.top}
+          onChange={(top) => set({ top })}
+        />
+      )}
+      {(model.shape !== 'metal' || piece.panels) && (
+        <Decors
+          label={model.shape === 'metal' ? 'Oraliq plita' : 'Korpus'}
+          name="body"
+          options={boards(16, 18)}
+          value={piece.body}
+          // one colour until another is chosen for the fronts
+          onChange={(body) => set({ body, ...(piece.front === piece.body ? { front: body } : {}) })}
+        />
+      )}
+      {(model.shape === 'pedestal' ||
+        model.shape === 'manager' ||
+        piece.doors !== 'none' ||
+        piece.sections.some((s) => s.drawers > 0)) && (
+        <Decors
+          label={model.shape === 'manager' ? 'Yon tumba va oyoq' : 'Eshik va tortma'}
+          name="front"
+          options={boards(16, 18)}
+          value={piece.front}
+          onChange={(front) => set({ front })}
+        />
+      )}
+      <p className="mgr-sub">
+        Ro&apos;yxatda yo&apos;q plitani o&apos;ng tomondagi hisobdan 1C orqali almashtiring.
+      </p>
+    </>
+  );
+}
+
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (n: number) => void;
+}) {
+  return (
+    <div className="b2b-stepper" role="group" aria-label={label}>
+      <span>{label}</span>
+      <button
+        type="button"
+        className="b2b-icon-btn"
+        aria-label={`${label}: kamaytirish`}
+        disabled={value <= min}
+        onClick={() => onChange(value - 1)}
+      >
+        <Minus className="mgr-icon" aria-hidden />
+      </button>
+      <strong>{value}</strong>
+      <button
+        type="button"
+        className="b2b-icon-btn"
+        aria-label={`${label}: ko'paytirish`}
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+      >
+        <Plus className="mgr-icon" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: (readonly [T, string])[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="mgr-field">
+      <span>{label}</span>
+      <div className="b2b-chips" role="group" aria-label={label}>
+        {options.map(([v, text]) => (
+          <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

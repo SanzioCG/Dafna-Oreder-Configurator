@@ -36,6 +36,8 @@ function devSubmitApi(): Plugin {
         ['/api/orders', 'createDevOrdersHandler'],
         // ADR-032: the configurator funnel (in memory)
         ['/api/stats', 'createDevStatsHandler'],
+        // ADR-048: the B2B cost calculator
+        ['/api/b2b', 'createDevB2bHandler'],
       ] as const) {
         let h: ((req: IncomingMessage, res: ServerResponse) => void) | null = null;
         server.middlewares.use(path, (req, res, next) => {
