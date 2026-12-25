@@ -24,8 +24,8 @@ HERE = Path(__file__).resolve().parent
 # the cloud has the bundled geometry and the site's pictures instead of the whole repository
 SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
 GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
-SIZES = {"dafna": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
-EXPOSURE = {"dafna": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
+SIZES = {"dafna": (1600, 1200), "shaffof": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
+EXPOSURE = {"dafna": 0.2, "shaffof": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
 
 
 class JobError(Exception):
@@ -159,8 +159,17 @@ def draw(job, model, photos, size, samples, target):
     scene = bpy.context.scene
     scene.render.filepath = str(target)
     bpy.ops.render.render(write_still=True)
-    if scene.render.film_transparent:
+    if job["scene"] == "oq-fon":
         on_white(target)
+    if job["scene"] == "shaffof":
+        shape = target.with_name(f"_{target.name}")
+        for obj in scene.objects:
+            obj.hide_render = obj.hide_render or obj.is_shadow_catcher
+        scene.cycles.samples, scene.cycles.max_bounces = 32, 0
+        scene.render.filepath = str(shape)
+        bpy.ops.render.render(write_still=True)
+        soften_shadow(target, shape)
+        shape.unlink()
 
 
 def on_white(file):
@@ -170,6 +179,29 @@ def on_white(file):
     page = Image.new("RGBA", picture.size, "white")
     page.alpha_composite(picture)
     page.convert("RGB").save(file)
+
+
+def soften_shadow(file, shape):
+    """
+    A light shadow that is gone before the picture's edge, or it would end in a straight line on the
+    page. `shape`: the furniture alone, which tells its own dark parts from the shadow.
+    """
+    import numpy as np
+    from PIL import Image
+
+    whole = np.asarray(Image.open(file).convert("RGBA"), dtype=np.float32) / 255
+    own = np.asarray(Image.open(shape).convert("RGBA"), dtype=np.float32)[..., 3] / 255
+    alpha = whole[..., 3]
+    height, width = alpha.shape
+    x, y = np.arange(width) / width, np.arange(height) / height
+    side, low = np.minimum(x, 1 - x), 1 - y
+    near = np.clip(np.minimum(side[None, :], low[:, None]) / 0.12, 0, 1)
+    shadow = np.clip((alpha - own) / np.maximum(1 - own, 1e-3), 0, 1)
+    result = own + (1 - own) * shadow * 0.55 * near * near * (3 - 2 * near)
+    # what is not the furniture's colour is the shadow's black
+    colour = whole[..., :3] * (alpha / np.maximum(result, 1e-3))[..., None]
+    out = np.dstack([np.clip(colour, 0, 1), np.clip(result, 0, 1)])
+    Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(file)
 
 
 def check(folder):

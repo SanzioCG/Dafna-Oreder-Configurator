@@ -33,7 +33,7 @@ from studio.check import look_at  # noqa: E402
 from studio.custom import catalogue  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
-STUDIO = ("dafna", "oq-fon")
+STUDIO = ("dafna", "shaffof", "oq-fon")
 SCENES = (*STUDIO, "ofis", "kabinet", "resepshn")
 SURFACES = ("mat", "relyef", "yaltiroq")
 SIGNED_IN_FOR = 30 * 24 * 3600

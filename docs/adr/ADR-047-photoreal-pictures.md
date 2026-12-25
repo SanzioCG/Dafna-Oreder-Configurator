@@ -71,3 +71,7 @@ manager's desk REZE. They are looks only: no parts list, no price, nothing for t
 offer does not say (board thickness, tube 30 mm, REZE's side cabinet 450 x 1600 mm) is our guess.
 
 `assets/studio.exr` is `studio.exr` of the npm package `@pmndrs/assets` 1.7.0 (CC0, from Poly Haven).
+
+Scene `shaffof` (founder, the same day: "PNG, not with a white background") is the studio's light with
+nothing behind the furniture: a PNG with a transparent background and a light shadow that fades before
+the picture's edge.

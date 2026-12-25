@@ -98,12 +98,24 @@ class Studio:
         Dafna's own studio: nothing but a pale seamless backdrop. The light is that of a real photo
         studio, taken as an HDR picture, plus softboxes; it is set so that a decor keeps its colour.
         """
+        reach, depth = self.photo_light()
+        self.cove(reach, 1.3 * reach + depth)
+
+    def cut_out(self):
+        """As in Dafna's studio, but nothing behind: a PNG with the furniture and its soft shadow."""
+        self.photo_light()
+        floor = box((60, 60, 0.01), (0, 0, -0.005), self.library.plain(BACKDROP, 0.9), bevel=0)
+        floor.is_shadow_catcher = True
+        bpy.context.scene.render.film_transparent = True
+        bpy.context.scene.render.image_settings.color_mode = "RGBA"
+
+    def photo_light(self):
         _, reach, _, depth = self.stage(0.12, headroom=0.05, watts=(22, 3))
         sky(strength=0.12, picture=self.assets["studio"], turn=STUDIO_TURN, saturation=0.15)
         # from behind, along the edges: parts the furniture from the backdrop
         rim = area_light((1.9 * reach, 0.5 * reach, 2.1 * reach), (0, 0, 0.4 * reach), 0.9 * reach, 9 * reach**2)
         rim.visible_glossy, rim.data.spread = False, math.radians(70)  # no bright band on the backdrop
-        self.cove(reach, 1.3 * reach + depth)
+        return reach, depth
 
     def cove(self, reach, wall):
         """A photographer's backdrop: the floor runs up into the wall without an edge."""
@@ -434,6 +446,7 @@ class Studio:
 
 SCENES = {
     "dafna": Studio.dafna,
+    "shaffof": Studio.cut_out,
     "oq-fon": Studio.white,
     "ofis": Studio.office,
     "kabinet": Studio.manager,

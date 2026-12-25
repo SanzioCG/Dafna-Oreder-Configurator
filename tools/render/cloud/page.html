@@ -284,6 +284,10 @@
         border-color: var(--blue);
         box-shadow: 0 0 0 2px var(--blue);
       }
+      #big img.clear,
+      #list img.clear {
+        background: repeating-conic-gradient(#e3e7ea 0 25%, #fff 0 50%) 0 0 / 20px 20px;
+      }
       #list img,
       #list .none {
         display: grid;
@@ -523,6 +527,11 @@
             "Fotostudiya yorug'ligi. Hamma mebel bir xil burchak va yorug'likda, 8 tagacha.",
             ['modest-workdesk-2'],
           ],
+          shaffof: [
+            'Fonsiz PNG',
+            "Studiya yorug'ligi, orqasida fon yo'q: KP yoki boshqa rasm ustiga qo'yiladi. 8 tagacha mebel.",
+            ['modest-workdesk-2'],
+          ],
           'oq-fon': [
             'Oq fon',
             "Xuddi shu burchak va yorug'lik, foni toza oq. 8 tagacha mebel.",
@@ -742,7 +751,7 @@
           $('items').append(item);
         }
         const scene = () => document.querySelector('[name=scene]:checked').value;
-        const isStudio = (id) => id === 'dafna' || id === 'oq-fon';
+        const isStudio = (id) => ['dafna', 'shaffof', 'oq-fon'].includes(id);
         let before = '';
         function setScene() {
           const [, hint, items] = SCENES[scene()];
@@ -916,7 +925,11 @@
                 ...(o.warnings ?? []).map((w) => el('p', { className: 'error', textContent: w })),
               );
               big.replaceChildren(
-                el('img', { src: `/api/orders/${o.id}.png`, alt: `${title(o)}: ${detail(o)}` }),
+                el('img', {
+                  className: o.job.scene === 'shaffof' ? 'clear' : '',
+                  src: `/api/orders/${o.id}.png`,
+                  alt: `${title(o)}: ${detail(o)}`,
+                }),
                 el('div', {}, text, link),
               );
             }
@@ -932,7 +945,12 @@
                   'button',
                   { type: 'button' },
                   p.status === 'done'
-                    ? el('img', { src: `/api/orders/${p.id}.png`, alt: '', loading: 'lazy' })
+                    ? el('img', {
+                        className: p.job.scene === 'shaffof' ? 'clear' : '',
+                        src: `/api/orders/${p.id}.png`,
+                        alt: '',
+                        loading: 'lazy',
+                      })
                     : el('div', {
                         className: 'none',
                         textContent: p.status === 'failed' ? 'Chiqmadi' : 'Tayyorlanmoqda',
