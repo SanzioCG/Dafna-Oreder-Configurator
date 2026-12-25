@@ -289,7 +289,7 @@
         display: grid;
         place-content: center;
         width: 100%;
-        aspect-ratio: 8/5;
+        aspect-ratio: 4 / 3;
         object-fit: cover;
         background: #e6eaec;
         color: var(--soft);
@@ -309,6 +309,26 @@
         display: grid;
         gap: 14px;
       }
+      nav {
+        display: flex;
+        gap: 8px;
+      }
+      #how {
+        margin-top: 14px;
+      }
+      #how label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        color: var(--ink);
+        min-height: 40px;
+      }
+      #how input {
+        width: 20px;
+        min-height: 20px;
+        margin: 0;
+      }
       dialog {
         border: 0;
         border-radius: 12px;
@@ -325,18 +345,18 @@
         grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
-      #photos {
+      .rows {
         list-style: none;
         margin: 20px 0 0;
         padding: 0;
       }
-      #photos li {
+      .rows li {
         display: flex;
         gap: 12px;
         padding: 10px 0;
         border-top: 1px solid var(--line);
       }
-      #photos p {
+      .rows p {
         margin: 0;
         font-size: 14px;
       }
@@ -367,7 +387,9 @@
     <div id="app" hidden>
       <header>
         <h1>Dafna rasm studiyasi</h1>
-        <button id="openPhotos">Teksturalar</button>
+        <nav>
+          <button id="openModels">3D modellar</button><button id="openPhotos">Teksturalar</button>
+        </nav>
       </header>
       <div id="work">
         <form id="form">
@@ -380,6 +402,13 @@
             <h2>Mebel</h2>
             <div id="items"></div>
             <button type="button" id="add">Mebel qo'shish</button>
+            <div id="how">
+              <label
+                ><input type="radio" name="how" value="separate" checked />Har biri alohida
+                rasmda</label
+              >
+              <label><input type="radio" name="how" value="together" />Hammasi bitta rasmda</label>
+            </div>
           </section>
           <section id="reception" class="stack" hidden>
             <h2 style="margin: 0">Resepshn stoli</h2>
@@ -407,6 +436,37 @@
         </main>
       </div>
     </div>
+
+    <dialog id="modelsDialog" aria-labelledby="modelsTitle">
+      <form id="modelForm" class="stack">
+        <h2 id="modelsTitle" style="margin: 0">3D model qo'shish</h2>
+        <p class="note">
+          Katalogda yo'q mebel uchun: loft stol, stul, divan. Fayl GLB bo'lsin, unda rang va
+          teksturasi ham bor.
+        </p>
+        <label>GLB fayl<input id="mFile" type="file" accept=".glb" required /></label>
+        <label>Nomi<input id="mName" maxlength="80" required /></label>
+        <div class="two">
+          <label
+            >Turi<select id="mKind">
+              <option value="desk">Stol</option>
+              <option value="wardrobe">Shkaf</option>
+              <option value="pedestal">Tumba</option>
+              <option value="other">Boshqa (stul, divan)</option>
+            </select></label
+          >
+          <label
+            >Haqiqiy balandligi, mm<input id="mHeight" type="number" min="50" max="4000" required
+          /></label>
+        </div>
+        <p class="error" id="modelError" role="alert"></p>
+        <div class="two">
+          <button type="button" id="closeModels">Yopish</button
+          ><button class="main" id="saveModel">Saqlash</button>
+        </div>
+      </form>
+      <ul id="models" class="rows"></ul>
+    </dialog>
 
     <dialog id="photosDialog" aria-labelledby="photosTitle">
       <form id="photoForm" class="stack">
@@ -446,7 +506,7 @@
           ><button class="main" id="savePhoto">Saqlash</button>
         </div>
       </form>
-      <ul id="photos"></ul>
+      <ul id="photos" class="rows"></ul>
     </dialog>
 
     <script>
@@ -458,7 +518,16 @@
           return e;
         };
         const SCENES = {
-          'oq-fon': ['Oq fon', 'Bitta mebel. KP jadvali uchun.', ['modest-workdesk-2']],
+          dafna: [
+            'Dafna studiyasi',
+            "Logotipli studiya. Hamma mebel bir xil burchak va yorug'likda, 8 tagacha.",
+            ['modest-workdesk-2'],
+          ],
+          'oq-fon': [
+            'Oq fon',
+            "Xuddi shu burchak va yorug'lik, foni toza oq. 8 tagacha mebel.",
+            ['modest-workdesk-2'],
+          ],
           ofis: [
             'Ofis',
             'Bitta stol va yoniga shkaflar, jami 4,2 metrgacha.',
@@ -601,6 +670,15 @@
                 ...models.map((m) => el('option', { value: m.id, textContent: m.name })),
               ),
             );
+          const own = offer.own.filter((m) => !m.hidden || `own:${m.id}` === id);
+          if (own.length)
+            pick.append(
+              el(
+                'optgroup',
+                { label: "O'z modellaringiz" },
+                ...own.map((m) => el('option', { value: `own:${m.id}`, textContent: m.name })),
+              ),
+            );
           pick.value = id;
           const remove = el('button', {
             type: 'button',
@@ -618,6 +696,12 @@
           pick.onchange = () => fill();
           function fill() {
             const before = rest.querySelector('[data-key=material]')?.value ?? material;
+            const mine = offer.own.find((m) => `own:${m.id}` === pick.value);
+            if (mine) {
+              const text = `${mine.size.join(' × ')} mm (eni, balandligi, chuqurligi). Rangi faylning o'zidan olinadi.`;
+              rest.replaceChildren(el('p', { className: 'note', textContent: text }));
+              return;
+            }
             const model = offer.models.find((m) => m.id === pick.value);
             const sizes = el(
               'div',
@@ -651,9 +735,16 @@
           $('items').append(item);
         }
         const scene = () => document.querySelector('[name=scene]:checked').value;
+        const isStudio = (id) => id === 'dafna' || id === 'oq-fon';
+        let before = '';
         function setScene() {
           const [, hint, items] = SCENES[scene()];
           $('sceneHint').textContent = hint;
+          $('how').hidden = !isStudio(scene());
+          // the two studios differ only in what is behind the furniture
+          const keep = isStudio(before) && isStudio(scene());
+          before = scene();
+          if (keep) return;
           $('reception').hidden = scene() !== 'resepshn';
           const material =
             scene() === 'resepshn'
@@ -666,7 +757,7 @@
           const last = [...document.querySelectorAll('#items .item')].at(-1);
           addItem(
             last?.querySelector('select').value ?? offer.models[0].id,
-            last?.querySelector('[data-key=material]').value,
+            last?.querySelector('[data-key=material]')?.value,
           );
         };
 
@@ -674,14 +765,18 @@
           $('formError').textContent = '';
           if (!$('form').reportValidity()) return;
           const items = [...document.querySelectorAll('#items .item')].map((item) => {
-            const one = { model: item.querySelector('select').value, params: {} };
+            const picked = item.querySelector('select').value;
+            if (picked.startsWith('own:')) return { own: picked.slice(4) };
+            const one = { model: picked, params: {} };
             for (const i of item.querySelectorAll('[data-size]'))
               one.params[i.dataset.size] = Number(i.value);
             for (const s of item.querySelectorAll('[data-key]'))
               if (s.value) one[s.dataset.key] = s.value;
             return one;
           });
-          const body = { scene: scene(), items, draft };
+          const separate =
+            isStudio(scene()) && document.querySelector('[name=how]:checked').value === 'separate';
+          const body = { scene: scene(), items, draft, separate };
           if (body.scene === 'resepshn')
             body.reception = {
               width: Number($('rWidth').value),
@@ -691,7 +786,7 @@
           $('go').disabled = $('draft').disabled = true;
           try {
             const made = await post('/api/orders', body);
-            shown = made.id;
+            shown = made[0].id;
             await refresh();
             $('view').scrollIntoView({ block: 'nearest' });
           } catch (x) {
@@ -721,7 +816,11 @@
         };
         function detail(o) {
           const names = o.job.items.map(
-            (i) => offer.models.find((m) => m.id === i.model)?.name ?? i.model,
+            (i) =>
+              (i.own
+                ? offer.own.find((m) => m.id === i.own)
+                : offer.models.find((m) => m.id === i.model)
+              )?.name ?? '',
           );
           return [...new Set(names)]
             .map((n) => {
@@ -738,7 +837,7 @@
                 p.status === 'done' &&
                 p.seconds > 5 &&
                 p.draft === o.draft &&
-                (p.job.scene === 'oq-fon') === (o.job.scene === 'oq-fon'),
+                isStudio(p.job.scene) === isStudio(o.job.scene),
             )
             .map((p) => p.seconds)
             .sort((a, b) => a - b);
@@ -903,16 +1002,113 @@
             surface: $('pSurface').value,
           });
           try {
-            offer.textures = await call(`/api/textures?${q}`, {
+            const told = await call(`/api/textures?${q}`, {
               method: 'POST',
               body: $('pFile').files[0],
             });
+            offer.textures = told.textures;
             showPhotos();
             $('photoForm').reset();
           } catch (x) {
             $('photoError').textContent = x.message;
           }
           $('savePhoto').disabled = false;
+        };
+
+        // ---- own 3D models
+        const post0 = (path) => call(path, { method: 'POST' });
+        function showModels() {
+          const own = offer.own.filter((m) => !m.hidden);
+          $('models').replaceChildren(
+            ...own.map((m) => {
+              const act = (text, run) => {
+                const b = el('button', { type: 'button', className: 'plain', textContent: text });
+                b.onclick = async () => {
+                  $('modelError').textContent = '';
+                  b.disabled = true;
+                  try {
+                    await run();
+                  } catch (x) {
+                    $('modelError').textContent = x.message;
+                  }
+                  b.disabled = false;
+                };
+                return b;
+              };
+              return el(
+                'li',
+                {},
+                el(
+                  'div',
+                  {},
+                  el('h3', { textContent: m.name }),
+                  el('p', { className: 'note', textContent: `${m.size.join(' × ')} mm` }),
+                  act('Sinov rasmi', () => preview(m.id)),
+                  act('90° burish', async () => {
+                    take(await post0(`/api/models/${m.id}/turn`));
+                    await preview(m.id);
+                  }),
+                  act("Ro'yxatdan olish", async () => {
+                    if (confirm(`«${m.name}» ro'yxatdan olinsinmi?`))
+                      take(await post0(`/api/models/${m.id}/hide`));
+                  }),
+                ),
+              );
+            }),
+          );
+          // the pickers keep what is chosen; their lists and sizes follow
+          for (const item of [...document.querySelectorAll('#items .item')]) {
+            const pick = item.querySelector('select');
+            const group = pick.querySelector('optgroup[label^="O\'z"]');
+            const chosen = pick.value;
+            group?.remove();
+            const listed = own.map((m) =>
+              el('option', { value: `own:${m.id}`, textContent: m.name }),
+            );
+            if (listed.length)
+              pick.append(el('optgroup', { label: "O'z modellaringiz" }, ...listed));
+            pick.value = [...pick.options].some((o) => o.value === chosen)
+              ? chosen
+              : pick.options[0].value;
+            if (chosen.startsWith('own:')) pick.onchange();
+          }
+        }
+        function take(told) {
+          offer.textures = told.textures;
+          offer.own = told.own;
+          showModels();
+        }
+        /** a quick picture shows at once whether the model's front looks forward */
+        async function preview(id) {
+          const made = await post('/api/orders', {
+            scene: 'dafna',
+            items: [{ own: id }],
+            draft: true,
+          });
+          shown = made[0].id;
+          $('modelsDialog').close();
+          await refresh();
+        }
+        $('openModels').onclick = () => $('modelsDialog').showModal();
+        $('closeModels').onclick = () => $('modelsDialog').close();
+        $('modelForm').onsubmit = async (e) => {
+          e.preventDefault();
+          $('modelError').textContent = '';
+          $('saveModel').disabled = true;
+          const q = new URLSearchParams({
+            name: $('mName').value.trim(),
+            kind: $('mKind').value,
+            height: $('mHeight').value,
+          });
+          const had = new Set(offer.own.map((m) => m.id));
+          try {
+            take(await call(`/api/models?${q}`, { method: 'POST', body: $('mFile').files[0] }));
+            $('modelForm').reset();
+            await preview(offer.own.find((m) => !had.has(m.id)).id);
+          } catch (x) {
+            $('modelError').textContent = x.message;
+          }
+          $('saveModel').disabled = false;
         };
 
         async function start() {
@@ -925,7 +1121,7 @@
                 type: 'radio',
                 name: 'scene',
                 value: id,
-                checked: id === 'ofis',
+                checked: id === 'dafna',
               });
               radio.onchange = setScene;
               $('scenes').append(
@@ -934,6 +1130,7 @@
             }
             for (const id of ['rFront', 'rBody']) $(id).onchange = () => paint($(id));
             showPhotos();
+            showModels();
             $('rBody').value = 'ldsp_kashemir_5981_16';
             paint($('rBody'));
             setScene();

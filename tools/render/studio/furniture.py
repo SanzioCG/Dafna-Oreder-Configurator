@@ -17,12 +17,36 @@ def place(piece, library, at, turn=0.0, material=None, front=None):
     the model is offered in, `front` only that of doors and drawer fronts.
     """
     root = group(piece["model"], at, turn)
+    if piece.get("file"):
+        return own_model(piece, root)
     names = decor_names(piece, material, front)
     for part in piece["meshes"]:
         build(part, library, names, root)
     if piece["handles"]:
         handles(piece, library, root)
     feet(piece, library, root)
+    return root
+
+
+def own_model(piece, root):
+    """A model the staff uploaded (GLB) with its own materials, put where `root` expects a piece."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(piece["file"]))
+    new = [o for o in bpy.data.objects if o not in before]
+    for obj in [o for o in new if o.type in ("CAMERA", "LIGHT")]:
+        new.remove(obj)
+        bpy.data.objects.remove(obj)
+    shape = group("own model", turn=piece["turn"])
+    shape.scale = (piece["scale"],) * 3
+    for obj in new:
+        obj.animation_data_clear()
+        if obj.parent is None:
+            obj.parent = shape
+    bpy.context.view_layer.update()
+    points = [o.matrix_world @ Vector(c) for o in new if o.type == "MESH" for c in o.bound_box]
+    # the left back floor corner goes to the root
+    shape.location = [-min(p.x for p in points), -max(p.y for p in points), -min(p.z for p in points)]
+    shape.parent = root
     return root
 
 

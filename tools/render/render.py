@@ -24,8 +24,8 @@ HERE = Path(__file__).resolve().parent
 # the cloud has the bundled geometry and the site's pictures instead of the whole repository
 SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
 GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
-SIZES = {"oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
-EXPOSURE = {"oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
+SIZES = {"dafna": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
+EXPOSURE = {"dafna": 0.0, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
 
 
 class JobError(Exception):
@@ -49,15 +49,40 @@ def read_job(path):
     return job
 
 
-def geometry(job_path):
-    """The site's 3D model of every piece (geometry.tsx)."""
+def pieces_of(job, models):
+    """Every piece of the job: the site's 3D model, or a file the staff added (`own`)."""
+    wanted = job.get("items", [])
+    model = geometry({"items": [i for i in wanted if "own" not in i]})
+    drawn = iter(model["pieces"])
+    model["pieces"] = [own_piece(i["own"], Path(models)) if "own" in i else next(drawn) for i in wanted]
+    return model
+
+
+def own_piece(name, folder):
+    about = folder / f"{name}.json"
+    if Path(name).name != name or not about.exists():
+        raise JobError(f"{name} modeli topilmadi")
+    about = json.loads(about.read_text(encoding="utf-8"))
+    file = folder / f"{name}.glb"
+    return {
+        **{key: about[key] for key in ("kind", "size", "turn", "scale")},
+        "model": name,
+        "boxes": [],
+        "file": str(file),
+        "digest": hashlib.sha256(file.read_bytes()).hexdigest(),
+    }
+
+
+def geometry(job):
+    """The site's 3D model of its products (geometry.tsx)."""
     node = shutil.which("node")
     if not node:
         raise JobError("Node.js topilmadi (20 yoki yangiroq versiyasi kerak)")
     with tempfile.TemporaryDirectory() as folder:
-        out = Path(folder) / "geometry.json"
+        out, asked = Path(folder) / "geometry.json", Path(folder) / "job.json"
+        asked.write_text(json.dumps(job), encoding="utf-8")
         run = subprocess.run(
-            [node, GEOMETRY, str(Path(job_path).resolve()), str(out)],
+            [node, GEOMETRY, str(asked), str(out)],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -153,6 +178,7 @@ def main():
     parser = argparse.ArgumentParser(description="KP uchun fotoreal rasm")
     parser.add_argument("job", nargs="?", help="buyurtma fayli (.json)")
     parser.add_argument("--textures", default=HERE / "textures", help="plita rasmlari papkasi")
+    parser.add_argument("--models", default=HERE / "models", help="o'z 3D modellar papkasi")
     parser.add_argument("--out", default=HERE / "out", help="tayyor rasmlar papkasi")
     parser.add_argument("--draft", action="store_true", help="kichik va tez")
     parser.add_argument("--check", action="store_true", help="teksturalarni tekshirish")
@@ -173,7 +199,7 @@ def main():
     photos, bad = photos_in(args.textures)
     for name in bad:
         print(f"! {name} ishlatilmadi: nomida o'lcham yo'q")
-    model = geometry(args.job)
+    model = pieces_of(job, args.models)
     used = used_photos(job, photos)
     for photo in used.values():
         for fault in look_at(photo):

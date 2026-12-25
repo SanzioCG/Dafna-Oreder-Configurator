@@ -7,12 +7,15 @@ import math
 import random
 
 import bpy
+from mathutils import Matrix, Vector
 
 from .core import area_light, box, camera, mesh, sky, smooth, sun, tube
 from .furniture import open_cells, place
 from .materials import MaterialError
 
 HEIGHT = 2.95
+BLUE = "#009FE2"  # the brand's
+STAGE_TURN = -30  # degrees: how far a piece is turned from the studio's camera
 WALK = 0.03  # the gap between a cabinet and the wall behind it
 
 
@@ -49,23 +52,85 @@ class Studio:
 
     # ---- the pictures
 
+    def stage(self, margin=0.16, base=0.0, headroom=0.0, raised=0.0):
+        """
+        The one setup of every studio picture: the pieces in a row, turned by the same angle, seen by
+        the same lens from the same direction in the same light. Only the distance follows the size,
+        and everything round the pieces grows with it, so the pictures of an offer match. `base`: how
+        far the stage reaches round the pieces, `headroom`: a share of their height left free above, `raised`: how high the stage is.
+        """
+        if not 1 <= len(self.items) <= 8:
+            raise MaterialError("Studiya sahnasida 1 tadan 8 tagacha mebel bo'ladi")
+        gap = 0.22
+        width = sum(i.width for i in self.items) + gap * (len(self.items) - 1)
+        depth, height = max(i.depth for i in self.items), max(i.height for i in self.items)
+        reach = max(width, height, 0.8)
+        floor = raised * reach
+        turn = Matrix.Rotation(math.radians(STAGE_TURN), 3, "Z")
+        half_w, half_d = width / 2 + base * reach, depth / 2 + base * reach
+        corners = [turn @ Vector((a * half_w, b * half_d, 0)) for a in (-1, 1) for b in (-1, 1)]
+        x = -width / 2
+        for item in self.items:
+            # their fronts on one line
+            at = Vector((x, -depth / 2 + item.depth, floor))
+            self.put(item, turn @ at, STAGE_TURN)
+            for across in (0, item.width):
+                for back in (0, -item.depth):
+                    for up in (0, item.height * (1 + headroom)):
+                        corners.append(turn @ (at + Vector((across, back, up))))
+            x += item.width + gap
+        aim = (0, 0, height / 2)
+        area_light((-1.5 * reach, -1.0 * reach, 2.6 * reach), aim, 2.6 * reach, 60 * reach**2)
+        area_light((2.2 * reach, -2.0 * reach, reach), aim, 1.2 * reach, 9 * reach**2)
+        return camera(corners, (0, 1, -0.24), 80, margin), reach, width, depth
+
     def white(self):
-        """One piece on white, for the offer's table: only its shadow under it."""
-        if len(self.items) != 1:
-            raise MaterialError("Oq fon sahnasida bitta mebel bo'ladi")
-        item = self.items[0]
-        w, d, h = item.width, item.depth, item.height
-        self.put(item, (-w / 2, d / 2, 0))
+        """On white, for any page: only the shadow under the furniture."""
         floor = box((60, 60, 0.01), (0, 0, -0.005), self.library.plain("#ffffff", 0.9), bevel=0)
         floor.is_shadow_catcher = True
         bpy.context.scene.render.film_transparent = True
         sky(strength=0.55)
-        reach = max(w, h, 0.8)
-        area_light((-1.3 * reach, -1.2 * reach, 2.6 * reach), (0, 0, h / 2), 2.6 * reach, 60 * reach**2)
-        area_light((2.4 * reach, -1.8 * reach, reach), (0, 0, h / 2), 1.2 * reach, 9 * reach**2)
-        corners = [(x, y, z) for x in (-w / 2, w / 2) for y in (-d / 2, d / 2) for z in (0, h)]
-        tall = h > 1.2 * w
-        camera(corners, (-0.55, 1, -0.12) if tall else (0.62, 1, -0.32), 80, 0.16)
+        self.stage()
+
+    def dafna(self):
+        """Dafna's own studio: a pale backdrop, a low stage with the brand's blue edge, the logo."""
+        base, high = 0.10, 0.028
+        eye, reach, width, depth = self.stage(0.07, base, 0.15, high)
+        sky(strength=0.5)
+        wall = 0.62 * reach + depth
+        self.cove(reach, wall)
+        round_, high = base * reach, high * reach
+        turn = (0, 0, STAGE_TURN)
+        top = (width + 2 * round_, depth + 2 * round_)
+        white, blue = self.library.plain("#f4f5f5", 0.45), self.library.plain(BLUE, 0.4)
+        box((*top, 0.7 * high), (0, 0, 0.65 * high), white, bevel=0.08 * high, turn=turn)
+        box((top[0] - 0.004, top[1] - 0.004, 0.26 * high), (0, 0, 0.17 * high), blue, bevel=0, turn=turn)
+        left, right = (self.on_wall(eye, u, 0.84, wall) for u in (-0.92, -0.58))
+        self.props.sign(
+            self.assets["logo"], ((left.x + right.x) / 2, wall - 0.002, left.z), right.x - left.x, "#33393d"
+        )
+
+    def cove(self, reach, wall):
+        """A photographer's backdrop: the floor runs up into the wall without an edge."""
+        r, wide, steps = 0.5 * reach, 14 * reach, 24
+        line = [(-14 * reach, 0.0)]
+        for i in range(steps + 1):
+            a = math.pi / 2 * i / steps
+            line.append((wall - r + r * math.sin(a), r - r * math.cos(a)))
+        line.append((wall, 12 * reach))
+        vertices = [(side * wide, y, z) for y, z in line for side in (-1, 1)]
+        faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(line) - 1)]
+        smooth(mesh("cove", vertices, faces, self.library.plain("#dde2e5", 0.95)))
+
+    def on_wall(self, eye, u, v, wall):
+        """The point of the wall seen at (u, v) of the picture, -1..1 from left / bottom."""
+        bpy.context.view_layer.update()
+        render, data = bpy.context.scene.render, eye.data
+        half = data.sensor_width / 2 / data.lens
+        ray = Vector((u * half, v * half * render.resolution_y / render.resolution_x, -1))
+        ray = eye.matrix_world.to_3x3() @ ray
+        start = eye.matrix_world.translation
+        return start + ray * ((wall - start.y) / ray.y)
 
     def office(self):
         """A workplace: the cabinets, then the desk along the same wall."""
@@ -383,6 +448,7 @@ class Studio:
 
 
 SCENES = {
+    "dafna": Studio.dafna,
     "oq-fon": Studio.white,
     "ofis": Studio.office,
     "kabinet": Studio.manager,

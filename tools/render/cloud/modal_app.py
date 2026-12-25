@@ -46,17 +46,17 @@ def with_code(image):
             .add_local_file(render / "render.py", "/app/render/render.py")
         )
         image = image.add_local_dir(HERE / "scenes", "/app/render/cloud/scenes")
-        for name in ("service.py", "page.html"):
+        for name in ("service.py", "models.py", "page.html"):
             image = image.add_local_file(HERE / name, f"/app/render/cloud/{name}")
     return image
 
 
-page_image = with_code(python.pip_install("fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "nodejs-wheel==24.19.0"))
+page_image = with_code(python.pip_install("fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "trimesh==5.2.6", "nodejs-wheel==24.19.0"))
 draw_image = with_code(
     python.apt_install(
         "libx11-6", "libxi6", "libxxf86vm1", "libxfixes3", "libxrender1", "libxkbcommon0", "libsm6", "libice6",
         "libgl1", "libegl1", "libgomp1",
-    ).pip_install("bpy==5.2.3", "fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "nodejs-wheel==24.19.0")
+    ).pip_install("bpy==5.2.3", "fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "trimesh==5.2.6", "nodejs-wheel==24.19.0")
 )
 
 
@@ -80,7 +80,7 @@ def draw(id: str):
 
 # one page server: it counts the wrong passwords
 @app.function(
-    image=page_image, volumes=common, secrets=[password], cpu=0.25, memory=512, max_containers=1,
+    image=page_image, volumes=common, secrets=[password], cpu=0.25, memory=1024, max_containers=1,
     scaledown_window=120,
 )
 @modal.concurrent(max_inputs=50)

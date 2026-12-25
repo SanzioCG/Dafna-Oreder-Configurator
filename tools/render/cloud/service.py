@@ -22,6 +22,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse
+from models import add_model, change_model, models_in
 from PIL import Image, ImageOps
 
 HERE = Path(__file__).resolve().parent
@@ -31,10 +32,11 @@ sys.path.insert(0, str(RENDER))
 from studio.check import look_at  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
-SCENES = ("oq-fon", "ofis", "kabinet", "resepshn")
+STUDIO = ("dafna", "oq-fon")
+SCENES = (*STUDIO, "ofis", "kabinet", "resepshn")
 SURFACES = ("mat", "relyef", "yaltiroq")
 SIGNED_IN_FOR = 30 * 24 * 3600
-MOST_WAITING = 6  # orders not finished yet: a stuck finger must not spend the month's money
+MOST_WAITING = 12  # orders not finished yet: a stuck finger must not spend the month's money
 GIVEN_UP_AFTER = 45 * 60
 ID = re.compile(r"^[0-9a-f]{32}$")
 TEXTURE_NAME = re.compile(r"^[\w][\w .()#-]{0,58}[\w)]$")
@@ -48,7 +50,7 @@ class Files:
         self.lock = threading.RLock()
 
     def __getattr__(self, name):
-        if name not in ("orders", "out", "textures"):
+        if name not in ("orders", "out", "textures", "models"):
             raise AttributeError(name)
         folder = self.folder / name
         folder.mkdir(parents=True, exist_ok=True)
@@ -82,6 +84,7 @@ def draw(files, id):
         run = subprocess.run(
             [sys.executable, str(RENDER / "render.py"), str(job)]
             + ["--textures", str(files.textures), "--out", str(files.out)]
+            + ["--models", str(files.models)]
             + (["--draft"] if order.get("draft") else []),
             capture_output=True,
             text=True,
@@ -110,7 +113,7 @@ def draw(files, id):
 # ---- what may be asked for
 
 
-def checked_job(raw, catalog, textures):
+def checked_job(raw, catalog, textures, own):
     """The order as render.py takes it; anything the page does not offer is refused."""
 
     def wrong(message):
@@ -118,6 +121,7 @@ def checked_job(raw, catalog, textures):
 
     decors = {d["id"] for d in catalog["decors"]} | {t["name"] for t in textures}
     models = {m["id"]: m for m in catalog["models"]}
+    own = {m["id"]: m for m in own if not m.get("hidden")}
 
     def decor(value):
         if value in (None, ""):
@@ -133,6 +137,11 @@ def checked_job(raw, catalog, textures):
         wrong("Mebellar soni 12 tadan oshmasin")
     items = []
     for one in asked:
+        if isinstance(one, dict) and one.get("own") in own:
+            if own[one["own"]]["kind"] == "other" and raw["scene"] not in STUDIO:
+                wrong(f"{own[one['own']]['name']}: bu tur faqat studiyada chiqadi")
+            items.append({"own": one["own"]})
+            continue
         model = models.get(one.get("model")) if isinstance(one, dict) else None
         if not model:
             wrong("Bunday mebel yo'q")
@@ -152,6 +161,8 @@ def checked_job(raw, catalog, textures):
         items.append(item)
     if not items and raw["scene"] != "resepshn":
         wrong("Kamida bitta mebel qo'shing")
+    if raw["scene"] in STUDIO and len(items) > 8:
+        wrong("Studiyada bir martada 8 tagacha mebel bo'ladi")
     job = {"scene": raw["scene"], "items": items}
     if raw["scene"] == "resepshn":
         wish = raw.get("reception") or {}
@@ -270,7 +281,7 @@ def make_app(files, catalog, password, start, secure=True):
     def offer():
         with files.lock:
             files.sync()
-            return {**catalog, "textures": textures_in(files)}
+            return {**catalog, "textures": textures_in(files), "own": models_in(files)}
 
     def orders():
         found = []
@@ -291,21 +302,29 @@ def make_app(files, catalog, password, start, secure=True):
     def new_order(raw: dict):
         with files.lock:
             files.sync()
-            job = checked_job(raw, catalog, textures_in(files))
+            job = checked_job(raw, catalog, textures_in(files), models_in(files))
+            jobs = [job]
+            if raw.get("separate") is True and job["scene"] in STUDIO:
+                jobs = [{**job, "items": [item]} for item in job["items"]]
             waiting = sum(o["status"] in ("waiting", "working") for o in orders())
-            if waiting >= MOST_WAITING:
-                raise HTTPException(429, f"Navbatda {waiting} ta rasm bor. Bittasi tugashini kuting")
-            order = {"id": uuid.uuid4().hex, "job": job, "draft": raw.get("draft") is True}
-            order.update(status="waiting", asked=time.time())
-            files.write(order)
-        try:
-            start(order["id"])
-        except Exception as e:
-            print(f"start: {e!r}", file=sys.stderr)
-            order.update(status="failed", error="Serverni ishga tushirib bo'lmadi")
-            with files.lock:
+            if waiting + len(jobs) > MOST_WAITING:
+                raise HTTPException(429, f"Navbatda {waiting} ta rasm bor. Tugashini kuting")
+            made = []
+            for i, job in enumerate(jobs):
+                order = {"id": uuid.uuid4().hex, "job": job, "draft": raw.get("draft") is True}
+                # a hair apart, the first one newest: the list keeps the order they were asked in
+                order.update(status="waiting", asked=time.time() - i / 1000)
                 files.write(order)
-        return order
+                made.append(order)
+        for order in made:
+            try:
+                start(order["id"])
+            except Exception as e:
+                print(f"start: {e!r}", file=sys.stderr)
+                order.update(status="failed", error="Serverni ishga tushirib bo'lmadi")
+                with files.lock:
+                    files.write(order)
+        return made
 
     @app.get("/api/orders/{id}.png")
     def picture(id: str):
@@ -332,20 +351,36 @@ def make_app(files, catalog, password, start, secure=True):
         small.save(out, "JPEG", quality=85)
         return Response(out.getvalue(), media_type="image/jpeg")
 
-    @app.post("/api/textures")
-    async def add_texture(request: Request, name: str, width: int, height: int, surface: str = "relyef"):
+    async def upload(request, most):
         data = bytearray()
         async for part in request.stream():
             data += part
-            if len(data) > 40_000_000:
-                raise HTTPException(413, "Fayl 40 MB dan oshmasin")
+            if len(data) > most * 1_000_000:
+                raise HTTPException(413, f"Fayl {most} MB dan oshmasin")
+        return bytes(data)
 
-        def keep():
-            with files.lock:
-                files.sync()
-                save_texture(files, name, width, height, surface, bytes(data))
-                return textures_in(files)
+    def changed(change, *given):
+        with files.lock:
+            files.sync()
+            change(files, *given)
+            return {"textures": textures_in(files), "own": models_in(files)}
 
-        return await run_in_threadpool(keep)
+    @app.post("/api/textures")
+    async def add_texture(request: Request, name: str, width: int, height: int, surface: str = "relyef"):
+        data = await upload(request, 40)
+        return await run_in_threadpool(changed, save_texture, name, width, height, surface, data)
+
+    @app.post("/api/models")
+    async def new_model(request: Request, name: str, kind: str, height: int):
+        data = await upload(request, 80)
+        return await run_in_threadpool(changed, add_model, name, kind, height, data)
+
+    @app.post("/api/models/{id}/turn")
+    def turn_model(id: str):
+        return changed(change_model, id, True, False)
+
+    @app.post("/api/models/{id}/hide")
+    def hide_model(id: str):
+        return changed(change_model, id, False, True)
 
     return app

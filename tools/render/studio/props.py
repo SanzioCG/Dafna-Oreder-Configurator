@@ -366,7 +366,7 @@ class Props:
         made["leaf"] = material
         return material
 
-    def sign(self, svg, at, width):
+    def sign(self, svg, at, width, color="#f4f2ec"):
         """The logo as letters 8 mm thick on the back wall."""
         before = set(bpy.data.objects)
         bpy.ops.import_curve.svg(filepath=str(svg))
@@ -378,7 +378,7 @@ class Props:
         scale = width / (x1 - x0)
         root = group("sign", at)
         root.rotation_euler[0], root.scale = math.pi / 2, (scale,) * 3
-        letters, blue = self.library.plain("#f4f2ec", 0.4), self.library.plain("#009FE2", 0.4)
+        letters, blue = self.library.plain(color, 0.4), self.library.plain("#009FE2", 0.4)
         for curve in curves:
             r, g, b = curve.data.materials[0].diffuse_color[:3]
             bar = b > r + 0.2  # the logo's blue bars lie over its letters

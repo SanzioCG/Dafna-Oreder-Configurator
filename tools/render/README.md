@@ -33,20 +33,21 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
 ## Buyurtma fayli
 
-| So'z                | Ma'nosi                                                                          |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `scene`             | `oq-fon` (1 mebel), `ofis` (1 stol + shkaflar), `kabinet` (1–2 stol), `resepshn` |
-| `items`             | `model`, `params` (konfiguratordagi o'lchamlar), `material`, `front`             |
-| `material`, `front` | hammasiga: tekstura nomi yoki katalogdagi material kodi                          |
-| `reception`         | resepshn stoli: `width` (mm), `front`, `body`, `logo`                            |
-| `size`              | rasm piksellari, masalan `[1600, 1200]`                                          |
+| So'z                | Ma'nosi                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `scene`             | `dafna`, `oq-fon` (studiya, 1–8 mebel), `ofis` (1 stol + shkaflar), `kabinet` (1–2 stol), `resepshn` |
+| `items`             | `model`, `params` (konfiguratordagi o'lchamlar), `material`, `front`                                 |
+| `material`, `front` | hammasiga: tekstura nomi yoki katalogdagi material kodi                                              |
+| `reception`         | resepshn stoli: `width` (mm), `front`, `body`, `logo`                                                |
+| `size`              | rasm piksellari, masalan `[1600, 1200]`                                                              |
 
 `material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
 
 ## Bulut: xodimlar sahifasi
 
 `cloud/` dvigatelga sahifa qo'shadi: xodim parol bilan kiradi, sahna, mebel, o'lcham va rangni tanlaydi,
-rasm tayyor bo'lgach yuklab oladi. Teksturalar ham shu yerda qo'shiladi. Server faqat ishlaganda pul oladi.
+rasm tayyor bo'lgach yuklab oladi. Teksturalar va katalogda yo'q mebelning 3D modeli (GLB) ham shu yerda qo'shiladi. Studiya
+rasmlari bitta setupda: burchak, obyektiv, yorug'lik bir xil. Server faqat ishlaganda pul oladi.
 
     pip install modal && modal setup                          # bir marta, brauzerda tasdiqlanadi
     node geometry.mjs --bundle cloud/dist/geometry.mjs        # katalog yoki model o'zgarsa, yana
