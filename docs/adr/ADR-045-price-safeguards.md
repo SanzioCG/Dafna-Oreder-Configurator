@@ -103,3 +103,17 @@ only an 18 mm board of it was found to buy, and no Bazis file read so far uses i
 (`packages/engine/src/extension.ts`) takes it out of the MODEST and CYBER models' own decors: customers no longer see it
 and `/manager` no longer asks for its 1C link. The templates are untouched and the decor stays a valid value, so
 applications sent in it open and regenerate as before. A manager's saved decor list for a collection still wins.
+
+## Update 2026-12-25 (2): the 1C search and the picked item
+
+The founder could not link Дуб Сонома: the search did not show ЛДСП Ультрадекор 4,575 Дуб Cонома, and after picking an item the
+price and the sheet stayed as they were.
+
+- **The search** (`src/manager/erpText.ts`): that name has a Latin "C", and 1C seems to compare letters exactly, capitals too
+  (seen from the results; 1C itself was not reachable for a test). 1C is now asked for each word without its first letter, or
+  for its digits only, and an article in both alphabets; the server then keeps the names that match with capitals, ё / е and
+  look-alike letters taken as one. A look-alike letter inside a word is still not found by name, only by article.
+- **A picked item** gives its price, and a board its sheet size, at once (`useErpLink`, `takePicked`), without "1C narxlarini
+  olish". The 30% rule does not apply: the old price was another item's, and the person sees the new one before "Saqlash". A
+  price per pack is still not taken. The card says which item was taken, or why no price was.
+- **The items the founder named** for boards called otherwise on the site are searched first (`NAMED_IN_1C`).
