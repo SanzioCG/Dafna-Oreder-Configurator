@@ -107,7 +107,7 @@ export function MaterialSwatch({
 }
 
 /** D-21: the decor photo (manager page) as the swatch, else the decor colour */
-function chipBackground(id: string, colorHex: string): string {
+export function chipBackground(id: string, colorHex: string): string {
   const t = textureFor(id);
   return t ? `${colorHex} center / cover url("${t.url}")` : colorHex;
 }

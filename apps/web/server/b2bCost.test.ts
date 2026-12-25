@@ -1,0 +1,262 @@
+// @vitest-environment node
+import { currentTemplate, defaultParams, newB2bPiece, type CostSettings } from '@dafna/engine';
+import { describe, expect, it } from 'vitest';
+import type { B2bLine, ErpPickRef, RequestCost } from '../src/b2b/request';
+import {
+  MemoryCostSettingsStore,
+  b2bErp,
+  handleB2b,
+  parseLine,
+  parseSettings,
+  rowsToSettings,
+  settingsToRows,
+  type B2bDeps,
+  type B2bErp,
+} from './b2bCost';
+import { CachedPrices, MemoryPriceStore } from './prices';
+import { RateLimiter } from './rateLimit';
+import { usersAuth } from './testAuth';
+
+const user = (role: 'admin' | 'manager' | 'assistant' | 'operator') => ({
+  login: role,
+  name: role,
+  role,
+});
+const desk = currentTemplate('modest-workdesk-1')!;
+const none = { swap: {}, counts: {}, added: [] };
+const site: B2bLine = {
+  id: 'a1',
+  kind: 'site',
+  quantity: 1,
+  templateId: desk.templateId,
+  templateVersion: desk.templateVersion,
+  params: defaultParams(desk),
+  ...none,
+};
+const own = (model: string, more: object = {}): B2bLine => ({
+  id: 'a2',
+  kind: 'own',
+  quantity: 1,
+  piece: newB2bPiece(model),
+  ...none,
+  ...more,
+});
+const ask = { lines: [site] };
+const HINGE = '00000001-0000-0000-0000-000000000000';
+const BOARD = '00000002-0000-0000-0000-000000000000';
+const BAR = '00000003-0000-0000-0000-000000000000';
+const NAMES: Record<string, string> = {
+  [HINGE]: 'Петля Blum',
+  [BOARD]: 'ЛДСП Дуб Вотан 16мм 4,575',
+  [BAR]: 'Профиль 30x30x1,5',
+};
+const PRICES: Record<string, number> = { [HINGE]: 25_000, [BOARD]: 450_000, [BAR]: 120_000 };
+const pick = (key: string, per = 1): ErpPickRef => ({ key, name: 'eski nom', unit: 'шт', per });
+const erp: B2bErp = {
+  search: async (q) =>
+    Object.entries(NAMES)
+      .filter(([, name]) => name.includes(q))
+      .map(([key, name]) => ({ key, name, article: 'A1', unit: 'шт' })),
+  prices: async (keys) =>
+    Object.fromEntries(
+      keys.map((k) => [
+        k,
+        { name: NAMES[k]!, unit: 'шт', price: PRICES[k]!, currency: 'сум', stock: 5 },
+      ]),
+    ),
+};
+const settings: CostSettings = {
+  off: ['hw_foot'],
+  extra: [{ id: 'b_1', name: 'Qadoq', basis: 'product', products: ['desk'], price: 20_000 }],
+};
+
+function setup(oneC: B2bErp | null = erp) {
+  const store = new MemoryPriceStore();
+  const deps: B2bDeps = {
+    store: new MemoryCostSettingsStore(),
+    prices: new CachedPrices(store, 0),
+    erp: oneC,
+    auth: usersAuth({
+      admin: user('admin'),
+      manager: user('manager'),
+      assistant: user('assistant'),
+      operator: user('operator'),
+    }),
+    limiter: new RateLimiter(1000, 60_000),
+    now: () => new Date('2026-12-25T10:00:00Z'),
+  };
+  const call = (method: string, who: string, body?: unknown) =>
+    handleB2b(
+      new Request('http://x/api/b2b', {
+        method,
+        headers: { 'x-test-staff': who },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+      deps,
+    );
+  return { call };
+}
+
+describe('ADR-048 /api/b2b', () => {
+  it('only staff who see money get the cost', async () => {
+    const { call } = setup();
+    expect((await call('POST', '', ask)).status).toBe(401);
+    for (const who of ['assistant', 'operator'])
+      for (const [m, b] of [['GET'], ['POST', ask], ['PUT', { settings, version: 'x' }]] as const)
+        expect((await call(m, who, b)).status).toBe(403);
+    expect((await call('POST', 'manager', ask)).status).toBe(200);
+  });
+
+  const cost = async (lines: unknown[], more: object = {}, oneC?: B2bErp | null) => {
+    const r = await setup(oneC).call('POST', 'admin', { lines, ...more });
+    expect(r.status).toBe(200);
+    return (await r.json()) as RequestCost;
+  };
+
+  it('a request of many lines: cut together, added up', async () => {
+    const goods = {
+      id: 'a3',
+      kind: 'goods',
+      quantity: 4,
+      name: 'Kreslo',
+      price: 600_000,
+      pick: null,
+    };
+    const r = await cost([{ ...site, quantity: 10 }, own('b2b-pedestal', { quantity: 10 }), goods]);
+    const [d, p, g] = r.lines;
+    expect(r.total).toBe(d!.cost.total * 10 + p!.cost.total * 10 + 4 * 600_000);
+    expect(d!.cost.total).toBeLessThan(d!.cost.alone);
+    expect(g!.cost.total).toBe(600_000);
+    expect(r.boards.every((b) => Number.isInteger(b.sheets))).toBe(true);
+    expect(d!.uncounted.length).toBeGreaterThan(0);
+    expect(r.demo).toBeGreaterThan(0);
+  });
+
+  it('the settings sent with the question count at once', async () => {
+    const [plain, set] = [await cost([site]), await cost([site], { settings })];
+    const feet = plain.lines[0]!.cost.lines.find((l) => l.item === 'hw_foot')!.cost;
+    expect(set.total).toBe(plain.total - feet + 20_000);
+  });
+
+  it("any 1C item at 1C's own price and name, whatever the page says", async () => {
+    const line = own('b2b-loft-desk', {
+      swap: { b2b_tube_30: pick(BAR, 6), ldsp_oak_sonoma_16: pick(BOARD) },
+      added: [{ pick: pick(HINGE), qty: 2 }],
+    });
+    const { lines } = (await cost([line])).lines[0]!.cost;
+    // a bar of 6 m for 120 000
+    expect(lines.find((l) => l.own === 'b2b_tube_30')).toMatchObject({
+      unitPrice: 20_000,
+      name: NAMES[BAR],
+      source: 'erp',
+    });
+    expect(lines.find((l) => l.own === 'ldsp_oak_sonoma_16')).toMatchObject({
+      name: NAMES[BOARD],
+      source: 'erp',
+    });
+    expect(lines.find((l) => l.added === 0)).toMatchObject({ qty: 2, cost: 50_000 });
+  });
+
+  it('1C is silent: said, and the picked items stand at 0', async () => {
+    const line = own('b2b-pedestal', { added: [{ pick: pick(HINGE), qty: 2 }] });
+    const down = { ...erp, prices: () => Promise.reject(new Error('erp_500')) };
+    for (const oneC of [down, null]) {
+      const r = await cost([line], {}, oneC);
+      expect(r.erpFailed).toBe(true);
+      expect(r.lines[0]!.cost.lines.find((l) => l.added === 0)).toMatchObject({
+        cost: 0,
+        source: 'none',
+      });
+    }
+  });
+
+  it('1C is searched by those who see money only; a price comes with it', async () => {
+    const { call } = setup();
+    const q = { action: 'search', q: 'Петля', what: 'hardware' };
+    expect((await call('POST', 'operator', q)).status).toBe(403);
+    expect(await (await call('POST', 'manager', q)).json()).toEqual({
+      items: [
+        { key: HINGE, name: NAMES[HINGE], article: 'A1', unit: 'шт', price: 25_000, stock: 5 },
+      ],
+    });
+    expect((await call('POST', 'manager', { ...q, what: 'all' })).status).toBe(400);
+    expect((await setup(null).call('POST', 'manager', q)).status).toBe(503);
+  });
+
+  it('1C is asked once for a price in ten minutes', async () => {
+    let asked = 0;
+    let at = 0;
+    const fetchImpl = (async (url: string) => {
+      if (decodeURIComponent(url).includes('Catalog_Номенклатура')) asked++;
+      return Response.json({ value: [{ Ref_Key: HINGE, Description: 'Петля' }] });
+    }) as unknown as typeof fetch;
+    const real = b2bErp({ url: 'http://1c/', token: 't', priceType: HINGE, fetchImpl }, () => at);
+    await real.prices([HINGE]);
+    expect((await real.prices([HINGE]))[HINGE]).toMatchObject({ name: 'Петля' });
+    expect(asked).toBe(1);
+    at = 11 * 60_000;
+    await real.prices([HINGE]);
+    expect(asked).toBe(2);
+  });
+
+  it('refuses a line that is not one', async () => {
+    for (const bad of [
+      null,
+      { ...site, id: '<b>' },
+      { ...site, templateId: '__proto__' },
+      { ...site, params: null },
+      { ...site, quantity: 0 },
+      { ...site, quantity: 201 },
+      { ...site, quantity: 1.5 },
+      { ...site, counts: { handle_rim_160: -1 } },
+      { ...site, swap: { handle_rim_160: { ...pick(HINGE), key: "x' or 1 eq 1" } } },
+      { ...site, swap: { handle_rim_160: pick(HINGE, 0) } },
+      { ...own('b2b-pedestal'), piece: { ...newB2bPiece('b2b-pedestal'), width: 9_000 } },
+      { ...own('b2b-pedestal'), piece: { ...newB2bPiece('b2b-pedestal'), body: 'metal_black' } },
+      { id: 'a', kind: 'goods', quantity: 1, name: 'x', price: -5, pick: null },
+    ])
+      expect(parseLine(bad), JSON.stringify(bad)).toBeNull();
+    const { call } = setup();
+    expect((await call('POST', 'admin', { lines: 'all' })).status).toBe(400);
+    expect((await call('POST', 'admin', { lines: Array(41).fill(site) })).status).toBe(400);
+    expect((await call('POST', 'admin', { lines: [site], settings: { off: 'all' } })).status).toBe(
+      400,
+    );
+    const params = { ...defaultParams(desk), width: 99_999 };
+    expect((await cost([{ ...site, params }])).lines[0]!.problems).toContain('configuration');
+  });
+
+  it('saved settings come back; an older page does not undo them', async () => {
+    const { call } = setup();
+    const first = (await (await call('GET', 'admin')).json()) as { version: string };
+    const save = { settings, version: first.version };
+    expect(await (await call('PUT', 'manager', save)).json()).toMatchObject({ settings });
+    const late = await call('PUT', 'admin', save);
+    expect(late.status).toBe(409);
+    expect(await late.json()).toMatchObject({ error: { code: 'conflict' }, settings });
+    expect((await call('PUT', 'admin', { settings })).status).toBe(400);
+  });
+
+  it('the settings survive the sheet; a broken row is left out', () => {
+    const rows = settingsToRows(settings, '2026-12-25 15:00');
+    expect(rowsToSettings(rows)).toEqual(settings);
+    expect(rowsToSettings([...rows, ['band', 'b_2', '', 'x', 'm2', '']])).toEqual(settings);
+    expect(rowsToSettings([])).toEqual({ off: [], extra: [] });
+  });
+
+  it('checks an item: its id, unit, amount and products', () => {
+    const with1 = (patch: object) =>
+      parseSettings({ off: [], extra: [{ ...settings.extra[0], ...patch }] });
+    expect(with1({})).not.toBeNull();
+    for (const bad of [
+      { id: 's_labor' },
+      { name: ' ' },
+      { basis: 'manual_m' },
+      { price: -1 },
+      { basis: 'pct', price: 101 },
+      { products: ['sofa'] },
+    ])
+      expect(with1(bad), JSON.stringify(bad)).toBeNull();
+    expect(parseSettings({ off: [], extra: [settings.extra[0], settings.extra[0]] })).toBeNull();
+  });
+});

@@ -75860,6 +75860,12 @@ function linkErp(list, id, article, key) {
 var SOM = /сум|sum|so'?m|uzs/i;
 var USD = /usd|доллар|dollar|\$/i;
 var PER_M2 = /м2|м²|m2|m²|кв/i;
+function inSom(p, usdRate) {
+  if (p.price === null || p.price <= 0 || !p.currency) return null;
+  if (SOM.test(p.currency)) return Math.round(p.price);
+  return USD.test(p.currency) && usdRate ? Math.round(p.price * usdRate) : null;
+}
+var sheetPrice = (som, unit, sheet) => PER_M2.test(unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
 var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 var HELD_CHANGE = 0.3;
 var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
@@ -75890,14 +75896,11 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
       out.noPrice.push(id);
       continue;
     }
-    let som = null;
-    if (p.currency && SOM.test(p.currency)) som = p.price;
-    else if (p.currency && USD.test(p.currency) && list.usdRate) som = p.price * list.usdRate;
+    const som = inSom(p, list.usdRate);
     if (som === null) {
       out.currency.push(id);
       continue;
     }
-    som = Math.round(som);
     if (!board) {
       const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
@@ -75911,7 +75914,7 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
         ...next.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) },
         ...sheetFromName(p.name)
       };
-      const price = PER_M2.test(p.unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+      const price = sheetPrice(som, p.unit, sheet);
       const was = next.boardSheets?.[id];
       const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
       if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {

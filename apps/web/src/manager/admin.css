@@ -2472,3 +2472,8 @@
 .mgr-hex.bad {
   border-color: #c0392b !important;
 }
+/* ADR-048: from the panel to the B2B cost calculator */
+.mgr-open-b2b {
+  flex: none;
+  text-decoration: none;
+}
