@@ -52,7 +52,7 @@ rasm tayyor bo'lgach yuklab oladi. Teksturalar ham shu yerda qo'shiladi. Server 
     node geometry.mjs --bundle cloud/dist/geometry.mjs        # katalog yoki model o'zgarsa, yana
     modal deploy cloud/modal_app.py
 
-Parol modal.com'dagi `dafna-render` secret'ida, `PASSWORD` nomi bilan turadi; almashtirilsa, qayta deploy
+Parol modal.com'dagi `custom-secret` secret'ida, `PASSWORD` nomi bilan turadi; almashtirilsa, qayta deploy
 qilinadi va hamma qaytadan kiradi. Kompyuterda sinash: `python cloud/local.py <parol>` (fastapi, uvicorn).
 
 ## Ichi

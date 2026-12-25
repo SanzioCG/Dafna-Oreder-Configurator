@@ -18,8 +18,8 @@ CORES = 8  # physical ones, two threads each
 
 app = modal.App("dafna-render")
 volume = modal.Volume.from_name("dafna-render", create_if_missing=True)
-# made by hand on modal.com, so that the password is in no file: Secrets > dafna-render > PASSWORD
-password = modal.Secret.from_name("dafna-render", required_keys=["PASSWORD"])
+# made by hand on modal.com, so that the password is in no file: Secrets > custom-secret > PASSWORD
+password = modal.Secret.from_name("custom-secret", required_keys=["PASSWORD"])
 
 python = modal.Image.debian_slim(python_version="3.13")
 common = {"/data": volume}
