@@ -1,6 +1,6 @@
 # ADR-048: the B2B cost calculator
 
-- Status: proposed (2026-12-25), waits for the founder's review
+- Status: accepted (2026-12-25): the founder approved publishing it, open to admin and manager
 - Builds on: ADR-016 / ADR-045 (the price), ADR-030 (saves do not undo each other), ADR-031 (who sees money)
 
 ## Context
@@ -35,7 +35,7 @@ possibilities must be wider. What the cost counts "will be settled later". Many 
   price even when a figure is typed (founder 2026-12-23). Hardware, the edge band and labour are trial while
   they stand at the demo list's figure. The metal tube, the lock and the cable grommet have no price until
   a 1C item is picked, and are said to have none.
-- Only admin and manager get an answer from `/api/b2b` (the ADR-031 rule). Who else may see the cost is open.
+- Only admin and manager get an answer from `/api/b2b` (the ADR-031 rule). The founder chose this on 2026-12-25.
 
 ## Limits
 
