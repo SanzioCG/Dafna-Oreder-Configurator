@@ -169,16 +169,27 @@ def camera(points, direction, lens, margin, level=False):
         high = max(axis.dot(p) - half * look.dot(p) for p in seen)
         return (low + high) / (2 * half), (high - low) / 2
 
-    distance_x, side = needed(right, half_x)
-    distance_y, rise = needed(up, half_y)
-    distance = max(distance_x, distance_y)
+    distance, side = needed(right, half_x)
     obj = add(bpy.data.objects.new("camera", data))
     if level:
         eye = 1.5
+
+        def heights(distance):
+            # how high each point is in the picture, seen from `eye`
+            seen_at = [(p.z - eye) / (look.dot(p) + distance) for p in seen]
+            return min(seen_at), max(seen_at)
+
+        distance = max(distance, 0.5 - min(look.dot(p) for p in seen))
+        low, high = heights(distance)
+        while high - low > 2 * half_y:
+            distance += 0.02
+            low, high = heights(distance)
         obj.location = right * side - look * distance
         obj.location.z = eye
-        data.shift_y = (rise - eye) / distance * lens / data.sensor_width
+        data.shift_y = (low + high) / 2 * lens / data.sensor_width
     else:
+        distance_y, rise = needed(up, half_y)
+        distance = max(distance, distance_y)
         obj.location = right * side + up * rise - look * distance
     obj.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
     scene.camera = obj

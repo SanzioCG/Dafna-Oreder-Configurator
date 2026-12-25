@@ -150,6 +150,9 @@ class Studio:
         for i in (-1, 1):
             p.pendant((middle, (front - desk.depth + near) / 2 + i * 0.45, 1.98), HEIGHT, 0.15, 0.14)
         self.daylight("left", -half - 0.6, length - 3.4)
+        # dark walls give little light back: a wide soft one from above for the far side
+        above = (half * 0.4, front - desk.depth - 1.2, HEIGHT - 0.05)
+        area_light(above, (above[0], above[1] + 0.6, 0), 3.2, 75, (1, 0.96, 0.9), 2.4)
         points = [(-row / 2 - 0.7, 0, 0), (row / 2 + 0.95, 0, 2.4), (x0 - 0.3, near, 0), (x1 + 0.3, near, 0)]
         camera(points, (-0.52, 1, 0), 25, 0.03, level=True)
 
