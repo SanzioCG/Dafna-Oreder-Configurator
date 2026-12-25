@@ -979,16 +979,16 @@ var require_common = __commonJS({
         }
       },
       // Join array of chunks to single array.
-      flattenChunks: function(chunks) {
+      flattenChunks: function(chunks2) {
         var i, l, len, pos, chunk, result;
         len = 0;
-        for (i = 0, l = chunks.length; i < l; i++) {
-          len += chunks[i].length;
+        for (i = 0, l = chunks2.length; i < l; i++) {
+          len += chunks2[i].length;
         }
         result = new Uint8Array(len);
         pos = 0;
-        for (i = 0, l = chunks.length; i < l; i++) {
-          chunk = chunks[i];
+        for (i = 0, l = chunks2.length; i < l; i++) {
+          chunk = chunks2[i];
           result.set(chunk, pos);
           pos += chunk.length;
         }
@@ -1002,8 +1002,8 @@ var require_common = __commonJS({
         }
       },
       // Join array of chunks to single array.
-      flattenChunks: function(chunks) {
-        return [].concat.apply([], chunks);
+      flattenChunks: function(chunks2) {
+        return [].concat.apply([], chunks2);
       }
     };
     exports.setTyped = function(on) {
@@ -1150,7 +1150,7 @@ var require_trees = __commonJS({
       var stree = desc.stat_desc.static_tree;
       var has_stree = desc.stat_desc.has_stree;
       var extra = desc.stat_desc.extra_bits;
-      var base2 = desc.stat_desc.extra_base;
+      var base3 = desc.stat_desc.extra_base;
       var max_length = desc.stat_desc.max_length;
       var h;
       var n3, m;
@@ -1175,8 +1175,8 @@ var require_trees = __commonJS({
         }
         s.bl_count[bits]++;
         xbits = 0;
-        if (n3 >= base2) {
-          xbits = extra[n3 - base2];
+        if (n3 >= base3) {
+          xbits = extra[n3 - base3];
         }
         f = tree[n3 * 2];
         s.opt_len += f * (bits + xbits);
@@ -3510,7 +3510,7 @@ var require_inftrees = __commonJS({
       var low;
       var mask;
       var next;
-      var base2 = null;
+      var base3 = null;
       var base_index = 0;
       var end;
       var count = new utils.Buf16(MAXBITS + 1);
@@ -3568,16 +3568,16 @@ var require_inftrees = __commonJS({
         }
       }
       if (type === CODES) {
-        base2 = extra = work;
+        base3 = extra = work;
         end = 19;
       } else if (type === LENS) {
-        base2 = lbase;
+        base3 = lbase;
         base_index -= 257;
         extra = lext;
         extra_index -= 257;
         end = 256;
       } else {
-        base2 = dbase;
+        base3 = dbase;
         extra = dext;
         end = -1;
       }
@@ -3600,7 +3600,7 @@ var require_inftrees = __commonJS({
           here_val = work[sym];
         } else if (work[sym] > end) {
           here_op = extra[extra_index + work[sym]];
-          here_val = base2[base_index + work[sym]];
+          here_val = base3[base_index + work[sym]];
         } else {
           here_op = 32 + 64;
           here_val = 0;
@@ -24272,26 +24272,26 @@ var require_fontkit_umd = __commonJS({
             return formatError(value);
           }
         }
-        var base2 = "", array = false, braces = ["{", "}"];
+        var base3 = "", array = false, braces = ["{", "}"];
         if (isArray(value)) {
           array = true;
           braces = ["[", "]"];
         }
         if (isFunction(value)) {
           var n3 = value.name ? ": " + value.name : "";
-          base2 = " [Function" + n3 + "]";
+          base3 = " [Function" + n3 + "]";
         }
         if (isRegExp(value)) {
-          base2 = " " + RegExp.prototype.toString.call(value);
+          base3 = " " + RegExp.prototype.toString.call(value);
         }
         if (isDate(value)) {
-          base2 = " " + Date.prototype.toUTCString.call(value);
+          base3 = " " + Date.prototype.toUTCString.call(value);
         }
         if (isError(value)) {
-          base2 = " " + formatError(value);
+          base3 = " " + formatError(value);
         }
         if (keys2.length === 0 && (!array || value.length == 0)) {
-          return braces[0] + base2 + braces[1];
+          return braces[0] + base3 + braces[1];
         }
         if (recurseTimes < 0) {
           if (isRegExp(value)) {
@@ -24310,7 +24310,7 @@ var require_fontkit_umd = __commonJS({
           });
         }
         ctx.seen.pop();
-        return reduceToSingleString(output, base2, braces);
+        return reduceToSingleString(output, base3, braces);
       }
       function formatPrimitive(ctx, value) {
         if (isUndefined(value)) return ctx.stylize("undefined", "undefined");
@@ -24397,15 +24397,15 @@ var require_fontkit_umd = __commonJS({
         }
         return name + ": " + str;
       }
-      function reduceToSingleString(output, base2, braces) {
+      function reduceToSingleString(output, base3, braces) {
         var length = output.reduce(function(prev, cur) {
           if (cur.indexOf("\n") >= 0) ;
           return prev + cur.replace(/\u001b\[\d\d?m/g, "").length + 1;
         }, 0);
         if (length > 60) {
-          return braces[0] + (base2 === "" ? "" : base2 + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
+          return braces[0] + (base3 === "" ? "" : base3 + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
         }
-        return braces[0] + base2 + " " + output.join(", ") + " " + braces[1];
+        return braces[0] + base3 + " " + output.join(", ") + " " + braces[1];
       }
       function isArray(ar) {
         return Array.isArray(ar);
@@ -35881,13 +35881,13 @@ var require_fontkit_umd = __commonJS({
         }
       };
       IconvLiteEncoderStream.prototype.collect = function(cb) {
-        var chunks = [];
+        var chunks2 = [];
         this.on("error", cb);
         this.on("data", function(chunk) {
-          chunks.push(chunk);
+          chunks2.push(chunk);
         });
         this.on("end", function() {
-          cb(null, Buffer$6.concat(chunks));
+          cb(null, Buffer$6.concat(chunks2));
         });
         return this;
       };
@@ -42423,7 +42423,7 @@ var require_fontkit_umd = __commonJS({
       var clcidx = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
       var code_tree = new Tree();
       var lengths = new Uint8Array(288 + 32);
-      function tinf_build_bits_base(bits2, base2, delta, first) {
+      function tinf_build_bits_base(bits2, base3, delta, first) {
         var i2, sum;
         for (i2 = 0; i2 < delta; ++i2) {
           bits2[i2] = 0;
@@ -42432,7 +42432,7 @@ var require_fontkit_umd = __commonJS({
           bits2[i2 + delta] = i2 / delta | 0;
         }
         for (sum = first, i2 = 0; i2 < 30; ++i2) {
-          base2[i2] = sum;
+          base3[i2] = sum;
           sum += 1 << bits2[i2];
         }
       }
@@ -42491,8 +42491,8 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits(d, num2, base2) {
-        if (!num2) return base2;
+      function tinf_read_bits(d, num2, base3) {
+        if (!num2) return base3;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -42500,7 +42500,7 @@ var require_fontkit_umd = __commonJS({
         var val = d.tag & 65535 >>> 16 - num2;
         d.tag >>>= num2;
         d.bitcount -= num2;
-        return val + base2;
+        return val + base3;
       }
       function tinf_decode_symbol(d, t3) {
         while (d.bitcount < 24) {
@@ -42746,16 +42746,16 @@ var require_fontkit_umd = __commonJS({
             }
           },
           // Join array of chunks to single array.
-          flattenChunks: function flattenChunks(chunks) {
+          flattenChunks: function flattenChunks(chunks2) {
             var i2, l, len2, pos, chunk, result;
             len2 = 0;
-            for (i2 = 0, l = chunks.length; i2 < l; i2++) {
-              len2 += chunks[i2].length;
+            for (i2 = 0, l = chunks2.length; i2 < l; i2++) {
+              len2 += chunks2[i2].length;
             }
             result = new Uint8Array(len2);
             pos = 0;
-            for (i2 = 0, l = chunks.length; i2 < l; i2++) {
-              chunk = chunks[i2];
+            for (i2 = 0, l = chunks2.length; i2 < l; i2++) {
+              chunk = chunks2[i2];
               result.set(chunk, pos);
               pos += chunk.length;
             }
@@ -42769,8 +42769,8 @@ var require_fontkit_umd = __commonJS({
             }
           },
           // Join array of chunks to single array.
-          flattenChunks: function flattenChunks(chunks) {
-            return [].concat.apply([], chunks);
+          flattenChunks: function flattenChunks(chunks2) {
+            return [].concat.apply([], chunks2);
           }
         };
         exports2.setTyped = function(on2) {
@@ -42916,7 +42916,7 @@ var require_fontkit_umd = __commonJS({
         var stree = desc.stat_desc.static_tree;
         var has_stree = desc.stat_desc.has_stree;
         var extra = desc.stat_desc.extra_bits;
-        var base2 = desc.stat_desc.extra_base;
+        var base3 = desc.stat_desc.extra_base;
         var max_length = desc.stat_desc.max_length;
         var h;
         var n3, m;
@@ -42941,8 +42941,8 @@ var require_fontkit_umd = __commonJS({
           }
           s.bl_count[bits2]++;
           xbits = 0;
-          if (n3 >= base2) {
-            xbits = extra[n3 - base2];
+          if (n3 >= base3) {
+            xbits = extra[n3 - base3];
           }
           f = tree[n3 * 2];
           s.opt_len += f * (bits2 + xbits);
@@ -45224,7 +45224,7 @@ var require_fontkit_umd = __commonJS({
         var low;
         var mask;
         var next;
-        var base2 = null;
+        var base3 = null;
         var base_index = 0;
         var end;
         var count = new common.Buf16(MAXBITS + 1);
@@ -45282,16 +45282,16 @@ var require_fontkit_umd = __commonJS({
           }
         }
         if (type === CODES) {
-          base2 = extra = work;
+          base3 = extra = work;
           end = 19;
         } else if (type === LENS) {
-          base2 = lbase;
+          base3 = lbase;
           base_index -= 257;
           extra = lext;
           extra_index -= 257;
           end = 256;
         } else {
-          base2 = dbase;
+          base3 = dbase;
           extra = dext;
           end = -1;
         }
@@ -45314,7 +45314,7 @@ var require_fontkit_umd = __commonJS({
             here_val = work[sym];
           } else if (work[sym] > end) {
             here_op = extra[extra_index + work[sym]];
-            here_val = base2[base_index + work[sym]];
+            here_val = base3[base_index + work[sym]];
           } else {
             here_op = 32 + 64;
             here_val = 0;
@@ -47035,10 +47035,10 @@ var require_fontkit_umd = __commonJS({
           return positions;
         };
         _proto.positionCluster = function positionCluster(glyphs, positions, clusterStart, clusterEnd) {
-          var base2 = glyphs[clusterStart];
-          var baseBox = base2.cbox.copy();
-          if (base2.codePoints.length > 1) {
-            baseBox.minX += (base2.codePoints.length - 1) * baseBox.width / base2.codePoints.length;
+          var base3 = glyphs[clusterStart];
+          var baseBox = base3.cbox.copy();
+          if (base3.codePoints.length > 1) {
+            baseBox.minX += (base3.codePoints.length - 1) * baseBox.width / base3.codePoints.length;
           }
           var xOffset = -positions[clusterStart].xAdvance;
           var yOffset = 0;
@@ -50450,7 +50450,7 @@ var require_fontkit_umd = __commonJS({
             glyphs.splice(_i3++, 0, g);
             end++;
           }
-          var base2 = end;
+          var base3 = end;
           var limit = start;
           var hasReph = false;
           if (indicConfig.rephPos !== POSITIONS.Ra_To_Become_Reph && features2.rphf && start + 3 <= end && (indicConfig.rephMode === "Implicit" && !isJoiner(glyphs[start + 2]) || indicConfig.rephMode === "Explicit" && glyphs[start + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
@@ -50460,7 +50460,7 @@ var require_fontkit_umd = __commonJS({
               while (limit < end && isJoiner(glyphs[limit])) {
                 limit++;
               }
-              base2 = start;
+              base3 = start;
               hasReph = true;
             }
           } else if (indicConfig.rephMode === "Log_Repha" && glyphs[start].shaperInfo.category === CATEGORIES.Repha) {
@@ -50468,7 +50468,7 @@ var require_fontkit_umd = __commonJS({
             while (limit < end && isJoiner(glyphs[limit])) {
               limit++;
             }
-            base2 = start;
+            base3 = start;
             hasReph = true;
           }
           switch (indicConfig.basePos) {
@@ -50479,13 +50479,13 @@ var require_fontkit_umd = __commonJS({
                 var _info = glyphs[--_i4].shaperInfo;
                 if (isConsonant(glyphs[_i4])) {
                   if (_info.position !== POSITIONS.Below_C && (_info.position !== POSITIONS.Post_C || seenBelow)) {
-                    base2 = _i4;
+                    base3 = _i4;
                     break;
                   }
                   if (_info.position === POSITIONS.Below_C) {
                     seenBelow = true;
                   }
-                  base2 = _i4;
+                  base3 = _i4;
                 } else if (start < _i4 && _info.category === CATEGORIES.ZWJ && glyphs[_i4 - 1].shaperInfo.category === CATEGORIES.H) {
                   break;
                 }
@@ -50493,25 +50493,25 @@ var require_fontkit_umd = __commonJS({
               break;
             }
             case "First": {
-              base2 = start;
-              for (var _i5 = base2 + 1; _i5 < end; _i5++) {
+              base3 = start;
+              for (var _i5 = base3 + 1; _i5 < end; _i5++) {
                 if (isConsonant(glyphs[_i5])) {
                   glyphs[_i5].shaperInfo.position = POSITIONS.Below_C;
                 }
               }
             }
           }
-          if (hasReph && base2 === start && limit - base2 <= 2) {
+          if (hasReph && base3 === start && limit - base3 <= 2) {
             hasReph = false;
           }
-          for (var _i6 = start; _i6 < base2; _i6++) {
+          for (var _i6 = start; _i6 < base3; _i6++) {
             var _info2 = glyphs[_i6].shaperInfo;
             _info2.position = Math.min(POSITIONS.Pre_C, _info2.position);
           }
-          if (base2 < end) {
-            glyphs[base2].shaperInfo.position = POSITIONS.Base_C;
+          if (base3 < end) {
+            glyphs[base3].shaperInfo.position = POSITIONS.Base_C;
           }
-          for (var _i7 = base2 + 1; _i7 < end; _i7++) {
+          for (var _i7 = base3 + 1; _i7 < end; _i7++) {
             if (glyphs[_i7].shaperInfo.category === CATEGORIES.M) {
               for (var j = _i7 + 1; j < end; j++) {
                 if (isConsonant(glyphs[j])) {
@@ -50527,7 +50527,7 @@ var require_fontkit_umd = __commonJS({
           }
           if (plan.isOldSpec) {
             var disallowDoubleHalants = plan.unicodeScript !== "Malayalam";
-            for (var _i8 = base2 + 1; _i8 < end; _i8++) {
+            for (var _i8 = base3 + 1; _i8 < end; _i8++) {
               if (glyphs[_i8].shaperInfo.category === CATEGORIES.H) {
                 var _j = void 0;
                 for (_j = end - 1; _j > _i8; _j--) {
@@ -50561,8 +50561,8 @@ var require_fontkit_umd = __commonJS({
               lastPos = _info3.position;
             }
           }
-          var last = base2;
-          for (var _i10 = base2 + 1; _i10 < end; _i10++) {
+          var last = base3;
+          for (var _i10 = base3 + 1; _i10 < end; _i10++) {
             if (isConsonant(glyphs[_i10])) {
               for (var _j3 = last + 1; _j3 < _i10; _j3++) {
                 if (glyphs[_j3].shaperInfo.position < POSITIONS.SMVD) {
@@ -50581,7 +50581,7 @@ var require_fontkit_umd = __commonJS({
           glyphs.splice.apply(glyphs, [start, arr.length].concat(arr));
           for (var _i11 = start; _i11 < end; _i11++) {
             if (glyphs[_i11].shaperInfo.position === POSITIONS.Base_C) {
-              base2 = _i11;
+              base3 = _i11;
               break;
             }
           }
@@ -50589,28 +50589,28 @@ var require_fontkit_umd = __commonJS({
             glyphs[_i12].features.rphf = true;
           }
           var blwf = !plan.isOldSpec && indicConfig.blwfMode === "Pre_And_Post";
-          for (var _i13 = start; _i13 < base2; _i13++) {
+          for (var _i13 = start; _i13 < base3; _i13++) {
             glyphs[_i13].features.half = true;
             if (blwf) {
               glyphs[_i13].features.blwf = true;
             }
           }
-          for (var _i14 = base2 + 1; _i14 < end; _i14++) {
+          for (var _i14 = base3 + 1; _i14 < end; _i14++) {
             glyphs[_i14].features.abvf = true;
             glyphs[_i14].features.pstf = true;
             glyphs[_i14].features.blwf = true;
           }
           if (plan.isOldSpec && plan.unicodeScript === "Devanagari") {
-            for (var _i15 = start; _i15 + 1 < base2; _i15++) {
-              if (glyphs[_i15].shaperInfo.category === CATEGORIES.Ra && glyphs[_i15 + 1].shaperInfo.category === CATEGORIES.H && (_i15 + 1 === base2 || glyphs[_i15 + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
+            for (var _i15 = start; _i15 + 1 < base3; _i15++) {
+              if (glyphs[_i15].shaperInfo.category === CATEGORIES.Ra && glyphs[_i15 + 1].shaperInfo.category === CATEGORIES.H && (_i15 + 1 === base3 || glyphs[_i15 + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
                 glyphs[_i15].features.blwf = true;
                 glyphs[_i15 + 1].features.blwf = true;
               }
             }
           }
           var prefLen = 2;
-          if (features2.pref && base2 + prefLen < end) {
-            for (var _i16 = base2 + 1; _i16 + prefLen - 1 < end; _i16++) {
+          if (features2.pref && base3 + prefLen < end) {
+            for (var _i16 = base3 + 1; _i16 + prefLen - 1 < end; _i16++) {
               var _g2 = [glyphs[_i16].copy(), glyphs[_i16 + 1].copy()];
               if (wouldSubstitute(_g2, "pref")) {
                 for (var _j4 = 0; _j4 < prefLen; _j4++) {
@@ -50644,18 +50644,18 @@ var require_fontkit_umd = __commonJS({
         var features2 = font._layoutEngine.engine.GSUBProcessor.features;
         for (var start = 0, end = nextSyllable(glyphs, 0); start < glyphs.length; start = end, end = nextSyllable(glyphs, start)) {
           var tryPref = !!features2.pref;
-          var base2 = start;
-          for (; base2 < end; base2++) {
-            if (glyphs[base2].shaperInfo.position >= POSITIONS.Base_C) {
-              if (tryPref && base2 + 1 < end) {
-                for (var i2 = base2 + 1; i2 < end; i2++) {
+          var base3 = start;
+          for (; base3 < end; base3++) {
+            if (glyphs[base3].shaperInfo.position >= POSITIONS.Base_C) {
+              if (tryPref && base3 + 1 < end) {
+                for (var i2 = base3 + 1; i2 < end; i2++) {
                   if (glyphs[i2].features.pref) {
                     if (!(glyphs[i2].substituted && glyphs[i2].isLigated && !glyphs[i2].isMultiplied)) {
-                      base2 = i2;
-                      while (base2 < end && isHalantOrCoeng(glyphs[base2])) {
-                        base2++;
+                      base3 = i2;
+                      while (base3 < end && isHalantOrCoeng(glyphs[base3])) {
+                        base3++;
                       }
-                      glyphs[base2].shaperInfo.position = POSITIONS.BASE_C;
+                      glyphs[base3].shaperInfo.position = POSITIONS.BASE_C;
                       tryPref = false;
                     }
                     break;
@@ -50663,7 +50663,7 @@ var require_fontkit_umd = __commonJS({
                 }
               }
               if (plan.unicodeScript === "Malayalam") {
-                for (var _i18 = base2 + 1; _i18 < end; _i18++) {
+                for (var _i18 = base3 + 1; _i18 < end; _i18++) {
                   while (_i18 < end && isJoiner(glyphs[_i18])) {
                     _i18++;
                   }
@@ -50675,27 +50675,27 @@ var require_fontkit_umd = __commonJS({
                     _i18++;
                   }
                   if (_i18 < end && isConsonant(glyphs[_i18]) && glyphs[_i18].shaperInfo.position === POSITIONS.Below_C) {
-                    base2 = _i18;
-                    glyphs[base2].shaperInfo.position = POSITIONS.Base_C;
+                    base3 = _i18;
+                    glyphs[base3].shaperInfo.position = POSITIONS.Base_C;
                   }
                 }
               }
-              if (start < base2 && glyphs[base2].shaperInfo.position > POSITIONS.Base_C) {
-                base2--;
+              if (start < base3 && glyphs[base3].shaperInfo.position > POSITIONS.Base_C) {
+                base3--;
               }
               break;
             }
           }
-          if (base2 === end && start < base2 && glyphs[base2 - 1].shaperInfo.category === CATEGORIES.ZWJ) {
-            base2--;
+          if (base3 === end && start < base3 && glyphs[base3 - 1].shaperInfo.category === CATEGORIES.ZWJ) {
+            base3--;
           }
-          if (base2 < end) {
-            while (start < base2 && glyphs[base2].shaperInfo.category & (CATEGORIES.N | HALANT_OR_COENG_FLAGS)) {
-              base2--;
+          if (base3 < end) {
+            while (start < base3 && glyphs[base3].shaperInfo.category & (CATEGORIES.N | HALANT_OR_COENG_FLAGS)) {
+              base3--;
             }
           }
-          if (start + 1 < end && start < base2) {
-            var newPos = base2 === end ? base2 - 2 : base2 - 1;
+          if (start + 1 < end && start < base3) {
+            var newPos = base3 === end ? base3 - 2 : base3 - 1;
             if (plan.unicodeScript !== "Malayalam" && plan.unicodeScript !== "Tamil") {
               while (newPos > start && !(glyphs[newPos].shaperInfo.category & (CATEGORIES.M | HALANT_OR_COENG_FLAGS))) {
                 newPos--;
@@ -50712,8 +50712,8 @@ var require_fontkit_umd = __commonJS({
               for (var _i19 = newPos; _i19 > start; _i19--) {
                 if (glyphs[_i19 - 1].shaperInfo.position === POSITIONS.Pre_M) {
                   var oldPos = _i19 - 1;
-                  if (oldPos < base2 && base2 <= newPos) {
-                    base2--;
+                  if (oldPos < base3 && base3 <= newPos) {
+                    base3--;
                   }
                   var tmp = glyphs[oldPos];
                   glyphs.splice.apply(glyphs, [oldPos, 0].concat(glyphs.splice(oldPos + 1, newPos - oldPos)));
@@ -50729,24 +50729,24 @@ var require_fontkit_umd = __commonJS({
             var found = false;
             if (rephPos !== POSITIONS.After_Post) {
               newRephPos = start + 1;
-              while (newRephPos < base2 && !isHalantOrCoeng(glyphs[newRephPos])) {
+              while (newRephPos < base3 && !isHalantOrCoeng(glyphs[newRephPos])) {
                 newRephPos++;
               }
-              if (newRephPos < base2 && isHalantOrCoeng(glyphs[newRephPos])) {
-                if (newRephPos + 1 < base2 && isJoiner(glyphs[newRephPos + 1])) {
+              if (newRephPos < base3 && isHalantOrCoeng(glyphs[newRephPos])) {
+                if (newRephPos + 1 < base3 && isJoiner(glyphs[newRephPos + 1])) {
                   newRephPos++;
                 }
                 found = true;
               }
               if (!found && rephPos === POSITIONS.After_Main) {
-                newRephPos = base2;
+                newRephPos = base3;
                 while (newRephPos + 1 < end && glyphs[newRephPos + 1].shaperInfo.position <= POSITIONS.After_Main) {
                   newRephPos++;
                 }
                 found = newRephPos < end;
               }
               if (!found && rephPos === POSITIONS.After_Sub) {
-                newRephPos = base2;
+                newRephPos = base3;
                 while (newRephPos + 1 < end && !(glyphs[newRephPos + 1].shaperInfo.position & (POSITIONS.Post_C | POSITIONS.After_Post | POSITIONS.SMVD))) {
                   newRephPos++;
                 }
@@ -50755,11 +50755,11 @@ var require_fontkit_umd = __commonJS({
             }
             if (!found) {
               newRephPos = start + 1;
-              while (newRephPos < base2 && !isHalantOrCoeng(glyphs[newRephPos])) {
+              while (newRephPos < base3 && !isHalantOrCoeng(glyphs[newRephPos])) {
                 newRephPos++;
               }
-              if (newRephPos < base2 && isHalantOrCoeng(glyphs[newRephPos])) {
-                if (newRephPos + 1 < base2 && isJoiner(glyphs[newRephPos + 1])) {
+              if (newRephPos < base3 && isHalantOrCoeng(glyphs[newRephPos])) {
+                if (newRephPos + 1 < base3 && isJoiner(glyphs[newRephPos + 1])) {
                   newRephPos++;
                 }
                 found = true;
@@ -50771,7 +50771,7 @@ var require_fontkit_umd = __commonJS({
                 newRephPos--;
               }
               if (isHalantOrCoeng(glyphs[newRephPos])) {
-                for (var _i20 = base2 + 1; _i20 < newRephPos; _i20++) {
+                for (var _i20 = base3 + 1; _i20 < newRephPos; _i20++) {
                   if (glyphs[_i20].shaperInfo.category === CATEGORIES.M) {
                     newRephPos--;
                   }
@@ -50781,22 +50781,22 @@ var require_fontkit_umd = __commonJS({
             var reph = glyphs[start];
             glyphs.splice.apply(glyphs, [start, 0].concat(glyphs.splice(start + 1, newRephPos - start)));
             glyphs[newRephPos] = reph;
-            if (start < base2 && base2 <= newRephPos) {
-              base2--;
+            if (start < base3 && base3 <= newRephPos) {
+              base3--;
             }
           }
-          if (tryPref && base2 + 1 < end) {
-            for (var _i21 = base2 + 1; _i21 < end; _i21++) {
+          if (tryPref && base3 + 1 < end) {
+            for (var _i21 = base3 + 1; _i21 < end; _i21++) {
               if (glyphs[_i21].features.pref) {
                 if (glyphs[_i21].isLigated && !glyphs[_i21].isMultiplied) {
-                  var _newPos = base2;
+                  var _newPos = base3;
                   if (plan.unicodeScript !== "Malayalam" && plan.unicodeScript !== "Tamil") {
                     while (_newPos > start && !(glyphs[_newPos - 1].shaperInfo.category & (CATEGORIES.M | HALANT_OR_COENG_FLAGS))) {
                       _newPos--;
                     }
                     if (_newPos > start && glyphs[_newPos - 1].shaperInfo.category === CATEGORIES.M) {
                       var _oldPos2 = _i21;
-                      for (var j = base2 + 1; j < _oldPos2; j++) {
+                      for (var j = base3 + 1; j < _oldPos2; j++) {
                         if (glyphs[j].shaperInfo.category === CATEGORIES.M) {
                           _newPos--;
                           break;
@@ -50813,8 +50813,8 @@ var require_fontkit_umd = __commonJS({
                   var _tmp = glyphs[_oldPos];
                   glyphs.splice.apply(glyphs, [_newPos + 1, 0].concat(glyphs.splice(_newPos, _oldPos - _newPos)));
                   glyphs[_newPos] = _tmp;
-                  if (_newPos <= base2 && base2 < _oldPos) {
-                    base2++;
+                  if (_newPos <= base3 && base3 < _oldPos) {
+                    base3++;
                   }
                 }
                 break;
@@ -52853,13 +52853,13 @@ var require_fontkit_umd = __commonJS({
                     var numBlends = stack.pop();
                     var numOperands = numBlends * blendVector.length;
                     var delta = stack.length - numOperands;
-                    var base2 = delta - numBlends;
+                    var base3 = delta - numBlends;
                     for (var i2 = 0; i2 < numBlends; i2++) {
-                      var sum = stack[base2 + i2];
+                      var sum = stack[base3 + i2];
                       for (var j = 0; j < blendVector.length; j++) {
                         sum += blendVector[j] * stack[delta++];
                       }
-                      stack[base2 + i2] = sum;
+                      stack[base3 + i2] = sum;
                     }
                     while (numOperands--) {
                       stack.pop();
@@ -54862,7 +54862,7 @@ var require_fontkit_umd = __commonJS({
       var clcidx$1 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
       var code_tree$1 = new Tree$1();
       var lengths$1 = new Uint8Array(288 + 32);
-      function tinf_build_bits_base$1(bits2, base2, delta, first) {
+      function tinf_build_bits_base$1(bits2, base3, delta, first) {
         var i2, sum;
         for (i2 = 0; i2 < delta; ++i2) {
           bits2[i2] = 0;
@@ -54871,7 +54871,7 @@ var require_fontkit_umd = __commonJS({
           bits2[i2 + delta] = i2 / delta | 0;
         }
         for (sum = first, i2 = 0; i2 < 30; ++i2) {
-          base2[i2] = sum;
+          base3[i2] = sum;
           sum += 1 << bits2[i2];
         }
       }
@@ -54930,8 +54930,8 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits$1(d, num2, base2) {
-        if (!num2) return base2;
+      function tinf_read_bits$1(d, num2, base3) {
+        if (!num2) return base3;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -54939,7 +54939,7 @@ var require_fontkit_umd = __commonJS({
         var val = d.tag & 65535 >>> 16 - num2;
         d.tag >>>= num2;
         d.bitcount -= num2;
-        return val + base2;
+        return val + base3;
       }
       function tinf_decode_symbol$1(d, t3) {
         while (d.bitcount < 24) {
@@ -62435,11 +62435,11 @@ function nestParts(parts, sheet = DEFAULT_SHEET, kerfMm = DEFAULT_KERF_MM, trimM
 function nestOnce(parts, sheet, kerfMm, trimMm, way) {
   const W = sheet.lengthMm - 2 * trimMm + kerfMm;
   const H = sheet.widthMm - 2 * trimMm + kerfMm;
-  const fits = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
+  const fits2 = (l, w) => l + kerfMm <= W && w + kerfMm <= H;
   const tooLarge = [];
   const size = new Map(parts.map((p) => [p, way.size(p)]));
   const todo = parts.filter((p) => {
-    const ok = fits(p.lengthMm, p.widthMm) || p.turn && fits(p.widthMm, p.lengthMm);
+    const ok = fits2(p.lengthMm, p.widthMm) || p.turn && fits2(p.widthMm, p.lengthMm);
     if (!ok) tooLarge.push(p.id);
     return ok;
   }).sort(
@@ -62535,11 +62535,11 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
         parts.set(panel.material, list);
       }
   });
-  const own = (i, material) => alone[i].find((b) => b.material === material)?.nest;
+  const own2 = (i, material) => alone[i].find((b) => b.material === material)?.nest;
   const boards = [...parts].map(([material, list]) => {
     const nest = nestParts(list, sheetOf(material));
     const apart = pieces.reduce(
-      (n3, p, i) => n3 + p.quantity * (own(i, material)?.sheets.length ?? 0),
+      (n3, p, i) => n3 + p.quantity * (own2(i, material)?.sheets.length ?? 0),
       0
     );
     const sheets = Math.min(nest.sheets.length, apart);
@@ -62556,7 +62556,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
       alone[i].map(({ material, nest }) => {
         const board = boards.find((b) => b.material === material);
         const totalWaste = pieces.reduce((s, p, j) => {
-          const n3 = own(j, material);
+          const n3 = own2(j, material);
           return s + (n3 ? p.quantity * wasteOf(n3) : 0);
         }, 0);
         const saving = board.apart - board.sheets;
@@ -62684,13 +62684,13 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
       const perM2 = boardPrice(l.ref, catalog, list);
       if (perM2 === void 0) missing.push(l.ref);
       const size = sheetSizeOf(l.ref, list);
-      const sheetPrice = list.boardSheets?.[l.ref]?.price || (perM2 ?? 0) * size.lengthMm * size.widthMm / 1e6;
+      const sheetPrice2 = list.boardSheets?.[l.ref]?.price || (perM2 ?? 0) * size.lengthMm * size.widthMm / 1e6;
       const n3 = sheets[l.ref];
       return {
         ...l,
         sheets: n3,
-        unitPrice: Math.round(sheetPrice),
-        cost: Math.round(n3 * sheetPrice)
+        unitPrice: Math.round(sheetPrice2),
+        cost: Math.round(n3 * sheetPrice2)
       };
     }
     const unitPrice = l.kind === "board" ? boardPrice(l.ref, catalog, list) : l.kind === "edge" ? list.edgePerM : list.hardware[l.ref];
@@ -62718,9 +62718,9 @@ function computePrice(bom, catalog, list = priceListDemo, productType, sheets) {
     const qty = sv.basis === "m2" ? area : sv.basis === "edge_m" ? edgeM : 1;
     services.push({ id: sv.id, name: sv.name, cost: Math.round(qty * sv.price) });
   }
-  const base2 = boards + edges + hardware + labor + assembly + services.reduce((s, x) => s + x.cost, 0);
+  const base3 = boards + edges + hardware + labor + assembly + services.reduce((s, x) => s + x.cost, 0);
   for (const sv of (list.services ?? []).filter((x) => applies(x) && x.basis === "pct"))
-    services.push({ id: sv.id, name: sv.name, cost: Math.round(base2 * sv.price / 100) });
+    services.push({ id: sv.id, name: sv.name, cost: Math.round(base3 * sv.price / 100) });
   const servicesTotal = services.reduce((s, x) => s + x.cost, 0);
   const subtotal = boards + edges + hardware + labor + assembly + servicesTotal;
   const markup = Math.round(subtotal * list.markupPct / 100);
@@ -62921,12 +62921,12 @@ function layoutDrawers(panels, count) {
   const hf = (hi - lo - (count - 1) * gap) / count;
   const made = [];
   for (let i = 0; i < count; i++) {
-    const base2 = lo + i * (hf + gap);
+    const base3 = lo + i * (hf + gap);
     for (const part2 of proto) {
       const p = copy2(part2);
       p.id = part2.id.replace(DRAWER_ID, `$1${i + 1}$3`);
       const [a, b] = extent(part2, 1);
-      const bottom = base2 + (a - f0);
+      const bottom = base3 + (a - f0);
       const f = fieldsOf(part2);
       if (f && f[1] !== "thicknessMm") {
         const height = part2.role === "drawer_front" ? hf : hf - (f1 - f0 - (b - a));
@@ -62984,11 +62984,11 @@ var onPins = (p) => Object.values(p.edges).every((e) => e.bandId);
 function hardwareV3(x, panels, perDrawer, posted, hangers) {
   const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
   const count = (list, f) => list.filter(f).length;
-  const shelves = (list) => list.filter((p) => p.role === "shelf");
+  const shelves2 = (list) => list.filter((p) => p.role === "shelf");
   const extraDrawers = count(panels, (p) => p.role === "drawer_front") - count(x.proto.panels, (p) => p.role === "drawer_front");
   const extraDoors = count(panels, (p) => p.role === "door") - count(x.proto.panels, (p) => p.role === "door");
-  const extraPinned = count(shelves(panels), onPins) - count(shelves(x.proto.panels), onPins);
-  const extraScrewed = count(shelves(panels), (p) => !onPins(p)) - count(shelves(x.proto.panels), (p) => !onPins(p));
+  const extraPinned = count(shelves2(panels), onPins) - count(shelves2(x.proto.panels), onPins);
+  const extraScrewed = count(shelves2(panels), (p) => !onPins(p)) - count(shelves2(x.proto.panels), (p) => !onPins(p));
   const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
   return x.proto.hardware.map(({ ref, qty }) => {
     switch (kind(ref)) {
@@ -63125,11 +63125,11 @@ var RAIL_DROP = 50;
 var HANGER_DROP = 40;
 var HANGER_FRONT = 20;
 function shelfKinds(panels, spec) {
-  const shelves = panels.filter((p) => p.role === "shelf");
-  const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
+  const shelves2 = panels.filter((p) => p.role === "shelf");
+  const fixed = shelves2.find((p) => !onPins(p)) ?? shelves2[0];
   if (!fixed) return null;
-  const removable = shelves.find(onPins) ?? fixed;
-  const hat = shelves.find((p) => p.id === spec.hatShelf) ?? fixed;
+  const removable = shelves2.find(onPins) ?? fixed;
+  const hat = shelves2.find((p) => p.id === spec.hatShelf) ?? fixed;
   return { fixed: copy2(fixed), removable: copy2(removable), hat: copy2(hat) };
 }
 function compartmentsOf(panels) {
@@ -63200,8 +63200,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       rest.splice(where < 0 ? rest.length : Math.min(where, rest.length), 0, ...made);
       out = rest;
     }
-    const shelves = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
-    const summary = shelves.map((p) => ({
+    const shelves2 = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
+    const summary = shelves2.map((p) => ({
       id: p.id,
       yMm: r1(extent(p, 1)[0]),
       kind: onPins(p) ? "removable" : "fixed",
@@ -63209,7 +63209,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       depthMm: p.widthMm
     }));
     const hanging = HANGING.has(fill);
-    const top2 = shelves.at(-1);
+    const top2 = shelves2.at(-1);
     const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : v6 && hanging ? out.find((p) => p.role === "top") : void 0;
     const railList = [];
     if (hanging && hat) {
@@ -63229,8 +63229,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
           axis: "x"
         };
       } else {
-        const fits = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
-        const hanger = fits.at(-1) ?? spec.pullOuts[0];
+        const fits2 = spec.pullOuts.filter((h) => h.lengthMm <= z1 - z0 - HANGER_FRONT / 2);
+        const hanger = fits2.at(-1) ?? spec.pullOuts[0];
         const length = hanger.lengthMm;
         add(hanger.ref, 1);
         rail = {
@@ -63255,12 +63255,12 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       const [da, db] = extent(p, 0);
       return Math.min(db, b) - Math.max(da, a) > (b - a) / 2 || da >= a - 1 && db <= b + 1;
     });
-    const below = shelves.filter((p) => hat && p !== hat).at(-1);
+    const below = shelves2.filter((p) => hat && p !== hat).at(-1);
     sections.push({
       index: i,
       innerWidthMm: r1(b - a),
       innerHeightMm: r1(y1 - y0),
-      innerDepthMm: shelves[0]?.widthMm ?? kinds.fixed.widthMm,
+      innerDepthMm: shelves2[0]?.widthMm ?? kinds.fixed.widthMm,
       xStartMm: r1(a),
       doorType: doors.length === 0 ? "none" : doors.length > 1 ? "double" : doors[0].hingeSide === "right" ? "single_right" : "single_left",
       preset: fill,
@@ -65429,8 +65429,8 @@ function layoutOf(template, p, catalog) {
   const t2 = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
   const frontT = getMaterial(catalog, front)?.thicknessMm ?? t2;
   const backT = getMaterial(catalog, back)?.thicknessMm ?? 3;
-  const base2 = p.base === "plinth" ? "plinth" : "castors";
-  const baseH = base2 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
+  const base3 = p.base === "plinth" ? "plinth" : "castors";
+  const baseH = base3 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
   const D = Number(p.depth);
   return {
     W: Number(p.width),
@@ -65440,7 +65440,7 @@ function layoutOf(template, p, catalog) {
     frontT,
     backT,
     baseH,
-    base: base2,
+    base: base3,
     carcassDepth: D - backT - frontT - n2(template, "frontGapMm"),
     corpus,
     front,
@@ -66350,10 +66350,10 @@ function planInterior(box, preset, c) {
   const { t: t2, yBottom, yTop } = box;
   const n3 = box.index + 1;
   const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
-  const shelves = [];
+  const shelves2 = [];
   const rails = [];
   const drawers = [];
-  const addShelf = (yMm, kind, id) => shelves.push({ id, yMm, kind, lengthMm: box.innerW, depthMm: shelfDepth });
+  const addShelf = (yMm, kind, id) => shelves2.push({ id, yMm, kind, lengthMm: box.innerW, depthMm: shelfDepth });
   const hasDrawers = preset === "drawers_shelves" || preset === "rail_drawers";
   const hasRail = preset === "rail" || preset === "rail_shelf" || preset === "rail_drawers";
   const hasTopShelf = preset === "rail_shelf" || preset === "rail_drawers";
@@ -66402,7 +66402,7 @@ function planInterior(box, preset, c) {
       (y, i) => addShelf(y, "removable", `s${n3}-shelf-${i + 1}`)
     );
   }
-  shelves.sort((a, b) => a.yMm - b.yMm);
+  shelves2.sort((a, b) => a.yMm - b.yMm);
   const warnings = [];
   if (hasRail && box.innerDepth < c.railMinDepthMm) warnings.push("RAIL_DEPTH_SHORT");
   if (hasRail && (clearHangingHeightMm ?? 0) < c.railMinHangingHeightMm) {
@@ -66411,7 +66411,7 @@ function planInterior(box, preset, c) {
   if (hasDrawers && (drawers[0]?.frontWidthMm ?? 0) > c.drawerMaxFrontWidthMm) {
     warnings.push("DRAWER_SECTION_TOO_WIDE");
   }
-  return { preset, shelves, rails, drawers, clearHangingHeightMm, warnings };
+  return { preset, shelves: shelves2, rails, drawers, clearHangingHeightMm, warnings };
 }
 function drawerStack(box, c, n3) {
   const { t: t2, yBottom } = box;
@@ -66439,10 +66439,10 @@ function planErgonomic(box, preset, c, e) {
   const { t: t2, yBottom, yTop } = box;
   const n3 = box.index + 1;
   const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
-  const shelves = [];
+  const shelves2 = [];
   const rails = [];
   let drawers = [];
-  const addShelf = (yMm, kind, id) => shelves.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
+  const addShelf = (yMm, kind, id) => shelves2.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
   let floorY = yBottom;
   if (preset === "short_hang_drawers") {
     const stack = drawerStack(box, c, n3);
@@ -66476,7 +66476,7 @@ function planErgonomic(box, preset, c, e) {
       clear = railTop - shelfTop;
     }
   }
-  shelves.sort((a, b) => a.yMm - b.yMm);
+  shelves2.sort((a, b) => a.yMm - b.yMm);
   const warnings = [];
   if (box.innerDepth < c.railMinDepthMm) warnings.push("RAIL_DEPTH_SHORT");
   const minClear = preset === "long_hang" ? e.longHangMinMm : e.shortHangMinMm;
@@ -66486,7 +66486,7 @@ function planErgonomic(box, preset, c, e) {
   if ((drawers[0]?.frontWidthMm ?? 0) > c.drawerMaxFrontWidthMm) {
     warnings.push("DRAWER_SECTION_TOO_WIDE");
   }
-  return { preset, shelves, rails, drawers, clearHangingHeightMm: clear, warnings };
+  return { preset, shelves: shelves2, rails, drawers, clearHangingHeightMm: clear, warnings };
 }
 function bookShelfBottoms(yFrom, yTo, t2, gapMin, gapMax) {
   const available = yTo - yFrom;
@@ -66502,8 +66502,8 @@ function planBooksLower(box, c, b) {
   const { t: t2, yBottom, yTop } = box;
   const n3 = box.index + 1;
   const shelfDepth = box.innerDepth - (box.shelfSetbackMm ?? c.shelfFrontSetbackMm);
-  const shelves = [];
-  const addShelf = (yMm, kind, id) => shelves.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
+  const shelves2 = [];
+  const addShelf = (yMm, kind, id) => shelves2.push({ id, yMm: half2(yMm), kind, lengthMm: box.innerW, depthMm: shelfDepth });
   const gapEdge = c.doorGapEdgeMm ?? 1.5;
   const doorBottom = (c.insetDoors ? yBottom : yBottom - t2) + gapEdge;
   const doorTop = doorBottom + (c.lowerDoorHeightMm ?? 800);
@@ -66520,10 +66520,10 @@ function planBooksLower(box, c, b) {
       (y, i) => addShelf(y, "removable", `s${n3}-shelf-book-${i + 1}`)
     );
   }
-  shelves.sort((a, z) => a.yMm - z.yMm);
+  shelves2.sort((a, z) => a.yMm - z.yMm);
   return {
     preset: "books_lower",
-    shelves,
+    shelves: shelves2,
     rails: [],
     drawers: [],
     clearHangingHeightMm: null,
@@ -66555,9 +66555,9 @@ function sideInset(template) {
   };
 }
 function distributeEvenly(total, n3) {
-  const base2 = Math.floor(total / n3);
-  const remainder = total - base2 * n3;
-  return Array.from({ length: n3 }, (_, i) => i < remainder ? base2 + 1 : base2);
+  const base3 = Math.floor(total / n3);
+  const remainder = total - base3 * n3;
+  return Array.from({ length: n3 }, (_, i) => i < remainder ? base3 + 1 : base3);
 }
 function carcassSplit(template, params, widthMm) {
   if (template.constants.splitCarcassFromWidthMm === void 0) return false;
@@ -67256,9 +67256,9 @@ function lesterBands(p, edges, thick, layout) {
     edges.right = { ...r };
   };
   if (p.role === "top" || p.role === "bottom" && layout.bottomFull) {
-    const base2 = p.id.replace(/-\d$/, "");
-    const left = p.id === `${base2}-2` ? none : thick;
-    const right = p.id === `${base2}-1` ? none : thick;
+    const base3 = p.id.replace(/-\d$/, "");
+    const left = p.id === `${base3}-2` ? none : thick;
+    const right = p.id === `${base3}-1` ? none : thick;
     set(thick, thin, left, right);
   } else if (p.role === "bottom") set(thick, thin, none, none);
   else if (p.role === "side") set(thin, thin, none, none);
@@ -124780,6 +124780,7 @@ function fromErp(id, list) {
 }
 function sourceOf(line, price, list) {
   if (price <= 0) return "none";
+  if (line.ref.startsWith("x1c_")) return "erp";
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? "erp" : "entered";
   if (list.demo) return "demo";
   if (line.kind === "board")
@@ -124839,7 +124840,7 @@ function costOf(price, list, productType, settings = NO_COST_SETTINGS, hw = hard
   const sum = (kind) => price.lines.filter((l) => l.kind === kind).reduce((s, l) => s + l.qty, 0);
   const area = sum("board");
   const edgeM = sum("edge");
-  const own = new Set(settings.extra.map((s) => s.id));
+  const own2 = new Set(settings.extra.map((s) => s.id));
   const work = [
     ...workItems(list, productType),
     ...workItems({ ...list, laborPerM2: 0, assembly: {}, services: settings.extra }, productType)
@@ -124853,7 +124854,7 @@ function costOf(price, list, productType, settings = NO_COST_SETTINGS, hw = hard
     unit,
     unitPrice: s.price,
     cost: Math.round(cost),
-    source: s.price <= 0 ? "none" : !own.has(s.id) && (list.demo || s.basis === "m2" && s.price === priceListDemo.laborPerM2) ? "demo" : "entered",
+    source: s.price <= 0 ? "none" : !own2.has(s.id) && (list.demo || s.basis === "m2" && s.price === priceListDemo.laborPerM2) ? "demo" : "entered",
     on: !off.has(s.id)
   });
   for (const s of work) {
@@ -124861,8 +124862,8 @@ function costOf(price, list, productType, settings = NO_COST_SETTINGS, hw = hard
     else if (s.basis === "edge_m") add(s, edgeM, "m", edgeM * s.price);
     else if (s.basis === "product") add(s, 1, "product", s.price);
   }
-  const base2 = lines.filter((l) => l.on).reduce((s, l) => s + l.cost, 0);
-  for (const s of work) if (s.basis === "pct") add(s, s.price, "pct", base2 * s.price / 100);
+  const base3 = lines.filter((l) => l.on).reduce((s, l) => s + l.cost, 0);
+  for (const s of work) if (s.basis === "pct") add(s, s.price, "pct", base3 * s.price / 100);
   const counted = lines.filter((l) => l.on);
   const total = counted.reduce((s, l) => s + l.cost, 0);
   const direct = counted.filter((l) => l.unit !== "pct");
@@ -124872,48 +124873,700 @@ function costOf(price, list, productType, settings = NO_COST_SETTINGS, hw = hard
     lines,
     total,
     demo: directSum > 0 ? Math.round(total * demoDirect / directSum) : 0,
-    unpriced: counted.filter((l) => l.source === "none").length
+    unpriced: counted.filter((l) => l.source === "none" && l.qty > 0).length
   };
 }
 
-// ../../packages/engine/src/orderPrice.ts
-var DEMO_BOARD_TOTALS = true;
-function priceOrder(items, list = priceListDemo) {
-  const made = items.map((it) => {
-    const catalog = catalogForTemplate(it.template);
-    const result = generate(it.template, it.params, catalog);
-    return { ...it, catalog, result, bom: computeBom(it.template, it.params, result) };
+// ../../packages/engine/src/b2bFurniture.ts
+var SONOMA = "ldsp_oak_sonoma_16";
+var SONOMA_TOP = "ldsp_oak_sonoma_light_22";
+var base = {
+  body: SONOMA,
+  front: SONOMA,
+  top: SONOMA_TOP,
+  panels: false,
+  drawers: 0,
+  castors: false,
+  doors: "none",
+  sections: []
+};
+var shelves = (n3) => ({ shelves: n3, drawers: 0, rail: false });
+var B2B_MODELS = [
+  {
+    id: "b2b-loft-desk",
+    name: "Ish stoli, metall karkas",
+    shape: "metal",
+    productType: "desk",
+    width: [900, 2e3],
+    depth: [500, 900],
+    height: [700, 800],
+    start: { ...base, width: 1400, depth: 700, height: 760, panels: true }
+  },
+  {
+    id: "b2b-pedestal",
+    name: "Tumba, tortmali",
+    shape: "pedestal",
+    productType: "pedestal",
+    width: [350, 600],
+    depth: [400, 650],
+    height: [450, 750],
+    start: { ...base, width: 430, depth: 550, height: 500, drawers: 3, castors: true }
+  },
+  {
+    id: "b2b-wardrobe",
+    name: "Garderob shkafi",
+    shape: "cabinet",
+    productType: "wardrobe",
+    width: [400, 2400],
+    depth: [400, 650],
+    height: [1600, 2400],
+    start: {
+      ...base,
+      width: 900,
+      depth: 550,
+      height: 1860,
+      doors: "full",
+      sections: [{ shelves: 1, drawers: 0, rail: true }]
+    }
+  },
+  {
+    id: "b2b-office-cabinet",
+    name: "Ofis shkafi, usti ochiq",
+    shape: "cabinet",
+    productType: "wardrobe",
+    width: [400, 2400],
+    depth: [400, 600],
+    height: [1500, 2400],
+    start: {
+      ...base,
+      width: 900,
+      depth: 520,
+      height: 2e3,
+      doors: "lower",
+      sections: [shelves(2), shelves(2)]
+    }
+  },
+  {
+    id: "b2b-shelving",
+    name: "Ochiq stellaj",
+    shape: "cabinet",
+    productType: "wardrobe",
+    width: [400, 2400],
+    depth: [250, 600],
+    height: [600, 2400],
+    start: { ...base, width: 800, depth: 350, height: 1800, sections: [shelves(4)] }
+  },
+  {
+    id: "b2b-reze",
+    name: "Rahbar stoli REZE",
+    shape: "manager",
+    productType: "desk",
+    width: [1600, 2400],
+    depth: [700, 1e3],
+    height: [720, 800],
+    start: { ...base, width: 1900, depth: 900, height: 750, front: "ldsp_kashemir_5981_16" }
+  },
+  {
+    id: "b2b-coffee-table",
+    name: "Jurnal stoli, metall karkas",
+    shape: "metal",
+    productType: "desk",
+    width: [600, 1400],
+    depth: [400, 800],
+    height: [350, 600],
+    start: { ...base, width: 1e3, depth: 500, height: 550 }
+  }
+];
+var b2bModel = (id) => B2B_MODELS.find((m) => m.id === id);
+var MAX_B2B_SECTIONS = 5;
+var MAX_B2B_SHELVES = 8;
+var MAX_B2B_DRAWERS = 6;
+var own = (id, kind, unit) => ({
+  id,
+  kind,
+  unit,
+  brand: "",
+  nameKey: id,
+  softClose: false,
+  unconfirmed: true
+});
+var B2B_HARDWARE = [
+  own("b2b_tube_30", "tube", "m"),
+  own("b2b_lock", "lock", "pcs"),
+  own("b2b_grommet", "grommet", "pcs")
+];
+var b2bHardware = {
+  ...hardwareV1,
+  items: [...hardwareV1.items, ...B2B_HARDWARE]
+};
+var TUBE = 30;
+var HDF = "hdf_white_3";
+var HDF_T = 3;
+var LONGEST_SHELF = 900;
+var THIN = { bandId: "b2b_edge_0_4_19", thicknessMm: 0.4 };
+var THICK = { bandId: "b2b_edge_1_19", thicknessMm: 1 };
+var Build = class {
+  constructor(thickness) {
+    this.thickness = thickness;
+  }
+  thickness;
+  panels = [];
+  rails = [];
+  count = /* @__PURE__ */ new Map();
+  t(material) {
+    return this.thickness(material);
+  }
+  hw(ref, qty) {
+    if (qty > 0) this.count.set(ref, (this.count.get(ref) ?? 0) + qty);
+  }
+  get hardware() {
+    return [...this.count].map(([ref, qty]) => ({ ref, qty: Math.round(qty * 1e3) / 1e3 }));
+  }
+  board(id, role, material, x, y, z, banding = "front", extra) {
+    const [w, h, d] = [x, y, z].map(([a, b]) => b - a);
+    const thin = Math.min(w, h, d);
+    const flat = thin === h;
+    const side = !flat && thin === w;
+    this.panels.push(
+      part({
+        id,
+        role,
+        lengthMm: side ? h : w,
+        widthMm: flat || side ? d : h,
+        thicknessMm: thin,
+        material,
+        position: [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2],
+        rotation: flat ? ROT_FLAT : side ? ROT_SIDE : ROT_FRONT,
+        banding,
+        band: banding === "all" ? THICK : THIN,
+        grain: material !== HDF,
+        extra
+      })
+    );
+  }
+  metal(id, x, y, z) {
+    const size = [x, y, z].map(([a, b]) => b - a);
+    this.panels.push(
+      metalBox(id, "metal_black", size, [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2])
+    );
+  }
+  /** a square tube, counted by the metre */
+  tube(id, x, y, z) {
+    this.metal(id, x, y, z);
+    this.hw("b2b_tube_30", Math.max(x[1] - x[0], y[1] - y[0], z[1] - z[0]) / 1e3);
+  }
+  /** four feet or castors under a body */
+  stand(kind, w, d, low) {
+    const r = kind === "castor" ? 24 : 18;
+    [r + 24, w - r - 24].forEach(
+      (x, i) => [r + 24, d - r - 40].forEach(
+        (z, j) => this.metal(`${kind}-${i * 2 + j + 1}`, [x - r, x + r], [0, low], [z - r, z + r])
+      )
+    );
+    this.hw(kind === "castor" ? "castor_standard" : "foot_bingo_20", 4);
+  }
+  door(id, material, x, y, z, left, inner) {
+    this.board(id, "door", material, x, y, z, "all", {
+      hingeSide: left ? "left" : "right",
+      hingeMount: inner ? "half_overlay" : "full_overlay"
+    });
+    const n3 = hingesForDoor(this.panels.at(-1));
+    this.hw(inner ? "hinge_samet_master_8" : "hinge_samet_master_0", n3);
+    this.hw("plate_samet_5", n3);
+    this.hw("handle_rim_160", 1);
+  }
+  /** a drawer: its front, and the box behind it between `x` and up to `back` */
+  drawer(id, body, front, face, x, back) {
+    const t2 = this.t(body);
+    this.board(`${id}-front`, "drawer_front", front, face.x, face.y, face.z, "all");
+    const slide2 = Math.max(250, Math.min(500, Math.floor((face.z[0] - back - 10) / 50) * 50));
+    const z = [face.z[0] - slide2, face.z[0]];
+    const high = Math.max(60, Math.min(face.y[1] - face.y[0] - 45, 200));
+    const y = [face.y[0] + 22, face.y[0] + 22 + high];
+    const [x0, x1] = [x[0] + 13, x[1] - 13];
+    this.board(`${id}-left`, "drawer_side", body, [x0, x0 + t2], y, z);
+    this.board(`${id}-right`, "drawer_side", body, [x1 - t2, x1], y, z);
+    this.board(`${id}-rear`, "drawer_back", body, [x0 + t2, x1 - t2], y, [z[0], z[0] + t2]);
+    this.board(`${id}-inner`, "drawer_back", body, [x0 + t2, x1 - t2], y, [z[1] - t2, z[1]]);
+    this.board(`${id}-bottom`, "drawer_bottom", HDF, [x0, x1], [y[0] - HDF_T, y[0]], z, "none");
+    this.hw("slide_samet_so_ball", 1);
+    this.hw("handle_rim_160", 1);
+  }
+};
+function metalTable(b, p) {
+  const { width: w, depth: d, height: h } = p;
+  const tt = b.t(p.top);
+  const under = h - tt;
+  const foot = 5;
+  b.board("worktop", "worktop", p.top, [0, w], [under, h], [0, d], "all");
+  const z = [10, d - 10];
+  const apron = Math.min(300, under - 350);
+  for (const [side, x0] of [
+    ["left", 10],
+    ["right", w - 10 - TUBE]
+  ]) {
+    const x2 = [x0, x0 + TUBE];
+    const bar = (id, y) => b.tube(`tube-${id}-${side}`, x2, [y, y + TUBE], [z[0] + TUBE, z[1] - TUBE]);
+    b.tube(`tube-post-back-${side}`, x2, [foot, under], [z[0], z[0] + TUBE]);
+    b.tube(`tube-post-front-${side}`, x2, [foot, under], [z[1] - TUBE, z[1]]);
+    bar("low", foot);
+    bar("high", under - TUBE);
+    if (p.panels) {
+      const t2 = b.t(p.body);
+      const middle = x0 + TUBE / 2;
+      bar("apron", under - apron - TUBE);
+      b.board(
+        `panel-${side}`,
+        "side",
+        p.body,
+        [middle - t2 / 2, middle + t2 / 2],
+        [under - apron, under - TUBE],
+        [z[0] + TUBE, z[1] - TUBE],
+        "none",
+        { grainDirection: "width" }
+      );
+    }
+  }
+  const x = [10 + TUBE, w - 10 - TUBE];
+  b.tube("tube-long-back", x, [under - TUBE, under], [z[0], z[0] + TUBE]);
+  b.tube("tube-long-front", x, [under - TUBE, under], [z[1] - TUBE, z[1]]);
+  if (p.panels) {
+    const t2 = b.t(p.body);
+    b.tube("tube-long-apron", x, [under - apron - TUBE, under - apron], [z[0], z[0] + TUBE]);
+    b.board("modesty", "modesty", p.body, x, [under - apron, under - TUBE], [17, 17 + t2], "none");
+    b.hw("b2b_grommet", 2);
+  }
+  b.hw("glide_white_5", 4);
+}
+function pedestal(b, p) {
+  const { width: w, depth: d, height: h } = p;
+  const t2 = b.t(p.body);
+  const tf = b.t(p.front);
+  const low = p.castors ? 62 : 20;
+  const face = d - tf;
+  b.board("top", "top", p.body, [0, w], [h - t2, h], [0, d], "all");
+  b.board("bottom", "bottom", p.body, [t2, w - t2], [low, low + t2], [0, face - 2]);
+  b.board("side-left", "side", p.body, [0, t2], [low, h - t2], [0, face - 2]);
+  b.board("side-right", "side", p.body, [w - t2, w], [low, h - t2], [0, face - 2]);
+  b.board("back", "back", p.body, [t2, w - t2], [low + t2, h - t2], [0, t2], "none");
+  const gap = 3;
+  const each = (h - t2 - low - gap * p.drawers) / p.drawers;
+  for (let i = 0; i < p.drawers; i++) {
+    const y = low + i * (each + gap);
+    b.drawer(
+      `s1-drawer-${i + 1}`,
+      p.body,
+      p.front,
+      { x: [1, w - 1], y: [y, y + each], z: [face, d] },
+      [t2, w - t2],
+      t2
+    );
+  }
+  b.hw("b2b_lock", 1);
+  b.stand(p.castors ? "castor" : "foot", w, d, low);
+}
+var LOWER = 650;
+var STEP = 120;
+var DRAWER_H = 180;
+function cabinet(b, p) {
+  const { width: w, depth: d, height: h, sections } = p;
+  const t2 = b.t(p.body);
+  const tf = b.t(p.front);
+  const n3 = sections.length;
+  const lower = p.doors === "lower";
+  const low = 20;
+  const inner = p.doors === "none" ? d : d - tf - 2;
+  const wide = (w - (n3 + 1) * t2) / n3;
+  const at = (i) => [t2 + i * (wide + t2), t2 + i * (wide + t2) + wide];
+  const walls = (id, y, z) => {
+    b.board(`side-left${id}`, "side", p.body, [0, t2], y, [HDF_T, z]);
+    b.board(`side-right${id}`, "side", p.body, [w - t2, w], y, [HDF_T, z]);
+    b.board(`back${id}`, "back", HDF, [1, w - 1], y, [0, HDF_T], "none");
+  };
+  const partitions = (id, y, z) => {
+    for (let i = 1; i < n3; i++)
+      b.board(`partition${id}-${i}`, "partition", p.body, [at(i)[0] - t2, at(i)[0]], y, [HDF_T, z]);
+  };
+  const spread = (id, i, count, y, z) => {
+    const each = (y[1] - y[0] - count * t2) / (count + 1);
+    for (let k = 0; k < count; k++) {
+      const y0 = y[0] + (k + 1) * each + k * t2;
+      b.board(
+        `shelf${id}-${i + 1}-${k + 1}`,
+        "shelf",
+        p.body,
+        at(i),
+        [y0, y0 + t2],
+        [HDF_T, z - 10]
+      );
+    }
+  };
+  const doors = (y) => sections.forEach((_, i) => {
+    const x0 = i === 0 ? 1 : at(i)[0] - t2 / 2 + 1.5;
+    const x1 = i === n3 - 1 ? w - 1 : at(i)[1] + t2 / 2 - 1.5;
+    const two = x1 - x0 > 600;
+    const mid = (x0 + x1) / 2;
+    const left = two || i < n3 / 2;
+    const z = [d - tf, d];
+    const id = `door-${i + 1}`;
+    const onPost = (isLeft) => isLeft ? i > 0 : i < n3 - 1;
+    if (two) {
+      b.door(`${id}-l`, p.front, [x0, mid - 1.5], y, z, true, onPost(true));
+      b.door(`${id}-r`, p.front, [mid + 1.5, x1], y, z, false, onPost(false));
+    } else b.door(id, p.front, [x0, x1], y, z, left, onPost(left));
   });
-  const sheets = nestOrder(
-    made.map((m) => ({ result: m.result, quantity: m.quantity, catalog: m.catalog })),
-    (id) => sheetSizeOf(id, list)
+  b.board("bottom", "bottom", p.body, [t2, w - t2], [low, low + t2], [HDF_T, inner]);
+  b.stand("foot", w, inner, low);
+  if (lower) {
+    const upper = d - STEP;
+    const inside = [low + t2, LOWER - t2];
+    walls("", [low, LOWER - t2], inner);
+    partitions("", inside, inner);
+    b.board("middle", "top", p.body, [0, w], [LOWER - t2, LOWER], [0, d], "all");
+    walls("-up", [LOWER, h - t2], upper);
+    partitions("-up", [LOWER, h - t2], upper);
+    b.board("top", "top", p.body, [0, w], [h - t2, h], [0, upper], "all");
+    sections.forEach((s, i) => {
+      spread("-low", i, 1, inside, inner);
+      spread("-up", i, s.shelves, [LOWER, h - t2], upper);
+    });
+    doors([low + 2, LOWER - t2 - 2]);
+    return;
+  }
+  walls("", [low, h - t2], inner);
+  partitions("", [low + t2, h - t2], inner);
+  b.board("top", "top", p.body, [0, w], [h - t2, h], [0, d], "all");
+  sections.forEach((s, i) => {
+    const x = at(i);
+    let from = low + t2;
+    const to = h - t2;
+    for (let k = 0; k < s.drawers; k++) {
+      const y = [from + 3, from + DRAWER_H];
+      const z1 = p.doors === "full" ? inner - 30 : inner;
+      b.drawer(
+        `s${i + 1}-drawer-${k + 1}`,
+        p.body,
+        p.front,
+        { x: [x[0] + 3, x[1] - 3], y, z: [z1 - tf, z1] },
+        x,
+        HDF_T
+      );
+      from += DRAWER_H;
+    }
+    if (s.drawers > 0) {
+      b.board(`shelf-over-${i + 1}`, "shelf", p.body, x, [from + 3, from + 3 + t2], [HDF_T, inner]);
+      from += 3 + t2;
+    }
+    if (!s.rail) return spread("", i, s.shelves, [from, to], inner);
+    let hang = to;
+    if (s.shelves > 0) {
+      hang = to - 250 - t2;
+      b.board(`shelf-hat-${i + 1}`, "shelf", p.body, x, [hang, hang + t2], [HDF_T, inner - 10]);
+    }
+    for (let k = 1; k < s.shelves; k++) {
+      const y0 = from + k * 300;
+      b.board(`shelf-${i + 1}-${k}`, "shelf", p.body, x, [y0, y0 + t2], [HDF_T, inner - 10]);
+    }
+    b.rails.push({
+      id: `rail-${i + 1}`,
+      sectionIndex: i,
+      lengthMm: wide,
+      diameterMm: 25,
+      position: [(x[0] + x[1]) / 2, hang - 45, inner / 2]
+    });
+    b.hw("rail_oval_25", wide / 1e3);
+    b.hw("rail_holder", 2);
+  });
+  if (p.doors === "full") doors([low + 2, h - t2 - 2]);
+}
+var MANAGER_SIDE = 200;
+var MANAGER_DEEP = 1600;
+function managerDesk(b, p) {
+  const { width: w, depth: d, height: h } = p;
+  const t2 = b.t(p.front);
+  const tt = b.t(p.top);
+  const low = 600;
+  const right = w + MANAGER_SIDE;
+  const face = MANAGER_DEEP - 30;
+  const x = [MANAGER_SIDE, right];
+  const z = [MANAGER_DEEP - d, MANAGER_DEEP];
+  const under = h - 2 * tt;
+  b.board("worktop", "worktop", p.top, x, [h - tt, h], z, "all");
+  b.board("worktop-under", "worktop", p.top, x, [under, h - tt], z, "all");
+  const [c0, c1] = [0, 450];
+  const y = [60, low];
+  b.board("plinth", "plinth", p.front, [40, 420], [0, 60], [40, 40 + t2], "none");
+  b.board(
+    "plinth-front",
+    "plinth",
+    p.front,
+    [40, 420],
+    [0, 60],
+    [face - 40 - t2, face - 40],
+    "none"
   );
-  const priced = made.map((m, i) => {
-    const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
-    const breakdown = price(sheets.shares[i]);
-    const demoBoards = DEMO_BOARD_TOTALS ? breakdown.unpriced.filter((id) => !breakdown.missing.includes(id)) : [];
-    const problems = [
-      ...m.result.dimensions ? [] : ["configuration"],
-      ...breakdown.unpriced.filter((id) => !demoBoards.includes(id)),
-      ...sheets.tooLarge[i]
-    ];
+  b.board("side-left", "side", p.front, [c0, c0 + t2], y, [0, face]);
+  b.board("side-right", "side", p.front, [c1 - t2, c1], y, [0, face]);
+  b.board("end-back", "side", p.front, [c0 + t2, c1 - t2], y, [0, t2]);
+  b.board("end-front", "side", p.front, [c0 + t2, c1 - t2], y, [face - t2, face]);
+  b.board("bottom", "bottom", p.front, [c0 + t2, c1 - t2], [60, 60 + t2], [t2, face - t2]);
+  const tb = b.t(p.body);
+  b.board("top", "top", p.body, [c0 + t2, c1 - t2], [low - tb, low], [t2, face - t2]);
+  b.board("support", "side", p.body, [c0 + 245, 420], [low, under], [z[0] + 60, z[0] + 60 + tb]);
+  b.board(
+    "support-front",
+    "side",
+    p.body,
+    [c0 + 245, 420],
+    [low, under],
+    [z[1] - 90 - tb, z[1] - 90]
+  );
+  for (const k of [0, 1])
+    b.board(
+      `leg-${k + 1}`,
+      "leg",
+      p.front,
+      [right - 45 - (k + 1) * t2, right - 45 - k * t2],
+      [0, under],
+      [z[0] + 30, face]
+    );
+  b.board("modesty", "modesty", p.front, [c1, right - 45 - 2 * t2], [130, low], [face - t2, face]);
+  b.hw("glide_white_5", 8);
+  b.hw("b2b_grommet", 1);
+}
+var boardThickness = (materials) => {
+  const by = new Map(materials.map((m) => [m.id, m.thicknessMm]));
+  return (id) => by.get(id) ?? 16;
+};
+function buildB2b(p, thickness) {
+  const model = b2bModel(p.model);
+  const b = new Build(thickness);
+  const make = { metal: metalTable, pedestal, cabinet, manager: managerDesk }[model.shape];
+  make(b, p);
+  const notes = /* @__PURE__ */ new Set();
+  if (model.shape === "manager") notes.add("manager_inside");
+  if (model.shape === "cabinet") {
+    if (b.panels.some((x) => x.role === "shelf" && x.lengthMm > LONGEST_SHELF))
+      notes.add("long_shelf");
+    if (p.doors !== "lower")
+      for (const s of p.sections) {
+        const used = s.drawers * DRAWER_H + (s.rail ? Math.max(0, s.shelves - 1) * 300 : 0);
+        const free = p.height - 60 - used - (s.rail && s.shelves > 0 ? 270 : 0);
+        if (s.rail && free < 900) notes.add("low_hanging");
+        if (free < 100) notes.add("drawers_too_high");
+      }
+  }
+  const manager = model.shape === "manager";
+  const widthMm = manager ? p.width + MANAGER_SIDE : p.width;
+  const depthMm = manager ? MANAGER_DEEP : p.depth;
+  return {
+    panels: b.panels,
+    rails: b.rails,
+    sections: [],
+    issues: [],
+    hardware: b.hardware,
+    notes: [...notes],
+    dimensions: {
+      widthMm,
+      heightMm: p.height,
+      depthMm,
+      carcassHeightMm: p.height,
+      carcassDepthMm: depthMm,
+      backThicknessMm: 0,
+      doorThicknessMm: 0,
+      doorGapFrontMm: 0,
+      plinthHeightMm: 0
+    }
+  };
+}
+var whole = (v, min, max) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+function checkB2bPiece(raw, isBoard) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const p = raw;
+  const m = typeof p.model === "string" ? b2bModel(p.model) : void 0;
+  if (!m) return null;
+  if (!whole(p.width, ...m.width) || !whole(p.depth, ...m.depth) || !whole(p.height, ...m.height))
+    return null;
+  for (const id of [p.body, p.front, p.top])
+    if (typeof id !== "string" || !isBoard(id)) return null;
+  if (typeof p.panels !== "boolean" || typeof p.castors !== "boolean") return null;
+  if (!whole(p.drawers, m.shape === "pedestal" ? 1 : 0, MAX_B2B_DRAWERS)) return null;
+  if (p.doors !== "none" && p.doors !== "full" && p.doors !== "lower") return null;
+  if (p.doors === "lower" && (p.height < 1200 || p.depth < 350)) return null;
+  const { sections } = p;
+  if (!Array.isArray(sections) || sections.length > MAX_B2B_SECTIONS) return null;
+  if (m.shape === "cabinet" && (sections.length < 1 || p.width / sections.length < 250))
+    return null;
+  for (const s of sections)
+    if (!s || !whole(s.shelves, 0, MAX_B2B_SHELVES) || !whole(s.drawers, 0, MAX_B2B_DRAWERS) || typeof s.rail !== "boolean")
+      return null;
+  return {
+    model: m.id,
+    width: p.width,
+    depth: p.depth,
+    height: p.height,
+    body: p.body,
+    front: p.front,
+    top: p.top,
+    panels: p.panels,
+    drawers: p.drawers,
+    castors: p.castors,
+    doors: p.doors,
+    sections: sections.map(({ shelves: shelves2, drawers, rail }) => ({ shelves: shelves2, drawers, rail }))
+  };
+}
+
+// ../../packages/engine/src/b2bCost.ts
+var ERP_PICK = "x1c_";
+var erpPickId = (key) => `${ERP_PICK}${key.replace(/-/g, "")}`;
+var MOST_PARTS = 1200;
+var pseudo = (productType) => ({
+  templateId: "b2b",
+  templateVersion: "1",
+  productType,
+  generator: "b2b",
+  units: "mm",
+  parameters: [],
+  constants: {},
+  constructionRules: []
+});
+function costPieces(pieces, list, materials, settings = NO_COST_SETTINGS) {
+  const picked = pieces.flatMap((p) => [...Object.values(p.swap), ...p.added.map((a) => a.pick)]);
+  const nameOf = new Map(picked.map((p) => [p.id, p.name]));
+  const boards = picked.filter((p) => p.board);
+  const catalog = {
+    ...materials,
+    materials: [
+      ...materials.materials,
+      ...boards.map((p) => ({
+        id: p.id,
+        kind: "ldsp",
+        decorName: p.name,
+        thicknessMm: p.board.thicknessMm,
+        colorHex: "#cccccc",
+        group: p.board.grain ? "wood" : "plain",
+        textureUrl: null,
+        customerVisible: false,
+        unconfirmed: false
+      }))
+    ]
+  };
+  const prices = {
+    ...list,
+    boardSheets: {
+      ...list.boardSheets,
+      ...Object.fromEntries(boards.map((p) => [p.id, { ...p.board, price: p.price }]))
+    },
+    // a 1C board without a price is no trial price of its kind: it has none
+    boardPerM2ById: {
+      ...list.boardPerM2ById,
+      ...Object.fromEntries(boards.filter((p) => p.price <= 0).map((p) => [p.id, 0]))
+    }
+  };
+  const made = pieces.map((p) => {
+    const result = {
+      ...p.result,
+      panels: p.result.panels.map(
+        (x) => p.swap[x.material]?.board ? { ...x, material: p.swap[x.material].id } : x
+      )
+    };
     return {
-      total: breakdown.total,
-      alone: price(sheets.alone[i]).total,
-      breakdown,
-      problems,
-      demoBoards
+      ...p,
+      result,
+      bom: computeBom(p.template ?? pseudo(p.productType), {}, result, b2bHardware)
     };
   });
-  const sum = (k) => priced.reduce((s, p, i) => s + p[k] * made[i].quantity, 0);
+  const parts = made.reduce((n3, m) => n3 + m.quantity * m.result.panels.length, 0);
+  const batch = Math.max(1, parts / MOST_PARTS);
+  const sheets = nestOrder(
+    made.map((m) => ({
+      result: m.result,
+      quantity: Math.max(1, Math.round(m.quantity / batch)),
+      catalog
+    })),
+    (id) => sheetSizeOf(id, prices)
+  );
+  const boardSheets = batch === 1 ? sheets.boards.map(({ material, sheets: n3 }) => ({ material, sheets: n3 })) : sheets.boards.map(({ material }) => ({
+    material,
+    sheets: Math.ceil(
+      made.reduce((n3, m, i) => n3 + m.quantity * (sheets.shares[i][material] ?? 0), 0)
+    )
+  }));
+  const items = made.map((m, i) => {
+    const ownOf = new Map(Object.entries(m.swap).map(([own2, pick]) => [pick.id, own2]));
+    const cost = (counts) => {
+      const price = computePrice(m.bom, catalog, prices, m.productType, counts);
+      const marks = [];
+      const kinds = /* @__PURE__ */ new Map();
+      const lines = price.lines.map((l) => {
+        if (l.kind === "board") {
+          marks.push({ own: ownOf.get(l.ref) ?? l.ref });
+          return l;
+        }
+        const pick = m.swap[l.ref];
+        const qty = l.kind === "hardware" ? m.counts[l.ref] ?? l.qty : l.qty;
+        const unitPrice = pick ? pick.price : l.unitPrice;
+        marks.push({ own: l.ref, ...qty !== l.qty ? { counted: true } : {} });
+        if (pick && l.kind === "hardware")
+          kinds.set(pick.id, b2bHardware.items.find((h) => h.id === l.ref)?.kind ?? "other");
+        return { ...l, ref: pick?.id ?? l.ref, qty, unitPrice, cost: Math.round(qty * unitPrice) };
+      });
+      m.added.forEach(({ pick, qty }, n3) => {
+        marks.push({ added: n3 });
+        lines.push({
+          kind: "hardware",
+          ref: pick.id,
+          qty,
+          unit: "pcs",
+          unitPrice: pick.price,
+          cost: Math.round(qty * pick.price)
+        });
+      });
+      const hw = {
+        ...b2bHardware,
+        items: [
+          ...b2bHardware.items,
+          ...[...kinds].map(([id, kind]) => ({ ...b2bHardware.items[0], id, kind }))
+        ]
+      };
+      const r = costOf({ ...price, lines }, prices, m.productType, settings, hw);
+      return {
+        ...r,
+        lines: r.lines.map((l, n3) => {
+          const name = l.group === "work" ? void 0 : nameOf.get(l.ref);
+          return { ...l, ...name ? { name } : {}, ...marks[n3] };
+        })
+      };
+    };
+    return {
+      ...cost(sheets.shares[i]),
+      alone: cost(sheets.alone[i]).total,
+      tooLarge: sheets.tooLarge[i]
+    };
+  });
+  return { items, boards: boardSheets };
+}
+function costGoods(name, price, fromErp2) {
   return {
-    items: priced,
-    total: sum("total"),
-    alone: sum("alone"),
-    boards: sheets.boards,
-    currency: list.currency,
-    demo: list.demo,
-    priceListVersion: list.priceListVersion
+    lines: [
+      {
+        item: "goods",
+        group: "goods",
+        ref: "goods",
+        name,
+        qty: 1,
+        unit: "pcs",
+        unitPrice: price,
+        cost: price,
+        source: price <= 0 ? "none" : fromErp2 ? "erp" : "entered",
+        on: true
+      }
+    ],
+    total: price,
+    demo: 0,
+    unpriced: price > 0 ? 0 : 1,
+    alone: price,
+    tooLarge: []
   };
 }
 
@@ -124942,7 +125595,7 @@ function sizesWithin(def, values) {
   );
   return [...new Set(ok)].sort((a, b) => a - b);
 }
-var base = null;
+var base2 = null;
 function toMaterial(m) {
   return {
     id: m.id,
@@ -124963,7 +125616,7 @@ function applyCatalogExtension(ext) {
   materialById.clear();
   for (const m of ext.materials) materialById.set(m.id, toMaterial(m));
   setMaterialFallback((id) => materialById.get(id));
-  base ??= { items: hardwareV1.items.slice(), brands: cloneBrands(hardwareV1.brands) };
+  base2 ??= { items: hardwareV1.items.slice(), brands: cloneBrands(hardwareV1.brands) };
   for (const template of Object.values(PRODUCT_TEMPLATES)) {
     for (const def of template.parameters) {
       if (def.type !== "enum" || !def.options) continue;
@@ -124973,11 +125626,11 @@ function applyCatalogExtension(ext) {
       );
       if (!usage && !kind) continue;
       if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
-      const own = baseOptions.get(def);
+      const own2 = baseOptions.get(def);
       const extra = usage ? ext.materials.filter((m) => fitsUsage(m, usage) && (def.materialKinds ?? []).includes(m.kind)).map((m) => m.id) : ext.hardware.filter((h) => h.kind === kind).map((h) => h.brandKey);
       def.options = [
-        ...own,
-        ...extra.filter((x) => !own.includes(x))
+        ...own2,
+        ...extra.filter((x) => !own2.includes(x))
       ];
     }
   }
@@ -124987,15 +125640,15 @@ function applyCatalogExtension(ext) {
     for (const def of model.parameters) {
       if (def.key === "decor" && def.options) {
         if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
-        const own = baseOptions.get(def);
+        const own2 = baseOptions.get(def);
         const mm = decorThickness(model);
         const extra = [
           ...ext.materials.filter((m) => isDecorBoard(toMaterial(m), mm)).map((m) => m.id),
           ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id), mm))
         ];
         def.options = [
-          ...own,
-          ...[...new Set(extra)].filter((x) => !own.includes(x))
+          ...own2,
+          ...[...new Set(extra)].filter((x) => !own2.includes(x))
         ];
       }
       if (def.type === "int" && def.customerValues) {
@@ -125006,8 +125659,8 @@ function applyCatalogExtension(ext) {
     }
   }
   hardwareV1.items.length = 0;
-  hardwareV1.items.push(...base.items);
-  hardwareV1.brands = cloneBrands(base.brands);
+  hardwareV1.items.push(...base2.items);
+  hardwareV1.brands = cloneBrands(base2.brands);
   for (const h of ext.hardware) {
     hardwareV1.items.push({
       id: h.id,
@@ -125024,6 +125677,62 @@ function applyCatalogExtension(ext) {
 
 // src/b2b/limits.ts
 var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_LINES = 40;
+var MAX_B2B_ADDED = 30;
+
+// src/manager/model.ts
+var SHEET_AREAS = [
+  [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
+  [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
+  // ADR-025: MODEST's Kashemir - "4.57 кв. УФА", "Кроношпан 4,57" (4.575 m²)
+  [/4[.,]57(?:5)?/, { lengthMm: 2500, widthMm: 1830 }],
+  [/5[.,]17(?:5)?/, { lengthMm: 2500, widthMm: 2070 }],
+  [/3[.,]41(?:6)?/, { lengthMm: 2800, widthMm: 1220 }]
+];
+function sheetFromName(name) {
+  const mm = /(?<!\d)(\d{4})\s*[*xх×]\s*(\d{4})(?!\d)/i.exec(name);
+  const m = /(?<![\d.,])(\d)[.,](\d{1,2})\s*[*xх×]\s*(\d)[.,](\d{1,3})(?![\d.,])/i.exec(name);
+  const size = mm ? [Number(mm[1]), Number(mm[2])] : m ? [Number(`${m[1]}.${m[2]}`) * 1e3, Number(`${m[3]}.${m[4]}`) * 1e3] : null;
+  if (size && size.every((v) => v >= 500 && v <= 4e3))
+    return { lengthMm: Math.max(size[0], size[1]), widthMm: Math.min(size[0], size[1]) };
+  for (const [re, sheet] of SHEET_AREAS)
+    if (new RegExp(`(?<![\\d.,])(?:${re.source})(?![\\d])`).test(name)) return { ...sheet };
+  return null;
+}
+
+// src/b2b/request.ts
+var ERP_WHAT = ["board", "edge", "hardware", "goods"];
+var WOOD = /дуб|орех|ясен|вяз|бук|сосн|клен|клён|венге|вишн|груш|ольх|лиственниц|каштан|акаци|тик|древес|oak|walnut|wood/i;
+function boardFromName(name) {
+  const mm = /(?<![\d.,])(\d{1,2}(?:[.,]\d)?)\s*мм/i.exec(name)?.[1];
+  return {
+    ...sheetFromName(name) ?? { lengthMm: 2800, widthMm: 2070 },
+    thicknessMm: mm ? Number(mm.replace(",", ".")) : 16,
+    grain: WOOD.test(name)
+  };
+}
+
+// src/manager/boardType.ts
+var NOT_BOARD = /пл[её]нк|frente|френте?(?![а-яё])|кромк|столешниц|фасад(?!н)|hpl|пластик/i;
+var TYPES = [
+  ["hdf", /хдф|двп|hdf/i],
+  ["mdf", /мдф|mdf/i],
+  ["ldsp", /дсп|ldsp/i]
+];
+var typeIn = (s) => TYPES.find(([, re]) => re.test(s))?.[0] ?? null;
+var notBoard = (name) => NOT_BOARD.test(name);
+var boardType = (name, kind = "") => notBoard(name) ? null : typeIn(name) ?? (NOT_BOARD.test(kind) ? null : typeIn(kind));
+
+// src/manager/erpApply.ts
+var SOM = /сум|sum|so'?m|uzs/i;
+var USD = /usd|доллар|dollar|\$/i;
+var PER_M2 = /м2|м²|m2|m²|кв/i;
+function inSom(p, usdRate) {
+  if (p.price === null || p.price <= 0 || !p.currency) return null;
+  if (SOM.test(p.currency)) return Math.round(p.price);
+  return USD.test(p.currency) && usdRate ? Math.round(p.price * usdRate) : null;
+}
+var sheetPrice = (som, unit, sheet) => PER_M2.test(unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
 
 // server/conflict.ts
 import { createHash } from "node:crypto";
@@ -125039,6 +125748,13 @@ var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
+
+// server/emanSite.ts
+var TTL = 6 * 36e5;
+var PICTURE_MAX_BYTES = 3 * 1024 * 1024;
+
+// server/staffAuth.ts
+import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 // src/i18n/uz.ts
 var uz = {
@@ -125878,178 +126594,6 @@ var RateLimiter = class {
   }
 };
 
-// server/staffAuth.ts
-import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-var ROLES = ["admin", "manager", "assistant", "operator"];
-var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
-var ADMIN_LOGIN = "admin";
-var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
-var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
-var SESSION_COOKIE = "dafna_staff";
-var SESSION_MS = 12 * 36e5;
-var RESET_MS = 30 * 6e4;
-var SCRYPT = { N: 16384, r: 8, p: 1 };
-var b64 = (b) => b.toString("base64url");
-function hashPassword(password) {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password, salt, 32, SCRYPT);
-  return `s1$${b64(salt)}$${b64(hash)}`;
-}
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
-function readSession(token, secret, now, purpose) {
-  const [body, mac] = token.split(".");
-  if (!body || !mac) return null;
-  const want = createHmac("sha256", secret).update(body).digest();
-  const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
-  try {
-    const s = JSON.parse(Buffer.from(body, "base64url").toString());
-    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
-    if (s.p !== purpose) return null;
-    return s.e > now ? s : null;
-  } catch {
-    return null;
-  }
-}
-function cookieOf(req, name) {
-  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
-    const [k, ...v] = part2.trim().split("=");
-    if (k === name) return v.join("=");
-  }
-  return null;
-}
-function sessionSecretFrom(privateKey) {
-  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
-}
-var STAFF_TAB = "Xodimlar";
-var HEADER = [
-  "login",
-  "ism",
-  "rol",
-  "parol (xesh)",
-  "faol",
-  "o'zgargan",
-  "email",
-  "vaqtinchalik parol"
-];
-function staffToRows(list) {
-  return [
-    HEADER,
-    ...list.map((a) => [
-      a.login,
-      a.name,
-      a.role,
-      a.hash,
-      a.active ? "ha" : "yo'q",
-      a.updatedAt,
-      a.email,
-      a.mustChange ? "ha" : "yo'q"
-    ])
-  ];
-}
-function rowsToStaff(rows) {
-  const out = [];
-  for (const r of rows.slice(1)) {
-    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
-      (c) => String(c ?? "").trim()
-    );
-    if (!login || !LOGIN_RE.test(login) || !hash) continue;
-    if (!ROLES.includes(role)) continue;
-    out.push({
-      login,
-      name: name || login,
-      role,
-      hash,
-      active: active !== "yo'q",
-      updatedAt: updatedAt ?? "",
-      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
-      mustChange: mustChange === "ha"
-    });
-  }
-  return out;
-}
-var GoogleSheetsStaffStore = class {
-  tab;
-  constructor(config) {
-    this.tab = new SheetTab(config, STAFF_TAB, {
-      widths: [120, 180, 90, 120, 70, 140, 220, 140],
-      hidden: [3]
-    });
-  }
-  async load() {
-    return rowsToStaff(await this.tab.read());
-  }
-  async loadVersioned() {
-    const { value, version } = await this.tab.readVersioned();
-    return { value: rowsToStaff(value), version };
-  }
-  async save(list, expectVersion) {
-    await this.tab.write(staffToRows(list), expectVersion);
-  }
-};
-var CachedStaff = class {
-  constructor(store, ttlMs = 3e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
-  }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t2 = this.now();
-    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
-      const { value, version } = await this.store.loadVersioned();
-      this.cached = { list: value, version, at: t2 };
-    }
-    return this.cached.list;
-  }
-  /** `list` is a change of what get() returned */
-  async save(list) {
-    const base2 = this.cached?.version;
-    this.cached = null;
-    await this.store.save(list, base2);
-  }
-};
-function resendMailer(apiKey, from, fetchImpl = fetch) {
-  return async (mail) => {
-    try {
-      const res = await fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from, ...mail }),
-        signal: AbortSignal.timeout(1e4)
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  };
-}
-var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
-var publicOf = (a) => ({
-  login: a.login,
-  name: a.name,
-  role: a.role,
-  ...a.mustChange ? { mustChange: true } : {}
-});
-async function sessionUser(req, deps2) {
-  const token = cookieOf(req, SESSION_COOKIE);
-  if (!token) return null;
-  const s = readSession(token, deps2.secret, deps2.now());
-  if (!s) return null;
-  if (s.l === ADMIN_LOGIN)
-    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
-  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
-  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
-}
-async function workingUser(req, deps2) {
-  const u = await sessionUser(req, deps2);
-  return u && !u.mustChange ? u : null;
-}
-
 // server/prices.ts
 var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
 var CachedPrices = class {
@@ -126602,9 +127146,9 @@ var SheetTab = class {
       const meta = await this.api(
         "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
       );
-      const own = meta.sheets?.find((s) => s.properties.title === this.title);
-      if (!own) return;
-      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
+      const own2 = meta.sheets?.find((s) => s.properties.title === this.title);
+      if (!own2) return;
+      const marks = (own2.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
       if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
         this.formatChecked = true;
         return;
@@ -126613,11 +127157,11 @@ var SheetTab = class {
         method: "POST",
         body: {
           requests: tabFormatRequests(
-            own.properties.sheetId,
+            own2.properties.sheetId,
             columnCount,
             {
-              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
-              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
+              bandedRangeIds: (own2.bandedRanges ?? []).map((b) => b.bandedRangeId),
+              protectedRangeIds: (own2.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
               metadataIds: marks.map((m) => m.metadataId)
             },
             this.look
@@ -126647,6 +127191,387 @@ var GoogleSheetsPriceStore = class {
     await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
   }
 };
+
+// server/staffAuth.ts
+var ROLES = ["admin", "manager", "assistant", "operator"];
+var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
+var ADMIN_LOGIN = "admin";
+var LOGIN_RE = /^[a-z0-9._-]{3,32}$/;
+var EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+var SESSION_COOKIE = "dafna_staff";
+var SESSION_MS = 12 * 36e5;
+var RESET_MS = 30 * 6e4;
+var SCRYPT = { N: 16384, r: 8, p: 1 };
+var b64 = (b) => b.toString("base64url");
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const hash = scryptSync(password, salt, 32, SCRYPT);
+  return `s1$${b64(salt)}$${b64(hash)}`;
+}
+var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
+var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
+function readSession(token, secret, now, purpose) {
+  const [body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const want = createHmac("sha256", secret).update(body).digest();
+  const got = Buffer.from(mac, "base64url");
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
+    if (s.p !== purpose) return null;
+    return s.e > now ? s : null;
+  } catch {
+    return null;
+  }
+}
+function cookieOf(req, name) {
+  for (const part2 of (req.headers.get("cookie") ?? "").split(";")) {
+    const [k, ...v] = part2.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+function sessionSecretFrom(privateKey) {
+  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+}
+var STAFF_TAB = "Xodimlar";
+var HEADER = [
+  "login",
+  "ism",
+  "rol",
+  "parol (xesh)",
+  "faol",
+  "o'zgargan",
+  "email",
+  "vaqtinchalik parol"
+];
+function staffToRows(list) {
+  return [
+    HEADER,
+    ...list.map((a) => [
+      a.login,
+      a.name,
+      a.role,
+      a.hash,
+      a.active ? "ha" : "yo'q",
+      a.updatedAt,
+      a.email,
+      a.mustChange ? "ha" : "yo'q"
+    ])
+  ];
+}
+function rowsToStaff(rows) {
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const [login, name, role, hash, active, updatedAt, email, mustChange] = r.map(
+      (c) => String(c ?? "").trim()
+    );
+    if (!login || !LOGIN_RE.test(login) || !hash) continue;
+    if (!ROLES.includes(role)) continue;
+    out.push({
+      login,
+      name: name || login,
+      role,
+      hash,
+      active: active !== "yo'q",
+      updatedAt: updatedAt ?? "",
+      email: email && EMAIL_RE.test(email) ? email.toLowerCase() : "",
+      mustChange: mustChange === "ha"
+    });
+  }
+  return out;
+}
+var GoogleSheetsStaffStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, STAFF_TAB, {
+      widths: [120, 180, 90, 120, 70, 140, 220, 140],
+      hidden: [3]
+    });
+  }
+  async load() {
+    return rowsToStaff(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToStaff(value), version };
+  }
+  async save(list, expectVersion) {
+    await this.tab.write(staffToRows(list), expectVersion);
+  }
+};
+var CachedStaff = class {
+  constructor(store, ttlMs = 3e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t2 = this.now();
+    if (!this.cached || t2 - this.cached.at >= this.ttlMs) {
+      const { value, version } = await this.store.loadVersioned();
+      this.cached = { list: value, version, at: t2 };
+    }
+    return this.cached.list;
+  }
+  /** `list` is a change of what get() returned */
+  async save(list) {
+    const base3 = this.cached?.version;
+    this.cached = null;
+    await this.store.save(list, base3);
+  }
+};
+function resendMailer(apiKey, from, fetchImpl = fetch) {
+  return async (mail) => {
+    try {
+      const res = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ from, ...mail }),
+        signal: AbortSignal.timeout(1e4)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  };
+}
+var adminUser = { login: ADMIN_LOGIN, name: "Admin", role: "admin" };
+var publicOf = (a) => ({
+  login: a.login,
+  name: a.name,
+  role: a.role,
+  ...a.mustChange ? { mustChange: true } : {}
+});
+async function sessionUser(req, deps2) {
+  const token = cookieOf(req, SESSION_COOKIE);
+  if (!token) return null;
+  const s = readSession(token, deps2.secret, deps2.now());
+  if (!s) return null;
+  if (s.l === ADMIN_LOGIN)
+    return deps2.adminPassword && s.v === fingerprint(`admin|${deps2.adminPassword}`) ? adminUser : null;
+  const a = (await deps2.staff.get()).find((x) => x.login === s.l);
+  return a && a.active && fingerprint(a.hash) === s.v ? publicOf(a) : null;
+}
+async function workingUser(req, deps2) {
+  const u = await sessionUser(req, deps2);
+  return u && !u.mustChange ? u : null;
+}
+
+// server/erp1c.ts
+var DEFAULT_ERP_URL = "https://api.eman.uz/api/odata/eman_materials/";
+var DEFAULT_PRICE_TYPE = "1b9d6aa5-fe2c-11ea-a9b9-505dac4282cc";
+function erpFromEnv(env) {
+  const token = env.EMAN_1C_TOKEN?.trim();
+  if (!token) return null;
+  const url = env.EMAN_1C_URL?.trim() || DEFAULT_ERP_URL;
+  const priceType = env.EMAN_1C_PRICE_TYPE?.trim() || DEFAULT_PRICE_TYPE;
+  return { url: url.endsWith("/") ? url : `${url}/`, token, priceType };
+}
+var lit = (s) => `'${s.replace(/'/g, "''")}'`;
+var GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function odata(cfg, path, query) {
+  return (await odataPage(cfg, path, query)).value;
+}
+async function odataPage(cfg, path, query) {
+  const q = new URLSearchParams({ $format: "json", ...query }).toString().replace(/\+/g, "%20");
+  const url = `${cfg.url}${encodeURI(path)}?${q}`;
+  const res = await (cfg.fetchImpl ?? fetch)(url, {
+    headers: { "X-API-TOKEN": cfg.token, accept: "application/json" },
+    signal: AbortSignal.timeout(15e3)
+  });
+  if (!res.ok) throw new Error(`erp_${res.status}`);
+  const data = await res.json();
+  const count = data["odata.count"] !== void 0 ? Number(data["odata.count"]) : null;
+  return { value: data.value ?? [], count };
+}
+var ITEM_SELECT = "Ref_Key,Description,\u0410\u0440\u0442\u0438\u043A\u0443\u043B,DeletionMark,IsFolder,\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F/Description";
+var toItem = (r) => ({
+  key: r.Ref_Key,
+  name: (r.Description ?? "").trim(),
+  article: (r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B ?? "").trim(),
+  unit: (r.\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F?.Description ?? "").trim()
+});
+async function erpSearch(cfg, q, top = 30, only) {
+  const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  if (words.length === 0) return [];
+  const byName = words.map((w) => `substringof(${lit(w)}, Description)`).join(" and ");
+  const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+    $filter: `(${byName}) or \u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(q.trim())}`,
+    $select: `${ITEM_SELECT},\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key`,
+    $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F",
+    $top: String(only?.group ? 200 : top)
+  });
+  const tree = only?.group ? await kindTree(cfg) : null;
+  const out = [];
+  for (const r of rows) {
+    if (r.IsFolder || r.DeletionMark) continue;
+    const item = toItem(r);
+    if (tree && only?.group) {
+      const info = tree.info(r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key ?? "");
+      item.kind = info.path;
+      if (groupOf(info.top, only.groups) !== only.group) continue;
+      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
+    }
+    out.push(item);
+    if (out.length >= top) break;
+  }
+  return out;
+}
+function defaultGroup(name) {
+  if (/^(infinity|yechim|nuomi|опора)(\s|$)/i.test(name.trim())) return "hardware";
+  if (/лдсп|лмдф|лхдф|дсп|мдф|хдф|двп|кромк|столешниц|hpl|акрил|perfect\s*sense|осп|плен|шаттдекор|термопласт|ультрадекор|frente|agt/i.test(
+    name
+  ))
+    return "material";
+  return "other";
+}
+function groupOf(top, groups = {}) {
+  if (!top) return "other";
+  return groups[top.key] ?? defaultGroup(top.name);
+}
+var SUB = {
+  hinge: /петл|hinge|sensys|intermat/i,
+  slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
+  edge: /кромк/i
+};
+var fits = (sub, name, kind) => SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+var treeCache = null;
+async function kindTree(cfg, now = Date.now()) {
+  if (!treeCache || treeCache.url !== cfg.url || now - treeCache.at > 10 * 6e4) {
+    const rows = await odata(
+      cfg,
+      "Catalog_\u0412\u0438\u0434\u044B\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B",
+      { $select: "Ref_Key,Description,Parent_Key" }
+    );
+    treeCache = {
+      at: now,
+      url: cfg.url,
+      nodes: new Map(
+        rows.map((r) => [
+          r.Ref_Key,
+          { key: r.Ref_Key, name: (r.Description ?? "").trim(), parent: r.Parent_Key ?? "" }
+        ])
+      )
+    };
+  }
+  const nodes = treeCache.nodes;
+  return {
+    info(key) {
+      const names = [];
+      let top = null;
+      for (let k = key, n3 = 0; nodes.has(k) && n3 < 20; n3++) {
+        const node = nodes.get(k);
+        names.unshift(node.name);
+        top = node;
+        k = node.parent;
+      }
+      return { top: top ? { key: top.key, name: top.name } : null, path: names.join(" \u203A ") };
+    },
+    /** D-50: the folder a kind is in ('' at the top) */
+    parentOf(key) {
+      return nodes.get(key)?.parent ?? "";
+    }
+  };
+}
+var chunks = (xs, n3) => Array.from({ length: Math.ceil(xs.length / n3) }, (_, i) => xs.slice(i * n3, i * n3 + n3));
+async function erpPrices(cfg, refs) {
+  const asked = [...new Set(refs.map((a) => a.trim()).filter(Boolean))];
+  const items = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(
+    asked.filter((r) => GUID_RE.test(r)),
+    15
+  )) {
+    const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+      $filter: part2.map((k) => `Ref_Key eq guid'${k}'`).join(" or "),
+      $select: ITEM_SELECT,
+      $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
+    });
+    for (const r of rows) {
+      const ref = part2.find((k) => k.toLowerCase() === r.Ref_Key.toLowerCase());
+      if (ref && !r.IsFolder && !r.DeletionMark) items.set(ref, toItem(r));
+    }
+  }
+  const wanted2 = asked.filter((r) => !GUID_RE.test(r));
+  const shared = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(wanted2, 15)) {
+    const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+      $filter: part2.map((a) => `\u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(a)}`).join(" or "),
+      $select: ITEM_SELECT,
+      $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F"
+    });
+    for (const r of rows) {
+      const article = r.\u0410\u0440\u0442\u0438\u043A\u0443\u043B?.trim();
+      if (r.IsFolder || r.DeletionMark || !article) continue;
+      if (items.has(article)) shared.set(article, items.get(article));
+      else items.set(article, toItem(r));
+    }
+  }
+  for (const article of shared.keys()) items.delete(article);
+  const byKey = await pricesOf(cfg, [...items.values()]);
+  const out = {};
+  for (const [article, { name, unit }] of shared)
+    out[article] = { name, unit, price: null, currency: null, stock: null, ambiguous: true };
+  for (const [article, item] of items) out[article] = byKey.get(item.key);
+  return out;
+}
+async function pricesOf(cfg, list) {
+  const items = new Map(list.map((i) => [i.key, i]));
+  const keys = [...items.keys()].filter((k) => GUID_RE.test(k));
+  const price = /* @__PURE__ */ new Map();
+  const stock = /* @__PURE__ */ new Map();
+  const currencies = /* @__PURE__ */ new Map();
+  for (const part2 of chunks(keys, 15)) {
+    const byKey = part2.map((k) => `\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key eq guid'${k}'`).join(" or ");
+    const prices = await odata(
+      cfg,
+      "InformationRegister_\u0426\u0435\u043D\u044B\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_RecordType/SliceLast()",
+      {
+        $filter: `\u0412\u0438\u0434\u0426\u0435\u043D\u044B_Key eq guid'${cfg.priceType}' and (${byKey})`,
+        $select: "\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key,\u0426\u0435\u043D\u0430,\u0412\u0430\u043B\u044E\u0442\u0430_Key"
+      }
+    );
+    for (const p of prices)
+      price.set(p.\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key, { price: p.\u0426\u0435\u043D\u0430, currency: p.\u0412\u0430\u043B\u044E\u0442\u0430_Key });
+    const rests = await odata(
+      cfg,
+      "AccumulationRegister_\u0421\u0432\u043E\u0431\u043E\u0434\u043D\u044B\u0435\u041E\u0441\u0442\u0430\u0442\u043A\u0438/Balance(Dimensions='\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430, \u0421\u043A\u043B\u0430\u0434')",
+      { $filter: byKey }
+    );
+    for (const r of rests)
+      stock.set(
+        r.\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key,
+        (stock.get(r.\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430_Key) ?? 0) + (r.\u0412\u041D\u0430\u043B\u0438\u0447\u0438\u0438Balance ?? 0)
+      );
+  }
+  const curKeys = [...new Set([...price.values()].map((p) => p.currency))].filter(
+    (k) => GUID_RE.test(k)
+  );
+  if (curKeys.length > 0) {
+    const rows = await odata(cfg, "Catalog_\u0412\u0430\u043B\u044E\u0442\u044B", {
+      $filter: curKeys.map((k) => `Ref_Key eq guid'${k}'`).join(" or "),
+      $select: "Ref_Key,Description"
+    });
+    for (const r of rows) currencies.set(r.Ref_Key, (r.Description ?? "").trim());
+  }
+  const out = /* @__PURE__ */ new Map();
+  for (const [key, item] of items) {
+    const p = price.get(key);
+    out.set(key, {
+      name: item.name,
+      unit: item.unit,
+      price: p ? p.price : null,
+      currency: p ? currencies.get(p.currency) ?? null : null,
+      stock: stock.has(key) ? stock.get(key) : null
+    });
+  }
+  return out;
+}
 
 // server/b2bCost.ts
 var COST_TAB = "B2B tannarx";
@@ -126695,7 +127620,7 @@ var GoogleSheetsCostSettingsStore = class {
 var ITEM = /^[a-z][a-z0-9_]{0,40}$/;
 var OWN_ITEM = /^b_[a-z0-9]{1,20}$/;
 var BASES = ["m2", "edge_m", "product", "pct"];
-var TYPES = ["wardrobe", "pedestal", "desk"];
+var TYPES2 = ["wardrobe", "pedestal", "desk"];
 var MAX_COST_ITEMS = 50;
 function parseItem(raw) {
   if (typeof raw !== "object" || raw === null) return null;
@@ -126705,7 +127630,7 @@ function parseItem(raw) {
   if (!basis || !BASES.includes(basis)) return null;
   if (typeof price !== "number" || !Number.isFinite(price) || price < 0) return null;
   if (price > (basis === "pct" ? 100 : 1e9)) return null;
-  if (!Array.isArray(products) || !products.every((p) => TYPES.includes(p))) return null;
+  if (!Array.isArray(products) || !products.every((p) => TYPES2.includes(p))) return null;
   const amount = basis === "pct" ? Math.round(price * 10) / 10 : Math.round(price);
   return { id, name: title, basis, price: amount, products };
 }
@@ -126720,8 +127645,33 @@ function parseSettings(raw) {
   if (new Set(items.map((x) => x.id)).size !== items.length) return null;
   return { off: [...new Set(off)], extra: items };
 }
+var ERP_TTL_MS = 10 * 6e4;
+function b2bErp(cfg, now = Date.now) {
+  const kept = /* @__PURE__ */ new Map();
+  return {
+    async search(q, what, groups) {
+      if (what === "edge") return erpSearch(cfg, q, 30, { group: "material", sub: "edge", groups });
+      if (what === "board") {
+        const found = await erpSearch(cfg, q, 60, { group: "material", groups });
+        return found.filter((i) => boardType(i.name, i.kind) !== null).slice(0, 30);
+      }
+      return erpSearch(cfg, q, 30);
+    },
+    async prices(keys) {
+      const missing = keys.filter((k) => now() - (kept.get(k)?.at ?? -Infinity) > ERP_TTL_MS);
+      if (missing.length > 0) {
+        if (kept.size > 2e3) kept.clear();
+        const got = await erpPrices(cfg, missing);
+        for (const [k, price] of Object.entries(got)) kept.set(k, { at: now(), price });
+      }
+      return Object.fromEntries(
+        keys.flatMap((k) => kept.has(k) ? [[k, kept.get(k).price]] : [])
+      );
+    }
+  };
+}
 var B2B_LIMIT = { limit: 1200, windowMs: 5 * 60 * 1e3 };
-var MAX_BODY = 4e4;
+var MAX_BODY = 3e5;
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -126745,7 +127695,8 @@ async function handleB2b(req, deps2) {
     } catch {
       return fail(400, "invalid_request");
     }
-    return req.method === "PUT" ? await save(body, deps2) : await report(body, deps2);
+    if (req.method === "PUT") return await save(body, deps2);
+    return body.action === "search" ? await search(body, deps2) : await report(body, deps2);
   } catch (e) {
     deps2.log?.("b2b_failed", { message: e instanceof Error ? e.message : String(e) });
     return fail(503, "b2b_failed");
@@ -126770,39 +127721,193 @@ async function save(body, deps2) {
   }
   return json(200, await state(deps2));
 }
+async function search(body, deps2) {
+  const q = typeof body.q === "string" ? body.q.trim().slice(0, 80) : "";
+  const what = ERP_WHAT.find((w) => w === body.what);
+  if (q.length < 2 || !what) return fail(400, "invalid_request");
+  if (!deps2.erp) return fail(503, "erp_not_configured");
+  const { list } = await deps2.prices.get();
+  try {
+    const items = await deps2.erp.search(q, what, list.erpKindGroups);
+    const prices = await deps2.erp.prices(items.map((i) => i.key));
+    const found = items.map(({ key, name, article, unit }) => {
+      const p = prices[key];
+      const som = p ? inSom(p, list.usdRate) : null;
+      return {
+        key,
+        name,
+        article,
+        unit,
+        price: som !== null && what === "board" ? sheetPrice(som, unit, boardFromName(name)) : som,
+        stock: p?.stock ?? null
+      };
+    });
+    return json(200, { items: found });
+  } catch (e) {
+    deps2.log?.("b2b_erp_failed", {
+      message: e instanceof Error ? e.message.slice(0, 40) : "error"
+    });
+    return fail(502, "erp_unavailable");
+  }
+}
+var GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var REF = /^[a-z][a-z0-9_]{0,79}$/;
+var isRecord = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
+function parsePick(raw) {
+  if (!isRecord(raw)) return null;
+  const { key, name, unit, per } = raw;
+  if (typeof key !== "string" || !GUID.test(key)) return null;
+  if (typeof name !== "string" || typeof unit !== "string") return null;
+  if (typeof per !== "number" || !(per > 0 && per <= 1e5)) return null;
+  return { key, name: name.slice(0, 200), unit: unit.slice(0, 20), per };
+}
+var isCount = (x) => typeof x === "number" && x >= 0 && x <= 1e4;
+function parseChanges(raw) {
+  const { swap, counts, added } = raw;
+  if (!isRecord(swap) || !isRecord(counts) || !Array.isArray(added)) return null;
+  if (added.length > MAX_B2B_ADDED) return null;
+  const out = { swap: {}, counts: {}, added: [] };
+  for (const [ref, p] of Object.entries(swap)) {
+    const pick = parsePick(p);
+    if (!REF.test(ref) || !pick) return null;
+    out.swap[ref] = pick;
+  }
+  for (const [ref, n3] of Object.entries(counts)) {
+    if (!REF.test(ref) || !isCount(n3)) return null;
+    out.counts[ref] = n3;
+  }
+  for (const a of added) {
+    const pick = isRecord(a) ? parsePick(a.pick) : null;
+    if (!pick || !isCount(a.qty)) return null;
+    out.added.push({ pick, qty: a.qty });
+  }
+  return out;
+}
+var knownBoard = (id) => {
+  const kind = getMaterial(allMaterials, id)?.kind;
+  return kind !== void 0 && kind !== "metal";
+};
+function parseLine(raw) {
+  if (!isRecord(raw)) return null;
+  const { id, quantity } = raw;
+  if (typeof id !== "string" || !/^[a-z0-9]{1,30}$/.test(id)) return null;
+  if (typeof quantity !== "number" || !Number.isInteger(quantity)) return null;
+  if (quantity < 1 || quantity > MAX_B2B_QUANTITY) return null;
+  if (raw.kind === "goods") {
+    const { name, price } = raw;
+    const pick = raw.pick === null ? null : parsePick(raw.pick);
+    if (raw.pick !== null && !pick) return null;
+    if (typeof name !== "string" || !isPrice(price)) return null;
+    return {
+      id,
+      quantity,
+      kind: "goods",
+      name: name.slice(0, 200),
+      price: Math.round(price),
+      pick
+    };
+  }
+  const changes = parseChanges(raw);
+  if (!changes) return null;
+  if (raw.kind === "own") {
+    const piece = checkB2bPiece(raw.piece, knownBoard);
+    return piece && { id, quantity, kind: "own", piece, ...changes };
+  }
+  const template = raw.kind === "site" && templateOf(raw.templateId, raw.templateVersion);
+  if (!template || !isRecord(raw.params)) return null;
+  const { templateId, templateVersion } = template;
+  const params = raw.params;
+  return { id, quantity, kind: "site", templateId, templateVersion, params, ...changes };
+}
+var isPrice = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1e9;
 async function report(body, deps2) {
-  const template = templateOf(body.templateId, body.templateVersion);
-  const quantity = body.quantity ?? 1;
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
-  if (!template || !settings || typeof body.params !== "object" || body.params === null)
-    return fail(400, "invalid_request");
-  if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_B2B_QUANTITY)
-    return fail(400, "invalid_quantity");
+  if (!settings || !Array.isArray(body.lines)) return fail(400, "invalid_request");
+  if (body.lines.length > MAX_B2B_LINES) return fail(400, "too_many_lines");
   await deps2.catalog?.get();
+  const lines = body.lines.map(parseLine);
+  if (lines.some((l) => l === null)) return fail(400, "invalid_request");
   const { list, updatedAt } = await deps2.prices.get();
-  const params = body.params;
-  const order = priceOrder([{ template, params, quantity }], list);
-  const item = order.items[0];
-  const type = template.productType;
-  const cost = costOf(item.breakdown, list, type, settings);
-  const alone = quantity === 1 ? cost : costOf(
-    priceOrder([{ template, params, quantity: 1 }], list).items[0].breakdown,
+  return json(200, await costRequest(lines, settings, list, updatedAt, deps2));
+}
+async function costRequest(lines, settings, list, pricesAt, deps2) {
+  const picked = lines.flatMap(
+    (l) => l.kind === "goods" ? l.pick ? [l.pick] : [] : [...Object.values(l.swap), ...l.added.map((a) => a.pick)]
+  );
+  let erp = {};
+  let erpFailed = false;
+  if (picked.length > 0)
+    try {
+      if (!deps2.erp) throw new Error("not configured");
+      erp = await deps2.erp.prices([...new Set(picked.map((p) => p.key))]);
+    } catch (e) {
+      erpFailed = true;
+      const message = e instanceof Error ? e.message.slice(0, 40) : "error";
+      deps2.log?.("b2b_erp_failed", { message });
+    }
+  const priced = (p, isBoard = false) => {
+    const now = erp[p.key];
+    const name = now?.name || p.name;
+    const som = now ? inSom(now, list.usdRate) ?? 0 : 0;
+    const id = erpPickId(p.key);
+    if (!isBoard) return { id, name, price: Math.round(som / p.per) };
+    const board = boardFromName(name);
+    return { id, name, price: sheetPrice(som, now?.unit ?? p.unit, board), board };
+  };
+  const thickness = boardThickness(allMaterials.materials);
+  const furniture = lines.filter((l) => l.kind !== "goods");
+  const built = furniture.map((l) => {
+    const template = l.kind === "site" ? templateOf(l.templateId, l.templateVersion) : void 0;
+    const own2 = l.kind === "own" ? buildB2b(l.piece, thickness) : null;
+    const result = own2 ?? generate(template, l.kind === "site" ? l.params : {});
+    const uncounted = template ? collectionHardware(template, result.hardware ?? []).filter(
+      (h) => hardwareV1.items.find((i) => i.id === h.ref)?.use === "production"
+    ) : [];
+    const piece = {
+      ...template ? { template } : {},
+      productType: template?.productType ?? b2bModel(l.piece.model).productType,
+      result,
+      quantity: l.quantity,
+      swap: Object.fromEntries(
+        Object.entries(l.swap).map(([ref, p]) => [ref, priced(p, knownBoard(ref))])
+      ),
+      counts: l.counts,
+      added: l.added.map((a) => ({ pick: priced(a.pick), qty: a.qty }))
+    };
+    return { piece, notes: own2?.notes ?? [], uncounted };
+  });
+  const cost = costPieces(
+    built.map((b) => b.piece),
     list,
-    type,
+    allMaterials,
     settings
   );
-  const out = {
-    ...cost,
-    quantity,
-    orderTotal: cost.total * quantity,
-    alone: alone.total,
-    boards: order.boards.map((b) => ({ material: b.material, sheets: b.sheets })),
-    problems: item.problems,
-    uncounted: collectionHardware(template, generate(template, params).hardware ?? []).filter((h) => hardwareV1.items.find((i) => i.id === h.ref)?.use === "production").map((h) => ({ ref: h.ref, qty: h.qty })),
-    currency: order.currency,
-    pricesAt: updatedAt
+  const out = lines.map((l) => {
+    if (l.kind === "goods") {
+      const price = l.pick ? priced(l.pick).price : l.price;
+      const goods = costGoods(l.name, price, l.pick !== null);
+      return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
+    }
+    const i = furniture.indexOf(l);
+    const { piece, notes, uncounted } = built[i];
+    const item = cost.items[i];
+    return {
+      id: l.id,
+      cost: item,
+      problems: [...piece.result.dimensions ? [] : ["configuration"], ...item.tooLarge],
+      uncounted: uncounted.map((h) => ({ ref: h.ref, qty: h.qty })),
+      notes
+    };
+  });
+  const sum = (of) => out.reduce((s, l, i) => s + of(l.cost) * lines[i].quantity, 0);
+  return {
+    lines: out,
+    total: sum((c) => c.total),
+    demo: sum((c) => c.demo),
+    boards: cost.boards,
+    erpFailed,
+    pricesAt
   };
-  return json(200, out);
 }
 
 // server/assemblyPdf.ts
@@ -126846,7 +127951,7 @@ var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
 // server/workshopAssemblyPdf.ts
 var import_pdf_lib4 = __toESM(require_cjs(), 1);
-var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
+var THIN2 = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
 var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
 
 // server/config.ts
@@ -126859,8 +127964,8 @@ function ownSecret(env, key) {
   return void 0;
 }
 function sessionSecretFromEnv(env) {
-  const own = ownSecret(env, "SESSION_SECRET");
-  if (own) return own;
+  const own2 = ownSecret(env, "SESSION_SECRET");
+  if (own2) return own2;
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account) throw new Error("google service account missing");
   return sessionSecretFrom(account.private_key);
@@ -126924,7 +128029,9 @@ function handle(request) {
       })
     );
   }
+  const erp = erpFromEnv(process.env);
   deps ??= {
+    erp: erp && b2bErp(erp),
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,

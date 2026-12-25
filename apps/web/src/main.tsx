@@ -14,7 +14,7 @@ if (!root) throw new Error('#root missing');
 const ManagerPage = lazy(() =>
   import('./manager/ManagerPage').then((m) => ({ default: m.ManagerPage })),
 );
-// ADR-047: the B2B staff's cost calculator, apart from the configurator's screens
+// ADR-048: the B2B staff's cost calculator, apart from the configurator's screens
 const B2bPage = lazy(() => import('./b2b/B2bPage').then((m) => ({ default: m.B2bPage })));
 const page = window.location.pathname.replace(/\/+$/, '');
 // 2026-12-11: a browser without WebGL is handled by the 3D's ErrorBoundary (friendly note);

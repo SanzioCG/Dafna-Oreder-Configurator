@@ -1,0 +1,50 @@
+# ADR-048: the B2B cost calculator
+
+- Status: proposed (2026-12-25), waits for the founder's review
+- Builds on: ADR-016 / ADR-045 (the price), ADR-030 (saves do not undo each other), ADR-031 (who sees money)
+
+## Context
+
+Founder, 2026-12-25: B2B staff need the cost (tannarx) before the rest of the offer (KP) tool. The first
+version offered only the site's collections, and he answered: no difference from the configurator is left;
+they must be able to choose any model and put in any hardware, "we are connected to 1C"; B2B's
+possibilities must be wider. What the cost counts "will be settled later". Many prices are still trial figures.
+
+## Decision
+
+- A page of its own, `/b2b` (`src/b2b`), apart from the configurator's screens; the same staff accounts.
+- **The unit is a customer's request**, not one product: up to 40 lines, each with a quantity (to 200). All
+  pieces are cut together (D-60). Lines are of three kinds:
+  - B2B's own furniture (`packages/engine/src/b2bFurniture.ts`): a desk and a coffee table on a metal frame,
+    a drawer pedestal, a wardrobe, an office cabinet, open shelving, the REZE manager's desk. Free sizes;
+    a cabinet is put together from compartments, each with its shelves, drawers and clothes rail. The ids
+    and size ranges are the picture studio's (`tools/render/studio/custom.py`), so both mean one piece.
+  - every model the site sells, any size within its template's range;
+  - a bought-in thing: an item of 1C, or a name and a price typed by hand.
+- **Any item of 1C.** Every board, edge band and hardware line may be replaced by any 1C item, its count
+  changed, and any 1C item added. The page sends the item's key only; the server asks 1C for the name and
+  the price (kept 10 minutes) and never trusts the page's. A 1C unit that is not the line's (a 6 m bar
+  for metres) needs the number of metres in it. If 1C is silent the item stands at 0 and the page says so.
+- **One calculation.** `costPieces` uses the site's own BOM, raskroy and prices, before the profit %. A test
+  holds it equal to the configurator's subtotal for every model. Prices of "Narxlar" are read, never written.
+- Above about 1200 parts the raskroy is done on a smaller batch in the same proportions (a test holds it
+  within 3 %), so a request of hundreds of pieces answers in under a second.
+- **What the cost counts is data**: a switch per item, and B2B's own items (per m², metre of band, product, %),
+  in the tab "B2B tannarx" with the ADR-030 version check.
+- **Trial prices are marked** per line, with their share of the total. A board not linked to 1C is a trial
+  price even when a figure is typed (founder 2026-12-23). Hardware, the edge band and labour are trial while
+  they stand at the demo list's figure. The metal tube, the lock and the cable grommet have no price until
+  a 1C item is picked, and are said to have none.
+- Only admin and manager get an answer from `/api/b2b` (the ADR-031 rule). Who else may see the cost is open.
+
+## Limits
+
+- The construction of B2B's own furniture is drawn from pictures and **not confirmed by production**: it gives
+  a cost, never a cutting list. They are no templates; the freeze rule (ADR-011) does not cover them.
+- Not counted: screws and connectors; the inside of the REZE desk's low cabinet; welding and painting of the
+  frame (an own item can be added). A 1C board keeps the 3D's old colour, and the old thickness.
+- The request is kept in the browser of the person who made it, not on the server.
+
+## Not done
+
+- The selling price and B2B's profit %, the offer itself, saved requests, drawing any shape at all.

@@ -18,7 +18,7 @@ import { Calculator } from './Calculator';
 import { loadCostState, type CostState } from './b2bApi';
 
 /**
- * ADR-047 (founder 2026-12-25: "avval tannarxni qilamiz B2B uchun"): the B2B staff's own page,
+ * ADR-048 (founder 2026-12-25: "avval tannarxni qilamiz B2B uchun"): the B2B staff's own page,
  * apart from the configurator's screens: choose a model, change its size and material, see what it
  * costs to make and what that cost is made of. Same staff accounts as /manager. Uzbek only.
  */

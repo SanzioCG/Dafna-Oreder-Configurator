@@ -1,16 +1,24 @@
-import type { CostGroup, CostLine } from '@dafna/engine';
-import { SlidersHorizontal, TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
-import { MAX_B2B_QUANTITY } from './limits';
+import type { CostGroup, PieceLine } from '@dafna/engine';
+import {
+  Copy,
+  Plus,
+  ArrowLeftRight,
+  SlidersHorizontal,
+  Trash2,
+  TriangleAlert,
+  Undo2,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { money } from '../manager/model';
-import { priceName } from '../manager/PriceAlerts';
-import { modelName } from '../state/models';
-import type { Configurator } from '../state/useConfigurator';
 import { Button } from '../ui/Button';
-import type { CostAnswer, CostReport } from './b2bApi';
-import { SOURCE, amount, lineName, unitName } from './labels';
+import type { CostAnswer } from './b2bApi';
+import { MAX_B2B_ADDED, MAX_B2B_QUANTITY } from './limits';
+import { NOTES, SOURCE, amount, lineName, unitName } from './labels';
+import type { B2bLine, Changes, ErpPickRef, ErpWhat, LineCost } from './request';
+import { lineTitle, ourName } from './requestState';
 
 const GROUPS: { id: CostGroup; label: string }[] = [
+  { id: 'goods', label: 'Mahsulot' },
   { id: 'board', label: 'Plita' },
   { id: 'edge', label: 'Kromka' },
   { id: 'hardware', label: 'Furnitura' },
@@ -23,35 +31,63 @@ const ERRORS: Record<string, string> = {
   rate_limited: "So'rovlar juda ko'p. Bir necha daqiqadan keyin urinib ko'ring",
 };
 
-/** What the furniture on screen costs to make, line by line, with the trial prices marked. */
+/** what a 1C item is looked for: in the place of `own` (one of ours), or one more */
+export interface Wanted {
+  what: ErpWhat;
+  own: string | null;
+  title: string;
+}
+
+/** What the chosen line costs to make, item by item; any item may be changed for one of 1C. */
 export function CostPanel({
-  config,
+  line,
+  size,
   cost,
-  quantity,
-  onQuantity,
+  onChange,
+  onWant,
   onItems,
+  onCopy,
+  onRemove,
 }: {
-  config: Configurator;
+  line: B2bLine;
+  size: string | null;
   cost: CostAnswer;
-  quantity: number;
-  onQuantity: (n: number) => void;
+  onChange: (l: B2bLine) => void;
+  onWant: (w: Wanted) => void;
   onItems: () => void;
+  onCopy: () => void;
+  onRemove: () => void;
 }) {
-  const { widthMm, depthMm, heightMm } = config.view;
-  const r = config.hasErrors ? null : cost.report;
+  const r = cost.report?.lines.find((l) => l.id === line.id) ?? null;
+  const change = (c: Partial<Changes>) => onChange({ ...line, ...c } as B2bLine);
   return (
     <section className="b2b-cost" aria-label="Tannarx">
-      <div>
-        <h2>{modelName(config.template, 'uz')}</h2>
-        <p className="mgr-sub">
-          {widthMm} × {depthMm} × {heightMm} mm
-        </p>
+      <div className="b2b-cost-head">
+        <div>
+          <h2>{lineTitle(line)}</h2>
+          {size && <p className="mgr-sub">{size} mm</p>}
+        </div>
+        <button
+          type="button"
+          className="b2b-icon-btn"
+          aria-label="Nusxa olish"
+          title="Nusxa olish"
+          onClick={onCopy}
+        >
+          <Copy className="mgr-icon" aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="b2b-icon-btn"
+          aria-label="So'rovdan olib tashlash"
+          title="So'rovdan olib tashlash"
+          onClick={onRemove}
+          data-testid="b2b-remove"
+        >
+          <Trash2 className="mgr-icon" aria-hidden />
+        </button>
       </div>
-      {config.hasErrors ? (
-        <p className="mgr-error" role="alert">
-          Bu o&apos;lchamda mebel yig&apos;ilmaydi. O&apos;lchamni o&apos;zgartiring.
-        </p>
-      ) : cost.error ? (
+      {cost.error && (
         <div className="b2b-failed" role="alert">
           <p className="mgr-error">
             {ERRORS[cost.error] ??
@@ -59,58 +95,84 @@ export function CostPanel({
           </p>
           <Button onClick={cost.retry}>Qayta urinish</Button>
         </div>
-      ) : null}
+      )}
       <div className="b2b-total" data-stale={cost.stale || undefined} aria-live="polite">
         <div>
           <span>Tannarx, 1 dona</span>
-          <strong data-testid="b2b-total">{r ? `${money(r.total)} so'm` : '—'}</strong>
+          <strong data-testid="b2b-total">{r ? `${money(r.cost.total)} so'm` : '—'}</strong>
         </div>
-        <Quantity value={quantity} onChange={onQuantity} />
-        {quantity > 1 && (
+        <label>
+          <span>Soni</span>
+          <NumberField
+            value={line.quantity}
+            min={1}
+            max={MAX_B2B_QUANTITY}
+            onChange={(quantity) => onChange({ ...line, quantity: Math.round(quantity) })}
+            testId="b2b-quantity"
+          />
+        </label>
+        {line.quantity > 1 && (
           <div>
-            <span>Jami, {quantity} dona</span>
+            <span>Jami, {line.quantity} dona</span>
             <strong className="b2b-order" data-testid="b2b-order">
-              {r ? `${money(r.orderTotal)} so'm` : '—'}
+              {r ? `${money(r.cost.total * line.quantity)} so'm` : '—'}
             </strong>
           </div>
         )}
-        {r && quantity > 1 && r.quantity === quantity && r.alone > r.total && (
+        {r && r.cost.alone > r.cost.total && (
           <p className="mgr-sub">
-            Bittadan qilinsa {money(r.alone)} so&apos;m. Birga kesilganda plita kamroq ketadi.
+            Yakka o&apos;zi qilinsa {money(r.cost.alone)} so&apos;m. Butun so&apos;rov birga
+            kesilganda plita kamroq ketadi.
           </p>
         )}
       </div>
-      {r && <Trust report={r} />}
+      {r && <Trust cost={r} erpFailed={cost.report!.erpFailed} />}
       {r &&
         GROUPS.map(({ id, label }) => {
-          const lines = r.lines.filter((l) => l.group === id);
+          const lines = r.cost.lines.filter((l) => l.group === id);
           if (lines.length === 0) return null;
-          const sum = lines.reduce((s, l) => s + (l.on ? l.cost : 0), 0);
           return (
             <div className="b2b-group" key={id} data-testid={`b2b-group-${id}`}>
               <h3>
                 <span>{label}</span>
-                <span>{money(sum)}</span>
+                <span>{money(lines.reduce((s, l) => s + (l.on ? l.cost : 0), 0))}</span>
               </h3>
               <ul>
                 {lines.map((l) => (
-                  <Line key={`${l.item}-${l.ref}`} line={l} />
+                  <Item
+                    key={`${l.item}-${l.own ?? l.ref}-${l.added ?? ''}`}
+                    item={l}
+                    changes={line.kind === 'goods' ? null : line}
+                    onChange={change}
+                    onWant={onWant}
+                  />
                 ))}
               </ul>
             </div>
           );
         })}
-      {r && r.boards.length > 0 && (
-        <p className="mgr-sub">
-          Plita butun listlar bilan hisoblanadi.{' '}
-          {quantity > 1 ? `${quantity} donaga` : 'Shu mebelga'}{' '}
-          {r.boards.reduce((s, b) => s + b.sheets, 0)} ta list ketadi.
-        </p>
+      {line.kind !== 'goods' && (
+        <Button
+          icon={<Plus className="mgr-icon" aria-hidden />}
+          onClick={() =>
+            onWant({ what: 'hardware', own: null, title: "1C dan furnitura qo'shish" })
+          }
+          disabled={line.added.length >= MAX_B2B_ADDED}
+          data-testid="b2b-hw-add"
+        >
+          1C dan furnitura qo&apos;shish
+        </Button>
       )}
       {r && r.uncounted.length > 0 && (
         <p className="mgr-sub" data-testid="b2b-uncounted">
           Hali hisobda yo&apos;q:{' '}
-          {r.uncounted.map((u) => `${priceName(u.ref)} (${u.qty} ta)`).join(', ')}.
+          {r.uncounted.map((u) => `${ourName(u.ref)} (${u.qty} ta)`).join(', ')}.
+        </p>
+      )}
+      {line.kind === 'own' && (
+        <p className="mgr-sub">
+          Vint va biriktirgichlar hisobda yo&apos;q. Konstruksiya taxminiy, kesishga berishdan oldin
+          konstruktor tekshiradi.
         </p>
       )}
       <Button
@@ -124,78 +186,201 @@ export function CostPanel({
   );
 }
 
-function Quantity({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const [text, setText] = useState(String(value));
+/** a number typed freely; it counts once it is one within its limits */
+export function NumberField({
+  value,
+  min,
+  max,
+  onChange,
+  testId,
+  label,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (n: number) => void;
+  testId?: string;
+  label?: string;
+}) {
+  const [text, setText] = useState(amount(value));
+  const sent = useRef(value);
+  useEffect(() => {
+    // changed from outside, not by this field
+    if (sent.current !== value) setText(amount(value));
+    sent.current = value;
+  }, [value]);
   return (
-    <label>
-      <span>Soni</span>
-      <input
-        type="text"
-        inputMode="numeric"
-        value={text}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
-          const n = Math.min(MAX_B2B_QUANTITY, Number(digits));
-          setText(digits && n >= 1 ? String(n) : digits);
-          if (n >= 1) onChange(n);
-        }}
-        onBlur={() => setText(String(value))}
-        data-testid="b2b-quantity"
-      />
-    </label>
+    <input
+      type="text"
+      inputMode="decimal"
+      value={text}
+      aria-label={label}
+      onChange={(e) => {
+        const typed = e.target.value.replace(/[^\d.,]/g, '');
+        const n = Math.min(max, Number(typed.replace(',', '.')));
+        const ok = typed !== '' && Number.isFinite(n) && n >= min;
+        setText(ok && n === max ? amount(n) : typed);
+        if (ok) {
+          sent.current = n;
+          onChange(n);
+        }
+      }}
+      onBlur={() => setText(amount(value))}
+      data-testid={testId}
+    />
   );
 }
 
 /** How far the number can be trusted. */
-function Trust({ report }: { report: CostReport }) {
-  const share = report.total > 0 ? Math.round((report.demo / report.total) * 100) : 0;
-  const problems = report.problems.map((p) => (p === 'configuration' ? "o'lcham" : priceName(p)));
-  if (share === 0 && report.unpriced === 0 && problems.length === 0) return null;
+function Trust({
+  cost: { cost, problems, notes },
+  erpFailed,
+}: {
+  cost: LineCost;
+  erpFailed: boolean;
+}) {
+  const share = cost.total > 0 ? Math.round((cost.demo / cost.total) * 100) : 0;
+  const boards = problems.filter((p) => p !== 'configuration');
+  const says = [
+    cost.demo > 0 && (
+      <>
+        <strong>{share > 0 ? `${share}%` : '1% dan kami'} sinov narxida.</strong> Mijozga bu raqam
+        bilan narx aytmang.
+      </>
+    ),
+    cost.unpriced > 0 && <>{cost.unpriced} ta bandning narxi yo&apos;q, hisobda 0 turibdi.</>,
+    erpFailed && <>1C javob bermadi, undan olingan narxlar 0 turibdi.</>,
+    problems.includes('configuration') && <>Bu o&apos;lchamda mebel yig&apos;ilmaydi.</>,
+    boards.length > 0 && (
+      <>Detal listga sig&apos;maydi, hisob to&apos;liq emas: {boards.length} ta detal.</>
+    ),
+    ...notes.map((n) => NOTES[n]),
+  ].filter(Boolean);
+  if (says.length === 0) return null;
   return (
     <div className="b2b-trust" role="note" data-testid="b2b-trust">
       <TriangleAlert className="mgr-icon" aria-hidden />
       <div>
-        {report.demo > 0 && (
-          <p>
-            <strong>{share > 0 ? `${share}%` : '1% dan kami'} sinov narxida.</strong> Mijozga bu
-            raqam bilan narx aytmang.
-          </p>
-        )}
-        {report.unpriced > 0 && (
-          <p>{report.unpriced} ta bandning narxi kiritilmagan, hisobda 0 turibdi.</p>
-        )}
-        {problems.length > 0 && <p>Hisob to&apos;liq emas, tekshiring: {problems.join(', ')}.</p>}
+        {says.map((s, i) => (
+          <p key={i}>{s}</p>
+        ))}
       </div>
     </div>
   );
 }
 
-function Line({ line }: { line: CostLine }) {
-  const source = SOURCE[line.source];
+const PIECE = /^(шт|штук|dona)/i;
+const METRE = /^(м|m|пог|п\.?\s?м)\.?$|пог/i;
+/** 1C counts it in something else than the line: how much is in one must be told */
+const unlike = (l: PieceLine, pick: ErpPickRef) =>
+  pick.per !== 1 ||
+  !(l.unit === 'm' ? METRE : l.unit === 'pcs' ? PIECE : /пар|компл/i).test(pick.unit.trim());
+
+function Item({
+  item: l,
+  changes,
+  onChange,
+  onWant,
+}: {
+  item: PieceLine;
+  changes: Changes | null;
+  onChange: (c: Partial<Changes>) => void;
+  onWant: (w: Wanted) => void;
+}) {
+  const source = SOURCE[l.source];
+  const pick = l.own ? changes?.swap[l.own] : undefined;
+  const added = l.added !== undefined ? changes?.added[l.added] : undefined;
+  const what: ErpWhat = l.group === 'board' ? 'board' : l.group === 'edge' ? 'edge' : 'hardware';
+  const { own } = l;
+  const count = l.group === 'hardware' && changes !== null;
+  const setCount = (n: number) => {
+    if (added)
+      onChange({ added: changes!.added.map((a, i) => (i === l.added ? { ...a, qty: n } : a)) });
+    else if (own) onChange({ counts: { ...changes!.counts, [own]: n } });
+  };
+  const restore = () => {
+    if (added) return onChange({ added: changes!.added.filter((_, i) => i !== l.added) });
+    onChange({
+      // two boards of ours may stand on one 1C board: the line is both
+      swap: Object.fromEntries(
+        Object.entries(changes!.swap).filter(([, p]) => !pick || p.key !== pick.key),
+      ),
+      counts: Object.fromEntries(Object.entries(changes!.counts).filter(([k]) => k !== own)),
+    });
+  };
   const how =
-    line.unit === 'pct'
-      ? `xarajatlardan ${amount(line.unitPrice)}%`
-      : line.unit === 'product'
+    l.unit === 'pct'
+      ? `xarajatlardan ${amount(l.unitPrice)}%`
+      : l.unit === 'product'
         ? '1 mahsulotga'
-        : line.sheets !== undefined
-          ? `${amount(line.sheets)} list × ${money(line.unitPrice)}`
-          : `${amount(line.qty)} ${unitName(line)} × ${money(line.unitPrice)}`;
+        : l.sheets !== undefined
+          ? `${amount(l.sheets)} list × ${money(l.unitPrice)}`
+          : `${count ? '' : `${amount(l.qty)} `}${added ? added.pick.unit || 'dona' : unitName(l)} × ${money(l.unitPrice)}`;
   return (
-    <li data-off={!line.on || undefined}>
+    <li data-off={!l.on || undefined} data-testid={`b2b-item-line-${own ?? l.ref}`}>
       <span className="b2b-line-name">
-        {lineName(line)}
+        {lineName(l)}
         <small>
+          {count && (
+            <NumberField
+              value={l.qty}
+              min={0}
+              max={10_000}
+              onChange={setCount}
+              label={`${lineName(l)}: soni`}
+            />
+          )}
           {how}
-          {line.on ? (
-            <em className={`b2b-tag ${line.source}`} title={source.title}>
+          {l.on ? (
+            <em className={`b2b-tag ${l.source}`} title={source.title}>
               {source.label}
             </em>
           ) : (
             <em className="b2b-tag">hisobga olinmaydi</em>
           )}
         </small>
+        {pick && l.group !== 'board' && unlike(l, pick) && (
+          <small>
+            1 {pick.unit || 'dona'} =
+            <NumberField
+              value={pick.per}
+              min={0.01}
+              max={100_000}
+              onChange={(per) => onChange({ swap: { ...changes!.swap, [own!]: { ...pick, per } } })}
+              label={`1 ${pick.unit} ichida nechta`}
+            />
+            {unitName(l)}
+          </small>
+        )}
       </span>
-      <span className="b2b-line-cost">{line.on ? money(line.cost) : '—'}</span>
+      <span className="b2b-line-cost">{l.on ? money(l.cost) : '—'}</span>
+      {changes && own && (
+        <button
+          type="button"
+          className="b2b-line-btn"
+          aria-label={`${lineName(l)}: 1C dan almashtirish`}
+          title="1C dan almashtirish"
+          onClick={() => onWant({ what, own, title: `Almashtirish: ${ourName(own)}` })}
+          data-testid={`b2b-swap-${own}`}
+        >
+          <ArrowLeftRight className="mgr-icon" aria-hidden />
+        </button>
+      )}
+      {changes && (added || pick || l.counted) && (
+        <button
+          type="button"
+          className="b2b-line-btn"
+          aria-label={added ? `${lineName(l)}: olib tashlash` : `${lineName(l)}: asliga qaytarish`}
+          title={added ? 'Olib tashlash' : 'Asliga qaytarish'}
+          onClick={restore}
+        >
+          {added ? (
+            <Trash2 className="mgr-icon" aria-hidden />
+          ) : (
+            <Undo2 className="mgr-icon" aria-hidden />
+          )}
+        </button>
+      )}
     </li>
   );
 }

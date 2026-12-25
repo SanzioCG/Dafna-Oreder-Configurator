@@ -1,7 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { EMPTY_EXTENSION, applyCatalogExtension } from '@dafna/engine';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MemoryCostSettingsStore, handleB2b, type B2bDeps } from '../../server/b2bCost';
+import {
+  MemoryCostSettingsStore,
+  handleB2b,
+  type B2bDeps,
+  type B2bErp,
+} from '../../server/b2bCost';
 import { CachedPrices, MemoryPriceStore } from '../../server/prices';
 import { RateLimiter } from '../../server/rateLimit';
 import type { StaffUser } from '../../server/staffAuth';
@@ -11,7 +16,18 @@ import { B2bPage } from './B2bPage';
 afterEach(() => {
   cleanup();
   applyCatalogExtension(EMPTY_EXTENSION);
+  localStorage.clear();
 });
+
+const KEY = '00000001-0000-0000-0000-000000000000';
+const slide = { name: 'Направляющие Blum', unit: 'пара', article: 'B1' };
+const erp: B2bErp = {
+  search: async () => [{ key: KEY, ...slide }],
+  prices: async (keys) =>
+    Object.fromEntries(
+      keys.map((k) => [k, { ...slide, price: 300_000, currency: 'сум', stock: 12 }]),
+    ),
+};
 
 /** the page against the real handler; `role` is signed in already */
 function open(role: StaffUser['role']) {
@@ -19,6 +35,7 @@ function open(role: StaffUser['role']) {
   const deps: B2bDeps = {
     store: new MemoryCostSettingsStore(),
     prices: new CachedPrices(new MemoryPriceStore(), 0),
+    erp,
     auth: async () => user,
     limiter: new RateLimiter(1000, 60_000),
     now: () => new Date(),
@@ -41,12 +58,17 @@ function open(role: StaffUser['role']) {
 }
 const total = () => Number(screen.getByTestId('b2b-total').textContent!.replace(/\D/g, ''));
 const shown = () => waitFor(() => expect(total()).toBeGreaterThan(0), { timeout: 5000 });
-const desk = async () => {
-  fireEvent.click(await screen.findByTestId('b2b-model-modest-workdesk-1'));
+const add = async (model: string, family?: string) => {
+  fireEvent.click(await screen.findByTestId('b2b-add'));
+  if (family) fireEvent.click(screen.getByRole('button', { name: family }));
+  fireEvent.click(screen.getByTestId(`b2b-model-${model}`));
   await shown();
 };
+const desk = () => add('modest-workdesk-1', 'MODEST');
+const requestTotal = () =>
+  Number(screen.getByTestId('b2b-request-total').textContent!.replace(/\D/g, ''));
 
-describe('ADR-047 the B2B cost page', () => {
+describe('ADR-048 the B2B cost page', () => {
   it('a role without money sees no cost and asks for none', async () => {
     const { asked } = open('assistant');
     await screen.findByTestId('b2b-closed');
@@ -68,6 +90,48 @@ describe('ADR-047 the B2B cost page', () => {
     await waitFor(() => expect(screen.getByTestId('b2b-order').textContent).toMatch(/\d/), {
       timeout: 5000,
     });
+  });
+
+  it('a request of several pieces, one put together freely with a 1C part', async () => {
+    open('manager');
+    await screen.findByText("So'rov bo'sh");
+    await desk();
+    const first = total();
+    await add('b2b-wardrobe');
+    expect(screen.getAllByTestId('b2b-line')).toHaveLength(2);
+    // the second line's own cost, and both in the request's
+    await waitFor(() => expect(requestTotal()).toBeGreaterThan(first), { timeout: 5000 });
+    const plain = total();
+    const section = within(screen.getByTestId('b2b-section-1'));
+    fireEvent.click(section.getByRole('button', { name: "Tortmalar: ko'paytirish" }));
+    await waitFor(() => expect(total()).toBeGreaterThan(plain), { timeout: 5000 });
+    const before = total();
+    fireEvent.click(await screen.findByTestId('b2b-swap-slide_samet_so_ball'));
+    fireEvent.change(screen.getByTestId('b2b-erp-q'), { target: { value: 'Blum' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Topish' }));
+    fireEvent.click(await screen.findByTestId('b2b-erp-item'));
+    await waitFor(() => expect(total()).toBeGreaterThan(before + 200_000), { timeout: 5000 });
+    const line = within(screen.getByTestId('b2b-item-line-slide_samet_so_ball'));
+    expect(line.getByText('Направляющие Blum')).toBeTruthy();
+    // back to ours
+    fireEvent.click(line.getByRole('button', { name: /asliga qaytarish/ }));
+    await waitFor(() => expect(total()).toBe(before), { timeout: 5000 });
+    fireEvent.click(screen.getByTestId('b2b-remove'));
+    expect(screen.getAllByTestId('b2b-line')).toHaveLength(1);
+  });
+
+  it('a bought-in thing by hand; the request is still there after a reload', async () => {
+    open('manager');
+    fireEvent.click(await screen.findByTestId('b2b-add'));
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulot' }));
+    fireEvent.click(screen.getByTestId('b2b-goods-typed'));
+    fireEvent.change(screen.getByTestId('b2b-goods-name'), { target: { value: 'Kreslo' } });
+    fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '600000' } });
+    fireEvent.change(screen.getByTestId('b2b-quantity'), { target: { value: '4' } });
+    await waitFor(() => expect(requestTotal()).toBe(2_400_000), { timeout: 5000 });
+    cleanup();
+    open('manager');
+    expect((await screen.findByTestId('b2b-line')).textContent).toContain('Kreslo');
   });
 
   it('an item is switched off, one is added, and both are saved for everyone', async () => {

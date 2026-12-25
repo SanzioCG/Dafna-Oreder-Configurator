@@ -41,7 +41,7 @@ const cost = (id: string, settings?: Partial<CostSettings>, l = list) => {
   return costOf(p.breakdown, l, p.type, { off: [], extra: [], ...settings });
 };
 
-describe('ADR-047 the cost of a product', () => {
+describe('ADR-048 the cost of a product', () => {
   it("every model: the cost is the configurator's price before the profit", () => {
     const old: PriceList = {
       ...list,

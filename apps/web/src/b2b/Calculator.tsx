@@ -1,20 +1,29 @@
-import type { CostSettings } from '@dafna/engine';
+import { allMaterials, currentTemplate, getMaterial, type CostSettings } from '@dafna/engine';
 import { ExternalLink, LogOut } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { money } from '../manager/model';
+import { Button } from '../ui/Button';
 import type { StaffUser } from '../auth/staffSession';
 import { useI18n } from '../i18n/I18n';
-import { TemplateContext } from '../state/templateContext';
-import { useConfigurator } from '../state/useConfigurator';
 import { useTheme } from '../theme/ThemeProvider';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
 import { CostItems } from './CostItems';
-import { CostPanel } from './CostPanel';
+import { CostPanel, NumberField, type Wanted } from './CostPanel';
+import { AddDialog, Dialog } from './Dialogs';
+import { ErpSearch } from './ErpSearch';
 import { FurnitureForm } from './FurnitureForm';
+import { OwnForm } from './OwnForm';
+import { RequestStrip } from './RequestStrip';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
+import type { B2bLine, ErpFound, GoodsLine } from './request';
+import { pickOf, useLineView, useRequest } from './requestState';
 
-/** Left: the furniture; middle: its 3D; right: its cost, or the list of what the cost counts. */
+/**
+ * Top: the customer's request, line by line. Under it the chosen line - left: how it is built,
+ * middle: its 3D, right: its cost, or the list of what the cost counts.
+ */
 export function Calculator({
   user,
   initial,
@@ -28,8 +37,11 @@ export function Calculator({
 }) {
   const { t } = useI18n();
   const { logoUrl } = useTheme();
-  const config = useConfigurator('staff');
-  const [quantity, setQuantity] = useState(1);
+  const request = useRequest();
+  const { lines, line } = request;
+  const view = useLineView(line);
+  const [adding, setAdding] = useState(false);
+  const [wanted, setWanted] = useState<Wanted | null>(null);
   const [saved, setSaved] = useState(initial);
   /** the settings being edited (null = the cost is shown); they count at once, before saving */
   const [draft, setDraft] = useState<CostSettings | null>(null);
@@ -37,12 +49,24 @@ export function Calculator({
   const [note, setNote] = useState<string | null>(null);
   const settings = draft ?? saved.settings;
 
-  const { template, params, hasErrors } = config;
-  const question = useMemo(
-    () => (hasErrors ? null : { template, params, quantity, settings: countable(settings) }),
-    [hasErrors, template, params, quantity, settings],
+  const cost = useCost(
+    lines,
+    useMemo(() => countable(settings), [settings]),
+    fetchImpl,
   );
-  const cost = useCost(question, fetchImpl);
+  const template = line?.kind === 'site' ? currentTemplate(line.templateId) : undefined;
+
+  /** the 1C item found goes where it was looked for */
+  const take = (f: ErpFound) => {
+    if (!line || line.kind === 'goods' || !wanted) return;
+    const pick = pickOf(f);
+    request.update(
+      wanted.own === null
+        ? { ...line, added: [...line.added, { pick, qty: 1 }] }
+        : { ...line, swap: { ...line.swap, [wanted.own]: pick } },
+    );
+    setWanted(null);
+  };
 
   const save = async () => {
     if (!draft) return;
@@ -67,7 +91,7 @@ export function Calculator({
   };
 
   return (
-    <TemplateContext.Provider value={template}>
+    <>
       <div className="mgr-shell b2b" data-testid="b2b">
         <header className="b2b-head">
           <img src={logoUrl} alt="Dafna" draggable={false} />
@@ -88,53 +112,155 @@ export function Calculator({
             <LogOut className="mgr-icon" aria-hidden />
           </button>
         </header>
-        <div className="b2b-body">
-          <FurnitureForm config={config} />
-          <div className="b2b-stage">
-            <ErrorBoundary
-              key={template.templateId}
-              fallback={<p className="b2b-no3d">{t('viewer.failed')}</p>}
-            >
-              <Viewer
-                view={config.view}
-                mode="staff"
-                invalid={hasErrors}
-                mechanism={{
-                  hingeBrand: 'strax',
-                  slideBrand: 'strax',
-                  demo: null,
-                  liftRange: liftRangeOf(template),
+        <RequestStrip
+          lines={lines}
+          selected={line?.id ?? null}
+          cost={cost}
+          onSelect={request.select}
+          onAdd={() => setAdding(true)}
+        />
+        {line === null ? (
+          <div className="b2b-empty">
+            <h2>So&apos;rov bo&apos;sh</h2>
+            <p>
+              Mijoz so&apos;ragan mebellarni qo&apos;shing. O&apos;lchami, ichi, plitasi va
+              furniturasini o&apos;zgartirasiz, tannarx darrov chiqadi.
+            </p>
+            <Button variant="primary" onClick={() => setAdding(true)} data-testid="b2b-add-first">
+              Mebel qo&apos;shish
+            </Button>
+          </div>
+        ) : (
+          <div className="b2b-body">
+            <section className="b2b-form" aria-label="Mebel">
+              {line.kind === 'own' ? (
+                <OwnForm
+                  id={line.id}
+                  piece={line.piece}
+                  onChange={(piece) => request.update({ ...line, piece })}
+                />
+              ) : line.kind === 'site' ? (
+                <FurnitureForm line={line} onChange={request.update} />
+              ) : (
+                <GoodsForm key={line.id} line={line} onChange={request.update} />
+              )}
+            </section>
+            <div className="b2b-stage">
+              {view ? (
+                <ErrorBoundary
+                  key={line.kind === 'own' ? line.piece.model : template?.templateId}
+                  fallback={<p className="b2b-no3d">{t('viewer.failed')}</p>}
+                >
+                  <Viewer
+                    view={view}
+                    mode="staff"
+                    invalid={false}
+                    mechanism={{
+                      hingeBrand: 'strax',
+                      slideBrand: 'strax',
+                      demo: null,
+                      liftRange: template ? liftRangeOf(template) : null,
+                    }}
+                  />
+                </ErrorBoundary>
+              ) : (
+                <p className="b2b-no3d">
+                  {line.kind === 'goods'
+                    ? "Tayyor mahsulotning 3D modeli yo'q"
+                    : "Bu o'lchamda mebel yig'ilmaydi"}
+                </p>
+              )}
+              {boardSwapped(line) && (
+                <p className="b2b-stage-note">
+                  3D da rang o&apos;zgarmaydi: 1C plitasining rasmi yo&apos;q
+                </p>
+              )}
+            </div>
+            {draft ? (
+              <CostItems
+                settings={draft}
+                services={saved.services}
+                total={cost.report?.lines.find((l) => l.id === line.id)?.cost.total ?? null}
+                stale={cost.stale}
+                busy={busy}
+                note={note}
+                onChange={setDraft}
+                onSave={() => void save()}
+                onCancel={() => {
+                  setDraft(null);
+                  setNote(null);
                 }}
               />
-            </ErrorBoundary>
+            ) : (
+              <CostPanel
+                key={line.id}
+                line={line}
+                size={view && `${view.widthMm} × ${view.depthMm} × ${view.heightMm}`}
+                cost={cost}
+                onChange={request.update}
+                onWant={setWanted}
+                onItems={() => setDraft(saved.settings)}
+                onCopy={() => request.copy(line)}
+                onRemove={() => request.remove(line.id)}
+              />
+            )}
           </div>
-          {draft ? (
-            <CostItems
-              settings={draft}
-              services={saved.services}
-              total={cost.report?.total ?? null}
-              stale={cost.stale}
-              busy={busy}
-              note={note}
-              onChange={setDraft}
-              onSave={() => void save()}
-              onCancel={() => {
-                setDraft(null);
-                setNote(null);
-              }}
-            />
-          ) : (
-            <CostPanel
-              config={config}
-              cost={cost}
-              quantity={quantity}
-              onQuantity={setQuantity}
-              onItems={() => setDraft(saved.settings)}
-            />
-          )}
-        </div>
+        )}
+        {adding && (
+          <AddDialog
+            onAdd={(l) => {
+              request.add(l);
+              setAdding(false);
+            }}
+            onClose={() => setAdding(false)}
+            fetchImpl={fetchImpl}
+          />
+        )}
+        {wanted && (
+          <Dialog title={wanted.title} onClose={() => setWanted(null)}>
+            <ErpSearch what={wanted.what} onPick={take} fetchImpl={fetchImpl} />
+          </Dialog>
+        )}
       </div>
-    </TemplateContext.Provider>
+    </>
+  );
+}
+
+const boardSwapped = (l: B2bLine) =>
+  l.kind !== 'goods' && Object.keys(l.swap).some((id) => getMaterial(allMaterials, id));
+
+/** A bought-in thing: its name, and its price when it is not 1C's. */
+function GoodsForm({ line, onChange }: { line: GoodsLine; onChange: (l: GoodsLine) => void }) {
+  return (
+    <>
+      <label className="mgr-field">
+        <span>Nomi</span>
+        <input
+          type="text"
+          value={line.name}
+          maxLength={200}
+          placeholder="Masalan: Ofis kreslosi"
+          onChange={(e) => onChange({ ...line, name: e.target.value })}
+          data-testid="b2b-goods-name"
+        />
+      </label>
+      {line.pick ? (
+        <p className="mgr-sub">
+          Narxi 1C dan olinadi: {money(line.price)} so&apos;m, 1 {line.pick.unit || 'dona'}.
+        </p>
+      ) : (
+        <label className="mgr-field">
+          <span>Olish narxi, so&apos;m</span>
+          <NumberField
+            value={line.price}
+            min={0}
+            max={1e9}
+            onChange={(price) => onChange({ ...line, price: Math.round(price) })}
+            testId="b2b-goods-price"
+          />
+        </label>
+      )}
+    </>
   );
 }
 

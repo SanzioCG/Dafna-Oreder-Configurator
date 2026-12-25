@@ -555,7 +555,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               <ArrowRight className="mgr-icon" aria-hidden />
               <span>Konfiguratorni ochish</span>
             </a>
-            {/* ADR-047: the B2B cost calculator, for those who see money */}
+            {/* ADR-048: the B2B cost calculator, for those who see money */}
             {seesMoney(user.role) && (
               <a
                 className="mgr-nav mgr-open-b2b"

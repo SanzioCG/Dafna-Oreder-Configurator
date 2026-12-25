@@ -2,17 +2,17 @@ import {
   allMaterials,
   collectionDecors,
   getMaterial,
+  currentTemplate,
+  generate,
   type ParamDef,
-  type Template,
+  type ParamValue,
 } from '@dafna/engine';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
-import { offeredModels } from '../manager/sameBoard';
-import { modelName, optionsOf } from '../state/models';
-import type { Configurator } from '../state/useConfigurator';
-import { MODEL_PICTURES } from '../start/modelPictures';
+import { optionsOf } from '../state/models';
 import { chipBackground } from '../ui/MaterialSwatch';
 import { liftRangeOf } from '../viewer/liftMotion';
+import type { SiteLine } from './request';
 
 const SIZES = [
   ['width', 'Eni'],
@@ -20,15 +20,21 @@ const SIZES = [
   ['height', 'Balandligi'],
 ] as const;
 
-/** The model, its size (any within the construction's range), what is inside it, its decor. */
-export function FurnitureForm({ config }: { config: Configurator }) {
+/** A site model: its size (any within the construction's range), what is inside it, its decor. */
+export function FurnitureForm({
+  line,
+  onChange,
+}: {
+  line: SiteLine;
+  onChange: (l: SiteLine) => void;
+}) {
   const { t } = useI18n();
-  const { template, params, setParam, switchProduct } = config;
-  const models = offeredModels();
-  const families = [...new Set(models.map((m) => m.bazis!.family))];
-  const family = template.bazis!.family;
+  const template = currentTemplate(line.templateId)!;
+  const { params } = line;
+  const setParam = (key: string, value: ParamValue) =>
+    onChange({ ...line, params: { ...params, [key]: value } });
   const def = (key: string) => template.parameters.find((p) => p.key === key);
-  const sections = config.view.result.sections;
+  const { sections } = useMemo(() => generate(template, params), [template, params]);
   const lift = liftRangeOf(template);
 
   // counts chosen inside: shelves only while a compartment has them, drawers, CYBER's zones
@@ -46,47 +52,17 @@ export function FurnitureForm({ config }: { config: Configurator }) {
   const frame = def('frameColor');
 
   return (
-    <section className="b2b-form" aria-label="Mebel">
-      <div className="b2b-tabs" role="group" aria-label="Kolleksiya">
-        {families.map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={f === family}
-            onClick={() => {
-              if (f !== family)
-                switchProduct(models.find((m) => m.bazis!.family === f)!.templateId);
-            }}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
-      <div className="b2b-models" role="group" aria-label="Mebel turi">
-        {models
-          .filter((m) => m.bazis!.family === family)
-          .map((m) => (
-            <button
-              key={m.templateId}
-              type="button"
-              aria-pressed={m.templateId === template.templateId}
-              onClick={() => switchProduct(m.templateId)}
-              data-testid={`b2b-model-${m.templateId}`}
-            >
-              <img src={MODEL_PICTURES[m.templateId]} alt="" draggable={false} />
-              <span>{shortName(m)}</span>
-            </button>
-          ))}
-      </div>
-
+    <>
       {SIZES.map(([key, label]) => {
         const d = def(key);
         if (!d || (key === 'height' && lift)) return null;
         return (
           <SizeField
             // another model starts with a clean field
-            key={`${template.templateId}-${key}`}
-            def={d}
+            key={`${line.id}-${key}`}
+            name={key}
+            min={d.min ?? Number(d.default)}
+            max={d.max ?? Number(d.default)}
             label={label}
             value={Number(params[key] ?? d.default)}
             standard={optionsOf(template, key)}
@@ -147,30 +123,26 @@ export function FurnitureForm({ config }: { config: Configurator }) {
           onChange={(id) => setParam('frameColor', id)}
         />
       )}
-    </section>
+    </>
   );
 }
 
-/** "Garderob MODEST" -> "Garderob": the collection is already chosen above */
-const shortName = (m: Template) =>
-  modelName(m, 'uz')
-    .replace(new RegExp(`\\s*${m.bazis!.family}\\s*(?=,)|${m.bazis!.family}`, 'i'), '')
-    // the long word does not fit its tile
-    .replace('Kombinatsiyalangan', 'Kombi')
-    .replace(/\s+/g, ' ')
-    .trim();
-
 /** A size in mm, typed freely within the construction's range, or one of the sold sizes. */
-function SizeField({
-  def,
+export function SizeField({
+  name,
+  min,
+  max,
   label,
   value,
   standard,
   onChange,
 }: {
-  def: ParamDef;
+  name: string;
+  min: number;
+  max: number;
   label: string;
   value: number;
+  /** the sold sizes; another one is told to be special */
   standard: number[];
   onChange: (v: number) => void;
 }) {
@@ -181,19 +153,17 @@ function SizeField({
     if (sent.current !== value) setText(String(value));
     sent.current = value;
   }, [value]);
-  const min = def.min ?? value;
-  const max = def.max ?? value;
   const typed = Number(text);
   const ok = /^\d+$/.test(text.trim()) && typed >= min && typed <= max;
   if (min === max)
     return (
-      <div className="mgr-field" data-param={def.key}>
+      <div className="mgr-field" data-param={name}>
         <span>{label}, mm</span>
         <strong>{value}</strong>
       </div>
     );
   return (
-    <div className="mgr-field" data-param={def.key}>
+    <div className="mgr-field" data-param={name}>
       <span>{label}, mm</span>
       <div className="b2b-size">
         <input
@@ -213,7 +183,7 @@ function SizeField({
           onBlur={() => {
             if (!ok) setText(String(value));
           }}
-          data-testid={`b2b-${def.key}`}
+          data-testid={`b2b-${name}`}
         />
         <div className="b2b-chips" role="group" aria-label={`${label}: standart`}>
           {standard.map((v) => (
@@ -245,13 +215,16 @@ function SizeField({
   );
 }
 
-function Decors({
+export function Decors({
   label,
+  name: part = 'decor',
   options,
   value,
   onChange,
 }: {
   label: string;
+  /** which boards these are, for the tests */
+  name?: string;
   options: string[];
   value: string;
   onChange: (id: string) => void;
@@ -276,7 +249,7 @@ function Decors({
               background: chipBackground(id, getMaterial(allMaterials, id)?.colorHex ?? '#ccc'),
             }}
             onClick={() => onChange(id)}
-            data-testid={`b2b-decor-${id}`}
+            data-testid={`b2b-${part}-${id}`}
           />
         ))}
       </div>

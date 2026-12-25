@@ -1,4 +1,4 @@
-/* ADR-047: the B2B cost calculator, in the admin panel's tokens (--adm-*, manager/admin.css). */
+/* ADR-048: the B2B cost calculator, in the admin panel's tokens (--adm-*, manager/admin.css). */
 .mgr-shell.b2b {
   display: flex;
   flex-direction: column;
@@ -437,5 +437,290 @@
   .b2b-head-link {
     font-size: 0;
     gap: 0;
+  }
+}
+
+/* ---------- the request ---------- */
+.b2b-strip {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  border-bottom: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+}
+.b2b-strip ol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 20px;
+  overflow-x: auto;
+  touch-action: auto;
+  list-style: none;
+}
+.b2b-strip li {
+  flex: none;
+}
+.b2b-strip > .btn {
+  align-self: center;
+  flex: none;
+  margin: 10px 20px 10px 8px;
+}
+.b2b-strip ol:empty {
+  flex: none;
+  padding-right: 0;
+}
+.b2b-strip li > button:not(.btn) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-strip li > button[aria-pressed='true'] {
+  border-color: var(--adm-accent);
+  box-shadow: inset 0 0 0 1px var(--adm-accent);
+  background: var(--adm-accent-soft);
+}
+.b2b-strip img,
+.b2b-strip .b2b-drawing {
+  flex: none;
+  width: 44px;
+  height: 40px;
+  object-fit: contain;
+}
+.b2b-strip em {
+  display: block;
+  max-width: 190px;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.b2b-strip small {
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-sum {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: none;
+  width: 384px;
+  padding: 8px 20px;
+  border-left: 1px solid var(--adm-border);
+}
+.b2b-sum > span {
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b-sum strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-sum[data-stale] strong {
+  opacity: 0.45;
+}
+.b2b-sum small {
+  color: var(--adm-warning);
+}
+.b2b-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+.b2b-empty p {
+  max-width: 420px;
+  color: var(--adm-text-2);
+}
+
+/* ---------- putting a piece together ---------- */
+.b2b-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.b2b-stepper > span {
+  flex: 1;
+}
+.b2b-stepper strong {
+  min-width: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.b2b-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+.b2b-section legend {
+  padding: 0 4px;
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.b2b-stage-note {
+  position: absolute;
+  top: 44px;
+  left: 18px;
+  padding: 4px 10px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.b2b-cost-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.b2b-cost-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.b2b-group .b2b-line-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.b2b .b2b-line-name input {
+  width: 60px !important;
+  height: 28px !important;
+  min-height: 0 !important;
+  padding: 0 6px !important;
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-line-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--adm-radius-sm);
+  background: none;
+  color: var(--adm-text-2);
+  cursor: pointer;
+}
+.b2b-line-btn:hover {
+  background: var(--adm-surface-2);
+  color: var(--adm-accent);
+}
+
+/* ---------- adding, and the search of 1C ---------- */
+.b2b-modal .mgr-modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.b2b-modal .b2b-models {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.b2b-modal .b2b-models img,
+.b2b-modal .b2b-drawing {
+  width: 100%;
+  height: 110px;
+  object-fit: contain;
+}
+.b2b-models button:hover {
+  border-color: var(--adm-accent);
+}
+.b2b-drawing rect {
+  stroke: rgb(0 0 0 / 35%);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.b2b-erp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.b2b-erp form {
+  display: flex;
+  gap: 8px;
+}
+.mgr-shell.b2b .b2b-erp input {
+  flex: 1;
+  min-width: 0;
+  max-width: none !important;
+}
+.b2b-erp ul {
+  max-height: 50vh;
+  padding: 0;
+  overflow-y: auto;
+  touch-action: auto;
+  list-style: none;
+}
+.b2b-erp li button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--adm-border);
+  background: none;
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-erp li button:hover {
+  background: var(--adm-accent-soft);
+}
+.b2b-erp li small {
+  display: block;
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.b2b-erp li strong {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .b2b-strip {
+    flex-direction: column;
+  }
+  .b2b-sum {
+    width: auto;
+    border-top: 1px solid var(--adm-border);
+    border-left: 0;
+  }
+  .b2b-tabs {
+    flex-wrap: wrap;
   }
 }

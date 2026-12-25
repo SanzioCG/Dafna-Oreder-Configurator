@@ -1,11 +1,10 @@
-import type { CostSettings, Params, PriceService, Template } from '@dafna/engine';
+import type { CostSettings, PriceService } from '@dafna/engine';
 import { useEffect, useMemo, useState } from 'react';
-import type { CostReport } from '../../server/b2bCost';
+import type { B2bLine, ErpFound, ErpWhat, RequestCost } from './request';
 
-/** ADR-047: client of /api/b2b (the staff session cookie travels by itself). */
+/** ADR-048: client of /api/b2b (the staff session cookie travels by itself). */
 export const B2B_URL = '/api/b2b';
 
-export type { CostReport };
 export interface CostState {
   settings: CostSettings;
   /** what a save must name, so it cannot undo a colleague's */
@@ -52,60 +51,45 @@ export const saveCostSettings = (
   fetchImpl: typeof fetch = fetch,
 ) => call<CostState>('PUT', { settings, version }, fetchImpl);
 
-export interface CostQuestion {
-  template: Template;
-  params: Params;
-  quantity: number;
-  settings: CostSettings;
-}
+/** any item of 1C, with its price */
+export const searchErp = (q: string, what: ErpWhat, fetchImpl: typeof fetch = fetch) =>
+  call<{ items: ErpFound[] }>('POST', { action: 'search', q, what }, fetchImpl);
 
 const DEBOUNCE_MS = 250;
 
 export interface CostAnswer {
-  report: CostReport | null;
-  /** the report is for the furniture before the last change; the new one is on its way */
+  report: RequestCost | null;
+  /** the report is for the request before the last change; the new one is on its way */
   stale: boolean;
   /** why there is no answer */
   error: string | null;
   retry: () => void;
 }
 
-/** The cost of what is on screen, asked again after every change (null: nothing to ask). */
+/** The cost of the request, asked again after every change. */
 export function useCost(
-  question: CostQuestion | null,
+  lines: B2bLine[],
+  settings: CostSettings,
   fetchImpl: typeof fetch = fetch,
 ): CostAnswer {
   const body = useMemo(
-    () =>
-      question
-        ? JSON.stringify({
-            templateId: question.template.templateId,
-            templateVersion: question.template.templateVersion,
-            params: question.params,
-            quantity: question.quantity,
-            settings: question.settings,
-          })
-        : null,
-    [question],
+    () => (lines.length > 0 ? JSON.stringify({ lines, settings }) : null),
+    [lines, settings],
   );
-  const product = question?.template.templateId ?? '';
   const [answer, setAnswer] = useState<{
     body: string;
-    product: string;
-    report: CostReport | null;
+    report: RequestCost | null;
     error: string | null;
-  }>({ body: '', product: '', report: null, error: null });
+  }>({ body: '', report: null, error: null });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (body === null) return;
     const ctrl = new AbortController();
     const id = setTimeout(() => {
-      void call<CostReport>('POST', JSON.parse(body), fetchImpl, ctrl.signal).then((r) => {
+      void call<RequestCost>('POST', JSON.parse(body), fetchImpl, ctrl.signal).then((r) => {
         if (ctrl.signal.aborted) return;
         setAnswer(
-          r.ok
-            ? { body, product, report: r.value, error: null }
-            : { body, product, report: null, error: r.code },
+          r.ok ? { body, report: r.value, error: null } : { body, report: null, error: r.code },
         );
       });
     }, DEBOUNCE_MS);
@@ -113,12 +97,10 @@ export function useCost(
       clearTimeout(id);
       ctrl.abort();
     };
-  }, [body, product, attempt, fetchImpl]);
-  // another product's cost is never shown, not even for a moment
-  const same = answer.product === product;
+  }, [body, attempt, fetchImpl]);
   return {
-    report: same ? answer.report : null,
-    stale: answer.body !== body,
+    report: body === null ? null : answer.report,
+    stale: body !== null && answer.body !== body,
     error: answer.body === body ? answer.error : null,
     retry: () => setAttempt((n) => n + 1),
   };

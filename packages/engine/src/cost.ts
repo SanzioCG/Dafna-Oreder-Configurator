@@ -10,7 +10,7 @@ import {
 } from './bom.js';
 
 /**
- * ADR-047: the cost (tannarx) of a product for the B2B staff, item by item. It is the
+ * ADR-048: the cost (tannarx) of a product for the B2B staff, item by item. It is the
  * configurator's own calculation (computePrice) before the profit %, so both always agree; on top
  * of it the office switches items off and adds B2B's own ones (CostSettings), without a release.
  */
@@ -21,7 +21,8 @@ const EDGE_BAND = 'edge_band';
 /** demo-list figures given by the founder (ADR-042: the lifting frame), so no trial prices */
 const FOUNDER_PRICES: ReadonlySet<string> = new Set(['lift_frame_2leg']);
 
-export type CostGroup = 'board' | 'edge' | 'hardware' | 'work';
+/** `goods` = a bought-in thing (b2bCost.ts) */
+export type CostGroup = 'board' | 'edge' | 'hardware' | 'work' | 'goods';
 
 /**
  * Where a price comes from: `erp` = linked to 1C and 1C answered; `entered` = typed by the office;
@@ -43,7 +44,7 @@ export interface CostLine {
   group: CostGroup;
   /** material / edge band / hardware id; work: the item itself */
   ref: string;
-  /** work only: its name as the office wrote it */
+  /** work: its name as the office wrote it; a 1C item: its name in 1C */
   name?: string;
   qty: number;
   unit: BomLine['unit'] | 'product' | 'pct';
@@ -82,6 +83,8 @@ function fromErp(id: string, list: PriceList): boolean {
  */
 function sourceOf(line: Pick<BomLine, 'kind' | 'ref'>, price: number, list: PriceList): CostSource {
   if (price <= 0) return 'none';
+  // a 1C item picked by the B2B staff (b2bCost.ts), priced by 1C just now
+  if (line.ref.startsWith('x1c_')) return 'erp';
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? 'erp' : 'entered';
   if (list.demo) return 'demo';
   if (line.kind === 'board')
@@ -202,6 +205,6 @@ export function costOf(
     lines,
     total,
     demo: directSum > 0 ? Math.round((total * demoDirect) / directSum) : 0,
-    unpriced: counted.filter((l) => l.source === 'none').length,
+    unpriced: counted.filter((l) => l.source === 'none' && l.qty > 0).length,
   };
 }

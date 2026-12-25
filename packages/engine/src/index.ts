@@ -139,6 +139,34 @@ export {
   type CostSettings,
   type CostSource,
 } from './cost.js';
+export {
+  ERP_PICK,
+  costGoods,
+  costPieces,
+  erpPickId,
+  type CostPick,
+  type CostPiece,
+  type PieceCost,
+  type PieceLine,
+} from './b2bCost.js';
+export {
+  B2B_HARDWARE,
+  B2B_MODELS,
+  MAX_B2B_DRAWERS,
+  MAX_B2B_SECTIONS,
+  MAX_B2B_SHELVES,
+  b2bModel,
+  boardThickness,
+  buildB2b,
+  checkB2bPiece,
+  newB2bPiece,
+  type B2bBuilt,
+  type B2bDoors,
+  type B2bModel,
+  type B2bNote,
+  type B2bPiece,
+  type B2bSection,
+} from './b2bFurniture.js';
 export { contourCorners, contourPoints, type ContourCorner, type ContourPoint } from './contour.js';
 export {
   DEFAULT_KERF_MM,

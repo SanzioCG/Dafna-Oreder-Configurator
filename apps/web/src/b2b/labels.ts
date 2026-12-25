@@ -1,6 +1,9 @@
 import {
+  B2B_HARDWARE,
+  B2B_MODELS,
   collectionHardware,
   hardwareV1,
+  type B2bNote,
   type CostLine,
   type CostSource,
   type PriceService,
@@ -9,7 +12,7 @@ import { BASIS, HW_KIND } from '../manager/model';
 import { priceName } from '../manager/PriceAlerts';
 import { offeredModels } from '../manager/sameBoard';
 
-/** ADR-047: the cost calculator's words (staff page, Uzbek only; material names as in 1C). */
+/** ADR-048: the cost calculator's words (staff page, Uzbek only; material names as in 1C). */
 
 const KIND: Record<string, string> = {
   ...HW_KIND,
@@ -17,7 +20,26 @@ const KIND: Record<string, string> = {
   handle: 'Tutqich',
   push: 'Bosib ochish mexanizmi (Тип-он)',
   hanger: 'Chiqariladigan ilgich',
+  tube: 'Metall profil',
+  lock: 'Qulf',
+  grommet: "Kabel teshigi qopqog'i",
   other: 'Boshqa furnitura',
+};
+
+const OWN: Record<string, string> = {
+  ...Object.fromEntries(B2B_MODELS.map((m) => [m.id, m.name])),
+  b2b_tube_30: 'Profil 30 × 30',
+  b2b_lock: 'Tumba qulfi',
+  b2b_grommet: KIND.grommet!,
+};
+/** B2B's own furniture and the parts only it has */
+export const ownName = (id: string): string => OWN[id] ?? id;
+
+export const NOTES: Record<B2bNote, string> = {
+  long_shelf: "Polka 900 mm dan uzun, egilishi mumkin. Bo'lim qo'shing.",
+  low_hanging: 'Kiyim osish joyi 900 mm dan past. Tortma yoki polkani kamaytiring.',
+  drawers_too_high: "Tortmalar bo'limga sig'maydi. Sonini kamaytiring.",
+  manager_inside: "Yon tumbaning ichi (tortma, polka, eshik) hali hisobda yo'q.",
 };
 
 /** the name of a switch: board | edge | hw_<kind>; a service keeps the name the office gave it */
@@ -37,11 +59,15 @@ const bandName = (id: string) => {
 };
 
 export const lineName = (l: CostLine): string =>
-  l.group === 'work'
-    ? (l.name ?? itemName(l.item))
-    : l.group === 'edge'
-      ? bandName(l.ref)
-      : priceName(l.ref);
+  l.name !== undefined
+    ? l.name
+    : B2B_HARDWARE.some((h) => h.id === l.ref)
+      ? ownName(l.ref)
+      : l.group === 'work'
+        ? itemName(l.item)
+        : l.group === 'edge'
+          ? bandName(l.ref)
+          : priceName(l.ref);
 
 export const SOURCE: Record<CostSource, { label: string; title: string }> = {
   erp: { label: '1C', title: 'Narx 1C dan olingan' },
@@ -74,7 +100,18 @@ export function hardwareItems(): string[] {
         const item = hardwareV1.items.find((i) => i.id === h.ref);
         if (item && item.use !== 'production') kinds.add(`hw_${item.kind}`);
       }
-  // drawn by rule at some sizes only (a deep wardrobe's rail)
-  for (const k of ['rail', 'rail_holder', 'hanger']) kinds.add(`hw_${k}`);
+  // drawn by rule at some sizes only (a deep wardrobe's rail), or in B2B's own furniture
+  for (const k of [
+    'rail',
+    'rail_holder',
+    'hanger',
+    'castor',
+    'slide',
+    'tube',
+    'lock',
+    'grommet',
+    'other',
+  ])
+    kinds.add(`hw_${k}`);
   return [...kinds].sort((a, b) => itemName(a).localeCompare(itemName(b)));
 }

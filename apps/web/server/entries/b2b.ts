@@ -1,9 +1,16 @@
 /**
- * Vercel Function entry: GET / PUT / POST /api/b2b (ADR-047: the B2B cost calculator, for staff
+ * Vercel Function entry: GET / PUT / POST /api/b2b (ADR-048: the B2B cost calculator, for staff
  * who see money). Bundled by scripts/build-api.mjs into api/b2b.js.
  */
-import { B2B_LIMIT, GoogleSheetsCostSettingsStore, handleB2b, type B2bDeps } from '../b2bCost';
+import {
+  B2B_LIMIT,
+  GoogleSheetsCostSettingsStore,
+  b2bErp,
+  handleB2b,
+  type B2bDeps,
+} from '../b2bCost';
 import { authOfEnv, catalogFromEnv, customerPricesFromEnv } from '../config';
+import { erpFromEnv } from '../erp1c';
 import { RateLimiter } from '../rateLimit';
 import { parseServiceAccount } from '../sheets';
 
@@ -19,7 +26,9 @@ function handle(request: Request): Promise<Response> {
       }),
     );
   }
+  const erp = erpFromEnv(process.env);
   deps ??= {
+    erp: erp && b2bErp(erp),
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
