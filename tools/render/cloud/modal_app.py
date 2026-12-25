@@ -51,12 +51,12 @@ def with_code(image):
     return image
 
 
-page_image = with_code(python.pip_install("fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "nodejs-wheel==24.22.1"))
+page_image = with_code(python.pip_install("fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "nodejs-wheel==24.19.0"))
 draw_image = with_code(
     python.apt_install(
         "libx11-6", "libxi6", "libxxf86vm1", "libxfixes3", "libxrender1", "libxkbcommon0", "libsm6", "libice6",
         "libgl1", "libegl1", "libgomp1",
-    ).pip_install("bpy==5.2.3", "fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "nodejs-wheel==24.22.1")
+    ).pip_install("bpy==5.2.3", "fastapi==0.168.4", "Pillow==13.0.0", "numpy==2.5.5", "nodejs-wheel==24.19.0")
 )
 
 
