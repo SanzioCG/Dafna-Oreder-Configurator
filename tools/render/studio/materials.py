@@ -1,21 +1,15 @@
 """
 Materials. A board's decor is, in this order: a photo of that name in the textures folder, the
-photo the site has for it, its catalogue colour.
-
-A photo's file name says all the renderer needs:  "<name> <width>x<height>[ <surface>].jpg"
-    Orex Karini 1142x1309.jpg          the photo shows 1142 x 1309 mm of board, grain upwards
-    Antratsit 600x600 yaltiroq.jpg     surface: mat | relyef (default) | yaltiroq
+photo the site has for it, its catalogue colour. How a photo's name is
+read: photos.py.
 """
 
-import re
 from pathlib import Path
 
 import bpy
 
-PHOTO_NAME = re.compile(
-    r"^(?P<name>.+?)[ _-]+(?P<w>\d+)\s*[xх*]\s*(?P<h>\d+)(?:\s*mm)?(?:[ _-]+(?P<surface>mat|relyef|yaltiroq))?$",
-    re.IGNORECASE,
-)
+from .photos import key_of
+
 # roughness, how deep the photo's pattern is pressed into the board
 SURFACES = {"mat": (0.62, 0.0), "relyef": (0.5, 0.12), "yaltiroq": (0.08, 0.0)}
 
@@ -24,32 +18,9 @@ class MaterialError(Exception):
     """A mistake in a material, shown to the person as it is."""
 
 
-def key_of(name):
-    return re.sub(r"[\s_-]+", " ", name).strip().lower()
-
-
 def linear(color):
     channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     return (*(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels), 1)
-
-
-def photos_in(folder):
-    """{key: photo} of a textures folder; a picture with a name we cannot read is an error."""
-    found, bad = {}, []
-    for file in sorted(Path(folder).glob("*")) if folder else []:
-        if file.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
-            continue
-        match = PHOTO_NAME.match(file.stem)
-        if not match:
-            bad.append(file.name)
-            continue
-        found[key_of(match["name"])] = {
-            "name": match["name"],
-            "file": file,
-            "size": (int(match["w"]), int(match["h"])),
-            "surface": (match["surface"] or "relyef").lower(),
-        }
-    return found, bad
 
 
 class Library:

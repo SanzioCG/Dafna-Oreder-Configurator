@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dafna rasm studiyasi</title>
+    <style>
+      :root {
+        --blue: #0079b3;
+        --ink: #15191c;
+        --soft: #5b656c;
+        --line: #d5dade;
+        --bg: #fff;
+        --field: #f3f5f6;
+        --bad: #b3261e;
+        --good: #1f7a4a;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Inter,
+          'Segoe UI',
+          Roboto,
+          Arial,
+          sans-serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 12px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        padding: 8px 12px;
+      }
+      input,
+      select {
+        width: 100%;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #6cc4ee;
+        outline-offset: 2px;
+      }
+      .main {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+        font-weight: 600;
+      }
+      .plain {
+        border-color: transparent;
+        background: none;
+        color: var(--blue);
+        padding-inline: 4px;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      label > * {
+        margin-top: 4px;
+        color: var(--ink);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px max(4vw, 16px);
+        border-bottom: 1px solid var(--line);
+      }
+      #work {
+        display: grid;
+        grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+        min-height: calc(100vh - 73px);
+      }
+      #form {
+        padding: 24px 24px 40px max(4vw, 16px);
+        border-right: 1px solid var(--line);
+        display: grid;
+        gap: 28px;
+        align-content: start;
+      }
+      #view {
+        padding: 24px max(4vw, 16px) 40px 24px;
+        background: var(--field);
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      legend {
+        padding: 0;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      #scenes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      #scenes label {
+        cursor: pointer;
+        color: var(--ink);
+      }
+      #scenes input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        min-height: 0;
+      }
+      #scenes img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 8/5;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        margin: 0 0 4px;
+      }
+      #scenes input:checked + img {
+        outline: 3px solid var(--blue);
+        outline-offset: 1px;
+      }
+      #scenes input:focus-visible + img {
+        outline: 3px solid #6cc4ee;
+        outline-offset: 3px;
+      }
+      #sceneHint {
+        margin: 10px 0 0;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .item {
+        border-top: 1px solid var(--line);
+        padding: 14px 0;
+        display: grid;
+        gap: 10px;
+      }
+      .item > div:first-child {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+      }
+      .item > div:first-child label {
+        flex: 1;
+      }
+      .sizes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .color {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+      }
+      .color label {
+        flex: 1;
+      }
+      .swatch {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background-size: cover;
+      }
+      .stack {
+        display: grid;
+        gap: 10px;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--soft);
+        margin: 0;
+      }
+      .error {
+        color: var(--bad);
+        margin: 0;
+      }
+      .error:empty {
+        display: none;
+      }
+      #big {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      #big img {
+        display: block;
+        width: 100%;
+        max-height: 68vh;
+        object-fit: contain;
+        background: #fff;
+      }
+      #big > div:not(.wait) {
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #big p {
+        margin: 0;
+      }
+      a.main {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      .wait {
+        height: min(46vh, 420px);
+        display: grid;
+        place-content: center;
+        text-align: center;
+        padding: 24px;
+        gap: 6px;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+        overflow: hidden;
+        width: min(280px, 60vw);
+        margin: 8px auto;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+      }
+      #list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+      }
+      #list button {
+        padding: 0;
+        overflow: hidden;
+        text-align: left;
+        display: block;
+      }
+      #list button[aria-current='true'] {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 2px var(--blue);
+      }
+      #list img,
+      #list .none {
+        display: grid;
+        place-content: center;
+        width: 100%;
+        aspect-ratio: 8/5;
+        object-fit: cover;
+        background: #e6eaec;
+        color: var(--soft);
+        font-size: 14px;
+        text-align: center;
+        padding: 0;
+      }
+      #list span {
+        display: block;
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      #login {
+        max-width: 340px;
+        margin: 16vh auto;
+        padding: 0 16px;
+        display: grid;
+        gap: 14px;
+      }
+      dialog {
+        border: 0;
+        border-radius: 12px;
+        padding: 24px;
+        width: min(560px, calc(100vw - 32px));
+        max-height: 90vh;
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: #0008;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      #photos {
+        list-style: none;
+        margin: 20px 0 0;
+        padding: 0;
+      }
+      #photos li {
+        display: flex;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      #photos p {
+        margin: 0;
+        font-size: 14px;
+      }
+      @media (max-width: 860px) {
+        #work {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #form {
+          border: 0;
+          padding: 20px 16px 28px;
+        }
+        #view {
+          padding: 20px 16px 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <form id="login" hidden>
+      <h1>Dafna rasm studiyasi</h1>
+      <label
+        >Parol<input id="password" type="password" autocomplete="current-password" required
+      /></label>
+      <button class="main">Kirish</button>
+      <p class="error" id="loginError" role="alert"></p>
+    </form>
+
+    <div id="app" hidden>
+      <header>
+        <h1>Dafna rasm studiyasi</h1>
+        <button id="openPhotos">Teksturalar</button>
+      </header>
+      <div id="work">
+        <form id="form">
+          <fieldset>
+            <legend>Sahna</legend>
+            <div id="scenes"></div>
+            <p id="sceneHint"></p>
+          </fieldset>
+          <section>
+            <h2>Mebel</h2>
+            <div id="items"></div>
+            <button type="button" id="add">Mebel qo'shish</button>
+          </section>
+          <section id="reception" class="stack" hidden>
+            <h2 style="margin: 0">Resepshn stoli</h2>
+            <p class="note">Bu namuna stol, katalogdagi mebel emas.</p>
+            <label
+              >Eni, mm<input id="rWidth" type="number" min="1600" max="3600" step="10" value="2400"
+            /></label>
+            <div class="color">
+              <i class="swatch"></i><label>Old tomoni<select id="rFront"></select></label>
+            </div>
+            <div class="color">
+              <i class="swatch"></i><label>Qolgan qismi<select id="rBody"></select></label>
+            </div>
+          </section>
+          <div class="stack">
+            <button class="main" id="go">Rasm chiqarish</button>
+            <button type="button" id="draft">Avval tez sinov rasmi</button>
+            <p class="error" id="formError" role="alert"></p>
+            <p class="note">Sinov rasmi kichik va xiraroq, joylashuvni ko'rish uchun.</p>
+          </div>
+        </form>
+        <main id="view">
+          <div id="big" aria-live="polite"></div>
+          <div id="list"></div>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="photosDialog" aria-labelledby="photosTitle">
+      <form id="photoForm" class="stack">
+        <h2 id="photosTitle" style="margin: 0">Tekstura qo'shish</h2>
+        <p class="note">
+          Yog'och tolasi rasmda tik tursin, chetlari choksiz ulansin. 1000 mm ga kamida 1200 piksel
+          kerak.
+        </p>
+        <label
+          >Rasm fayli<input
+            id="pFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+        /></label>
+        <label
+          >Material nomi (asl nomi, tarjimasiz)<input id="pName" maxlength="60" required
+        /></label>
+        <div class="two">
+          <label
+            >Rasmning eni, mm<input id="pWidth" type="number" min="50" max="6000" required
+          /></label>
+          <label
+            >Rasmning bo'yi, mm<input id="pHeight" type="number" min="50" max="6000" required
+          /></label>
+        </div>
+        <label
+          >Yuzasi<select id="pSurface">
+            <option value="relyef">Relyefli</option>
+            <option value="mat">Mat</option>
+            <option value="yaltiroq">Yaltiroq</option>
+          </select></label
+        >
+        <p class="error" id="photoError" role="alert"></p>
+        <div class="two">
+          <button type="button" id="closePhotos">Yopish</button
+          ><button class="main" id="savePhoto">Saqlash</button>
+        </div>
+      </form>
+      <ul id="photos"></ul>
+    </dialog>
+
+    <script>
+      {
+        const $ = (id) => document.getElementById(id);
+        const el = (tag, props = {}, ...kids) => {
+          const e = Object.assign(document.createElement(tag), props);
+          e.append(...kids);
+          return e;
+        };
+        const SCENES = {
+          'oq-fon': ['Oq fon', 'Bitta mebel. KP jadvali uchun.', ['modest-workdesk-2']],
+          ofis: [
+            'Ofis',
+            'Bitta stol va yoniga shkaflar, jami 4,2 metrgacha.',
+            ['modest-office', 'modest-office-open', 'modest-workdesk-2'],
+          ],
+          kabinet: [
+            'Rahbar kabineti',
+            'Bitta yoki ikkita stol (ikkinchisi majlis uchun) va shkaflar, jami 5 metrgacha.',
+            [
+              'modest-office',
+              'modest-office-open',
+              'modest-office-open',
+              'modest-office',
+              'modest-workdesk-2',
+              'modest-desk',
+            ],
+          ],
+          resepshn: [
+            'Resepshn',
+            "Faqat shkaflar, jami 3,4 metrgacha. Resepshn stoli o'zi chiziladi.",
+            ['cyber-office', 'cyber-office'],
+          ],
+        };
+        const SIZES = { width: 'Eni', depth: 'Chuqurligi', height: 'Balandligi' };
+        let offer,
+          orders = [],
+          shown = null,
+          timer,
+          count = 0;
+
+        async function call(path, options) {
+          const r = await fetch(path, options);
+          if (r.status === 401) {
+            signIn();
+            throw new Error('Qayta kiring');
+          }
+          if (!r.ok) {
+            const told = await r.json().catch(() => ({}));
+            throw new Error(
+              typeof told.detail === 'string'
+                ? told.detail
+                : "Server javob bermadi. Qayta urinib ko'ring",
+            );
+          }
+          return r.json();
+        }
+        const post = (path, body) =>
+          call(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+
+        function signIn() {
+          clearTimeout(timer);
+          $('app').hidden = true;
+          $('login').hidden = false;
+          $('password').focus();
+        }
+
+        $('login').onsubmit = async (e) => {
+          e.preventDefault();
+          $('loginError').textContent = '';
+          try {
+            await post('/login', { password: $('password').value });
+            $('password').value = '';
+            await start();
+          } catch (x) {
+            $('loginError').textContent = x.message;
+          }
+        };
+
+        // ---- colours: own textures first, then the catalogue, each name once
+        function decorOptions(select, first) {
+          const was = select.value;
+          select.replaceChildren();
+          if (first) select.append(el('option', { value: '', textContent: first }));
+          const seen = new Set(),
+            group = (label, all) => {
+              const g = el('optgroup', { label });
+              for (const [value, text] of all)
+                if (!seen.has(text)) {
+                  seen.add(text);
+                  g.append(el('option', { value, textContent: text }));
+                }
+              if (g.children.length) select.append(g);
+            };
+          group(
+            'Teksturalaringiz',
+            offer.textures.map((t) => [t.name, t.name]),
+          );
+          group(
+            'Katalog',
+            offer.decors.map((d) => [d.id, d.name]),
+          );
+          if ([...select.options].some((o) => o.value === was)) select.value = was;
+        }
+        function paint(select) {
+          const swatch = select.closest('.color').querySelector('.swatch');
+          const photo = offer.textures.find((t) => t.name === select.value),
+            decor = offer.decors.find((d) => d.id === select.value);
+          swatch.style.backgroundImage = photo
+            ? `url("/api/textures/${encodeURIComponent(photo.file)}")`
+            : 'none';
+          swatch.style.backgroundColor = decor && !photo ? decor.color : '#fff';
+        }
+        function colour(label, key, first) {
+          const select = el('select');
+          select.dataset.key = key;
+          const row = el(
+            'div',
+            { className: 'color' },
+            el('i', { className: 'swatch' }),
+            el('label', {}, label, select),
+          );
+          decorOptions(select, first);
+          paint(select);
+          select.onchange = () => paint(select);
+          return row;
+        }
+
+        // ---- furniture
+        function addItem(id, material) {
+          const pick = el('select', { id: `m${++count}` });
+          const groups = Map.groupBy
+            ? Map.groupBy(offer.models, (m) => m.collection)
+            : offer.models.reduce(
+                (a, m) => a.set(m.collection, [...(a.get(m.collection) || []), m]),
+                new Map(),
+              );
+          for (const [label, models] of groups)
+            pick.append(
+              el(
+                'optgroup',
+                { label },
+                ...models.map((m) => el('option', { value: m.id, textContent: m.name })),
+              ),
+            );
+          pick.value = id;
+          const remove = el('button', {
+            type: 'button',
+            className: 'plain',
+            textContent: 'Olib tashlash',
+          });
+          const rest = el('div', { className: 'stack' });
+          const item = el(
+            'div',
+            { className: 'item' },
+            el('div', {}, el('label', {}, 'Turi', pick), remove),
+            rest,
+          );
+          remove.onclick = () => item.remove();
+          pick.onchange = () => fill();
+          function fill() {
+            const before = rest.querySelector('[data-key=material]')?.value ?? material;
+            const model = offer.models.find((m) => m.id === pick.value);
+            const sizes = el(
+              'div',
+              { className: 'sizes' },
+              ...model.sizes.map((s) => {
+                const input = el('input', {
+                  type: 'number',
+                  min: s.min,
+                  max: s.max,
+                  step: s.step,
+                  value: s.default,
+                  required: true,
+                  disabled: s.min === s.max,
+                });
+                input.dataset.size = s.key;
+                return el('label', {}, `${SIZES[s.key]}, mm`, input);
+              }),
+            );
+            const body = colour('Rangi', 'material', "O'z rangi");
+            rest.replaceChildren(sizes, body);
+            // only this collection's doors have a colour of their own
+            if (model.collection === 'CYBER')
+              rest.append(colour('Eshik rangi', 'front', "O'z rangi"));
+            const select = body.querySelector('select');
+            if (before && [...select.options].some((o) => o.value === before)) {
+              select.value = before;
+              paint(select);
+            }
+          }
+          fill();
+          $('items').append(item);
+        }
+        const scene = () => document.querySelector('[name=scene]:checked').value;
+        function setScene() {
+          const [, hint, items] = SCENES[scene()];
+          $('sceneHint').textContent = hint;
+          $('reception').hidden = scene() !== 'resepshn';
+          const material =
+            scene() === 'resepshn'
+              ? ''
+              : document.querySelector('#items [data-key=material]')?.value;
+          $('items').replaceChildren();
+          for (const id of items) addItem(id, material);
+        }
+        $('add').onclick = () => {
+          const last = [...document.querySelectorAll('#items .item')].at(-1);
+          addItem(
+            last?.querySelector('select').value ?? offer.models[0].id,
+            last?.querySelector('[data-key=material]').value,
+          );
+        };
+
+        async function order(draft) {
+          $('formError').textContent = '';
+          if (!$('form').reportValidity()) return;
+          const items = [...document.querySelectorAll('#items .item')].map((item) => {
+            const one = { model: item.querySelector('select').value, params: {} };
+            for (const i of item.querySelectorAll('[data-size]'))
+              one.params[i.dataset.size] = Number(i.value);
+            for (const s of item.querySelectorAll('[data-key]'))
+              if (s.value) one[s.dataset.key] = s.value;
+            return one;
+          });
+          const body = { scene: scene(), items, draft };
+          if (body.scene === 'resepshn')
+            body.reception = {
+              width: Number($('rWidth').value),
+              front: $('rFront').value,
+              body: $('rBody').value,
+            };
+          $('go').disabled = $('draft').disabled = true;
+          try {
+            const made = await post('/api/orders', body);
+            shown = made.id;
+            await refresh();
+            $('view').scrollIntoView({ block: 'nearest' });
+          } catch (x) {
+            $('formError').textContent = x.message;
+          }
+          $('go').disabled = $('draft').disabled = false;
+        }
+        $('form').onsubmit = (e) => {
+          e.preventDefault();
+          order(false);
+        };
+        $('draft').onclick = () => order(true);
+
+        // ---- pictures
+        const busy = (o) => o.status === 'waiting' || o.status === 'working';
+        const title = (o) => SCENES[o.job.scene][0] + (o.draft ? ' (sinov)' : '');
+        const when = (o) =>
+          new Date(o.asked * 1000).toLocaleString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        const spent = (o) => {
+          const s = Math.max(0, Math.round(Date.now() / 1000 - (o.started ?? o.asked)));
+          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        };
+        function detail(o) {
+          const names = o.job.items.map(
+            (i) => offer.models.find((m) => m.id === i.model)?.name ?? i.model,
+          );
+          return [...new Set(names)]
+            .map((n) => {
+              const k = names.filter((x) => x === n).length;
+              return k > 1 ? `${n} × ${k}` : n;
+            })
+            .join(', ');
+        }
+        /** the usual time of such a picture, from the ones already made */
+        function usual(o) {
+          const past = orders
+            .filter(
+              (p) =>
+                p.status === 'done' &&
+                p.seconds > 5 &&
+                p.draft === o.draft &&
+                (p.job.scene === 'oq-fon') === (o.job.scene === 'oq-fon'),
+            )
+            .map((p) => p.seconds)
+            .sort((a, b) => a - b);
+          return past[Math.floor(past.length / 2)];
+        }
+        let bigKey = '';
+        function draw() {
+          const o = orders.find((x) => x.id === shown) ?? orders[0];
+          const key = o ? JSON.stringify([o.id, o.status, busy(o) ? spent(o) : '']) : 'none';
+          if (key !== bigKey) {
+            bigKey = key;
+            const big = $('big');
+            if (!o)
+              big.replaceChildren(
+                el(
+                  'div',
+                  { className: 'wait' },
+                  el('h3', { textContent: "Hali rasm yo'q" }),
+                  el('p', { textContent: 'Sahna va mebelni tanlab, «Rasm chiqarish»ni bosing.' }),
+                ),
+              );
+            else if (busy(o)) {
+              const box = el(
+                'div',
+                { className: 'wait' },
+                el('h3', { textContent: o.status === 'waiting' ? 'Navbatda' : 'Rasm chiqyapti' }),
+                el('p', { textContent: `${title(o)}, ${spent(o)}` }),
+              );
+              const about = usual(o);
+              if (about && o.status === 'working') {
+                const i = el('i');
+                i.style.width = `${Math.min(96, (100 * (Date.now() / 1000 - o.started)) / about)}%`;
+                box.append(
+                  el('div', { className: 'bar' }, i),
+                  el('p', {
+                    className: 'note',
+                    textContent: `Odatda ${Math.max(1, Math.round(about / 60))} daqiqacha ketadi`,
+                  }),
+                );
+              }
+              box.append(
+                el('p', {
+                  className: 'note',
+                  textContent: "Sahifani yopsangiz ham rasm tayyor bo'laveradi.",
+                }),
+              );
+              big.replaceChildren(box);
+            } else if (o.status === 'failed')
+              big.replaceChildren(
+                el(
+                  'div',
+                  { className: 'wait' },
+                  el('h3', { textContent: 'Rasm chiqmadi' }),
+                  el('p', { className: 'error', textContent: o.error }),
+                ),
+              );
+            else {
+              const link = el('a', {
+                className: 'main',
+                href: `/api/orders/${o.id}.png`,
+                download: `dafna-${o.job.scene}-${o.id.slice(0, 6)}.png`,
+                textContent: 'Yuklab olish',
+              });
+              const text = el(
+                'div',
+                {},
+                el('p', { textContent: title(o) }),
+                el('p', { className: 'note', textContent: detail(o) || 'Resepshn stoli' }),
+                ...(o.warnings ?? []).map((w) => el('p', { className: 'error', textContent: w })),
+              );
+              big.replaceChildren(
+                el('img', { src: `/api/orders/${o.id}.png`, alt: `${title(o)}: ${detail(o)}` }),
+                el('div', {}, text, link),
+              );
+            }
+          }
+          const list = $('list'),
+            had = new Map([...list.children].map((b) => [b.dataset.k, b]));
+          list.replaceChildren(
+            ...orders.map((p) => {
+              const k = p.id + p.status;
+              let b = had.get(k);
+              if (!b) {
+                b = el(
+                  'button',
+                  { type: 'button' },
+                  p.status === 'done'
+                    ? el('img', { src: `/api/orders/${p.id}.png`, alt: '', loading: 'lazy' })
+                    : el('div', {
+                        className: 'none',
+                        textContent: p.status === 'failed' ? 'Chiqmadi' : 'Tayyorlanmoqda',
+                      }),
+                  el('span', { textContent: `${title(p)}, ${when(p)}` }),
+                );
+                b.dataset.k = k;
+                b.onclick = () => {
+                  shown = p.id;
+                  draw();
+                  $('big').scrollIntoView({ block: 'nearest' });
+                };
+              }
+              b.setAttribute('aria-current', String(p.id === o.id));
+              return b;
+            }),
+          );
+        }
+        async function refresh() {
+          clearTimeout(timer);
+          try {
+            orders = await call('/api/orders');
+            draw();
+          } catch (x) {
+            if ($('app').hidden) return;
+          }
+          // asks only while something is being drawn, so an open page does not keep the server running
+          if (orders.some(busy)) timer = setTimeout(refresh, 4000);
+        }
+        setInterval(() => {
+          if (!$('app').hidden && orders.some(busy)) draw();
+        }, 1000);
+
+        // ---- textures
+        function showPhotos() {
+          $('photos').replaceChildren(
+            ...offer.textures.map((t) => {
+              const swatch = el('i', { className: 'swatch' });
+              swatch.style.backgroundImage = `url("/api/textures/${encodeURIComponent(t.file)}")`;
+              return el(
+                'li',
+                {},
+                swatch,
+                el(
+                  'div',
+                  {},
+                  el('h3', { textContent: t.name }),
+                  el('p', {
+                    className: 'note',
+                    textContent: `${t.size[0]} × ${t.size[1]} mm, ${t.surface}`,
+                  }),
+                  ...(t.faults.length
+                    ? t.faults.map((f) => el('p', { className: 'error', textContent: f }))
+                    : [el('p', { textContent: 'Yaxshi', style: 'color:var(--good)' })]),
+                ),
+              );
+            }),
+          );
+          for (const s of document.querySelectorAll('.color select')) {
+            decorOptions(s, s.dataset.key ? "O'z rangi" : '');
+            paint(s);
+          }
+        }
+        $('openPhotos').onclick = () => $('photosDialog').showModal();
+        $('closePhotos').onclick = () => $('photosDialog').close();
+        $('photoForm').onsubmit = async (e) => {
+          e.preventDefault();
+          $('photoError').textContent = '';
+          $('savePhoto').disabled = true;
+          const q = new URLSearchParams({
+            name: $('pName').value.trim(),
+            width: $('pWidth').value,
+            height: $('pHeight').value,
+            surface: $('pSurface').value,
+          });
+          try {
+            offer.textures = await call(`/api/textures?${q}`, {
+              method: 'POST',
+              body: $('pFile').files[0],
+            });
+            showPhotos();
+            $('photoForm').reset();
+          } catch (x) {
+            $('photoError').textContent = x.message;
+          }
+          $('savePhoto').disabled = false;
+        };
+
+        async function start() {
+          offer = await call('/api/catalog');
+          $('login').hidden = true;
+          $('app').hidden = false;
+          if (!$('scenes').children.length) {
+            for (const [id, [name]] of Object.entries(SCENES)) {
+              const radio = el('input', {
+                type: 'radio',
+                name: 'scene',
+                value: id,
+                checked: id === 'ofis',
+              });
+              radio.onchange = setScene;
+              $('scenes').append(
+                el('label', {}, radio, el('img', { src: `/scenes/${id}.jpg`, alt: '' }), name),
+              );
+            }
+            for (const id of ['rFront', 'rBody']) $(id).onchange = () => paint($(id));
+            showPhotos();
+            $('rBody').value = 'ldsp_kashemir_5981_16';
+            paint($('rBody'));
+            setScene();
+          } else showPhotos();
+          await refresh();
+        }
+        start().catch((x) => {
+          if ($('login').hidden) {
+            $('login').hidden = false;
+            $('loginError').textContent = x.message;
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

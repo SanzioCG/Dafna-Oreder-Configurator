@@ -12,6 +12,7 @@ textures is drawn once: the second time the finished picture is given at once.
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -20,7 +21,9 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SITE_PUBLIC = HERE / "../../apps/web/public"
+# the cloud has the bundled geometry and the site's pictures instead of the whole repository
+SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
+GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
 SIZES = {"oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
 EXPOSURE = {"oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
 
@@ -54,7 +57,7 @@ def geometry(job_path):
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "geometry.json"
         run = subprocess.run(
-            [node, str(HERE / "geometry.mjs"), str(Path(job_path).resolve()), str(out)],
+            [node, GEOMETRY, str(Path(job_path).resolve()), str(out)],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -80,7 +83,7 @@ def fingerprint(job, model, photos, size, samples):
 
 
 def used_photos(job, photos):
-    from studio.materials import key_of
+    from studio.photos import key_of
 
     wanted = [job.get("material"), job.get("front"), *job.get("reception", {}).values()]
     for item in job.get("items", []):
@@ -132,7 +135,7 @@ def on_white(file):
 
 def check(folder):
     from studio.check import look_at
-    from studio.materials import photos_in
+    from studio.photos import photos_in
 
     photos, bad = photos_in(folder)
     for name in bad:
@@ -161,7 +164,7 @@ def main():
         parser.error("buyurtma faylini yozing yoki --check")
 
     from studio.check import look_at
-    from studio.materials import photos_in
+    from studio.photos import photos_in
 
     job = read_job(args.job)
     size, samples = job.get("size") or SIZES[job["scene"]], 64

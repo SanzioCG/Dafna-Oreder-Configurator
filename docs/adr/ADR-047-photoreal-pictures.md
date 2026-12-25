@@ -32,3 +32,16 @@ that turns any model, size and texture into a picture.
 ## Later
 
 Linking the EMAN materials, and calling the tool from the KP program.
+
+## Update 2026-12-25: a page for the staff, in the cloud
+
+Founder, 2026-12-25: the pictures are to be made in the cloud, not through Claude.
+
+- `tools/render/cloud`: a page with one shared password on Modal, apart from the site. A page server
+  takes the orders, a second function draws them (8 processor cores, at most two at a time, at most
+  six unfinished orders, so the cost has a ceiling). Orders, pictures and textures are files on a volume.
+- `service.py` knows nothing of Modal, so another cloud or an office computer (`local.py`) can take over.
+- An order may only name models, sizes and decors the catalogue or the textures folder has. Uploaded
+  photos are decoded and saved anew. The password lives only in Modal's secrets.
+- The geometry comes as one bundled file: after a change of the catalogue or a model the tool is
+  deployed again.

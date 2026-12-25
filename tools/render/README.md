@@ -43,8 +43,20 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
 `material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
 
+## Bulut: xodimlar sahifasi
+
+`cloud/` dvigatelga sahifa qo'shadi: xodim parol bilan kiradi, sahna, mebel, o'lcham va rangni tanlaydi,
+rasm tayyor bo'lgach yuklab oladi. Teksturalar ham shu yerda qo'shiladi. Server faqat ishlaganda pul oladi.
+
+    pip install modal && modal setup                          # bir marta, brauzerda tasdiqlanadi
+    node geometry.mjs --bundle cloud/dist/geometry.mjs        # katalog yoki model o'zgarsa, yana
+    modal deploy cloud/modal_app.py
+
+Parol modal.com'dagi `dafna-render` secret'ida, `PASSWORD` nomi bilan turadi; almashtirilsa, qayta deploy
+qilinadi va hamma qaytadan kiradi. Kompyuterda sinash: `python cloud/local.py <parol>` (fastapi, uvicorn).
+
 ## Ichi
 
 `geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·
 `studio/materials.py` material · `studio/rooms.py` sahnalar · `studio/props.py` jihozlar (o'zimizniki) ·
-`studio/check.py` tekstura tekshiruvi. `assets/floor.jpg` faqat polga ishlatiladi.
+`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi. `assets/floor.jpg` faqat polga ishlatiladi.

@@ -4,6 +4,7 @@
  * shows the same boards, bands, rails and lifting frame as the configurator.
  *
  *   node geometry.mjs <job.json> <out.json>
+ *   node geometry.mjs --catalog <out.json>      the models, sizes and decors that can be asked for
  */
 import {
   allMaterials,
@@ -29,6 +30,7 @@ import {
 import { materialFor, textureSizeFor } from '../../apps/web/src/viewer/materials';
 import { panelBox } from '../../apps/web/src/viewer/mechanisms';
 import { Wardrobe3D } from '../../apps/web/src/viewer/Wardrobe3D';
+import { translate } from '../../apps/web/src/i18n/translate';
 
 interface JobItem {
   model: string;
@@ -182,7 +184,37 @@ async function pieceOf(item: JobItem) {
   };
 }
 
+/** what the staff page offers: the models with their sizes, and the boards of the catalogue */
+function catalog() {
+  const models = FAMILY_MODELS.map(({ templateId }) => {
+    const template = currentTemplate(templateId)!;
+    return {
+      id: templateId,
+      name: template.bazis?.names.uz ?? templateId,
+      kind: template.productType,
+      collection: template.bazis?.family ?? '',
+      decor: defaultParams(template).decor ?? null,
+      sizes: template.parameters
+        .filter((p) => p.type === 'int' && ['width', 'depth', 'height'].includes(p.key))
+        .map((p) => ({ key: p.key, min: p.min, max: p.max, step: p.step, default: p.default })),
+    };
+  });
+  const decors = allMaterials.materials
+    .filter((m) => m.customerVisible && m.kind !== 'metal')
+    .map((m) => ({
+      id: m.id,
+      name: translate('uz', m.decorName),
+      code: m.code ?? '',
+      color: m.colorHex,
+    }));
+  return { models, decors };
+}
+
 const [jobPath, outPath] = process.argv.slice(2);
+if (jobPath === '--catalog') {
+  writeFileSync(outPath!, JSON.stringify(catalog()));
+  process.exit(0);
+}
 try {
   const job = JSON.parse(readFileSync(jobPath!, 'utf8')) as { items?: JobItem[] };
   const pieces = [];

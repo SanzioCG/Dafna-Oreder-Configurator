@@ -1,6 +1,7 @@
 """Blender basics: simple solids, lights, the camera and the render settings. Metres, Z up."""
 
 import math
+import os
 
 import bpy
 from mathutils import Vector
@@ -207,6 +208,9 @@ def settings(size, samples, exposure=0.0):
     cycles.max_bounces, cycles.diffuse_bounces, cycles.sample_clamp_indirect = 10, 6, 6
     cycles.caustics_reflective = cycles.caustics_refractive = False
     scene.render.compositor_device = "CPU"
+    if os.environ.get("DAFNA_THREADS"):  # a rented share of a big machine: only what is paid for
+        scene.render.threads_mode = "FIXED"
+        scene.render.threads = int(os.environ["DAFNA_THREADS"])
     scene.render.resolution_x, scene.render.resolution_y = size
     # keeps a decor's colour as it is in its photo (AgX and Filmic grey it)
     scene.view_settings.view_transform = "Khronos PBR Neutral"
