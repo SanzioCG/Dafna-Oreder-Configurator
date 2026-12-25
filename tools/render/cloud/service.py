@@ -30,6 +30,7 @@ RENDER = HERE.parent
 sys.path.insert(0, str(RENDER))
 
 from studio.check import look_at  # noqa: E402
+from studio.custom import catalogue  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
 STUDIO = ("dafna", "oq-fon")
@@ -145,6 +146,8 @@ def checked_job(raw, catalog, textures, own):
         model = models.get(one.get("model")) if isinstance(one, dict) else None
         if not model:
             wrong("Bunday mebel yo'q")
+        if model["kind"] == "other" and raw["scene"] not in STUDIO:
+            wrong(f"{model['name']}: bu tur faqat studiyada chiqadi")
         item, params = {"model": model["id"]}, {}
         for size in model["sizes"]:
             value = (one.get("params") or {}).get(size["key"])
@@ -222,6 +225,7 @@ def save_texture(files, name, width, height, surface, data):
 
 
 def make_app(files, catalog, password, start, secure=True):
+    catalog = {**catalog, "models": [*catalog["models"], *catalogue()]}
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     key = hashlib.scrypt(password.encode(), salt=b"dafna-render", n=2**14, r=8, p=1)
     failures = []  # when wrong passwords were tried

@@ -520,7 +520,7 @@
         const SCENES = {
           dafna: [
             'Dafna studiyasi',
-            "Logotipli studiya. Hamma mebel bir xil burchak va yorug'likda, 8 tagacha.",
+            "Fotostudiya yorug'ligi. Hamma mebel bir xil burchak va yorug'likda, 8 tagacha.",
             ['modest-workdesk-2'],
           ],
           'oq-fon': [
@@ -722,9 +722,16 @@
             );
             const body = colour('Rangi', 'material', "O'z rangi");
             rest.replaceChildren(sizes, body);
-            // only this collection's doors have a colour of their own
-            if (model.collection === 'CYBER')
-              rest.append(colour('Eshik rangi', 'front', "O'z rangi"));
+            // of the site's collections only this one's doors have a colour of their own
+            const second = model.front ?? (model.collection === 'CYBER' ? 'Eshik rangi' : null);
+            if (second)
+              rest.append(
+                colour(
+                  second,
+                  'front',
+                  model.front && !model.twoColours ? 'Yuqoridagi rangda' : "O'z rangi",
+                ),
+              );
             const select = body.querySelector('select');
             if (before && [...select.options].some((o) => o.value === before)) {
               select.value = before;

@@ -130,7 +130,7 @@ def sun(direction, strength, color=(1, 0.93, 0.84)):
     obj.rotation_euler = Vector(direction).to_track_quat("-Z", "Y").to_euler()
 
 
-def sky(color=(1, 1, 1), strength=1.0, picture=None, turn=0.0):
+def sky(color=(1, 1, 1), strength=1.0, picture=None, turn=0.0, saturation=1.0):
     world = bpy.context.scene.world
     world.use_nodes = True
     nodes, links = world.node_tree.nodes, world.node_tree.links
@@ -144,7 +144,10 @@ def sky(color=(1, 1, 1), strength=1.0, picture=None, turn=0.0):
         mapping.inputs["Rotation"].default_value[2] = math.radians(turn)
         links.new(nodes.new("ShaderNodeTexCoord").outputs["Generated"], mapping.inputs[0])
         links.new(mapping.outputs[0], texture.inputs[0])
-        links.new(texture.outputs[0], background.inputs["Color"])
+        tone = nodes.new("ShaderNodeHueSaturation")
+        tone.inputs["Saturation"].default_value = saturation
+        links.new(texture.outputs[0], tone.inputs["Color"])
+        links.new(tone.outputs[0], background.inputs["Color"])
 
 
 def camera(points, direction, lens, margin, level=False):

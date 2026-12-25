@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
 GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
 SIZES = {"dafna": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
-EXPOSURE = {"dafna": 0.0, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
+EXPOSURE = {"dafna": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
 
 
 class JobError(Exception):
@@ -50,11 +50,24 @@ def read_job(path):
 
 
 def pieces_of(job, models):
-    """Every piece of the job: the site's 3D model, or a file the staff added (`own`)."""
+    """Every piece of the job: the site's 3D model, custom.py's, or a file the staff added (`own`)."""
+    from studio.custom import MODELS, custom_piece
+
     wanted = job.get("items", [])
-    model = geometry({"items": [i for i in wanted if "own" not in i]})
+    model = geometry({"items": [i for i in wanted if "own" not in i and i.get("model") not in MODELS]})
     drawn = iter(model["pieces"])
-    model["pieces"] = [own_piece(i["own"], Path(models)) if "own" in i else next(drawn) for i in wanted]
+
+    def piece(item):
+        if "own" in item:
+            return own_piece(item["own"], Path(models))
+        if item.get("model") not in MODELS:
+            return next(drawn)
+        try:
+            return custom_piece(item)
+        except ValueError as e:
+            raise JobError(str(e)) from None
+
+    model["pieces"] = [piece(i) for i in wanted]
     return model
 
 
@@ -139,6 +152,7 @@ def draw(job, model, photos, size, samples, target):
     assets = {
         "floor": HERE / "assets/floor.jpg",
         "sky": Path(bpy.utils.resource_path("LOCAL")) / "datafiles/studiolights/world/city.exr",
+        "studio": HERE / "assets/studio.exr",
         "logo": SITE_PUBLIC / "brand/dafna-wordmark.svg",
     }
     SCENES[job["scene"]](Studio(library, Props(library), items, job, assets))

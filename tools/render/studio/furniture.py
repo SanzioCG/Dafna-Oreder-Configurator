@@ -1,5 +1,7 @@
 """Puts a piece of geometry.json (the site's model, mm, Y up, front at +Z) into the scene."""
 
+import random
+
 import bpy
 from mathutils import Matrix, Vector
 
@@ -19,9 +21,11 @@ def place(piece, library, at, turn=0.0, material=None, front=None):
     root = group(piece["model"], at, turn)
     if piece.get("file"):
         return own_model(piece, root)
+    if "decors" in piece:
+        return custom(piece, library, root, material, front)
     names = decor_names(piece, material, front)
-    for part in piece["meshes"]:
-        build(part, library, names, root)
+    for number, part in enumerate(piece["meshes"]):
+        build(part, library, names, root, number)
     if piece["handles"]:
         handles(piece, library, root)
     feet(piece, library, root)
@@ -50,6 +54,55 @@ def own_model(piece, root):
     return root
 
 
+def custom(piece, library, root, material, front):
+    """A piece of custom.py: boards, steel tube and small round parts."""
+    body = material or piece["decors"][0]
+    own, second = piece["decors"]
+    if front or (material and own == second):
+        second = front or material
+    for number, b in enumerate(piece["boxes"]):
+        panel(b, library, second if b["front"] else body, root, number)
+    steel = library.rough("#1a1b1d", 0.42, 1500, 0.06, 0.0002)
+    looks = {"black": library.plain("#17181a", 0.4), "steel": library.plain("#c9cbcd", 0.22, 1.0)}
+    for tube in piece["metal"]:
+        size, at = span(tube)
+        box(size, at, steel, root, 0.002)
+    for r in piece["rounds"]:
+        x, y, z = (v / 1000 for v in r["at"])
+        turn = {"x": (0, 90, 0), "y": (0, 0, 0), "z": (90, 0, 0)}[r["axis"]]
+        cylinder(r["radius"] / 1000, r["length"] / 1000, (x, -z, y), looks[r["look"]], root, turn)
+    handles(piece, library, root)
+    return root
+
+
+def span(part):
+    """The size and the middle of a part, in metres and Blender's axes."""
+    low, high = part["min"], part["max"]
+    x, y, z = ((a + b) / 2000 for a, b in zip(low, high))
+    wide, tall, deep = ((b - a) / 1000 for a, b in zip(low, high))
+    return (wide, deep, tall), (x, -z, y)
+
+
+def panel(b, library, decor, root, number):
+    """A board with its bands: the decor in mm along its grain, from its own place of the sheet."""
+    size, at = span(b)
+    obj = box(size, at, library.board(decor, "face"), root, 0.0008, 2)
+    obj.data.materials.append(library.board(decor, "band"))
+    grain = {0: 0, 1: 2, 2: 1}[b["grain"]]
+    thin = size.index(min(size))
+    shift = [random.Random(f"{number}{axis}").uniform(0, 5000) for axis in "uv"]
+    layer = obj.data.uv_layers.new(name="UVMap")
+    for polygon in obj.data.polygons:
+        normal = max(range(3), key=lambda i: abs(polygon.normal[i]))
+        polygon.material_index = 0 if normal == thin else 1
+        flat = [i for i in range(3) if i != normal]
+        along = grain if grain in flat else flat[1]
+        across = next(i for i in flat if i != along)
+        for loop in polygon.loop_indices:
+            at = obj.data.vertices[obj.data.loops[loop].vertex_index].co
+            layer.data[loop].uv = (at[across] * 1000 + shift[0], at[along] * 1000 + shift[1])
+
+
 def decor_names(piece, material, front):
     """{decor of the model: the decor to show}; the fronts' decor is separate where it differs"""
     names = {}
@@ -63,7 +116,10 @@ def decor_names(piece, material, front):
     return names
 
 
-def build(part, library, names, root):
+def build(part, library, names, root, number):
+    # each board is cut from its own place of the sheet; the site's own shift is almost the same
+    # for two doors, which shows on a decor with a small photo
+    shift = [random.Random(f"{number}{axis}").uniform(0, 5000) for axis in "uv"]
     move = Matrix.Scale(0.001, 4) @ AXES @ matrix(part["matrix"])
     normal = move.to_3x3().inverted().transposed()
     xyz, normals, index = part["position"], part["normal"], part["index"]
@@ -81,7 +137,8 @@ def build(part, library, names, root):
     if part["uv"]:
         layer = data.uv_layers.new(name="UVMap")
         for loop in data.loops:
-            layer.data[loop.index].uv = part["uv"][2 * loop.vertex_index : 2 * loop.vertex_index + 2]
+            u, v = part["uv"][2 * loop.vertex_index : 2 * loop.vertex_index + 2]
+            layer.data[loop.index].uv = (u + shift[0], v + shift[1])
     obj = add(bpy.data.objects.new("part", data), root)
     smooth(obj)
     data.normals_split_custom_set_from_vertices(
@@ -115,7 +172,7 @@ def handles(piece, library, root):
         if b["role"] == "drawer_front":
             handle((x0 + x1) / 2, (y0 + y1) / 2, face, True, black, root)
             continue
-        x = x1 - 40 if b["hingeSide"] == "left" else x0 + 40
+        x = x1 - 40 if b.get("hingeSide") == "left" else x0 + 40
         # a tall door: at hand height; a low one: 40 mm under its top
         handle(x, 925 if y1 - y0 > 1000 else y1 - 120, face, False, black, root)
 

@@ -59,5 +59,7 @@ qilinadi va hamma qaytadan kiradi. Kompyuterda sinash: `python cloud/local.py <p
 ## Ichi
 
 `geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·
+`studio/custom.py` kolleksiyada yo'q B2B mebeli (o'lchami va rangi erkin) ·
 `studio/materials.py` material · `studio/rooms.py` sahnalar · `studio/props.py` jihozlar (o'zimizniki) ·
-`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi. `assets/floor.jpg` faqat polga ishlatiladi.
+`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi. `assets/floor.jpg` faqat polga, `assets/studio.exr`
+(CC0, npm `@pmndrs/assets`) `dafna` studiyasining yorug'ligiga ishlatiladi.

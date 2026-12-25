@@ -45,3 +45,29 @@ Founder, 2026-12-25: the pictures are to be made in the cloud, not through Claud
   photos are decoded and saved anew. The password lives only in Modal's secrets.
 - The geometry comes as one bundled file: after a change of the catalogue or a model the tool is
   deployed again.
+
+## Second update 2026-12-25: Dafna's studio, own models
+
+Founder, 2026-12-25: pieces one by one or together, one setup for the studio, Dafna's own scene, and
+models that are not in the catalogue.
+
+- Scenes `dafna` and `oq-fon` share one setup (`Studio.stage`): the same turn, lens and direction. The
+  distance and the surroundings follow the size of the furniture, so a pedestal fills its picture like
+  a cabinet does.
+- `dafna` is a pale seamless backdrop, lit by an HDR picture of a real photo studio (nearly without its
+  colour) and softboxes, set so that a decor comes out in the colour of its photo. The founder took out
+  the logo and the blue-edged stage of the first version the same day.
+- Every board takes its decor from its own place of the sheet; two doors no longer look the same.
+- One order of several pieces gives a picture of each, or one of all; twelve unfinished orders at most.
+- Own models are GLB files with their own materials. The staff give the true height, which sets the
+  scale. Kind "other" (chairs, sofas) stands in the studio only. Decors cannot be put on them yet.
+
+## Third update 2026-12-25: furniture of real offers
+
+The founder's first real offer has furniture no collection has, and the B2B staff are to make such
+pictures themselves. `studio/custom.py` draws the usual kinds with free sizes and two decors: a desk and
+a coffee table on a steel frame, a mobile pedestal, a wardrobe, an office cabinet with open shelves, the
+manager's desk REZE. They are looks only: no parts list, no price, nothing for the workshop. What an
+offer does not say (board thickness, tube 30 mm, REZE's side cabinet 450 x 1600 mm) is our guess.
+
+`assets/studio.exr` is `studio.exr` of the npm package `@pmndrs/assets` 1.7.0 (CC0, from Poly Haven).
