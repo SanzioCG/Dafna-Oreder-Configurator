@@ -206,6 +206,7 @@ function catalog() {
       name: translate('uz', m.decorName),
       code: m.code ?? '',
       color: m.colorHex,
+      photo: Boolean(textureFor(m.id)),
     }));
   return { models, decors };
 }

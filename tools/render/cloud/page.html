@@ -550,10 +550,14 @@
             'Teksturalaringiz',
             offer.textures.map((t) => [t.name, t.name]),
           );
-          group(
-            'Katalog',
-            offer.decors.map((d) => [d.id, d.name]),
-          );
+          for (const [label, photo] of [
+            ['Katalog', true],
+            ['Katalog, teksturasiz (faqat rang)', false],
+          ])
+            group(
+              label,
+              offer.decors.filter((d) => d.photo === photo).map((d) => [d.id, d.name]),
+            );
           if ([...select.options].some((o) => o.value === was)) select.value = was;
         }
         function paint(select) {
