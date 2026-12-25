@@ -468,7 +468,7 @@ describe('step 2 "Ichki": what each compartment holds (founder 2026-12-05)', () 
 });
 
 describe('step 2 "Rang": the collection\'s decors (founder 2026-12-01)', () => {
-  it('five decors, Kashemir chosen; no door colour toggle; a swatch recolours the boards', () => {
+  it('four decors, Kashemir chosen; no door colour toggle; a swatch recolours the boards', () => {
     renderApp();
     fireEvent.click(tab(uz['step.color']));
     const card = document.querySelector('[data-card="color"]') as HTMLElement;
@@ -479,7 +479,6 @@ describe('step 2 "Rang": the collection\'s decors (founder 2026-12-01)', () => {
         .map((s) => s.getAttribute('data-material'))
         .sort(),
     ).toEqual([
-      'egger_h3710_st12_16',
       'egger_u963_st9_16',
       'ldsp_kashemir_5981_16',
       'ldsp_oak_sonoma_16',

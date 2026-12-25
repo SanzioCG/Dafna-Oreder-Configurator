@@ -259,7 +259,6 @@ describe("founder 2026-12-01: a collection's assortment from the manager page", 
       'ldsp_white_16',
       'ldsp_oak_sonoma_16',
       'egger_u963_st9_16',
-      'egger_h3710_st12_16',
     ]);
     applyCatalogExtension({
       ...EMPTY_EXTENSION,
@@ -289,7 +288,16 @@ describe("founder 2026-12-01: a collection's assortment from the manager page", 
     // no list: the models' own again
     applyCatalogExtension(EMPTY_EXTENSION);
     expect(width().customerValues).toEqual([500, 600, 700, 800, 900, 1000]);
-    expect(collectionDecors(office(), allMaterials)).toHaveLength(5);
+    expect(collectionDecors(office(), allMaterials)).toHaveLength(4);
+  });
+
+  it('founder 2026-12-25: walnut H3710 is not offered, an application sent in it still builds', () => {
+    for (const m of ['modest-office', 'cyber-office']) {
+      expect(collectionDecors(cur(m), allMaterials)).not.toContain('egger_h3710_st12_16');
+      const r = gen(cur(m), { decor: 'egger_h3710_st12_16' });
+      expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
+      expect(r.panels.some((p) => p.material === 'egger_h3710_st12_16')).toBe(true);
+    }
   });
 });
 

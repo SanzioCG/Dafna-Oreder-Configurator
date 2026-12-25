@@ -95,3 +95,11 @@ User: the boards on the site "stay demo for now", the constructors replace them 
 hides the total; it is counted at the demo price of its kind, as before this ADR. Staff still see which boards
 those are, and `/manager` still lists them. Hardware without any price, a part larger than its sheet and
 params that build nothing still show no total. Set it to false once the sold boards are linked.
+
+## Update 2026-12-25: walnut H3710 is no longer offered
+
+The founder named the 1C items for the unclear boards and dropped Орех Карини EGGER H3710 ("bu esa kerak emas"):
+only an 18 mm board of it was found to buy, and no Bazis file read so far uses it. `RETIRED_DECORS`
+(`packages/engine/src/extension.ts`) takes it out of the MODEST and CYBER models' own decors: customers no longer see it
+and `/manager` no longer asks for its 1C link. The templates are untouched and the decor stays a valid value, so
+applications sent in it open and regenerate as before. A manager's saved decor list for a collection still wins.
