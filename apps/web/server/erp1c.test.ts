@@ -95,15 +95,18 @@ describe('D-30 /api/erp (1C for the manager page)', () => {
 
   it('search: by name words or the exact article, folders and deleted items left out', async () => {
     const { fetchImpl, urls } = fake1C();
-    const r = await handleErp(req({ action: 'search', q: "MASTER 18'" }), deps(cfg(fetchImpl)));
+    const r = await handleErp(req({ action: 'search', q: 'MASTER 18MM' }), deps(cfg(fetchImpl)));
     const body = (await r.json()) as { items: unknown[] };
     expect(body.items).toEqual([
       { key: KEY, name: 'Петля Master 18ММ', article: '10100432Y', unit: 'шт' },
     ]);
-    // quotes are doubled inside the OData literal
+    // founder 2026-12-25: not the first letter, its digits only (erpText.ts)
     expect(urls[0]).toContain(
-      "substringof('MASTER', Description) and substringof('18''', Description)",
+      "(substringof('ASTER', Description) or substringof('aster', Description)) and substringof('18', Description)",
     );
+    // quotes are doubled inside the OData literal
+    await handleErp(req({ action: 'search', q: "O'zbek" }), deps(cfg(fetchImpl)));
+    expect(urls[1]).toContain("substringof('''zbek', Description)");
   });
 
   it('ADR-031 update: an assistant gets the 1C price too', async () => {
@@ -332,5 +335,71 @@ describe('ADR-045: 1C repeats an article over different boards', () => {
     const r = await erpPrices(cfg(shop), [B, '5981 BS']);
     expect(r[B]).toMatchObject({ name: rows[1]!.Description, price: 329400 });
     expect(r['5981 BS']).toMatchObject({ price: null, ambiguous: true });
+  });
+});
+
+describe('founder 2026-12-25: a 1C name with a Latin letter, other capitals or ё is found', () => {
+  const row = (Description: string, Артикул: string) => ({
+    Ref_Key: Description,
+    Description,
+    Артикул,
+  });
+  // as on eman.uz: "Cонома" starts with a Latin C, an article "0101 РЕ" is in Cyrillic
+  const goods = [
+    row('ЛДСП Ультрадекор 4,575 Дуб Cонома 16мм', '3025 PR'),
+    row('ЛДСП Ультрадекор 5,796 Дуб Сонома светлый 16мм', '3025 PR'),
+    row('ЛДСП Ультрадекор 5,0325 Дуб сонома 16мм', '3660PR'),
+    row('ЛДСП Ультрадекор 5,796 Дымчатый Зеленый 16мм', 'C521 SU'),
+    row('ЛДСП Ультрадекор 5,0325 Белый шагрень 16мм', '0101 РЕ'),
+    row('ЛДСП Ультрадекор 4,575 Белый фасадный PE (матовый) 16мм', '0101 PE'),
+    row('ЛДСП Ультрадекор 4,575 Антрацит 16мм', '0164 PE'),
+  ];
+  /** 1C's own comparison: exact letters, capitals too */
+  const holds = (filter: string, r: (typeof goods)[number]): boolean => {
+    let f = filter
+      .replace(/substringof\('((?:[^']|'')*)', Description\)/g, (_, s: string) =>
+        String(r.Description.includes(s.replace(/''/g, "'"))),
+      )
+      .replace(/Артикул eq '((?:[^']|'')*)'/g, (_, s: string) => String(r.Артикул === s));
+    for (let was = ''; was !== f;) {
+      was = f;
+      f = f
+        .replace(/\((true|false)\)/g, '$1')
+        .replace(/\b(true|false) and (true|false)\b/, (_, a, b) =>
+          String(a === 'true' && b === 'true'),
+        )
+        .replace(/\((true|false)((?: or (?:true|false))+)\)/g, (all) =>
+          String(all.includes('true')),
+        );
+    }
+    return f.includes('true');
+  };
+  const oneC = (async (input: RequestInfo | URL) => {
+    const filter = new URL(String(input)).searchParams.get('$filter')!;
+    return new Response(JSON.stringify({ value: goods.filter((r) => holds(filter, r)) }));
+  }) as typeof fetch;
+  const search = async (q: string) =>
+    (
+      (await (await handleErp(req({ action: 'search', q }), deps(cfg(oneC)))).json()) as {
+        items: { name: string }[];
+      }
+    ).items.map((i) => goods.findIndex((g) => g.Description === i.name));
+
+  it('by the name, whatever way it was typed', async () => {
+    expect(await search('Дуб Сонома')).toEqual([0, 1, 2]);
+    expect(await search('дуб сонома')).toEqual([0, 1, 2]);
+    expect(await search('4,575 Дуб Сонома')).toEqual([0]);
+    expect(await search('Дымчатый зелёный')).toEqual([3]);
+    expect(await search('4,575 Белый фасадный PE')).toEqual([5]);
+    expect(await search('4,575 Антрацит 16mm')).toEqual([6]);
+    // the wider question to 1C brings nothing that was not asked for
+    expect(await search('Уб')).toEqual([0, 1, 2]);
+    expect(await search('Орех')).toEqual([]);
+  });
+
+  it('by the article, in either alphabet', async () => {
+    expect(await search('3025 PR')).toEqual([0, 1]);
+    expect(await search('0101 PE')).toEqual([4, 5]);
+    expect(await search('0101 ре')).toEqual([4, 5]);
   });
 });

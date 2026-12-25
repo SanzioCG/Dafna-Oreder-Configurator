@@ -186,3 +186,39 @@ export function applyErpPrices(
   out.list = next;
   return out;
 }
+
+export type PickedPrice = 'taken' | 'notFound' | 'noPrice' | 'currency' | 'ambiguous' | 'held';
+
+/**
+ * Founder 2026-12-25 ("razmerlari o'zgarmayapti"): the item just picked in 1C gives its price, and a
+ * board its sheet size, at once. The old price was another item's, so nothing is compared with
+ * it; a pack's price is still not taken. Not taken: the price stays, and the outcome says why.
+ */
+export function takePicked(
+  list: PriceList,
+  id: string,
+  price: ErpPrice | undefined,
+  hardwareIds?: ReadonlySet<string>,
+): { list: PriceList; outcome: PickedPrice } {
+  const ref = erpRef(list, id);
+  const was = list.boardSheets?.[id];
+  const blank: PriceList = {
+    ...list,
+    edgePerM: id === EDGE_BAND_KEY ? 0 : list.edgePerM,
+    hardware: id in list.hardware ? { ...list.hardware, [id]: 0 } : list.hardware,
+    ...(was ? { boardSheets: { ...list.boardSheets, [id]: { ...was, price: 0 } } } : {}),
+    erpCodes: { [id]: list.erpCodes?.[id] ?? '' },
+  };
+  const r = applyErpPrices(blank, price ? { [ref]: price } : {}, hardwareIds);
+  if (r.updated.length > 0) {
+    const next: PriceList = { ...r.list, erpCodes: list.erpCodes };
+    // what the daily refresh held for the item linked before is no longer asked about
+    if (list.erpSync?.held)
+      next.erpSync = { ...list.erpSync, held: list.erpSync.held.filter((h) => h.id !== id) };
+    return { list: next, outcome: 'taken' };
+  }
+  const outcome = (['notFound', 'noPrice', 'currency', 'ambiguous', 'held'] as const).find(
+    (k) => r[k].length > 0,
+  );
+  return { list, outcome: outcome ?? 'notFound' };
+}

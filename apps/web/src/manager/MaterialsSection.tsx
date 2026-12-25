@@ -12,7 +12,7 @@ import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
 import { sameBoard, usedBoards } from './sameBoard';
-import { ErpCodeInput, ErpContext, linkErp, pictureWarning } from './erp';
+import { ErpCodeInput, ErpContext, pictureWarning, useErpLink } from './erp';
 import {
   EDGE_BAND_KEY,
   KIND_LABEL,
@@ -122,11 +122,25 @@ function rows(draft: CatalogDraft): { shown: Row[]; repeats: string[] } {
 const boardSub = (kind: string): BoardType | undefined =>
   kind === 'ldsp' || kind === 'mdf' || kind === 'hdf' ? kind : undefined;
 
-export function erpQueries(row: Pick<Row, 'name' | 'code' | 'kind'>): string[] {
+/**
+ * The 1C items the founder named for boards whose name on the site is another one (2026-12-23,
+ * 2026-12-25): searched first
+ */
+const NAMED_IN_1C: Record<string, string> = {
+  hdf_white_3: 'ЛХДФ Белый Апельсин Premium',
+  ldsp_white_16: '4,575 Белый фасадный PE',
+  ldsp_white_ufa_0100_16: '4,575 Белый фасадный SM',
+  ldsp_oak_sonoma_16: '4,575 Дуб Сонома',
+  egger_u963_st9_16: '4,575 Антрацит',
+};
+
+export function erpQueries(row: Pick<Row, 'id' | 'name' | 'code' | 'kind'>): string[] {
   const code = row.code ?? '';
   const article = /#\s*(.+)$/.exec(code)?.[1] ?? code.replace(/^(egger|kronospan)\s+/i, '');
   const name = row.kind === 'hdf' ? `ХДФ ${row.name}` : row.name;
-  return [article, name].map((x) => x.trim()).filter((x) => x.length >= 2);
+  return [NAMED_IN_1C[row.id ?? ''] ?? '', article, name]
+    .map((x) => x.trim())
+    .filter((x) => x.length >= 2);
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -174,7 +188,7 @@ export function MaterialsSection({
   const sheet = (id: string) => list.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) };
   const putSheet = (id: string, patch: Partial<ReturnType<typeof sheet>>) =>
     edit({ ...list, boardSheets: { ...list.boardSheets, [id]: { ...sheet(id), ...patch } } });
-  const putErp = (id: string, v: string, key?: string) => edit(linkErp(list, id, v, key));
+  const { link: putErp, notes } = useErpLink(list, edit);
   const setM = (i: number, patch: Partial<MaterialDraft>) =>
     setDraft({
       ...draft,
@@ -243,12 +257,17 @@ export function MaterialsSection({
         <Field label="1C kodi">
           <ErpCodeInput
             value={list.erpCodes?.[EDGE_BAND_KEY] ?? ''}
-            onChange={(v, key) => putErp(EDGE_BAND_KEY, v, key)}
+            onChange={(v, key) => void putErp(EDGE_BAND_KEY, v, key)}
             label="Kromka: 1C kodi"
             testId="mgr-erp-edge"
             scope={{ group: 'material', sub: 'edge' }}
           />
         </Field>
+        {notes[EDGE_BAND_KEY] && (
+          <p className="mgr-note" role="status">
+            {notes[EDGE_BAND_KEY]}
+          </p>
+        )}
         <p className="mgr-note">Kromkalash ishi «Xizmatlar» bo&apos;limida (1 metr uchun).</p>
       </div>
 
@@ -388,7 +407,8 @@ export function MaterialsSection({
                 sheet={openRow.id ? sheet(openRow.id) : null}
                 putSheet={(patch) => openRow.id && putSheet(openRow.id, patch)}
                 erp={openRow.id ? (list.erpCodes?.[openRow.id] ?? '') : ''}
-                putErp={(v, key) => openRow.id && putErp(openRow.id, v, key)}
+                putErp={(v, key) => openRow.id && void putErp(openRow.id, v, key)}
+                erpNote={openRow.id ? notes[openRow.id] : undefined}
                 texture={openRow.id ? draft.textures?.[openRow.id] : undefined}
                 putTexture={(t) => openRow.id && putTexture(openRow.id, t)}
                 uploadTexture={uploadTexture}
@@ -420,6 +440,7 @@ function MaterialCard({
   putSheet,
   erp,
   putErp,
+  erpNote,
   texture,
   putTexture,
   uploadTexture,
@@ -436,6 +457,8 @@ function MaterialCard({
   putSheet: (patch: Partial<{ price: number; lengthMm: number; widthMm: number }>) => void;
   erp: string;
   putErp: (v: string, key?: string) => void;
+  /** what 1C gave for the item just picked */
+  erpNote?: string;
 }) {
   const typesPrice = useMoney();
   const locked = row.builtIn || draft?.id !== undefined;
@@ -609,6 +632,11 @@ function MaterialCard({
                 suggest={erpQueries(row)}
               />
             </Field>
+            {erpNote && (
+              <p className="mgr-note" role="status" data-testid="mgr-erp-picked">
+                {erpNote}
+              </p>
+            )}
             <Field label="1 list narxi">
               <span className="mgr-input">
                 <input

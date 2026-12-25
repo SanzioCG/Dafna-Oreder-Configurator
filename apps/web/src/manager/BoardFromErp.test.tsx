@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { misfit } from './BoardFromErp';
 import { CollectionsSection } from './CollectionsSection';
 import { ErpContext, type ErpApi, type ErpItem } from './erp';
-import { erpQueries } from './MaterialsSection';
+import { MaterialsSection, erpQueries } from './MaterialsSection';
 import type { CatalogDraft } from './model';
 
 afterEach(cleanup);
@@ -143,5 +143,75 @@ describe('ADR-045: what a board is looked for in 1C with', () => {
     expect(q('Кашемир', 'Кроношпан 4,57 Кашемир 16мм #5981 BS')).toEqual(['5981 BS', 'Кашемир']);
     expect(q('Дуб белый', 'KRONOSPAN K001 PW')).toEqual(['K001 PW', 'Дуб белый']);
     expect(q('Белый', undefined, 'hdf')).toEqual(['ХДФ Белый']);
+    // founder 2026-12-25: the 1C item he named comes first
+    expect(erpQueries({ id: 'ldsp_oak_sonoma_16', name: 'Дуб Сонома', kind: 'ldsp' })).toEqual([
+      '4,575 Дуб Сонома',
+      'Дуб Сонома',
+    ]);
+  });
+});
+
+describe('founder 2026-12-25 ("razmerlari o\'zgarmayapti"): the picked item gives price and sheet at once', () => {
+  const OAK = 'ldsp_oak_sonoma_16';
+  function Materials({ erp, start }: { erp: ErpApi; start?: Partial<PriceList> }) {
+    const [d, setD] = useState<CatalogDraft>({ materials: [], hardware: [], textures: {} });
+    const [l, setL] = useState<PriceList>({ ...priceListDemo, demo: false, ...start });
+    list = l;
+    return (
+      <ErpContext.Provider value={erp}>
+        <MaterialsSection
+          list={l}
+          edit={setL}
+          draft={d}
+          setDraft={setD}
+          uploadTexture={async () => ({ ok: false, code: 'network' })}
+        />
+      </ErpContext.Provider>
+    );
+  }
+  const SONOMA = item(
+    '445514ae-80f4-4095-9117-42bae0a43d76',
+    'ЛДСП Ультрадекор 4,575 Дуб Cонома 16мм',
+  );
+  const erp = (price: number | null) =>
+    ({
+      ...api(null),
+      search: async () => ({ ok: true, value: [SONOMA] }),
+      prices: async () => ({
+        ok: true,
+        value: {
+          [SONOMA.key]: { name: SONOMA.name, unit: 'шт', price, currency: 'UZS', stock: 1 },
+        },
+      }),
+    }) as unknown as ErpApi;
+  const pick = async () => {
+    fireEvent.click(screen.getByTestId(`mgr-material-row-${OAK}`));
+    fireEvent.click(screen.getByTestId(`mgr-erp-${OAK}-find`));
+    fireEvent.click(await screen.findByText(SONOMA.name));
+  };
+  const note = () => screen.getByTestId('mgr-erp-picked').textContent!;
+
+  it('no "1C narxlarini olish" needed; an old price of another item does not hold it back', async () => {
+    render(
+      <Materials
+        erp={erp(329400)}
+        start={{ boardSheets: { [OAK]: { price: 900000, lengthMm: 2800, widthMm: 2070 } } }}
+      />,
+    );
+    await pick();
+    await waitFor(() =>
+      expect(list.boardSheets![OAK]).toEqual({ price: 329400, lengthMm: 2500, widthMm: 1830 }),
+    );
+    expect(list.erpKeys).toEqual({ [OAK]: SONOMA.key });
+    expect(list.hardware).toEqual(priceListDemo.hardware);
+    expect(note()).toContain('2500 × 1830 mm · 329 400');
+  });
+
+  it('1C has no price: the link stays, the price does not change, the card says why', async () => {
+    render(<Materials erp={erp(null)} />);
+    await pick();
+    await waitFor(() => expect(note()).toContain("narxi yo'q"));
+    expect(list.erpKeys).toEqual({ [OAK]: SONOMA.key });
+    expect(list.boardSheets?.[OAK]).toBeUndefined();
   });
 });
