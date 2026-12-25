@@ -1,0 +1,203 @@
+"""
+Photoreal pictures of Dafna's furniture for price offers (ADR-047).
+
+    python render.py job.json                 the picture of a job, into out/
+    python render.py job.json --draft         small and quick, to look at the layout
+    python render.py --check                  looks at the photos in the textures folder
+
+The job says what is in the picture; see README.md and examples/. The same job with the same
+textures is drawn once: the second time the finished picture is given at once.
+"""
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE_PUBLIC = HERE / "../../apps/web/public"
+SIZES = {"oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
+EXPOSURE = {"oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
+
+
+class JobError(Exception):
+    """A mistake in the job, shown to the person as it is."""
+
+
+def read_job(path):
+    try:
+        job = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise JobError(f"{path} fayli topilmadi") from None
+    except json.JSONDecodeError as e:
+        raise JobError(f"{path}: {e.lineno}-qatorda yozuv xatosi ({e.msg})") from None
+    if job.get("scene") not in SIZES:
+        raise JobError(f'"scene" shulardan biri bo\'lishi kerak: {", ".join(SIZES)}')
+    unknown = set(job) - {"scene", "items", "material", "front", "size", "reception"}
+    if unknown:
+        raise JobError(f"Tanish bo'lmagan so'z: {', '.join(sorted(unknown))}")
+    if not job.get("items") and job["scene"] != "resepshn":
+        raise JobError('"items" ichida kamida bitta mebel bo\'lishi kerak')
+    return job
+
+
+def geometry(job_path):
+    """The site's 3D model of every piece (geometry.tsx)."""
+    node = shutil.which("node")
+    if not node:
+        raise JobError("Node.js topilmadi (20 yoki yangiroq versiyasi kerak)")
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "geometry.json"
+        run = subprocess.run(
+            [node, str(HERE / "geometry.mjs"), str(Path(job_path).resolve()), str(out)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if run.returncode == 2:
+            raise JobError(run.stderr.strip().splitlines()[-1])
+        if run.returncode != 0:
+            raise RuntimeError(run.stderr)
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+def fingerprint(job, model, photos, size, samples):
+    """Everything the picture depends on: the job, the 3D model, the photos, this program."""
+    digest = hashlib.sha256()
+    digest.update(json.dumps([job, model, size, samples], sort_keys=True).encode())
+    for file in sorted([HERE / "render.py", *HERE.glob("studio/*.py"), *HERE.glob("assets/*")]):
+        digest.update(file.read_bytes())
+    for key in sorted(photos):
+        photo = photos[key]
+        digest.update(f"{key}{photo['size']}{photo['surface']}".encode())
+        digest.update(photo["file"].read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def used_photos(job, photos):
+    from studio.materials import key_of
+
+    wanted = [job.get("material"), job.get("front"), *job.get("reception", {}).values()]
+    for item in job.get("items", []):
+        wanted += [item.get("material"), item.get("front")]
+    keys = {key_of(name) for name in wanted if isinstance(name, str)}
+    return {key: photos[key] for key in keys if key in photos}
+
+
+def draw(job, model, photos, size, samples, target):
+    import bpy
+
+    from studio import core
+    from studio.materials import Library
+    from studio.props import Props
+    from studio.rooms import SCENES, Item, Studio
+
+    core.reset()
+    library = Library(model["palette"], photos, SITE_PUBLIC)
+    core.settings(size, samples, EXPOSURE[job["scene"]])
+    items = [
+        Item(
+            piece,
+            wish.get("material", job.get("material")),
+            wish.get("front", job.get("front")),
+        )
+        for wish, piece in zip(job.get("items", []), model["pieces"])
+    ]
+    assets = {
+        "floor": HERE / "assets/floor.jpg",
+        "sky": Path(bpy.utils.resource_path("LOCAL")) / "datafiles/studiolights/world/city.exr",
+        "logo": SITE_PUBLIC / "brand/dafna-wordmark.svg",
+    }
+    SCENES[job["scene"]](Studio(library, Props(library), items, job, assets))
+    scene = bpy.context.scene
+    scene.render.filepath = str(target)
+    bpy.ops.render.render(write_still=True)
+    if scene.render.film_transparent:
+        on_white(target)
+
+
+def on_white(file):
+    from PIL import Image
+
+    picture = Image.open(file).convert("RGBA")
+    page = Image.new("RGBA", picture.size, "white")
+    page.alpha_composite(picture)
+    page.convert("RGB").save(file)
+
+
+def check(folder):
+    from studio.check import look_at
+    from studio.materials import photos_in
+
+    photos, bad = photos_in(folder)
+    for name in bad:
+        print(f"✗ {name}: nomida o'lcham yo'q. Shunday yozing: Orex Karini 1142x1309.jpg")
+    for photo in photos.values():
+        faults = look_at(photo)
+        print(f"{'✗' if faults else '✓'} {photo['name']} ({photo['size'][0]}x{photo['size'][1]} mm, {photo['surface']})")
+        for fault in faults:
+            print(f"    {fault}")
+    if not photos and not bad:
+        print(f"{folder} papkasida rasm yo'q")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="KP uchun fotoreal rasm")
+    parser.add_argument("job", nargs="?", help="buyurtma fayli (.json)")
+    parser.add_argument("--textures", default=HERE / "textures", help="plita rasmlari papkasi")
+    parser.add_argument("--out", default=HERE / "out", help="tayyor rasmlar papkasi")
+    parser.add_argument("--draft", action="store_true", help="kichik va tez")
+    parser.add_argument("--check", action="store_true", help="teksturalarni tekshirish")
+    args = parser.parse_args()
+    if args.check:
+        check(args.textures)
+        return
+    if not args.job:
+        parser.error("buyurtma faylini yozing yoki --check")
+
+    from studio.check import look_at
+    from studio.materials import photos_in
+
+    job = read_job(args.job)
+    size, samples = job.get("size") or SIZES[job["scene"]], 64
+    if args.draft:
+        size, samples = [v // 2 for v in size], 16
+    photos, bad = photos_in(args.textures)
+    for name in bad:
+        print(f"! {name} ishlatilmadi: nomida o'lcham yo'q")
+    model = geometry(args.job)
+    used = used_photos(job, photos)
+    for photo in used.values():
+        for fault in look_at(photo):
+            print(f"! {photo['name']}: {fault}")
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    name = f"{Path(args.job).stem}-{fingerprint(job, model, used, size, samples)}.png"
+    target = (out / name).resolve()
+    if target.exists():
+        print(f"Tayyor (avval chiqarilgan): {target}")
+        return
+    started = time.time()
+    # under another name until it is whole: a stopped render never passes for a finished one
+    partial = target.with_name(f"_{target.name}")
+    draw(job, model, photos, size, samples, partial)
+    partial.replace(target)
+    print(f"Tayyor: {target} ({time.time() - started:.0f} soniya)")
+
+
+if __name__ == "__main__":
+    # Windows' console is not UTF-8 by default
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    try:
+        main()
+    except Exception as e:
+        if type(e).__name__ not in ("JobError", "MaterialError"):
+            raise
+        sys.exit(f"Xato: {e}")

@@ -1,0 +1,13 @@
+{
+  "scene": "oq-fon",
+  "material": "Orex Karini",
+  "items": [
+    {
+      "model": "modest-workdesk-2",
+      "params": {
+        "width": 1600,
+        "depth": 700
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 node_modules
+tools/render/out
 dist
 coverage
 pnpm-lock.yaml

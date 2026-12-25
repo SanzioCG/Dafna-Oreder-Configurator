@@ -1,0 +1,202 @@
+/**
+ * The site's own 3D model of each piece of a render job, as plain data for Blender (render.py).
+ * The viewer's <Wardrobe3D> is mounted without a browser and its meshes are read out, so a picture
+ * shows the same boards, bands, rails and lifting frame as the configurator.
+ *
+ *   node geometry.mjs <job.json> <out.json>
+ */
+import {
+  allMaterials,
+  currentTemplate,
+  defaultParams,
+  FAMILY_MODELS,
+  generate,
+  textureFor,
+  type Panel,
+  type Params,
+} from '@dafna/engine';
+import { createRoot, extend, flushSync, type RootState } from '@react-three/fiber';
+import { readFileSync, writeFileSync } from 'node:fs';
+import * as THREE from 'three';
+import {
+  Matrix4,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  type BufferGeometry,
+  type Material,
+  type Mesh,
+} from 'three';
+import { materialFor, textureSizeFor } from '../../apps/web/src/viewer/materials';
+import { panelBox } from '../../apps/web/src/viewer/mechanisms';
+import { Wardrobe3D } from '../../apps/web/src/viewer/Wardrobe3D';
+
+interface JobItem {
+  model: string;
+  params?: Params;
+}
+
+extend(THREE as never);
+
+/** a mistake in the job, shown to the person as it is */
+class JobError extends Error {}
+
+// the viewer asks the page for pictures it would paint on; here nothing is painted
+Object.assign(globalThis, {
+  getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  document: {
+    createElement: () => ({ getContext: () => null }),
+    createElementNS: () => ({ addEventListener() {}, removeEventListener() {} }),
+  },
+});
+
+/** what react-three-fiber asks of a canvas and a renderer when nothing is drawn */
+function headless() {
+  const canvas = {
+    width: 100,
+    height: 100,
+    style: {},
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const gl = {
+    domElement: canvas,
+    shadowMap: {},
+    xr: { addEventListener() {}, removeEventListener() {} },
+    render() {},
+    setPixelRatio() {},
+    setSize() {},
+    dispose() {},
+    forceContextLoss() {},
+    renderLists: { dispose() {} },
+  };
+  return { canvas, gl };
+}
+
+async function sceneOf(panels: Panel[], rails: Parameters<typeof Wardrobe3D>[0]['rails']) {
+  const { canvas, gl } = headless();
+  const root = createRoot(canvas as unknown as HTMLCanvasElement);
+  await root.configure({
+    frameloop: 'never',
+    size: { width: 100, height: 100, top: 0, left: 0 },
+    gl: gl as never,
+  });
+  let store: { getState(): RootState } | undefined;
+  flushSync(() => {
+    store = root.render(<Wardrobe3D panels={panels} rails={rails} doorsOpen={false} />);
+  });
+  const { scene } = store!.getState();
+  scene.updateMatrixWorld(true);
+  return scene;
+}
+
+/** decor boards carry their material id as the name (see `tag`), other parts their colour */
+function look(material: Material) {
+  const m = material as MeshStandardMaterial;
+  return {
+    decor: m.name || null,
+    color: `#${m.color.getHexString()}`,
+    // a band, joint or raw edge is the board's material made darker (viewer/materials.ts)
+    shade: m.name ? m.color.r / Math.max(1e-6, materialFor(m.name).color.r) : 1,
+    roughness: m.roughness ?? 1,
+    metalness: m.metalness ?? 0,
+  };
+}
+
+/** the viewer's UVs are shares of the decor photo's real size (ADR-040): back to mm of board */
+function uvInMm(g: BufferGeometry, decor: string) {
+  if (!decor || !g.getAttribute('uv')) return null;
+  const { widthMm, heightMm } = textureSizeFor(decor);
+  return Array.from(g.getAttribute('uv').array, (v, i) => v * (i % 2 === 0 ? widthMm : heightMm));
+}
+
+function meshData(mesh: Mesh) {
+  const g: BufferGeometry = mesh.geometry;
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  const count = g.getAttribute('position').count;
+  const index = g.index ? Array.from(g.index.array) : Array.from({ length: count }, (_, i) => i);
+  return {
+    matrix: new Matrix4().copy(mesh.matrixWorld).transpose().elements,
+    position: Array.from(g.getAttribute('position').array),
+    normal: Array.from(g.getAttribute('normal').array),
+    uv: uvInMm(g, (materials[0] as MeshStandardMaterial).name),
+    index,
+    // a group's `materialIndex` points into `materials`
+    groups: materials.length > 1 ? g.groups : [{ start: 0, count: index.length, materialIndex: 0 }],
+    materials: materials.map(look),
+  };
+}
+
+async function pieceOf(item: JobItem) {
+  const template = currentTemplate(item.model);
+  if (!template)
+    throw new JobError(
+      `"${item.model}" modeli yo'q. Bor modellar: ${FAMILY_MODELS.map((m) => m.templateId).join(', ')}`,
+    );
+  for (const [key, value] of Object.entries(item.params ?? {})) {
+    const def = template.parameters.find((p) => p.key === key);
+    if (!def)
+      throw new JobError(
+        `${item.model}: "${key}" degan parametr yo'q. Borlari: ${template.parameters.map((p) => p.key).join(', ')}`,
+      );
+    if (def.type === 'int' && (Number(value) < def.min! || Number(value) > def.max!))
+      throw new JobError(`${item.model}: ${key} ${def.min}–${def.max} oralig'ida bo'lishi kerak`);
+  }
+  const params = { ...defaultParams(template), ...item.params };
+  const result = generate(template, params);
+  const errors = result.issues.filter((i) => i.severity === 'error');
+  if (errors.length > 0)
+    throw new JobError(`${item.model}: ${errors.map((i) => i.code).join(', ')}`);
+
+  const decors = new Set(result.panels.map((p) => p.material));
+  // clones (bands, joints, the lift desk's top) keep the name
+  for (const id of decors) materialFor(id).name = id;
+  const scene = await sceneOf(result.panels, result.rails);
+  const meshes: ReturnType<typeof meshData>[] = [];
+  scene.traverseVisible((o) => {
+    const mesh = o as Mesh;
+    // no outlines (lines), no painted gap shade behind closed doors: real light makes that dark
+    if (!mesh.isMesh || 'isLineSegments2' in o || mesh.geometry instanceof PlaneGeometry) return;
+    meshes.push(meshData(mesh));
+  });
+
+  if (meshes.length === 0) throw new Error(`${item.model}: the 3D model is empty`);
+
+  const boxes = result.panels.map((p) => ({
+    id: p.id,
+    role: p.role,
+    material: p.material,
+    hingeSide: p.hingeSide ?? null,
+    ...panelBox(p),
+  }));
+  const span = (axis: 0 | 1 | 2) => Math.max(...boxes.map((b) => b.max[axis]));
+  return {
+    model: item.model,
+    kind: template.productType,
+    params,
+    size: [span(0), span(1), span(2)],
+    boxes,
+    /** the decor the customer chose: `material` of the job replaces it */
+    decor: typeof params.decor === 'string' ? params.decor : null,
+    handles: result.hardware.some((h) => h.ref === 'handle_rim_160'),
+    meshes,
+  };
+}
+
+const [jobPath, outPath] = process.argv.slice(2);
+try {
+  const job = JSON.parse(readFileSync(jobPath!, 'utf8')) as { items?: JobItem[] };
+  const pieces = [];
+  for (const item of job.items ?? []) pieces.push(await pieceOf(item));
+  const palette = Object.fromEntries(
+    allMaterials.materials.map((m) => [
+      m.id,
+      { color: m.colorHex, kind: m.kind, photo: textureFor(m.id) ?? null },
+    ]),
+  );
+  writeFileSync(outPath!, JSON.stringify({ pieces, palette }));
+  process.exit(0);
+} catch (e) {
+  if (!(e instanceof JobError)) throw e;
+  console.error(e.message);
+  process.exit(2);
+}

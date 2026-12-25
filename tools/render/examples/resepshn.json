@@ -1,0 +1,16 @@
+{
+  "scene": "resepshn",
+  "items": [
+    {
+      "model": "cyber-office"
+    },
+    {
+      "model": "cyber-office"
+    }
+  ],
+  "reception": {
+    "width": 2400,
+    "front": "Orex Karini",
+    "body": "ldsp_kashemir_5981_16"
+  }
+}

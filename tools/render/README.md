@@ -1,0 +1,50 @@
+# KP uchun fotoreal rasm (ADR-047)
+
+Konfigurator modelidan (o'lcham, detal, kromka saytdagidek) fotoreal rasm chiqaradi. Saytga
+ulanmagan: alohida, qo'lda yoki boshqa dastur ishga tushiradi.
+
+## O'rnatish
+
+Node ≥ 20 (`pnpm install` ildizda) va Python 3.13:
+
+    python -m venv .venv
+    .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
+
+Videokarta bo'lsa, o'zi ishlatadi; bo'lmasa protsessorda chiqaradi.
+
+## Ishlatish
+
+    python render.py examples/ofis.json              # rasm out/ papkasiga tushadi
+    python render.py examples/ofis.json --draft      # kichik va tez, joylashuvni ko'rish uchun
+    python render.py --check                         # textures/ dagi rasmlarni tekshiradi
+
+`--textures` va `--out` bilan boshqa papka ko'rsatiladi. Xuddi shu buyurtma va teksturalar bilan
+ikkinchi marta so'ralsa, tayyor rasm qaytadi.
+
+## Teksturalar
+
+Rasmni `textures/` papkasiga soling. Nomi: `<nomi> <eni>x<bo'yi> [yuzasi].jpg`, o'lcham mm'da.
+
+    Orex Karini 1142x1309.jpg          rasm plitaning 1142 x 1309 mm qismi
+    Antratsit 600x600 yaltiroq.jpg     yuzasi: mat | relyef (aytilmasa shu) | yaltiroq
+
+Yog'och tolasi rasmda tik tursin, chetlari choksiz ulansin, yorug'lik tekis bo'lsin, 1 mm ga
+kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
+
+## Buyurtma fayli
+
+| So'z                | Ma'nosi                                                                          |
+| ------------------- | -------------------------------------------------------------------------------- |
+| `scene`             | `oq-fon` (1 mebel), `ofis` (1 stol + shkaflar), `kabinet` (1–2 stol), `resepshn` |
+| `items`             | `model`, `params` (konfiguratordagi o'lchamlar), `material`, `front`             |
+| `material`, `front` | hammasiga: tekstura nomi yoki katalogdagi material kodi                          |
+| `reception`         | resepshn stoli: `width` (mm), `front`, `body`, `logo`                            |
+| `size`              | rasm piksellari, masalan `[1600, 1200]`                                          |
+
+`material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
+
+## Ichi
+
+`geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·
+`studio/materials.py` material · `studio/rooms.py` sahnalar · `studio/props.py` jihozlar (o'zimizniki) ·
+`studio/check.py` tekstura tekshiruvi. `assets/floor.jpg` faqat polga ishlatiladi.

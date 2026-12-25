@@ -1,0 +1,25 @@
+{
+  "scene": "ofis",
+  "material": "Orex Karini",
+  "items": [
+    {
+      "model": "modest-office",
+      "params": {
+        "width": 800
+      }
+    },
+    {
+      "model": "modest-office-open",
+      "params": {
+        "width": 800
+      }
+    },
+    {
+      "model": "modest-workdesk-2",
+      "params": {
+        "width": 1600,
+        "depth": 700
+      }
+    }
+  ]
+}

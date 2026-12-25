@@ -1,0 +1,162 @@
+"""Puts a piece of geometry.json (the site's model, mm, Y up, front at +Z) into the scene."""
+
+import bpy
+from mathutils import Matrix, Vector
+
+from .core import add, box, cylinder, group, lathe, smooth
+
+# engine axes to Blender's: X the same, the engine's height up, its front towards -Y
+AXES = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+FRONTS = ("door", "drawer_front")
+CARCASS = ("top", "bottom", "side", "shelf", "partition", "worktop", "leg", "modesty", "back")
+
+
+def place(piece, library, at, turn=0.0, material=None, front=None):
+    """
+    `at`: the piece's left back floor corner, seen from its front. `material` replaces the decor
+    the model is offered in, `front` only that of doors and drawer fronts.
+    """
+    root = group(piece["model"], at, turn)
+    names = decor_names(piece, material, front)
+    for part in piece["meshes"]:
+        build(part, library, names, root)
+    if piece["handles"]:
+        handles(piece, library, root)
+    feet(piece, library, root)
+    return root
+
+
+def decor_names(piece, material, front):
+    """{decor of the model: the decor to show}; the fronts' decor is separate where it differs"""
+    names = {}
+    front_decors = {b["material"] for b in piece["boxes"] if b["role"] in FRONTS}
+    body_decors = {b["material"] for b in piece["boxes"] if b["role"] in CARCASS}
+    if material:
+        names[piece["decor"]] = material
+    if front:
+        for decor in front_decors - body_decors:
+            names[decor] = front
+    return names
+
+
+def build(part, library, names, root):
+    move = Matrix.Scale(0.001, 4) @ AXES @ matrix(part["matrix"])
+    normal = move.to_3x3().inverted().transposed()
+    xyz, normals, index = part["position"], part["normal"], part["index"]
+    data = bpy.data.meshes.new("part")
+    data.from_pydata(
+        [move @ Vector(xyz[i : i + 3]) for i in range(0, len(xyz), 3)],
+        [],
+        [index[i : i + 3] for i in range(0, len(index), 3)],
+    )
+    for look in part["materials"]:
+        data.materials.append(material_of(look, library, names))
+    for span in part["groups"]:
+        for triangle in range(span["start"] // 3, (span["start"] + span["count"]) // 3):
+            data.polygons[triangle].material_index = span["materialIndex"]
+    if part["uv"]:
+        layer = data.uv_layers.new(name="UVMap")
+        for loop in data.loops:
+            layer.data[loop.index].uv = part["uv"][2 * loop.vertex_index : 2 * loop.vertex_index + 2]
+    obj = add(bpy.data.objects.new("part", data), root)
+    smooth(obj)
+    data.normals_split_custom_set_from_vertices(
+        [(normal @ Vector(normals[i : i + 3])).normalized() for i in range(0, len(normals), 3)]
+    )
+
+
+def matrix(rows):
+    return Matrix([rows[i : i + 4] for i in range(0, 16, 4)])
+
+
+def material_of(look, library, names):
+    if not look["decor"]:
+        return library.plain(look["color"], look["roughness"], look["metalness"])
+    # the viewer's shades (viewer/materials.ts): face 1, band 0.8, raw edge 0.72, joint 0.3
+    shade = look["shade"]
+    part = "face" if shade > 0.9 else "band" if shade > 0.76 else "raw" if shade > 0.5 else "joint"
+    return library.board(names.get(look["decor"], look["decor"]), part)
+
+
+def handles(piece, library, root):
+    """
+    «Ручка рим 160 мм» FR014 where the Bazis files have it: 40 mm from a door's opening edge, in
+    the middle of a drawer front. Its look is a plain black bar until we have its photo.
+    """
+    black = library.plain("#17181a", 0.34, 0.6)
+    for b in piece["boxes"]:
+        if b["role"] not in FRONTS:
+            continue
+        (x0, y0, _), (x1, y1, face) = b["min"], b["max"]
+        if b["role"] == "drawer_front":
+            handle((x0 + x1) / 2, (y0 + y1) / 2, face, True, black, root)
+            continue
+        x = x1 - 40 if b["hingeSide"] == "left" else x0 + 40
+        # a tall door: at hand height; a low one: 40 mm under its top
+        handle(x, 925 if y1 - y0 > 1000 else y1 - 120, face, False, black, root)
+
+
+def handle(x, height, face, across, material, root, length=0.160):
+    x, y, z = x / 1000, -face / 1000, height / 1000
+
+    def size(along, thick, other):
+        return (along, thick, other) if across else (other, thick, along)
+
+    box(size(length + 0.012, 0.008, 0.010), (x, y - 0.026, z), material, root, 0.0025)
+    for end in (-length / 2, length / 2):
+        spot = (x + end, y - 0.012, z) if across else (x, y - 0.012, z + end)
+        box(size(0.010, 0.024, 0.010), spot, material, root, 0.0015)
+
+
+def feet(piece, library, root):
+    """What the piece stands on, in the gap the model leaves under its lowest boards."""
+    low = min(b["min"][1] for b in piece["boxes"])
+    if low < 2:
+        return  # it has its own feet (the lifting desk)
+    for b in piece["boxes"]:
+        if b["min"][1] > low + 0.5 or b["role"] not in CARCASS:
+            continue
+        (x0, _, z0), (x1, _, z1) = b["min"], b["max"]
+        inset = 50 if x1 - x0 > 100 else (x1 - x0) / 2
+        for x in {x0 + inset, x1 - inset}:
+            for z in (z0 + 50, z1 - 50):
+                at = (x / 1000, -z / 1000, 0)
+                if low < 10:
+                    cylinder(0.010, low / 1000, (at[0], at[1], low / 2000), library.plain("#eeeeee", 0.4), root)
+                else:
+                    h = low / 1000
+                    profile = [(0.021, 0), (0.024, 0.002), (0.022, h)]
+                    lathe(profile, at, library.plain("#1b1c1e", 0.45), root)
+
+
+def open_cells(piece):
+    """
+    The compartments one can look into: (x0, x1, floor, height, back, front) in the piece's own
+    metres, `back` / `front` as depth from its back. Behind a door or a drawer is not open.
+    """
+    boxes = piece["boxes"]
+    flats = [b for b in boxes if b["role"] in ("top", "bottom", "shelf", "worktop")]
+    walls = [b for b in boxes if b["role"] in ("side", "partition", "leg")]
+    fronts = [b for b in boxes if b["role"] in FRONTS]
+    cells = []
+    for floor in flats:
+        (fx0, _, z0), (fx1, y, z1) = floor["min"], floor["max"]
+        cuts = {fx0, fx1}
+        for wall in walls:
+            if wall["min"][1] <= y + 5 and wall["max"][1] > y + 50:
+                cuts |= {min(max(v, fx0), fx1) for v in (wall["min"][0], wall["max"][0])}
+        cuts = sorted(cuts)
+        for x0, x1 in zip(cuts, cuts[1:]):
+            middle = (x0 + x1) / 2
+            solid = [w for w in walls if w["min"][0] < middle < w["max"][0] and w["min"][1] <= y + 5 and w["max"][1] > y + 50]
+            above = [f["min"][1] for f in flats if f["min"][1] > y and f["min"][0] < middle < f["max"][0]]
+            if x1 - x0 < 150 or solid or not above:
+                continue
+            height = min(above) - y
+            closed = any(
+                f["min"][0] < middle < f["max"][0] and f["min"][1] < y + height / 2 < f["max"][1]
+                for f in fronts
+            )
+            if height >= 90 and not closed:
+                cells.append(tuple(v / 1000 for v in (x0, x1, y, height, z0, z1)))
+    return sorted(cells, key=lambda c: (c[2], c[0]))
