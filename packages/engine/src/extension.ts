@@ -156,10 +156,18 @@ export function collectionDecors(template: Template, catalog: MaterialCatalog): 
   return listed.length > 0 ? listed : fits(ownDecors(template));
 }
 
+/**
+ * Decors a template still lists but the site no longer offers by itself (founder 2026-12-25:
+ * walnut H3710, "bu esa kerak emas" - no 16 mm board of it to buy). They stay valid parameter
+ * values, so the applications sent in them open as before.
+ */
+const RETIRED_DECORS: ReadonlySet<string> = new Set(['egger_h3710_st12_16']);
+
 /** a collection model's own decors (its template's list, whatever the manager's list) */
 export function ownDecors(template: Template): string[] {
   const def = template.parameters.find((p) => p.key === 'decor');
-  return def ? (baseOptions.get(def) ?? def.options ?? []).map(String) : [];
+  const listed = def ? (baseOptions.get(def) ?? def.options ?? []).map(String) : [];
+  return listed.filter((id) => !RETIRED_DECORS.has(id));
 }
 
 /** a size parameter's own customer values (its template's, whatever the manager's list) */

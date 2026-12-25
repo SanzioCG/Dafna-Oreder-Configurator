@@ -99,7 +99,7 @@ export function BazisMechanismStep({
 
 /**
  * ADR-025 step 2 "Rang" of a collection model: founder 2026-12-01, the collection's decors
- * (MODEST: Kashemir as drawn, white, Sonoma oak, anthracite, walnut) as swatches; every 16 mm
+ * (MODEST: Kashemir as drawn, white, Sonoma oak, anthracite) as swatches; every 16 mm
  * board of the model takes the chosen one.
  */
 export function BazisColorStep({ config }: { config: Configurator }) {
