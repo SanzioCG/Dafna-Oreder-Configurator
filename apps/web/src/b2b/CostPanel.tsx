@@ -248,9 +248,7 @@ function Trust({
         bilan narx aytmang.
       </>
     ),
-    cost.lines.some((l) => l.source === 'site') && (
-      <>Bu saytdagi sotuv narxi, tannarx emas.</>
-    ),
+    cost.lines.some((l) => l.source === 'site') && <>Bu saytdagi sotuv narxi, tannarx emas.</>,
     cost.unpriced > 0 && <>{cost.unpriced} ta bandning narxi yo&apos;q, hisobda 0 turibdi.</>,
     erpFailed && <>1C javob bermadi, undan olingan narxlar 0 turibdi.</>,
     problems.includes('configuration') && <>Bu o&apos;lchamda mebel yig&apos;ilmaydi.</>,
