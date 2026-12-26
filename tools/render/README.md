@@ -43,6 +43,8 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
 `material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
 
+`b2b-wardrobe` mebeliga `"open": true` yozilsa, chap eshigi ochiq chiziladi (ichi taxminiy: ikki javon, kiyim ilgich).
+
 ## Bulut: xodimlar sahifasi
 
 `cloud/` dvigatelga sahifa qo'shadi: xodim parol bilan kiradi, sahna, mebel, o'lcham va rangni tanlaydi,

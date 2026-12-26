@@ -99,3 +99,17 @@ Founder, 2026-12-26: work on the quality of the materials too. Each picture stil
   pearl. The colours stay the photo's.
 - `custom.py` furniture has its edge bands as the site draws them (ADR-043): 2 mm on the face, a glue
   line, the grain along the edge.
+
+## Sixth update 2026-12-26: volume, and other decors on a finished picture
+
+Founder, 2026-12-26: hardly any difference seen in the boards, perhaps because of the model. Tried apart on
+one wardrobe: a larger decor photo changes little, light clearly more, a model with an open door and an
+inside the most.
+
+- The studio has one softbox from the front left and little fill, so the sides fall into shade. The front
+  still shows a decor in the colour of its photo (Дуб Сонома 208, 173, 140; photo 198, 165, 136).
+- `"open": true` opens the left door of `b2b-wardrobe`. What is inside is our guess. Not on the staff page yet.
+- Tried, not built: a finished picture takes another decor without a new render. Two renders of the piece
+  (grey boards, black boards) and a map of places on the boards give light and sheen apart from the decor.
+  Against a real render of the same decor the boards differ by 2.5 of 255 on average. It does not carry the
+  decor's own relief or gloss, nor the colour it throws on its surroundings.

@@ -14,7 +14,7 @@ from .furniture import open_cells, place
 from .materials import MaterialError
 
 HEIGHT = 2.95
-BACKDROP = "#c9c6c0"
+BACKDROP = "#dcd9d3"
 STUDIO_TURN = 180  # degrees: the umbrella of the HDR picture to the front left
 STAGE_TURN = -30  # degrees: how far a piece is turned from the studio's camera
 WALK = 0.03  # the gap between a cabinet and the wall behind it
@@ -53,12 +53,13 @@ class Studio:
 
     # ---- the pictures
 
-    def stage(self, margin=0.16, headroom=0.0, watts=(60, 9)):
+    def stage(self, margin=0.16, headroom=0.0, watts=(60, 9), softbox=(-1.5, -1.0, 2.6), wide=2.6):
         """
         The one setup of every studio picture: the pieces in a row, turned by the same angle, seen by
         the same lens from the same direction in the same light. Only the distance follows the size,
         and everything round the pieces grows with it, so the pictures of an offer match. `headroom`:
-        a share of their height left free above, `watts`: of the softbox and of the fill light.
+        a share of their height left free above, `watts`: of the softbox and of the fill light,
+        `softbox`: where it stands, `wide`: its side, both in shares of the pieces' size.
         """
         if not 1 <= len(self.items) <= 8:
             raise MaterialError("Studiya sahnasida 1 tadan 8 tagacha mebel bo'ladi")
@@ -81,7 +82,7 @@ class Studio:
                         corners.append(turn @ (at + Vector((across, back, up))))
             x += item.width + gap
         aim = (0, 0, height / 2)
-        area_light((-1.5 * reach, -1.0 * reach, 2.6 * reach), aim, 2.6 * reach, watts[0] * reach**2)
+        area_light([v * reach for v in softbox], aim, wide * reach, watts[0] * reach**2)
         area_light((2.2 * reach, -2.0 * reach, reach), aim, 1.2 * reach, watts[1] * reach**2)
         return camera(corners, (0, 1, -0.24), 80, margin), reach, width, depth
 
@@ -110,11 +111,13 @@ class Studio:
         bpy.context.scene.render.image_settings.color_mode = "RGBA"
 
     def photo_light(self):
-        _, reach, _, depth = self.stage(0.12, headroom=0.05, watts=(22, 3))
-        sky(strength=0.12, picture=self.assets["studio"], turn=STUDIO_TURN, saturation=0.15)
+        # one softbox from the front left, hardly any fill: the side and the inside of a piece fall
+        # into shade, and that shows its volume
+        _, reach, _, depth = self.stage(0.12, headroom=0.05, softbox=(-2.0, -2.0, 1.9), wide=0.8, watts=(52, 1.0))
+        sky(strength=0.06, picture=self.assets["studio"], turn=STUDIO_TURN, saturation=0.15)
         # from behind, along the edges: parts the furniture from the backdrop
-        rim = area_light((1.9 * reach, 0.5 * reach, 2.1 * reach), (0, 0, 0.4 * reach), 0.9 * reach, 9 * reach**2)
-        rim.visible_glossy, rim.data.spread = False, math.radians(70)  # no bright band on the backdrop
+        rim = area_light((-1.6 * reach, 0.5 * reach, 2.1 * reach), (0, 0, 0.4 * reach), 0.9 * reach, 6 * reach**2)
+        rim.visible_glossy = False
         return reach, depth
 
     def cove(self, reach, wall):
@@ -127,7 +130,7 @@ class Studio:
         line.append((wall, 12 * reach))
         vertices = [(side * wide, y, z) for y, z in line for side in (-1, 1)]
         faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(line) - 1)]
-        smooth(mesh("cove", vertices, faces, self.library.plain(BACKDROP, 0.36)))
+        smooth(mesh("cove", vertices, faces, self.library.plain(BACKDROP, 0.75)))
 
     def office(self):
         """A workplace: the cabinets, then the desk along the same wall."""

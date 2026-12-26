@@ -6,6 +6,7 @@ staff page takes its list of models from here too. Sizes in mm; a part lies betw
 """
 
 BOARD, TOP, TUBE = 16, 25, 30
+OPENED = 105  # degrees
 SIZE_NAMES = ("width", "depth", "height")
 
 
@@ -100,7 +101,7 @@ def doors(p, x0, x1, y0, y1, face, count):
         p.board("door", (x, x + each), (y0, y1), (face - BOARD, face), "y", True, hingeSide=hinge)
 
 
-def wardrobe(w, d, h):
+def wardrobe(w, d, h, opened=False):
     p, b, low = Parts(), BOARD, 50
     inner = d - b - 2
     p.board("top", (0, w), (h - b, h), (0, d), "x")
@@ -109,6 +110,11 @@ def wardrobe(w, d, h):
         p.board("side", (x, x + b), (low, h - b), (0, inner), "y")
     p.board("back", (b, w - b), (low + b, h - b), (0, 4), "y")
     doors(p, 1, w - 1, low + 2, h - b - 3, d, max(2, round(w / 550)) if w > 1250 else 2)
+    if opened:  # its inside is our guess: a shelf for hats, a rail, a shelf for shoes
+        for y in (low + 280, h - 380):
+            p.board("shelf", (b, w - b), (y, y + b), (4, inner - 20), "x")
+        p.disc("steel", (w / 2, h - 440, d / 2), 12.5, w - 2 * b, "x")
+        next(board for board in p.boards if board["role"] == "door")["open"] = OPENED
     for x in (60, w - 60):
         for z in (60, d - 70):
             p.disc("black", (x, low / 2, z), 24, low, "y")
@@ -222,7 +228,9 @@ def custom_piece(item):
     for value, s in zip((w, d, h), have):
         if not s["min"] <= value <= s["max"]:
             raise ValueError(f"{name}: {s['key']} {s['min']}–{s['max']} mm oralig'ida bo'lsin")
-    parts = build(w, d, h)
+    if item.get("open") and build is not wardrobe:
+        raise ValueError(f"{name}: eshigi ochiq holda hali chizilmaydi")
+    parts = build(w, d, h, True) if item.get("open") else build(w, d, h)
     whole = (w + REZE_SIDE, h, REZE_DEEP) if build is reze else (w, h, d)
     return {
         "model": item["model"], "kind": kind, "size": list(whole), "decors": decors,

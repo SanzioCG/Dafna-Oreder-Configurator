@@ -63,10 +63,19 @@ def custom(piece, library, root, material, front):
     own, second = piece["decors"]
     if front or (material and own == second):
         second = front or material
+    still = []
     for number, b in enumerate(piece["boxes"]):
-        panel(b, library, second if b["front"] else body, root, number)
+        decor = second if b["front"] else body
+        if b.get("open"):
+            leaf = opened(b, root)
+            panel(b, library, decor, leaf, number)
+            handles({"boxes": [b]}, library, leaf)
+            hinges(b, looks_of(library)["steel"], leaf)
+        else:
+            panel(b, library, decor, root, number)
+            still.append(b)
     steel = library.rough("#1a1b1d", 0.42, 1500, 0.06, 0.0002)
-    looks = {"black": library.plain("#17181a", 0.4), "steel": library.plain("#c9cbcd", 0.22, 1.0)}
+    looks = looks_of(library)
     for tube in piece["metal"]:
         size, at = span(tube)
         box(size, at, steel, root, 0.002)
@@ -74,8 +83,33 @@ def custom(piece, library, root, material, front):
         x, y, z = (v / 1000 for v in r["at"])
         turn = {"x": (0, 90, 0), "y": (0, 0, 0), "z": (90, 0, 0)}[r["axis"]]
         cylinder(r["radius"] / 1000, r["length"] / 1000, (x, -z, y), looks[r["look"]], root, turn)
-    handles(piece, library, root)
+    handles({"boxes": still}, library, root)
     return root
+
+
+def looks_of(library):
+    return {"black": library.plain("#17181a", 0.4), "steel": library.plain("#c9cbcd", 0.22, 1.0)}
+
+
+def opened(b, root):
+    """What an open door hangs on: turned about its hinge edge, its parts placed as if it were shut."""
+    (x0, _, back), (x1, _, _) = b["min"], b["max"]
+    left = b.get("hingeSide") == "left"
+    edge = Vector(((x0 if left else x1) / 1000, -back / 1000, 0))
+    pivot = group("hinge", edge, -b["open"] if left else b["open"])
+    pivot.parent = root
+    leaf = group("leaf", -edge)
+    leaf.parent = pivot
+    return leaf
+
+
+def hinges(b, steel, leaf):
+    """The cups of the hinges on a door's inner side."""
+    (x0, y0, back), (x1, y1, _) = b["min"], b["max"]
+    x = x0 + 22 if b.get("hingeSide") == "left" else x1 - 22
+    for y in (y0 + 100, (y0 + y1) / 2, y1 - 100):
+        cylinder(0.0175, 0.003, (x / 1000, -back / 1000 + 0.001, y / 1000), steel, leaf, (90, 0, 0))
+        box((0.060, 0.030, 0.014), (x / 1000, -back / 1000 + 0.008, y / 1000), steel, leaf, 0.003)
 
 
 def span(part):
@@ -89,7 +123,7 @@ def span(part):
 def panel(b, library, decor, root, number):
     """A board with its bands: the decor in mm along its grain, from its own place of the sheet."""
     size, at = span(b)
-    obj = box(size, at, library.board(decor, "face"), root, 0.0008, 2)
+    obj = box(size, at, library.board(decor, "face"), root, 0.0012, 3)
     for part in ("band", "joint"):
         obj.data.materials.append(library.board(decor, part))
     grain = {0: 0, 1: 2, 2: 1}[b["grain"]]
