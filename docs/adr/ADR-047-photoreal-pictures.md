@@ -75,3 +75,15 @@ offer does not say (board thickness, tube 30 mm, REZE's side cabinet 450 x 1600 
 Scene `shaffof` (founder, the same day: "PNG, not with a white background") is the studio's light with
 nothing behind the furniture: a PNG with a transparent background and a light shadow that fades before
 the picture's edge.
+
+## Fourth update 2026-12-26: faster pictures
+
+Founder, 2026-12-26: which technology for a fast render. Cycles stays. About 97% of a picture's time is
+light paths, and with the denoiser 16 per pixel look the same as 64: the office took 66 s instead of 258,
+the loft desk 35 s instead of 132 (4 cores). `SAMPLES` is 16 now.
+
+- Eevee, tried on the same scenes, gives other light, colour and shadows; every scene would have to be
+  set up again. Path tracing in the browser depends on the staff's own computers. Unreal means building
+  the scenes anew and may cost a licence per seat.
+- Next: a graphics card on Modal. `cloud/gpu_sinov.py` draws one office picture on each of three cards
+  and prints seconds and cents; the page moves to a card only if that proves faster for about the same money.

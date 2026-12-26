@@ -56,6 +56,8 @@ rasmlari bitta setupda: burchak, obyektiv, yorug'lik bir xil. Server faqat ishla
 Parol modal.com'dagi `custom-secret` secret'ida, `PASSWORD` nomi bilan turadi; almashtirilsa, qayta deploy
 qilinadi va hamma qaytadan kiradi. Kompyuterda sinash: `python cloud/local.py <parol>` (fastapi, uvicorn).
 
+Videokarta sinovi (sahifaga tegmaydi): `modal run cloud/gpu_sinov.py`, har bir karta uchun soniya va narxni aytadi.
+
 ## Ichi
 
 `geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·

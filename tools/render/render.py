@@ -25,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
 GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
 SIZES = {"dafna": (1600, 1200), "shaffof": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
+# light paths per pixel: with the denoiser 64 look the same and take four times as long (ADR-047)
+SAMPLES = 16
 EXPOSURE = {"dafna": 0.2, "shaffof": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
 
 
@@ -239,7 +241,7 @@ def main():
     from studio.photos import photos_in
 
     job = read_job(args.job)
-    size, samples = job.get("size") or SIZES[job["scene"]], 64
+    size, samples = job.get("size") or SIZES[job["scene"]], SAMPLES
     if args.draft:
         size, samples = [v // 2 for v in size], 16
     photos, bad = photos_in(args.textures)

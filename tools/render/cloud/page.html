@@ -890,7 +890,7 @@
                   el('div', { className: 'bar' }, i),
                   el('p', {
                     className: 'note',
-                    textContent: `Odatda ${Math.max(1, Math.round(about / 60))} daqiqacha ketadi`,
+                    textContent: `Odatda ${about < 90 ? `${Math.ceil(about / 10) * 10} soniyacha` : `${Math.round(about / 60)} daqiqacha`} ketadi`,
                   }),
                 );
               }
