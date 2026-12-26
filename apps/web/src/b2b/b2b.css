@@ -858,3 +858,20 @@
     flex-wrap: wrap;
   }
 }
+
+/* to the picture studio, over the 3D */
+.b2b-picture {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-accent);
+  text-decoration: none;
+}

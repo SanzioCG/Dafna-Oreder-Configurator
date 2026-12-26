@@ -188,6 +188,14 @@ def checked_job(raw, catalog, textures, own):
             if type(value) is not int or not size["min"] <= value <= size["max"]:
                 wrong(f"{model['name']}: o'lcham {size['min']}–{size['max']} mm oralig'ida bo'lsin")
             params[size["key"]] = value
+        for key in model.get("more", ()):
+            value = (one.get("params") or {}).get(key)
+            if value is None:
+                continue
+            # whether the model has such a choice is geometry.mjs's to say
+            if type(value) not in (int, bool, str) or len(str(value)) > 60:
+                wrong(f"{model['name']}: tanlov noto'g'ri")
+            params[key] = value
         if params:
             item["params"] = params
         for key in ("material", "front", "top"):

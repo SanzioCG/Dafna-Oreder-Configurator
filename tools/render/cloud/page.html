@@ -777,7 +777,8 @@
           select.dataset.build = key;
           return el('label', {}, label, select);
         }
-        function inside({ shape, most, ...start }) {
+        function inside({ shape, most, ...usual }, asked) {
+          const start = { ...usual, ...asked };
           if (shape === 'metal') return [tick('Oyoqlar orasida plita', 'panels', start.panels)];
           if (shape === 'pedestal')
             return [
@@ -807,7 +808,7 @@
             while (list.children.length < n) {
               const i = list.children.length;
               // a new compartment is like the one before it
-              const s = (i && sectionOf(list.lastChild)) || start.sections[i] || start.sections[0];
+              const s = start.sections[i] ?? sectionOf(list.lastChild);
               const row = el(
                 'fieldset',
                 { className: 'part' },
@@ -850,7 +851,7 @@
         }
 
         // ---- furniture
-        function addItem(id, material) {
+        function addItem(id, material, from) {
           const pick = el('select', { id: `m${++count}` });
           const groups = Map.groupBy
             ? Map.groupBy(offer.models, (m) => m.collection)
@@ -889,7 +890,10 @@
             rest,
           );
           remove.onclick = () => item.remove();
-          pick.onchange = () => fill();
+          pick.onchange = () => {
+            from = null;
+            fill();
+          };
           function fill() {
             const before = rest.querySelector('[data-key=material]')?.value ?? material;
             const mine = offer.own.find((m) => `own:${m.id}` === pick.value);
@@ -908,7 +912,7 @@
                   min: s.min,
                   max: s.max,
                   step: s.step,
-                  value: s.default,
+                  value: from?.params?.[s.key] ?? s.default,
                   required: true,
                   disabled: s.min === s.max,
                 });
@@ -917,10 +921,10 @@
               }),
             );
             const body = colour('Rangi', 'material', "O'z rangi");
-            rest.replaceChildren(sizes, ...(model.b2b ? inside(model.b2b) : []), body);
+            rest.replaceChildren(sizes, ...(model.b2b ? inside(model.b2b, from?.build) : []), body);
             const shape = model.b2b?.shape;
             const same = 'Yuqoridagi rangda';
-            if (shape === 'metal' && model.b2b.panels)
+            if ((shape === 'metal' && model.b2b.panels) || shape === 'manager')
               rest.append(colour('Stol usti rangi', 'top', same));
             if (shape === 'pedestal' || shape === 'cabinet')
               rest.append(colour('Eshik va tortma rangi', 'front', same));
@@ -934,6 +938,22 @@
               select.value = before;
               paint(select);
             }
+            // handed over by the cost calculator: its colours, and choices this page does not show
+            item.more = null;
+            if (!from) return;
+            for (const key of ['material', 'front', 'top']) {
+              const s = rest.querySelector(`[data-key=${key}]`);
+              if (!s || !from[key]) continue;
+              const name = offer.decors.find((d) => d.id === from[key])?.name;
+              const option = [...s.options].find((o) => o.value === from[key] || o.text === name);
+              if (option) s.value = option.value;
+              paint(s);
+            }
+            const more = (model.more ?? []).filter((k) => from.params?.[k] !== undefined);
+            if (!more.length) return;
+            item.more = Object.fromEntries(more.map((k) => [k, from.params[k]]));
+            const text = 'Ichi va qolgan tanlovlari tannarx hisobidagidek.';
+            rest.append(el('p', { className: 'note', textContent: text }));
           }
           fill();
           $('items').append(item);
@@ -969,7 +989,7 @@
           [...document.querySelectorAll('#items .item')].map((item) => {
             const picked = item.querySelector('select').value;
             if (picked.startsWith('own:')) return { own: picked.slice(4) };
-            const one = { model: picked, params: {} };
+            const one = { model: picked, params: { ...item.more } };
             for (const i of item.querySelectorAll('[data-size]'))
               one.params[i.dataset.size] = Number(i.value);
             for (const s of item.querySelectorAll('[data-key]'))
@@ -1458,8 +1478,29 @@
             paint($('rBody'));
             setScene();
           } else showPhotos();
+          handedOver();
           await refresh();
         }
+        /** a piece from the cost calculator (/b2b): in the address, after #mebel= */
+        function handedOver() {
+          const sent = /^#mebel=(.+)$/.exec(location.hash)?.[1];
+          if (!sent) return;
+          history.replaceState(null, '', location.pathname);
+          let one;
+          try {
+            one = JSON.parse(decodeURIComponent(sent));
+          } catch {
+            return;
+          }
+          if (!offer.models.some((m) => m.id === one?.model)) return;
+          if (!isStudio(scene())) {
+            document.querySelector('[name=scene][value=dafna]').checked = true;
+            setScene();
+          }
+          $('items').replaceChildren();
+          addItem(one.model, null, one);
+        }
+        window.addEventListener('hashchange', () => offer && handedOver());
         start().catch((x) => {
           if ($('login').hidden) {
             $('login').hidden = false;

@@ -224,6 +224,10 @@ function catalog() {
       sizes: template.parameters
         .filter((p) => p.type === 'int' && ['width', 'depth', 'height'].includes(p.key))
         .map((p) => ({ key: p.key, min: p.min, max: p.max, step: p.step, default: p.default })),
+      /** what else a job may set: the inside, the decor */
+      more: template.parameters
+        .map((p) => p.key)
+        .filter((key) => !['width', 'depth', 'height'].includes(key)),
     };
   });
   const decors = allMaterials.materials

@@ -138,4 +138,5 @@ picture and two in the cost.
 - The construction and the cost did not change. The pictures did: thin white backs, a double top on REZE,
   drawer grain across, doors by compartment.
 - `picture.test.ts` compares every board of the picture with the parts the cost is counted from.
-- Not built: opening a piece of a `/b2b` request in the studio; it is entered again by hand.
+- `/b2b` has a button that opens the line in the studio (`studioLink.ts`): the piece goes in the address after
+  `#`, which no server sees, without the customer or the price. 1C boards put in by hand do not go along.
