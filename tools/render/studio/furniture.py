@@ -2,6 +2,7 @@
 
 import random
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -9,6 +10,8 @@ from .core import add, box, cylinder, group, lathe, smooth
 
 # engine axes to Blender's: X the same, the engine's height up, its front towards -Y
 AXES = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+# mm of the band seen on a board's face and of the glue line beside it, as in the site's 3D
+BAND, JOINT = 2, 0.5
 FRONTS = ("door", "drawer_front")
 CARCASS = ("top", "bottom", "side", "shelf", "partition", "worktop", "leg", "modesty", "back")
 
@@ -87,20 +90,47 @@ def panel(b, library, decor, root, number):
     """A board with its bands: the decor in mm along its grain, from its own place of the sheet."""
     size, at = span(b)
     obj = box(size, at, library.board(decor, "face"), root, 0.0008, 2)
-    obj.data.materials.append(library.board(decor, "band"))
+    for part in ("band", "joint"):
+        obj.data.materials.append(library.board(decor, part))
     grain = {0: 0, 1: 2, 2: 1}[b["grain"]]
     thin = size.index(min(size))
+    sides = [i for i in range(3) if i != thin]
+    banded = min(size[i] for i in sides) > 0.03
+    if banded:
+        cut_bands(obj.data, size, sides)
     shift = [random.Random(f"{number}{axis}").uniform(0, 5000) for axis in "uv"]
     layer = obj.data.uv_layers.new(name="UVMap")
     for polygon in obj.data.polygons:
         normal = max(range(3), key=lambda i: abs(polygon.normal[i]))
-        polygon.material_index = 0 if normal == thin else 1
-        flat = [i for i in range(3) if i != normal]
-        along = grain if grain in flat else flat[1]
-        across = next(i for i in flat if i != along)
+        along = grain if grain != thin else sides[1]
+        if normal != thin:  # a band's grain runs along the edge it is glued to
+            along = next(i for i in sides if i != normal)
+            polygon.material_index = 1
+        elif banded:
+            # mm from the nearest edge, which is the one across `nearest`
+            gap, nearest = min((1000 * (size[i] / 2 - abs(polygon.center[i])), i) for i in sides)
+            if gap < BAND + JOINT:
+                polygon.material_index = 1 if gap < BAND else 2
+                along = next(i for i in sides if i != nearest)
+        across = next(i for i in range(3) if i not in (normal, along))
         for loop in polygon.loop_indices:
             at = obj.data.vertices[obj.data.loops[loop].vertex_index].co
             layer.data[loop].uv = (at[across] * 1000 + shift[0], at[along] * 1000 + shift[1])
+
+
+def cut_bands(data, size, sides):
+    """Splits a board's faces where its bands and their glue lines end."""
+    shape = bmesh.new()
+    shape.from_mesh(data)
+    for axis in sides:
+        for inset in (BAND, BAND + JOINT):
+            for side in (-1, 1):
+                spot, normal = Vector(), Vector()
+                spot[axis], normal[axis] = side * (size[axis] / 2 - inset / 1000), 1
+                every = [*shape.verts, *shape.edges, *shape.faces]
+                bmesh.ops.bisect_plane(shape, geom=every, plane_co=spot, plane_no=normal)
+    shape.to_mesh(data)
+    shape.free()
 
 
 def decor_names(piece, material, front):

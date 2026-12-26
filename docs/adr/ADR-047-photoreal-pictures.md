@@ -87,3 +87,15 @@ the loft desk 35 s instead of 132 (4 cores). `SAMPLES` is 16 now.
   the scenes anew and may cost a licence per seat.
 - Next: a graphics card on Modal. `cloud/gpu_sinov.py` draws one office picture on each of three cards
   and prints seconds and cents; the page moves to a card only if that proves faster for about the same money.
+
+## Fifth update 2026-12-26: how the boards look close up
+
+Founder, 2026-12-26: work on the quality of the materials too. Each picture still takes 0 to 8 s more on
+4 cores.
+
+- A photo narrower than 900 mm no longer repeats like wallpaper: two places of it take turns in streaks
+  along the grain. A true photo of a whole door is still better, so the staff are asked for one.
+- Wood: the dark grain lies deeper and shines less, fine pores run along it. One-colour boards got a soft
+  pearl. The colours stay the photo's.
+- `custom.py` furniture has its edge bands as the site draws them (ADR-043): 2 mm on the face, a glue
+  line, the grain along the edge.
