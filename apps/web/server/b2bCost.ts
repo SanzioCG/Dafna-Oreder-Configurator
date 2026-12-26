@@ -223,8 +223,7 @@ const fail = (status: number, code: string) => json(status, { error: { code } })
 export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> {
   if (!['GET', 'PUT', 'POST'].includes(req.method)) return fail(405, 'method_not_allowed');
   if (!deps.limiter.take(clientIp(req))) return fail(429, 'rate_limited');
-  if (req.method === 'GET' && new URL(req.url).searchParams.get('list') === 'site')
-    return siteList(deps);
+  if (asksSiteGoods(req)) return siteList(deps);
   try {
     const user = await deps.auth(req);
     if (!user) return fail(401, 'unauthorized');
@@ -252,7 +251,10 @@ export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> 
 /** kept by the CDN for half an hour; an older list is shown while a new one is read */
 const SITE_CACHE = 'public, max-age=0, s-maxage=1800, stale-while-revalidate=604800';
 
-async function siteList(deps: B2bDeps): Promise<Response> {
+export const asksSiteGoods = (req: Request) =>
+  req.method === 'GET' && new URL(req.url).searchParams.get('list') === 'site';
+
+export async function siteList(deps: Pick<B2bDeps, 'siteGoods' | 'log'>): Promise<Response> {
   if (!deps.siteGoods) return fail(503, 'site_unavailable');
   try {
     const res = json(200, { goods: await deps.siteGoods() });

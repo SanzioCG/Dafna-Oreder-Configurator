@@ -4,9 +4,11 @@
  */
 import {
   B2B_LIMIT,
+  asksSiteGoods,
   GoogleSheetsCostSettingsStore,
   b2bErp,
   handleB2b,
+  siteList,
   type B2bDeps,
 } from '../b2bCost';
 import { authOfEnv, catalogFromEnv, customerPricesFromEnv } from '../config';
@@ -15,9 +17,13 @@ import { RateLimiter } from '../rateLimit';
 import { siteGoodsSource } from '../siteGoods';
 import { parseServiceAccount } from '../sheets';
 
+const siteGoods = siteGoodsSource();
+const log: B2bDeps['log'] = (event, detail) => console.error(JSON.stringify({ event, ...detail }));
 let deps: B2bDeps | null = null;
 
 function handle(request: Request): Promise<Response> {
+  // the shop's public list needs none of our keys (a preview deployment has none)
+  if (!deps && asksSiteGoods(request)) return siteList({ siteGoods, log });
   const account = parseServiceAccount(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account || !process.env.GOOGLE_SHEET_ID) {
     return Promise.resolve(
@@ -30,14 +36,14 @@ function handle(request: Request): Promise<Response> {
   const erp = erpFromEnv(process.env);
   deps ??= {
     erp: erp && b2bErp(erp),
-    siteGoods: siteGoodsSource(),
+    siteGoods,
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
     auth: authOfEnv(process.env),
     limiter: new RateLimiter(B2B_LIMIT.limit, B2B_LIMIT.windowMs),
     now: () => new Date(),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    log,
   };
   return handleB2b(request, deps);
 }

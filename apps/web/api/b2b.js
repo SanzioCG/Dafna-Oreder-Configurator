@@ -24465,7 +24465,7 @@ var require_fontkit_umd = __commonJS({
         var time = [pad(d.getHours()), pad(d.getMinutes()), pad(d.getSeconds())].join(":");
         return [d.getDate(), months[d.getMonth()], time].join(" ");
       }
-      function log() {
+      function log2() {
         console.log("%s - %s", timestamp(), format.apply(null, arguments));
       }
       function _extend(origin, add) {
@@ -24483,7 +24483,7 @@ var require_fontkit_umd = __commonJS({
       var require$$3 = {
         inherits: inherits$1,
         _extend,
-        log,
+        log: log2,
         isBuffer,
         isPrimitive,
         isFunction,
@@ -46897,11 +46897,11 @@ var require_fontkit_umd = __commonJS({
       var data = JSON.parse(String.fromCharCode.apply(String, pako_1.inflate(base64Arraybuffer_2(base64DeflatedData))));
       var trieData = pako_1.inflate(base64Arraybuffer_2(base64DeflatedTrie));
       var trie = new unicodeTrie(trieData);
-      var log2 = Math.log2 || function(n3) {
+      var log22 = Math.log2 || function(n3) {
         return Math.log(n3) / Math.LN2;
       };
       var bits = function bits2(n3) {
-        return log2(n3) + 1 | 0;
+        return log22(n3) + 1 | 0;
       };
       var CATEGORY_BITS = bits(data.categories.length - 1);
       var COMBINING_BITS = bits(data.combiningClasses.length - 1);
@@ -127712,8 +127712,7 @@ var fail = (status, code) => json(status, { error: { code } });
 async function handleB2b(req, deps2) {
   if (!["GET", "PUT", "POST"].includes(req.method)) return fail(405, "method_not_allowed");
   if (!deps2.limiter.take(clientIp(req))) return fail(429, "rate_limited");
-  if (req.method === "GET" && new URL(req.url).searchParams.get("list") === "site")
-    return siteList(deps2);
+  if (asksSiteGoods(req)) return siteList(deps2);
   try {
     const user = await deps2.auth(req);
     if (!user) return fail(401, "unauthorized");
@@ -127737,6 +127736,7 @@ async function handleB2b(req, deps2) {
   }
 }
 var SITE_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=604800";
+var asksSiteGoods = (req) => req.method === "GET" && new URL(req.url).searchParams.get("list") === "site";
 async function siteList(deps2) {
   if (!deps2.siteGoods) return fail(503, "site_unavailable");
   try {
@@ -128172,8 +128172,11 @@ function siteGoodsSource(fetchImpl = fetch, now = Date.now) {
 }
 
 // server/entries/b2b.ts
+var siteGoods = siteGoodsSource();
+var log = (event, detail) => console.error(JSON.stringify({ event, ...detail }));
 var deps = null;
 function handle(request) {
+  if (!deps && asksSiteGoods(request)) return siteList({ siteGoods, log });
   const account = parseServiceAccount(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account || !process.env.GOOGLE_SHEET_ID) {
     return Promise.resolve(
@@ -128186,14 +128189,14 @@ function handle(request) {
   const erp = erpFromEnv(process.env);
   deps ??= {
     erp: erp && b2bErp(erp),
-    siteGoods: siteGoodsSource(),
+    siteGoods,
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
     auth: authOfEnv(process.env),
     limiter: new RateLimiter(B2B_LIMIT.limit, B2B_LIMIT.windowMs),
     now: () => /* @__PURE__ */ new Date(),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
+    log
   };
   return handleB2b(request, deps);
 }
