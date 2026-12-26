@@ -72,6 +72,7 @@ export const lineName = (l: CostLine): string =>
 export const SOURCE: Record<CostSource, { label: string; title: string }> = {
   erp: { label: '1C', title: 'Narx 1C dan olingan' },
   entered: { label: "qo'lda", title: 'Narxni xodim yozgan' },
+  site: { label: 'sayt', title: 'dafna.uz dagi sotuv narxi, tannarx emas' },
   demo: { label: 'sinov', title: 'Sinov narxi, haqiqiysi hali kiritilmagan' },
   none: { label: "narx yo'q", title: 'Narx kiritilmagan, hisobda 0' },
 };

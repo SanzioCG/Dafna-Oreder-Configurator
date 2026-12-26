@@ -16,7 +16,7 @@ import { modelName, startParams } from '../state/models';
 import { toView, type ViewGeometry } from '../state/useConfigurator';
 import { MAX_B2B_LINES } from './limits';
 import { ownName } from './labels';
-import type { B2bLine, Changes, ErpFound, ErpPickRef, GoodsLine } from './request';
+import type { B2bLine, Changes, ErpFound, ErpPickRef, GoodsLine, SiteGoods } from './request';
 
 /** ADR-048: the request on screen. It stays in this browser until the offer tool can keep it. */
 const STORE = 'dafna-b2b-request';
@@ -55,6 +55,12 @@ export const newGoods = (found: ErpFound | null): GoodsLine => ({
   name: found?.name ?? '',
   price: found?.price ?? 0,
   pick: found ? pickOf(found) : null,
+});
+export const newSiteGoods = ({ article, url, image, price, name }: SiteGoods): GoodsLine => ({
+  ...newGoods(null),
+  name,
+  price,
+  site: { article, url, image, price },
 });
 export const pickOf = (f: ErpFound): ErpPickRef => ({
   key: f.key,
@@ -106,6 +112,13 @@ export function useRequest() {
     },
     update(next: B2bLine) {
       setLines((ls) => ls.map((l) => (l.id === next.id ? next : l)));
+    },
+    /** the same change to every line; a line that comes back itself is left as it is */
+    each(change: (l: B2bLine) => B2bLine) {
+      setLines((ls) => {
+        const next = ls.map(change);
+        return next.some((l, i) => l !== ls[i]) ? next : ls;
+      });
     },
     copy(l: B2bLine) {
       const twin = { ...structuredClone(l), id: newId() };

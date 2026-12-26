@@ -1,7 +1,6 @@
 import {
   allMaterials,
   collectionDecors,
-  getMaterial,
   currentTemplate,
   generate,
   type ParamDef,
@@ -10,8 +9,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { optionsOf } from '../state/models';
-import { chipBackground } from '../ui/MaterialSwatch';
 import { liftRangeOf } from '../viewer/liftMotion';
+import { Decors } from './Decors';
 import type { SiteLine } from './request';
 
 const SIZES = [
@@ -118,6 +117,7 @@ export function FurnitureForm({
       {frame && (
         <Decors
           label="Karkas rangi"
+          name="frame"
           options={(frame.options ?? []).map(String)}
           value={String(params.frameColor ?? frame.default)}
           onChange={(id) => setParam('frameColor', id)}
@@ -211,49 +211,6 @@ export function SizeField({
           <em className="b2b-hint">Standart emas: ishlab chiqarish bilan kelishing</em>
         )
       )}
-    </div>
-  );
-}
-
-export function Decors({
-  label,
-  name: part = 'decor',
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  /** which boards these are, for the tests */
-  name?: string;
-  options: string[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  const { t } = useI18n();
-  const name = (id: string) => {
-    const m = getMaterial(allMaterials, id);
-    return m ? t(m.decorName) : id;
-  };
-  return (
-    <div className="mgr-field">
-      <span>{label}</span>
-      <div className="b2b-decors" role="group" aria-label={label}>
-        {options.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === value}
-            aria-label={name(id)}
-            title={name(id)}
-            style={{
-              background: chipBackground(id, getMaterial(allMaterials, id)?.colorHex ?? '#ccc'),
-            }}
-            onClick={() => onChange(id)}
-            data-testid={`b2b-${part}-${id}`}
-          />
-        ))}
-      </div>
-      <strong className="b2b-decor-name">{name(value)}</strong>
     </div>
   );
 }

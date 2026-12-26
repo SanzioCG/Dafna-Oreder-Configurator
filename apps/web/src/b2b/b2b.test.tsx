@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { EMPTY_EXTENSION, applyCatalogExtension } from '@dafna/engine';
+import { EMPTY_EXTENSION, applyCatalogExtension, hardwareV1 } from '@dafna/engine';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   MemoryCostSettingsStore,
@@ -10,8 +10,10 @@ import {
 import { CachedPrices, MemoryPriceStore } from '../../server/prices';
 import { RateLimiter } from '../../server/rateLimit';
 import type { StaffUser } from '../../server/staffAuth';
+import { priceName } from '../manager/PriceAlerts';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { B2bPage } from './B2bPage';
+import type { SiteGoods } from './request';
 
 afterEach(() => {
   cleanup();
@@ -29,6 +31,26 @@ const erp: B2bErp = {
     ),
 };
 
+let chair = 1_040_000;
+const shop: () => Promise<SiteGoods[]> = async () => [
+  {
+    article: '19452',
+    name: 'AIRPORT kutish zonasi skamyasi',
+    nameRu: 'Скамья AIRPORT',
+    price: 900_000,
+    url: 'skamya-airport',
+    image: '',
+  },
+  {
+    article: '04552',
+    name: 'FLEXION xodimlar kreslosi',
+    nameRu: 'Кресло для персонала FLEXION бело-синий',
+    price: chair,
+    url: 'kreslo-flexion',
+    image: '1.webp',
+  },
+];
+
 /** the page against the real handler; `role` is signed in already */
 function open(role: StaffUser['role']) {
   const user = { login: 'x', name: 'Xodim', role };
@@ -36,6 +58,7 @@ function open(role: StaffUser['role']) {
     store: new MemoryCostSettingsStore(),
     prices: new CachedPrices(new MemoryPriceStore(), 0),
     erp,
+    siteGoods: shop,
     auth: async () => user,
     limiter: new RateLimiter(1000, 60_000),
     now: () => new Date(),
@@ -124,7 +147,7 @@ describe('ADR-048 the B2B cost page', () => {
     open('manager');
     fireEvent.click(await screen.findByTestId('b2b-add'));
     fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulot' }));
-    fireEvent.click(screen.getByTestId('b2b-goods-typed'));
+    fireEvent.click(await screen.findByTestId('b2b-goods-typed'));
     fireEvent.change(screen.getByTestId('b2b-goods-name'), { target: { value: 'Kreslo' } });
     fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '600000' } });
     fireEvent.change(screen.getByTestId('b2b-quantity'), { target: { value: '4' } });
@@ -132,6 +155,48 @@ describe('ADR-048 the B2B cost page', () => {
     cleanup();
     open('manager');
     expect((await screen.findByTestId('b2b-line')).textContent).toContain('Kreslo');
+  });
+
+  it('a product of dafna.uz: found by name, at the shop price until another is typed', async () => {
+    chair = 1_040_000;
+    open('manager');
+    fireEvent.click(await screen.findByTestId('b2b-add'));
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulot' }));
+    expect(await screen.findAllByTestId('b2b-site-item')).toHaveLength(2);
+    fireEvent.change(screen.getByTestId('b2b-site-q'), { target: { value: 'kreslo siniy' } });
+    fireEvent.click(screen.getByTestId('b2b-site-item'));
+    await waitFor(() => expect(requestTotal()).toBe(1_040_000), { timeout: 5000 });
+    expect(screen.getByText('sayt')).toBeTruthy();
+    expect(screen.getByTestId('b2b-site-note').textContent).toContain('tannarx emas');
+    // the shop changes its price: the kept request follows
+    cleanup();
+    chair = 1_200_000;
+    open('manager');
+    await waitFor(() => expect(requestTotal()).toBe(1_200_000), { timeout: 5000 });
+    // what Dafna pays, typed by the staff, is no longer the shop's price
+    fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '700000' } });
+    await waitFor(() => expect(requestTotal()).toBe(700_000), { timeout: 5000 });
+    expect(screen.queryByText('sayt')).toBeNull();
+  });
+
+  it('a board is chosen by its name, typed in Latin letters too', async () => {
+    open('manager');
+    await add('b2b-wardrobe');
+    fireEvent.click(screen.getByTestId('b2b-body'));
+    const all = screen.getAllByTestId(/^b2b-body-/).length;
+    fireEvent.change(screen.getByTestId('b2b-decor-q'), { target: { value: 'dub' } });
+    const found = screen.getAllByTestId(/^b2b-body-/);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.length).toBeLessThan(all);
+    const other = found.find((b) => b.getAttribute('aria-pressed') === 'false')!;
+    const name = other.querySelector('span')!.textContent!;
+    fireEvent.click(other);
+    expect(screen.queryByTestId('b2b-decor-q')).toBeNull();
+    expect(screen.getByTestId('b2b-body').textContent).toContain(name);
+  });
+
+  it('no part is shown by its key', () => {
+    for (const { id } of hardwareV1.items) expect(priceName(id)).not.toMatch(/^hw\.|_/);
   });
 
   it('an item is switched off, one is added, and both are saved for everyone', async () => {

@@ -12,6 +12,7 @@ import {
 import { authOfEnv, catalogFromEnv, customerPricesFromEnv } from '../config';
 import { erpFromEnv } from '../erp1c';
 import { RateLimiter } from '../rateLimit';
+import { siteGoodsSource } from '../siteGoods';
 import { parseServiceAccount } from '../sheets';
 
 let deps: B2bDeps | null = null;
@@ -29,6 +30,7 @@ function handle(request: Request): Promise<Response> {
   const erp = erpFromEnv(process.env);
   deps ??= {
     erp: erp && b2bErp(erp),
+    siteGoods: siteGoodsSource(),
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,

@@ -32,7 +32,7 @@
       "maxDuration": 15
     },
     "api/b2b.js": {
-      "maxDuration": 20
+      "maxDuration": 60
     }
   },
   "rewrites": [

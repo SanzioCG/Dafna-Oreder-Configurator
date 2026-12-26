@@ -260,3 +260,22 @@ describe('ADR-048 /api/b2b', () => {
     expect(parseSettings({ off: [], extra: [settings.extra[0], settings.extra[0]] })).toBeNull();
   });
 });
+
+describe('ADR-048 a product of dafna.uz in the request', () => {
+  const site = { article: '19452', url: 'skamya', image: '1.webp', price: 900_000 };
+  const goods = {
+    id: 'a3',
+    quantity: 1,
+    kind: 'goods',
+    name: 'Skamya',
+    price: 900_000,
+    pick: null,
+  };
+
+  it('its reference is checked; a line saved without one still counts', () => {
+    expect(parseLine({ ...goods, site })).toMatchObject({ site });
+    expect(parseLine(goods)).toMatchObject({ site: null });
+    expect(parseLine({ ...goods, site: { ...site, url: '../x' } })).toBeNull();
+    expect(parseLine({ ...goods, site: { ...site, image: 'https://x/1.png' } })).toBeNull();
+  });
+});

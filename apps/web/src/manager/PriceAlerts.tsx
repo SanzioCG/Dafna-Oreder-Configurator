@@ -11,7 +11,7 @@ import {
 } from '@dafna/engine';
 import { translate } from '../i18n/translate';
 import { Button } from '../ui/Button';
-import { EDGE_BAND_KEY, money } from './model';
+import { EDGE_BAND_KEY, HW_KIND, money } from './model';
 import { offeredModels, usedBoards } from './sameBoard';
 
 /** a board's / hardware item's / the edge band's name as the office reads it */
@@ -19,7 +19,11 @@ export function priceName(id: string): string {
   if (id === EDGE_BAND_KEY) return 'Kromka (1 metr)';
   const hw = hardwareV1.items.find((i) => i.id === id);
   if (hw?.kind === 'lift_frame') return translate('uz', 'hw.lift.name');
-  if (hw) return translate('uz', hw.nameKey);
+  if (hw) {
+    const name = translate('uz', hw.nameKey);
+    // most names stand in the catalogue as they are; one the site never words (hw.rail_…): its kind
+    return name.startsWith('hw.') ? (HW_KIND[hw.kind] ?? id) : name;
+  }
   const m = getMaterial(allMaterials, id);
   if (!m) return id;
   const name = `${translate('uz', m.decorName)} ${m.thicknessMm} mm`;
