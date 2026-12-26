@@ -485,40 +485,40 @@ var require_strings = __commonJS({
     exports.escapeRegExp = function(str) {
       return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     };
-    exports.cleanText = function(text) {
-      return text.replace(/\t|\u0085|\u2028|\u2029/g, "    ").replace(/[\b\v]/g, "");
+    exports.cleanText = function(text2) {
+      return text2.replace(/\t|\u0085|\u2028|\u2029/g, "    ").replace(/[\b\v]/g, "");
     };
     exports.escapedNewlineChars = ["\\n", "\\f", "\\r", "\\u000B"];
     exports.newlineChars = ["\n", "\f", "\r", "\v"];
-    exports.isNewlineChar = function(text) {
-      return /^[\n\f\r\u000B]$/.test(text);
+    exports.isNewlineChar = function(text2) {
+      return /^[\n\f\r\u000B]$/.test(text2);
     };
-    exports.lineSplit = function(text) {
-      return text.split(/[\n\f\r\u000B]/);
+    exports.lineSplit = function(text2) {
+      return text2.split(/[\n\f\r\u000B]/);
     };
-    exports.mergeLines = function(text) {
-      return text.replace(/[\n\f\r\u000B]/g, " ");
+    exports.mergeLines = function(text2) {
+      return text2.replace(/[\n\f\r\u000B]/g, " ");
     };
-    exports.charAtIndex = function(text, index) {
-      var cuFirst = text.charCodeAt(index);
+    exports.charAtIndex = function(text2, index) {
+      var cuFirst = text2.charCodeAt(index);
       var cuSecond;
       var nextIndex = index + 1;
       var length = 1;
       if (
         // Check if it's the start of a surrogate pair.
         cuFirst >= 55296 && cuFirst <= 56319 && // high surrogate
-        text.length > nextIndex
+        text2.length > nextIndex
       ) {
-        cuSecond = text.charCodeAt(nextIndex);
+        cuSecond = text2.charCodeAt(nextIndex);
         if (cuSecond >= 56320 && cuSecond <= 57343)
           length = 2;
       }
-      return [text.slice(index, index + length), length];
+      return [text2.slice(index, index + length), length];
     };
-    exports.charSplit = function(text) {
+    exports.charSplit = function(text2) {
       var chars = [];
-      for (var idx = 0, len = text.length; idx < len; ) {
-        var _a = exports.charAtIndex(text, idx), c = _a[0], cLen = _a[1];
+      for (var idx = 0, len = text2.length; idx < len; ) {
+        var _a = exports.charAtIndex(text2, idx), c = _a[0], cLen = _a[1];
         chars.push(c);
         idx += cLen;
       }
@@ -537,9 +537,9 @@ var require_strings = __commonJS({
       var breakRules = escapedRules.join("|");
       return new RegExp("(" + newlineCharUnion + ")|((.*?)(" + breakRules + "))", "gm");
     };
-    exports.breakTextIntoLines = function(text, wordBreaks, maxWidth, computeWidthOfText) {
+    exports.breakTextIntoLines = function(text2, wordBreaks, maxWidth, computeWidthOfText) {
       var regex = buildWordBreakRegex(wordBreaks);
-      var words = exports.cleanText(text).match(regex);
+      var words = exports.cleanText(text2).match(regex);
       var currLine = "";
       var currWidth = 0;
       var lines = [];
@@ -8821,10 +8821,10 @@ var require_PDFHexString = __commonJS({
           return utils_1.pdfDocEncodingDecode(bytes);
         };
         PDFHexString2.prototype.decodeDate = function() {
-          var text = this.decodeText();
-          var date = utils_1.parseDate(text);
+          var text2 = this.decodeText();
+          var date = utils_1.parseDate(text2);
           if (!date)
-            throw new errors_1.InvalidPDFDateStringError(text);
+            throw new errors_1.InvalidPDFDateStringError(text2);
           return date;
         };
         PDFHexString2.prototype.asString = function() {
@@ -8881,16 +8881,16 @@ var require_StandardFontEmbedder = __commonJS({
           this.fontName = this.font.FontName;
           this.customName = customName;
         }
-        StandardFontEmbedder2.prototype.encodeText = function(text) {
-          var glyphs = this.encodeTextAsGlyphs(text);
+        StandardFontEmbedder2.prototype.encodeText = function(text2) {
+          var glyphs = this.encodeTextAsGlyphs(text2);
           var hexCodes = new Array(glyphs.length);
           for (var idx = 0, len = glyphs.length; idx < len; idx++) {
             hexCodes[idx] = utils_1.toHexString(glyphs[idx].code);
           }
           return PDFHexString_1.default.of(hexCodes.join(""));
         };
-        StandardFontEmbedder2.prototype.widthOfTextAtSize = function(text, size) {
-          var glyphs = this.encodeTextAsGlyphs(text);
+        StandardFontEmbedder2.prototype.widthOfTextAtSize = function(text2, size) {
+          var glyphs = this.encodeTextAsGlyphs(text2);
           var totalWidth = 0;
           for (var idx = 0, len = glyphs.length; idx < len; idx++) {
             var left = glyphs[idx].name;
@@ -8937,8 +8937,8 @@ var require_StandardFontEmbedder = __commonJS({
         StandardFontEmbedder2.prototype.widthOfGlyph = function(glyphName) {
           return this.font.getWidthOfGlyph(glyphName) || 250;
         };
-        StandardFontEmbedder2.prototype.encodeTextAsGlyphs = function(text) {
-          var codePoints = Array.from(text);
+        StandardFontEmbedder2.prototype.encodeTextAsGlyphs = function(text2) {
+          var codePoints = Array.from(text2);
           var glyphs = new Array(codePoints.length);
           for (var idx = 0, len = codePoints.length; idx < len; idx++) {
             var codePoint = utils_1.toCodePoint(codePoints[idx]);
@@ -9128,10 +9128,10 @@ var require_PDFString = __commonJS({
           return utils_1.pdfDocEncodingDecode(bytes);
         };
         PDFString2.prototype.decodeDate = function() {
-          var text = this.decodeText();
-          var date = utils_1.parseDate(text);
+          var text2 = this.decodeText();
+          var date = utils_1.parseDate(text2);
           if (!date)
-            throw new errors_1.InvalidPDFDateStringError(text);
+            throw new errors_1.InvalidPDFDateStringError(text2);
           return date;
         };
         PDFString2.prototype.asString = function() {
@@ -9220,16 +9220,16 @@ var require_CustomFontEmbedder = __commonJS({
             });
           });
         };
-        CustomFontEmbedder2.prototype.encodeText = function(text) {
-          var glyphs = this.font.layout(text, this.fontFeatures).glyphs;
+        CustomFontEmbedder2.prototype.encodeText = function(text2) {
+          var glyphs = this.font.layout(text2, this.fontFeatures).glyphs;
           var hexCodes = new Array(glyphs.length);
           for (var idx = 0, len = glyphs.length; idx < len; idx++) {
             hexCodes[idx] = utils_1.toHexStringOfMinLength(glyphs[idx].id, 4);
           }
           return PDFHexString_1.default.of(hexCodes.join(""));
         };
-        CustomFontEmbedder2.prototype.widthOfTextAtSize = function(text, size) {
-          var glyphs = this.font.layout(text, this.fontFeatures).glyphs;
+        CustomFontEmbedder2.prototype.widthOfTextAtSize = function(text2, size) {
+          var glyphs = this.font.layout(text2, this.fontFeatures).glyphs;
           var totalWidth = 0;
           for (var idx = 0, len = glyphs.length; idx < len; idx++) {
             totalWidth += glyphs[idx].advanceWidth * this.scale;
@@ -9451,8 +9451,8 @@ var require_CustomFontSubsetEmbedder = __commonJS({
             });
           });
         };
-        CustomFontSubsetEmbedder2.prototype.encodeText = function(text) {
-          var glyphs = this.font.layout(text, this.fontFeatures).glyphs;
+        CustomFontSubsetEmbedder2.prototype.encodeText = function(text2) {
+          var glyphs = this.font.layout(text2, this.fontFeatures).glyphs;
           var hexCodes = new Array(glyphs.length);
           for (var idx = 0, len = glyphs.length; idx < len; idx++) {
             var glyph = glyphs[idx];
@@ -9905,8 +9905,8 @@ var require_UPNG = __commonJS({
           if (out.tabs[type] == null) out.tabs[type] = {};
           var nz = bin.nextZero(data, offset);
           var keyw = bin.readASCII(data, offset, nz - offset);
-          var text = bin.readASCII(data, nz + 1, offset + len - nz - 1);
-          out.tabs[type][keyw] = text;
+          var text2 = bin.readASCII(data, nz + 1, offset + len - nz - 1);
+          out.tabs[type][keyw] = text2;
         } else if (type == "iTXt") {
           if (out.tabs[type] == null) out.tabs[type] = {};
           var nz = 0, off = offset;
@@ -9921,8 +9921,8 @@ var require_UPNG = __commonJS({
           nz = bin.nextZero(data, off);
           var tkeyw = bin.readUTF8(data, off, nz - off);
           off = nz + 1;
-          var text = bin.readUTF8(data, off, len - (off - offset));
-          out.tabs[type][keyw] = text;
+          var text2 = bin.readUTF8(data, off, len - (off - offset));
+          out.tabs[type][keyw] = text2;
         } else if (type == "PLTE") {
           out.tabs[type] = bin.readBytes(data, offset, len);
         } else if (type == "hIST") {
@@ -16487,8 +16487,8 @@ var require_operators = __commonJS({
     exports.moveText = function(x, y) {
       return core_1.PDFOperator.of(core_1.PDFOperatorNames.MoveText, [objects_1.asPDFNumber(x), objects_1.asPDFNumber(y)]);
     };
-    exports.showText = function(text) {
-      return core_1.PDFOperator.of(core_1.PDFOperatorNames.ShowText, [text]);
+    exports.showText = function(text2) {
+      return core_1.PDFOperator.of(core_1.PDFOperatorNames.ShowText, [text2]);
     };
     exports.beginText = function() {
       return core_1.PDFOperator.of(core_1.PDFOperatorNames.BeginText);
@@ -17773,9 +17773,9 @@ var require_layout = __commonJS({
         remainder: void 0
       };
     };
-    exports.layoutMultilineText = function(text, _a) {
+    exports.layoutMultilineText = function(text2, _a) {
       var alignment = _a.alignment, fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds;
-      var lines = utils_1.lineSplit(utils_1.cleanText(text));
+      var lines = utils_1.lineSplit(utils_1.cleanText(text2));
       if (fontSize === void 0 || fontSize === 0) {
         fontSize = computeFontSize(lines, font, bounds, true);
       }
@@ -17817,9 +17817,9 @@ var require_layout = __commonJS({
         }
       };
     };
-    exports.layoutCombedText = function(text, _a) {
+    exports.layoutCombedText = function(text2, _a) {
       var fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds, cellCount = _a.cellCount;
-      var line = utils_1.mergeLines(utils_1.cleanText(text));
+      var line = utils_1.mergeLines(utils_1.cleanText(text2));
       if (line.length > cellCount) {
         throw new errors_1.CombedTextLayoutError(line.length, cellCount);
       }
@@ -17865,9 +17865,9 @@ var require_layout = __commonJS({
         }
       };
     };
-    exports.layoutSinglelineText = function(text, _a) {
+    exports.layoutSinglelineText = function(text2, _a) {
       var alignment = _a.alignment, fontSize = _a.fontSize, font = _a.font, bounds = _a.bounds;
-      var line = utils_1.mergeLines(utils_1.cleanText(text));
+      var line = utils_1.mergeLines(utils_1.cleanText(text2));
       if (fontSize === void 0 || fontSize === 0) {
         fontSize = computeFontSize([line], font, bounds);
       }
@@ -18093,7 +18093,7 @@ var require_appearances = __commonJS({
       var rectangle = widget.getRectangle();
       var ap = widget.getAppearanceCharacteristics();
       var bs = widget.getBorderStyle();
-      var text = (_a = textField.getText()) !== null && _a !== void 0 ? _a : "";
+      var text2 = (_a = textField.getText()) !== null && _a !== void 0 ? _a : "";
       var borderWidth = (_b = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b !== void 0 ? _b : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _e = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _e.width, height = _e.height;
@@ -18111,7 +18111,7 @@ var require_appearances = __commonJS({
         height: height - (borderWidth + padding) * 2
       };
       if (textField.isMultiline()) {
-        var layout = layout_1.layoutMultilineText(text, {
+        var layout = layout_1.layoutMultilineText(text2, {
           alignment: textField.getAlignment(),
           fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
           font,
@@ -18120,7 +18120,7 @@ var require_appearances = __commonJS({
         textLines = layout.lines;
         fontSize = layout.fontSize;
       } else if (textField.isCombed()) {
-        var layout = layout_1.layoutCombedText(text, {
+        var layout = layout_1.layoutCombedText(text2, {
           fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
           font,
           bounds,
@@ -18129,7 +18129,7 @@ var require_appearances = __commonJS({
         textLines = layout.cells;
         fontSize = layout.fontSize;
       } else {
-        var layout = layout_1.layoutSinglelineText(text, {
+        var layout = layout_1.layoutSinglelineText(text2, {
           alignment: textField.getAlignment(),
           fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
           font,
@@ -18169,7 +18169,7 @@ var require_appearances = __commonJS({
       var rectangle = widget.getRectangle();
       var ap = widget.getAppearanceCharacteristics();
       var bs = widget.getBorderStyle();
-      var text = (_a = dropdown.getSelected()[0]) !== null && _a !== void 0 ? _a : "";
+      var text2 = (_a = dropdown.getSelected()[0]) !== null && _a !== void 0 ? _a : "";
       var borderWidth = (_b = bs === null || bs === void 0 ? void 0 : bs.getWidth()) !== null && _b !== void 0 ? _b : 0;
       var rotation = rotations_1.reduceRotation(ap === null || ap === void 0 ? void 0 : ap.getRotation());
       var _d = rotations_1.adjustDimsForRotation(rectangle, rotation), width = _d.width, height = _d.height;
@@ -18184,7 +18184,7 @@ var require_appearances = __commonJS({
         width: width - (borderWidth + padding) * 2,
         height: height - (borderWidth + padding) * 2
       };
-      var _e = layout_1.layoutSinglelineText(text, {
+      var _e = layout_1.layoutSinglelineText(text2, {
         alignment: alignment_1.TextAlignment.Left,
         fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
         font,
@@ -18232,11 +18232,11 @@ var require_appearances = __commonJS({
       var selected = optionList.getSelected();
       if (optionList.isSorted())
         options.sort();
-      var text = "";
+      var text2 = "";
       for (var idx = 0, len = options.length; idx < len; idx++) {
-        text += options[idx];
+        text2 += options[idx];
         if (idx < len - 1)
-          text += "\n";
+          text2 += "\n";
       }
       var padding = 1;
       var bounds = {
@@ -18245,7 +18245,7 @@ var require_appearances = __commonJS({
         width: width - (borderWidth + padding) * 2,
         height: height - (borderWidth + padding) * 2
       };
-      var _d = layout_1.layoutMultilineText(text, {
+      var _d = layout_1.layoutMultilineText(text2, {
         alignment: alignment_1.TextAlignment.Left,
         fontSize: widgetFontSize !== null && widgetFontSize !== void 0 ? widgetFontSize : fieldFontSize,
         font,
@@ -18370,15 +18370,15 @@ var require_PDFFont = __commonJS({
           this.name = embedder.fontName;
           this.embedder = embedder;
         }
-        PDFFont2.prototype.encodeText = function(text) {
-          utils_1.assertIs(text, "text", ["string"]);
+        PDFFont2.prototype.encodeText = function(text2) {
+          utils_1.assertIs(text2, "text", ["string"]);
           this.modified = true;
-          return this.embedder.encodeText(text);
+          return this.embedder.encodeText(text2);
         };
-        PDFFont2.prototype.widthOfTextAtSize = function(text, size) {
-          utils_1.assertIs(text, "text", ["string"]);
+        PDFFont2.prototype.widthOfTextAtSize = function(text2, size) {
+          utils_1.assertIs(text2, "text", ["string"]);
           utils_1.assertIs(size, "size", ["number"]);
-          return this.embedder.widthOfTextAtSize(text, size);
+          return this.embedder.widthOfTextAtSize(text2, size);
         };
         PDFFont2.prototype.heightAtSize = function(size, options) {
           var _a;
@@ -19523,16 +19523,16 @@ var require_PDFTextField = __commonJS({
           }
           return value === null || value === void 0 ? void 0 : value.decodeText();
         };
-        PDFTextField2.prototype.setText = function(text) {
-          utils_1.assertOrUndefined(text, "text", ["string"]);
+        PDFTextField2.prototype.setText = function(text2) {
+          utils_1.assertOrUndefined(text2, "text", ["string"]);
           var maxLength = this.getMaxLength();
-          if (maxLength !== void 0 && text && text.length > maxLength) {
-            throw new errors_1.ExceededMaxLengthError(text.length, maxLength, this.getName());
+          if (maxLength !== void 0 && text2 && text2.length > maxLength) {
+            throw new errors_1.ExceededMaxLengthError(text2.length, maxLength, this.getName());
           }
           this.markAsDirty();
           this.disableRichFormatting();
-          if (text) {
-            this.acroField.setValue(core_1.PDFHexString.fromText(text));
+          if (text2) {
+            this.acroField.setValue(core_1.PDFHexString.fromText(text2));
           } else {
             this.acroField.removeValue();
           }
@@ -19555,9 +19555,9 @@ var require_PDFTextField = __commonJS({
           if (maxLength === void 0) {
             this.acroField.removeMaxLength();
           } else {
-            var text = this.getText();
-            if (text && text.length > maxLength) {
-              throw new errors_1.InvalidMaxLengthError(text.length, maxLength, this.getName());
+            var text2 = this.getText();
+            if (text2 && text2.length > maxLength) {
+              throw new errors_1.InvalidMaxLengthError(text2.length, maxLength, this.getName());
             }
             this.acroField.setMaxLength(maxLength);
           }
@@ -19925,10 +19925,10 @@ var require_PDFForm = __commonJS({
           utils_1.assertIs(name, "name", ["string"]);
           var nameParts = splitFieldName(name);
           var parent = this.findOrCreateNonTerminals(nameParts.nonTerminal);
-          var text = core_1.PDFAcroText.create(this.doc.context);
-          text.setPartialName(nameParts.terminal);
-          addFieldToParent(parent, [text, text.ref], nameParts.terminal);
-          return PDFTextField_1.default.of(text, text.ref, this.doc);
+          var text2 = core_1.PDFAcroText.create(this.doc.context);
+          text2.setPartialName(nameParts.terminal);
+          addFieldToParent(parent, [text2, text2.ref], nameParts.terminal);
+          return PDFTextField_1.default.of(text2, text2.ref, this.doc);
         };
         PDFForm2.prototype.flatten = function(options) {
           if (options === void 0) {
@@ -21372,12 +21372,12 @@ var require_PDFPage = __commonJS({
           var contentStream = this.getContentStream();
           contentStream.push.apply(contentStream, operator);
         };
-        PDFPage2.prototype.drawText = function(text, options) {
+        PDFPage2.prototype.drawText = function(text2, options) {
           var _a, _b, _c, _d, _e, _f, _g;
           if (options === void 0) {
             options = {};
           }
-          utils_1.assertIs(text, "text", ["string"]);
+          utils_1.assertIs(text2, "text", ["string"]);
           utils_1.assertOrUndefined(options.color, "options.color", [[Object, "Color"]]);
           utils_1.assertRangeOrUndefined(options.opacity, "opacity.opacity", 0, 1);
           utils_1.assertOrUndefined(options.font, "options.font", [[PDFFont_1.default, "PDFFont"]]);
@@ -21397,7 +21397,7 @@ var require_PDFPage = __commonJS({
           var textWidth = function(t2) {
             return newFont.widthOfTextAtSize(t2, fontSize);
           };
-          var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text)) : utils_1.breakTextIntoLines(text, wordBreaks, options.maxWidth, textWidth);
+          var lines = options.maxWidth === void 0 ? utils_1.lineSplit(utils_1.cleanText(text2)) : utils_1.breakTextIntoLines(text2, wordBreaks, options.maxWidth, textWidth);
           var encodedLines = new Array(lines.length);
           for (var idx = 0, len = lines.length; idx < len; idx++) {
             encodedLines[idx] = newFont.encodeText(lines[idx]);
@@ -21833,9 +21833,9 @@ var require_PDFButton = __commonJS({
           this.acroField.setFontSize(fontSize);
           this.markAsDirty();
         };
-        PDFButton2.prototype.addToPage = function(text, page, options) {
+        PDFButton2.prototype.addToPage = function(text2, page, options) {
           var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l;
-          utils_1.assertOrUndefined(text, "text", ["string"]);
+          utils_1.assertOrUndefined(text2, "text", ["string"]);
           utils_1.assertOrUndefined(page, "page", [[PDFPage_1.default, "PDFPage"]]);
           PDFField_1.assertFieldAppearanceOptions(options);
           var widget = this.createWidget({
@@ -21848,7 +21848,7 @@ var require_PDFButton = __commonJS({
             borderColor: options === null || options === void 0 ? void 0 : options.borderColor,
             borderWidth: (_j = options === null || options === void 0 ? void 0 : options.borderWidth) !== null && _j !== void 0 ? _j : 0,
             rotate: (_k = options === null || options === void 0 ? void 0 : options.rotate) !== null && _k !== void 0 ? _k : rotations_1.degrees(0),
-            caption: text,
+            caption: text2,
             hidden: options === null || options === void 0 ? void 0 : options.hidden,
             page: page.ref
           });
@@ -24465,7 +24465,7 @@ var require_fontkit_umd = __commonJS({
         var time = [pad(d.getHours()), pad(d.getMinutes()), pad(d.getSeconds())].join(":");
         return [d.getDate(), months[d.getMonth()], time].join(" ");
       }
-      function log() {
+      function log2() {
         console.log("%s - %s", timestamp(), format.apply(null, arguments));
       }
       function _extend(origin, add) {
@@ -24483,7 +24483,7 @@ var require_fontkit_umd = __commonJS({
       var require$$3 = {
         inherits: inherits$1,
         _extend,
-        log,
+        log: log2,
         isBuffer,
         isPrimitive,
         isFunction,
@@ -46897,11 +46897,11 @@ var require_fontkit_umd = __commonJS({
       var data = JSON.parse(String.fromCharCode.apply(String, pako_1.inflate(base64Arraybuffer_2(base64DeflatedData))));
       var trieData = pako_1.inflate(base64Arraybuffer_2(base64DeflatedTrie));
       var trie = new unicodeTrie(trieData);
-      var log2 = Math.log2 || function(n3) {
+      var log22 = Math.log2 || function(n3) {
         return Math.log(n3) / Math.LN2;
       };
       var bits = function bits2(n3) {
-        return log2(n3) + 1 | 0;
+        return log22(n3) + 1 | 0;
       };
       var CATEGORY_BITS = bits(data.categories.length - 1);
       var COMBINING_BITS = bits(data.combiningClasses.length - 1);
@@ -127454,7 +127454,7 @@ function costPieces(pieces, list, materials, settings = NO_COST_SETTINGS) {
   });
   return { items, boards: boardSheets };
 }
-function costGoods(name, price, fromErp2) {
+function costGoods(name, price, from) {
   return {
     lines: [
       {
@@ -127466,7 +127466,7 @@ function costGoods(name, price, fromErp2) {
         unit: "pcs",
         unitPrice: price,
         cost: price,
-        source: price <= 0 ? "none" : fromErp2 ? "erp" : "entered",
+        source: price <= 0 ? "none" : from,
         on: true
       }
     ],
@@ -127609,6 +127609,7 @@ function sheetFromName(name) {
 }
 
 // src/b2b/request.ts
+var MAX_GOODS_PRICE = 1e9;
 var ERP_WHAT = ["board", "edge", "hardware", "goods"];
 var WOOD = /дуб|орех|ясен|вяз|бук|сосн|клен|клён|венге|вишн|груш|ольх|лиственниц|каштан|акаци|тик|древес|oak|walnut|wood/i;
 function boardFromName(name) {
@@ -129524,18 +129525,18 @@ function settingsToRows(s, updatedAt) {
   ];
 }
 function rowsToSettings(rows) {
-  const text = (x) => String(x ?? "").trim();
+  const text2 = (x) => String(x ?? "").trim();
   const off = [];
   const extra = [];
   for (const [kind, id, name, price, basis, products] of rows.slice(1)) {
-    if (kind === "ochirilgan") off.push(text(id));
+    if (kind === "ochirilgan") off.push(text2(id));
     if (kind === "band")
       extra.push({
-        id: text(id),
-        name: text(name),
-        price: Number(text(price).replace(/\s/g, "")),
-        basis: text(basis),
-        products: text(products).split(",").filter(Boolean)
+        id: text2(id),
+        name: text2(name),
+        price: Number(text2(price).replace(/\s/g, "")),
+        basis: text2(basis),
+        products: text2(products).split(",").filter(Boolean)
       });
   }
   return {
@@ -129619,6 +129620,7 @@ var fail = (status, code) => json(status, { error: { code } });
 async function handleB2b(req, deps2) {
   if (!["GET", "PUT", "POST"].includes(req.method)) return fail(405, "method_not_allowed");
   if (!deps2.limiter.take(clientIp(req))) return fail(429, "rate_limited");
+  if (asksSiteGoods(req)) return siteList(deps2);
   try {
     const user = await deps2.auth(req);
     if (!user) return fail(401, "unauthorized");
@@ -129626,9 +129628,9 @@ async function handleB2b(req, deps2) {
     if (req.method === "GET") return json(200, await state(deps2));
     let body;
     try {
-      const text = await req.text();
-      if (text.length > MAX_BODY) return fail(413, "too_large");
-      const parsed = JSON.parse(text);
+      const text2 = await req.text();
+      if (text2.length > MAX_BODY) return fail(413, "too_large");
+      const parsed = JSON.parse(text2);
       if (typeof parsed !== "object" || parsed === null) return fail(400, "invalid_request");
       body = parsed;
     } catch {
@@ -129639,6 +129641,19 @@ async function handleB2b(req, deps2) {
   } catch (e) {
     deps2.log?.("b2b_failed", { message: e instanceof Error ? e.message : String(e) });
     return fail(503, "b2b_failed");
+  }
+}
+var SITE_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=604800";
+var asksSiteGoods = (req) => req.method === "GET" && new URL(req.url).searchParams.get("list") === "site";
+async function siteList(deps2) {
+  if (!deps2.siteGoods) return fail(503, "site_unavailable");
+  try {
+    const res = json(200, { goods: await deps2.siteGoods() });
+    res.headers.set("cache-control", SITE_CACHE);
+    return res;
+  } catch (e) {
+    deps2.log?.("b2b_site_failed", { message: e instanceof Error ? e.message : String(e) });
+    return fail(502, "site_unavailable");
   }
 }
 async function state(deps2) {
@@ -129736,6 +129751,8 @@ function parseLine(raw) {
     const { name, price } = raw;
     const pick = raw.pick === null ? null : parsePick(raw.pick);
     if (raw.pick !== null && !pick) return null;
+    const site = raw.site == null ? null : parseSite(raw.site);
+    if (raw.site != null && !site) return null;
     if (typeof name !== "string" || !isPrice(price)) return null;
     return {
       id,
@@ -129743,7 +129760,8 @@ function parseLine(raw) {
       kind: "goods",
       name: name.slice(0, 200),
       price: Math.round(price),
-      pick
+      pick,
+      site
     };
   }
   const changes = parseChanges(raw);
@@ -129758,7 +129776,15 @@ function parseLine(raw) {
   const params = raw.params;
   return { id, quantity, kind: "site", templateId, templateVersion, params, ...changes };
 }
-var isPrice = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1e9;
+function parseSite(raw) {
+  if (!isRecord(raw)) return null;
+  const { article, url, image, price } = raw;
+  if (typeof article !== "string" || article.length > 40 || !isPrice(price)) return null;
+  if (typeof url !== "string" || !/^[\w.-]{1,300}$/.test(url)) return null;
+  if (typeof image !== "string" || !/^[\w.-]{0,200}$/.test(image)) return null;
+  return { article, url, image, price };
+}
+var isPrice = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= MAX_GOODS_PRICE;
 async function report(body, deps2) {
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, "invalid_request");
@@ -129824,7 +129850,11 @@ async function costRequest(lines, settings, list, pricesAt, deps2) {
   const out = lines.map((l) => {
     if (l.kind === "goods") {
       const price = l.pick ? priced(l.pick).price : l.price;
-      const goods = costGoods(l.name, price, l.pick !== null);
+      const goods = costGoods(
+        l.name,
+        price,
+        l.pick ? "erp" : l.site?.price === price ? "site" : "entered"
+      );
       return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
     }
     const i = furniture.indexOf(l);
@@ -129956,9 +129986,105 @@ function authFromEnv(env) {
 }
 var authOfEnv = (env) => (req) => workingUser(req, authFromEnv(env));
 
+// server/siteGoods.ts
+var SITE = "https://dafna.uz";
+var SECTIONS = ["office", "home", "horeca", "aiko-tovar", "special", "house", "nowystyl", "new"];
+var PAGE = 200;
+var AT_ONCE = 5;
+var FEWEST = 100;
+var text = (x) => typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "";
+function toGoods(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const r = raw;
+  const price = Math.round(Number(r.price));
+  const url = text(r.url);
+  const image = text(r.image);
+  const nameRu = text(r.name_ru);
+  const name = text(r.name_uz) || nameRu;
+  if (!name || !/^[\w.-]+$/.test(url) || !(price > 0 && price <= MAX_GOODS_PRICE)) return null;
+  return {
+    article: text(r.article).slice(0, 40),
+    name: name.slice(0, 200),
+    nameRu: nameRu.slice(0, 200),
+    price,
+    url,
+    image: /^[\w.-]+$/.test(image) ? image : ""
+  };
+}
+function parseCategory(html) {
+  const data = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  if (!data) return null;
+  const props = JSON.parse(data).props?.pageProps;
+  if (!Array.isArray(props?.initialProducts) || !props.initialPaginationData) return null;
+  return {
+    goods: props.initialProducts.map(toGoods).filter((g) => g !== null),
+    pages: Math.min(20, Number(props.initialPaginationData.pageCount) || 1)
+  };
+}
+async function readPage(section, page, fetchImpl) {
+  let why = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetchImpl(
+        `${SITE}/uz/catalog/${section}?pageSize=${PAGE}${page > 1 ? `&page=${page}` : ""}`,
+        { headers: { accept: "text/html" }, signal: AbortSignal.timeout(15e3) }
+      );
+      if (res.status === 404) return { goods: [], pages: 1 };
+      const found = res.ok ? parseCategory(await res.text()) : null;
+      if (found) return found;
+      why = `status ${res.status}`;
+    } catch (e) {
+      why = e instanceof Error ? e.message : String(e);
+    }
+  }
+  throw new Error(`site_goods ${section} ${page}: ${why}`);
+}
+async function inTurn(xs, run) {
+  const out = [];
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(AT_ONCE, xs.length) }, async () => {
+      while (next < xs.length) {
+        const i = next++;
+        out[i] = await run(xs[i]);
+      }
+    })
+  );
+  return out;
+}
+async function readSiteGoods(fetchImpl = fetch) {
+  const first = await inTurn(SECTIONS, (s) => readPage(s, 1, fetchImpl));
+  const rest = SECTIONS.flatMap(
+    (s, i) => Array.from({ length: first[i].pages - 1 }, (_, k) => [s, k + 2])
+  );
+  const more = await inTurn(rest, ([s, page]) => readPage(s, page, fetchImpl));
+  const all = /* @__PURE__ */ new Map();
+  for (const { goods } of [...first, ...more]) for (const g of goods) all.set(g.url, g);
+  if (all.size < FEWEST) throw new Error(`site_goods: only ${all.size} products`);
+  return [...all.values()];
+}
+var KEEP_MS = 30 * 6e4;
+function siteGoodsSource(fetchImpl = fetch, now = Date.now) {
+  let kept = null;
+  let running = null;
+  return async () => {
+    if (kept && now() - kept.at < KEEP_MS) return kept.goods;
+    running ??= readSiteGoods(fetchImpl).then((goods) => {
+      kept = { at: now(), goods };
+      return goods;
+    }).finally(() => {
+      running = null;
+    });
+    return running;
+  };
+}
+
 // server/entries/b2b.ts
+var siteGoods = siteGoodsSource();
+var log = (event, detail) => console.error(JSON.stringify({ event, ...detail }));
 var deps = null;
 function handle(request) {
+  if (!deps && asksSiteGoods(request)) return siteList({ siteGoods, log });
   const account = parseServiceAccount(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account || !process.env.GOOGLE_SHEET_ID) {
     return Promise.resolve(
@@ -129971,13 +130097,14 @@ function handle(request) {
   const erp = erpFromEnv(process.env);
   deps ??= {
     erp: erp && b2bErp(erp),
+    siteGoods,
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
     auth: authOfEnv(process.env),
     limiter: new RateLimiter(B2B_LIMIT.limit, B2B_LIMIT.windowMs),
     now: () => /* @__PURE__ */ new Date(),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
+    log
   };
   return handleB2b(request, deps);
 }

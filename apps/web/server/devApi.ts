@@ -22,6 +22,7 @@ import {
 import { handleSubmit, type SubmitDeps } from './submit';
 import { handleOrders } from './orders';
 import { MemoryStatsStore, handleStats } from './stats';
+import { siteGoodsSource } from './siteGoods';
 import { b2bErp, MemoryCostSettingsStore, handleB2b } from './b2bCost';
 
 /**
@@ -250,11 +251,13 @@ export function createDevB2bHandler() {
   const store = new MemoryCostSettingsStore();
   const erp = erpFromEnv(process.env);
   const lookup = erp && b2bErp(erp);
+  const siteGoods = siteGoodsSource();
   return adapt(
     (r) =>
       handleB2b(r, {
         store,
         erp: lookup,
+        siteGoods,
         prices: devPrices.prices,
         catalog: devCatalog.catalog,
         auth: devAuthOf,

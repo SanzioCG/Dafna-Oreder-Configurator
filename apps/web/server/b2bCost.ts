@@ -22,6 +22,7 @@ import {
 import { MAX_B2B_ADDED, MAX_B2B_LINES, MAX_B2B_QUANTITY } from '../src/b2b/limits';
 import {
   ERP_WHAT,
+  MAX_GOODS_PRICE,
   boardFromName,
   type B2bLine,
   type Changes,
@@ -31,6 +32,8 @@ import {
   type LineCost,
   type OwnLine,
   type RequestCost,
+  type SiteGoods,
+  type SiteGoodsRef,
 } from '../src/b2b/request';
 import { boardType } from '../src/manager/boardType';
 import { inSom, sheetPrice } from '../src/manager/erpApply';
@@ -52,6 +55,8 @@ import { seesMoney } from './staffAuth';
  *                  (the page's settings travel with the question: no Google Sheets read per change,
  *                  and a switch shows its effect before it is saved)
  *   POST /api/b2b  {action: 'search', q, what} -> {items: ErpFound[]} (any item of 1C)
+ *   GET  /api/b2b?list=site -> {goods: SiteGoods[]}: what dafna.uz sells. The shop shows it to
+ *                  everyone, so this one answer needs no sign-in and Vercel's CDN keeps it
  *   GET  /api/b2b  -> {settings, version, services}
  *   PUT  /api/b2b  {settings, version} -> the same; 409 when a colleague saved meanwhile
  *
@@ -196,6 +201,8 @@ export interface B2bDeps {
   catalog?: CachedCatalog;
   /** null = 1C is not configured */
   erp?: B2bErp | null;
+  /** the goods of dafna.uz */
+  siteGoods?: () => Promise<SiteGoods[]>;
   auth: AuthOf;
   limiter: RateLimiter;
   now: () => Date;
@@ -216,6 +223,7 @@ const fail = (status: number, code: string) => json(status, { error: { code } })
 export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> {
   if (!['GET', 'PUT', 'POST'].includes(req.method)) return fail(405, 'method_not_allowed');
   if (!deps.limiter.take(clientIp(req))) return fail(429, 'rate_limited');
+  if (asksSiteGoods(req)) return siteList(deps);
   try {
     const user = await deps.auth(req);
     if (!user) return fail(401, 'unauthorized');
@@ -237,6 +245,24 @@ export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> 
   } catch (e) {
     deps.log?.('b2b_failed', { message: e instanceof Error ? e.message : String(e) });
     return fail(503, 'b2b_failed');
+  }
+}
+
+/** kept by the CDN for half an hour; an older list is shown while a new one is read */
+const SITE_CACHE = 'public, max-age=0, s-maxage=1800, stale-while-revalidate=604800';
+
+export const asksSiteGoods = (req: Request) =>
+  req.method === 'GET' && new URL(req.url).searchParams.get('list') === 'site';
+
+export async function siteList(deps: Pick<B2bDeps, 'siteGoods' | 'log'>): Promise<Response> {
+  if (!deps.siteGoods) return fail(503, 'site_unavailable');
+  try {
+    const res = json(200, { goods: await deps.siteGoods() });
+    res.headers.set('cache-control', SITE_CACHE);
+    return res;
+  } catch (e) {
+    deps.log?.('b2b_site_failed', { message: e instanceof Error ? e.message : String(e) });
+    return fail(502, 'site_unavailable');
   }
 }
 
@@ -348,6 +374,9 @@ export function parseLine(raw: unknown): B2bLine | null {
     const { name, price } = raw;
     const pick = raw.pick === null ? null : parsePick(raw.pick);
     if (raw.pick !== null && !pick) return null;
+    // a request saved before 2026-12-26 has none
+    const site = raw.site == null ? null : parseSite(raw.site);
+    if (raw.site != null && !site) return null;
     if (typeof name !== 'string' || !isPrice(price)) return null;
     return {
       id,
@@ -356,6 +385,7 @@ export function parseLine(raw: unknown): B2bLine | null {
       name: name.slice(0, 200),
       price: Math.round(price),
       pick,
+      site,
     };
   }
   const changes = parseChanges(raw);
@@ -370,8 +400,16 @@ export function parseLine(raw: unknown): B2bLine | null {
   const params = raw.params as Params;
   return { id, quantity, kind: 'site', templateId, templateVersion, params, ...changes };
 }
+function parseSite(raw: unknown): SiteGoodsRef | null {
+  if (!isRecord(raw)) return null;
+  const { article, url, image, price } = raw;
+  if (typeof article !== 'string' || article.length > 40 || !isPrice(price)) return null;
+  if (typeof url !== 'string' || !/^[\w.-]{1,300}$/.test(url)) return null;
+  if (typeof image !== 'string' || !/^[\w.-]{0,200}$/.test(image)) return null;
+  return { article, url, image, price };
+}
 const isPrice = (x: unknown): x is number =>
-  typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 1e9;
+  typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= MAX_GOODS_PRICE;
 
 async function report(body: Record<string, unknown>, deps: B2bDeps): Promise<Response> {
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
@@ -453,7 +491,11 @@ async function costRequest(
   const out = lines.map((l): LineCost => {
     if (l.kind === 'goods') {
       const price = l.pick ? priced(l.pick).price : l.price;
-      const goods = costGoods(l.name, price, l.pick !== null);
+      const goods = costGoods(
+        l.name,
+        price,
+        l.pick ? 'erp' : l.site?.price === price ? 'site' : 'entered',
+      );
       return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
     }
     const i = furniture.indexOf(l);

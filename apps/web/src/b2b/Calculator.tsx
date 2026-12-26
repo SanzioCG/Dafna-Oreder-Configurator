@@ -1,6 +1,6 @@
 import { allMaterials, currentTemplate, getMaterial, type CostSettings } from '@dafna/engine';
 import { ExternalLink, LogOut } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
 import type { StaffUser } from '../auth/staffSession';
@@ -11,14 +11,16 @@ import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
 import { CostItems } from './CostItems';
 import { CostPanel, NumberField, type Wanted } from './CostPanel';
-import { AddDialog, Dialog } from './Dialogs';
+import { Dialog } from './Dialog';
+import { AddDialog } from './Dialogs';
 import { ErpSearch } from './ErpSearch';
 import { FurnitureForm } from './FurnitureForm';
 import { OwnForm } from './OwnForm';
 import { RequestStrip } from './RequestStrip';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
-import type { B2bLine, ErpFound, GoodsLine } from './request';
+import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
 import { pickOf, useLineView, useRequest } from './requestState';
+import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
  * Top: the customer's request, line by line. Under it the chosen line - left: how it is built,
@@ -41,6 +43,15 @@ export function Calculator({
   const { lines, line } = request;
   const view = useLineView(line);
   const [adding, setAdding] = useState(false);
+  const siteGoods = useSiteGoods(fetchImpl);
+  const { each } = request;
+  const { goods } = siteGoods;
+  useEffect(() => {
+    // a request kept for days: the shop's prices may have changed
+    if (goods) each((l) => atSitePrice(l, goods));
+    // `each` only sets state; it is new on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goods]);
   const [wanted, setWanted] = useState<Wanted | null>(null);
   const [saved, setSaved] = useState(initial);
   /** the settings being edited (null = the cost is shown); they count at once, before saving */
@@ -163,6 +174,13 @@ export function Calculator({
                     }}
                   />
                 </ErrorBoundary>
+              ) : line.kind === 'goods' && line.site?.image ? (
+                <img
+                  className="b2b-photo"
+                  src={sitePicture(line.site.image, 828)}
+                  alt={line.name}
+                  draggable={false}
+                />
               ) : (
                 <p className="b2b-no3d">
                   {line.kind === 'goods'
@@ -208,6 +226,7 @@ export function Calculator({
         )}
         {adding && (
           <AddDialog
+            siteGoods={siteGoods}
             onAdd={(l) => {
               request.add(l);
               setAdding(false);
@@ -250,15 +269,33 @@ function GoodsForm({ line, onChange }: { line: GoodsLine; onChange: (l: GoodsLin
         </p>
       ) : (
         <label className="mgr-field">
-          <span>Olish narxi, so&apos;m</span>
+          <span>{line.site ? 'Narxi' : 'Olish narxi'}, so&apos;m</span>
           <NumberField
             value={line.price}
             min={0}
-            max={1e9}
+            max={MAX_GOODS_PRICE}
             onChange={(price) => onChange({ ...line, price: Math.round(price) })}
             testId="b2b-goods-price"
           />
         </label>
+      )}
+      {line.site && (
+        <>
+          <p className="mgr-sub" data-testid="b2b-site-note">
+            {line.price === line.site.price
+              ? 'Bu saytdagi sotuv narxi, tannarx emas. Olish narxini bilsangiz, shu yerga yozing.'
+              : `Saytda ${money(line.site.price)} so'mga sotiladi.`}
+          </p>
+          <a
+            className="b2b-head-link"
+            href={siteUrl(line.site.url)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ExternalLink className="mgr-icon" aria-hidden />
+            Saytda ochish, kodi {line.site.article}
+          </a>
+        </>
       )}
     </>
   );

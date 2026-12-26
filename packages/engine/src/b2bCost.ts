@@ -205,7 +205,11 @@ export function costPieces(
 }
 
 /** A bought-in thing (a chair, a sofa): what it is bought for, nothing else. */
-export function costGoods(name: string, price: number, fromErp: boolean): PieceCost {
+export function costGoods(
+  name: string,
+  price: number,
+  from: 'erp' | 'site' | 'entered',
+): PieceCost {
   return {
     lines: [
       {
@@ -217,7 +221,7 @@ export function costGoods(name: string, price: number, fromErp: boolean): PieceC
         unit: 'pcs',
         unitPrice: price,
         cost: price,
-        source: price <= 0 ? 'none' : fromErp ? 'erp' : 'entered',
+        source: price <= 0 ? 'none' : from,
         on: true,
       },
     ],

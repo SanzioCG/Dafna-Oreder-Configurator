@@ -202,8 +202,8 @@ describe('ADR-048 the cost of a request', () => {
   });
 
   it('a bought-in thing costs what it is bought for', () => {
-    expect(costGoods('Kreslo', 1_500_000, false)).toMatchObject({ total: 1_500_000, unpriced: 0 });
-    expect(costGoods('Divan', 0, true).unpriced).toBe(1);
+    expect(costGoods('Kreslo', 1_500_000, 'site')).toMatchObject({ total: 1_500_000, unpriced: 0 });
+    expect(costGoods('Divan', 0, 'erp').unpriced).toBe(1);
   });
 
   it('a large request is counted quickly, close to its full raskroy', () => {

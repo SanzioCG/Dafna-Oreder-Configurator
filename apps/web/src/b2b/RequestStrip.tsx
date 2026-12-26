@@ -8,6 +8,7 @@ import { MAX_B2B_LINES } from './limits';
 import { PieceDrawing } from './PieceDrawing';
 import type { B2bLine } from './request';
 import { lineTitle, useLineView } from './requestState';
+import { sitePicture } from './siteGoods';
 
 /** The request: every line with its quantity and cost, and what the whole of it costs. */
 export function RequestStrip({
@@ -31,6 +32,7 @@ export function RequestStrip({
     el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [selected]);
   const share = r && r.total > 0 ? Math.round((r.demo / r.total) * 100) : 0;
+  const shop = r?.lines.filter((l) => l.cost.lines.some((x) => x.source === 'site')).length ?? 0;
   const unpriced = r?.lines.filter((l) => l.cost.unpriced > 0).length ?? 0;
   return (
     <section className="b2b-strip" aria-label="So'rov">
@@ -71,10 +73,11 @@ export function RequestStrip({
         <div className="b2b-sum" data-stale={cost.stale || undefined} aria-live="polite">
           <span>So&apos;rov tannarxi</span>
           <strong data-testid="b2b-request-total">{r ? `${money(r.total)} so'm` : '—'}</strong>
-          {r && (share > 0 || unpriced > 0) && (
+          {r && (share > 0 || unpriced > 0 || shop > 0) && (
             <small>
               {[
                 share > 0 ? `${share}% sinov narxida` : null,
+                shop > 0 ? `${shop} qator saytdagi sotuv narxida` : null,
                 unpriced > 0 ? `${unpriced} qatorda narxi yo'q band bor` : null,
               ]
                 .filter(Boolean)
@@ -91,5 +94,7 @@ function Thumb({ line }: { line: B2bLine }) {
   const view = useLineView(line.kind === 'own' ? line : null);
   if (line.kind === 'site')
     return <img src={MODEL_PICTURES[line.templateId]} alt="" draggable={false} />;
+  if (line.kind === 'goods' && line.site?.image)
+    return <img src={sitePicture(line.site.image, 256)} alt="" draggable={false} />;
   return view ? <PieceDrawing result={view.result} /> : null;
 }
