@@ -1,0 +1,499 @@
+{
+  "templateId": "cyber-office-small",
+  "templateVersion": "5.0.0",
+  "productType": "wardrobe",
+  "generator": "bazis-param-v6",
+  "units": "mm",
+  "parameters": [
+    {
+      "key": "width",
+      "type": "int",
+      "default": 800,
+      "min": 600,
+      "max": 1000,
+      "step": 10,
+      "customerValues": [600, 700, 800, 900, 1000],
+      "unit": "mm",
+      "labelKey": "param.width",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "depth",
+      "type": "int",
+      "default": 400,
+      "min": 350,
+      "max": 600,
+      "step": 10,
+      "customerValues": [400, 450, 500, 550, 600],
+      "unit": "mm",
+      "labelKey": "param.depth",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "height",
+      "type": "int",
+      "default": 1200,
+      "min": 1100,
+      "max": 1500,
+      "step": 10,
+      "customerValues": [1100, 1200, 1300, 1400],
+      "unit": "mm",
+      "labelKey": "param.height",
+      "uiStep": "size",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-01: sizes Dafna did not draw are computed from the nearest drawn one"
+    },
+    {
+      "key": "shelvesClosed",
+      "type": "int",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "customerValues": [0, 1, 2],
+      "labelKey": "param.shelvesClosed",
+      "uiStep": "interior",
+      "customerVisible": true,
+      "unconfirmed": true,
+      "note": "Founder 2026-12-21 (CYBER): a shelf count Dafna did not draw is spread evenly in its zone (copies of the drawn shelf); technologist to check"
+    },
+    {
+      "key": "decor",
+      "type": "enum",
+      "default": "ldsp_white_ufa_0100_16",
+      "options": [
+        "ldsp_white_ufa_0100_16",
+        "ldsp_kashemir_5981_16",
+        "ldsp_oak_sonoma_16",
+        "egger_u963_st9_16",
+        "egger_h3710_st12_16"
+      ],
+      "labelKey": "param.decor",
+      "uiStep": "color",
+      "customerVisible": true,
+      "unconfirmed": false,
+      "control": "swatch",
+      "materialKinds": ["ldsp"]
+    }
+  ],
+  "constants": {},
+  "constructionRules": [
+    {
+      "id": "bazis-param",
+      "unconfirmed": true,
+      "note": "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered). 5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): drawn as three equal rows, it keeps three equal rows, so the doors grow with the height."
+    }
+  ],
+  "bazis": {
+    "family": "CYBER",
+    "names": {
+      "uz": "Ofis shkafi CYBER, past",
+      "ru": "Шкаф офисный CYBER малый"
+    },
+    "source": "docs/production/bazis/CYBER",
+    "sizes": [
+      {
+        "id": "800x1200x400",
+        "file": "shkaf_offis_small.b3d",
+        "widthMm": 800,
+        "heightMm": 1200,
+        "depthMm": 400,
+        "panels": [
+          {
+            "id": "top",
+            "role": "top",
+            "lengthMm": 768,
+            "widthMm": 365,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [400, 1142, 200.5],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "krishka"
+          },
+          {
+            "id": "bottom",
+            "role": "bottom",
+            "lengthMm": 800,
+            "widthMm": 400,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [400, 28, 200],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "dno"
+          },
+          {
+            "id": "side-left",
+            "role": "side",
+            "lengthMm": 1164,
+            "widthMm": 400,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [8, 618, 200],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "bok"
+          },
+          {
+            "id": "side-right",
+            "role": "side",
+            "lengthMm": 1164,
+            "widthMm": 400,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [792, 618, 200],
+            "rotation": [0, 0, 90],
+            "edges": {
+              "front": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "bok"
+          },
+          {
+            "id": "back",
+            "role": "back",
+            "lengthMm": 768,
+            "widthMm": 1164,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [400, 618, 10],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "back": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "zad_st"
+          },
+          {
+            "id": "shelf-1",
+            "role": "shelf",
+            "lengthMm": 766,
+            "widthMm": 365,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [400, 400, 200.5],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "back": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "left": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              },
+              "right": {
+                "bandId": "pvc_white_ufa_0_4_19",
+                "thicknessMm": 0.4
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "polka_syom"
+          },
+          {
+            "id": "shelf-2",
+            "role": "shelf",
+            "lengthMm": 768,
+            "widthMm": 365,
+            "thicknessMm": 16,
+            "material": "ldsp_white_ufa_0100_16",
+            "position": [400, 771, 200.5],
+            "rotation": [0, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_white_ufa_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "left": {
+                "bandId": null,
+                "thicknessMm": null
+              },
+              "right": {
+                "bandId": null,
+                "thicknessMm": null
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "polka"
+          },
+          {
+            "id": "door-1",
+            "role": "door",
+            "lengthMm": 379.5,
+            "widthMm": 737,
+            "thicknessMm": 16,
+            "material": "ldsp_smoky_green_c521_16",
+            "position": [208.75, 407.5, 391],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "fasad",
+            "sectionIndex": 0,
+            "hingeSide": "left",
+            "hingeMount": "inset"
+          },
+          {
+            "id": "door-2",
+            "role": "door",
+            "lengthMm": 379.5,
+            "widthMm": 737,
+            "thicknessMm": 16,
+            "material": "ldsp_smoky_green_c521_16",
+            "position": [591.25, 407.5, 391],
+            "rotation": [90, 0, 0],
+            "edges": {
+              "front": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              },
+              "back": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              },
+              "left": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              },
+              "right": {
+                "bandId": "pvc_smoky_green_c521_1_19",
+                "thicknessMm": 1
+              }
+            },
+            "grainDirection": "length",
+            "operations": [],
+            "label": "fasad",
+            "sectionIndex": 1,
+            "hingeSide": "right",
+            "hingeMount": "inset"
+          }
+        ],
+        "hardware": [
+          {
+            "ref": "conn_samet_samfix_bolt",
+            "qty": 16
+          },
+          {
+            "ref": "conn_samet_samfix_cam",
+            "qty": 16
+          },
+          {
+            "ref": "foot_bingo_20",
+            "qty": 4
+          },
+          {
+            "ref": "hinge_samet_master_18",
+            "qty": 4
+          },
+          {
+            "ref": "plate_samet_5",
+            "qty": 4
+          },
+          {
+            "ref": "push_tipon_hettich",
+            "qty": 2
+          },
+          {
+            "ref": "screw_confirmat_6_2x50",
+            "qty": 10
+          },
+          {
+            "ref": "shelf_pin_kp003",
+            "qty": 4
+          }
+        ],
+        "bazisHardware": [
+          {
+            "name": "Бинго 2 см. #FN004",
+            "count": 4
+          },
+          {
+            "name": "Болт эксцентриковой стяжки #102-02-03",
+            "count": 16
+          },
+          {
+            "name": "Евровинт 6х50(шапкой) #KE00122334",
+            "count": 10
+          },
+          {
+            "name": "Петля горбатый доводчик #FP001",
+            "count": 4
+          },
+          {
+            "name": "Полкодержатель ок #KP003",
+            "count": 4
+          },
+          {
+            "name": "Тип он Hettich #1235teg32",
+            "count": 2
+          }
+        ],
+        "ignored": []
+      }
+    ],
+    "param": {
+      "x": [
+        {
+          "at": 0.25,
+          "share": 0.5
+        },
+        {
+          "at": 0.75,
+          "share": 0.5
+        }
+      ],
+      "y": [
+        {
+          "at": 0.16,
+          "share": 0.33
+        },
+        {
+          "at": 0.5,
+          "share": 0.33
+        },
+        {
+          "at": 0.7917,
+          "share": 0.34
+        }
+      ],
+      "z": [
+        {
+          "at": 0.5,
+          "share": 1
+        }
+      ],
+      "zones": [
+        {
+          "key": "shelvesClosed",
+          "from": "bottom",
+          "to": "shelf-2",
+          "ids": ["shelf-1"]
+        }
+      ]
+    }
+  }
+}

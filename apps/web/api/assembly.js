@@ -66976,10 +66976,10 @@ function generate(template, params, catalogIn) {
   };
 }
 
-// ../../packages/engine/templates/bazis/cyber-office.v4.json
-var cyber_office_v4_default = {
+// ../../packages/engine/templates/bazis/cyber-office.v5.json
+var cyber_office_v5_default = {
   templateId: "cyber-office",
-  templateVersion: "4.0.0",
+  templateVersion: "5.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v6",
   units: "mm",
@@ -67081,7 +67081,7 @@ var cyber_office_v4_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered). 5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): the open part's rows take equal parts of the extra height."
     }
   ],
   bazis: {
@@ -67647,8 +67647,16 @@ var cyber_office_v4_default = {
       ],
       y: [
         {
+          at: 0.47,
+          share: 0.166667
+        },
+        {
           at: 0.6087,
-          share: 0.5
+          share: 0.166666
+        },
+        {
+          at: 0.74,
+          share: 0.166667
         },
         {
           at: 0.8962,
@@ -67679,10 +67687,10 @@ var cyber_office_v4_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/cyber-office-small.v4.json
-var cyber_office_small_v4_default = {
+// ../../packages/engine/templates/bazis/cyber-office-small.v5.json
+var cyber_office_small_v5_default = {
   templateId: "cyber-office-small",
-  templateVersion: "4.0.0",
+  templateVersion: "5.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v6",
   units: "mm",
@@ -67770,7 +67778,7 @@ var cyber_office_small_v4_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered). 5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): drawn as three equal rows, it keeps three equal rows, so the doors grow with the height."
     }
   ],
   bazis: {
@@ -68150,8 +68158,16 @@ var cyber_office_small_v4_default = {
       ],
       y: [
         {
+          at: 0.16,
+          share: 0.33
+        },
+        {
+          at: 0.5,
+          share: 0.33
+        },
+        {
           at: 0.7917,
-          share: 1
+          share: 0.34
         }
       ],
       z: [
@@ -69346,10 +69362,10 @@ var cyber_wardrobe_small_v4_default = {
   }
 };
 
-// ../../packages/engine/templates/bazis/cyber-combined.v4.json
-var cyber_combined_v4_default = {
+// ../../packages/engine/templates/bazis/cyber-combined.v5.json
+var cyber_combined_v5_default = {
   templateId: "cyber-combined",
-  templateVersion: "4.0.0",
+  templateVersion: "5.0.0",
   productType: "wardrobe",
   generator: "bazis-param-v6",
   units: "mm",
@@ -69437,7 +69453,7 @@ var cyber_combined_v4_default = {
     {
       id: "bazis-param",
       unconfirmed: true,
-      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered)."
+      note: "CYBER (2026-12-21): the five cabinets as Dafna drew them - white smooth body (UFA #0100), smoky green fronts (Ultradecor #C521), no handles (tip-on). bazis-param-v5: the decor replaces the body's board only, the fronts stay green. 3.0.0 (founder 2026-12-21, 'O'lcham + korpus rangi + ichki'): width / depth / height like MODEST, the body in MODEST's decors, the shelf count of the full-height shelf column (garderob, small garderob). The stretch planes keep the half-height doors and the office's partition as drawn: width grows the compartments, height the open part above the doors (tall ones: the whole height), depth the middle. MODEST's per-compartment fills do not fit CYBER's half-height doors and open niches (not offered). Technologist to check sample cut lists and the ranges; the pull-out hanger stays the drawn 350 mm at every depth. 4.0.0 (founder 2026-12-21, 'Garderob: kiyim/polka, ofis: polka'; bazis-param-v6): the garderobs' compartments take MODEST's fills (long clothes / short clothes / shelves; the low one: long clothes or shelves), the offices and the combined cabinet the shelf count behind the doors and (the office) in the open part. The combined cabinet's open top has no drawn shelf (no count offered). 5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): drawn as three equal rows, it keeps three equal rows, so the doors grow with the height."
     }
   ],
   bazis: {
@@ -70007,8 +70023,16 @@ var cyber_combined_v4_default = {
       ],
       y: [
         {
+          at: 0.16,
+          share: 0.33
+        },
+        {
+          at: 0.5,
+          share: 0.33
+        },
+        {
           at: 0.7917,
-          share: 1
+          share: 0.34
         }
       ],
       z: [
@@ -78529,12 +78553,13 @@ var FAMILY_MODELS = [
   modest_office_v5_default,
   modest_office_open_v5_default,
   modest_combined_v5_default,
-  // CYBER (2026-12-21): the five cabinets (4.0.0: sizes, body decor, interior), white body + green fronts
-  cyber_office_v4_default,
-  cyber_office_small_v4_default,
+  // CYBER (2026-12-21): the five cabinets (4.0.0: sizes, body decor, interior; 5.0.0: the rows even at
+  // every height), white body + green fronts
+  cyber_office_v5_default,
+  cyber_office_small_v5_default,
   cyber_wardrobe_v4_default,
   cyber_wardrobe_small_v4_default,
-  cyber_combined_v4_default,
+  cyber_combined_v5_default,
   // ADR-042 (2026-12-23): the electric height-adjustable desk, from the founder's pictures
   tinario_desk_1_v1_default,
   tinario_desk_2_v1_default,
