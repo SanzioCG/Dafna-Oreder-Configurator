@@ -43,12 +43,14 @@ const DRAWN: Record<string, [string, number, number]> = {
 };
 
 describe('CYBER (2026-12-21): five cabinets from Dafna’s Bazis files', () => {
-  it('the site shows them after MODEST, each 4.0.0 (bazis-param-v6) over its 1.0.0 import', () => {
+  it('the site shows them after MODEST, each its newest (bazis-param-v6) over its 1.0.0 import', () => {
     expect(
       FAMILY_MODELS.filter((m) => m.bazis!.family === 'CYBER').map((m) => m.templateId),
     ).toEqual(IDS);
     for (const id of IDS) {
-      expect(cur(id).templateVersion).toBe('4.0.0');
+      // 5.0.0 (founder 2026-12-26): even rows at every height; the garderobs already had them
+      expect(cur(id).templateVersion).toBe(id.startsWith('cyber-wardrobe') ? '4.0.0' : '5.0.0');
+      expect(BAZIS_ARCHIVE[id]!['4.0.0']).toBeDefined();
       expect(BAZIS_ARCHIVE[id]!['2.0.0']).toBeDefined();
       expect(BAZIS_ARCHIVE[id]!['3.0.0']).toBeDefined();
       expect(cur(id).generator).toBe('bazis-param-v6');
@@ -166,8 +168,9 @@ describe('CYBER 3.0.0 (founder 2026-12-21): sizes, body decor, shelves', () => {
             expect(leaves, at).toHaveLength(drawnDoors.length);
             // one leaf stays one leaf: up to 60 cm wide
             for (const d of leaves) expect(d.lengthMm, at).toBeLessThanOrEqual(600);
-            // a half-height door keeps its drawn height (the extra height is the open part)
-            if (id !== 'cyber-wardrobe' && id !== 'cyber-wardrobe-small')
+            // the office's half-height doors keep their drawn height (the open part grows); the
+            // low ones' doors follow their rows (5.0.0, below)
+            if (id === 'cyber-office')
               expect(
                 leaves.map((d) => d.widthMm),
                 at,
@@ -264,4 +267,54 @@ describe('CYBER 4.0.0 (founder 2026-12-21, bazis-param-v6): the interior', () =>
     expect(hw.hanger_pullout_350).toBe(2);
     expect(r.panels.some((p) => p.id === 'c2-shelf-hat')).toBe(true);
   });
+});
+
+describe('CYBER 5.0.0 (founder 2026-12-26): the shelves share the height evenly at every size', () => {
+  const heights = (t: Template) => t.parameters.find((p) => p.key === 'height')!.customerValues!;
+  /** the clear heights between the boards of one column, bottom to top */
+  const rows = (panels: Panel[], x: number) => {
+    const boards = panels
+      .filter(
+        (p) =>
+          ['bottom', 'shelf', 'top'].includes(p.role) &&
+          Math.abs(p.position[0]! - x) < p.lengthMm / 2,
+      )
+      .sort((a, b) => a.position[1]! - b.position[1]!);
+    return boards.slice(1).map((p, i) => p.position[1]! - boards[i]!.position[1]! - p.thicknessMm);
+  };
+  const spread = (list: number[]) => Math.max(...list) - Math.min(...list);
+
+  it('the office: the open part’s rows stay equal for every count', () => {
+    const t = cur('cyber-office');
+    for (const height of heights(t))
+      for (const shelvesOpen of [1, 2, 3]) {
+        const { panels } = generate(t, { ...defaultParams(t), height, shelvesOpen });
+        // the left column: two rows behind the doors, the open rows, the top niche
+        const open = rows(panels, 100).slice(2, -1);
+        expect(open).toHaveLength(shelvesOpen + 1);
+        expect(spread(open), `${height} ${shelvesOpen}`).toBeLessThanOrEqual(1.01);
+      }
+  });
+
+  it.each(['cyber-office-small', 'cyber-combined'])(
+    '%s: three equal rows as drawn, the doors end at the same shelf',
+    (id) => {
+      const t = cur(id);
+      const drawnGap = 5; // the door's top over the middle of the shelf it closes on
+      for (const height of heights(t)) {
+        const { panels } = generate(t, { ...defaultParams(t), height });
+        for (const x of id === 'cyber-combined' ? [100, 600, 1100] : [100]) {
+          const three = rows(panels, x);
+          expect(three).toHaveLength(3);
+          expect(spread(three), `${height} at ${x}`).toBeLessThanOrEqual(3);
+        }
+        const shelf = panels.find((p) => p.id === 'shelf-2')!;
+        for (const d of doors(panels)) {
+          expect(d.position[1]! + d.widthMm / 2 - shelf.position[1]!).toBeCloseTo(drawnGap, 3);
+          // whole millimetres on the saw
+          expect(d.widthMm).toBe(Math.round(d.widthMm));
+        }
+      }
+    },
+  );
 });
