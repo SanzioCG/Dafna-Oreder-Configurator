@@ -6,7 +6,7 @@ staff page takes its list of models from here too. Sizes in mm; a part lies betw
 """
 
 BOARD, TOP, TUBE = 16, 25, 30
-OPENED = 105  # degrees
+OPENED, OPENED_PAIR = 105, 85  # degrees; the second where two doors hang on one board
 SIZE_NAMES = ("width", "depth", "height")
 
 
@@ -97,11 +97,23 @@ def doors(p, x0, x1, y0, y1, face, count):
     for i in range(count):
         x = x0 + i * (each + gap)
         # in pairs: the two of a pair open from the middle
-        hinge = "left" if i % 2 == 0 and i + 1 < count else "right"
-        p.board("door", (x, x + each), (y0, y1), (face - BOARD, face), "y", True, hingeSide=hinge)
+        left = i % 2 == 0 and i + 1 < count
+        beside = i > 0 if left else i + 1 < count  # the next pair hangs on the same board
+        p.board(
+            "door", (x, x + each), (y0, y1), (face - BOARD, face), "y", True,
+            hingeSide="left" if left else "right", swing=OPENED_PAIR if beside else OPENED,
+        )
 
 
-def wardrobe(w, d, h, opened=False):
+def walls(p, w, y, inner):
+    """What the doors in the middle hang on: a wall between every two pairs."""
+    count = sum(board["role"] == "door" for board in p.boards)
+    for i in range(2, count, 2):
+        x = i * w / count
+        p.board("partition", (x - BOARD / 2, x + BOARD / 2), y, (4, inner), "y")
+
+
+def wardrobe(w, d, h):
     p, b, low = Parts(), BOARD, 50
     inner = d - b - 2
     p.board("top", (0, w), (h - b, h), (0, d), "x")
@@ -110,11 +122,11 @@ def wardrobe(w, d, h, opened=False):
         p.board("side", (x, x + b), (low, h - b), (0, inner), "y")
     p.board("back", (b, w - b), (low + b, h - b), (0, 4), "y")
     doors(p, 1, w - 1, low + 2, h - b - 3, d, max(2, round(w / 550)) if w > 1250 else 2)
-    if opened:  # its inside is our guess: a shelf for hats, a rail, a shelf for shoes
-        for y in (low + 280, h - 380):
-            p.board("shelf", (b, w - b), (y, y + b), (4, inner - 20), "x")
-        p.disc("steel", (w / 2, h - 440, d / 2), 12.5, w - 2 * b, "x")
-        next(board for board in p.boards if board["role"] == "door")["open"] = OPENED
+    # its inside is our guess: a shelf for hats, a rail, a shelf for shoes
+    walls(p, w, (low + b, h - b), inner)
+    for y in (low + 280, h - 380):
+        p.board("shelf", (b, w - b), (y, y + b), (4, inner - 20), "x")
+    p.disc("steel", (w / 2, h - 440, d / 2), 12.5, w - 2 * b, "x")
     for x in (60, w - 60):
         for z in (60, d - 70):
             p.disc("black", (x, low / 2, z), 24, low, "y")
@@ -134,6 +146,9 @@ def office_cabinet(w, d, h):
     p.board("top", (0, w), (h - b, h), (0, upper), "x")
     p.board("back", (b, w - b), (middle, h - b), (0, 4), "y")
     doors(p, 1, w - 1, plinth, middle - b - 3, d, max(2, 2 * round(w / 1000)))
+    walls(p, w, (plinth + b, middle - b), inner)  # one shelf behind the doors is our guess
+    p.board("shelf", (b, w - b), ((plinth + middle) / 2, (plinth + middle) / 2 + b), (4, inner - 20), "x")
+    p.board("back", (b, w - b), (plinth + b, middle - b), (0, 4), "y")
     columns, rows = max(2, round(w / 330)), max(2, round((h - middle) / 430))
     wide = (w - 2 * b - (columns - 1) * b) / columns
     high = (h - middle - b - (rows - 1) * b) / rows
@@ -211,9 +226,9 @@ def catalogue():
     return [
         {
             "id": id, "name": name, "kind": kind, "collection": "B2B mebel", "decor": decors[0], "sizes": have,
-            "front": front, "twoColours": decors[0] != decors[1],
+            "front": front, "twoColours": decors[0] != decors[1], "doors": build in (wardrobe, office_cabinet),
         }
-        for id, (name, kind, have, _, decors, front) in MODELS.items()
+        for id, (name, kind, have, build, decors, front) in MODELS.items()
     ]
 
 
@@ -228,9 +243,12 @@ def custom_piece(item):
     for value, s in zip((w, d, h), have):
         if not s["min"] <= value <= s["max"]:
             raise ValueError(f"{name}: {s['key']} {s['min']}–{s['max']} mm oralig'ida bo'lsin")
-    if item.get("open") and build is not wardrobe:
-        raise ValueError(f"{name}: eshigi ochiq holda hali chizilmaydi")
-    parts = build(w, d, h, True) if item.get("open") else build(w, d, h)
+    parts = build(w, d, h)
+    doors = [b for b in parts.boards if b["role"] == "door"]
+    if item.get("doors") == "hidden":
+        parts.boards = [b for b in parts.boards if b["role"] != "door"]
+    for door in doors:
+        door["open"] = item.get("doors") == "open"
     whole = (w + REZE_SIDE, h, REZE_DEEP) if build is reze else (w, h, d)
     return {
         "model": item["model"], "kind": kind, "size": list(whole), "decors": decors,

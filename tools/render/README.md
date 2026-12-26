@@ -43,12 +43,15 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
 `material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
 
-`b2b-wardrobe` mebeliga `"open": true` yozilsa, chap eshigi ochiq chiziladi (ichi taxminiy: ikki javon, kiyim ilgich).
+Studiya sahnalarida yana: `turn` mebel necha gradus burilgani (-180…180, odatda -30), `height` kamera necha
+gradus yuqoridan qaragani (0…60, odatda 13.5), `doors` eshiklar: `closed`, `open`, `hidden`. `b2b-…` mebelining
+ichi (javon, ilgich) taxminiy.
 
 ## Bulut: xodimlar sahifasi
 
 `cloud/` dvigatelga sahifa qo'shadi: xodim parol bilan kiradi, sahna, mebel, o'lcham va rangni tanlaydi,
-rasm tayyor bo'lgach yuklab oladi. Teksturalar va katalogda yo'q mebelning 3D modeli (GLB) ham shu yerda qo'shiladi. Studiya
+rasm tayyor bo'lgach yuklab oladi. Studiya sahnasida mebelni 3D ko'rinishda (`cloud/spin.js`) sichqoncha bilan
+aylantiradi, eshiklarni ochadi yoki yashiradi: rasm shu holatda chiqadi. Teksturalar va katalogda yo'q mebelning 3D modeli (GLB) ham shu yerda qo'shiladi. Studiya
 rasmlari bitta setupda: burchak, obyektiv, yorug'lik bir xil. Server faqat ishlaganda pul oladi.
 
     pip install modal && modal setup                          # bir marta, brauzerda tasdiqlanadi

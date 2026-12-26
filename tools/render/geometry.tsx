@@ -28,6 +28,7 @@ import {
   type Mesh,
 } from 'three';
 import { materialFor, textureSizeFor } from '../../apps/web/src/viewer/materials';
+import { DOOR_OPEN_DEG, openAngles } from '../../apps/web/src/viewer/doorSwing';
 import { panelBox } from '../../apps/web/src/viewer/mechanisms';
 import { Wardrobe3D } from '../../apps/web/src/viewer/Wardrobe3D';
 import { translate } from '../../apps/web/src/i18n/translate';
@@ -35,6 +36,8 @@ import { translate } from '../../apps/web/src/i18n/translate';
 interface JobItem {
   model: string;
   params?: Params;
+  /** 'open' or 'hidden' shows the inside */
+  doors?: string;
 }
 
 extend(THREE as never);
@@ -74,7 +77,11 @@ function headless() {
   return { canvas, gl };
 }
 
-async function sceneOf(panels: Panel[], rails: Parameters<typeof Wardrobe3D>[0]['rails']) {
+async function sceneOf(
+  panels: Panel[],
+  rails: Parameters<typeof Wardrobe3D>[0]['rails'],
+  doorsOpen: boolean,
+) {
   const { canvas, gl } = headless();
   const root = createRoot(canvas as unknown as HTMLCanvasElement);
   await root.configure({
@@ -84,9 +91,11 @@ async function sceneOf(panels: Panel[], rails: Parameters<typeof Wardrobe3D>[0][
   });
   let store: { getState(): RootState } | undefined;
   flushSync(() => {
-    store = root.render(<Wardrobe3D panels={panels} rails={rails} doorsOpen={false} />);
+    store = root.render(<Wardrobe3D panels={panels} rails={rails} doorsOpen={doorsOpen} />);
   });
-  const { scene } = store!.getState();
+  const { scene, advance } = store!.getState();
+  // the viewer swings its doors from frame to frame: one frame puts them where they belong
+  if (doorsOpen) advance(0);
   scene.updateMatrixWorld(true);
   return scene;
 }
@@ -152,7 +161,10 @@ async function pieceOf(item: JobItem) {
   const decors = new Set(result.panels.map((p) => p.material));
   // clones (bands, joints, the lift desk's top) keep the name
   for (const id of decors) materialFor(id).name = id;
-  const scene = await sceneOf(result.panels, result.rails);
+  const panels =
+    item.doors === 'hidden' ? result.panels.filter((p) => p.role !== 'door') : result.panels;
+  const open = item.doors === 'open';
+  const scene = await sceneOf(panels, result.rails, open);
   const meshes: ReturnType<typeof meshData>[] = [];
   scene.traverseVisible((o) => {
     const mesh = o as Mesh;
@@ -163,11 +175,14 @@ async function pieceOf(item: JobItem) {
 
   if (meshes.length === 0) throw new Error(`${item.model}: the 3D model is empty`);
 
-  const boxes = result.panels.map((p) => ({
+  const angles = openAngles(panels);
+  const boxes = panels.map((p) => ({
     id: p.id,
     role: p.role,
     material: p.material,
     hingeSide: p.hingeSide ?? null,
+    // degrees: how far a door opens, and whether it stands open now
+    ...(p.role === 'door' && { swing: angles.get(p.id) ?? DOOR_OPEN_DEG, open }),
     ...panelBox(p),
   }));
   const span = (axis: 0 | 1 | 2) => Math.max(...boxes.map((b) => b.max[axis]));
@@ -180,6 +195,13 @@ async function pieceOf(item: JobItem) {
     /** the decor the customer chose: `material` of the job replaces it */
     decor: typeof params.decor === 'string' ? params.decor : null,
     handles: result.hardware.some((h) => h.ref === 'handle_rim_160'),
+    /** hanging rails, for the page's own 3D view; `meshes` has them too */
+    rails: result.rails.map((r) => ({
+      at: r.position,
+      radius: r.diameterMm / 2,
+      length: r.lengthMm,
+      axis: r.axis ?? 'x',
+    })),
     meshes,
   };
 }
@@ -194,6 +216,7 @@ function catalog() {
       kind: template.productType,
       collection: template.bazis?.family ?? '',
       decor: defaultParams(template).decor ?? null,
+      doors: generate(template, defaultParams(template)).panels.some((p) => p.role === 'door'),
       sizes: template.parameters
         .filter((p) => p.type === 'int' && ['width', 'depth', 'height'].includes(p.key))
         .map((p) => ({ key: p.key, min: p.min, max: p.max, step: p.step, default: p.default })),

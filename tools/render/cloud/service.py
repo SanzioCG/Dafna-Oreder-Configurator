@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 RENDER = HERE.parent
 sys.path.insert(0, str(RENDER))
 
+from render import DOORS, JobError, pieces_of  # noqa: E402
 from studio.check import look_at  # noqa: E402
 from studio.custom import catalogue  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
@@ -167,6 +168,18 @@ def checked_job(raw, catalog, textures, own):
     if raw["scene"] in STUDIO and len(items) > 8:
         wrong("Studiyada bir martada 8 tagacha mebel bo'ladi")
     job = {"scene": raw["scene"], "items": items}
+    if raw["scene"] in STUDIO:
+        for key, low, high in (("turn", -180, 180), ("height", 2, 45)):
+            value = raw.get(key)
+            if value is None:
+                continue
+            if type(value) not in (int, float) or not low <= value <= high:
+                wrong("Burchak noto'g'ri")
+            job[key] = value
+        if raw.get("doors") not in (None, *DOORS):
+            wrong("Eshik holatini tanlang")
+        if raw.get("doors") in ("open", "hidden"):
+            job["doors"] = raw["doors"]
     if raw["scene"] == "resepshn":
         wish = raw.get("reception") or {}
         width = wish.get("width", 2400)
@@ -177,6 +190,13 @@ def checked_job(raw, catalog, textures, own):
             wrong("Resepshn stolining ranglarini tanlang")
         job["reception"] = {"width": width, "front": front, "body": body}
     return job
+
+
+@functools.lru_cache(maxsize=200)
+def shape_of(item, models):
+    """What the page's 3D view needs of a piece; `item`: its JSON without the colours."""
+    piece = pieces_of({"items": [json.loads(item)]}, models)["pieces"][0]
+    return {key: piece[key] for key in ("size", "boxes", "metal", "rounds", "rails", "decor", "decors", "mirrored") if key in piece}
 
 
 @functools.lru_cache(maxsize=500)
@@ -329,6 +349,23 @@ def make_app(files, catalog, password, start, secure=True):
                 with files.lock:
                     files.write(order)
         return made
+
+    @app.post("/api/spin")
+    def spin(raw: dict):
+        with files.lock:
+            files.sync()
+            job = checked_job(raw, catalog, textures_in(files), models_in(files))
+        try:
+            return [
+                shape_of(json.dumps({k: v for k, v in item.items() if k not in ("material", "front")}), files.models)
+                for item in job["items"]
+            ]
+        except JobError as e:
+            raise HTTPException(400, str(e)) from None
+
+    @app.get("/spin.js")
+    def spin_code():
+        return Response((HERE / "dist/spin.js").read_bytes(), media_type="text/javascript")
 
     @app.get("/api/orders/{id}.png")
     def picture(id: str):

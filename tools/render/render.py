@@ -25,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
 GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
 SIZES = {"dafna": (1600, 1200), "shaffof": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
+STUDIO = ("dafna", "shaffof", "oq-fon")
+DOORS = ("closed", "open", "hidden")
 # light paths per pixel: with the denoiser 64 look the same and take four times as long (ADR-047)
 SAMPLES = 16
 EXPOSURE = {"dafna": 0.2, "shaffof": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
@@ -43,11 +45,19 @@ def read_job(path):
         raise JobError(f"{path}: {e.lineno}-qatorda yozuv xatosi ({e.msg})") from None
     if job.get("scene") not in SIZES:
         raise JobError(f'"scene" shulardan biri bo\'lishi kerak: {", ".join(SIZES)}')
-    unknown = set(job) - {"scene", "items", "material", "front", "size", "reception"}
+    unknown = set(job) - {"scene", "items", "material", "front", "size", "reception", "turn", "height", "doors"}
     if unknown:
         raise JobError(f"Tanish bo'lmagan so'z: {', '.join(sorted(unknown))}")
     if not job.get("items") and job["scene"] != "resepshn":
         raise JobError('"items" ichida kamida bitta mebel bo\'lishi kerak')
+    if any(key in job for key in ("turn", "height", "doors")) and job["scene"] not in STUDIO:
+        raise JobError('"turn", "height" va "doors" faqat studiya sahnalarida ishlaydi')
+    for key, low, high in (("turn", -180, 180), ("height", 0, 60)):
+        value = job.get(key, 0)
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise JobError(f'"{key}" {low} dan {high} gacha son bo\'ladi')
+    if job.get("doors", "closed") not in DOORS:
+        raise JobError(f'"doors" shulardan biri bo\'ladi: {", ".join(DOORS)}')
     return job
 
 
@@ -55,7 +65,7 @@ def pieces_of(job, models):
     """Every piece of the job: the site's 3D model, custom.py's, or a file the staff added (`own`)."""
     from studio.custom import MODELS, custom_piece
 
-    wanted = job.get("items", [])
+    wanted = [{**item, "doors": job.get("doors")} for item in job.get("items", [])]
     model = geometry({"items": [i for i in wanted if "own" not in i and i.get("model") not in MODELS]})
     drawn = iter(model["pieces"])
 

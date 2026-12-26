@@ -10,13 +10,14 @@ import bpy
 from mathutils import Matrix, Vector
 
 from .core import area_light, box, camera, mesh, sky, smooth, sun, tube
-from .furniture import open_cells, place
+from .furniture import open_cells, place, reach_of
 from .materials import MaterialError
 
 HEIGHT = 2.95
 BACKDROP = "#dcd9d3"
 STUDIO_TURN = 180  # degrees: the umbrella of the HDR picture to the front left
-STAGE_TURN = -30  # degrees: how far a piece is turned from the studio's camera
+# degrees: how far a piece is turned from the studio's camera, and how far that looks down
+STAGE_TURN, STAGE_HEIGHT = -30, 13.5
 WALK = 0.03  # the gap between a cabinet and the wall behind it
 
 
@@ -67,7 +68,9 @@ class Studio:
         width = sum(i.width for i in self.items) + gap * (len(self.items) - 1)
         depth, height = max(i.depth for i in self.items), max(i.height for i in self.items)
         reach = max(width, height, 0.8)
-        degrees = -STAGE_TURN if all(i.piece.get("mirrored") for i in self.items) else STAGE_TURN
+        usual = -STAGE_TURN if all(i.piece.get("mirrored") for i in self.items) else STAGE_TURN
+        degrees = self.job.get("turn", usual)
+        down = math.tan(math.radians(self.job.get("height", STAGE_HEIGHT)))
         turn = Matrix.Rotation(math.radians(degrees), 3, "Z")
         half_w, half_d = width / 2, depth / 2
         corners = [turn @ Vector((a * half_w, b * half_d, 0)) for a in (-1, 1) for b in (-1, 1)]
@@ -80,11 +83,14 @@ class Studio:
                 for back in (0, -item.depth):
                     for up in (0, item.height * (1 + headroom)):
                         corners.append(turn @ (at + Vector((across, back, up))))
+            for x_out, z_out in reach_of(item.piece):
+                for up in (0, item.height):
+                    corners.append(turn @ (at + Vector((x_out / 1000, -z_out / 1000, up))))
             x += item.width + gap
         aim = (0, 0, height / 2)
         area_light([v * reach for v in softbox], aim, wide * reach, watts[0] * reach**2)
         area_light((2.2 * reach, -2.0 * reach, reach), aim, 1.2 * reach, watts[1] * reach**2)
-        return camera(corners, (0, 1, -0.24), 80, margin), reach, width, depth
+        return camera(corners, (0, 1, -down), 80, margin), reach, width, depth
 
     def white(self):
         """On white, for any page: only the shadow under the furniture."""

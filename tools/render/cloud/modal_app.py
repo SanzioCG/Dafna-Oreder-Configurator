@@ -39,6 +39,7 @@ def with_code(image):
         image = (
             image.add_local_file(HERE / "dist/geometry.mjs", "/app/geometry.mjs", copy=True)
             .run_commands("node /app/geometry.mjs --catalog /app/catalog.json")
+            .add_local_file(HERE / "dist/spin.js", "/app/render/cloud/dist/spin.js")
             .add_local_dir(public / "textures", "/app/public/textures")
             .add_local_dir(public / "brand", "/app/public/brand")
             .add_local_dir(render / "studio", "/app/render/studio", ignore=["**/__pycache__"])

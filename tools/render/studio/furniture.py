@@ -1,5 +1,6 @@
 """Puts a piece of geometry.json (the site's model, mm, Y up, front at +Z) into the scene."""
 
+import math
 import random
 
 import bmesh
@@ -31,6 +32,9 @@ def place(piece, library, at, turn=0.0, material=None, front=None):
         build(part, library, names, root, number)
     if piece["handles"]:
         handles(piece, library, root)
+    for b in piece["boxes"]:
+        if b.get("open"):
+            hinges(b, looks_of(library)["steel"], opened(b, root))
     feet(piece, library, root)
     return root
 
@@ -63,17 +67,14 @@ def custom(piece, library, root, material, front):
     own, second = piece["decors"]
     if front or (material and own == second):
         second = front or material
-    still = []
     for number, b in enumerate(piece["boxes"]):
         decor = second if b["front"] else body
         if b.get("open"):
             leaf = opened(b, root)
             panel(b, library, decor, leaf, number)
-            handles({"boxes": [b]}, library, leaf)
             hinges(b, looks_of(library)["steel"], leaf)
         else:
             panel(b, library, decor, root, number)
-            still.append(b)
     steel = library.rough("#1a1b1d", 0.42, 1500, 0.06, 0.0002)
     looks = looks_of(library)
     for tube in piece["metal"]:
@@ -83,7 +84,7 @@ def custom(piece, library, root, material, front):
         x, y, z = (v / 1000 for v in r["at"])
         turn = {"x": (0, 90, 0), "y": (0, 0, 0), "z": (90, 0, 0)}[r["axis"]]
         cylinder(r["radius"] / 1000, r["length"] / 1000, (x, -z, y), looks[r["look"]], root, turn)
-    handles({"boxes": still}, library, root)
+    handles(piece, library, root)
     return root
 
 
@@ -92,15 +93,34 @@ def looks_of(library):
 
 
 def opened(b, root):
-    """What an open door hangs on: turned about its hinge edge, its parts placed as if it were shut."""
-    (x0, _, back), (x1, _, _) = b["min"], b["max"]
-    left = b.get("hingeSide") == "left"
-    edge = Vector(((x0 if left else x1) / 1000, -back / 1000, 0))
-    pivot = group("hinge", edge, -b["open"] if left else b["open"])
+    """
+    What an open door hangs on: turned about its hinge edge, its parts placed as if it were shut. The
+    edge is that of its front, as in the site's 3D, so that two doors on one board do not cross.
+    """
+    x, face, degrees = hinge_of(b)
+    edge = Vector((x / 1000, -face / 1000, 0))
+    pivot = group("hinge", edge, degrees)
     pivot.parent = root
     leaf = group("leaf", -edge)
     leaf.parent = pivot
     return leaf
+
+
+def hinge_of(b):
+    """Where a door turns (x, z in mm) and by how much, in degrees about the vertical."""
+    right = b.get("hingeSide") == "right"
+    return b["max" if right else "min"][0], b["max"][2], b["swing"] if right else -b["swing"]
+
+
+def reach_of(piece):
+    """How far a piece's open doors stand out: their far edges, (x, z) in mm."""
+    for b in piece["boxes"]:
+        if b.get("open"):
+            x, face, degrees = hinge_of(b)
+            wide = b["max"][0] - b["min"][0]
+            turn = math.radians(abs(degrees))
+            inward = 1 if degrees < 0 else -1  # from the hinge along the shut door
+            yield x + inward * wide * math.cos(turn), face + wide * math.sin(turn)
 
 
 def hinges(b, steel, leaf):
@@ -237,8 +257,9 @@ def handles(piece, library, root):
             handle((x0 + x1) / 2, (y0 + y1) / 2, face, True, black, root)
             continue
         x = x1 - 40 if b.get("hingeSide") == "left" else x0 + 40
+        on = opened(b, root) if b.get("open") else root
         # a tall door: at hand height; a low one: 40 mm under its top
-        handle(x, 925 if y1 - y0 > 1000 else y1 - 120, face, False, black, root)
+        handle(x, 925 if y1 - y0 > 1000 else y1 - 120, face, False, black, on)
 
 
 def handle(x, height, face, across, material, root, length=0.160):

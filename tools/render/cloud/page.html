@@ -268,6 +268,52 @@
         height: 100%;
         background: var(--blue);
       }
+      #spin {
+        margin-bottom: 20px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      #spin canvas {
+        display: block;
+        width: 100%;
+        height: min(46vh, 420px);
+        background: #dcd9d3;
+        cursor: grab;
+        touch-action: none;
+      }
+      #spin canvas:active {
+        cursor: grabbing;
+      }
+      #spin canvas:focus-visible {
+        outline-offset: -3px;
+      }
+      #spin > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        padding: 12px 16px 14px;
+      }
+      #spin > p {
+        margin: 0;
+        padding: 10px 16px 0;
+      }
+      .pick span {
+        display: block;
+        font-size: 14px;
+        color: var(--soft);
+        margin-bottom: 4px;
+      }
+      .pick button {
+        margin: 0 4px 4px 0;
+      }
+      .pick button[aria-pressed='true'] {
+        border-color: var(--blue);
+        box-shadow: inset 0 0 0 1px var(--blue);
+        color: var(--blue);
+        font-weight: 600;
+      }
       #list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -435,6 +481,29 @@
           </div>
         </form>
         <main id="view">
+          <section id="spin" aria-label="3D ko'rinish">
+            <canvas
+              id="turner"
+              tabindex="0"
+              role="img"
+              aria-label="Mebelning 3D ko'rinishi. Sichqoncha yoki strelkalar bilan aylantiriladi"
+            ></canvas>
+            <p class="note" id="spinNote"></p>
+            <div>
+              <div class="pick" role="group" aria-label="Eshiklar" id="doors">
+                <span>Eshiklar</span
+                ><button type="button" data-doors="closed" aria-pressed="true">Yopiq</button
+                ><button type="button" data-doors="open" aria-pressed="false">Ochiq</button
+                ><button type="button" data-doors="hidden" aria-pressed="false">Yashirin</button>
+              </div>
+              <div class="pick" role="group" aria-label="Burchak" id="angles">
+                <span>Burchak</span><button type="button" data-turn="-30">O'ngdan</button
+                ><button type="button" data-turn="0">To'g'ridan</button
+                ><button type="button" data-turn="30">Chapdan</button
+                ><button type="button" data-turn="150">Orqadan</button>
+              </div>
+            </div>
+          </section>
           <div id="big" aria-live="polite"></div>
           <div id="list"></div>
         </main>
@@ -777,10 +846,8 @@
           );
         };
 
-        async function order(draft) {
-          $('formError').textContent = '';
-          if (!$('form').reportValidity()) return;
-          const items = [...document.querySelectorAll('#items .item')].map((item) => {
+        const chosen = () =>
+          [...document.querySelectorAll('#items .item')].map((item) => {
             const picked = item.querySelector('select').value;
             if (picked.startsWith('own:')) return { own: picked.slice(4) };
             const one = { model: picked, params: {} };
@@ -790,9 +857,123 @@
               if (s.value) one[s.dataset.key] = s.value;
             return one;
           });
-          const separate =
-            isStudio(scene()) && document.querySelector('[name=how]:checked').value === 'separate';
+        const apart = () => document.querySelector('[name=how]:checked').value === 'separate';
+
+        // ---- the 3D view: the angle and the doors of studio pictures
+        const FRONTS = ['door', 'drawer_front'];
+        const USUAL = { turn: -30, height: 13.5 };
+        let view3d,
+          view = null, // null: the studio's usual angle
+          doors = 'closed',
+          spinTimer,
+          asked = 0;
+        const tints = new Map();
+        /** one colour for a decor: the catalogue's, or the middle of the staff's own photo */
+        async function tint(name) {
+          const photo = offer.textures.find((t) => t.name === name);
+          if (!photo) return offer.decors.find((d) => d.id === name)?.color ?? '#e9e7e2';
+          if (!tints.has(photo.file)) {
+            const img = new Image();
+            img.src = `/api/textures/${encodeURIComponent(photo.file)}`;
+            await img.decode();
+            const c = el('canvas', { width: 1, height: 1 }).getContext('2d');
+            c.imageSmoothingQuality = 'high';
+            c.drawImage(img, 0, 0, 1, 1);
+            const rgb = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
+            tints.set(photo.file, `rgb(${rgb.join(',')})`);
+          }
+          return tints.get(photo.file);
+        }
+        /** which decor a board is shown in, as studio/furniture.py has it */
+        function decorOf(piece, item) {
+          if (piece.decors) {
+            const [own, second] = piece.decors;
+            const front = item.front || (item.material && own === second ? item.material : second);
+            return (b) => (b.front ? front : item.material || own);
+          }
+          const body = new Set(
+            piece.boxes.filter((b) => !FRONTS.includes(b.role)).map((b) => b.material),
+          );
+          return (b) =>
+            item.front && FRONTS.includes(b.role) && !body.has(b.material)
+              ? item.front
+              : item.material && b.material === piece.decor
+                ? item.material
+                : b.material;
+        }
+        async function spin() {
+          const mine = ++asked;
+          $('spin').hidden = !isStudio(scene());
+          if ($('spin').hidden) return;
+          const items = chosen();
+          const say = (text) => ($('spinNote').textContent = text);
+          if (!items.length) return say("Mebel qo'shing.");
+          if (!$('form').checkValidity()) return say("O'lchamlarni tekshiring.");
+          try {
+            view3d ??= (await import('/spin.js')).spinner($('turner'), (v) => {
+              view = v;
+              marks();
+            });
+            const pieces = await post('/api/spin', { scene: scene(), items });
+            const names = new Set();
+            pieces.forEach((p, i) => {
+              if (!p.boxes.length)
+                // the staff's own file: only its size is shown here
+                p.boxes = [{ min: [0, 0, 0], max: p.size, role: 'other', material: '' }];
+              p.of = decorOf(p, items[i]);
+              for (const b of p.boxes) names.add(p.of(b));
+            });
+            const colours = new Map(
+              await Promise.all([...names].map(async (n) => [n, await tint(n)])),
+            );
+            if (mine !== asked) return;
+            for (const p of pieces) p.colour = (b) => colours.get(p.of(b));
+            if (!view) {
+              const turn = pieces.every((p) => p.mirrored) ? -USUAL.turn : USUAL.turn;
+              view3d.turnTo(turn, USUAL.height);
+              view = null;
+            }
+            view3d.set({ doors, together: !apart() });
+            view3d.show(pieces);
+            $('doors').hidden = !pieces.some((p) => p.boxes.some((b) => b.role === 'door'));
+            say(
+              items.some((i) => i.own)
+                ? "O'z modelingiz bu yerda quti bo'lib ko'rinadi, rasmda o'zi chiqadi."
+                : "Sichqoncha bilan aylantiring, rasm shu burchakda chiqadi. Yorug'lik va tekstura faqat rasmda ko'rinadi.",
+            );
+          } catch (x) {
+            if (mine === asked) say(x.message);
+          }
+        }
+        function marks() {
+          for (const b of $('doors').querySelectorAll('button'))
+            b.setAttribute('aria-pressed', String(b.dataset.doors === doors));
+          for (const b of $('angles').querySelectorAll('button'))
+            b.setAttribute('aria-pressed', String(Number(b.dataset.turn) === view?.turn));
+        }
+        const spinSoon = () => {
+          clearTimeout(spinTimer);
+          spinTimer = setTimeout(spin, 350);
+        };
+        $('form').addEventListener('input', spinSoon);
+        $('form').addEventListener('change', spinSoon);
+        new MutationObserver(spinSoon).observe($('items'), { childList: true });
+        $('doors').onclick = (e) => {
+          doors = e.target.dataset.doors ?? doors;
+          view3d?.set({ doors });
+          marks();
+        };
+        $('angles').onclick = (e) => {
+          if (e.target.dataset.turn) view3d?.turnTo(Number(e.target.dataset.turn), USUAL.height);
+        };
+
+        async function order(draft) {
+          $('formError').textContent = '';
+          if (!$('form').reportValidity()) return;
+          const items = chosen();
+          const separate = isStudio(scene()) && apart();
           const body = { scene: scene(), items, draft, separate };
+          if (isStudio(scene())) Object.assign(body, view, { doors });
           if (body.scene === 'resepshn')
             body.reception = {
               width: Number($('rWidth').value),

@@ -1,5 +1,6 @@
 // Bundles geometry.tsx (the site's TypeScript) and runs it: node geometry.mjs <job.json> <out.json>
-// With --bundle <file> it only writes the bundle, which runs without the site's sources (cloud/).
+// With --bundle <file> it only writes the bundle, which runs without the site's sources (cloud/),
+// and beside it spin.js, the 3D view of the staff page.
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -30,7 +31,17 @@ try {
       js: "import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);",
     },
   });
-  if (!bundleOnly) {
+  if (bundleOnly)
+    await build({
+      entryPoints: [join(here, 'cloud/spin.js')],
+      outfile: join(dirname(outfile), 'spin.js'),
+      bundle: true,
+      minify: true,
+      format: 'esm',
+      logLevel: 'error',
+      nodePaths: [join(web, 'node_modules')],
+    });
+  else {
     const run = spawnSync(process.execPath, [outfile, ...process.argv.slice(2)], {
       stdio: 'inherit',
     });

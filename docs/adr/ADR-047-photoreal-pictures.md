@@ -108,8 +108,21 @@ inside the most.
 
 - The studio has one softbox from the front left and little fill, so the sides fall into shade. The front
   still shows a decor in the colour of its photo (Дуб Сонома 208, 173, 140; photo 198, 165, 136).
-- `"open": true` opens the left door of `b2b-wardrobe`. What is inside is our guess. Not on the staff page yet.
+- `"open": true` opens the left door of `b2b-wardrobe`. What is inside is our guess.
 - Tried, not built: a finished picture takes another decor without a new render. Two renders of the piece
   (grey boards, black boards) and a map of places on the boards give light and sheen apart from the decor.
   Against a real render of the same decor the boards differ by 2.5 of 255 on average. It does not carry the
   decor's own relief or gloss, nor the colour it throws on its surroundings.
+
+## Seventh update 2026-12-26: any angle, doors open or hidden
+
+Founder, 2026-12-26: turn the model too, and open or hide the doors to show the inside.
+
+- A studio job takes `turn`, `height` and `doors` (closed, open, hidden) for all its pieces; this replaces
+  `"open": true`. The camera's lens and the light stay, so the piece turns as on a turntable.
+- The site's models open as in the site's own viewer (its angles: 100°, 85° where two doors share a board).
+- The staff page has a small 3D view (three.js, bundled by `geometry.mjs --bundle` into `dist/spin.js`). It
+  shows boards in one colour each, turned with the mouse or the arrow keys, and hands its angle to the
+  picture. It asks the server for the boards only when a size or a model changes.
+- The inside of the `custom.py` pieces is our guess. The B2B cost calculator (`b2bFurniture.ts`) has an
+  inside of its own that differs; one source for both is an open decision.
