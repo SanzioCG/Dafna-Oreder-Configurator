@@ -38,12 +38,31 @@ export interface SiteLine extends Line, Changes {
   templateVersion: string;
   params: Params;
 }
+/** the largest price of a bought-in thing, so'm */
+export const MAX_GOODS_PRICE = 1e9;
+/** what a line keeps of a product of dafna.uz */
+export interface SiteGoodsRef {
+  article: string;
+  /** the last part of its address on the site */
+  url: string;
+  /** its picture's file name; '' = none */
+  image: string;
+  /** what the site sells it for, so'm: not what Dafna pays for it */
+  price: number;
+}
+/** a product of dafna.uz as the list shows it */
+export interface SiteGoods extends SiteGoodsRef {
+  name: string;
+  nameRu: string;
+}
 export interface GoodsLine extends Line {
   kind: 'goods';
   name: string;
   /** so'm, typed; the 1C item's own price when there is one */
   price: number;
   pick: ErpPickRef | null;
+  /** a product of dafna.uz; `price` is the shop's until the staff type another */
+  site?: SiteGoodsRef | null;
 }
 export type B2bLine = OwnLine | SiteLine | GoodsLine;
 

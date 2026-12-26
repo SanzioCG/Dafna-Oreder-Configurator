@@ -8,7 +8,8 @@ import {
   type B2bSection,
 } from '@dafna/engine';
 import { Minus, Plus } from 'lucide-react';
-import { Decors, SizeField } from './FurnitureForm';
+import { Decors } from './Decors';
+import { SizeField } from './FurnitureForm';
 
 const SIZES = [
   ['width', 'Eni'],

@@ -93,3 +93,23 @@ The founder chose (card "Garderob: kiyim/polka, ofis: polka"; "mijozda tanlov qo
   the drawing. The combined cabinet's open top has no drawn shelf: no count offered.
 - bazis-param-v5 stays registered for the 2.0.0 / 3.0.0 templates (unchanged); 4.0.0 fixtures in
   `packages/engine/test/fixtures/applications/`. Every interior choice is `unconfirmed: true`.
+
+## Update 2026-12-26: even rows at every height (templates 5.0.0)
+
+Founder: when a cabinet's size changes the shelves must place themselves, dividing the height
+evenly. Every offered height of every cabinet (MODEST and CYBER) was measured. The garderobs and
+MODEST already spread their shelves again; three CYBER cabinets did not:
+
+- **Office.** Its extra height went to the middle open row and the top niche only: at 220 cm the
+  open rows were 212 / 397 / 213 mm. Now the three rows share it: 274 / 274 / 275. The doors and the
+  part behind them stay as drawn, the top niche grows as before.
+- **Small office and combined.** Drawn as three equal rows (356 / 355 / 355), but the extra height
+  went to the open top row only: 356 / 355 / 555 at 140 cm. Now all three grow: 422 / 421 / 423. The
+  doors close on the second shelf, so **they grow with it** (737 mm drawn, 869 at 140 cm, 671 at
+  110). This replaces "the half-height doors keep their height" of 3.0.0 for these two. The shares are
+  0.33 / 0.33 / 0.34, so a door stays a whole number of millimetres at the offered heights.
+
+Only the stretch planes changed (`tools/bazis/families/cyber.param.json`), so the generator is still
+`bazis-param-v6`; the drawn sizes are still exactly the files. 4.0.0 stays in the archive for the
+applications made with it. The garderobs stay 4.0.0 (`make_param.py`: a model may carry its own
+`templateVersion` and `note`).

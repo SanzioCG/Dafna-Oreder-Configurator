@@ -1,6 +1,6 @@
 # ADR-048: the B2B cost calculator
 
-- Status: proposed (2026-12-25), waits for the founder's review
+- Status: accepted (2026-12-25): the founder approved publishing it, open to admin and manager
 - Builds on: ADR-016 / ADR-045 (the price), ADR-030 (saves do not undo each other), ADR-031 (who sees money)
 
 ## Context
@@ -35,7 +35,7 @@ possibilities must be wider. What the cost counts "will be settled later". Many 
   price even when a figure is typed (founder 2026-12-23). Hardware, the edge band and labour are trial while
   they stand at the demo list's figure. The metal tube, the lock and the cable grommet have no price until
   a 1C item is picked, and are said to have none.
-- Only admin and manager get an answer from `/api/b2b` (the ADR-031 rule). Who else may see the cost is open.
+- Only admin and manager get an answer from `/api/b2b` (the ADR-031 rule). The founder chose this on 2026-12-25.
 
 ## Limits
 
@@ -48,3 +48,18 @@ possibilities must be wider. What the cost counts "will be settled later". Many 
 ## Not done
 
 - The selling price and B2B's profit %, the offer itself, saved requests, drawing any shape at all.
+
+## Update 2026-12-26: the shop's goods, and materials by name
+
+Founder: the "Tayyor mahsulot" tab must show what is on the website; the materials must be larger and found by name.
+
+- **Goods of dafna.uz** (`server/siteGoods.ts`): read from the shop's public category pages (their
+  `__NEXT_DATA__`), about 1 490 products with picture, code and price. `GET /api/b2b?list=site` needs no sign-in,
+  since the shop shows the same to everyone; Vercel's CDN keeps it half an hour and shows the old list while a new
+  one is read (the shop takes about 15 s for all). A list with a page missing is never answered.
+- Only name, code, price, address and picture are kept. The shop's JSON also carries `dealer_price`; it is dropped
+  and was reported to the founder.
+- **The shop's price is a selling price, not a cost.** Such a line has the source `site`, is marked "sayt" and warned
+  about; the staff may type what Dafna pays instead. A kept request follows the shop's price until then.
+- A material is chosen in a dialog of large pictures, searched by name or code in Cyrillic or Latin letters.
+- Not certain: the shop has no published API; when it changes its pages the tab says so, and 1C and typing stay.

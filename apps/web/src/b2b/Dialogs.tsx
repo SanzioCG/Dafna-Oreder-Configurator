@@ -1,69 +1,46 @@
 import { B2B_MODELS } from '@dafna/engine';
-import { PencilLine, X } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { PencilLine } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { offeredModels } from '../manager/sameBoard';
 import { MODEL_PICTURES } from '../start/modelPictures';
 import { modelName } from '../state/models';
 import { Button } from '../ui/Button';
+import { Dialog } from './Dialog';
 import { ErpSearch } from './ErpSearch';
 import { PieceDrawing } from './PieceDrawing';
-import { newGoods, newOwn, newSite, resultOf } from './requestState';
+import { newGoods, newOwn, newSite, newSiteGoods, resultOf } from './requestState';
+import { SiteGoodsList } from './SiteGoodsList';
+import type { SiteGoodsState } from './siteGoods';
 import type { B2bLine } from './request';
-
-export function Dialog({
-  title,
-  onClose,
-  children,
-}: {
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-}) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
-  }, [onClose]);
-  return (
-    <div
-      className="mgr-modal b2b-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="mgr-card mgr-modal-card">
-        <header className="mgr-modal-head">
-          <h2>{title}</h2>
-          <button type="button" className="b2b-icon-btn" aria-label="Yopish" onClick={onClose}>
-            <X className="mgr-icon" aria-hidden />
-          </button>
-        </header>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 const OWN = 'Erkin mebel';
 const GOODS = 'Tayyor mahsulot';
+/** where a ready thing is taken from */
+const FROM = [
+  ['site', 'dafna.uz saytidan'],
+  ['erp', '1C dan'],
+] as const;
 
-/** What a request may hold: B2B's own furniture, every model of the site, any item of 1C. */
+/** What a request may hold: B2B's own furniture, every model of the site, the goods of
+ * dafna.uz, any item of 1C. */
 export function AddDialog({
+  siteGoods,
   onAdd,
   onClose,
   fetchImpl,
 }: {
+  siteGoods: SiteGoodsState;
   onAdd: (l: B2bLine) => void;
   onClose: () => void;
   fetchImpl?: typeof fetch;
 }) {
   const [tab, setTab] = useState(OWN);
+  const [from, setFrom] = useState<'site' | 'erp'>('site');
   const models = offeredModels();
   const families = [...new Set(models.map((m) => m.bazis!.family))];
   const own = useMemo(() => B2B_MODELS.map((m) => ({ ...m, result: resultOf(newOwn(m.id))! })), []);
   return (
-    <Dialog title="So'rovga qo'shish" onClose={onClose}>
+    <Dialog title="So'rovga qo'shish" wide={tab === GOODS} onClose={onClose}>
       <div className="b2b-tabs" role="group" aria-label="Turi">
         {[OWN, ...families, GOODS].map((f) => (
           <button key={f} type="button" aria-pressed={f === tab} onClick={() => setTab(f)}>
@@ -73,8 +50,24 @@ export function AddDialog({
       </div>
       {tab === GOODS ? (
         <>
-          <p className="mgr-sub">Kreslo, divan va boshqa sotib olinadigan mahsulotlar.</p>
-          <ErpSearch what="goods" onPick={(f) => onAdd(newGoods(f))} fetchImpl={fetchImpl} />
+          <div className="b2b-chips" role="group" aria-label="Qayerdan">
+            {FROM.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={id === from}
+                onClick={() => setFrom(id)}
+                data-testid={`b2b-from-${id}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {from === 'site' ? (
+            <SiteGoodsList state={siteGoods} onPick={(g) => onAdd(newSiteGoods(g))} />
+          ) : (
+            <ErpSearch what="goods" onPick={(f) => onAdd(newGoods(f))} fetchImpl={fetchImpl} />
+          )}
           <Button
             icon={<PencilLine className="mgr-icon" aria-hidden />}
             onClick={() => onAdd(newGoods(null))}

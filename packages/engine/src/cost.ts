@@ -28,7 +28,8 @@ export type CostGroup = 'board' | 'edge' | 'hardware' | 'work' | 'goods';
  * Where a price comes from: `erp` = linked to 1C and 1C answered; `entered` = typed by the office;
  * `demo` = a trial figure nobody confirmed; `none` = no price at all (counted as 0)
  */
-export type CostSource = 'erp' | 'entered' | 'demo' | 'none';
+/** `site` = what the shop dafna.uz sells it for */
+export type CostSource = 'erp' | 'entered' | 'site' | 'demo' | 'none';
 
 export interface CostSettings {
   /** cost items switched off (CostLine.item) */

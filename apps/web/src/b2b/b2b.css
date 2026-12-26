@@ -123,7 +123,7 @@
 }
 .b2b-tabs button {
   flex: 1;
-  height: 32px;
+  min-height: 32px;
   border: 0;
   border-radius: var(--adm-radius-sm);
   background: none;
@@ -203,26 +203,91 @@
 .b2b-bad {
   color: var(--adm-danger);
 }
-.b2b-decors {
+.b2b-decor {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 3px;
-}
-.b2b-decors button {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--adm-border-strong);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--adm-border);
   border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.b2b-decors button[aria-pressed='true'] {
-  outline: 2px solid var(--adm-accent);
-  outline-offset: 2px;
+.b2b-decor:hover {
+  border-color: var(--adm-accent);
 }
-.b2b-decor-name {
+.b2b-decor i {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius-sm);
+}
+.b2b-decor span {
+  flex: 1;
+  min-width: 0;
+}
+.b2b-decor strong {
+  display: block;
   font-weight: 500;
+}
+.b2b-decor small,
+.b2b-decors small {
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b-decor em {
+  color: var(--adm-accent);
+  font-size: 12px;
+  font-style: normal;
+}
+.b2b-decors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.b2b-decors button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-decors button:hover {
+  border-color: var(--adm-accent);
+}
+.b2b-decors button[aria-pressed='true'] {
+  border-color: var(--adm-accent);
+  box-shadow: inset 0 0 0 1px var(--adm-accent);
+  background: var(--adm-accent-soft);
+}
+.b2b-decors i {
+  height: 96px;
+  margin-bottom: 6px;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius-sm);
+}
+.b2b-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--adm-text-2);
+}
+.mgr-shell.b2b .b2b-find input {
+  flex: 1;
+  min-width: 0;
+  max-width: none !important;
 }
 
 /* ---------- 3D ---------- */
@@ -234,6 +299,18 @@
 .b2b-stage .viewer {
   position: absolute;
   inset: 0;
+}
+.b2b-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.b2b-tag.site {
+  background: var(--adm-accent-soft);
+  color: var(--adm-accent);
 }
 .b2b-no3d {
   padding: 24px;
@@ -640,6 +717,58 @@
 }
 
 /* ---------- adding, and the search of 1C ---------- */
+.b2b-modal[data-wide] .mgr-modal-card {
+  width: min(1080px, calc(100vw - 32px));
+  max-width: none;
+  /* the same height while a search shortens the list */
+  height: calc(100dvh - 64px);
+  max-height: none;
+}
+.b2b-modal .mgr-modal-card > * {
+  flex: none;
+}
+.b2b-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+.b2b-goods button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-goods button:hover {
+  border-color: var(--adm-accent);
+}
+.b2b-goods img,
+.b2b-goods i {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #fff;
+}
+.b2b-goods small {
+  overflow: hidden;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.b2b-goods strong {
+  margin-top: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 .b2b-modal .mgr-modal-card {
   display: flex;
   flex-direction: column;
@@ -710,6 +839,11 @@
   flex: none;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 700px) {
+  .b2b-goods {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
 }
 @media (max-width: 1100px) {
   .b2b-strip {

@@ -14,6 +14,8 @@
   ],
   "models": {
     "cyber-office": {
+      "templateVersion": "5.0.0",
+      "note": "5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): the open part's rows take equal parts of the extra height.",
       "width": {
         "values": [600, 700, 800, 900, 1000],
         "range": [600, 1000]
@@ -38,8 +40,16 @@
       ],
       "y": [
         {
+          "at": 0.47,
+          "share": 0.166667
+        },
+        {
           "at": 0.6087,
-          "share": 0.5
+          "share": 0.166666
+        },
+        {
+          "at": 0.74,
+          "share": 0.166667
         },
         {
           "at": 0.8962,
@@ -80,6 +90,8 @@
       ]
     },
     "cyber-office-small": {
+      "templateVersion": "5.0.0",
+      "note": "5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): drawn as three equal rows, it keeps three equal rows, so the doors grow with the height.",
       "width": {
         "values": [600, 700, 800, 900, 1000],
         "range": [600, 1000]
@@ -104,8 +116,16 @@
       ],
       "y": [
         {
+          "at": 0.16,
+          "share": 0.33
+        },
+        {
+          "at": 0.5,
+          "share": 0.33
+        },
+        {
           "at": 0.7917,
-          "share": 1
+          "share": 0.34
         }
       ],
       "z": [
@@ -266,6 +286,8 @@
       }
     },
     "cyber-combined": {
+      "templateVersion": "5.0.0",
+      "note": "5.0.0 (founder 2026-12-26: the shelves share the height evenly at every size): drawn as three equal rows, it keeps three equal rows, so the doors grow with the height.",
       "width": {
         "values": [1000, 1100, 1200, 1300, 1400],
         "range": [1000, 1400]
@@ -294,8 +316,16 @@
       ],
       "y": [
         {
+          "at": 0.16,
+          "share": 0.33
+        },
+        {
+          "at": 0.5,
+          "share": 0.33
+        },
+        {
           "at": 0.7917,
-          "share": 1
+          "share": 0.34
         }
       ],
       "z": [
