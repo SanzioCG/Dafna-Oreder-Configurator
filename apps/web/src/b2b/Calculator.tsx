@@ -1,5 +1,5 @@
 import { allMaterials, currentTemplate, getMaterial, type CostSettings } from '@dafna/engine';
-import { ExternalLink, LogOut } from 'lucide-react';
+import { Camera, ExternalLink, LogOut } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
@@ -20,6 +20,7 @@ import { RequestStrip } from './RequestStrip';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
 import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
 import { pickOf, useLineView, useRequest } from './requestState';
+import { studioLink } from './studioLink';
 import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
@@ -66,6 +67,8 @@ export function Calculator({
     fetchImpl,
   );
   const template = line?.kind === 'site' ? currentTemplate(line.templateId) : undefined;
+
+  const picture = line && studioLink(line);
 
   /** the 1C item found goes where it was looked for */
   const take = (f: ErpFound) => {
@@ -187,6 +190,18 @@ export function Calculator({
                     ? "Tayyor mahsulotning 3D modeli yo'q"
                     : "Bu o'lchamda mebel yig'ilmaydi"}
                 </p>
+              )}
+              {view && picture && (
+                <a
+                  className="b2b-picture"
+                  href={picture}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-testid="b2b-picture"
+                >
+                  <Camera className="mgr-icon" aria-hidden />
+                  Rasmini chiqarish
+                </a>
               )}
               {boardSwapped(line) && (
                 <p className="b2b-stage-note">

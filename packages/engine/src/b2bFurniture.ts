@@ -5,9 +5,8 @@ import type { BazisHardware, GenerateResult, Panel, PanelRole, Rail } from './ty
 /**
  * ADR-048 (founder 2026-12-25: B2B must be wider than the configurator): furniture the B2B staff
  * build themselves, in free sizes, for a customer's request. Not templates of the site: nobody
- * orders these on the kiosk, so the freeze rule (ADR-011) does not cover them. The ids and the
- * size ranges are those of the picture studio (tools/render/studio/custom.py), so one piece is
- * the same thing in both. The construction is Claude's, from the pictures of a real offer; the
+ * orders these on the kiosk, so the freeze rule (ADR-011) does not cover them. The picture
+ * studio (tools/render) draws the same parts (apps/web/src/b2b/picture.ts). The construction is Claude's, from the pictures of a real offer; the
  * workshop has not confirmed it, so this gives a cost, never a cutting list.
  */
 export type B2bShape = 'metal' | 'pedestal' | 'cabinet' | 'manager';

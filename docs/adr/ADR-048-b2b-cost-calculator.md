@@ -17,8 +17,8 @@ possibilities must be wider. What the cost counts "will be settled later". Many 
   pieces are cut together (D-60). Lines are of three kinds:
   - B2B's own furniture (`packages/engine/src/b2bFurniture.ts`): a desk and a coffee table on a metal frame,
     a drawer pedestal, a wardrobe, an office cabinet, open shelving, the REZE manager's desk. Free sizes;
-    a cabinet is put together from compartments, each with its shelves, drawers and clothes rail. The ids
-    and size ranges are the picture studio's (`tools/render/studio/custom.py`), so both mean one piece.
+    a cabinet is put together from compartments, each with its shelves, drawers and clothes rail. The
+    picture studio draws these same parts (ADR-047, eighth update).
   - every model the site sells, any size within its template's range;
   - a bought-in thing: an item of 1C, or a name and a price typed by hand.
 - **Any item of 1C.** Every board, edge band and hardware line may be replaced by any 1C item, its count

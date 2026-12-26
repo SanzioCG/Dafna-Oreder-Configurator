@@ -1,0 +1,6 @@
+out/
+textures/
+__pycache__/
+dist/
+data/
+models/

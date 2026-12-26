@@ -15,6 +15,7 @@ workshop. Context: [README.md](README.md), [docs/PROJECT.md](docs/PROJECT.md), `
 - `apps/web/server`: Vercel Function handlers (TS) + tests. `scripts/build-api.mjs` bundles
   `server/entries/*.ts` with esbuild into `apps/web/api/*.js` — **the bundles are committed**.
 - `docs/adr`: decisions (ADR-001 … ADR-048). `tools/bazis`: Python Bazis reader (run by hand).
+  `tools/render`: photoreal pictures for price offers (Blender, run by hand).
 
 ## Commands (repo root, pnpm 12 via corepack, Node ≥ 20)
 
