@@ -26,7 +26,7 @@ def place(piece, library, at, turn=0.0, material=None, front=None):
     if piece.get("file"):
         return own_model(piece, root)
     if "decors" in piece:
-        return custom(piece, library, root, material, front)
+        return b2b(piece, library, root)
     names = decor_names(piece, material, front)
     for number, part in enumerate(piece["meshes"]):
         build(part, library, names, root, number)
@@ -61,14 +61,10 @@ def own_model(piece, root):
     return root
 
 
-def custom(piece, library, root, material, front):
-    """A piece of custom.py: boards, steel tube and small round parts."""
-    body = material or piece["decors"][0]
-    own, second = piece["decors"]
-    if front or (material and own == second):
-        second = front or material
+def b2b(piece, library, root):
+    """A piece of apps/web/src/b2b/picture.ts: boards, steel tube and small round parts."""
     for number, b in enumerate(piece["boxes"]):
-        decor = second if b["front"] else body
+        decor = piece["decors"][b["part"]]
         if b.get("open"):
             leaf = opened(b, root)
             panel(b, library, decor, leaf, number)
@@ -80,7 +76,7 @@ def custom(piece, library, root, material, front):
     for tube in piece["metal"]:
         size, at = span(tube)
         box(size, at, steel, root, 0.002)
-    for r in piece["rounds"]:
+    for r in [*piece["rounds"], *({**rail, "look": "steel"} for rail in piece["rails"])]:
         x, y, z = (v / 1000 for v in r["at"])
         turn = {"x": (0, 90, 0), "y": (0, 0, 0), "z": (90, 0, 0)}[r["axis"]]
         cylinder(r["radius"] / 1000, r["length"] / 1000, (x, -z, y), looks[r["look"]], root, turn)
@@ -149,7 +145,7 @@ def panel(b, library, decor, root, number):
     grain = {0: 0, 1: 2, 2: 1}[b["grain"]]
     thin = size.index(min(size))
     sides = [i for i in range(3) if i != thin]
-    banded = min(size[i] for i in sides) > 0.03
+    banded = b["part"] != "hdf" and min(size[i] for i in sides) > 0.03
     if banded:
         cut_bands(obj.data, size, sides)
     shift = [random.Random(f"{number}{axis}").uniform(0, 5000) for axis in "uv"]

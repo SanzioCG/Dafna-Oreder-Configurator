@@ -31,7 +31,6 @@ sys.path.insert(0, str(RENDER))
 
 from render import DOORS, JobError, pieces_of  # noqa: E402
 from studio.check import look_at  # noqa: E402
-from studio.custom import catalogue  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
 STUDIO = ("dafna", "shaffof", "oq-fon")
@@ -115,6 +114,38 @@ def draw(files, id):
 # ---- what may be asked for
 
 
+def checked_build(raw, most, wrong):
+    """A B2B piece's compartments; whether they fit its size is geometry.mjs's to say."""
+
+    def number(value, limit):
+        if type(value) is not int or not 0 <= value <= limit:
+            wrong("Polka va tortmalar soni noto'g'ri")
+        return value
+
+    if not isinstance(raw, dict):
+        wrong("Mebelning ichi noto'g'ri yozilgan")
+    build = {key: raw[key] is True for key in ("panels", "castors") if key in raw}
+    if "drawers" in raw:
+        build["drawers"] = number(raw["drawers"], most["drawers"])
+    if "doors" in raw:
+        if raw["doors"] not in ("none", "full", "lower"):
+            wrong("Eshik turini tanlang")
+        build["doors"] = raw["doors"]
+    if "sections" in raw:
+        sections = raw["sections"]
+        if not isinstance(sections, list) or len(sections) > most["sections"] or not all(isinstance(s, dict) for s in sections):
+            wrong("Bo'limlar soni noto'g'ri")
+        build["sections"] = [
+            {
+                "shelves": number(s.get("shelves"), most["shelves"]),
+                "drawers": number(s.get("drawers"), most["drawers"]),
+                "rail": s.get("rail") is True,
+            }
+            for s in sections
+        ]
+    return build
+
+
 def checked_job(raw, catalog, textures, own):
     """The order as render.py takes it; anything the page does not offer is refused."""
 
@@ -159,9 +190,11 @@ def checked_job(raw, catalog, textures, own):
             params[size["key"]] = value
         if params:
             item["params"] = params
-        for key in ("material", "front"):
+        for key in ("material", "front", "top"):
             if decor(one.get(key)):
                 item[key] = one[key]
+        if "b2b" in model and one.get("build") is not None:
+            item["build"] = checked_build(one["build"], model["b2b"]["most"], wrong)
         items.append(item)
     if not items and raw["scene"] != "resepshn":
         wrong("Kamida bitta mebel qo'shing")
@@ -194,7 +227,7 @@ def checked_job(raw, catalog, textures, own):
 
 @functools.lru_cache(maxsize=200)
 def shape_of(item, models):
-    """What the page's 3D view needs of a piece; `item`: its JSON without the colours."""
+    """What the page's 3D view needs of a piece; `item`: its JSON."""
     piece = pieces_of({"items": [json.loads(item)]}, models)["pieces"][0]
     return {key: piece[key] for key in ("size", "boxes", "metal", "rounds", "rails", "decor", "decors", "mirrored") if key in piece}
 
@@ -245,7 +278,6 @@ def save_texture(files, name, width, height, surface, data):
 
 
 def make_app(files, catalog, password, start, secure=True):
-    catalog = {**catalog, "models": [*catalog["models"], *catalogue()]}
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     key = hashlib.scrypt(password.encode(), salt=b"dafna-render", n=2**14, r=8, p=1)
     failures = []  # when wrong passwords were tried
@@ -357,7 +389,7 @@ def make_app(files, catalog, password, start, secure=True):
             job = checked_job(raw, catalog, textures_in(files), models_in(files))
         try:
             return [
-                shape_of(json.dumps({k: v for k, v in item.items() if k not in ("material", "front")}), files.models)
+                shape_of(json.dumps(item), files.models)
                 for item in job["items"]
             ]
         except JobError as e:

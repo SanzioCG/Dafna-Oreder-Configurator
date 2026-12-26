@@ -8,6 +8,7 @@
  */
 import {
   allMaterials,
+  b2bModel,
   currentTemplate,
   defaultParams,
   FAMILY_MODELS,
@@ -28,16 +29,14 @@ import {
   type Mesh,
 } from 'three';
 import { materialFor, textureSizeFor } from '../../apps/web/src/viewer/materials';
+import { b2bCatalog, b2bPicture, type PictureItem } from '../../apps/web/src/b2b/picture';
 import { DOOR_OPEN_DEG, openAngles } from '../../apps/web/src/viewer/doorSwing';
 import { panelBox } from '../../apps/web/src/viewer/mechanisms';
 import { Wardrobe3D } from '../../apps/web/src/viewer/Wardrobe3D';
 import { translate } from '../../apps/web/src/i18n/translate';
 
-interface JobItem {
-  model: string;
+interface JobItem extends Omit<PictureItem, 'params'> {
   params?: Params;
-  /** 'open' or 'hidden' shows the inside */
-  doors?: string;
 }
 
 extend(THREE as never);
@@ -138,6 +137,12 @@ function meshData(mesh: Mesh) {
 }
 
 async function pieceOf(item: JobItem) {
+  const own = b2bModel(item.model);
+  if (own) {
+    const piece = b2bPicture(item);
+    if (!piece) throw new JobError(`${own.name}: o'lchami yoki bo'limlari to'g'ri kelmaydi`);
+    return piece;
+  }
   const template = currentTemplate(item.model);
   if (!template)
     throw new JobError(
@@ -216,7 +221,6 @@ function catalog() {
       kind: template.productType,
       collection: template.bazis?.family ?? '',
       decor: defaultParams(template).decor ?? null,
-      doors: generate(template, defaultParams(template)).panels.some((p) => p.role === 'door'),
       sizes: template.parameters
         .filter((p) => p.type === 'int' && ['width', 'depth', 'height'].includes(p.key))
         .map((p) => ({ key: p.key, min: p.min, max: p.max, step: p.step, default: p.default })),
@@ -231,7 +235,7 @@ function catalog() {
       color: m.colorHex,
       photo: Boolean(textureFor(m.id)),
     }));
-  return { models, decors };
+  return { models: [...models, ...b2bCatalog()], decors };
 }
 
 const [jobPath, outPath] = process.argv.slice(2);

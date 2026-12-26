@@ -299,6 +299,31 @@
         margin: 0;
         padding: 10px 16px 0;
       }
+      .tick {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        color: var(--ink);
+      }
+      .tick input {
+        width: 20px;
+        min-height: 20px;
+        margin: 0;
+      }
+      .part {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px 10px;
+      }
+      .part legend {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 0;
+      }
+      .part .tick {
+        grid-column: 1 / -1;
+      }
       .pick span {
         display: block;
         font-size: 14px;
@@ -731,6 +756,99 @@
           return row;
         }
 
+        // ---- the inside of B2B furniture, as the cost calculator (/b2b) has it
+        function field(label, key, value, min, max) {
+          const input = el('input', { type: 'number', min, max, step: 1, value, required: true });
+          input.dataset.build = key;
+          return el('label', {}, label, input);
+        }
+        function tick(label, key, checked) {
+          const input = el('input', { type: 'checkbox', checked });
+          input.dataset.build = key;
+          return el('label', { className: 'tick' }, input, label);
+        }
+        function pickOne(label, key, value, options) {
+          const select = el(
+            'select',
+            {},
+            ...options.map(([v, text]) => el('option', { value: v, textContent: text })),
+          );
+          select.value = value;
+          select.dataset.build = key;
+          return el('label', {}, label, select);
+        }
+        function inside({ shape, most, ...start }) {
+          if (shape === 'metal') return [tick('Oyoqlar orasida plita', 'panels', start.panels)];
+          if (shape === 'pedestal')
+            return [
+              el(
+                'div',
+                { className: 'two' },
+                field('Tortmalar', 'drawers', start.drawers, 1, most.drawers),
+                pickOne('Tagi', 'castors', String(start.castors), [
+                  ['true', "G'ildirak"],
+                  ['false', 'Oyoqcha'],
+                ]),
+              ),
+            ];
+          if (shape !== 'cabinet') return [];
+          const doors = pickOne('Eshik', 'doors', start.doors, [
+            ['none', "Yo'q"],
+            ['full', "To'liq"],
+            ['lower', 'Faqat pastda'],
+          ]);
+          const count = field("Bo'limlar", 'count', start.sections.length, 1, most.sections);
+          const list = el('div', { className: 'stack' });
+          const kind = doors.querySelector('select'),
+            many = count.querySelector('input');
+          const show = () => {
+            const n = Math.min(most.sections, Math.max(1, Number(many.value) || 1));
+            while (list.children.length > n) list.lastChild.remove();
+            while (list.children.length < n) {
+              const i = list.children.length;
+              // a new compartment is like the one before it
+              const s = (i && sectionOf(list.lastChild)) || start.sections[i] || start.sections[0];
+              const row = el(
+                'fieldset',
+                { className: 'part' },
+                el('legend', { textContent: `${i + 1}-bo'lim` }),
+                field('Polkalar', 'shelves', s.shelves, 0, most.shelves),
+                field('Tortmalar', 'inner', s.drawers, 0, most.drawers),
+                tick('Kiyim ilgichi', 'rail', s.rail),
+              );
+              list.append(row);
+            }
+            // the open upper part has shelves only
+            for (const e of list.querySelectorAll('[data-build=inner], [data-build=rail]'))
+              e.closest('label').hidden = kind.value === 'lower';
+          };
+          kind.onchange = many.oninput = show;
+          show();
+          return [el('div', { className: 'two' }, doors, count), list];
+        }
+        const sectionOf = (row) => {
+          const get = (key) => row.querySelector(`[data-build=${key}]`);
+          return {
+            shelves: Number(get('shelves').value),
+            drawers: Number(get('inner').value),
+            rail: get('rail').checked,
+          };
+        };
+        function buildOf(item) {
+          const get = (key) => item.querySelector(`[data-build=${key}]`);
+          if (get('panels')) return { panels: get('panels').checked };
+          if (get('castors'))
+            return {
+              drawers: Number(get('drawers').value),
+              castors: get('castors').value === 'true',
+            };
+          if (get('doors'))
+            return {
+              doors: get('doors').value,
+              sections: [...item.querySelectorAll('.part')].map(sectionOf),
+            };
+        }
+
         // ---- furniture
         function addItem(id, material) {
           const pick = el('select', { id: `m${++count}` });
@@ -799,17 +917,18 @@
               }),
             );
             const body = colour('Rangi', 'material', "O'z rangi");
-            rest.replaceChildren(sizes, body);
+            rest.replaceChildren(sizes, ...(model.b2b ? inside(model.b2b) : []), body);
+            const shape = model.b2b?.shape;
+            const same = 'Yuqoridagi rangda';
+            if (shape === 'metal' && model.b2b.panels)
+              rest.append(colour('Stol usti rangi', 'top', same));
+            if (shape === 'pedestal' || shape === 'cabinet')
+              rest.append(colour('Eshik va tortma rangi', 'front', same));
+            if (shape === 'manager')
+              rest.append(colour('Yon tumba va oyoq rangi', 'front', "O'z rangi"));
             // of the site's collections only this one's doors have a colour of their own
-            const second = model.front ?? (model.collection === 'CYBER' ? 'Eshik rangi' : null);
-            if (second)
-              rest.append(
-                colour(
-                  second,
-                  'front',
-                  model.front && !model.twoColours ? 'Yuqoridagi rangda' : "O'z rangi",
-                ),
-              );
+            if (model.collection === 'CYBER')
+              rest.append(colour('Eshik rangi', 'front', "O'z rangi"));
             const select = body.querySelector('select');
             if (before && [...select.options].some((o) => o.value === before)) {
               select.value = before;
@@ -855,6 +974,8 @@
               one.params[i.dataset.size] = Number(i.value);
             for (const s of item.querySelectorAll('[data-key]'))
               if (s.value) one[s.dataset.key] = s.value;
+            const build = buildOf(item);
+            if (build) one.build = build;
             return one;
           });
         const apart = () => document.querySelector('[name=how]:checked').value === 'separate';
@@ -886,11 +1007,7 @@
         }
         /** which decor a board is shown in, as studio/furniture.py has it */
         function decorOf(piece, item) {
-          if (piece.decors) {
-            const [own, second] = piece.decors;
-            const front = item.front || (item.material && own === second ? item.material : second);
-            return (b) => (b.front ? front : item.material || own);
-          }
+          if (piece.decors) return (b) => piece.decors[b.part];
           const body = new Set(
             piece.boxes.filter((b) => !FRONTS.includes(b.role)).map((b) => b.material),
           );

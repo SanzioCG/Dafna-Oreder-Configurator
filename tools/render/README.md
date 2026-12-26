@@ -44,8 +44,11 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 `material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
 
 Studiya sahnalarida yana: `turn` mebel necha gradus burilgani (-180…180, odatda -30), `height` kamera necha
-gradus yuqoridan qaragani (0…60, odatda 13.5), `doors` eshiklar: `closed`, `open`, `hidden`. `b2b-…` mebelining
-ichi (javon, ilgich) taxminiy.
+gradus yuqoridan qaragani (0…60, odatda 13.5), `doors` eshiklar: `closed`, `open`, `hidden`.
+
+B2B mebeli (`b2b-…`) tannarx hisobidagi (`/b2b`) mebelning o'zi: detallari `buildB2b`dan keladi. Ichi `build`da
+yoziladi: `sections` (`shelves`, `drawers`, `rail`), `doors` (`none`, `full`, `lower`), `drawers`, `castors`, `panels`.
+Stol ustining rangi alohida bo'lsa, `top`.
 
 ## Bulut: xodimlar sahifasi
 
@@ -66,7 +69,7 @@ Videokarta sinovi (sahifaga tegmaydi): `modal run cloud/gpu_sinov.py`, har bir k
 ## Ichi
 
 `geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·
-`studio/custom.py` kolleksiyada yo'q B2B mebeli (o'lchami va rangi erkin) ·
+`apps/web/src/b2b/picture.ts` B2B mebeli (tannarx detallaridan) ·
 `studio/materials.py` material · `studio/rooms.py` sahnalar · `studio/props.py` jihozlar (o'zimizniki) ·
 `studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi. `assets/floor.jpg` faqat polga, `assets/studio.exr`
 (CC0, npm `@pmndrs/assets`) `dafna` studiyasining yorug'ligiga ishlatiladi.

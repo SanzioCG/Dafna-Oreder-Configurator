@@ -124,5 +124,18 @@ Founder, 2026-12-26: turn the model too, and open or hide the doors to show the 
 - The staff page has a small 3D view (three.js, bundled by `geometry.mjs --bundle` into `dist/spin.js`). It
   shows boards in one colour each, turned with the mouse or the arrow keys, and hands its angle to the
   picture. It asks the server for the boards only when a size or a model changes.
-- The inside of the `custom.py` pieces is our guess. The B2B cost calculator (`b2bFurniture.ts`) has an
-  inside of its own that differs; one source for both is an open decision.
+
+## Eighth update 2026-12-26: B2B furniture has one definition
+
+Founder's choice after the audit of B2B and the studio, 2026-12-26: gather the furniture in one place first.
+`custom.py` and `b2bFurniture.ts` (ADR-048) had drawn apart: a wardrobe of 1800 mm had three doors in the
+picture and two in the cost.
+
+- `custom.py` is gone. A `b2b-…` piece is built by the engine's `buildB2b`; `apps/web/src/b2b/picture.ts`
+  hands its boards, tubes and rails to Blender and adds only looks: castors, feet, glides, cable covers, lock.
+- A job may say what is inside (`build`: compartments, shelves, drawers, rail, doors, castors) and give the
+  top its own decor (`top`). The staff page has the same choices as `/b2b`; the open shelving is new there.
+- The construction and the cost did not change. The pictures did: thin white backs, a double top on REZE,
+  drawer grain across, doors by compartment.
+- `picture.test.ts` compares every board of the picture with the parts the cost is counted from.
+- Not built: opening a piece of a `/b2b` request in the studio; it is entered again by hand.

@@ -45,7 +45,7 @@ def read_job(path):
         raise JobError(f"{path}: {e.lineno}-qatorda yozuv xatosi ({e.msg})") from None
     if job.get("scene") not in SIZES:
         raise JobError(f'"scene" shulardan biri bo\'lishi kerak: {", ".join(SIZES)}')
-    unknown = set(job) - {"scene", "items", "material", "front", "size", "reception", "turn", "height", "doors"}
+    unknown = set(job) - {"scene", "items", "material", "front", "top", "size", "reception", "turn", "height", "doors"}
     if unknown:
         raise JobError(f"Tanish bo'lmagan so'z: {', '.join(sorted(unknown))}")
     if not job.get("items") and job["scene"] != "resepshn":
@@ -62,24 +62,15 @@ def read_job(path):
 
 
 def pieces_of(job, models):
-    """Every piece of the job: the site's 3D model, custom.py's, or a file the staff added (`own`)."""
-    from studio.custom import MODELS, custom_piece
-
+    """Every piece of the job: the site's 3D model, a B2B one, or a file the staff added (`own`)."""
     wanted = [{**item, "doors": job.get("doors")} for item in job.get("items", [])]
-    model = geometry({"items": [i for i in wanted if "own" not in i and i.get("model") not in MODELS]})
+    for item in wanted:
+        for key in ("material", "front", "top"):
+            if job.get(key):
+                item.setdefault(key, job[key])
+    model = geometry({"items": [i for i in wanted if "own" not in i]})
     drawn = iter(model["pieces"])
-
-    def piece(item):
-        if "own" in item:
-            return own_piece(item["own"], Path(models))
-        if item.get("model") not in MODELS:
-            return next(drawn)
-        try:
-            return custom_piece(item)
-        except ValueError as e:
-            raise JobError(str(e)) from None
-
-    model["pieces"] = [piece(i) for i in wanted]
+    model["pieces"] = [own_piece(i["own"], Path(models)) if "own" in i else next(drawn) for i in wanted]
     return model
 
 
@@ -135,9 +126,9 @@ def fingerprint(job, model, photos, size, samples):
 def used_photos(job, photos):
     from studio.photos import key_of
 
-    wanted = [job.get("material"), job.get("front"), *job.get("reception", {}).values()]
+    wanted = [job.get("material"), job.get("front"), job.get("top"), *job.get("reception", {}).values()]
     for item in job.get("items", []):
-        wanted += [item.get("material"), item.get("front")]
+        wanted += [item.get("material"), item.get("front"), item.get("top")]
     keys = {key_of(name) for name in wanted if isinstance(name, str)}
     return {key: photos[key] for key in keys if key in photos}
 
