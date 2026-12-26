@@ -59,8 +59,10 @@ def main(spec_path):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     spec = json.load(io.open(spec_path, encoding='utf-8'))
     out_dir = os.path.join(root, spec['dir'])
-    major = spec['templateVersion'].split('.')[0]
     for model_id, m in spec['models'].items():
+        # a model may be ahead of its family (CYBER 5.0.0: the offices and the combined cabinet)
+        version = m.get('templateVersion', spec['templateVersion'])
+        major = version.split('.')[0]
         src = os.path.join(out_dir, f"{model_id}.{spec['fromVersion']}.json")
         t = json.load(io.open(src, encoding='utf-8'))
         size_def = next(p for p in t['parameters'] if p['key'] == 'size')
@@ -145,10 +147,11 @@ def main(spec_path):
                 'materialKinds': ['ldsp'],
             }
         )
-        t['templateVersion'] = spec['templateVersion']
+        t['templateVersion'] = version
         t['generator'] = spec['generator']
         t['parameters'] = params
-        t['constructionRules'] = [{'id': 'bazis-param', 'unconfirmed': True, 'note': spec['note']}]
+        note = ' '.join(n for n in (spec['note'], m.get('note')) if n)
+        t['constructionRules'] = [{'id': 'bazis-param', 'unconfirmed': True, 'note': note}]
         t['bazis']['param'] = param
         dst = os.path.join(out_dir, f'{model_id}.v{major}.json')
         with io.open(dst, 'w', encoding='utf-8', newline='\n') as f:

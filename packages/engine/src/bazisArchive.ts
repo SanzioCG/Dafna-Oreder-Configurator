@@ -14,10 +14,13 @@ import cyberWardrobeV3Json from '../templates/bazis/cyber-wardrobe.v3.json' with
 import cyberWardrobeSmallV3Json from '../templates/bazis/cyber-wardrobe-small.v3.json' with { type: 'json' };
 import cyberCombinedV3Json from '../templates/bazis/cyber-combined.v3.json' with { type: 'json' };
 import cyberOfficeV4Json from '../templates/bazis/cyber-office.v4.json' with { type: 'json' };
+import cyberOfficeV5Json from '../templates/bazis/cyber-office.v5.json' with { type: 'json' };
 import cyberOfficeSmallV4Json from '../templates/bazis/cyber-office-small.v4.json' with { type: 'json' };
+import cyberOfficeSmallV5Json from '../templates/bazis/cyber-office-small.v5.json' with { type: 'json' };
 import cyberWardrobeV4Json from '../templates/bazis/cyber-wardrobe.v4.json' with { type: 'json' };
 import cyberWardrobeSmallV4Json from '../templates/bazis/cyber-wardrobe-small.v4.json' with { type: 'json' };
 import cyberCombinedV4Json from '../templates/bazis/cyber-combined.v4.json' with { type: 'json' };
+import cyberCombinedV5Json from '../templates/bazis/cyber-combined.v5.json' with { type: 'json' };
 import liftDesk1V1Json from '../templates/bazis/tinario-desk-1.v1.json' with { type: 'json' };
 import liftDesk2V1Json from '../templates/bazis/tinario-desk-2.v1.json' with { type: 'json' };
 import liftDesk3V1Json from '../templates/bazis/tinario-desk-3.v1.json' with { type: 'json' };
@@ -156,6 +159,10 @@ export const BAZIS_ARCHIVE: Readonly<Record<string, Readonly<Record<string, Temp
   cyberWardrobeV4Json,
   cyberWardrobeSmallV4Json,
   cyberCombinedV4Json,
+  // founder 2026-12-26: the shelves share the height evenly at every size
+  cyberOfficeV5Json,
+  cyberOfficeSmallV5Json,
+  cyberCombinedV5Json,
   // ADR-042 (2026-12-23): the electric height-adjustable desk
   liftDesk1V1Json,
   liftDesk2V1Json,
