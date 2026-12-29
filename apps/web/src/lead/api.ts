@@ -17,6 +17,69 @@ export interface SubmitItem {
 export const MAX_ORDER_ITEMS = 5;
 export const MAX_QUANTITY = 10;
 
+/** ADR-050: what a visitor of the website asks for besides an order: help, or a call back */
+export const REQUEST_LABELS = {
+  help: "Yordam so'radi",
+  callback: "Qayta qo'ng'iroq so'radi",
+} as const;
+export type RequestKind = keyof typeof REQUEST_LABELS;
+
+/** the step the visitor stopped on, in the office's words */
+export const STEP_LABELS = {
+  size: "O'lcham",
+  interior: 'Ichki',
+  color: 'Rang',
+  hardware: 'Mexanizm',
+} as const;
+export type HelpStep = keyof typeof STEP_LABELS;
+
+export interface HelpRequest {
+  kind: RequestKind;
+  /** where the visitor stopped */
+  step: HelpStep;
+  /** steps with a choice the visitor has not opened yet: their values are only the model's own */
+  notChosen: HelpStep[];
+}
+
+const isStep = (v: unknown): v is HelpStep =>
+  typeof v === 'string' && Object.hasOwn(STEP_LABELS, v);
+
+export function isHelpRequest(v: unknown): v is HelpRequest {
+  if (v === null || typeof v !== 'object') return false;
+  const r = v as Partial<HelpRequest>;
+  return (
+    typeof r.kind === 'string' &&
+    Object.hasOwn(REQUEST_LABELS, r.kind) &&
+    isStep(r.step) &&
+    Array.isArray(r.notChosen) &&
+    r.notChosen.length <= 4 &&
+    r.notChosen.every(isStep)
+  );
+}
+
+const STEP_PREFIX = "To'xtagan qadami: ";
+const NOT_CHOSEN_PREFIX = 'Hali tanlamagan: ';
+
+/** the sheet's "So'rov" cell: "Yordam so'radi · To'xtagan qadami: O'lcham · Hali tanlamagan: Rang" */
+export const requestText = (r: HelpRequest) =>
+  [
+    REQUEST_LABELS[r.kind],
+    STEP_PREFIX + STEP_LABELS[r.step],
+    ...(r.notChosen.length > 0
+      ? [NOT_CHOSEN_PREFIX + [...new Set(r.notChosen)].map((s) => STEP_LABELS[s]).join(', ')]
+      : []),
+  ].join(' · ');
+
+/** the cell read back (a Telegram retry has only the row) */
+export function readRequest(cell: string) {
+  const parts = cell.split(' · ');
+  const notChosen = parts.find((p) => p.startsWith(NOT_CHOSEN_PREFIX));
+  return {
+    parts,
+    notChosen: notChosen ? notChosen.slice(NOT_CHOSEN_PREFIX.length).split(', ') : [],
+  };
+}
+
 /** POST /api/submit request body (contract shared by the kiosk and the API). */
 export interface SubmitRequest {
   /**
@@ -34,6 +97,8 @@ export interface SubmitRequest {
   kioskId?: string;
   /** data:image/png;base64,… (~1280 px wide render of the configured wardrobe) */
   renderPng?: string;
+  /** ADR-050: absent = an ordinary application */
+  request?: HelpRequest;
   /** honeypot: always empty for humans (hidden field); bots fill it */
   website?: string;
 }

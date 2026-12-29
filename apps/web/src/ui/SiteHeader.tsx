@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { LANGS, useI18n } from '../i18n/I18n';
 import { DAFNA_CONTACT } from '../site';
 import { useTheme } from '../theme/ThemeProvider';
-import { IconButton } from './Button';
+import { Button, IconButton } from './Button';
 import { CloseIcon, MoonIcon, SunIcon } from './icons';
 
 /**
@@ -16,11 +16,14 @@ import { CloseIcon, MoonIcon, SunIcon } from './icons';
 export function SiteHeader({
   cart,
   staff = false,
+  onCallback,
 }: {
   /** pieces in the cart and opening it (null or 0 pieces: no cart button) */
   cart?: { count: number; onOpen: () => void } | null;
   /** ADR-046: a signed-in staff member (never a customer): the way back to /manager */
   staff?: boolean;
+  /** ADR-050: leave a number for a call back (a product is on screen; absent = call us only) */
+  onCallback?: () => void;
 } = {}) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme, logoUrl } = useTheme();
@@ -112,7 +115,9 @@ export function SiteHeader({
             <span className="site-contact-badge" aria-hidden="true">
               <Phone className="icon" />
             </span>
-            <span className="site-contact-label">{t('site.contact')}</span>
+            <span className="site-contact-label">
+              {t(onCallback ? 'site.callback' : 'site.contact')}
+            </span>
           </button>
           {open && (
             <>
@@ -136,6 +141,19 @@ export function SiteHeader({
                   />
                 </div>
                 <p className="muted">{t('site.contactText')}</p>
+                {onCallback && (
+                  <Button
+                    variant="primary"
+                    wide
+                    onClick={() => {
+                      setOpen(false);
+                      onCallback();
+                    }}
+                    data-testid="site-callback"
+                  >
+                    {t('site.callbackAsk')}
+                  </Button>
+                )}
                 <a className="btn btn-secondary consultant-btn btn-wide" href={DAFNA_CONTACT.tel}>
                   <Phone className="icon" aria-hidden />
                   <span>

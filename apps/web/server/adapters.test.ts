@@ -40,6 +40,7 @@ const LEAD: LeadRecord = {
   priceList: '',
   edited: '',
   original: '',
+  request: '',
 };
 
 /** the parts of a Sheets batchUpdate request the tests look at */
@@ -579,7 +580,8 @@ describe('Google Sheets store', () => {
     // D-8: + Mahsulot, templateId; D-25: + Buyurtma, Buyurtmada, Soni; D-47: + Menejer; D-54: + Mas'ul
     // founder 2026-12-03: + Narx, so'm (AC), Narxlar (AD)
     // ADR-026 update: + O'zgartirildi (AE), Asl ariza (AF)
-    expect(LAST_COLUMN).toBe('AF');
+    // ADR-050: + So'rov (AG)
+    expect(LAST_COLUMN).toBe('AG');
   });
 
   it("founder 2026-12-03: the price is a number in the sheet and reads back however it's shown", () => {
@@ -628,13 +630,13 @@ describe('Google Sheets store', () => {
       JSON.stringify(c.body ?? '').includes('appendDimension'),
     );
     const header = f.calls.findIndex((c) =>
-      c.url.includes(encodeURIComponent(`${SHEET_TITLE}!A1:AF1`)),
+      c.url.includes(encodeURIComponent(`${SHEET_TITLE}!A1:AG1`)),
     );
     expect(widen).toBeGreaterThan(-1);
     expect(widen).toBeLessThan(header);
     expect(
       (f.calls[widen]!.body as { requests: { appendDimension: unknown }[] }).requests[0]!
         .appendDimension,
-    ).toEqual({ sheetId: 7, dimension: 'COLUMNS', length: 6 });
+    ).toEqual({ sheetId: 7, dimension: 'COLUMNS', length: 7 });
   });
 });

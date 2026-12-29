@@ -6,6 +6,8 @@ import { CartSheet } from './cart/CartSheet';
 import { CompareSheet } from './cart/CompareSheet';
 import { MAX_ORDER_ITEMS, clampQuantity, newCartUid, orderItems, type CartItem } from './cart/cart';
 import { ContactScreen } from './contact/ContactScreen';
+import { HelpSheet } from './contact/HelpSheet';
+import type { HelpRequest, HelpStep, RequestKind } from './lead/api';
 import { SubmittedScreen } from './contact/SubmittedScreen';
 import { installKioskGuards, kioskId, requestConsultant } from './kiosk';
 import { summarizeParams } from './lead/summary';
@@ -199,6 +201,8 @@ function Configurator({
     if (!item) return;
     setCart((c) => c.filter((x) => x.uid !== uid));
     config.switchProduct(item.product, item.params);
+    // ADR-050: it was finished once: every value is the customer's
+    seenSteps.current = new Set(['size', 'interior', 'color']);
     setCartOpen(false);
     setCompareOpen(false);
     setStep('size');
@@ -328,11 +332,16 @@ function Configurator({
   }, [step, startProduct, heldKind, switchProduct]);
 
   const inPresentation = flow !== 'configurator';
+  // ADR-050: the review's own phone form counts as the "contact" screen once the visitor is in it
+  const [formTouched, setFormTouched] = useState(false);
+  useEffect(() => {
+    if (flow !== 'ready_to_confirm') setFormTouched(false);
+  }, [flow]);
   // ADR-032: the anonymous funnel (customers only; staff mode is never counted)
   const screen: Screen =
     flow === 'submitted'
       ? 'submitted'
-      : flow === 'contact'
+      : flow === 'contact' || (flow === 'ready_to_confirm' && formTouched)
         ? 'contact'
         : inPresentation
           ? 'review'
@@ -370,6 +379,64 @@ function Configurator({
     requestConsultant(inPresentation ? flow : step, JSON.stringify(config.params));
     setConsultantOpen(true);
   };
+  // ADR-050: the website's "Yordam beramiz" / "Qayta qo'ng'iroq": the number and the product on screen
+  const [help, setHelp] = useState<HelpRequest | null>(null);
+  /** the steps opened for this product: the others still hold the model's own values */
+  const seenSteps = useRef(new Set<string>());
+  useEffect(() => {
+    if (step === 'start') seenSteps.current = new Set();
+    // the review shows every value
+    else if (step === 'review') seenSteps.current = new Set(['size', 'interior', 'color']);
+    else seenSteps.current.add(step);
+  }, [step]);
+  const askHelp = (kind: RequestKind) => {
+    visit.help();
+    const opened = seenSteps.current;
+    setHelp({
+      kind,
+      step: step as HelpStep,
+      // "Mexanizm" is only shown, there is nothing to choose on it
+      notChosen: stepsFor(config.template, config.view.result)
+        .map((s) => s.key)
+        .filter((k): k is HelpStep => (k === 'interior' || k === 'color') && !opened.has(k)),
+    });
+  };
+  const canAskHelp =
+    !kiosk && mode === 'customer' && flow === 'configurator' && step !== 'start' && !compareOpen;
+  const captureRender = () => captureRef.current?.() ?? null;
+  /** the application is sent, from the review's form or from the contact screen */
+  const showSubmitted = (
+    source: 'review' | 'cart',
+    sentCart: CartItem[],
+    id: string,
+    renderPng: string | undefined,
+    assemblyPath?: string,
+    order?: { ids?: string[]; assemblyPaths?: string[] },
+  ) => {
+    // D-25: every product of the order with its ID and assembly link
+    const ids = order?.ids ?? [];
+    const sent = orderItems(
+      sentCart,
+      source === 'review' ? { product: config.product, params: config.params } : null,
+    );
+    const items =
+      ids.length > 1
+        ? sent.map((it, i) => {
+            const template = templateFor(it.product);
+            const s = summarizeParams(it.params, lang, template);
+            const path = order?.assemblyPaths?.[i];
+            return {
+              id: ids[i] ?? id,
+              name: modelName(template, lang),
+              line: `${s.sizeCm} · ${s.colorsLine}`,
+              quantity: it.quantity ?? 1,
+              ...(path ? { assemblyPath: path } : {}),
+            };
+          })
+        : undefined;
+    setSubmission({ id, renderPng, assemblyPath, ...(items ? { items } : {}) });
+    dispatch('submitted');
+  };
   return (
     <TemplateContext.Provider value={config.template}>
       <div
@@ -386,6 +453,7 @@ function Configurator({
                 : null
             }
             staff={staffHere.signedIn}
+            onCallback={canAskHelp ? () => askHelp('callback') : undefined}
           />
         )}
         {/* the website: a 3D failure (no WebGL, out of GPU memory) keeps the steps and the form */}
@@ -481,7 +549,9 @@ function Configurator({
             cartCount={cart.length}
             orderTotal={orderTotal}
             canAddMore={canAddMore}
-            onConfirm={confirmReview}
+            source={{ product: config.product, params: config.params, cart, captureRender }}
+            onSubmitted={(o) => showSubmitted('review', cart, o.id, o.renderPng, o.assemblyPath, o)}
+            onTouched={() => setFormTouched(true)}
             onCompare={compareWithCart}
             onAddMore={addToCart}
             onEdit={() => edit()}
@@ -508,6 +578,7 @@ function Configurator({
           site={!kiosk}
           onStartProduct={setStartProduct}
           startProduct={kiosk ? undefined : startProduct}
+          onHelp={canAskHelp ? () => askHelp('help') : undefined}
         />
         {cartOpen && flow === 'configurator' && (
           <CartSheet
@@ -572,34 +643,10 @@ function Configurator({
             cart={ordered}
             includeCurrent={checkoutFrom === 'review'}
             onBack={() => dispatch(checkoutFrom === 'cart' ? 'cancel' : 'back')}
-            captureRender={() => captureRef.current?.() ?? null}
-            onSubmitted={(id, renderPng, assemblyPath, order) => {
-              // D-25: every product of the order with its ID and assembly link
-              const ids = order?.ids ?? [];
-              const sent = orderItems(
-                ordered,
-                checkoutFrom === 'review'
-                  ? { product: config.product, params: config.params }
-                  : null,
-              );
-              const items =
-                ids.length > 1
-                  ? sent.map((it, i) => {
-                      const template = templateFor(it.product);
-                      const s = summarizeParams(it.params, lang, template);
-                      const path = order?.assemblyPaths?.[i];
-                      return {
-                        id: ids[i] ?? id,
-                        name: modelName(template, lang),
-                        line: `${s.sizeCm} · ${s.colorsLine}`,
-                        quantity: it.quantity ?? 1,
-                        ...(path ? { assemblyPath: path } : {}),
-                      };
-                    })
-                  : undefined;
-              setSubmission({ id, renderPng, assemblyPath, ...(items ? { items } : {}) });
-              dispatch('submitted');
-            }}
+            captureRender={captureRender}
+            onSubmitted={(id, renderPng, assemblyPath, order) =>
+              showSubmitted(checkoutFrom, ordered, id, renderPng, assemblyPath, order)
+            }
           />
         )}
         {flow === 'submitted' && submission && (
@@ -615,6 +662,14 @@ function Configurator({
         )}
         {mode === 'customer' && inPresentation && kiosk && (
           <ConsultantButton className="present-consultant" onCall={callConsultant} />
+        )}
+        {help && (
+          <HelpSheet
+            request={help}
+            source={{ product: config.product, params: config.params, captureRender }}
+            productLine={`${modelName(config.template, lang)} · ${summarizeParams(config.params, lang, config.template).sizeCm}`}
+            onClose={() => setHelp(null)}
+          />
         )}
         {consultantOpen && <ConsultantModal onClose={() => setConsultantOpen(false)} />}
         {idle.secondsLeft !== null && (
