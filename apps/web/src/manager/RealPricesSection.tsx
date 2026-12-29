@@ -5,7 +5,7 @@ import { SOURCE } from '../b2b/labels';
 import { Button } from '../ui/Button';
 import { ERP_ERRORS, ErpCodeInput, ErpContext, NOT_TAKEN, useErpLink } from './erp';
 import { inSom } from './erpApply';
-import { BASIS, UNIT_LABEL, money } from './model';
+import { BASIS, UNIT_LABEL, defaultSheet, money } from './model';
 import { useMoney } from './money';
 import { priceName } from './PriceAlerts';
 import {
@@ -118,6 +118,20 @@ export function RealPricesSection({
     }));
   };
 
+  const sheet = (id: string) => list.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) };
+  /** the office's own price; a board linked to 1C takes its price and size from there */
+  const typePrice = (p: Part, n: number) =>
+    edit(
+      p.kind === 'edge'
+        ? { ...list, edgePerM: n }
+        : p.kind === 'board'
+          ? {
+              ...list,
+              boardSheets: { ...list.boardSheets, [p.id]: { ...sheet(p.id), price: n } },
+            }
+          : { ...list, hardware: { ...list.hardware, [p.id]: n } },
+    );
+
   const row = (p: Part) => {
     const source = sourceOfPart(p, list);
     const price = priceOf(p, list);
@@ -169,7 +183,7 @@ export function RealPricesSection({
           />
         </td>
         <td>
-          {p.kind === 'board' || !typesPrice ? (
+          {!typesPrice || (p.kind === 'board' && list.erpCodes?.[p.id]) ? (
             <strong>{price > 0 ? money(price) : '—'}</strong>
           ) : (
             <input
@@ -177,19 +191,15 @@ export function RealPricesSection({
               min={0}
               value={price || ''}
               placeholder="0"
-              onChange={(e) => {
-                const n = Math.max(0, Number(e.target.value) || 0);
-                edit(
-                  p.kind === 'edge'
-                    ? { ...list, edgePerM: n }
-                    : { ...list, hardware: { ...list.hardware, [p.id]: n } },
-                );
-              }}
+              onChange={(e) => typePrice(p, Math.max(0, Number(e.target.value) || 0))}
               aria-label={`${name}: narxi`}
               data-testid={`real-price-${p.id}`}
             />
           )}
-          <small className="mgr-sub">so&apos;m, {unitOf(p)}</small>
+          <small className="mgr-sub">
+            so&apos;m, {unitOf(p)}
+            {p.kind === 'board' && ` (${sheet(p.id).lengthMm} × ${sheet(p.id).widthMm})`}
+          </small>
         </td>
       </tr>
     );

@@ -12,6 +12,7 @@ import { CachedCatalog, MemoryCatalogStore } from './catalog';
 import { priceListToRows, rowsToPriceList } from './priceSheet';
 import {
   CachedPrices,
+  assistantSave,
   MemoryPriceStore,
   handleManager,
   handleQuote,
@@ -538,9 +539,22 @@ describe('ADR-045: no price is better than a wrong one', () => {
   it('an assistant sees the held 1C prices, not the profit %', () => {
     const held = [{ id: 'hinge_strax', from: 15000, to: 1500 }];
     const erpSync = { at: 'x', updated: 1, notFound: [], noPrice: [], currency: [], held };
-    const seen = listForAssistant({ ...priceListDemo, markupPct: 25, erpSync });
+    const list = { ...priceListDemo, markupPct: 25, b2bMarkupPct: 30, erpSync };
+    const seen = listForAssistant(list);
     expect(seen.erpSync?.held).toEqual(held);
     expect(seen.markupPct).toBe(0);
+    expect(seen.b2bMarkupPct).toBeUndefined();
+    // a save without it does not wipe the office's
+    expect(assistantSave(list, seen).b2bMarkupPct).toBe(30);
+  });
+
+  it("B2B's markup: kept in the sheet, none until the office types it", () => {
+    const again = (b2bMarkupPct?: unknown) => {
+      const r = parsePriceList({ ...live, b2bMarkupPct }, 'v');
+      return r.ok ? rowsToPriceList(priceListToRows(r.list, 'x'))!.list.b2bMarkupPct : r.field;
+    };
+    expect([again(), again(0), again(32.5)]).toEqual([undefined, 0, 32.5]);
+    for (const bad of [-1, 501, '30', null]) expect(again(bad)).toBe('b2bMarkupPct');
   });
 
   describe('ADR-031 update: what an assistant links is priced by the server from 1C', () => {

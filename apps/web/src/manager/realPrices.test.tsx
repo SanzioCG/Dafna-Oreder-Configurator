@@ -137,8 +137,17 @@ describe('ADR-054 every price in one place', () => {
     fireEvent.change(screen.getByTestId('real-work-s_edge'), { target: { value: '2500' } });
     await waitFor(() => expect(now().hardware.b2b_tube_30).toBe(18_000));
     expect(now().services!.find((s) => s.id === 's_edge')!.price).toBe(2500);
-    // a board's price comes from 1C only (founder 2026-12-23)
-    expect(screen.queryByTestId('real-price-ldsp_kashemir_5981_16')).toBeNull();
+    // a board 1C does not have: by the sheet, at the size it is cut from
+    const board = { id: 'ldsp_oak_sonoma_light_22', kind: 'board' } as const;
+    fireEvent.change(screen.getByTestId(`real-price-${board.id}`), { target: { value: '700000' } });
+    await waitFor(() =>
+      expect(now().boardSheets?.[board.id]).toEqual({
+        price: 700_000,
+        lengthMm: 2750,
+        widthMm: 1830,
+      }),
+    );
+    expect(sourceOfPart(board, now())).toBe('entered');
   });
 
   it('ADR-031: an assistant links, but types no amount and sees no work', () => {

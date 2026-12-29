@@ -14,6 +14,7 @@ import {
 } from '@dafna/engine';
 import { applyErpPrices, erpRef, erpRefs, linkErp } from '../src/manager/erpApply';
 import { EDGE_BAND_KEY } from '../src/manager/model';
+import { MAX_B2B_MARKUP } from '../src/b2b/limits';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
@@ -397,6 +398,9 @@ export function parsePriceList(
   const markup = v.markupPct;
   if (typeof markup !== 'number' || !(markup >= 0 && markup <= 300))
     return { ok: false, field: 'markupPct' };
+  const b2bMarkup = v.b2bMarkupPct;
+  if (b2bMarkup !== undefined && !(money(b2bMarkup) && (b2bMarkup as number) <= MAX_B2B_MARKUP))
+    return { ok: false, field: 'b2bMarkupPct' };
   // D-48: how a board is charged; the waste of the area billing (absent = the demo's)
   if (v.boardBilling !== undefined && v.boardBilling !== 'area' && v.boardBilling !== 'sheets')
     return { ok: false, field: 'boardBilling' };
@@ -421,6 +425,7 @@ export function parsePriceList(
       edgePerM: Math.round(v.edgePerM as number),
       laborPerM2: Math.round(v.laborPerM2 as number),
       markupPct: markup,
+      ...(b2bMarkup !== undefined ? { b2bMarkupPct: b2bMarkup as number } : {}),
       wasteFactor: Math.round(waste * 1000) / 1000,
       // D-56: always the whole sheets of the raskroy
       boardBilling: 'sheets',
@@ -507,6 +512,7 @@ export function listForAssistant(list: PriceList): PriceList {
   const { assembly } = list;
   const rest: PriceList = { ...list };
   delete rest.services;
+  delete rest.b2bMarkupPct;
   return {
     ...rest,
     laborPerM2: 0,

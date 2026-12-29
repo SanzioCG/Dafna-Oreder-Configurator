@@ -64708,6 +64708,12 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
   return out;
 }
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+var MAX_B2B_MARKUP = 500;
+
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "assistant", "operator"];
@@ -65001,6 +65007,9 @@ function parsePriceList(raw, version) {
   const markup = v.markupPct;
   if (typeof markup !== "number" || !(markup >= 0 && markup <= 300))
     return { ok: false, field: "markupPct" };
+  const b2bMarkup = v.b2bMarkupPct;
+  if (b2bMarkup !== void 0 && !(money(b2bMarkup) && b2bMarkup <= MAX_B2B_MARKUP))
+    return { ok: false, field: "b2bMarkupPct" };
   if (v.boardBilling !== void 0 && v.boardBilling !== "area" && v.boardBilling !== "sheets")
     return { ok: false, field: "boardBilling" };
   const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
@@ -65023,6 +65032,7 @@ function parsePriceList(raw, version) {
       edgePerM: Math.round(v.edgePerM),
       laborPerM2: Math.round(v.laborPerM2),
       markupPct: markup,
+      ...b2bMarkup !== void 0 ? { b2bMarkupPct: b2bMarkup } : {},
       wasteFactor: Math.round(waste * 1e3) / 1e3,
       // D-56: always the whole sheets of the raskroy
       boardBilling: "sheets",
@@ -65273,6 +65283,8 @@ function priceListToRows(list, updatedAt) {
   const rows = [PRICE_HEADER];
   rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
   rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  if (list.b2bMarkupPct !== void 0)
+    rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -65366,6 +65378,9 @@ function rowsToPriceList(rows) {
         break;
       case "foyda_foiz":
         if (v >= 0) list.markupPct = v;
+        break;
+      case "b2b_foiz":
+        if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;

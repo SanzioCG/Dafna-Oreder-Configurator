@@ -86266,6 +86266,11 @@ var BY_METRE = /* @__PURE__ */ new Set([
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac as createHmac3, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual3 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;

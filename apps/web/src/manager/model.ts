@@ -250,6 +250,7 @@ export function fieldText(field: string | undefined): string {
     boardSheets: 'Listlar',
     hardwareprice: 'Furnitura',
     markupPct: 'Foyda %',
+    b2bMarkupPct: 'B2B ustamasi %',
   };
   return ` — ${where[part ?? ''] ?? part}${row ? `: ${row}` : ''}`;
 }

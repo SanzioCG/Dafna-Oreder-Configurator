@@ -91,9 +91,12 @@ describe('ADR-048 the cost of a product', () => {
     expect(c.unpriced).toBe(1);
     expect(c.demo).toBeGreaterThan(0);
     expect(c.demo).toBeLessThan(c.total);
-    // a board with a typed price but no 1C link is a trial one (founder: prices come from 1C)
+    // a board 1C does not have: the office types its sheet price (founder 2026-12-29)
     const typed = cost('modest-workdesk-1', {}, { ...list, erpCodes: {} });
-    expect(source(typed, 'board')).toBe('demo');
+    expect(source(typed, 'board')).toBe('entered');
+    // no sheet price of its own: the demo list's price per m²
+    const bare = cost('modest-workdesk-1', {}, { ...list, erpCodes: {}, boardSheets: {} });
+    expect(source(bare, 'board')).toBe('demo');
     // 1C's price jumped and waits: ours is not to be trusted
     const held = { at: '', updated: 0, notFound: [], noPrice: [], currency: [] };
     const waiting = cost(

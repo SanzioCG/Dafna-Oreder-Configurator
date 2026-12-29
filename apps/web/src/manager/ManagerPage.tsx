@@ -168,6 +168,7 @@ function clashText(paths: string[]): string {
   const LABELS: Record<string, string> = {
     services: 'xizmatlar',
     markupPct: 'foyda foizi',
+    b2bMarkupPct: 'B2B ustamasi',
     edgePerM: 'kromka narxi',
     collections: 'kolleksiya',
     materials: 'material',

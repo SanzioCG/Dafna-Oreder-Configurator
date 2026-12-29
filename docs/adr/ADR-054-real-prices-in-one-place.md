@@ -35,3 +35,7 @@ on `/manager` lists only a few parts, so handles, hinges, slides and feet had no
 - Not known, and not guessed: the 1C item of the 22 mm Дуб сонома светлый, the edge band, the
   profile, the lock and the grommet, and the workshop's rates for cutting, edging and assembly.
 - The freeze rule is not touched: saved applications keep their own price.
+
+## Update 2026-12-30
+
+A board that is not linked to 1C may be priced by hand here (by the sheet): see ADR-048, update 2026-12-30.

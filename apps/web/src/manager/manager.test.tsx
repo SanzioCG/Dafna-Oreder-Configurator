@@ -497,10 +497,15 @@ describe('D-19 manager price page', () => {
     fireEvent.change(screen.getByTestId('mgr-service-price-2'), { target: { value: '20000' } });
     fireEvent.click(screen.getByTestId('mgr-tab-profit'));
     expect(total()).toBeGreaterThan(t1);
+    // B2B's markup: another field, the site's price stays
+    const site = total();
+    fireEvent.change(screen.getByTestId('mgr-b2b-markup'), { target: { value: '30' } });
+    expect(total()).toBe(site);
     fireEvent.click(screen.getByTestId('mgr-save'));
     await waitFor(() => expect(screen.getByTestId('mgr-save').textContent).toBe('Saqlandi'));
     const list = (api.calls.find((c) => c.method === 'PUT')!.body as { list: PriceListLike }).list;
     expect(list.markupPct).toBe(40);
+    expect(list.b2bMarkupPct).toBe(30);
     // D-56: the server bills by the whole sheets whatever the page sends
     expect(list.boardBilling).not.toBe('area');
     expect(list.laborPerM2).toBe(0); // the labour lives in the services now (same price)

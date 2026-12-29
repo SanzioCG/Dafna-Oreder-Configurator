@@ -6,9 +6,9 @@ import { LOGO_URL } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
 import type { CostAnswer } from './b2bApi';
 import { Asked } from './Asked';
-import { NumberField } from './CostPanel';
 import { day } from './day';
 import { Foot } from './Foot';
+import { amount } from './labels';
 import { MAX_B2B_MARKUP } from './limits';
 import { offerFile } from './offerFile';
 import {
@@ -54,6 +54,7 @@ export function OfferStage({
   /** what has just been done */
   const [note, setNote] = useState<string | null>(null);
   const total = report?.sell ?? null;
+  const office = report?.officeMarkup ?? null;
   const ready = !cost.stale && !cost.error && total !== null && lines.length > 0;
   /** a picture drawn since the last paper, of the same furniture too */
   const redrawn = !!last?.rows.some((r) => photoOf(r, pictures) !== pictures.byId(r.id));
@@ -130,10 +131,10 @@ export function OfferStage({
         : `${STATES[shown.state]}${fresh ? `. Mebel, narx yoki rasm o'zgargan: ${draft.no}-variantni ham berish mumkin` : ''}`
       : lines.length === 0
         ? "Yetishmayapti: mebel qo'shilmagan"
-        : request.markup === null
-          ? 'Yetishmayapti: ustama foizi'
-          : cost.error
-            ? 'Narx hisoblanmadi. Internetni tekshiring'
+        : cost.error
+          ? 'Narx hisoblanmadi. Internetni tekshiring'
+          : report && !cost.stale && request.markup === null && office === null
+            ? "Yetishmayapti: ustama foizi. Bosh menejer uni «Foyda va narx» bo'limida kiritadi"
             : !cost.stale && total === null
               ? `Narxi to'liq emas: ${priceless}. «Mebel» qadamida ochib ko'ring`
               : null;
@@ -145,8 +146,20 @@ export function OfferStage({
         <aside className="b2b-offer-side" aria-label="Taklif sozlamalari">
           <label className="mgr-field">
             <span>Tannarxga ustama, %</span>
-            {/* empty until the staff say it: nobody has confirmed a usual one */}
-            <Markup value={request.markup} onChange={(markup) => state.note({ markup })} />
+            {/* the office's own ("Foyda va narx") until the staff write another for this customer */}
+            <Markup
+              key={request.id}
+              value={request.markup}
+              office={office}
+              onChange={(markup) => state.note({ markup })}
+            />
+            {office !== null && (
+              <small className="mgr-sub" data-testid="b2b-office-markup">
+                {request.markup === null
+                  ? "Boshqaruv sahifasidan olindi. Shu mijozga boshqacha bo'lsa, yozing."
+                  : `Boshqaruv sahifasida ${amount(office)}%. Unga qaytish uchun katakni bo'shating.`}
+              </small>
+            )}
           </label>
           <p className="mgr-sub">
             Mebel narxi 1 000 so&apos;mgacha yaxlitlanadi. dafna.uz mahsulotlari saytdagi narxida
@@ -305,38 +318,31 @@ export function OfferStage({
   );
 }
 
-/** a percent, or nothing yet */
+/** this customer's own percent; empty = the office's, which stands in the field in grey */
 function Markup({
   value,
+  office,
   onChange,
 }: {
   value: number | null;
+  office: number | null;
   onChange: (n: number | null) => void;
 }) {
-  const [empty, setEmpty] = useState(value === null);
-  if (empty)
-    return (
-      <input
-        type="text"
-        inputMode="decimal"
-        value=""
-        placeholder="Foizni yozing"
-        onChange={(e) => {
-          const n = Number(e.target.value.replace(',', '.'));
-          if (e.target.value.trim() === '' || !Number.isFinite(n) || n < 0) return;
-          onChange(Math.min(MAX_B2B_MARKUP, n));
-          setEmpty(false);
-        }}
-        data-testid="b2b-markup"
-      />
-    );
+  const [text, setText] = useState(value === null ? '' : amount(value));
   return (
-    <NumberField
-      value={value ?? 0}
-      min={0}
-      max={MAX_B2B_MARKUP}
-      onChange={onChange}
-      testId="b2b-markup"
+    <input
+      type="text"
+      inputMode="decimal"
+      value={text}
+      placeholder={office === null ? 'Foizni yozing' : amount(office)}
+      onChange={(e) => {
+        const typed = e.target.value.replace(/[^\d.,]/g, '');
+        const n = Number(typed.replace(',', '.'));
+        if (typed !== '' && !Number.isFinite(n)) return;
+        setText(n > MAX_B2B_MARKUP ? amount(MAX_B2B_MARKUP) : typed);
+        onChange(typed === '' ? null : Math.min(MAX_B2B_MARKUP, n));
+      }}
+      data-testid="b2b-markup"
     />
   );
 }

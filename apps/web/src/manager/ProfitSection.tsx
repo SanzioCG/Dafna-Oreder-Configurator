@@ -17,6 +17,7 @@ import {
   type Template,
 } from '@dafna/engine';
 import { useMemo, useState } from 'react';
+import { MAX_B2B_MARKUP } from '../b2b/limits';
 import { translate } from '../i18n/I18n';
 import { startParams } from '../state/models';
 import { KIND_LABEL, money } from './model';
@@ -56,6 +57,34 @@ export function ProfitSection({ list, edit }: { list: PriceList; edit: (l: Price
             <em>%</em>
           </span>
         </label>
+        <p className="mgr-note">Saytdagi mijoz narxiga qo&apos;shiladi.</p>
+      </div>
+      <div className="mgr-card mgr-profit">
+        <label className="mgr-field">
+          <span>B2B: tannarxga ustama</span>
+          <span className="mgr-input mgr-input-big">
+            <input
+              type="number"
+              min={0}
+              max={MAX_B2B_MARKUP}
+              step="any"
+              value={list.b2bMarkupPct ?? ''}
+              placeholder="—"
+              onChange={(e) =>
+                edit({
+                  ...list,
+                  b2bMarkupPct: e.target.value === '' ? undefined : Number(e.target.value),
+                })
+              }
+              data-testid="mgr-b2b-markup"
+            />
+            <em>%</em>
+          </span>
+        </label>
+        <p className="mgr-note">
+          B2B takliflariga o&apos;zi tushadi. Bo&apos;sh tursa, taklif narxi chiqmaydi yoki xodim
+          foizni taklifning o&apos;zida yozadi. Saytdagi narxga ta&apos;sir qilmaydi.
+        </p>
       </div>
       <div className="mgr-card mgr-profit" data-testid="mgr-billing">
         <div className="mgr-field">

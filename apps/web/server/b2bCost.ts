@@ -60,7 +60,7 @@ import { isTicket, signTicket } from './studioTicket';
  *
  *   POST /api/b2b  {lines, settings, markup?} -> RequestCost (src/b2b/request.ts): a whole request,
  *                  its pieces cut together, every picked 1C item at 1C's price of today; with a
- *                  markup (%) also what each is offered to the customer for
+ *                  markup (%), or the office's own, also what each is offered to the customer for
  *                  (the page's settings travel with the question: no Google Sheets read per change,
  *                  and a switch shows its effect before it is saved)
  *   POST /api/b2b  {action: 'search', q, what} -> {items: ErpFound[]} (any item of 1C)
@@ -470,7 +470,16 @@ async function report(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, 'invalid_request');
   const { list, updatedAt } = await deps.prices.get();
-  return json(200, await costRequest(lines as B2bLine[], settings, markup, list, updatedAt, deps));
+  const office = list.b2bMarkupPct ?? null;
+  const cost = await costRequest(
+    lines as B2bLine[],
+    settings,
+    markup ?? office,
+    list,
+    updatedAt,
+    deps,
+  );
+  return json(200, { ...cost, officeMarkup: office } satisfies RequestCost);
 }
 
 const isMarkup = (x: unknown): x is number =>
@@ -485,7 +494,7 @@ async function costRequest(
   list: PriceList,
   pricesAt: string | null,
   deps: B2bDeps,
-): Promise<RequestCost> {
+): Promise<Omit<RequestCost, 'officeMarkup'>> {
   const picked = lines.flatMap((l) =>
     l.kind === 'goods'
       ? l.pick
