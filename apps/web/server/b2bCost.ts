@@ -19,6 +19,8 @@ import {
   type PriceList,
   type PriceService,
 } from '@dafna/engine';
+import { DEMO } from '../src/b2b/demo';
+import { demoPrices } from './b2bDemo';
 import {
   MAX_B2B_ADDED,
   MAX_B2B_GOODS,
@@ -253,6 +255,16 @@ export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> 
     const user = await deps.auth(req);
     if (!user) return fail(401, 'unauthorized');
     if (!seesMoney(user)) return fail(403, 'forbidden');
+    // ADR-056: shown to people, with the missing prices made up; it saves nothing
+    if (new URL(req.url).searchParams.get(DEMO) === '1') {
+      if (req.method === 'PUT') return fail(403, 'forbidden');
+      const { prices } = deps;
+      const filled = async () => {
+        const now = await prices.get();
+        return { ...now, list: demoPrices(now.list) };
+      };
+      deps = { ...deps, prices: { get: filled } };
+    }
     if (req.method === 'GET') return json(200, await state(deps));
 
     let body: Record<string, unknown>;

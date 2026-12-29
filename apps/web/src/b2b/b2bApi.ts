@@ -1,5 +1,6 @@
 import type { CostSettings, PriceService } from '@dafna/engine';
 import { useEffect, useMemo, useState } from 'react';
+import { DEMO, isDemo } from './demo';
 import type { B2bLine, ErpFound, ErpWhat, RequestCost } from './request';
 
 /** ADR-048: client of /api/b2b (the staff session cookie travels by itself). */
@@ -21,7 +22,7 @@ async function call<T>(
   signal?: AbortSignal,
 ): Promise<Outcome<T>> {
   try {
-    const res = await fetchImpl(B2B_URL, {
+    const res = await fetchImpl(isDemo() ? `${B2B_URL}?${DEMO}=1` : B2B_URL, {
       method,
       ...(body === undefined
         ? {}
