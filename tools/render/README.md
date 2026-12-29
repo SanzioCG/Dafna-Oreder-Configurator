@@ -33,18 +33,21 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
 ## Buyurtma fayli
 
-| So'z                | Ma'nosi                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `scene`             | `dafna`, `shaffof` (fonsiz PNG), `oq-fon` (studiya, 1–8 mebel), `ofis` (1 stol + shkaflar), `kabinet` (1–2 stol), `resepshn` |
-| `items`             | `model`, `params` (konfiguratordagi o'lchamlar), `material`, `front`                                                         |
-| `material`, `front` | hammasiga: tekstura nomi yoki katalogdagi material kodi                                                                      |
-| `reception`         | resepshn stoli: `width` (mm), `front`, `body`, `logo`                                                                        |
-| `size`              | rasm piksellari, masalan `[1600, 1200]`                                                                                      |
+| So'z                | Ma'nosi                                                                                              |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `scene`             | `dafna`, `oq-fon` (studiya, 1–8 mebel), `ofis` (1 stol + shkaflar), `kabinet` (1–2 stol), `resepshn` |
+| `items`             | `model`, `params` (konfiguratordagi o'lchamlar), `material`, `front`                                 |
+| `material`, `front` | hammasiga: tekstura nomi yoki katalogdagi material kodi                                              |
+| `reception`         | resepshn stoli: `width` (mm), `front`, `body`, `logo`                                                |
+| `size`              | rasm piksellari, masalan `[1600, 1200]`                                                              |
 
 `material` yozilmasa, modelning katalogdagi rangi qoladi. Resepshn stoli katalog modeli emas, namuna.
 
 Studiya sahnalarida yana: `turn` mebel necha gradus burilgani (-180…180, odatda -30), `height` kamera necha
 gradus yuqoridan qaragani (0…60, odatda 13.5), `doors` eshiklar: `closed`, `open`, `hidden`.
+
+Studiya rasmi yonida o'sha rasmning fonsiz PNG'si ham chiqadi (`…-fonsiz.png`): sahifada «Fonsiz PNG» tugmasi.
+Xona sahnalarida yo'q: u yerda mebelni jihozlar to'sib turadi.
 
 B2B mebeli (`b2b-…`) tannarx hisobidagi (`/b2b`) mebelning o'zi: detallari `buildB2b`dan keladi. Ichi `build`da
 yoziladi: `sections` (`shelves`, `drawers`, `rail`), `doors` (`none`, `full`, `lower`), `drawers`, `castors`, `panels`.

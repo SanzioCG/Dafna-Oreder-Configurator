@@ -140,3 +140,12 @@ picture and two in the cost.
 - `picture.test.ts` compares every board of the picture with the parts the cost is counted from.
 - `/b2b` has a button that opens the line in the studio (`studioLink.ts`): the piece goes in the address after
   `#`, which no server sees, without the customer or the price. 1C boards put in by hand do not go along.
+
+## Update 2026-12-29: no background is a way to save, not a scene
+
+Founder: "fonsiz" is not to be a render of its own but a choice when the picture is saved. The scene
+`shaffof` is gone. Every studio picture (`dafna`, `oq-fon`) now comes with the same picture as a PNG
+without a background: two short passes after the render give the furniture's outline and the empty
+backdrop, and what the backdrop lost in light is the shadow. The desk at 800 x 600 took 19 s on 4
+cores, about 6 to 9 s of it for these passes. Rooms have none: their furniture stands behind lamps, chairs and laptops. Old
+`shaffof` pictures stay in the staff page's list.

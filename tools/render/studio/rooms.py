@@ -108,14 +108,6 @@ class Studio:
         reach, depth = self.photo_light()
         self.cove(reach, 1.3 * reach + depth)
 
-    def cut_out(self):
-        """As in Dafna's studio, but nothing behind: a PNG with the furniture and its soft shadow."""
-        self.photo_light()
-        floor = box((60, 60, 0.01), (0, 0, -0.005), self.library.plain(BACKDROP, 0.9), bevel=0)
-        floor.is_shadow_catcher = True
-        bpy.context.scene.render.film_transparent = True
-        bpy.context.scene.render.image_settings.color_mode = "RGBA"
-
     def photo_light(self):
         # one softbox from the front left, hardly any fill: the side and the inside of a piece fall
         # into shade, and that shows its volume
@@ -455,7 +447,6 @@ class Studio:
 
 SCENES = {
     "dafna": Studio.dafna,
-    "shaffof": Studio.cut_out,
     "oq-fon": Studio.white,
     "ofis": Studio.office,
     "kabinet": Studio.manager,

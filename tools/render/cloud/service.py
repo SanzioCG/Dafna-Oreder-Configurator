@@ -33,7 +33,7 @@ from render import DOORS, JobError, pieces_of  # noqa: E402
 from studio.check import look_at  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
-STUDIO = ("dafna", "shaffof", "oq-fon")
+STUDIO = ("dafna", "oq-fon")
 SCENES = (*STUDIO, "ofis", "kabinet", "resepshn")
 SURFACES = ("mat", "relyef", "yaltiroq")
 SIGNED_IN_FOR = 30 * 24 * 3600
@@ -98,6 +98,9 @@ def draw(files, id):
         if run.returncode == 0 and done:
             path = re.search(r"([\w.-]+\.png)", done[-1].replace("\\", "/").split("/")[-1])
             order.update(status="done", file=path.group(1))
+            clear = f"{path.group(1)[:-4]}-fonsiz.png"
+            if (files.out / clear).exists():
+                order["clear"] = clear
         else:
             told = [line for line in run.stderr.splitlines() if line.startswith("Xato: ")]
             if not told:
@@ -408,13 +411,13 @@ def make_app(files, catalog, password, start, secure=True):
         return Response((HERE / "dist/spin.js").read_bytes(), media_type="text/javascript")
 
     @app.get("/api/orders/{id}.png")
-    def picture(id: str):
+    def picture(id: str, fonsiz: bool = False):
         if not ID.match(id):
             raise HTTPException(404, "Rasm topilmadi")
         with files.lock:
             files.sync()
             try:
-                data = (files.out / files.order(id)["file"]).read_bytes()
+                data = (files.out / files.order(id)["clear" if fonsiz else "file"]).read_bytes()
             except (FileNotFoundError, KeyError):
                 raise HTTPException(404, "Rasm topilmadi") from None
         return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})

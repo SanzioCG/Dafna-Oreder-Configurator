@@ -24,12 +24,12 @@ HERE = Path(__file__).resolve().parent
 # the cloud has the bundled geometry and the site's pictures instead of the whole repository
 SITE_PUBLIC = Path(os.environ.get("DAFNA_SITE_PUBLIC", HERE / "../../apps/web/public"))
 GEOMETRY = os.environ.get("DAFNA_GEOMETRY", str(HERE / "geometry.mjs"))
-SIZES = {"dafna": (1600, 1200), "shaffof": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
-STUDIO = ("dafna", "shaffof", "oq-fon")
+SIZES = {"dafna": (1600, 1200), "oq-fon": (1600, 1200), "ofis": (1920, 1200), "kabinet": (1920, 1200), "resepshn": (1920, 1200)}
+STUDIO = ("dafna", "oq-fon")
 DOORS = ("closed", "open", "hidden")
 # light paths per pixel: with the denoiser 64 look the same and take four times as long (ADR-047)
 SAMPLES = 16
-EXPOSURE = {"dafna": 0.2, "shaffof": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
+EXPOSURE = {"dafna": 0.2, "oq-fon": 0.0, "ofis": 0.1, "kabinet": 0.5, "resepshn": -0.1}
 
 
 class JobError(Exception):
@@ -162,17 +162,69 @@ def draw(job, model, photos, size, samples, target):
     scene = bpy.context.scene
     scene.render.filepath = str(target)
     bpy.ops.render.render(write_still=True)
-    if job["scene"] == "oq-fon":
-        on_white(target)
-    if job["scene"] == "shaffof":
-        shape = target.with_name(f"_{target.name}")
-        for obj in scene.objects:
-            obj.hide_render = obj.hide_render or obj.is_shadow_catcher
-        scene.cycles.samples, scene.cycles.max_bounces = 32, 0
-        scene.render.filepath = str(shape)
+    if job["scene"] in STUDIO:
+        cut_out(scene, target, job["scene"] == "oq-fon")
+
+
+def clear_name(file):
+    """The same picture without its background, beside it."""
+    return file.with_name(f"{file.stem}-fonsiz.png")
+
+
+def cut_out(scene, target, white):
+    """
+    The studio picture once more as a PNG without a background, from the same render: two short passes
+    tell the furniture from what is behind it, the backdrop's darkening is the shadow.
+    """
+    import bpy
+    import numpy as np
+    from PIL import Image
+
+    def pixels(file):
+        return np.asarray(Image.open(file).convert("RGBA"), dtype=np.float32) / 255
+
+    def again(name, samples, hide, part=100):
+        file = target.with_name(f"_{name}_{target.name}")
+        hidden = [o for o in scene.objects if o.type == "MESH" and not o.hide_render and hide(o)]
+        for o in hidden:
+            o.hide_render = True
+        scene.cycles.samples, scene.render.resolution_percentage = samples, part
+        scene.render.filepath = str(file)
         bpy.ops.render.render(write_still=True)
-        soften_shadow(target, shape)
-        shape.unlink()
+        scene.render.resolution_percentage = 100
+        for o in hidden:
+            o.hide_render = False
+        return file
+
+    def backdrop(o):
+        return o.name.startswith("cove") or o.is_shadow_catcher
+
+    whole = pixels(target)
+    if not white:
+        # the backdrop alone is smooth: a quarter of the size is enough
+        file = again("fon", 16, lambda o: not backdrop(o), 25)
+        size = (whole.shape[1], whole.shape[0])
+        plate = np.asarray(Image.open(file).convert("RGB").resize(size, Image.BICUBIC), dtype=np.float32) / 255
+        file.unlink()
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.cycles.max_bounces = 0
+    file = again("shakl", 32, backdrop)
+    own = pixels(file)[..., 3]
+    file.unlink()
+    if white:
+        colour, alpha = whole[..., :3], whole[..., 3]
+        shadow = np.clip((alpha - own) / np.maximum(1 - own, 1e-3), 0, 1)
+        colour = colour * alpha[..., None]
+        on_white(target)
+    else:
+        shadow = np.clip(1 - whole[..., :3].mean(2) / np.maximum(plate.mean(2), 1e-3), 0, 1)
+        # under the furniture's soft edge the backdrop shows: taken out of its colour
+        behind = plate * (1 - np.where(own > 0, 0, shadow))[..., None]
+        colour = np.where(own[..., None] > 0, whole[..., :3] - behind * (1 - own)[..., None], 0)
+    result = own + (1 - own) * shadow * fade(own.shape)
+    out = np.dstack([np.clip(colour / np.maximum(result, 1e-3)[..., None], 0, 1), np.clip(result, 0, 1)])
+    Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(clear_name(target))
 
 
 def on_white(file):
@@ -184,27 +236,14 @@ def on_white(file):
     page.convert("RGB").save(file)
 
 
-def soften_shadow(file, shape):
-    """
-    A light shadow that is gone before the picture's edge, or it would end in a straight line on the
-    page. `shape`: the furniture alone, which tells its own dark parts from the shadow.
-    """
+def fade(shape):
+    """The shadow is gone before the picture's edge, or it would end in a straight line on the page."""
     import numpy as np
-    from PIL import Image
 
-    whole = np.asarray(Image.open(file).convert("RGBA"), dtype=np.float32) / 255
-    own = np.asarray(Image.open(shape).convert("RGBA"), dtype=np.float32)[..., 3] / 255
-    alpha = whole[..., 3]
-    height, width = alpha.shape
+    height, width = shape
     x, y = np.arange(width) / width, np.arange(height) / height
-    side, low = np.minimum(x, 1 - x), 1 - y
-    near = np.clip(np.minimum(side[None, :], low[:, None]) / 0.12, 0, 1)
-    shadow = np.clip((alpha - own) / np.maximum(1 - own, 1e-3), 0, 1)
-    result = own + (1 - own) * shadow * 0.55 * near * near * (3 - 2 * near)
-    # what is not the furniture's colour is the shadow's black
-    colour = whole[..., :3] * (alpha / np.maximum(result, 1e-3))[..., None]
-    out = np.dstack([np.clip(colour, 0, 1), np.clip(result, 0, 1)])
-    Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(file)
+    near = np.clip(np.minimum(np.minimum(x, 1 - x)[None, :], (1 - y)[:, None]) / 0.12, 0, 1)
+    return near * near * (3 - 2 * near)
 
 
 def check(folder):
@@ -265,6 +304,9 @@ def main():
     # under another name until it is whole: a stopped render never passes for a finished one
     partial = target.with_name(f"_{target.name}")
     draw(job, model, photos, size, samples, partial)
+    if clear_name(partial).exists():
+        clear_name(partial).replace(clear_name(target))
+        print(f"Fonsiz: {clear_name(target)}")
     partial.replace(target)
     print(f"Tayyor: {target} ({time.time() - started:.0f} soniya)")
 
