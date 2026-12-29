@@ -12,7 +12,8 @@ send it. The founder sketched a solution for both places.
 
 ## Decision
 
-- **Size step:** a box under the sizes offers help. It opens a sheet with the phone number and the
+- **Size step:** a low row above the sizes offers help (under them, as first drawn, it
+  was below the screen's edge on every common screen). It opens a sheet with the phone number and the
   consent; the manager gets the product exactly as it is on screen. The visitor stays on the step and
   can go on alone. Not shown when the model has one size only.
 - **Review:** the separate contact screen is gone for the product on screen. The price, three rows

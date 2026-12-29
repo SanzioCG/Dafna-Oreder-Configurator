@@ -115,6 +115,8 @@ export function BazisSizeStep({
             : t('step.size.hint.bazis')}
         </p>
       </div>
+      {/* above the sizes: under them it was off the screen; one size only - nothing to hesitate about */}
+      {onHelp && !fixed && <SizeHelp onHelp={onHelp} />}
       {ROWS.map(([key, labelKey, isSize]) => {
         const def = config.template.parameters.find((p) => p.key === key);
         // founder 2026-12-05: the counts of a 5.0.0 model are chosen on "Ichki"
@@ -162,13 +164,11 @@ export function BazisSizeStep({
         );
       })}
       <SizePriceLine mode={mode} config={config} />
-      {/* one size only: there is nothing to hesitate about */}
-      {onHelp && !fixed && <SizeHelp onHelp={onHelp} />}
     </section>
   );
 }
 
-/** ADR-050: almost half of the visitors left on this step - an offer of help right where it is */
+/** ADR-050: almost half of the visitors left on this step - an offer of help in sight at once */
 function SizeHelp({ onHelp }: { onHelp: () => void }) {
   const { t } = useI18n();
   return (
@@ -176,18 +176,15 @@ function SizeHelp({ onHelp }: { onHelp: () => void }) {
       <span className="size-help-icon" aria-hidden="true">
         ?
       </span>
-      <div>
-        <h3>{t('help.box.title')}</h3>
-        <p>{t('help.box.text')}</p>
-        <Button
-          variant="secondary"
-          iconAfter={<ArrowRightIcon />}
-          onClick={onHelp}
-          data-testid="size-help-open"
-        >
-          {t('help.box.button')}
-        </Button>
-      </div>
+      <h3>{t('help.box.title')}</h3>
+      <Button
+        variant="secondary"
+        iconAfter={<ArrowRightIcon />}
+        onClick={onHelp}
+        data-testid="size-help-open"
+      >
+        {t('help.box.button')}
+      </Button>
     </div>
   );
 }
