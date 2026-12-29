@@ -128373,7 +128373,7 @@ function fromErp(id, list) {
   if (s?.held?.some((h) => h.id === id)) return false;
   return ![s?.notFound, s?.noPrice, s?.currency, s?.ambiguous].some((ids) => ids?.includes(id));
 }
-function sourceOf(line, price, list) {
+function priceSourceOf(line, price, list) {
   if (price <= 0) return "none";
   if (line.ref.startsWith("x1c_")) return "erp";
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? "erp" : "entered";
@@ -128428,7 +128428,7 @@ function costOf(price, list, productType, settings = NO_COST_SETTINGS, hw = hard
       ...l.sheets !== void 0 ? { sheets: l.sheets } : {},
       unitPrice: l.unitPrice,
       cost: l.cost,
-      source: sourceOf(l, l.unitPrice, list),
+      source: priceSourceOf(l, l.unitPrice, list),
       on: !off.has(item)
     };
   });
@@ -129279,6 +129279,7 @@ var MAX_B2B_LINES = 40;
 var MAX_B2B_ADDED = 30;
 
 // src/manager/model.ts
+var EDGE_BAND_KEY = "edge_band";
 var SHEET_AREAS = [
   [/5[.,]79\d?|5[.,]8/, { lengthMm: 2800, widthMm: 2070 }],
   [/5[.,]03(?:25)?/, { lengthMm: 2750, widthMm: 1830 }],
@@ -129332,6 +129333,11 @@ function inSom(p, usdRate) {
   return USD.test(p.currency) && usdRate ? Math.round(p.price * usdRate) : null;
 }
 var sheetPrice = (som, unit, sheet) => PER_M2.test(unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+var HARDWARE = new Set(b2bHardware.items.map((i) => i.id));
+var BY_METRE = /* @__PURE__ */ new Set([
+  EDGE_BAND_KEY,
+  ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
+]);
 
 // server/conflict.ts
 import { createHash } from "node:crypto";

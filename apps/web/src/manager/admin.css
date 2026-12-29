@@ -2513,3 +2513,80 @@
   color: #6b4600;
   font-weight: 600;
 }
+/* ADR-054: "Real narxlar" */
+.mgr-real-found {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-success-soft);
+  color: var(--adm-text);
+}
+.mgr-real-found small {
+  display: block;
+  color: var(--adm-text-2);
+}
+.mgr-real input[type='number'] {
+  margin-right: 4px;
+  width: 120px;
+}
+.mgr-real-done > summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.mgr-real td > strong {
+  margin-right: 4px;
+  white-space: nowrap;
+}
+/* a phone: each part is a block of its own, nothing to scroll sideways */
+@media (max-width: 700px) {
+  [data-testid='mgr-real'] .mgr-section-head .mgr-inline {
+    flex-wrap: wrap;
+  }
+  .mgr-real,
+  .mgr-real tbody {
+    display: block;
+    min-width: 0;
+  }
+  .mgr-real thead {
+    display: none;
+  }
+  .mgr-real tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .mgr-real tr:last-child {
+    border-bottom: 0;
+  }
+  .mgr-real td,
+  .mgr-real th {
+    padding: 0;
+    height: auto;
+    border: 0;
+  }
+  .mgr-real td:first-child {
+    grid-column: 1 / -1;
+  }
+  .mgr-real td:nth-child(2):empty {
+    display: none;
+  }
+  .mgr-real td:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+  .mgr-real td:nth-child(3) {
+    justify-self: end;
+  }
+  .mgr-real td:nth-child(3):last-child {
+    justify-self: start;
+  }
+  .mgr-real td:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}

@@ -143,7 +143,7 @@ export function Calculator({
           <img src={logoUrl} alt="Dafna" draggable={false} />
           <span className="b2b-title">B2B</span>
           <h1>So&apos;rov va takliflar</h1>
-          <a className="b2b-head-link" href="/manager" target="_blank" rel="noreferrer">
+          <a className="b2b-head-link" href="/manager#narxlar" target="_blank" rel="noreferrer">
             <ExternalLink className="mgr-icon" aria-hidden />
             Narxlarni tahrirlash
           </a>

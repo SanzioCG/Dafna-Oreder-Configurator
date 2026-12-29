@@ -1,5 +1,5 @@
 import { notBoard } from './boardType';
-import { hardwareV1, type HeldPrice, type PriceList } from '@dafna/engine';
+import { b2bHardware, type HeldPrice, type PriceList } from '@dafna/engine';
 import { EDGE_BAND_KEY, defaultSheet, sheetFromName } from './model';
 
 /**
@@ -55,6 +55,15 @@ export const sheetPrice = (
   sheet: { lengthMm: number; widthMm: number },
 ): number => (PER_M2.test(unit) ? Math.round((som * sheet.lengthMm * sheet.widthMm) / 1e6) : som);
 
+/** the parts that are no boards, B2B's own included; the ones counted by the metre */
+const HARDWARE: ReadonlySet<string> = new Set(b2bHardware.items.map((i) => i.id));
+const BY_METRE = new Set([
+  EDGE_BAND_KEY,
+  ...b2bHardware.items.filter((i) => i.unit === 'm').map((i) => i.id),
+]);
+/** 1C counts it by the metre; a 6 m bar or a roll has another price */
+const METRE = /^(м|m|м\.?\s?п|п\.?\s?м|пог.*|метр.*)\.?$/i;
+
 /** a pack / roll / weight: never the price of one piece or one metre */
 const PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 
@@ -70,7 +79,7 @@ const jumps = (from: number, to: number) =>
 export function acceptHeld(
   list: PriceList,
   held: HeldPrice[],
-  hardwareIds: ReadonlySet<string> = new Set(hardwareV1.items.map((i) => i.id)),
+  hardwareIds: ReadonlySet<string> = HARDWARE,
 ): PriceList {
   const next: PriceList = {
     ...list,
@@ -115,7 +124,7 @@ export interface ErpApplyResult {
 export function applyErpPrices(
   list: PriceList,
   prices: Record<string, ErpPrice>,
-  hardwareIds: ReadonlySet<string> = new Set(hardwareV1.items.map((i) => i.id)),
+  hardwareIds: ReadonlySet<string> = HARDWARE,
 ): ErpApplyResult {
   const out: ErpApplyResult = {
     list,
@@ -141,7 +150,7 @@ export function applyErpPrices(
       out.ambiguous.push(id);
       continue;
     }
-    if (p.price === null || p.price <= 0) {
+    if (p.price === null || p.price <= 0 || (BY_METRE.has(id) && !METRE.test(p.unit.trim()))) {
       out.noPrice.push(id);
       continue;
     }
@@ -187,7 +196,8 @@ export function applyErpPrices(
   return out;
 }
 
-export type PickedPrice = 'taken' | 'notFound' | 'noPrice' | 'currency' | 'ambiguous' | 'held';
+export type PickedPrice =
+  'taken' | 'unit' | 'notFound' | 'noPrice' | 'currency' | 'ambiguous' | 'held';
 
 /**
  * Founder 2026-12-25 ("razmerlari o'zgarmayapti"): the item just picked in 1C gives its price, and a
@@ -220,5 +230,6 @@ export function takePicked(
   const outcome = (['notFound', 'noPrice', 'currency', 'ambiguous', 'held'] as const).find(
     (k) => r[k].length > 0,
   );
+  if (outcome === 'noPrice' && price?.price) return { list, outcome: 'unit' };
   return { list, outcome: outcome ?? 'notFound' };
 }

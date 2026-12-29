@@ -67,6 +67,13 @@ export const USAGE: { value: CustomMaterial['usage'][number]; label: string }[] 
   { value: 'top', label: 'Stoleshnitsa' },
 ];
 
+/** ADR-048: parts only B2B's own furniture has */
+export const B2B_PART: Record<string, string> = {
+  b2b_tube_30: 'Metall profil 30 × 30',
+  b2b_lock: 'Tumba qulfi',
+  b2b_grommet: "Kabel teshigi qopqog'i",
+};
+
 /** the 1C code key of the edge band (one edge band price today) */
 export const EDGE_BAND_KEY = 'edge_band';
 

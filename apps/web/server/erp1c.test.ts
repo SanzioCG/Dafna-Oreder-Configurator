@@ -5,6 +5,7 @@ import {
   defaultGroup,
   erpFromEnv,
   erpKindCounts,
+  erpMatch,
   erpPrices,
   handleErp,
   resetKindTree,
@@ -401,5 +402,66 @@ describe('founder 2026-12-25: a 1C name with a Latin letter, other capitals or �
     expect(await search('3025 PR')).toEqual([0, 1]);
     expect(await search('0101 PE')).toEqual([4, 5]);
     expect(await search('0101 ре')).toEqual([4, 5]);
+  });
+});
+
+describe('ADR-054 the 1C item a part surely is', () => {
+  const NAME =
+    'Петля Master со встроенным доводчиком 0MM 48 мм/MASTER SOFT CLOSE HINGE 0MM 48AX NI';
+  const row = (Ref_Key: string, Description: string, Артикул = '', more = {}) => ({
+    Ref_Key,
+    Description,
+    Артикул,
+    ...more,
+  });
+  const match = (rows: object[], wants: Parameters<typeof erpMatch>[1]) => {
+    const asked: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      asked.push(decodeURIComponent(url));
+      return Response.json({ value: rows });
+    }) as unknown as typeof fetch;
+    return erpMatch(cfg(fetchImpl), wants).then((found) => ({
+      asked,
+      found: Object.fromEntries(Object.entries(found).map(([id, i]) => [id, i.key])),
+    }));
+  };
+
+  it('by article and the words of the name; never a film, never one of several', async () => {
+    const wants = [
+      { id: 'kashemir', article: '5981 BS', words: ['Ультрадекор', '4,575', 'Кашемир'] },
+      { id: 'handle', article: 'FR014' },
+      { id: 'foot', article: 'FN004' },
+    ];
+    const { found, asked } = await match(
+      [
+        row('a', 'ЛДСП Ультрадекор 4,575 Kашемир 16мм', '5981 BS'),
+        row('b', 'ЛДСП Кроностар 5,0325 Кашемир 16мм', '5981 BS'),
+        row('c', 'Кромка Ультрадекор 4,575 Кашемир', '5981 BS'),
+        row('d', 'Ультрадекор 4,575 Кашемир', '5981 BS', { DeletionMark: true }),
+        row('e', 'Ручка рим 160 мм', 'fr014'),
+        row('f', 'Бинго 2 см белый', 'FN004'),
+        row('g', 'Бинго 2 см чёрный', 'FN004'),
+      ],
+      wants,
+    );
+    expect(found).toEqual({ kashemir: 'a', handle: 'e' });
+    expect(asked[0]).toContain("Артикул eq '5981 BS'");
+  });
+
+  it('by the whole name, also where the stock report cut it short', async () => {
+    const want = [{ id: 'hinge', name: NAME.split('/')[0]! }];
+    expect((await match([row('a', NAME), row('b', 'Петля Master 0MM')], want)).found).toEqual({
+      hinge: 'a',
+    });
+    expect((await match([row('a', NAME), row('b', `${NAME} `)], want)).found).toEqual({});
+  });
+
+  it('a request that is no list of parts is refused', async () => {
+    const { fetchImpl, urls } = fake1C();
+    for (const wants of [undefined, [{}], [{ id: 'x', words: 'a' }], Array(61).fill({ id: 'x' })])
+      expect((await handleErp(req({ action: 'match', wants }), deps(cfg(fetchImpl)))).status).toBe(
+        400,
+      );
+    expect(urls).toEqual([]);
   });
 });

@@ -1,0 +1,37 @@
+# ADR-054: Real prices in one place
+
+- Status: proposed
+- Date: 2026-12-29
+- Changes: builds on ADR-045 (1C keys), ADR-048 (B2B cost)
+
+## Context
+
+The founder: the B2B step is enough up to the customer's agreement, but with real prices. On that
+day one board was linked to 1C; the other boards, the edge band and nearly all fittings stood at
+trial prices, and the metal profile, the pedestal lock and the cable grommet had none. "Furnitura"
+on `/manager` lists only a few parts, so handles, hinges, slides and feet had no place for a price.
+
+## Decision
+
+- `/manager` → "Real narxlar" (`/manager#narxlar`, for the office): every part the site's models and
+  B2B's furniture are priced with, that is still at a trial price or at none. Each row has the source
+  of its price, its 1C code and, except for boards (1C only), a price to type. The workshop's rates
+  stand under it. `/b2b` leads there from its note about trial prices.
+- "1C dan aniq mosini topish" asks 1C for the parts whose item is surely known: the board pairs the
+  founder agreed on 2026-12-25, the article in the part's own name, or the full name in the stock
+  report. An item is offered only when it is the ONLY one that fits (`erpMatch`, action `match`);
+  films and edge bands never stand for a board. Several or none: a person chooses.
+- Nothing is linked by itself: the page shows the item found with its 1C price, a person taps
+  "Ulash" and then "Saqlash". A part 1C has no price for is not linked.
+- A part counted by the metre (edge band, rail, metal profile) takes a 1C price only when 1C counts
+  the item in metres; the price of a whole bar or roll is never taken for a metre's.
+- B2B's own parts (profile, lock, grommet) are refreshed from 1C like the others.
+- The assistant (ADR-031) links items but types no amount and does not see the rates.
+
+## Consequences
+
+- These prices are the same ones the site counts with, so linking a part changes the site's price
+  too; the page says so.
+- Not known, and not guessed: the 1C item of the 22 mm Дуб сонома светлый, the edge band, the
+  profile, the lock and the grommet, and the workshop's rates for cutting, edging and assembly.
+- The freeze rule is not touched: saved applications keep their own price.

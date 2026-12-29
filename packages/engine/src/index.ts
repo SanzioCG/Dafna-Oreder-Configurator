@@ -132,6 +132,7 @@ export {
 export {
   NO_COST_SETTINGS,
   costOf,
+  priceSourceOf,
   workItems,
   type CostGroup,
   type CostLine,
@@ -155,6 +156,7 @@ export {
   MAX_B2B_DRAWERS,
   MAX_B2B_SECTIONS,
   MAX_B2B_SHELVES,
+  b2bHardware,
   b2bModel,
   boardThickness,
   buildB2b,

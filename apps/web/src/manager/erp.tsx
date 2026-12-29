@@ -2,6 +2,7 @@ import type { BoardType } from './boardType';
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
+import type { ErpWant } from './erpText';
 import { money } from './model';
 import type { PriceList } from '@dafna/engine';
 
@@ -69,6 +70,8 @@ export type ErpItemRow = ErpItem & Omit<ErpPrice, 'name' | 'unit'>;
 export interface ErpApi {
   search: (q: string, scope?: SearchScope) => Promise<ErpOutcome<ErpItem[]>>;
   prices: (articles: string[]) => Promise<ErpOutcome<Record<string, ErpPrice>>>;
+  /** the one 1C item each of these surely is (server/erp1c.ts erpMatch) */
+  match: (wants: ErpWant[]) => Promise<ErpOutcome<Record<string, ErpItem>>>;
   /** D-34: the eman.uz picture of each article (null = none) */
   pictures: (articles: string[]) => Promise<ErpOutcome<Record<string, string | null>>>;
   /** D-34: copies the eman.uz picture of an article into our photo store */
@@ -100,6 +103,12 @@ export function erpApi(
       post(
         { action: 'prices', articles },
         (d) => d.prices as Record<string, ErpPrice> | undefined,
+        fetchImpl,
+      ),
+    match: (wants) =>
+      post(
+        { action: 'match', wants },
+        (d) => d.matches as Record<string, ErpItem> | undefined,
         fetchImpl,
       ),
     pictures: (articles) =>
@@ -157,11 +166,12 @@ export const PICTURE_ERRORS: Record<string, string> = {
 export const pictureWarning = (code: string) =>
   `Rasm saqlanmadi: ${PICTURE_ERRORS[code] ?? errText(code)}`;
 
-const NOT_TAKEN: Record<Exclude<PickedPrice, 'taken'>, string> = {
+export const NOT_TAKEN: Record<Exclude<PickedPrice, 'taken'>, string> = {
   notFound: '1C bu tovarni bermadi, narx olinmadi',
   noPrice: "1C da narxi yo'q, narx olinmadi",
   currency: "1C dagi narxi so'mda emas, narx olinmadi",
   ambiguous: 'Bu tovar plita emas, narx olinmadi',
+  unit: "1C da narxi 1 metr uchun emas, narx olinmadi. 1 metr narxini qo'lda yozing",
   held: "1C da narx qadoq uchun ko'rsatilgan, narx olinmadi",
 };
 

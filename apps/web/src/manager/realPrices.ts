@@ -1,0 +1,132 @@
+import {
+  B2B_MODELS,
+  allMaterials,
+  b2bHardware,
+  boardThickness,
+  buildB2b,
+  collectionHardware,
+  newB2bPiece,
+  priceSourceOf,
+  type CostSource,
+  type PriceList,
+} from '@dafna/engine';
+import type { ErpItem } from './erp';
+import type { ErpWant } from './erpText';
+import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
+import { EDGE_BAND_KEY } from './model';
+import { offeredModels, usedBoards } from './sameBoard';
+
+/**
+ * ADR-054: every price a cost is made of, in one list: the boards, the edge band and the hardware
+ * of the models the site sells and of B2B's own furniture.
+ */
+export interface Part {
+  id: string;
+  kind: 'board' | 'edge' | 'hardware';
+}
+
+/** B2B's own furniture in the forms that use every part it can have */
+function b2bParts() {
+  const inside = { shelves: 1, drawers: 1, rail: true };
+  const thickness = boardThickness(allMaterials.materials);
+  return B2B_MODELS.flatMap((m) => {
+    const p = newB2bPiece(m.id);
+    const cabinet = p.sections.length > 0;
+    return [
+      p,
+      {
+        ...p,
+        castors: !p.castors,
+        ...(cabinet ? { doors: 'full' as const, sections: [inside, inside, inside] } : {}),
+      },
+    ].map((x) => buildB2b(x, thickness));
+  });
+}
+
+export function pricedParts(): Part[] {
+  const own = b2bParts();
+  const boards = new Set([
+    ...usedBoards(),
+    ...own.flatMap((b) => b.panels.filter((p) => p.role !== 'frame').map((p) => p.material)),
+  ]);
+  const hardware = new Set([
+    ...offeredModels().flatMap((t) =>
+      t.bazis!.sizes.flatMap((s) => collectionHardware(t, s.hardware).map((h) => h.ref)),
+    ),
+    ...own.flatMap((b) => (b.hardware ?? []).map((h) => h.ref)),
+  ]);
+  return [
+    ...[...boards].map((id) => ({ id, kind: 'board' as const })),
+    { id: EDGE_BAND_KEY, kind: 'edge' },
+    ...b2bHardware.items
+      // connectors and screws are in no price (ADR-048)
+      .filter((h) => hardware.has(h.id) && h.use !== 'production')
+      .map((h) => ({ id: h.id, kind: 'hardware' as const })),
+  ];
+}
+
+/** so'm: a board by the sheet, the rest by the unit; 0 = none */
+export const priceOf = (p: Part, list: PriceList): number =>
+  p.kind === 'board'
+    ? (list.boardSheets?.[p.id]?.price ?? 0)
+    : p.kind === 'edge'
+      ? list.edgePerM
+      : (list.hardware[p.id] ?? 0);
+
+/** a board without a sheet price is counted by the trial price of its kind */
+export const sourceOfPart = (p: Part, list: PriceList): CostSource =>
+  p.kind === 'board' && priceOf(p, list) <= 0
+    ? 'demo'
+    : priceSourceOf({ kind: p.kind, ref: p.id }, priceOf(p, list), list);
+
+export const isReal = (s: CostSource) => s === 'erp' || s === 'entered';
+
+const UD = ['Ультрадекор', '4,575'];
+/**
+ * What each board is in 1C, as agreed with the founder on 2026-12-25 (names and articles from his
+ * screenshots of 1C). A board not named here is for a person to choose.
+ */
+const BOARDS: Record<string, Omit<ErpWant, 'id'>> = {
+  hdf_white_3: { article: '0101 PE', words: ['ЛХДФ', '2800', '2070', 'Апельсин'] },
+  ldsp_kashemir_5981_16: { article: '5981 BS', words: [...UD, 'Кашемир'] },
+  ldsp_white_16: { article: '0101 PE', words: [...UD, 'Белый'] },
+  ldsp_white_ufa_0100_16: { article: '0101 SM', words: [...UD, 'Белый'] },
+  ldsp_oak_sonoma_16: { article: '3025 PR', words: [...UD, 'Сонома'] },
+  ldsp_smoky_green_c521_16: { article: 'C521 SU', words: ['Ультрадекор', '5,796', 'Зеленый'] },
+  egger_u963_st9_16: { article: '0164 PE', words: [...UD, 'Антрацит'] },
+  kronospan_k001_16: { article: 'K001 PW', words: UD },
+  kronospan_k002_16: { article: 'K002 PW', words: UD },
+  kronospan_k004_16: { article: 'K004 PW', words: UD },
+  kronospan_k015_16: { article: 'K015 PW', words: UD },
+};
+
+/** what 1C is asked for a part; null = nothing sure is known of its 1C item */
+export function wantOf({ id, kind }: Part): ErpWant | null {
+  if (kind === 'board') return BOARDS[id] ? { id, ...BOARDS[id] } : null;
+  const h = b2bHardware.items.find((i) => i.id === id);
+  if (!h) return null;
+  // the drawing office names a part with its 1C article: "Ручка рим 160 мм (FR014)"
+  const article = /\(((?=[^)]*\d)[A-Za-z\d]{4,})\)\s*$/.exec(h.model ?? '')?.[1];
+  if (article) return { id, article };
+  // the stock report's name, the Russian half of it
+  const name = h.erpName?.split('/')[0]!.trim();
+  return name ? { id, name } : null;
+}
+
+export interface Found {
+  item: ErpItem;
+  price: ErpPrice | undefined;
+}
+
+/** links the parts found and takes their prices; one whose price cannot be taken stays as it was */
+export function linkFound(list: PriceList, found: [id: string, f: Found][]) {
+  const refused: Record<string, PickedPrice> = {};
+  let next = list;
+  for (const [id, { item, price }] of found) {
+    const linked = linkErp(next, id, item.article || item.name.slice(0, 60), item.key);
+    const r = takePicked(linked, id, price);
+    if (r.outcome === 'taken') next = r.list;
+    else refused[id] = r.outcome;
+  }
+  return { list: next, refused };
+}

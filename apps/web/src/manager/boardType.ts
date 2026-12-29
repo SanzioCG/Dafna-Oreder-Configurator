@@ -13,6 +13,9 @@ const TYPES: [BoardType, RegExp][] = [
   ['mdf', /мдф|mdf/i],
   ['ldsp', /дсп|ldsp/i],
 ];
+/** the 1C search of a board of ours: only its type */
+export const boardSub = (kind?: string): BoardType | undefined =>
+  kind === 'ldsp' || kind === 'mdf' || kind === 'hdf' ? kind : undefined;
 const typeIn = (s: string) => TYPES.find(([, re]) => re.test(s))?.[0] ?? null;
 
 /** a film, an edge band, a work top, a facade: never a board, whatever its decor */
