@@ -13,14 +13,18 @@ neutral colours, without the parts table. The feet must be on it: they are part 
 
 ## Decision
 
-- `server/orderSheet.ts` draws the order PDF: two A4 landscape pages. The product
+- `server/orderSheet.ts` draws the order PDF: two A4 portrait pages (founder,
+  2026-12-29, after a landscape sample). The product
   has its own decor's colour (founder, the same day, after a grey sample); the page, lines, sizes and
   text are black, white and grey.
   1. Front (doors closed, opening symbol), side and top view, the overall size, a foot close up and
      a few rows: size, height with the feet, doors, handle, hinges, slides, feet; for a milled top
      (ADR-042) its CNC corners and openings.
   2. The product without its fronts: every clear opening, the compartments' widths, a section
-     through up to two different compartments, the feet's places; last the QR code and the link. A
+     through up to two different compartments, the feet's places; last the QR code and the link,
+     drawn as a button. A section shows the wall behind it pale, the boards it cuts in full colour
+     with a heavy outline (doors and drawer fronts too) and the hanging rail; a numbered line on
+     the front view shows where it is taken. A
      product without compartments (the electric desk) shows its top instead.
 - No price, no name and no phone on it. The parts list, the numbered parts and all fittings stay on
   the masters' sheet (`workshopAssemblyPdf.ts`), which does not change. The board area (m², sheets)

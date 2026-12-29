@@ -77637,8 +77637,8 @@ var LINE2 = grey("D5D9E0");
 var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
 var INSIDE = grey("F7F8F9");
 var METAL = grey("AAB0B8");
-var PAGE = { w: 1190, h: 842, m: 32 };
-var K = Writer.H / PAGE.w;
+var PAGE = { w: 842, h: 1190, m: 32 };
+var K = Writer.W / PAGE.w;
 
 // server/conflict.ts
 import { createHash } from "node:crypto";

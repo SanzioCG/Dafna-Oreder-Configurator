@@ -85317,8 +85317,8 @@ var LINE2 = grey("D5D9E0");
 var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
 var INSIDE = grey("F7F8F9");
 var METAL = grey("AAB0B8");
-var PAGE = { w: 1190, h: 842, m: 32 };
-var K = Writer.H / PAGE.w;
+var PAGE = { w: 842, h: 1190, m: 32 };
+var K = Writer.W / PAGE.w;
 var FRONTS = /* @__PURE__ */ new Set(["door", "drawer_front"]);
 var mm = (v) => String(Math.round(v * 10) / 10).replace(".", ",");
 var Sheet = class {
@@ -85327,10 +85327,10 @@ var Sheet = class {
   }
   w;
   newPage() {
-    this.w.page = this.w.doc.addPage([Writer.H, Writer.W]);
+    this.w.page = this.w.doc.addPage([Writer.W, Writer.H]);
     this.w.pages.push(this.w.page);
   }
-  pt = (x, y) => [x * K, Writer.W - y * K];
+  pt = (x, y) => [x * K, Writer.H - y * K];
   text(s, x, y, o = {}) {
     this.w.text(s, ...this.pt(x, y), {
       ...o,
@@ -85423,18 +85423,38 @@ var Sheet = class {
     const [px, py] = this.pt(x, y);
     this.w.page.drawSvgPath(d, { x: px, y: py, color: INK2 });
   }
-  /** underlined text that opens the address when tapped in the PDF */
-  link(label, url, x, y, size) {
-    this.text(label, x, y, { size, bold: true });
-    const w = this.width(label, size, true);
-    this.line(x, y + 6, x + w, y + 6, INK2, 1.3);
+  dot(x, y, r, fill, stroke = INK2) {
+    const [px, py] = this.pt(x, y);
+    this.w.page.drawCircle({
+      x: px,
+      y: py,
+      size: r * K,
+      color: fill,
+      borderColor: stroke,
+      borderWidth: 1.2 * K
+    });
+  }
+  /** a button that opens the address when tapped in the PDF */
+  button(label, url, x, y, w, h) {
     const { doc, page } = this.w;
+    const [px, py] = this.pt(x, y);
+    const [W, H, r] = [w * K, h * K, h * K / 2];
+    page.drawSvgPath(
+      `M${r} 0H${W - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${r}A${r} ${r} 0 0 1 ${r} 0Z`,
+      { x: px, y: py, color: INK2 }
+    );
+    this.text(label, x + w / 2, y + h / 2 + 6, {
+      size: 17,
+      bold: true,
+      color: WHITE2,
+      align: "center"
+    });
     page.node.addAnnot(
       doc.context.register(
         doc.context.obj({
           Type: "Annot",
           Subtype: "Link",
-          Rect: [...this.pt(x - 4, y + 12), ...this.pt(x + w + 4, y - size - 4)],
+          Rect: [...this.pt(x, y + h), ...this.pt(x + w, y)],
           Border: [0, 0, 0],
           A: { Type: "Action", S: import_pdf_lib5.PDFName.of("URI"), URI: import_pdf_lib5.PDFString.of(url) }
         })
@@ -85442,10 +85462,14 @@ var Sheet = class {
     );
   }
 };
-function decorOf(p) {
+function decorOf(p, soft = false) {
   const n3 = parseInt((getMaterial(allMaterials, p.material)?.colorHex ?? "#e2e4e7").slice(1), 16);
   const k = FRONTS.has(p.role) || p.role === "back" ? 1 : 0.94;
   const [r, g, b] = [n3 >> 16, n3 >> 8 & 255, n3 & 255].map((v) => v / 255 * k);
+  if (soft) {
+    const pale = (v) => 1 - (1 - v) * 0.4;
+    return { fill: (0, import_pdf_lib5.rgb)(pale(r), pale(g), pale(b)), line: METAL };
+  }
   const dark = 0.3 * r + 0.59 * g + 0.11 * b < 0.3;
   return { fill: (0, import_pdf_lib5.rgb)(r, g, b), line: dark ? METAL : INK2 };
 }
@@ -85454,10 +85478,10 @@ var TOWARDS = {
   side: [1, 0, 0],
   top: [0, 1, 0]
 };
-function view(s, pr, from, at, items = pr.items) {
+function view(s, pr, from, at, items = pr.items, soft = false) {
   const axis = { front: 2, side: 0, top: 1 }[from];
   for (const { p, b } of [...items].sort((x, y) => x.b.max[axis] - y.b.max[axis])) {
-    const { fill, line } = decorOf(p);
+    const { fill, line } = decorOf(p, soft);
     if (from === "top" && p.contour) {
       const outline = contourPoints(p).map(
         (c) => s.pt(...at([b.min[0] + c.x, b.max[1], b.max[2] - c.y]))
@@ -85471,7 +85495,7 @@ function view(s, pr, from, at, items = pr.items) {
   }
   const shown = new Set(items.map((i) => i.p.id));
   for (const f of pr.fittings) {
-    if (f.kind === "slide" || from === "top" && f.kind === "foot") continue;
+    if (soft || f.kind === "slide" || from === "top" && f.kind === "foot") continue;
     if (f.panelId && !shown.has(f.panelId)) continue;
     drawFitting(s.w, f, (p) => s.pt(...at(p)), TOWARDS[from], {
       fill: (m) => /хром/i.test(m) ? METAL : /бел/i.test(m) ? WHITE2 : grey("26282D"),
@@ -85514,9 +85538,18 @@ async function buildOrderPdf(input) {
   const header = (title, sub2) => {
     s.newPage();
     drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K, false, INK2);
-    s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 720 });
-    const size = Math.max(8, Math.min(12, 12 * 718 / s.width(sub2, 12)));
-    s.text(sub2, 190, 64, { size, color: MUTED2, maxWidth: 720 });
+    s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 450 });
+    const room = 440;
+    const lines = s.width(sub2, 12) > room ? sub2.split(" \xB7 ") : [sub2];
+    const widest = Math.max(...lines.map((l) => s.width(l, 12)));
+    const size = Math.max(8, Math.min(lines.length > 1 ? 10.5 : 12, 12 * room / widest));
+    lines.forEach(
+      (l, i) => s.text(l, 190, (lines.length > 1 ? 60 : 64) + i * 13, {
+        size,
+        color: MUTED2,
+        maxWidth: room + 1
+      })
+    );
     s.text(lead.id, right, 44, { size: 15, bold: true, align: "right" });
     const date = lead.createdAt.slice(0, 10).split("-").reverse().join(".");
     s.text(`${date} \xB7 ${Math.max(1, Number(lead.quantity) || 1)} dona`, right, 64, {
@@ -85538,30 +85571,34 @@ async function buildOrderPdf(input) {
   const gaps = clearOpenings(pr);
   header(
     gaps.length > 0 ? "Ichki o\u2018lchamlar" : "Tepadan ko\u2018rinish",
-    gaps.length > 0 && result.panels.some((p) => FRONTS.has(p.role)) ? "Hamma o\u2018lchamlar mm \xB7 old panellar ko\u2018rsatilmagan" : "Hamma o\u2018lchamlar mm"
+    gaps.length > 0 && result.panels.some((p) => FRONTS.has(p.role)) ? "Hamma o\u2018lchamlar mm \xB7 old ko\u2018rinish eshik va panellarsiz" : "Hamma o\u2018lchamlar mm"
   );
   if (gaps.length > 0) innerDrawing(s, pr, gaps);
   else topDrawing(s, pr);
   feetPlan(s, pr);
   if (modelUrl2) {
-    const y = 436;
-    s.line(844, y, PAGE.w - PAGE.m, y, LINE2, 1);
-    s.text("Modelni 3D\u2019da ko\u2018ring", 844, y + 36, { size: 19, bold: true });
-    s.text("QR\u2019ni skanerlang yoki havolani bosing", 844, y + 60, { color: MUTED2 });
-    s.qr(modelUrl2, 844, y + 78, 230);
-    s.link("3D modelni ochish", modelUrl2, 844, y + 346, 19);
+    const [x, w] = [500, PAGE.w - PAGE.m - 500];
+    s.text("Modelni 3D\u2019da ko\u2018ring", x + w / 2, LOWER, { size: 17, bold: true, align: "center" });
+    s.text("QR\u2019ni skanerlang yoki tugmani bosing", x + w / 2, LOWER + 21, {
+      color: MUTED2,
+      align: "center"
+    });
+    s.qr(modelUrl2, x + (w - 178) / 2, LOWER + 34, 178);
+    s.button("3D modelni ochish", modelUrl2, x, LOWER + 224, w, 46);
   }
   s.w.pages.forEach((p, i) => {
     s.w.page = p;
-    s.line(PAGE.m, 808, right, 808, LINE2, 1);
-    s.text(`Dafna \xB7 ${lead.id} \xB7 ${summary.productName} \xB7 ${summary.sizeMm} mm`, PAGE.m, 827, {
+    s.line(PAGE.m, 1152, right, 1152, LINE2, 1);
+    s.text(`Dafna \xB7 ${lead.id} \xB7 ${summary.productName} \xB7 ${summary.sizeMm} mm`, PAGE.m, 1171, {
       size: 11,
       color: MUTED2
     });
-    s.text(`${i + 1} / ${s.w.pages.length}`, right, 827, { size: 11, bold: true, align: "right" });
+    s.text(`${i + 1} / ${s.w.pages.length}`, right, 1171, { size: 11, bold: true, align: "right" });
   });
   return doc.save();
 }
+var TOP = 150;
+var LOWER = 872;
 function standardDrawing(s, pr, input, sizeMm) {
   const { lo, hi, items, fittings, footMm } = pr;
   const [W, H, D] = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
@@ -85570,10 +85607,10 @@ function standardDrawing(s, pr, input, sizeMm) {
     (f) => f.kind === "handle" && items.some((i) => i.p.id === f.panelId && i.p.role === "door")
   );
   const handle2 = doorHandles.sort((a, b) => b.position[0] - a.position[0])[0];
-  const k = Math.min(460 / (W + D), 613 / H);
-  const x0 = 130 + (460 - (W + D) * k) / 2;
-  const yf = Math.min(742, 440 + H * k / 2);
-  const top = yf - H * k;
+  const k = Math.min(550 / (W + D), 600 / H);
+  const x0 = 110 + (550 - (W + D) * k) / 2;
+  const top = TOP;
+  const yf = top + H * k;
   const front = (p) => [x0 + (p[0] - lo[0]) * k, yf - (p[1] - lo[1]) * k];
   view(s, pr, "front", front);
   for (const { p, b } of items) {
@@ -85609,29 +85646,23 @@ function standardDrawing(s, pr, input, sizeMm) {
     color: MUTED2,
     align: "center"
   });
-  const X = 784;
-  const R = PAGE.w - PAGE.m;
-  s.line(752, 104, 752, 790, LINE2, 1);
-  s.text("Tepadan ko\u2018rinish", X, 122, { size: 15, bold: true });
-  const kt = Math.min(296 / W, 148 / D);
-  const tx = 796;
-  const ty = 170;
+  const y1 = yf + 88;
+  s.line(PAGE.m, y1 - 30, PAGE.w - PAGE.m, y1 - 30, LINE2, 1);
+  s.text("Tepadan ko\u2018rinish", PAGE.m, y1, { size: 15, bold: true });
+  s.text("old tomon pastda", 400, y1, { size: 11.5, color: MUTED2, align: "right" });
+  const kt = Math.min(290 / W, 122 / D);
+  const tx = 44;
+  const ty = y1 + 48;
   view(s, pr, "top", (p) => [tx + (p[0] - lo[0]) * kt, ty + (p[2] - lo[2]) * kt]);
   s.dimH(tx, tx + W * kt, ty - 18, mm(W), 13, ty);
   s.dimV(tx + W * kt + 26, ty, ty + D * kt, mm(D), 13, tx + W * kt);
-  s.text("Old tomon pastda", tx + W * kt / 2, ty + D * kt + 28, {
-    size: 11.5,
-    color: MUTED2,
-    align: "center"
-  });
-  let y = ty + D * kt + 84;
   const feet2 = fittings.filter((f) => f.kind === "foot");
   if (footMm > 0) {
     const foot = [...feet2].sort(
       (a, b) => a.position[0] - a.position[2] - (b.position[0] - b.position[2])
     )[0];
-    s.text("Nojka yaqindan", X, y, { size: 15, bold: true });
-    const [cx, cy, r] = [872, y + 100, 80];
+    s.text("Nojka yaqindan", 460, y1, { size: 15, bold: true });
+    const [cx, cy, r] = [540, y1 + 98, 78];
     const kf = Math.min(2.4, 27 / footMm);
     const floor = cy + r * 0.42;
     const at = (p) => [cx - 14 + (p[0] - foot.position[0]) * kf, floor - p[1] * kf];
@@ -85639,15 +85670,13 @@ function standardDrawing(s, pr, input, sizeMm) {
       view(s, pr, "front", at);
       s.floor(cx - r, cx + r, floor);
       s.dimV(cx + 42, floor - footMm * kf, floor, "", 12);
-      s.text(`${mm(footMm)} mm`, cx + 36, floor + 22, { bold: true, align: "center" });
+      s.text(`${mm(footMm)} mm`, cx + 26, floor + 22, { bold: true, align: "center" });
     });
-    const half3 = (fittingBox(foot).max[0] - fittingBox(foot).min[0]) / 2;
-    const name = `Nojka ${mm(footMm)} mm \xB7 ${feet2.length} ta`;
-    s.text(name, 976, floor - 32, { bold: true });
-    s.line(970, floor - 36, cx - 14 + half3 * kf, floor - footMm * kf / 2, INK2, 0.8);
-    s.text("Pol", 976, floor + 12, { bold: true });
-    s.line(970, floor + 8, cx + r * 0.86, floor, INK2, 0.8);
-    y = cy + r + 40;
+    const half4 = (fittingBox(foot).max[0] - fittingBox(foot).min[0]) / 2;
+    s.text(`Nojka ${mm(footMm)} mm \xB7 ${feet2.length} ta`, 644, floor - 32, { bold: true });
+    s.line(638, floor - 36, cx - 14 + half4 * kf, floor - footMm * kf / 2, INK2, 0.8);
+    s.text("Pol", 644, floor + 12, { bold: true });
+    s.line(638, floor + 8, cx + r * 0.86, floor, INK2, 0.8);
   }
   const doors = items.filter((i) => i.p.role === "door");
   const drawers = items.filter((i) => i.p.role === "drawer_front").length;
@@ -85672,14 +85701,19 @@ function standardDrawing(s, pr, input, sizeMm) {
     ...milled(pr)
   ];
   const shown = rows.filter((r) => r[1] !== null);
-  const step = Math.min(29, (792 - y) / shown.length);
-  for (const [name, value] of shown) {
-    s.text(name, X, y, { color: MUTED2 });
-    const size = Math.max(9.5, Math.min(13, 13 * (R - 880) / s.width(value, 13, true)));
-    s.text(value, 880, y, { size, bold: true, maxWidth: R - 880 });
-    s.line(X, y + step * 0.38, R, y + step * 0.38, LINE2, 0.8);
-    y += step;
-  }
+  const y2 = Math.max(ty + D * kt + 44, footMm > 0 ? y1 + 214 : 0);
+  const half3 = Math.ceil(shown.length / 2);
+  const step = Math.min(29, (1144 - y2) / half3);
+  const width = (PAGE.w - 2 * PAGE.m - 28) / 2;
+  shown.forEach(([name, value], i) => {
+    const x = PAGE.m + (i < half3 ? 0 : width + 28);
+    const y = y2 + i % half3 * step;
+    s.text(name, x, y, { color: MUTED2 });
+    const room = width - 88;
+    const size = Math.max(9.5, Math.min(13, 13 * room / s.width(value, 13, true)));
+    s.text(value, x + 88, y, { size, bold: true, maxWidth: room + 1 });
+    s.line(x, y + step * 0.38, x + width, y + step * 0.38, LINE2, 0.8);
+  });
 }
 function milled({ items }) {
   return items.flatMap(({ p }) => {
@@ -85720,38 +85754,49 @@ function innerDrawing(s, pr, gaps) {
   const columns = [...new Set(gaps.map((g) => `${g.x0}|${g.x1}`))].map(
     (key) => gaps.filter((g) => `${g.x0}|${g.x1}` === key)
   );
-  const shelves = (c) => {
-    const mid = (c[0].x0 + c[0].x1) / 2;
-    return inside.filter(
-      ({ p, b }) => p.role === "shelf" && b.min[0] <= mid && b.max[0] >= mid && b.max[2] > b.min[2]
-    );
-  };
+  const cutAt = (c) => c[0].x0 + (c[0].x1 - c[0].x0) * 0.72;
+  const through = (items, x) => items.filter(({ b }) => b.min[0] <= x && b.max[0] >= x);
+  const within = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
+  const railsIn = (c) => pr.result.rails.filter((r) => r.position[0] > c[0].x0 && r.position[0] < c[0].x1);
+  const deep = (c) => [
+    ...through(inside, cutAt(c)).filter((i) => i.p.role === "shelf"),
+    ...within(inside, c).filter((i) => i.p.role === "drawer_side")
+  ];
   const cuts = [];
   const seen = /* @__PURE__ */ new Set();
-  columns.forEach((column, index) => {
-    const own = shelves(column);
-    const key = own.map(({ b }) => `${b.min[1]}:${b.min[2]}:${b.max[2]}`).join();
-    if (own.length === 0 || seen.has(key) || cuts.length === 2) return;
+  for (const column of columns) {
+    const key = [
+      ...deep(column).map(({ b }) => `${b.min[1]}:${b.min[2]}:${b.max[2]}`),
+      ...railsIn(column).map((r) => `rail${r.position[1]}`)
+    ].join();
+    if (!key || seen.has(key) || cuts.length === 2) continue;
     seen.add(key);
-    cuts.push({ column, index });
-  });
-  const free = 700 - 50 - 50 * cuts.length;
-  const k = Math.min(free / (W + D * cuts.length), 613 / H, 0.62);
-  const used = (W + D * cuts.length) * k + 50 * cuts.length;
-  const x0 = 104 + Math.max(0, (650 - used) / 2);
-  const yf = Math.min(742, 440 + H * k / 2);
-  const top = yf - H * k;
+    cuts.push(column);
+  }
+  const n3 = cuts.length;
+  const k = Math.min((690 - 50 * n3) / (W + D * n3), 606 / H, 0.72);
+  const used = (W + D * n3) * k + 50 * n3;
+  const x0 = 104 + Math.max(0, (690 - used) / 2);
+  const top = TOP;
+  const yf = top + H * k;
   const at = (p) => [x0 + (p[0] - lo[0]) * k, yf - (p[1] - lo[1]) * k];
   view(s, pr, "front", at, inside);
   for (const r of pr.result.rails) {
     const [x, y] = at(r.position);
-    s.line(x - r.lengthMm / 2 * k, y, x + r.lengthMm / 2 * k, y, INK2, 2.4);
+    if (r.axis === "z") s.dot(x, y, 3.5, METAL);
+    else s.line(x - r.lengthMm / 2 * k, y, x + r.lengthMm / 2 * k, y, INK2, 2.4);
   }
   s.floor(x0 - 30, x0 + W * k + 26, yf);
+  cuts.forEach((column, i) => {
+    const x = at([cutAt(column), 0, 0])[0];
+    s.line(x, top - 6, x, yf + 14, INK2, 1.1, [9, 3, 2, 3]);
+    s.dot(x, yf + 24, 9, WHITE2);
+    s.text(String(i + 1), x, yf + 28, { size: 11.5, bold: true, align: "center" });
+  });
   columns.forEach((column) => {
     const { x0: a, x1: b } = column[0];
     s.dimH(at([a, 0, 0])[0], at([b, 0, 0])[0], top - 20, mm(b - a), 14, top);
-    const x = at([a + (b - a) * 0.35, 0, 0])[0];
+    const x = at([a + (b - a) * 0.32, 0, 0])[0];
     for (const g of column) {
       const y = [at([0, g.y1, 0])[1], at([0, g.y0, 0])[1]];
       s.dimV(x, ...y, mm(g.y1 - g.y0), Math.max(8.5, Math.min(13, (y[1] - y[0]) / 1.8)));
@@ -85761,41 +85806,48 @@ function innerDrawing(s, pr, gaps) {
   const y1 = Math.max(...gaps.map((g) => g.y1));
   if (columns.some((c) => c.length > 1))
     s.dimV(x0 - 56, at([0, y1, 0])[1], at([0, y0, 0])[1], mm(y1 - y0), 16, x0);
-  s.text("Old tomondan, ichi", x0 + W * k / 2, yf + 34, {
-    bold: true,
-    color: MUTED2,
-    align: "center"
-  });
-  cuts.forEach(({ column, index }, i) => {
+  const caption = { bold: true, color: MUTED2, align: "center" };
+  s.text("Old tomondan, ichi", x0 + W * k / 2, yf + 52, caption);
+  cuts.forEach((column, i) => {
     const x = x0 + W * k + 50 + i * (D * k + 50);
-    const mid = (column[0].x0 + column[0].x1) / 2;
+    const cutX = cutAt(column);
     const side = (p) => [x + (p[2] - lo[2]) * k, yf - (p[1] - lo[1]) * k];
-    const cut = inside.filter(({ b }) => b.min[0] <= mid && b.max[0] >= mid);
+    const behind = pr.items.filter(
+      ({ p, b }) => b.max[0] < cutX && b.max[0] >= column[0].x0 - 1 && (UPRIGHT2.has(p.role) || p.role === "drawer_side")
+    );
+    view(s, pr, "side", side, behind, true);
+    const cut = through(pr.items, cutX);
     view(s, pr, "side", side, cut);
+    for (const { b } of cut) {
+      const [xa, ya] = side([0, b.max[1], b.min[2]]);
+      const [xb, yb] = side([0, b.min[1], b.max[2]]);
+      s.rect(xa, ya, xb - xa, yb - ya, void 0, INK2, 1.8);
+    }
+    for (const r of railsIn(column)) {
+      const [cx, cy] = side(r.position);
+      if (r.axis === "z") {
+        s.line(cx - r.lengthMm / 2 * k, cy, cx + r.lengthMm / 2 * k, cy, INK2, 3);
+      } else s.dot(cx, cy, Math.max(3.5, r.diameterMm / 2 * k), METAL);
+    }
     s.floor(x - 12, x + D * k + 14, yf);
     s.dimH(x, x + D * k, top - 20, mm(D), 14, top);
-    const own = shelves(column).sort((a, b) => b.b.max[1] - a.b.max[1]);
     const depths = /* @__PURE__ */ new Set();
-    for (const { b } of own) {
+    for (const { b } of deep(column).sort((a, c) => c.b.max[1] - a.b.max[1])) {
       const depth = mm(b.max[2] - b.min[2]);
       if (depths.has(depth)) continue;
       depths.add(depth);
       const y = side([0, b.min[1], 0])[1];
-      s.dimH(side(b.min)[0], side(b.max)[0], y + 20, depth, 12.5, y);
+      s.dimH(side(b.min)[0], side(b.max)[0], y + 24, depth, 12.5, y);
     }
-    s.text(columns.length > 1 ? `${index + 1}-bo\u2018lim kesimi` : "Kesim", x + D * k / 2, yf + 34, {
-      bold: true,
-      color: MUTED2,
-      align: "center"
-    });
+    s.text(`${i + 1}\u2013${i + 1} kesim`, x + D * k / 2, yf + 52, caption);
   });
 }
 function topDrawing(s, pr) {
   const { lo, hi } = pr;
   const [W, D] = [hi[0] - lo[0], hi[2] - lo[2]];
-  const k = Math.min(620 / W, 480 / D);
-  const x = 104 + (620 - W * k) / 2;
-  const y = 440 - D * k / 2;
+  const k = Math.min(660 / W, 600 / D);
+  const x = 104 + (660 - W * k) / 2;
+  const y = TOP;
   view(s, pr, "top", (p) => [x + (p[0] - lo[0]) * k, y + (p[2] - lo[2]) * k]);
   s.dimH(x, x + W * k, y - 24, mm(W), 17, y);
   s.dimV(x - 40, y, y + D * k, mm(D), 17, x);
@@ -85806,15 +85858,15 @@ function topDrawing(s, pr) {
   });
 }
 function feetPlan(s, pr) {
-  s.line(816, 104, 816, 790, LINE2, 1);
+  s.line(PAGE.m, LOWER - 34, PAGE.w - PAGE.m, LOWER - 34, LINE2, 1);
   const feet2 = pr.fittings.filter((f) => f.kind === "foot");
   if (feet2.length === 0) return;
   const { lo, hi } = pr;
   const [W, D] = [hi[0] - lo[0], hi[2] - lo[2]];
-  s.text("Nojkalar joyi", 844, 122, { size: 15, bold: true });
-  s.text("old tomon pastda", PAGE.w - PAGE.m, 122, { size: 11.5, color: MUTED2, align: "right" });
-  const k = Math.min(260 / W, 170 / D);
-  const [x, y] = [850, 150];
+  s.text("Nojkalar joyi", PAGE.m, LOWER, { size: 15, bold: true });
+  s.text("old tomon pastda", 430, LOWER, { size: 11.5, color: MUTED2, align: "right" });
+  const k = Math.min(330 / W, 200 / D);
+  const [x, y] = [44, LOWER + 24];
   s.rect(x, y, W * k, D * k, INSIDE, INK2);
   for (const f of feet2) {
     const b = fittingBox(f);
