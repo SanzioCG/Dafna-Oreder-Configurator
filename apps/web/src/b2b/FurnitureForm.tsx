@@ -10,6 +10,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { optionsOf } from '../state/models';
 import { liftRangeOf } from '../viewer/liftMotion';
+import { InsideField } from './InsideField';
+import { frontOf, partsOf, type InsideState } from './inside';
 import { ColourField, type ColourPart } from '../manager/ColourField';
 import type { SiteLine } from './request';
 
@@ -23,33 +25,51 @@ const SIZES = [
 export function FurnitureForm({
   line,
   others,
+  inside,
   onChange,
 }: {
   line: SiteLine;
   /** its colour for the rest of the request */
   others: ColourPart['others'];
+  inside: InsideState;
   onChange: (l: SiteLine) => void;
 }) {
   const { t } = useI18n();
   const template = currentTemplate(line.templateId)!;
   const { params } = line;
-  const setParam = (key: string, value: ParamValue) =>
-    onChange({ ...line, params: { ...params, [key]: value } });
   const def = (key: string) => template.parameters.find((p) => p.key === key);
-  const { sections } = useMemo(() => generate(template, params), [template, params]);
+  const result = useMemo(() => generate(template, params), [template, params]);
+  const { sections } = result;
+  // a narrower cabinet has no right part
+  const part = Math.max(0, Math.min(inside.part, sections.length - 1));
+  const setParam = (key: string, value: ParamValue) => {
+    inside.pick(def(key)?.uiStep === 'interior' ? part : null);
+    onChange({ ...line, params: { ...params, [key]: value } });
+  };
   const lift = liftRangeOf(template);
 
-  // counts chosen inside: shelves only while a compartment has them, drawers, CYBER's zones
+  const fill = sections.length > 0 ? def(`interior${part + 1}`) : undefined;
+  const options = useMemo(
+    () =>
+      !fill?.customerVisible
+        ? []
+        : (fill.options ?? []).map(String).map((o) => ({
+            id: o,
+            title: t(`option.interior.${o}`),
+            hint: t(`c.hint.${o}`),
+            front: frontOf(generate(template, { ...params, [fill.key]: o })),
+          })),
+    [fill, template, params, t],
+  );
+  // counts chosen inside: shelves only for a compartment of shelves, drawers, CYBER's zones
   const counts: ParamDef[] = template.parameters.filter(
     (p) =>
       p.type === 'int' &&
       p.uiStep === 'interior' &&
       p.customerVisible &&
-      (p.key !== 'shelves' || !def('interior1') || sections.some((s) => s.preset === 'shelves')),
+      (p.key !== 'shelves' || !def('interior1') || sections[part]?.preset === 'shelves'),
   );
-  const interiors = sections
-    .map((_, i) => def(`interior${i + 1}`))
-    .filter((p): p is ParamDef => p !== undefined && p.customerVisible);
+  const front = useMemo(() => frontOf(result), [result]);
   const decors = collectionDecors(template, allMaterials);
   const frame = def('frameColor');
 
@@ -73,43 +93,35 @@ export function FurnitureForm({
         );
       })}
 
-      {interiors.map((d, i) => (
-        <label className="mgr-field" key={d.key}>
-          <span>
-            {interiors.length === 1
-              ? 'Ichki tuzilishi'
-              : `Ichki tuzilishi, ${i === 0 ? 'chap' : "o'ng"} tomon`}
-          </span>
-          <select
-            value={String(params[d.key] ?? d.default)}
-            onChange={(e) => setParam(d.key, e.target.value)}
-            data-testid={`b2b-${d.key}`}
-          >
-            {(d.options ?? []).map(String).map((o) => (
-              <option key={o} value={o}>
-                {t(`option.interior.${o}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
-      {counts.map((d) => (
-        <div className="mgr-field" key={d.key} data-param={d.key}>
-          <span>{t(d.labelKey)}</span>
-          <div className="b2b-chips" role="group" aria-label={t(d.labelKey)}>
-            {optionsOf(template, d.key).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={Number(params[d.key] ?? d.default) === v}
-                onClick={() => setParam(d.key, v)}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+      {front && (options.length > 0 || counts.length > 0) && (
+        <InsideField
+          front={front}
+          parts={partsOf(sections)}
+          part={part}
+          onPart={inside.pick}
+          value={fill && String(params[fill.key] ?? fill.default)}
+          options={options}
+          onChange={(o) => setParam(fill!.key, o)}
+        >
+          {counts.map((d) => (
+            <div className="mgr-field" key={d.key} data-param={d.key}>
+              <span>{t(d.labelKey)}</span>
+              <div className="b2b-chips" role="group" aria-label={t(d.labelKey)}>
+                {optionsOf(template, d.key).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={Number(params[d.key] ?? d.default) === v}
+                    onClick={() => setParam(d.key, v)}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </InsideField>
+      )}
 
       <ColourField
         testId="b2b"

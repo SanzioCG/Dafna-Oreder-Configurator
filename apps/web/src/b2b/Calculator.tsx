@@ -19,6 +19,7 @@ import { AddDialog } from './Dialogs';
 import { ErpSearch } from './ErpSearch';
 import { Fittings } from './Fittings';
 import { FurnitureForm } from './FurnitureForm';
+import type { InsideState } from './inside';
 import { OwnForm } from './OwnForm';
 import { RequestPage } from './RequestPage';
 import { Requests } from './AllRequests';
@@ -104,6 +105,16 @@ export function Calculator({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [whole]);
   const template = line?.kind === 'site' ? currentTemplate(line.templateId) : undefined;
+  /** the compartment being filled, of this line only: another one starts with its doors shut */
+  const [filling, setFilling] = useState<{ line: string; part: number; open: boolean } | null>(
+    null,
+  );
+  const filled = filling?.line === line?.id ? filling : null;
+  const inside: InsideState = {
+    part: filled?.part ?? 0,
+    pick: (part) =>
+      line && setFilling({ line: line.id, part: part ?? filled?.part ?? 0, open: part !== null }),
+  };
 
   /** the 1C item found goes where it was looked for */
   const take = (f: ErpFound) => {
@@ -242,10 +253,16 @@ export function Calculator({
                   id={line.id}
                   piece={line.piece}
                   others={others || undefined}
+                  inside={inside}
                   onChange={(piece) => request.update({ ...line, piece })}
                 />
               ) : line.kind === 'site' ? (
-                <FurnitureForm line={line} others={others || undefined} onChange={request.update} />
+                <FurnitureForm
+                  line={line}
+                  others={others || undefined}
+                  inside={inside}
+                  onChange={request.update}
+                />
               ) : (
                 <GoodsForm key={line.id} line={line} onChange={request.update} />
               )}
@@ -261,6 +278,9 @@ export function Calculator({
                     view={view}
                     mode="staff"
                     invalid={false}
+                    activeStep={filled?.open ? 'interior' : 'size'}
+                    selectedSection={inside.part}
+                    onSelectSection={inside.pick}
                     mechanism={{
                       hingeBrand: 'strax',
                       slideBrand: 'strax',
