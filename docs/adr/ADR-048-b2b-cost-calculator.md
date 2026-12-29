@@ -63,3 +63,22 @@ Founder: the "Tayyor mahsulot" tab must show what is on the website; the materia
   about; the staff may type what Dafna pays instead. A kept request follows the shop's price until then.
 - A material is chosen in a dialog of large pictures, searched by name or code in Cyrillic or Latin letters.
 - Not certain: the shop has no published API; when it changes its pages the tab says so, and 1C and typing stay.
+
+## Update 2026-12-29: several customers, several things at once
+
+Founder: adding several different things for one customer must be quick. A clickable sample was shown first; the
+answer was "ok, go on, feedback later".
+
+- **A request belongs to a customer.** The page opens on the list of requests; each has the customer's name, its lines
+  and its last cost. They stay in the browser (`dafna-b2b-requests`, at most 100) until the server keeps them; the only
+  request of before becomes the first one. The name is never sent to the server, which gets the lines alone.
+- **One window adds everything**: collections, B2B's furniture, the shop's goods, 1C, with one search and a quantity on
+  every card. It stays open until "Tayyor". One more of the same thing is a larger quantity, not another line; a thing
+  changed since (size, colour, a 1C part) is a line of its own.
+- The request is a list first (picture as it is now, size, colours, quantity, cost); a line opens its construction, 3D
+  and cost as before.
+- **One colour for the marked lines.** A board is replaced only by one just as thick, so the construction stays: a
+  22 mm work top not made in the colour keeps its own, and the page says so. A collection takes its own decors only.
+  Colour and deletion can be taken back for 8 seconds.
+- A line whose model or board has changed since is still dropped, but the page now says how many were.
+- Not done: rooms (groups that can be copied), pictures of a whole request, the offer, requests on the server.

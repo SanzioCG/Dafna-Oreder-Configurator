@@ -1,5 +1,4 @@
-import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
 import { finds } from './find';
@@ -25,18 +24,28 @@ export function kindOf(g: SiteGoods): string {
 }
 
 const STEP = 48;
+/** among everything else: the first few */
+const FEW = 12;
 
 /** The goods of dafna.uz, found by name, code or kind. */
 export function SiteGoodsList({
   state,
-  onPick,
+  q,
+  onAll,
+  put,
 }: {
   state: SiteGoodsState;
-  onPick: (g: SiteGoods) => void;
+  q: string;
+  /** shown among everything else: a few, and the way to all of them */
+  onAll?: () => void;
+  /** how many of it are in the request */
+  put: (g: SiteGoods) => ReactNode;
 }) {
-  const [q, setQ] = useState('');
   const [kind, setKind] = useState<string | null>(null);
-  const [most, setMost] = useState(STEP);
+  const [more, setMore] = useState({ q, steps: 1 });
+  // another word starts the list anew
+  const steps = more.q === q ? more.steps : 1;
+  const most = onAll ? FEW : STEP * steps;
   const { goods, failed, retry } = state;
   const found = useMemo(
     () =>
@@ -63,42 +72,29 @@ export function SiteGoodsList({
     );
   return (
     <>
-      <label className="b2b-find">
-        <Search className="mgr-icon" aria-hidden />
-        <input
-          type="search"
-          value={q}
-          autoFocus
-          placeholder="Nomi yoki kodi, masalan: kreslo yoki 19797"
-          aria-label="Saytdagi mahsulot nomi yoki kodi"
-          onChange={(e) => {
-            setQ(e.target.value);
-            setMost(STEP);
-          }}
-          data-testid="b2b-site-q"
-        />
-      </label>
-      <div className="b2b-chips" role="group" aria-label="Mahsulot turi">
-        {[null, ...KINDS.map(([k]) => k), OTHER].map((k) => (
-          <button
-            key={k ?? 'all'}
-            type="button"
-            aria-pressed={k === kind}
-            onClick={() => {
-              setKind(k);
-              setMost(STEP);
-            }}
-          >
-            {k ?? 'Hammasi'}
-          </button>
-        ))}
-      </div>
+      {!onAll && (
+        <div className="b2b-chips" role="group" aria-label="Mahsulot turi">
+          {[null, ...KINDS.map(([k]) => k), OTHER].map((k) => (
+            <button
+              key={k ?? 'all'}
+              type="button"
+              aria-pressed={k === kind}
+              onClick={() => {
+                setKind(k);
+                setMore({ q, steps: 1 });
+              }}
+            >
+              {k ?? 'Hammasi'}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="mgr-sub">
         {found.length} ta mahsulot. Narxi saytdagi sotuv narxi, tannarx emas.
       </p>
       <div className="b2b-goods">
         {found.slice(0, most).map((g) => (
-          <button key={g.url} type="button" onClick={() => onPick(g)} data-testid="b2b-site-item">
+          <article key={g.url}>
             {g.image ? (
               <img src={sitePicture(g.image, 256)} alt="" loading="lazy" draggable={false} />
             ) : (
@@ -109,11 +105,14 @@ export function SiteGoodsList({
               {g.article}, {g.nameRu}
             </small>
             <strong>{money(g.price)} so&apos;m</strong>
-          </button>
+            {put(g)}
+          </article>
         ))}
       </div>
       {found.length > most && (
-        <Button onClick={() => setMost((n) => n + STEP)}>Yana ko&apos;rsatish</Button>
+        <Button onClick={onAll ?? (() => setMore({ q, steps: steps + 1 }))}>
+          {onAll ? `Hammasini ko'rish, ${found.length} ta` : "Yana ko'rsatish"}
+        </Button>
       )}
     </>
   );

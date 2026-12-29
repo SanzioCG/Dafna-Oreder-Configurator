@@ -22,10 +22,13 @@ const EXAMPLE: Record<ErpWhat, string> = {
 export function ErpSearch({
   what,
   onPick,
+  count,
   fetchImpl,
 }: {
   what: ErpWhat;
   onPick: (f: ErpFound) => void;
+  /** how many of it the request has already */
+  count?: (f: ErpFound) => number;
   fetchImpl?: typeof fetch;
 }) {
   const [q, setQ] = useState('');
@@ -86,6 +89,9 @@ export function ErpSearch({
                   </small>
                 </span>
                 <strong>
+                  {count && count(f) > 0 && (
+                    <em className="b2b-tag erp">so&apos;rovda {count(f)} dona</em>
+                  )}{' '}
                   {f.price === null
                     ? "narxi yo'q"
                     : `${money(f.price)} / ${what === 'board' ? 'list' : f.unit || 'dona'}`}

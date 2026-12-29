@@ -3,3 +3,5 @@ export const MAX_B2B_QUANTITY = 200;
 export const MAX_B2B_LINES = 40;
 /** 1C items added to one piece */
 export const MAX_B2B_ADDED = 30;
+/** customers' requests kept in one browser */
+export const MAX_B2B_REQUESTS = 100;

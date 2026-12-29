@@ -10,20 +10,16 @@ import {
   newB2bPiece,
   type GenerateResult,
 } from '@dafna/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { priceName } from '../manager/PriceAlerts';
 import { modelName, startParams } from '../state/models';
 import { toView, type ViewGeometry } from '../state/useConfigurator';
-import { MAX_B2B_LINES } from './limits';
 import { ownName } from './labels';
 import type { B2bLine, Changes, ErpFound, ErpPickRef, GoodsLine, SiteGoods } from './request';
 
-/** ADR-048: the request on screen. It stays in this browser until the offer tool can keep it. */
-const STORE = 'dafna-b2b-request';
-
 let last = 0;
 /** never twice in a page, nor after a reload */
-const newId = () => {
+export const newId = () => {
   last = Math.max(last + 1, Date.now());
   return last.toString(36);
 };
@@ -70,7 +66,7 @@ export const pickOf = (f: ErpFound): ErpPickRef => ({
 });
 
 /** a saved line, unless what it is made of is gone since */
-function usable(l: B2bLine): boolean {
+export function usable(l: B2bLine): boolean {
   if (typeof l?.id !== 'string' || !(l.quantity >= 1)) return false;
   if (l.kind === 'goods') return typeof l.name === 'string' && typeof l.price === 'number';
   if (!l.swap || !l.counts || !Array.isArray(l.added)) return false;
@@ -82,58 +78,16 @@ function usable(l: B2bLine): boolean {
   );
 }
 
-function load(): B2bLine[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORE) ?? '[]');
-    return Array.isArray(saved) ? (saved as B2bLine[]).filter(usable).slice(0, MAX_B2B_LINES) : [];
-  } catch {
-    return [];
+/** the same thing in the same form: one more of it is a larger quantity, not another line */
+export function sameThing(a: B2bLine, b: B2bLine): boolean {
+  if (a.kind === 'goods' || b.kind === 'goods') {
+    if (a.kind !== b.kind || a.kind !== 'goods' || b.kind !== 'goods') return false;
+    if (a.site || b.site) return a.site?.url === b.site?.url;
+    return a.pick !== null && a.pick.key === b.pick?.key;
   }
+  const bare = (l: B2bLine) => JSON.stringify({ ...l, id: '', quantity: 0 });
+  return bare(a) === bare(b);
 }
-
-export function useRequest() {
-  const [lines, setLines] = useState(load);
-  const [selected, setSelected] = useState<string | null>(lines[0]?.id ?? null);
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(lines));
-    } catch {
-      // private mode: the request lives as long as the page
-    }
-  }, [lines]);
-  const line = lines.find((l) => l.id === selected) ?? null;
-  return {
-    lines,
-    line,
-    select: setSelected,
-    add(l: B2bLine) {
-      setLines((ls) => [...ls, l]);
-      setSelected(l.id);
-    },
-    update(next: B2bLine) {
-      setLines((ls) => ls.map((l) => (l.id === next.id ? next : l)));
-    },
-    /** the same change to every line; a line that comes back itself is left as it is */
-    each(change: (l: B2bLine) => B2bLine) {
-      setLines((ls) => {
-        const next = ls.map(change);
-        return next.some((l, i) => l !== ls[i]) ? next : ls;
-      });
-    },
-    copy(l: B2bLine) {
-      const twin = { ...structuredClone(l), id: newId() };
-      setLines((ls) => ls.flatMap((x) => (x.id === l.id ? [x, twin] : [x])));
-      setSelected(twin.id);
-    },
-    remove(id: string) {
-      const i = lines.findIndex((l) => l.id === id);
-      const rest = lines.filter((l) => l.id !== id);
-      setLines(rest);
-      if (selected === id) setSelected(rest[Math.min(i, rest.length - 1)]?.id ?? null);
-    },
-  };
-}
-export type RequestState = ReturnType<typeof useRequest>;
 
 /** the line's furniture; null = a bought-in thing */
 export function resultOf(l: B2bLine): GenerateResult | null {

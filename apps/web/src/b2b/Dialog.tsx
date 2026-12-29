@@ -4,12 +4,15 @@ import { useEffect, type ReactNode } from 'react';
 export function Dialog({
   title,
   wide = false,
+  footer,
   onClose,
   children,
 }: {
   title: string;
   /** many pictures */
   wide?: boolean;
+  /** stays in sight under what scrolls */
+  footer?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -22,6 +25,7 @@ export function Dialog({
     <div
       className="mgr-modal b2b-modal"
       data-wide={wide || undefined}
+      data-footer={footer !== undefined || undefined}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -35,6 +39,7 @@ export function Dialog({
           </button>
         </header>
         {children}
+        {footer !== undefined && <footer className="b2b-modal-foot">{footer}</footer>}
       </div>
     </div>
   );
