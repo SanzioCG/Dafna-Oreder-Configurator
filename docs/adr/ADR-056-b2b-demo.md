@@ -1,6 +1,6 @@
 # ADR-056: A demo of /b2b that touches nothing real
 
-- Status: proposed
+- Status: accepted (founder 2026-12-29: "Ha, saytga chiqar")
 - Date: 2026-12-29
 
 ## Context
