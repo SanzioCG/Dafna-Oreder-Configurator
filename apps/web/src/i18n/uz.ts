@@ -91,7 +91,7 @@ export const uz = {
   'submitted.qrHint': 'Telefon kamerasi bilan skanerlang — PDF ochiladi.',
   'submitted.countdown': "{s} soniyadan so'ng bosh ekranga qaytamiz",
 
-  // ADR-049: the short form, the help sheet
+  // ADR-050: the short form, the help sheet
   'step.ready.wardrobe': 'Shkafingiz tayyor',
   'step.ready.pedestal': 'Tumbangiz tayyor',
   'step.ready.desk': 'Stolingiz tayyor',

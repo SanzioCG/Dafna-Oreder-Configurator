@@ -95,7 +95,7 @@ export const ru: Messages = {
   'submitted.finish': 'Завершить',
   'submitted.countdown': 'Через {s} с вернёмся на главный экран',
 
-  // ADR-049: the short form, the help sheet
+  // ADR-050: the short form, the help sheet
   'step.ready.wardrobe': 'Ваш шкаф готов',
   'step.ready.pedestal': 'Ваша тумба готова',
   'step.ready.desk': 'Ваш стол готов',

@@ -18,7 +18,7 @@ import { CheckIcon, SpinnerIcon, WarningIcon } from '../ui/icons';
 export type Submitted = Extract<SubmitOutcome, { ok: true }> & { renderPng?: string };
 
 /**
- * ADR-049: the website's short form - the phone number, the consent, one button. It stands on the
+ * ADR-050: the website's short form - the phone number, the consent, one button. It stands on the
  * review itself and in the help sheet; the name is asked by the manager on the phone. Same request
  * and same retry rule as the contact screen (a retry reuses the idempotency key).
  */

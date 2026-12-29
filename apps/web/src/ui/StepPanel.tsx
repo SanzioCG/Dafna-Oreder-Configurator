@@ -78,7 +78,7 @@ interface StepPanelProps {
   onStartProduct?: (product: ProductId | null) => void;
   /** the website: the products screen (null) or a product's models, kept by the app */
   startProduct?: ProductId | null;
-  /** ADR-049: help with the size (the website's customers) */
+  /** ADR-050: help with the size (the website's customers) */
   onSizeHelp?: () => void;
 }
 

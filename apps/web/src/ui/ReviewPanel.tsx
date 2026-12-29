@@ -23,7 +23,7 @@ const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))
  * the right of the 3D (Figma "Desktop / 6 Ko'rib chiqish"): the step pills, one card (headline,
  * the price as a pill, the table, "Butun buyurtma") and the actions under it. The kiosk keeps the
  * presentation over the 3D (this panel is never rendered there).
- * ADR-049: the phone form stands here, under the price and three lines about the product (87% of the
+ * ADR-050: the phone form stands here, under the price and three lines about the product (87% of the
  * visitors left before the separate contact screen); the other rows are folded.
  */
 export function ReviewPanel({
@@ -48,7 +48,7 @@ export function ReviewPanel({
   /** D-60: the whole order with this product (its pieces nested together; null: not known) */
   orderTotal: number | 'ask' | null;
   canAddMore: boolean;
-  /** ADR-049: what the form sends (the product on screen, with the cart when there is one) */
+  /** ADR-050: what the form sends (the product on screen, with the cart when there is one) */
   source: OrderSource;
   onSubmitted: (outcome: Submitted) => void;
   onTouched?: () => void;

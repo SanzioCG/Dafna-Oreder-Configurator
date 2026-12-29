@@ -123,7 +123,7 @@ export interface OrderRow {
   kiosk: string;
   telegram: string;
   managerNote: string;
-  /** ADR-049: help with the size / a call back asked for ('' = an ordinary application) */
+  /** ADR-050: help with the size / a call back asked for ('' = an ordinary application) */
   request: string;
   manager: string;
   /** D-54: the login of who has the application ('' = nobody yet) */

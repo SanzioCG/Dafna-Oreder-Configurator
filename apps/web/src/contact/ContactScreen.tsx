@@ -61,7 +61,7 @@ export interface ContactScreenProps {
 
 /**
  * Contact screen (D-5): name (required), surname (optional), phone +998 + 9 digits, consent.
- * ADR-049: the kiosk's and the website's cart; on the website the name is optional and the phone
+ * ADR-050: the kiosk's and the website's cart; on the website the name is optional and the phone
  * field has the focus.
  * States: empty / filled / validation error (on blur or submit) / submitting (locked) /
  * submission error (message + "Qayta urinish" with the SAME idempotency key, data kept).

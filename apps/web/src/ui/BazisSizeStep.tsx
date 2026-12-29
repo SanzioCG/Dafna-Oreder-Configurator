@@ -79,7 +79,7 @@ export function BazisSizeStep({
 }: {
   mode: Mode;
   config: Configurator;
-  /** ADR-049: "Yordam beramiz" (customers of the website) */
+  /** ADR-050: "Yordam beramiz" (customers of the website) */
   onHelp?: () => void;
 }) {
   const { t } = useI18n();
@@ -168,7 +168,7 @@ export function BazisSizeStep({
   );
 }
 
-/** ADR-049: almost half of the visitors left on this step - an offer of help right where it is */
+/** ADR-050: almost half of the visitors left on this step - an offer of help right where it is */
 function SizeHelp({ onHelp }: { onHelp: () => void }) {
   const { t } = useI18n();
   return (

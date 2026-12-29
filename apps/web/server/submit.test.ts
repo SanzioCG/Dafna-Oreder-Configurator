@@ -140,7 +140,7 @@ describe('sheet row mapping', () => {
       'Narxlar',
       "O'zgartirildi",
       'Asl ariza',
-      // ADR-049
+      // ADR-050
       "So'rov",
     ]);
   });
@@ -350,7 +350,7 @@ describe('POST /api/submit', () => {
     expect(store.rows).toHaveLength(0);
   });
 
-  it('ADR-049: the website sends the number only; a help request is told to the office', async () => {
+  it('ADR-050: the website sends the number only; a help request is told to the office', async () => {
     const contact = { firstName: '', phone: '901234567', consent: true };
     const site = (over: Partial<SubmitRequest>) => {
       const b = body({ contact, ...over });

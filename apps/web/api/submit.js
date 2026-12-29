@@ -79162,7 +79162,7 @@ var ru = {
   "submitted.qrHint": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u2014 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F PDF.",
   "submitted.finish": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
   "submitted.countdown": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u0432\u0435\u0440\u043D\u0451\u043C\u0441\u044F \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
-  // ADR-049: the short form, the help sheet
+  // ADR-050: the short form, the help sheet
   "step.ready.wardrobe": "\u0412\u0430\u0448 \u0448\u043A\u0430\u0444 \u0433\u043E\u0442\u043E\u0432",
   "step.ready.pedestal": "\u0412\u0430\u0448\u0430 \u0442\u0443\u043C\u0431\u0430 \u0433\u043E\u0442\u043E\u0432\u0430",
   "step.ready.desk": "\u0412\u0430\u0448 \u0441\u0442\u043E\u043B \u0433\u043E\u0442\u043E\u0432",
@@ -79765,7 +79765,7 @@ var uz = {
   "submitted.qr": "Yig'ish ko'rsatmasi",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
-  // ADR-049: the short form, the help sheet
+  // ADR-050: the short form, the help sheet
   "step.ready.wardrobe": "Shkafingiz tayyor",
   "step.ready.pedestal": "Tumbangiz tayyor",
   "step.ready.desk": "Stolingiz tayyor",
@@ -82367,7 +82367,7 @@ var COLUMNS = [
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
-  // ADR-049: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
   { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);

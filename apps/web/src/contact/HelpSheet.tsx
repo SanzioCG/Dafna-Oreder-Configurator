@@ -7,7 +7,7 @@ import { CheckIcon, CloseIcon } from '../ui/icons';
 import { PhoneForm } from './PhoneForm';
 
 /**
- * ADR-049: "Yordam beramiz" (the size step) and "Qayta qo'ng'iroq" (the header) on the website: the
+ * ADR-050: "Yordam beramiz" (the size step) and "Qayta qo'ng'iroq" (the header) on the website: the
  * visitor leaves the number, the manager gets the product as it is on screen. It closes back to
  * the same step with nothing lost, so the visitor can also go on alone.
  */

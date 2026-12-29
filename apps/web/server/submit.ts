@@ -180,7 +180,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
     phone: typeof rawContact.phone === 'string' ? rawContact.phone : '',
     consent: rawContact.consent === true,
   };
-  // ADR-049: the website asks for the number only; the kiosk's form still requires the name
+  // ADR-050: the website asks for the number only; the kiosk's form still requires the name
   const contactErrors = validateContact(contactIn, { nameOptional: !kioskId });
   if (Object.keys(contactErrors).length > 0) {
     return fail(422, 'invalid_contact', { fields: Object.keys(contactErrors) });

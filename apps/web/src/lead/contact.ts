@@ -30,7 +30,7 @@ function nameError(value: string, required: boolean): ContactError | undefined {
 }
 
 /**
- * Field errors in form order (firstName, lastName, phone, consent); empty = valid. ADR-049: on the
+ * Field errors in form order (firstName, lastName, phone, consent); empty = valid. ADR-050: on the
  * website the name is optional (the manager asks it on the phone).
  */
 export function validateContact(

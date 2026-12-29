@@ -4866,7 +4866,7 @@ html[lang='ru'] .step-tab.done .step-label {
   }
 }
 
-/* ADR-049: the website's short form (the review and the help sheet) */
+/* ADR-050: the website's short form (the review and the help sheet) */
 .phone-form {
   display: flex;
   flex-direction: column;
@@ -4940,7 +4940,7 @@ html[lang='ru'] .step-tab.done .step-label {
   }
 }
 
-/* ADR-049: "Ikkilanyapsizmi?" on the size step */
+/* ADR-050: "Ikkilanyapsizmi?" on the size step */
 .size-help {
   display: flex;
   gap: var(--space-3);
@@ -4976,7 +4976,7 @@ html[lang='ru'] .step-tab.done .step-label {
   line-height: var(--lh-snug);
 }
 
-/* ADR-049: the help sheet - a card on a computer, a bottom sheet on a phone */
+/* ADR-050: the help sheet - a card on a computer, a bottom sheet on a phone */
 .help-backdrop {
   z-index: 70;
   background: rgb(0 0 0 / 0.45);

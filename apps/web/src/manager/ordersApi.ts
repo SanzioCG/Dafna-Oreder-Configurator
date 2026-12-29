@@ -36,7 +36,7 @@ export interface OrderRow {
   kiosk: string;
   telegram: string;
   managerNote: string;
-  /** ADR-049: "O'lcham tanlashda yordam so'radi"… ('' = an ordinary application) */
+  /** ADR-050: "O'lcham tanlashda yordam so'radi"… ('' = an ordinary application) */
   request?: string;
   /** who last changed the status / note */
   manager: string;
@@ -257,7 +257,7 @@ export const tashkentDay = (now = new Date(), shiftDays = 0) =>
   });
 
 export const customerName = (o: OrderRow) =>
-  // ADR-049: the website asks for the number only
+  // ADR-050: the website asks for the number only
   [o.firstName, o.lastName].filter(Boolean).join(' ') || 'Ism yozilmagan';
 export const orderSource = (o: OrderRow) => (o.kiosk ? `Kiosk ${o.kiosk}` : 'Sayt');
 

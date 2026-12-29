@@ -330,7 +330,7 @@ function Configurator({
   }, [step, startProduct, heldKind, switchProduct]);
 
   const inPresentation = flow !== 'configurator';
-  // ADR-049: the review's own phone form counts as the "contact" screen once the visitor is in it
+  // ADR-050: the review's own phone form counts as the "contact" screen once the visitor is in it
   const [formTouched, setFormTouched] = useState(false);
   useEffect(() => {
     if (flow !== 'ready_to_confirm') setFormTouched(false);
@@ -377,7 +377,7 @@ function Configurator({
     requestConsultant(inPresentation ? flow : step, JSON.stringify(config.params));
     setConsultantOpen(true);
   };
-  // ADR-049: the website's "Yordam beramiz" / "Qayta qo'ng'iroq": the number and the product on screen
+  // ADR-050: the website's "Yordam beramiz" / "Qayta qo'ng'iroq": the number and the product on screen
   const [help, setHelp] = useState<RequestKind | null>(null);
   const askHelp = (kind: RequestKind) => {
     visit.help();

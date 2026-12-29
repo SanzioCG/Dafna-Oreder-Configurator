@@ -62019,7 +62019,7 @@ var uz = {
   "submitted.qr": "Yig'ish ko'rsatmasi",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
-  // ADR-049: the short form, the help sheet
+  // ADR-050: the short form, the help sheet
   "step.ready.wardrobe": "Shkafingiz tayyor",
   "step.ready.pedestal": "Tumbangiz tayyor",
   "step.ready.desk": "Stolingiz tayyor",
@@ -63158,7 +63158,7 @@ var COLUMNS = [
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
-  // ADR-049: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
   { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);

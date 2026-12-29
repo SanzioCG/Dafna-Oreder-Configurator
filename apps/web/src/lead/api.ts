@@ -18,7 +18,7 @@ export const MAX_ORDER_ITEMS = 5;
 export const MAX_QUANTITY = 10;
 
 /**
- * ADR-049: what a visitor of the website asks for besides an order: help with the size, or a call
+ * ADR-050: what a visitor of the website asks for besides an order: help with the size, or a call
  * back. The label is what the office reads (Telegram, the sheet, /manager).
  */
 export const REQUEST_LABELS = {
@@ -46,7 +46,7 @@ export interface SubmitRequest {
   kioskId?: string;
   /** data:image/png;base64,… (~1280 px wide render of the configured wardrobe) */
   renderPng?: string;
-  /** ADR-049: absent = an ordinary application */
+  /** ADR-050: absent = an ordinary application */
   request?: RequestKind;
   /** honeypot: always empty for humans (hidden field); bots fill it */
   website?: string;

@@ -22,7 +22,7 @@ export function SiteHeader({
   cart?: { count: number; onOpen: () => void } | null;
   /** ADR-046: a signed-in staff member (never a customer): the way back to /manager */
   staff?: boolean;
-  /** ADR-049: leave a number for a call back (a product is on screen; absent = call us only) */
+  /** ADR-050: leave a number for a call back (a product is on screen; absent = call us only) */
   onCallback?: () => void;
 } = {}) {
   const { t, lang, setLang } = useI18n();

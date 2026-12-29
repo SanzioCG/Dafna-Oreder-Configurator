@@ -572,7 +572,7 @@ describe('Google Sheets store', () => {
     // D-8: + Mahsulot, templateId; D-25: + Buyurtma, Buyurtmada, Soni; D-47: + Menejer; D-54: + Mas'ul
     // founder 2026-12-03: + Narx, so'm (AC), Narxlar (AD)
     // ADR-026 update: + O'zgartirildi (AE), Asl ariza (AF)
-    // ADR-049: + So'rov (AG)
+    // ADR-050: + So'rov (AG)
     expect(LAST_COLUMN).toBe('AG');
   });
 

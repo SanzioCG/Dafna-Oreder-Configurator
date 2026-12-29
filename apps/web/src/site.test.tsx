@@ -116,7 +116,7 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     const panel = screen.getByTestId('review-panel');
     expect(panel.textContent).toContain(uz['review.title.wardrobe']);
     expect(panel.textContent).toContain('5 / 5');
-    // ADR-049: three rows, the others folded under "Batafsil"
+    // ADR-050: three rows, the others folded under "Batafsil"
     expect(screen.getByTestId('review-specs').querySelectorAll('div')).toHaveLength(3);
     const specs = [...panel.querySelectorAll('.review-specs div')].map((d) => [
       d.querySelector('dt')!.textContent,
@@ -293,7 +293,7 @@ describe('self-test 2026-12-11: the 3D behind a models list is that product', ()
   });
 });
 
-describe('ADR-049 help where the visitors stop', () => {
+describe('ADR-050 help where the visitors stop', () => {
   /** answers of /api/submit, in order; the bodies sent to it */
   const stubSubmit = (...statuses: number[]) => {
     const bodies: Record<string, unknown>[] = [];
