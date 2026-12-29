@@ -4865,3 +4865,63 @@ html[lang='ru'] .step-tab.done .step-label {
     flex: 1 0 100%;
   }
 }
+
+/* ---------- ADR-051: the shared model page (/3d), black, white and grey only ---------- */
+.model-page {
+  --viewport: #f4f5f6;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: #f4f5f6;
+  color: #191d24;
+}
+
+.model-head {
+  padding: 1.25rem 1.25rem 0;
+}
+
+.model-head h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.model-head p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: #5b626d;
+}
+
+.model-note {
+  margin: auto;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.model-page .viewer {
+  flex: 1;
+  min-height: 0;
+}
+
+.model-page .viewer-actions {
+  right: 1.25rem;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 1.25rem;
+  justify-content: center;
+  gap: 0.625rem;
+}
+
+.model-page .btn-floating {
+  flex: 0 1 11rem;
+  min-height: 3.25rem;
+  padding: 0 0.75rem;
+  border: var(--line-in-card);
+  background: #fff;
+  color: #191d24;
+  font-size: 0.9375rem;
+}
+
+.model-page .btn-floating[aria-pressed='true'] {
+  background: #191d24;
+  color: #fff;
+}

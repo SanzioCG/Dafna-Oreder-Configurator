@@ -55,11 +55,15 @@ const orderLines = (lead: LeadRecord) => [
   ...(lead.quantity > 1 ? [`🔢 Soni: <b>${lead.quantity}</b> ta`] : []),
 ];
 
+/** ADR-051: the page where the product is turned by hand, as in the drawing's QR code */
+const modelLine = (url?: string) =>
+  url ? [`🔗 <a href="${escapeHtml(url).replace(/"/g, '&quot;')}">3D modelni ochish</a>`] : [];
+
 /**
  * Telegram message for a new application (HTML parse mode). The phone is written as
  * +998XXXXXXXXX so Telegram turns it into a tappable number. Customer input is escaped.
  */
-export function telegramText(lead: LeadRecord): string {
+export function telegramText(lead: LeadRecord, modelUrl?: string): string {
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
   const price = priceLine(lead);
   return [
@@ -69,6 +73,7 @@ export function telegramText(lead: LeadRecord): string {
     `📞 ${escapeHtml(lead.phone)}`,
     ...productLines(lead),
     ...(price ? [price] : []),
+    ...modelLine(modelUrl),
     `📍 Kiosk: ${escapeHtml(lead.kiosk || '—')} · Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`,
   ].join('\n');
@@ -83,6 +88,7 @@ export function workshopText(
   lead: LeadRecord,
   by: string,
   missing: { pdf: boolean; giblab: boolean; assembly?: boolean },
+  modelUrl?: string,
 ): string {
   const gone = [
     missing.pdf ? 'PDF' : '',
@@ -93,6 +99,7 @@ export function workshopText(
     `🏭 <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
     ...orderLines(lead),
     ...productLines(lead),
+    ...modelLine(modelUrl),
     ...(lead.managerNote.trim()
       ? [`📝 Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`]
       : []),
@@ -117,6 +124,8 @@ export interface TelegramConfig {
   /** non-production only: every call fails (verifies the failure + retry path) */
   forceFail?: boolean;
   /** D-11: the order sheet PDF for the workshop (null = cannot be built) */
+  /** ADR-051: the address of the turnable 3D model */
+  modelUrl?: (lead: LeadRecord) => string | undefined;
   orderPdf?: (lead: LeadRecord) => Promise<Uint8Array | null>;
   /** D-16: the GibLab .project file (cutting + edge banding; null = cannot be built) */
   giblab?: (lead: LeadRecord) => Promise<Uint8Array | null>;
@@ -186,11 +195,16 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     const pdf = await build(this.config.orderPdf, lead);
     const giblab = await build(this.config.giblab, lead);
     const assembly = await build(this.config.assemblyPdf, lead);
-    const text = workshopText(lead, by, {
-      pdf: Boolean(this.config.orderPdf) && !pdf,
-      giblab: Boolean(this.config.giblab) && !giblab,
-      assembly: Boolean(this.config.assemblyPdf) && !assembly,
-    });
+    const text = workshopText(
+      lead,
+      by,
+      {
+        pdf: Boolean(this.config.orderPdf) && !pdf,
+        giblab: Boolean(this.config.giblab) && !giblab,
+        assembly: Boolean(this.config.assemblyPdf) && !assembly,
+      },
+      this.config.modelUrl?.(lead),
+    );
     await this.call('sendMessage', JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }), {
       'content-type': 'application/json',
     });
@@ -211,7 +225,7 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     form.append(
       'caption',
       kind === 'pdf'
-        ? `📄 ${lead.id}: chizma, detallar va furnitura`
+        ? `📄 ${lead.id}: chizma, ichki o'lchamlar va 3D model`
         : kind === 'assembly'
           ? `📐 ${lead.id}: ustalar uchun chizma — ko'rinishlar, pozitsiyalar, spetsifikatsiya`
           : `🪚 ${lead.id}: GibLab — kesish va kromka`,
@@ -247,7 +261,7 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
   }
 
   private async sendSummary(lead: LeadRecord, renderPng?: Uint8Array): Promise<void> {
-    const text = telegramText(lead);
+    const text = telegramText(lead, this.config.modelUrl?.(lead));
     if (renderPng && text.length <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append('chat_id', this.config.chatId);

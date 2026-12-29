@@ -1,6 +1,7 @@
-import { linkSecretFrom } from './assemblyLink';
+import { linkSecretFrom, modelUrl } from './assemblyLink';
 import { giblabForLead } from './giblab';
-import { buildOrderPdf, orderPdfInput } from './orderPdf';
+import { orderPdfInput } from './orderPdf';
+import { buildOrderPdf } from './orderSheet';
 import { buildWorkshopAssemblyPdf, workshopAssemblyInput } from './workshopAssemblyPdf';
 import { CachedCatalog, GoogleSheetsCatalogStore } from './catalog';
 import { GoogleSheetsPriceStore } from './priceSheet';
@@ -108,15 +109,30 @@ export function storeFromEnv(env: Env): GoogleSheetsStore {
   return new GoogleSheetsStore({ sheetId: env.GOOGLE_SHEET_ID, account });
 }
 
+/**
+ * ADR-051: the site's public address for links in files and messages: SITE_URL, else the project's
+ * production domain (Vercel sets it on every deployment)
+ */
+export function siteOriginFromEnv(env: Env): string | undefined {
+  if (env.SITE_URL) return env.SITE_URL;
+  return env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined;
+}
+
 export function notifierFromEnv(env: Env): TelegramNotifier {
+  const origin = siteOriginFromEnv(env);
+  const linkOf = (id: string) =>
+    origin ? modelUrl(id, linkSecretFromEnv(env), origin) : undefined;
   return new TelegramNotifier({
     token: env.TELEGRAM_BOT_TOKEN ?? '',
     chatId: env.TELEGRAM_CHAT_ID ?? '',
     forceFail: env.TELEGRAM_FORCE_FAIL === '1' && env.VERCEL_ENV !== 'production',
     orderPdf: async (lead) => {
       const input = orderPdfInput(lead);
-      return input ? buildOrderPdf(input) : null;
+      return input ? buildOrderPdf({ ...input, modelUrl: linkOf(lead.id) }) : null;
     },
+    modelUrl: (lead) => linkOf(lead.id),
     giblab: async (lead) => giblabForLead(lead),
     // ADR-035: the assemblers' card goes with the order PDF and the GibLab file
     assemblyPdf: async (lead) => {
