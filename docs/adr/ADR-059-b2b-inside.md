@@ -1,6 +1,6 @@
 # ADR-059: On /b2b the inside of a cabinet is chosen by a drawing
 
-- Status: proposed (waits for the founder's yes to publish)
+- Status: accepted (founder 2026-12-30: "Ha, saytga chiqar")
 - Date: 2026-12-30
 
 ## Context
