@@ -18,9 +18,10 @@ and its photo is what the configurator shows. A 3D model of it may follow later.
 - **One page, one save:** `/manager` › "Tashqi tovarlar" (`manager/OutsideSection.tsx`) adds a
   fitting, a board or a finished good, with its price, photo and collections. Until "Saqlash" gives
   it an id a collection names it `new:<key>`; the server puts the id in (`server/catalog.ts`).
-- **Fittings:** `FITTING_KINDS` = hinge, slide, handle, foot, castor, desk frame. The type decides
-  which drawn items it may stand in for (`canReplace`): the same kind only; a handle, foot, castor
-  or frame only by an added item; never a push latch, whose models are drawn without handles.
+- **Fittings:** `FITTING_KINDS` = hinge, slide, handle, foot, castor, clothes rail, pull-out
+  hanger, lock, desk frame, other. The type decides
+  which drawn items it may stand in for (`canReplace`): the same kind only; anything but a hinge
+  or slide only by an added item; never a push latch, whose models are drawn without handles.
   The bill of materials, the price and "Mexanizmlar" use the added item, with its photo and text.
 - **The construction does not change.** Holes, heights and the 3D stay as drawn: the form reminds
   that a handle needs the same hole spacing and a foot the same height. When the model of a fitting
@@ -35,7 +36,7 @@ and its photo is what the configurator shows. A 3D model of it may follow later.
 
 ## Consequences
 
-- No collection has a castor in its drawing: a castor is kept in the list and the form says that it
-  shows nowhere yet.
+- No collection has a castor or a lock in its drawing, and "other" has no place by its nature: these
+  are kept in the list and the form says that they show nowhere yet.
 - A change of a collection's fitting also shows on older applications opened again, as hinges and
   slides did before: their stored price stays.

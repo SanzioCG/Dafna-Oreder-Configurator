@@ -106,13 +106,19 @@ export function BazisMechanismStep({
             <span className="param-label">{t('hw.bazis.hanger')}</span>
           </div>
           <div className="mech-card">
-            <HangerPicture kind={h.kind} />
+            {h.added?.photoUrl ? (
+              <span className="mech-photo">
+                <img src={h.added.photoUrl} alt={h.added.name} loading="lazy" />
+              </span>
+            ) : (
+              <HangerPicture kind={h.kind} />
+            )}
             <span className="option-text">
               <span className="option-title">
-                {t(`hw.hanger.${h.kind}`, { length: h.lengthMm })}
+                {h.added?.name ?? t(`hw.hanger.${h.kind}`, { length: h.lengthMm })}
               </span>
               <span className="option-hint">
-                {t(`hw.hanger.${h.kind}.hint`, { depth: depthCm })}
+                {h.added?.info ?? t(`hw.hanger.${h.kind}.hint`, { depth: depthCm })}
               </span>
               {/* a pull-out hanger: how many; a rail: its length (cut to the compartment) */}
               <span className="mech-pill">

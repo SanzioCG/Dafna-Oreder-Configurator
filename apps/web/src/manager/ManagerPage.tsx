@@ -49,6 +49,8 @@ import { HomeSection } from './HomeSection';
 import { OrdersSection } from './OrdersSection';
 import { MaterialsSection } from './MaterialsSection';
 import { OutsideSection } from './OutsideSection';
+import { ProjectsSection } from './ProjectsSection';
+import { projectsToFill } from './projects';
 import { ProfitSection } from './ProfitSection';
 import { RealPricesSection } from './RealPricesSection';
 import { ServicesSection } from './ServicesSection';
@@ -61,6 +63,8 @@ import { ErpCatalogSection } from './ErpCatalogSection';
 import {
   managerLoad,
   managerSave,
+  managerDownloadFile,
+  managerUploadFile,
   managerUploadTexture,
   type ManagerOutcome,
   type ManagerState,
@@ -179,6 +183,7 @@ function clashText(paths: string[]): string {
     materials: 'material',
     textures: 'rasm',
     goods: 'tashqi tovar',
+    projects: 'yangi kolleksiya',
   };
   const names = paths.map((p) => {
     const [part = '', id] = p.replace(/^(list|draft)\./, '').split('.');
@@ -547,6 +552,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     : !list || list.demo || !updatedAt
       ? "Narxlar hali saqlanmagan: saytda sinov narxlari ko'rinmoqda"
       : `Oxirgi saqlash: ${updatedAt}`;
+  const toFill = list ? projectsToFill(list, draft) : [];
 
   return (
     <ErpContext.Provider value={erp}>
@@ -614,6 +620,11 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                       >
                         <Icon className="mgr-icon" aria-hidden />
                         <span>{label}</span>
+                        {id === 'collections' && toFill.length > 0 && (
+                          <b className="mgr-nav-count" data-testid="mgr-nav-count">
+                            {toFill.length}
+                          </b>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -721,6 +732,22 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
               )}
+              {/* ADR-057: a new collection waits for the staff */}
+              {section === 'home' && toFill.length > 0 && (
+                <div className="mgr-card mgr-project-remind" data-testid="mgr-project-remind">
+                  <div>
+                    <h3>Yangi kolleksiya to&apos;ldirilishi kerak</h3>
+                    {toFill.map(({ name, missing }) => (
+                      <p className="mgr-sub" key={name}>
+                        <strong>{name}</strong>: {missing.map((m) => m.label).join(', ')}
+                      </p>
+                    ))}
+                  </div>
+                  <Button variant="primary" onClick={() => setSection('collections')}>
+                    To&apos;ldirish
+                  </Button>
+                </div>
+              )}
               {section === 'home' && (
                 <HomeSection
                   userName={user.name}
@@ -771,6 +798,16 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 />
               )}
               {section === 'real' && list && <RealPricesSection list={list} edit={edit} />}
+              {section === 'collections' && list && (
+                <ProjectsSection
+                  list={list}
+                  draft={draft}
+                  setDraft={setDraft}
+                  uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
+                  uploadFile={(file) => managerUploadFile(file, fetchImpl)}
+                  downloadFile={(id, place) => managerDownloadFile(id, place, fetchImpl)}
+                />
+              )}
               {section === 'collections' && list && (
                 <TypedSizeContext.Provider value={reportTyped}>
                   <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />

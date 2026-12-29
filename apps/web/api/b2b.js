@@ -129169,7 +129169,18 @@ function costGoods(name, price, from) {
 }
 
 // ../../packages/engine/src/extension.ts
-var FITTING_KINDS = ["hinge", "slide", "handle", "foot", "castor", "lift_frame"];
+var FITTING_KINDS = [
+  "hinge",
+  "slide",
+  "handle",
+  "foot",
+  "castor",
+  "rail",
+  "hanger",
+  "lock",
+  "lift_frame",
+  "other"
+];
 var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
@@ -129269,7 +129280,7 @@ function applyCatalogExtension(ext) {
       nameKey: `${h.brand} ${h.model}`,
       model: h.model,
       softClose: h.softClose,
-      unit: h.kind === "slide" ? "pair" : "pcs",
+      unit: h.kind === "slide" ? "pair" : h.kind === "rail" ? "m" : "pcs",
       unconfirmed: false
     });
     if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
@@ -130162,8 +130173,35 @@ function catalogToRows(ext) {
       "",
       g.info ?? "",
       g.photoUrl ?? ""
+    ]),
+    // ADR-057: collections being prepared: boards, fittings, then files and photos
+    ...(ext.projects ?? []).map((p) => [
+      "loyiha",
+      p.id,
+      p.name,
+      p.decors.join(","),
+      "",
+      "",
+      "",
+      "",
+      p.hardware.join(","),
+      p.closed ? "yo'q" : "ha",
+      "",
+      "",
+      "",
+      p.note ?? "",
+      JSON.stringify(p.files),
+      JSON.stringify(p.photos)
     ])
   ];
+}
+function cellList(cell) {
+  try {
+    const v = JSON.parse(cell || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
 }
 function rowsToCatalog(rows) {
   const materials = [];
@@ -130171,6 +130209,7 @@ function rowsToCatalog(rows) {
   const textures = {};
   const collections = {};
   const goods = [];
+  const projects = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -130219,6 +130258,20 @@ function rowsToCatalog(rows) {
         collections: code.split(",").map((x) => x.trim()).filter(Boolean),
         visible: visible !== "yo'q"
       });
+    } else if (type === "loyiha" && id && name) {
+      const ids = (cell) => cell.split(",").map((x) => x.trim()).filter(Boolean);
+      projects.push({
+        id,
+        name,
+        note: c(13) || void 0,
+        photos: cellList(c(15)).filter((u) => typeof u === "string"),
+        files: cellList(c(14)).filter(
+          (f) => typeof f?.url === "string"
+        ),
+        decors: ids(code),
+        hardware: ids(usage),
+        closed: visible === "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -130246,7 +130299,8 @@ function rowsToCatalog(rows) {
     hardware,
     textures,
     ...Object.keys(collections).length > 0 ? { collections } : {},
-    ...goods.length > 0 ? { goods } : {}
+    ...goods.length > 0 ? { goods } : {},
+    ...projects.length > 0 ? { projects } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {
@@ -130267,6 +130321,9 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
+
+// server/files.ts
+var FILE_MAX_BYTES = 4 * 1024 * 1024;
 
 // server/rateLimit.ts
 function clientIp(req) {

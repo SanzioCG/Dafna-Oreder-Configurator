@@ -64722,6 +64722,9 @@ var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 var MAX_B2B_MARKUP = 500;
 
+// server/files.ts
+var FILE_MAX_BYTES = 4 * 1024 * 1024;
+
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "assistant", "operator"];

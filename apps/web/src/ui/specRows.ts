@@ -46,7 +46,7 @@ export function specRows(
         .concat(
           modelHangers(result, template).map(
             (h) =>
-              `${t(`hw.hanger.${h.kind}`, { length: h.lengthMm })} — ${t('hw.bazis.count.hinge', { count: h.count })}`,
+              `${h.added?.name ?? t(`hw.hanger.${h.kind}`, { length: h.lengthMm })} — ${t('hw.bazis.count.hinge', { count: h.count })}`,
           ),
         )
         // ADR-056: and what the staff added for the collection (the frame has its own row)

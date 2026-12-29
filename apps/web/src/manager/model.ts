@@ -1,6 +1,7 @@
 import {
   allMaterials,
   getMaterial,
+  type CollectionProject,
   type CollectionSettings,
   type CustomGoods,
   type CustomHardware,
@@ -35,7 +36,11 @@ export const FITTING_LABEL: Record<FittingKind, string> = {
   handle: 'Tutqich (ruchka)',
   foot: 'Oyoqcha (nojka)',
   castor: "G'ildirak",
+  rail: 'Shtanga (kiyim trubasi, metrda)',
+  hanger: 'Ilgich (chiqib-kiruvchi)',
+  lock: 'Qulf',
   lift_frame: "Stol ko'tarish mexanizmi",
+  other: 'Boshqa',
 };
 
 export const KIND_LABEL: Record<string, string> = {
@@ -47,6 +52,9 @@ export const KIND_LABEL: Record<string, string> = {
 
 export const HW_KIND: Record<string, string> = {
   hinge: 'Petlya',
+  hanger: 'Ilgich',
+  lock: 'Qulf',
+  other: 'Boshqa',
   slide: "Yo'naltiruvchi",
   handle: 'Tutqich',
   foot: 'Oyoqcha',
@@ -161,6 +169,7 @@ export type GoodsDraft = Omit<CustomGoods, 'id'> & { id?: string } & Pick<
     ErpFields,
     'erpPrice' | 'newKey'
   >;
+export type ProjectDraft = Omit<CollectionProject, 'id'> & { id?: string };
 export interface CatalogDraft {
   materials: MaterialDraft[];
   hardware: HardwareDraft[];
@@ -170,6 +179,8 @@ export interface CatalogDraft {
   collections?: Record<string, CollectionSettings>;
   /** ADR-056: finished things sold next to the furniture ("Tashqi tovarlar") */
   goods?: GoodsDraft[];
+  /** ADR-057: collections being prepared ("Kolleksiyalar") */
+  projects?: ProjectDraft[];
 }
 
 /** D-21: uploads a decor photo for a material, returns its URL or an error code */
@@ -257,6 +268,8 @@ export const ERRORS: Record<string, string> = {
     'Rasm saqlash joyi ulanmagan (Vercel: Storage → Blob, BLOB_READ_WRITE_TOKEN)',
   invalid_texture: 'Rasm JPG, PNG yoki WebP bo‘lishi kerak',
   too_large: 'Rasm juda katta',
+  file_too_large: 'Fayl juda katta: siqilganda 4 MB dan oshmasin',
+  invalid_file: 'Bu turdagi fayl qabul qilinmaydi (b3d, pdf, dwg, dxf, step, obj, glb, fbx, zip)',
   // ADR-030: others keep saving at this very moment (the page merges and tries again by itself)
   conflict: 'Hozir boshqa xodim ham saqlayapti. Bir ozdan keyin «Saqlash»ni yana bosing',
   network: "Server bilan aloqa yo'q",
@@ -273,6 +286,7 @@ export function fieldText(field: string | undefined): string {
     materials: 'Yangi materiallar',
     hardware: 'Yangi furnitura',
     goods: 'Tashqi tovarlar',
+    projects: 'Yangi kolleksiyalar',
     boardSheets: 'Listlar',
     hardwareprice: 'Furnitura',
     markupPct: 'Foyda %',

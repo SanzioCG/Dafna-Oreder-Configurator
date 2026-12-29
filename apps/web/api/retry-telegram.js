@@ -80474,7 +80474,18 @@ function contourPoints(panel, insetMm = 0, steps = 12) {
 }
 
 // ../../packages/engine/src/extension.ts
-var FITTING_KINDS = ["hinge", "slide", "handle", "foot", "castor", "lift_frame"];
+var FITTING_KINDS = [
+  "hinge",
+  "slide",
+  "handle",
+  "foot",
+  "castor",
+  "rail",
+  "hanger",
+  "lock",
+  "lift_frame",
+  "other"
+];
 var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
@@ -80574,7 +80585,7 @@ function applyCatalogExtension(ext) {
       nameKey: `${h.brand} ${h.model}`,
       model: h.model,
       softClose: h.softClose,
-      unit: h.kind === "slide" ? "pair" : "pcs",
+      unit: h.kind === "slide" ? "pair" : h.kind === "rail" ? "m" : "pcs",
       unconfirmed: false
     });
     if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
@@ -84705,9 +84716,10 @@ async function buildWorkshopAssemblyPdf(input) {
   const hw = /* @__PURE__ */ new Map();
   for (const b of computeBom(template, params, result))
     if (b.kind === "hardware") hw.set(b.ref, b.qty);
-  for (const h of result.hardware ?? []) if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
-  if (!hw.has("rail_oval_25") && ![...hw.keys()].some((r) => r.startsWith("hanger")))
-    for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
+  for (const h of collectionHardware(template, result.hardware ?? []))
+    if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
+  const hangs = (ref) => ["rail", "hanger"].includes(hardwareV1.items.find((i) => i.id === ref)?.kind ?? "");
+  if (![...hw.keys()].some(hangs)) for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
   y -= 22;
   w.text("\u0421\u043F\u0435\u0446\u0438\u0444\u0438\u043A\u0430\u0446\u0438\u044F \u043D\u0430 \u0444\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0443 \u0438 \u043F\u043E\u043A\u0443\u043F\u043D\u044B\u0435 \u0438\u0437\u0434\u0435\u043B\u0438\u044F", tx, y, { size: 9.5, bold: true });
   y -= 8;
@@ -86045,6 +86057,9 @@ var MAX_B2B_QUANTITY = 200;
 var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 
+// server/files.ts
+var FILE_MAX_BYTES = 4 * 1024 * 1024;
+
 // server/staffAuth.ts
 import { createHash as createHash5, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual3 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;
@@ -87130,8 +87145,35 @@ function catalogToRows(ext) {
       "",
       g.info ?? "",
       g.photoUrl ?? ""
+    ]),
+    // ADR-057: collections being prepared: boards, fittings, then files and photos
+    ...(ext.projects ?? []).map((p) => [
+      "loyiha",
+      p.id,
+      p.name,
+      p.decors.join(","),
+      "",
+      "",
+      "",
+      "",
+      p.hardware.join(","),
+      p.closed ? "yo'q" : "ha",
+      "",
+      "",
+      "",
+      p.note ?? "",
+      JSON.stringify(p.files),
+      JSON.stringify(p.photos)
     ])
   ];
+}
+function cellList(cell) {
+  try {
+    const v = JSON.parse(cell || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
 }
 function rowsToCatalog(rows) {
   const materials = [];
@@ -87139,6 +87181,7 @@ function rowsToCatalog(rows) {
   const textures = {};
   const collections = {};
   const goods = [];
+  const projects = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -87187,6 +87230,20 @@ function rowsToCatalog(rows) {
         collections: code.split(",").map((x) => x.trim()).filter(Boolean),
         visible: visible !== "yo'q"
       });
+    } else if (type === "loyiha" && id && name) {
+      const ids = (cell) => cell.split(",").map((x) => x.trim()).filter(Boolean);
+      projects.push({
+        id,
+        name,
+        note: c(13) || void 0,
+        photos: cellList(c(15)).filter((u) => typeof u === "string"),
+        files: cellList(c(14)).filter(
+          (f) => typeof f?.url === "string"
+        ),
+        decors: ids(code),
+        hardware: ids(usage),
+        closed: visible === "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -87214,7 +87271,8 @@ function rowsToCatalog(rows) {
     hardware,
     textures,
     ...Object.keys(collections).length > 0 ? { collections } : {},
-    ...goods.length > 0 ? { goods } : {}
+    ...goods.length > 0 ? { goods } : {},
+    ...projects.length > 0 ? { projects } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {

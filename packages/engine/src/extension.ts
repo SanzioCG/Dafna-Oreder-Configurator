@@ -3,6 +3,7 @@ import { allMaterials, getMaterial, setMaterialFallback } from './catalog.js';
 import { setCollections, type CollectionSettings } from './collections.js';
 import { FAMILY_MODELS } from './families.js';
 import type { CustomGoods } from './goods.js';
+import type { CollectionProject } from './project.js';
 import { PRODUCT_TEMPLATES } from './template.js';
 import type {
   Material,
@@ -56,7 +57,18 @@ export interface CustomMaterial {
  * ADR-056: what a fitting is, chosen from this list when it is added: it says where the fitting
  * belongs in the configurator (which drawn item a collection may use it instead of)
  */
-export const FITTING_KINDS = ['hinge', 'slide', 'handle', 'foot', 'castor', 'lift_frame'] as const;
+export const FITTING_KINDS = [
+  'hinge',
+  'slide',
+  'handle',
+  'foot',
+  'castor',
+  'rail',
+  'hanger',
+  'lock',
+  'lift_frame',
+  'other',
+] as const;
 export type FittingKind = (typeof FITTING_KINDS)[number];
 export const isFittingKind = (x: unknown): x is FittingKind =>
   (FITTING_KINDS as readonly unknown[]).includes(x);
@@ -104,6 +116,8 @@ export interface CatalogExtension {
   collections?: Record<string, CollectionSettings>;
   /** ADR-056: finished things sold next to the furniture */
   goods?: CustomGoods[];
+  /** ADR-057: collections being prepared (the office only: GET /api/catalog leaves them out) */
+  projects?: CollectionProject[];
 }
 
 export const EMPTY_EXTENSION: CatalogExtension = { materials: [], hardware: [], textures: {} };
@@ -276,7 +290,7 @@ export function applyCatalogExtension(ext: CatalogExtension): void {
       nameKey: `${h.brand} ${h.model}`,
       model: h.model,
       softClose: h.softClose,
-      unit: h.kind === 'slide' ? 'pair' : 'pcs',
+      unit: h.kind === 'slide' ? 'pair' : h.kind === 'rail' ? 'm' : 'pcs',
       unconfirmed: false,
     });
     // a handle or a foot is no brand to choose: the collection says which one it uses

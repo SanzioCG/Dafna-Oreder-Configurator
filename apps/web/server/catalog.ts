@@ -5,6 +5,8 @@ import {
   allMaterials,
   applyCatalogExtension,
   canReplace,
+  modelHardwareRefs,
+  type CollectionProject,
   isFittingKind,
   type ReplaceItem,
   getMaterial,
@@ -19,6 +21,7 @@ import {
   goodsPrice,
   type CatalogExtension,
   type CustomGoods,
+  type ProjectFile,
   type PriceList,
   type CustomHardware,
   type CustomMaterial,
@@ -184,6 +187,7 @@ export function mergeCatalog(
     textures?: unknown;
     collections?: unknown;
     goods?: unknown;
+    projects?: unknown;
   };
   if (!Array.isArray(inc.materials ?? []) || !Array.isArray(inc.hardware ?? []))
     return { ok: false, field: 'catalog' };
@@ -339,6 +343,8 @@ export function mergeCatalog(
   }
   const goods = mergeGoods(saved.goods ?? [], inc.goods, options, links);
   if (!goods.ok) return { ok: false, field: goods.field };
+  const projects = mergeProjects(saved.projects ?? [], inc.projects, materials, hardware, options);
+  if (!projects.ok) return { ok: false, field: projects.field };
   return {
     ok: true,
     ext: {
@@ -347,6 +353,7 @@ export function mergeCatalog(
       textures: { ...textures, ...newTextures },
       ...(Object.keys(collections).length > 0 ? { collections } : {}),
       ...(goods.goods.length > 0 ? { goods: goods.goods } : {}),
+      ...(projects.projects.length > 0 ? { projects: projects.projects } : {}),
     },
     links,
   };
@@ -397,6 +404,67 @@ function mergeGoods(
     goods.push({ id, ...entry });
   }
   return { ok: true, goods };
+}
+
+/**
+ * ADR-057: the collections being prepared. Everything may change; one missing from the request is
+ * kept. Its boards and fittings are ones the catalogue has.
+ */
+function mergeProjects(
+  saved: CollectionProject[],
+  raw: unknown,
+  materials: CustomMaterial[],
+  hardware: CustomHardware[],
+  options: { allowDataUrls?: boolean },
+): { ok: true; projects: CollectionProject[] } | { ok: false; field: string } {
+  const projects = saved.map((p) => ({ ...p }));
+  if (raw === undefined) return { ok: true, projects };
+  if (!Array.isArray(raw) || raw.length > 100) return { ok: false, field: 'projects' };
+  const listOf = (v: unknown, max: number, ok: (x: string) => boolean): string[] | null =>
+    Array.isArray(v) && v.length <= max && v.every((x) => typeof x === 'string' && ok(x))
+      ? [...new Set(v as string[])]
+      : null;
+  for (const [i, x] of (raw as Partial<CollectionProject>[]).entries()) {
+    const field = `projects.${i}`;
+    const name = text(x?.name, 60).replace(/\s+/g, ' ');
+    const photos = listOf(x?.photos ?? [], 20, (u) => textureUrlAllowed(u, options.allowDataUrls));
+    const decors = listOf(
+      x?.decors ?? [],
+      40,
+      (id) => materials.some((m) => m.id === id) || getMaterial(allMaterials, id) !== undefined,
+    );
+    const fittings = listOf(
+      x?.hardware ?? [],
+      80,
+      (id) => hardware.some((h) => h.id === id) || hardwareV1.items.some((h) => h.id === id),
+    );
+    const files: unknown = x?.files ?? [];
+    if (!name || !photos || !decors || !fittings) return { ok: false, field };
+    if (!Array.isArray(files) || files.length > 60) return { ok: false, field };
+    if (!files.every((f) => typeof f?.url === 'string' && textureUrlAllowed(f.url)))
+      return { ok: false, field };
+    const entry = {
+      name,
+      note: text(x?.note, 400) || undefined,
+      photos,
+      files: (files as Partial<ProjectFile>[]).map((f) => ({
+        name: text(f.name, 120) || 'fayl',
+        url: f.url!,
+        sizeKb: Math.max(0, Math.round(Number(f.sizeKb) || 0)),
+      })),
+      decors,
+      hardware: fittings,
+      closed: x?.closed === true,
+    };
+    const old = typeof x?.id === 'string' ? projects.find((p) => p.id === x.id) : undefined;
+    if (old) Object.assign(old, entry);
+    else {
+      let n = projects.length + 1;
+      while (projects.some((p) => p.id === `x_c${n}`)) n++;
+      projects.push({ id: `x_c${n}`, ...entry });
+    }
+  }
+  return { ok: true, projects };
 }
 
 /**
@@ -493,9 +561,7 @@ export function collectionsOf(
     if (x.hardware !== undefined) {
       if (typeof x.hardware !== 'object' || x.hardware === null)
         return { ok: false, field: `${field}.hardware` };
-      const used = new Set(
-        models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref))),
-      );
+      const used = new Set(models.flatMap(modelHardwareRefs));
       c.hardware = {};
       for (const [from, to] of Object.entries(x.hardware as Record<string, unknown>)) {
         const a = item(from);
@@ -617,7 +683,36 @@ export function catalogToRows(ext: CatalogExtension): (string | number)[][] {
       g.info ?? '',
       g.photoUrl ?? '',
     ]),
+    // ADR-057: collections being prepared: boards, fittings, then files and photos
+    ...(ext.projects ?? []).map((p) => [
+      'loyiha',
+      p.id,
+      p.name,
+      p.decors.join(','),
+      '',
+      '',
+      '',
+      '',
+      p.hardware.join(','),
+      p.closed ? "yo'q" : 'ha',
+      '',
+      '',
+      '',
+      p.note ?? '',
+      JSON.stringify(p.files),
+      JSON.stringify(p.photos),
+    ]),
   ];
+}
+
+/** ADR-057: a list kept as JSON in one cell; a cell changed by hand never stops the catalogue */
+function cellList(cell: string): unknown[] {
+  try {
+    const v: unknown = JSON.parse(cell || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
 }
 
 export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
@@ -626,6 +721,7 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
   const textures: Record<string, MaterialTexture> = {};
   const collections: Record<string, CollectionSettings> = {};
   const goods: CustomGoods[] = [];
+  const projects: CollectionProject[] = [];
   const s = (v: unknown) => String(v ?? '').trim();
   for (const r of rows.slice(1)) {
     const c = (i: number) => s(r[i]);
@@ -680,6 +776,24 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
           .filter(Boolean),
         visible: visible !== "yo'q",
       });
+    } else if (type === 'loyiha' && id && name) {
+      const ids = (cell: string) =>
+        cell
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean);
+      projects.push({
+        id,
+        name,
+        note: c(13) || undefined,
+        photos: cellList(c(15)).filter((u): u is string => typeof u === 'string'),
+        files: cellList(c(14)).filter(
+          (f): f is ProjectFile => typeof (f as ProjectFile | null)?.url === 'string',
+        ),
+        decors: ids(code),
+        hardware: ids(usage),
+        closed: visible === "yo'q",
+      });
     } else if (type === 'tekstura' && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -708,6 +822,7 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
     textures,
     ...(Object.keys(collections).length > 0 ? { collections } : {}),
     ...(goods.length > 0 ? { goods } : {}),
+    ...(projects.length > 0 ? { projects } : {}),
   };
 }
 
@@ -750,7 +865,9 @@ export async function handleCatalog(
   prices?: { get(): Promise<{ list: PriceList }> },
 ): Promise<Response> {
   if (req.method !== 'GET') return json(405, { error: { code: 'method_not_allowed' } });
-  const ext = await catalog.get();
+  // ADR-057: what is being prepared stays in the office
+  const ext = { ...(await catalog.get()) };
+  delete ext.projects;
   const goods = (ext.goods ?? []).filter((g) => g.visible);
   if (goods.length === 0 || !prices) return json(200, ext, 30);
   const list = await prices.get().then(

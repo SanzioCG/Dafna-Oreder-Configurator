@@ -28,6 +28,7 @@ import {
 import { FakeNotifier, MemoryLeadStore } from './memory';
 import { RateLimiter } from './rateLimit';
 import { handleSubmit } from './submit';
+import { modelHangers } from '../src/viewer/mechanisms';
 import { telegramText } from './telegram';
 
 /** ADR-056: what the staff add on "Tashqi tovarlar" */
@@ -91,6 +92,24 @@ describe('ADR-056 fittings', () => {
     // the 5 mm glide is drawn for the desks
     expect(swap({ foot_bingo_20: 'glide_white_5' })).toMatchObject({ ok: false });
     expect(swap({ foot_bingo_20: 'new:foot1' })).toMatchObject({ ok: true });
+  });
+
+  it('a hanger of a deeper wardrobe can be replaced; the masters see one hanger, not two', () => {
+    const hanger = { ...foot, kind: 'hanger', model: 'Ilgich 400', newKey: 'v1' };
+    const r = merged({
+      hardware: [hanger, { ...foot, kind: 'lock', newKey: 'q1' }],
+      collections: { MODEST: { hardware: { hanger_pullout_400: 'new:v1' } } },
+    });
+    applyCatalogExtension(r.ext);
+    const t = FAMILY_MODELS.find((m) => m.templateId === 'modest-combined')!;
+    const result = generate(t, { ...defaultParams(t), depth: 450 });
+    const refs = collectionHardware(t, result.hardware!).map((h) => h.ref);
+    expect(refs).toContain('x_h1');
+    expect(refs).not.toContain('hanger_pullout_400');
+    expect(modelHangers(result, t)[0]).toMatchObject({
+      lengthMm: 400,
+      added: { name: 'Mahalliy Ilgich 400', photoUrl: PHOTO },
+    });
   });
 
   it('a handle never takes the place of a push latch', () => {

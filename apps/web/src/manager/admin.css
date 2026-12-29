@@ -2885,3 +2885,77 @@
 .mgr-out-list input[type='number'] {
   width: 140px;
 }
+
+/* ---------- a collection being prepared (ProjectsSection.tsx, ADR-057) ---------- */
+
+.mgr-nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--adm-accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.mgr-project-remind {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mgr-project-new input {
+  max-width: 280px;
+}
+.mgr-needs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-needs li {
+  display: flex;
+  gap: 8px;
+  color: var(--adm-text);
+}
+.mgr-needs li .mgr-icon {
+  flex: none;
+  color: var(--adm-warning);
+}
+.mgr-needs li.done .mgr-icon {
+  color: var(--adm-success);
+}
+.mgr-needs small {
+  display: block;
+  color: var(--adm-text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-project-files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-project-files li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mgr-project-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mgr-project-photos span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}

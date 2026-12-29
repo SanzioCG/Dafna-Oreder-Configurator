@@ -25,10 +25,10 @@ export interface ReplaceItem {
 
 /**
  * ADR-056: may a collection use another item instead of this drawn one? A hinge, slide, handle,
- * foot, castor or desk frame; not a push latch: its model is drawn without handles.
+ * foot, castor, clothes rail, hanger or desk frame; not a push latch: its model is drawn without handles.
  */
 export const isReplaceable = (i: ReplaceItem): boolean =>
-  ['hinge', 'slide', 'handle', 'foot', 'castor', 'lift_frame'].includes(i.kind) &&
+  ['hinge', 'slide', 'handle', 'foot', 'castor', 'rail', 'hanger', 'lift_frame'].includes(i.kind) &&
   !i.id.startsWith('push_');
 
 /**
@@ -40,6 +40,21 @@ export const canReplace = (from: ReplaceItem, to: ReplaceItem): boolean =>
   from.kind === to.kind &&
   to.use !== 'production' &&
   (from.id === to.id || from.kind === 'hinge' || from.kind === 'slide' || to.id.startsWith('x_'));
+
+/**
+ * Every hardware item a collection model can have: what its drawings list, and what a wardrobe's
+ * fills put in their place (a longer pull-out hanger in a deeper one, or a rail).
+ */
+export function modelHardwareRefs(template: Template): string[] {
+  if (!template.bazis) return [];
+  const fill = template.bazis.param?.interior;
+  return [
+    ...new Set([
+      ...template.bazis.sizes.flatMap((s) => s.hardware.map((h) => h.ref)),
+      ...(fill ? [...fill.pullOuts.map((h) => h.ref), fill.rail.ref, fill.rail.holder] : []),
+    ]),
+  ];
+}
 
 /** the most values one size / count list holds (the server refuses a longer one) */
 export const MAX_SIZE_VALUES = 12;

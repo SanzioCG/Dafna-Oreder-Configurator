@@ -3,6 +3,7 @@ import {
   FITTING_KINDS,
   canReplace,
   isReplaceable,
+  modelHardwareRefs,
   MAX_SIZE_VALUES,
   allMaterials,
   getMaterial,
@@ -139,9 +140,7 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
       { decors: [...next, ...(settings.decors ?? []).filter((id) => !shownHere(id))] },
       materials,
     );
-  const used = [
-    ...new Set(models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))),
-  ]
+  const used = [...new Set(models.flatMap(modelHardwareRefs))]
     .filter((ref) => itemOf(ref)?.use !== 'production')
     // what may be replaced first, then the rest by kind
     .sort((a, b) => {

@@ -3,6 +3,7 @@ import {
   decorThickness,
   hardwareV1,
   isReplaceable,
+  modelHardwareRefs,
   ownDecors,
   type FittingKind,
   type PriceList,
@@ -53,13 +54,10 @@ export const itemName = (id: string): string => {
 };
 
 export function slotsOf(kind: FittingKind): Slot[] {
-  const uses = (m: Template, ref: string) =>
-    m.bazis!.sizes.some((s) => s.hardware.some((h) => h.ref === ref));
+  const uses = (m: Template, ref: string) => modelHardwareRefs(m).includes(ref);
   return goodsFamilies().flatMap((family) => {
     const models = modelsOfFamily(family);
-    const refs = new Set(
-      models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref))),
-    );
+    const refs = new Set(models.flatMap(modelHardwareRefs));
     return [...refs]
       .filter((ref) => {
         const i = hardwareV1.items.find((x) => x.id === ref);

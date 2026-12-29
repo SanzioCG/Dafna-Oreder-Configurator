@@ -188,6 +188,17 @@ export function createDevErpHandler() {
   );
 }
 
+/** ADR-057 `vite dev`: the files in memory, under made-up addresses of the photo store */
+const devFiles = new Map<string, Uint8Array>();
+const devFileStore = {
+  put: async (body: ArrayBuffer) => {
+    const url = `https://dev.public.blob.vercel-storage.com/${devFiles.size + 1}`;
+    devFiles.set(url, new Uint8Array(body));
+    return url;
+  },
+  get: async (url: string) => devFiles.get(url) ?? null,
+};
+
 export function createDevManagerHandler() {
   const limiter = new RateLimiter(100, 60_000);
   const erp = erpFromEnv(process.env);
@@ -202,6 +213,7 @@ export function createDevManagerHandler() {
         allowDataUrls: true,
         putTexture: async (_name, body, type) =>
           `data:${type};base64,${Buffer.from(body).toString('base64')}`,
+        files: devFileStore,
         limiter,
         now: () => new Date(),
       }),

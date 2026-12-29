@@ -102,6 +102,7 @@ export {
   collectionHardware,
   isReplaceable,
   type ReplaceItem,
+  modelHardwareRefs,
   collectionOf,
   type CollectionSettings,
 } from './collections.js';
@@ -237,3 +238,4 @@ export {
   type FittingMesh,
   type SlideSection,
 } from './fittings.js';
+export type { CollectionProject, ProjectFile } from './project.js';

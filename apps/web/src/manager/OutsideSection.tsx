@@ -32,7 +32,7 @@ import {
 
 type Kind = 'goods' | 'fitting' | 'board';
 const KINDS: { id: Kind; name: string; hint: string }[] = [
-  { id: 'fitting', name: 'Furnitura', hint: 'Petlya, tutqich, oyoqcha, mexanizm' },
+  { id: 'fitting', name: 'Furnitura', hint: 'Petlya, tutqich, oyoqcha, ilgich, mexanizm' },
   { id: 'board', name: 'Plita', hint: 'Kolleksiyaga yangi rang (LDSP 16 mm)' },
   { id: 'goods', name: 'Tayyor tovar', hint: 'Stul, kreslo, lampa' },
 ];
@@ -43,10 +43,14 @@ type Open = { kind: Kind; index?: number } | { kind: 'choose' };
 const FIT_HINT: Partial<Record<FittingKind, string>> = {
   hinge: "Yangi petlya o'rniga qo'yiladigani bilan bir xil turda bo'lsin (0 mm yoki 18 mm).",
   slide: "Uzunligi modeldagi tortmaga mos bo'lsin.",
+  hanger:
+    "Uzunligi o'rniga qo'yiladigan ilgichnikidek bo'lsin, aks holda shkafga sig'masligi mumkin.",
   handle:
     "Teshiklari orasi o'rniga qo'yiladigan tutqichnikidek bo'lsin, aks holda teshik mos kelmaydi.",
   foot: "Balandligi o'rniga qo'yiladigan oyoqchanikidek bo'lsin, aks holda mebel balandligi o'zgaradi.",
 };
+
+const unitOf = (k: FittingKind) => (k === 'slide' ? 'juft' : k === 'rail' ? 'metr' : 'dona');
 
 interface Props {
   list: PriceList;
@@ -160,7 +164,7 @@ export function OutsideSection(props: Props) {
                       hardware: draft.hardware.map((x, j) => (j === i ? { ...x, erpPrice: v } : x)),
                     })
                   : setHardwarePrice(h.id, v),
-              h.kind === 'slide' ? "so'm / juft" : "so'm / dona",
+              `so'm / ${unitOf(h.kind)}`,
             )}
           </Row>
         ))}
@@ -604,7 +608,7 @@ function FittingForm({
               />
             </Field>
             <PriceField
-              label={`Tannarxi, so'm / ${kind === 'slide' ? 'juft' : 'dona'}`}
+              label={`Tannarxi, so'm / ${unitOf(kind)}`}
               value={cost}
               onChange={setCost}
             />

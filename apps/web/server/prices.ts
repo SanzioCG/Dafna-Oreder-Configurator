@@ -16,9 +16,16 @@ import { applyErpPrices, erpRef, erpRefs, linkErp } from '../src/manager/erpAppl
 import { EDGE_BAND_KEY } from '../src/manager/model';
 import { MAX_B2B_MARKUP } from '../src/b2b/limits';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
-import { mergeCatalog, type CachedCatalog, type CatalogStore, type ErpLink } from './catalog';
+import {
+  mergeCatalog,
+  textureUrlAllowed,
+  type CachedCatalog,
+  type CatalogStore,
+  type ErpLink,
+} from './catalog';
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
 import type { ErpPrice } from './erp1c';
+import { FILE_MAX_BYTES, FILE_TYPES, type FileStore } from './files';
 import { clientIp, type RateLimiter } from './rateLimit';
 import { seesMoney, worksCatalogue, type StaffUser } from './staffAuth';
 
@@ -485,6 +492,8 @@ export interface ManagerDeps {
   now: () => Date;
   /** D-20: the catalog extension (append-only) */
   catalogStore?: CatalogStore;
+  /** ADR-057: a collection's Bazis files, encrypted; undefined = no store is connected */
+  files?: FileStore;
   catalog?: CachedCatalog;
   /** D-21: stores a decor photo, returns its public URL; undefined = no storage configured */
   putTexture?: (name: string, body: ArrayBuffer, contentType: string) => Promise<string>;
@@ -617,6 +626,21 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
   // D-54: the catalogue is the office's (admin, manager, ADR-031 assistant), not an operator's
   if (!worksCatalogue(user)) return json(403, { error: { code: 'forbidden' } });
 
+  if (req.method === 'POST' && req.headers.has('x-file-name')) {
+    // ADR-057: POST /api/manager (x-file-name, compressed body) -> {url}; saved with the catalog
+    if (!deps.files) return json(503, { error: { code: 'storage_not_configured' } });
+    let name = '';
+    try {
+      name = decodeURIComponent(req.headers.get('x-file-name')!);
+    } catch {
+      // stays unknown
+    }
+    if (!FILE_TYPES.test(name)) return json(400, { error: { code: 'invalid_file' } });
+    const body = await req.arrayBuffer();
+    if (body.byteLength === 0 || body.byteLength > FILE_MAX_BYTES)
+      return json(413, { error: { code: 'file_too_large' } });
+    return json(200, { ok: true, url: await deps.files.put(body) });
+  }
   if (req.method === 'POST') {
     // D-21: POST /api/manager (x-material-id, image body) -> {url}; saved with the catalog later
     if (!deps.putTexture) return json(503, { error: { code: 'storage_not_configured' } });
@@ -632,6 +656,8 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
     return json(200, { ok: true, url });
   }
   if (req.method === 'GET') {
+    const file = new URL(req.url).searchParams.get('file');
+    if (file !== null) return readFile(file, deps);
     return json(200, await currentState(deps, user));
   }
   try {
@@ -645,6 +671,20 @@ export async function handleManager(req: Request, deps: ManagerDeps): Promise<Re
       ...(await currentState(deps, user)),
     });
   }
+}
+
+/** ADR-057: GET /api/manager?file=<project>.<place>: a file of a saved project, compressed as sent */
+async function readFile(ref: string, deps: ManagerDeps): Promise<Response> {
+  const [id, place] = ref.split('.');
+  const ext = (await deps.catalogStore?.loadVersioned())?.value;
+  const file = ext?.projects?.find((p) => p.id === id)?.files[Number(place)];
+  if (!file || !deps.files || !textureUrlAllowed(file.url))
+    return json(404, { error: { code: 'not_found' } });
+  const body = await deps.files.get(file.url);
+  if (!body) return json(404, { error: { code: 'not_found' } });
+  return new Response(new Uint8Array(body), {
+    headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' },
+  });
 }
 
 /**
