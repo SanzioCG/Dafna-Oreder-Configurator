@@ -38,6 +38,8 @@ import { CUSTOMER_IDLE_S, STAFF_IDLE_S, useIdle } from './state/useIdle';
 import { IdleWarning } from './ui/IdleWarning';
 import { StaffLogin } from './ui/StaffLogin';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { isTestMode } from './lead/sample';
+import { TestMode } from './ui/TestMode';
 import { deviceKind, useVisitStats, type Screen } from './stats/visit';
 import { isWebGLError } from './viewer/webgl';
 
@@ -358,12 +360,17 @@ function Configurator({
       // the model's own step order (a collection cabinet: Joy → Ichki → Rang)
       steps: stepsFor(config.template, config.view.result).map((s) => s.key as Screen),
     };
-  const visit = useVisitStats(mode === 'customer' && !staffHere.maybe, screen, config.hasErrors, {
-    channel: kiosk ? 'kiosk' : 'site',
-    device: deviceKind(),
-    lang,
-    ...(chosenModel.current ?? {}),
-  });
+  const visit = useVisitStats(
+    mode === 'customer' && !staffHere.maybe && !isTestMode(),
+    screen,
+    config.hasErrors,
+    {
+      channel: kiosk ? 'kiosk' : 'site',
+      device: deviceKind(),
+      lang,
+      ...(chosenModel.current ?? {}),
+    },
+  );
   // D-13: idle reset. Customers: 2 min (20 s warning), never on the untouched start screen and
   // not on the submitted screen (it has its own countdown). Staff: 5 min, then back to customer.
   const idle = useIdle({
@@ -741,6 +748,7 @@ export function App() {
   }, []);
   return (
     <ThemeProvider fallback={kiosk ? undefined : 'light'}>
+      {isTestMode() && <TestMode />}
       <Session
         key={session}
         mode={mode}

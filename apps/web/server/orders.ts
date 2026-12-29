@@ -12,6 +12,7 @@ import {
 import { assemblyPath, modelUrl } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
 import { orderPdfInput } from './orderPdf';
+import { handleSample } from './sample';
 import { buildOrderPdf } from './orderSheet';
 import { buildWorkshopAssemblyPdf, workshopAssemblyInput } from './workshopAssemblyPdf';
 import type { AuthOf } from './prices';
@@ -54,6 +55,9 @@ import {
  *   POST {ref, id, revert: true}             -> {order}: back to what the customer sent
  *   GET  /api/orders?pdf=<ID>                -> the order PDF the workshop would get now
  *   GET  /api/orders?assembly=<ID>           -> ADR-035: the workshop's assembly card (PDF)
+ *
+ * ADR-052: POST /api/orders?sample=1 with a submit body -> what the sales chat would get; nothing
+ * is stored or sent.
  *
  * ADR-037 (founder 2026-12-17, "faqat adminda"): POST {ref, id, delete: true} -> {deleted: id}
  * removes the application's row from the sheet - only the admin role (old test orders).
@@ -297,6 +301,16 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
     return json(200, { orders, sheetUrl, people: (await deps.people?.()) ?? [] });
   }
   if (req.method !== 'POST') return json(405, { error: { code: 'method_not_allowed' } });
+  // ADR-052: the test mode; it is given neither the store nor the workshop's chat
+  if (new URL(req.url).searchParams.get('sample') === '1')
+    return handleSample(req, {
+      linkSecret: deps.linkSecret,
+      siteOrigin: deps.siteOrigin,
+      ...(seesMoney(user) ? { prices: deps.prices } : {}),
+      engineVersion: deps.engineVersion,
+      now: deps.now,
+      log: deps.log,
+    });
 
   let body: {
     ref?: unknown;
