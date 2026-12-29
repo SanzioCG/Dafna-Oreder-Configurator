@@ -462,10 +462,10 @@ describe('D-19 manager price page', () => {
     await openCatalog();
     fireEvent.click(screen.getByTestId('mgr-tab-profit'));
     const total = () =>
-      Number(screen.getByTestId('mgr-total-wardrobe').textContent?.replace(/\D/g, ''));
+      Number(screen.getByTestId('mgr-total-modest-wardrobe').textContent?.replace(/\D/g, ''));
     const t0 = total();
     // D-48: the sheets of each board (raskroy) and the LESTER models of dafna.uz
-    expect(screen.getByTestId('mgr-sheets-wardrobe').textContent).toMatch(/\d+ list/);
+    expect(screen.getByTestId('mgr-sheets-modest-wardrobe').textContent).toMatch(/\d+ list/);
     expect(screen.getByTestId('mgr-lester-stol').textContent).toContain('1 706 000');
     // D-56: boards always by the whole sheets of the raskroy - no m² switch, no waste %
     expect(screen.queryByTestId('mgr-billing-area')).toBeNull();

@@ -347,7 +347,9 @@ export function parsePriceList(
       if (!x || !name || !okBasis || !money(x.price) || (x.basis === 'pct' && x.price! > 100))
         return { ok: false, field: `services.${i}` };
       const id = typeof x.id === 'string' && /^s_[a-z0-9_]{1,20}$/.test(x.id) ? x.id : `s_${i + 1}`;
-      services.push({ id, name, basis: x.basis!, products, price: Math.round(x.price!) });
+      // a % may be 7.5; so'm are whole
+      const price = x.basis === 'pct' ? Math.round(x.price! * 10) / 10 : Math.round(x.price!);
+      services.push({ id, name, basis: x.basis!, products, price });
     }
     // ids unique (a new row may reuse a free number)
     const seen = new Set<string>();
