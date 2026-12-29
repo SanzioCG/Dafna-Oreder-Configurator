@@ -1,9 +1,12 @@
 // @vitest-environment node
 import { writeFileSync } from 'node:fs';
 import { PRODUCT_TEMPLATES, currentTemplate, defaultParams, generate } from '@dafna/engine';
-import { describe, expect, it } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
+import { describe, expect, it, vi } from 'vitest';
 import { panelBox } from '../src/viewer/mechanisms';
-import { boardBox, buildOrderPdf, cutList, orderPdfInput } from './orderPdf';
+import { cutList, orderPdfInput } from './orderPdf';
+import { buildOrderPdf } from './orderSheet';
+import { Writer, boardBox } from './pdfKit';
 import type { LeadRecord } from './types';
 
 const lead = (templateId: string): LeadRecord => ({
@@ -69,17 +72,42 @@ describe('D-11 order PDF for the workshop', () => {
     expect(rows.some((x) => /[А-Яа-я]/.test(x.material))).toBe(true);
   });
 
-  it.each(['wardrobe', 'pedestal', 'desk', 'tinario-desk-1', 'tinario-desk-2', 'tinario-desk-3'])(
-    '%s: a valid PDF with Uzbek and Cyrillic text',
-    async (id) => {
-      const input = orderPdfInput(lead(id))!;
-      expect(input).not.toBeNull();
-      const pdf = await buildOrderPdf(input);
-      expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
-      expect(pdf.length).toBeLessThan(400_000);
-      if (process.env.PDF_OUT) writeFileSync(`${process.env.PDF_OUT}/order-${id}.pdf`, pdf);
-    },
-  );
+  it.each([
+    'wardrobe',
+    'pedestal',
+    'desk',
+    'tinario-desk-1',
+    'tinario-desk-2',
+    'tinario-desk-3',
+    'modest-pedestal-3',
+    'cyber-combined',
+  ])('%s: a valid PDF with Uzbek and Cyrillic text', async (id) => {
+    const input = orderPdfInput(lead(id))!;
+    expect(input).not.toBeNull();
+    const pdf = await buildOrderPdf(input);
+    expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
+    expect(pdf.length).toBeLessThan(400_000);
+    if (process.env.PDF_OUT) writeFileSync(`${process.env.PDF_OUT}/order-${id}.pdf`, pdf);
+  });
+
+  it('ADR-051: two pages, the model page as a link, nothing about the customer', async () => {
+    const written = vi.spyOn(Writer.prototype, 'text');
+    const modelUrl = 'https://example.test/3d?id=DFN-1&t=abc';
+    const input = orderPdfInput({ ...lead('modest-combined'), price: 1_438_000 })!;
+    const doc = await PDFDocument.load(await buildOrderPdf({ ...input, modelUrl }));
+    expect(doc.getPageCount()).toBe(2);
+    const annots = doc.getPage(1).node.Annots()!;
+    expect(annots.size()).toBe(1);
+    expect(String(annots.lookup(0))).toContain(modelUrl);
+    const all = written.mock.calls.map(([t]) => t).join('\n');
+    for (const secret of ['Aziz', 'chqorov', '901234567', '1 438', '1438']) {
+      expect(all).not.toContain(secret);
+    }
+    // without an address there is no code that leads nowhere
+    const plain = await PDFDocument.load(await buildOrderPdf(input));
+    expect(plain.getPage(1).node.Annots()?.size() ?? 0).toBe(0);
+    written.mockRestore();
+  });
 
   it('a lead whose params cannot be read gets no PDF', () => {
     expect(orderPdfInput({ ...lead('wardrobe'), paramsJson: '{' })).toBeNull();

@@ -66,13 +66,16 @@ const ThemeContext = createContext<ThemeValue | null>(null);
 export function ThemeProvider({
   children,
   fallback,
+  only,
 }: {
   children: ReactNode;
   /** D-43: the theme without a stored choice (the website: light); default = the kiosk's */
   fallback?: Theme;
+  /** a page with one theme: the device's choice does not matter */
+  only?: Theme;
 }) {
   const initial = () => fallback ?? kioskDefaultTheme();
-  const [theme, setThemeState] = useState<Theme>(() => applyTheme(readStoredTheme() ?? initial()));
+  const [theme, setThemeState] = useState<Theme>(() => applyTheme(only ?? readStoredTheme() ?? initial()));
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

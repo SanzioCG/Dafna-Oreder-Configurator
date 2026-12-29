@@ -2,9 +2,9 @@
 import { FAMILY_MODELS, defaultParams, generate, modelFittings, type Fitting } from '@dafna/engine';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildAssemblyPdf } from './assemblyPdf';
-import { boardBox, buildOrderPdf } from './orderPdf';
+import { Sheet, buildOrderPdf } from './orderSheet';
 import { drawFitting } from './pdfFittings';
-import { Writer } from './pdfKit';
+import { Writer, boardBox } from './pdfKit';
 import type { LeadRecord } from './types';
 import { buildWorkshopAssemblyPdf } from './workshopAssemblyPdf';
 
@@ -77,9 +77,19 @@ describe('the feet are inside the height, in every drawing', () => {
         quantity: 1,
         templateId: template.templateId,
       } as LeadRecord;
+      const across = vi.spyOn(Sheet.prototype, 'dimH');
+      const up = vi.spyOn(Sheet.prototype, 'dimV');
       drawn.mockClear();
       await buildOrderPdf({ lead, template, params, result });
-      checkDims();
+      const mm = (v: number) => String(v).replace('.', ',');
+      const wide = across.mock.calls.find((c) => c[3] === mm(result.dimensions!.widthMm))!;
+      const high = up.mock.calls.find((c) => c[3] === mm(height))!;
+      expect(high, JSON.stringify(up.mock.calls)).toBeDefined();
+      expect((high[2] - high[1]) / (wide[1] - wide[0])).toBeCloseTo(
+        height / result.dimensions!.widthMm,
+        3,
+      );
+      expect(feetDrawn()).toBeGreaterThanOrEqual(2 * feet.length);
 
       dim.mockClear();
       drawn.mockClear();

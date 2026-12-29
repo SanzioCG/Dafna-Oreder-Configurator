@@ -243,6 +243,10 @@ export const uz = {
     "Brauzeringizda grafik tezlashtirish (WebGL) o'chirilgan. Chrome: Sozlamalar → Tizim → «Grafik tezlashtirishdan foydalanish»ni yoqing va brauzerni qayta oching yoki boshqa brauzerda oching.",
   'viewer.reframe': 'Markazlash',
   'viewer.invalid': "Model eskirgan — parametrlarni to'g'rilang",
+  'viewer.sizes': "O'lchamlar",
+  'model.loading': 'Model ochilmoqda…',
+  'model.link': "Havola noto'g'ri. QR'ni qayta skanerlang.",
+  'model.offline': 'Model ochilmadi. Internetni tekshirib, sahifani yangilang.',
   'viewer.doorsOpen': 'Eshiklarni ochish',
   'viewer.doorsClose': 'Eshiklarni yopish',
 
