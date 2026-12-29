@@ -13,7 +13,9 @@ neutral colours, without the parts table. The feet must be on it: they are part 
 
 ## Decision
 
-- `server/orderSheet.ts` draws the order PDF: two A4 landscape pages in black, white and grey.
+- `server/orderSheet.ts` draws the order PDF: two A4 landscape pages. The product
+  has its own decor's colour (founder, the same day, after a grey sample); the page, lines, sizes and
+  text are black, white and grey.
   1. Front (doors closed, opening symbol), side and top view, the overall size, a foot close up and
      a few rows: size, height with the feet, doors, handle, hinges, slides, feet; for a milled top
      (ADR-042) its CNC corners and openings.
@@ -24,7 +26,8 @@ neutral colours, without the parts table. The feet must be on it: they are part 
   the masters' sheet (`workshopAssemblyPdf.ts`), which does not change. The board area (m², sheets)
   that the old PDF listed is on no PDF any more; GibLab makes the real cutting plan.
 - `/3d?id=…&t=…` is a page with the name, the size, the model to turn and two buttons (doors,
-  dimensions). It reads `GET /api/assembly?…&view=1`: the generated product only, without engine
+  dimensions). Whoever has the QR code or the link opens it: no sign-in, no end date (founder,
+  2026-12-29). It reads `GET /api/assembly?…&view=1`: the generated product only, without engine
   notes or personal data, behind the same HMAC token as the assembly PDF. A changed order is shown
   as it is now (never cached). The model keeps the customer's decor.
 - The same link is in the Telegram messages to the sales chat and to the workshop.

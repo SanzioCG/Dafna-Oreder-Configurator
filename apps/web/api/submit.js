@@ -85318,8 +85318,6 @@ var INK2 = grey("191D24");
 var MUTED2 = grey("6B7280");
 var LINE2 = grey("D5D9E0");
 var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
-var BOARD = grey("E2E4E7");
-var FRONT = grey("ECEEF0");
 var INSIDE = grey("F7F8F9");
 var METAL = grey("AAB0B8");
 var PAGE = { w: 1190, h: 842, m: 32 };
@@ -85447,6 +85445,13 @@ var Sheet = class {
     );
   }
 };
+function decorOf(p) {
+  const n3 = parseInt((getMaterial(allMaterials, p.material)?.colorHex ?? "#e2e4e7").slice(1), 16);
+  const k = FRONTS.has(p.role) || p.role === "back" ? 1 : 0.94;
+  const [r, g, b] = [n3 >> 16, n3 >> 8 & 255, n3 & 255].map((v) => v / 255 * k);
+  const dark = 0.3 * r + 0.59 * g + 0.11 * b < 0.3;
+  return { fill: (0, import_pdf_lib5.rgb)(r, g, b), line: dark ? METAL : INK2 };
+}
 var TOWARDS = {
   front: [0, 0, 1],
   side: [1, 0, 0],
@@ -85455,17 +85460,17 @@ var TOWARDS = {
 function view(s, pr, from, at, items = pr.items) {
   const axis = { front: 2, side: 0, top: 1 }[from];
   for (const { p, b } of [...items].sort((x, y) => x.b.max[axis] - y.b.max[axis])) {
-    const fill = p.role === "frame" ? METAL : p.role === "back" ? INSIDE : FRONTS.has(p.role) ? FRONT : BOARD;
+    const { fill, line } = decorOf(p);
     if (from === "top" && p.contour) {
       const outline = contourPoints(p).map(
         (c) => s.pt(...at([b.min[0] + c.x, b.max[1], b.max[2] - c.y]))
       );
-      polygon(s.w, outline, { fill, stroke: INK2, width: 1.1 * K });
+      polygon(s.w, outline, { fill, stroke: line, width: 1.1 * K });
       continue;
     }
     const [x1, y1] = at(b.min);
     const [x2, y2] = at(b.max);
-    s.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), fill, INK2);
+    s.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), fill, line);
   }
   const shown = new Set(items.map((i) => i.p.id));
   for (const f of pr.fittings) {
@@ -85513,7 +85518,8 @@ async function buildOrderPdf(input) {
     s.newPage();
     drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K, false, INK2);
     s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 720 });
-    s.text(sub2, 190, 64, { size: 12, color: MUTED2, maxWidth: 720 });
+    const size = Math.max(8, Math.min(12, 12 * 718 / s.width(sub2, 12)));
+    s.text(sub2, 190, 64, { size, color: MUTED2, maxWidth: 720 });
     s.text(lead.id, right, 44, { size: 15, bold: true, align: "right" });
     const date = lead.createdAt.slice(0, 10).split("-").reverse().join(".");
     s.text(`${date} \xB7 ${Math.max(1, Number(lead.quantity) || 1)} dona`, right, 64, {
@@ -85526,7 +85532,9 @@ async function buildOrderPdf(input) {
   const decor = (name, code) => name ? name + (code ? ` (${code})` : "") : null;
   const colours = [
     decor(summary.corpus, summary.corpusCode),
-    decor(summary.door, summary.doorCode)
+    decor(summary.door, summary.doorCode),
+    // a CYBER cabinet's fronts have a decor of their own
+    ...cutList(result).filter((r) => FRONTS.has(r.role)).map((r) => r.material)
   ].filter((c, i, all) => c && all.indexOf(c) === i);
   header(summary.productName, colours.join(" \xB7 "));
   standardDrawing(s, pr, input, summary.sizeMm);
@@ -85537,8 +85545,10 @@ async function buildOrderPdf(input) {
   );
   if (gaps.length > 0) innerDrawing(s, pr, gaps);
   else topDrawing(s, pr);
-  const y = feetPlan(s, pr);
+  feetPlan(s, pr);
   if (modelUrl2) {
+    const y = 436;
+    s.line(844, y, PAGE.w - PAGE.m, y, LINE2, 1);
     s.text("Modelni 3D\u2019da ko\u2018ring", 844, y + 36, { size: 19, bold: true });
     s.text("QR\u2019ni skanerlang yoki havolani bosing", 844, y + 60, { color: MUTED2 });
     s.qr(modelUrl2, 844, y + 78, 230);
@@ -85574,8 +85584,9 @@ function standardDrawing(s, pr, input, sizeMm) {
     const [xa, ya] = front(b.min);
     const [xb, yb] = front(b.max);
     const [hinge, free] = p.hingeSide === "right" ? [xb, xa] : [xa, xb];
-    s.line(hinge, ya, free, (ya + yb) / 2, MUTED2, 0.8, [7, 5]);
-    s.line(hinge, yb, free, (ya + yb) / 2, MUTED2, 0.8, [7, 5]);
+    const { line } = decorOf(p);
+    s.line(hinge, ya, free, (ya + yb) / 2, line, 0.8, [7, 5]);
+    s.line(hinge, yb, free, (ya + yb) / 2, line, 0.8, [7, 5]);
   }
   s.floor(x0 - 30, x0 + W * k + 44, yf);
   s.dimH(x0, x0 + W * k, top - 20, mm(W), 17, top);
@@ -85800,7 +85811,7 @@ function topDrawing(s, pr) {
 function feetPlan(s, pr) {
   s.line(816, 104, 816, 790, LINE2, 1);
   const feet2 = pr.fittings.filter((f) => f.kind === "foot");
-  if (feet2.length === 0) return 100;
+  if (feet2.length === 0) return;
   const { lo, hi } = pr;
   const [W, D] = [hi[0] - lo[0], hi[2] - lo[2]];
   s.text("Nojkalar joyi", 844, 122, { size: 15, bold: true });
@@ -85841,9 +85852,6 @@ function feetPlan(s, pr) {
     [0, ...places(2), D],
     (a, b) => s.dimV(side + 22, y + a * k, y + b * k, mm(b - a), 11.5, side)
   );
-  const end = bottom + 66;
-  s.line(844, end, PAGE.w - PAGE.m, end, LINE2, 1);
-  return end;
 }
 
 // server/conflict.ts

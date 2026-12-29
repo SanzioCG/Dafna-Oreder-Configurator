@@ -75,7 +75,9 @@ export function ThemeProvider({
   only?: Theme;
 }) {
   const initial = () => fallback ?? kioskDefaultTheme();
-  const [theme, setThemeState] = useState<Theme>(() => applyTheme(only ?? readStoredTheme() ?? initial()));
+  const [theme, setThemeState] = useState<Theme>(() =>
+    applyTheme(only ?? readStoredTheme() ?? initial()),
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

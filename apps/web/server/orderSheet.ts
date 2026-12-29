@@ -1,7 +1,9 @@
 import {
+  allMaterials,
   computeBom,
   contourPoints,
   fittingBox,
+  getMaterial,
   hardwareV1,
   modelFittings,
   type Fitting,
@@ -23,14 +25,14 @@ import {
 import qrcode from 'qrcode-generator';
 import { summarizeResult } from '../src/lead/summary';
 import { hardwareLabel } from './assemblyPdf';
-import type { OrderPdfInput } from './orderPdf';
+import { cutList, type OrderPdfInput } from './orderPdf';
 import { drawFitting } from './pdfFittings';
 import { Writer, boardBox, drawLogo, loadFonts, polygon, type Box, type V3 } from './pdfKit';
 import { shelfGaps, type Gap } from './workshopAssemblyPdf';
 
 /**
  * ADR-051: the order's drawing, one document for the customer and the workshop (founder
- * 2026-12-29): A4 landscape, black, white and grey. Page 1 the standard drawing (front, side, top,
+ * 2026-12-29): A4 landscape, the product in its own decor, everything else black, white and grey. Page 1 the standard drawing (front, side, top,
  * a foot close up), page 2 the inner sizes, the feet's places and last the QR code and link of the
  * turnable 3D model. No price and nothing about the customer; the parts and the fittings are listed
  * on the masters' sheet. Uzbek only; board names stay as they are (never translated).
@@ -45,8 +47,6 @@ const INK = grey('191D24');
 const MUTED = grey('6B7280');
 const LINE = grey('D5D9E0');
 const WHITE = rgb(1, 1, 1);
-const BOARD = grey('E2E4E7');
-const FRONT = grey('ECEEF0');
 const INSIDE = grey('F7F8F9');
 const METAL = grey('AAB0B8');
 
@@ -217,6 +217,19 @@ interface Product {
   footMm: number;
 }
 
+/**
+ * The board's decor as the customer chose it (founder 2026-12-29: the drawing in colour), and a
+ * line that shows on it: ink, or light grey on a dark decor. Fronts are a touch lighter than the
+ * carcass so that they stand out.
+ */
+function decorOf(p: Panel): { fill: Colour; line: Colour } {
+  const n = parseInt((getMaterial(allMaterials, p.material)?.colorHex ?? '#e2e4e7').slice(1), 16);
+  const k = FRONTS.has(p.role) || p.role === 'back' ? 1 : 0.94;
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => (v / 255) * k) as V3;
+  const dark = 0.3 * r + 0.59 * g + 0.11 * b < 0.3;
+  return { fill: rgb(r, g, b), line: dark ? METAL : INK };
+}
+
 type Project = (p: V3) => [number, number];
 
 /** where the reader stands: in front, to the right of it, above it */
@@ -230,19 +243,18 @@ const TOWARDS: Record<'front' | 'side' | 'top', V3> = {
 function view(s: Sheet, pr: Product, from: keyof typeof TOWARDS, at: Project, items = pr.items) {
   const axis = { front: 2, side: 0, top: 1 }[from];
   for (const { p, b } of [...items].sort((x, y) => x.b.max[axis]! - y.b.max[axis]!)) {
-    const fill =
-      p.role === 'frame' ? METAL : p.role === 'back' ? INSIDE : FRONTS.has(p.role) ? FRONT : BOARD;
+    const { fill, line } = decorOf(p);
     if (from === 'top' && p.contour) {
       // ADR-042: a milled top has its own outline
       const outline = contourPoints(p).map((c) =>
         s.pt(...at([b.min[0] + c.x, b.max[1], b.max[2] - c.y])),
       );
-      polygon(s.w, outline, { fill, stroke: INK, width: 1.1 * K });
+      polygon(s.w, outline, { fill, stroke: line, width: 1.1 * K });
       continue;
     }
     const [x1, y1] = at(b.min);
     const [x2, y2] = at(b.max);
-    s.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), fill, INK);
+    s.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), fill, line);
   }
   const shown = new Set(items.map((i) => i.p.id));
   for (const f of pr.fittings) {
@@ -305,7 +317,9 @@ export async function buildOrderPdf(
     s.newPage();
     drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K, false, INK);
     s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 720 });
-    s.text(sub, 190, 64, { size: 12, color: MUTED, maxWidth: 720 });
+    // two long board names still fit on the line
+    const size = Math.max(8, Math.min(12, (12 * 718) / s.width(sub, 12)));
+    s.text(sub, 190, 64, { size, color: MUTED, maxWidth: 720 });
     s.text(lead.id, right, 44, { size: 15, bold: true, align: 'right' });
     const date = lead.createdAt.slice(0, 10).split('-').reverse().join('.');
     s.text(`${date} · ${Math.max(1, Number(lead.quantity) || 1)} dona`, right, 64, {
@@ -321,6 +335,10 @@ export async function buildOrderPdf(
   const colours = [
     decor(summary.corpus, summary.corpusCode),
     decor(summary.door, summary.doorCode),
+    // a CYBER cabinet's fronts have a decor of their own
+    ...cutList(result)
+      .filter((r) => FRONTS.has(r.role))
+      .map((r) => r.material),
   ].filter((c, i, all) => c && all.indexOf(c) === i);
   header(summary.productName, colours.join(' · '));
   standardDrawing(s, pr, input, summary.sizeMm);
@@ -334,8 +352,11 @@ export async function buildOrderPdf(
   );
   if (gaps.length > 0) innerDrawing(s, pr, gaps);
   else topDrawing(s, pr);
-  const y = feetPlan(s, pr);
+  feetPlan(s, pr);
   if (modelUrl) {
+    // founder 2026-12-29: the very last thing of the document, bottom right
+    const y = 436;
+    s.line(844, y, PAGE.w - PAGE.m, y, LINE, 1);
     s.text('Modelni 3D’da ko‘ring', 844, y + 36, { size: 19, bold: true });
     s.text('QR’ni skanerlang yoki havolani bosing', 844, y + 60, { color: MUTED });
     s.qr(modelUrl, 844, y + 78, 230);
@@ -378,8 +399,9 @@ function standardDrawing(s: Sheet, pr: Product, input: OrderPdfInput, sizeMm: st
     const [xa, ya] = front(b.min);
     const [xb, yb] = front(b.max);
     const [hinge, free] = p.hingeSide === 'right' ? [xb, xa] : [xa, xb];
-    s.line(hinge, ya, free, (ya + yb) / 2, MUTED, 0.8, [7, 5]);
-    s.line(hinge, yb, free, (ya + yb) / 2, MUTED, 0.8, [7, 5]);
+    const { line } = decorOf(p);
+    s.line(hinge, ya, free, (ya + yb) / 2, line, 0.8, [7, 5]);
+    s.line(hinge, yb, free, (ya + yb) / 2, line, 0.8, [7, 5]);
   }
   s.floor(x0 - 30, x0 + W * k + 44, yf);
   s.dimH(x0, x0 + W * k, top - 20, mm(W), 17, top);
@@ -639,11 +661,11 @@ function topDrawing(s: Sheet, pr: Product) {
   });
 }
 
-/** the feet from above with their distances; returns where the column goes on */
-function feetPlan(s: Sheet, pr: Product): number {
+/** the feet from above with their distances */
+function feetPlan(s: Sheet, pr: Product) {
   s.line(816, 104, 816, 790, LINE, 1);
   const feet = pr.fittings.filter((f) => f.kind === 'foot');
-  if (feet.length === 0) return 100;
+  if (feet.length === 0) return;
   const { lo, hi } = pr;
   const [W, D] = [hi[0] - lo[0], hi[2] - lo[2]];
   s.text('Nojkalar joyi', 844, 122, { size: 15, bold: true });
@@ -685,7 +707,4 @@ function feetPlan(s: Sheet, pr: Product): number {
   chain([0, ...places(2), D], (a, b) =>
     s.dimV(side + 22, y + a * k, y + b * k, mm(b - a), 11.5, side),
   );
-  const end = bottom + 66;
-  s.line(844, end, PAGE.w - PAGE.m, end, LINE, 1);
-  return end;
 }
