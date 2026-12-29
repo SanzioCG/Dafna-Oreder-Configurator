@@ -47,6 +47,7 @@ export function SiteHeader({
               type="button"
               className={l === lang ? 'lang active' : 'lang'}
               aria-pressed={l === lang}
+              aria-label={t(`lang.${l}`)}
               onClick={() => setLang(l)}
             >
               <span className="lang-long">{t(`lang.${l}`)}</span>
@@ -109,6 +110,7 @@ export function SiteHeader({
             className="site-contact-btn"
             aria-haspopup="dialog"
             aria-expanded={open}
+            aria-label={t(onCallback ? 'site.callback' : 'site.contact')}
             onClick={() => setOpen((o) => !o)}
             data-testid="site-contact"
           >

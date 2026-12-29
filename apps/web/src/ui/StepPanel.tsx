@@ -171,7 +171,7 @@ export function StepPanel({
   );
 
   return (
-    <aside className="panel" hidden={hidden}>
+    <main className="panel" hidden={hidden}>
       <header className="panel-header">
         <div className="brand">
           {/* D-13: holding the logo for 3 s asks for the consultant PIN */}
@@ -382,6 +382,6 @@ export function StepPanel({
           {t(next?.key === 'review' ? 'step.review' : 'nav.next')}
         </Button>
       </footer>
-    </aside>
+    </main>
   );
 }

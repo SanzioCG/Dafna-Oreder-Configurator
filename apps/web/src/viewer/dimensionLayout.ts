@@ -49,6 +49,8 @@ const TICK = 7;
 const LABEL_PAD = 6;
 const EXT_START = 4;
 const MIN_LENGTH = 14;
+/** px kept free above the highest label */
+const TOP_EDGE = 3;
 /** choosing an edge: px-like penalties */
 const COST = { bottom: 45, left: 30, change: 35, offscreen: 4, overlap: 30 };
 
@@ -249,6 +251,15 @@ export function layoutDimensions(input: LayoutInput): {
       };
     };
     const at = add(best.box, n, push);
+    // a phone's low 3D zone: the label pushed over the top edge comes back beside the other one
+    const top = label.h / 2 + TOP_EDGE;
+    if (!best.inline && at.y < top) {
+      at.y = top;
+      const other = taken.find((r) => overlaps(r, { ...label, ...at }));
+      if (other)
+        at.x =
+          other.x + Math.sign(at.x - other.x || 1) * ((other.w + label.w) / 2 + LABEL_PAD * px);
+    }
     placements.set(
       primary.key,
       place(a, b, best.lineAt + (best.inline ? push : 0), at, label, best.inline),

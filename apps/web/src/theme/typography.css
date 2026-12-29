@@ -15,11 +15,12 @@
 :root {
   --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
 
-  /* size scale (rem; 1rem = 16 px at 1080p) */
-  --fs-2xs: 0.75rem; /* 12: captions, slider min/max */
-  --fs-xs: 0.8125rem; /* 13: reasons, hints */
-  --fs-sm: 0.875rem; /* 14: secondary labels */
-  --fs-md: 1rem; /* 16: body, option labels */
+  /* size scale (rem; 1rem = 16 px at 1080p). A laptop's 1rem is 12 px: the small sizes stop
+     where they can still be read (audit 2026-12-29) */
+  --fs-2xs: max(0.75rem, 12px); /* 12: captions, slider min/max */
+  --fs-xs: max(0.8125rem, 12px); /* 13: reasons, hints */
+  --fs-sm: max(0.875rem, 13px); /* 14: secondary labels */
+  --fs-md: max(1rem, 14px); /* 16: body, option labels */
   --fs-lg: 1.125rem; /* 18: control labels, buttons */
   --fs-xl: 1.375rem; /* 22: numeric input value */
   --fs-2xl: 1.75rem; /* 28: step title */
