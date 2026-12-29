@@ -179,6 +179,22 @@
 .b2b-bad {
   color: var(--adm-danger);
 }
+/* ADR-056: over everything, as long as the demo is open */
+.b2b-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex: none;
+  margin: 0;
+  padding: 8px 20px;
+  background: var(--adm-text);
+  color: var(--adm-surface);
+}
+.b2b-demo a {
+  color: inherit;
+  font-weight: 600;
+}
 .b2b-unkept {
   margin: 0;
   padding: 10px 20px;
@@ -1660,6 +1676,10 @@
   justify-content: space-between;
   padding: 16px 8px 0 0;
   font-size: 18px;
+}
+.b2b-sheet-mark {
+  padding-top: 24px;
+  font-weight: 600;
 }
 @media (max-width: 1100px) {
   .b2b-offer {

@@ -129273,6 +129273,31 @@ function applyCatalogExtension(ext) {
   }
 }
 
+// src/b2b/demo.ts
+var DEMO = "namoyish";
+var DEMO_URL = `/b2b?${DEMO}=1`;
+
+// server/b2bDemo.ts
+var WORK = {
+  m2: 15e3,
+  edge_m: 3e3,
+  product: 4e4,
+  pct: 5,
+  manual_m: 0
+};
+var PART = { m: 3e4, pcs: 2e4 };
+function demoPrices(list) {
+  const hardware = { ...list.hardware };
+  for (const h of b2bHardware.items)
+    if (!(hardware[h.id] > 0)) hardware[h.id] = h.unit === "m" ? PART.m : PART.pcs;
+  return {
+    ...list,
+    demo: true,
+    hardware,
+    services: list.services?.map((s) => s.price > 0 ? s : { ...s, price: WORK[s.basis] })
+  };
+}
+
 // src/b2b/limits.ts
 var MAX_B2B_QUANTITY = 200;
 var MAX_B2B_EACH = 10;
@@ -131481,6 +131506,15 @@ async function handleB2b(req, deps2) {
     const user = await deps2.auth(req);
     if (!user) return fail(401, "unauthorized");
     if (!seesMoney(user)) return fail(403, "forbidden");
+    if (new URL(req.url).searchParams.get(DEMO) === "1") {
+      if (req.method === "PUT") return fail(403, "forbidden");
+      const { prices } = deps2;
+      const filled = async () => {
+        const now = await prices.get();
+        return { ...now, list: demoPrices(now.list) };
+      };
+      deps2 = { ...deps2, prices: { get: filled } };
+    }
     if (req.method === "GET") return json(200, await state(deps2));
     let body;
     try {
