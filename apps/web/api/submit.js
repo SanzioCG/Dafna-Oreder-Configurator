@@ -20407,10 +20407,10 @@ var require_PDFDocument = __commonJS({
     var PDFEmbeddedFile_1 = tslib_1.__importDefault(require_PDFEmbeddedFile());
     var PDFJavaScript_1 = tslib_1.__importDefault(require_PDFJavaScript());
     var JavaScriptEmbedder_1 = tslib_1.__importDefault(require_JavaScriptEmbedder());
-    var PDFDocument5 = (
+    var PDFDocument6 = (
       /** @class */
       (function() {
-        function PDFDocument6(context, ignoreEncryption, updateMetadata) {
+        function PDFDocument7(context, ignoreEncryption, updateMetadata) {
           var _this = this;
           this.defaultWordBreaks = [" "];
           this.computePages = function() {
@@ -20449,7 +20449,7 @@ var require_PDFDocument = __commonJS({
           if (updateMetadata)
             this.updateInfoDict();
         }
-        PDFDocument6.load = function(pdf, options) {
+        PDFDocument7.load = function(pdf, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20467,12 +20467,12 @@ var require_PDFDocument = __commonJS({
                   return [4, core_1.PDFParser.forBytesWithOptions(bytes, parseSpeed, throwOnInvalidObject, capNumbers).parseDocument()];
                 case 1:
                   context = _f.sent();
-                  return [2, new PDFDocument6(context, ignoreEncryption, updateMetadata)];
+                  return [2, new PDFDocument7(context, ignoreEncryption, updateMetadata)];
               }
             });
           });
         };
-        PDFDocument6.create = function(options) {
+        PDFDocument7.create = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -20485,14 +20485,14 @@ var require_PDFDocument = __commonJS({
               pageTreeRef = context.register(pageTree);
               catalog = core_1.PDFCatalog.withContextAndPages(context, pageTreeRef);
               context.trailerInfo.Root = context.register(catalog);
-              return [2, new PDFDocument6(context, false, updateMetadata)];
+              return [2, new PDFDocument7(context, false, updateMetadata)];
             });
           });
         };
-        PDFDocument6.prototype.registerFontkit = function(fontkit2) {
+        PDFDocument7.prototype.registerFontkit = function(fontkit2) {
           this.fontkit = fontkit2;
         };
-        PDFDocument6.prototype.getForm = function() {
+        PDFDocument7.prototype.getForm = function() {
           var form = this.formCache.access();
           if (form.hasXFA()) {
             console.warn("Removing XFA form data as pdf-lib does not support reading or writing XFA");
@@ -20500,63 +20500,63 @@ var require_PDFDocument = __commonJS({
           }
           return form;
         };
-        PDFDocument6.prototype.getTitle = function() {
+        PDFDocument7.prototype.getTitle = function() {
           var title = this.getInfoDict().lookup(core_1.PDFName.Title);
           if (!title)
             return void 0;
           assertIsLiteralOrHexString(title);
           return title.decodeText();
         };
-        PDFDocument6.prototype.getAuthor = function() {
+        PDFDocument7.prototype.getAuthor = function() {
           var author = this.getInfoDict().lookup(core_1.PDFName.Author);
           if (!author)
             return void 0;
           assertIsLiteralOrHexString(author);
           return author.decodeText();
         };
-        PDFDocument6.prototype.getSubject = function() {
+        PDFDocument7.prototype.getSubject = function() {
           var subject = this.getInfoDict().lookup(core_1.PDFName.Subject);
           if (!subject)
             return void 0;
           assertIsLiteralOrHexString(subject);
           return subject.decodeText();
         };
-        PDFDocument6.prototype.getKeywords = function() {
+        PDFDocument7.prototype.getKeywords = function() {
           var keywords = this.getInfoDict().lookup(core_1.PDFName.Keywords);
           if (!keywords)
             return void 0;
           assertIsLiteralOrHexString(keywords);
           return keywords.decodeText();
         };
-        PDFDocument6.prototype.getCreator = function() {
+        PDFDocument7.prototype.getCreator = function() {
           var creator = this.getInfoDict().lookup(core_1.PDFName.Creator);
           if (!creator)
             return void 0;
           assertIsLiteralOrHexString(creator);
           return creator.decodeText();
         };
-        PDFDocument6.prototype.getProducer = function() {
+        PDFDocument7.prototype.getProducer = function() {
           var producer = this.getInfoDict().lookup(core_1.PDFName.Producer);
           if (!producer)
             return void 0;
           assertIsLiteralOrHexString(producer);
           return producer.decodeText();
         };
-        PDFDocument6.prototype.getCreationDate = function() {
+        PDFDocument7.prototype.getCreationDate = function() {
           var creationDate = this.getInfoDict().lookup(core_1.PDFName.CreationDate);
           if (!creationDate)
             return void 0;
           assertIsLiteralOrHexString(creationDate);
           return creationDate.decodeDate();
         };
-        PDFDocument6.prototype.getModificationDate = function() {
+        PDFDocument7.prototype.getModificationDate = function() {
           var modificationDate = this.getInfoDict().lookup(core_1.PDFName.ModDate);
           if (!modificationDate)
             return void 0;
           assertIsLiteralOrHexString(modificationDate);
           return modificationDate.decodeDate();
         };
-        PDFDocument6.prototype.setTitle = function(title, options) {
+        PDFDocument7.prototype.setTitle = function(title, options) {
           utils_1.assertIs(title, "title", ["string"]);
           var key = core_1.PDFName.of("Title");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(title));
@@ -20565,63 +20565,63 @@ var require_PDFDocument = __commonJS({
             prefs.setDisplayDocTitle(true);
           }
         };
-        PDFDocument6.prototype.setAuthor = function(author) {
+        PDFDocument7.prototype.setAuthor = function(author) {
           utils_1.assertIs(author, "author", ["string"]);
           var key = core_1.PDFName.of("Author");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(author));
         };
-        PDFDocument6.prototype.setSubject = function(subject) {
+        PDFDocument7.prototype.setSubject = function(subject) {
           utils_1.assertIs(subject, "author", ["string"]);
           var key = core_1.PDFName.of("Subject");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(subject));
         };
-        PDFDocument6.prototype.setKeywords = function(keywords) {
+        PDFDocument7.prototype.setKeywords = function(keywords) {
           utils_1.assertIs(keywords, "keywords", [Array]);
           var key = core_1.PDFName.of("Keywords");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(keywords.join(" ")));
         };
-        PDFDocument6.prototype.setCreator = function(creator) {
+        PDFDocument7.prototype.setCreator = function(creator) {
           utils_1.assertIs(creator, "creator", ["string"]);
           var key = core_1.PDFName.of("Creator");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(creator));
         };
-        PDFDocument6.prototype.setProducer = function(producer) {
+        PDFDocument7.prototype.setProducer = function(producer) {
           utils_1.assertIs(producer, "creator", ["string"]);
           var key = core_1.PDFName.of("Producer");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(producer));
         };
-        PDFDocument6.prototype.setLanguage = function(language) {
+        PDFDocument7.prototype.setLanguage = function(language) {
           utils_1.assertIs(language, "language", ["string"]);
           var key = core_1.PDFName.of("Lang");
           this.catalog.set(key, core_1.PDFString.of(language));
         };
-        PDFDocument6.prototype.setCreationDate = function(creationDate) {
+        PDFDocument7.prototype.setCreationDate = function(creationDate) {
           utils_1.assertIs(creationDate, "creationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("CreationDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(creationDate));
         };
-        PDFDocument6.prototype.setModificationDate = function(modificationDate) {
+        PDFDocument7.prototype.setModificationDate = function(modificationDate) {
           utils_1.assertIs(modificationDate, "modificationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("ModDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(modificationDate));
         };
-        PDFDocument6.prototype.getPageCount = function() {
+        PDFDocument7.prototype.getPageCount = function() {
           if (this.pageCount === void 0)
             this.pageCount = this.getPages().length;
           return this.pageCount;
         };
-        PDFDocument6.prototype.getPages = function() {
+        PDFDocument7.prototype.getPages = function() {
           return this.pageCache.access();
         };
-        PDFDocument6.prototype.getPage = function(index) {
+        PDFDocument7.prototype.getPage = function(index) {
           var pages = this.getPages();
           utils_1.assertRange(index, "index", 0, pages.length - 1);
           return pages[index];
         };
-        PDFDocument6.prototype.getPageIndices = function() {
+        PDFDocument7.prototype.getPageIndices = function() {
           return utils_1.range(0, this.getPageCount());
         };
-        PDFDocument6.prototype.removePage = function(index) {
+        PDFDocument7.prototype.removePage = function(index) {
           var pageCount = this.getPageCount();
           if (this.pageCount === 0)
             throw new errors_1.RemovePageFromEmptyDocumentError();
@@ -20629,11 +20629,11 @@ var require_PDFDocument = __commonJS({
           this.catalog.removeLeafNode(index);
           this.pageCount = pageCount - 1;
         };
-        PDFDocument6.prototype.addPage = function(page) {
+        PDFDocument7.prototype.addPage = function(page) {
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
           return this.insertPage(this.getPageCount(), page);
         };
-        PDFDocument6.prototype.insertPage = function(index, page) {
+        PDFDocument7.prototype.insertPage = function(index, page) {
           var pageCount = this.getPageCount();
           utils_1.assertRange(index, "index", 0, pageCount);
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
@@ -20651,13 +20651,13 @@ var require_PDFDocument = __commonJS({
           this.pageCount = pageCount + 1;
           return page;
         };
-        PDFDocument6.prototype.copyPages = function(srcDoc, indices) {
+        PDFDocument7.prototype.copyPages = function(srcDoc, indices) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var copier, srcPages, copiedPages, idx, len, srcPage, copiedPage, ref;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument6, "PDFDocument"]]);
+                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument7, "PDFDocument"]]);
                   utils_1.assertIs(indices, "indices", [Array]);
                   return [4, srcDoc.flush()];
                 case 1:
@@ -20676,13 +20676,13 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.copy = function() {
+        PDFDocument7.prototype.copy = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var pdfCopy, contentPages, idx, len;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  return [4, PDFDocument6.create()];
+                  return [4, PDFDocument7.create()];
                 case 1:
                   pdfCopy = _a.sent();
                   return [4, pdfCopy.copyPages(this, this.getPageIndices())];
@@ -20718,7 +20718,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.addJavaScript = function(name, script) {
+        PDFDocument7.prototype.addJavaScript = function(name, script) {
           utils_1.assertIs(name, "name", ["string"]);
           utils_1.assertIs(script, "script", ["string"]);
           var embedder = JavaScriptEmbedder_1.default.for(script, name);
@@ -20726,7 +20726,7 @@ var require_PDFDocument = __commonJS({
           var javaScript = PDFJavaScript_1.default.of(ref, this, embedder);
           this.javaScripts.push(javaScript);
         };
-        PDFDocument6.prototype.attach = function(attachment, name, options) {
+        PDFDocument7.prototype.attach = function(attachment, name, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20754,7 +20754,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedFont = function(font, options) {
+        PDFDocument7.prototype.embedFont = function(font, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20797,7 +20797,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedStandardFont = function(font, customName) {
+        PDFDocument7.prototype.embedStandardFont = function(font, customName) {
           utils_1.assertIs(font, "font", ["string"]);
           if (!utils_1.isStandardFont(font)) {
             throw new TypeError("`font` must be one of type `StandardFonts`");
@@ -20808,7 +20808,7 @@ var require_PDFDocument = __commonJS({
           this.fonts.push(pdfFont);
           return pdfFont;
         };
-        PDFDocument6.prototype.embedJpg = function(jpg) {
+        PDFDocument7.prototype.embedJpg = function(jpg) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20827,7 +20827,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPng = function(png) {
+        PDFDocument7.prototype.embedPng = function(png) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20846,7 +20846,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPdf = function(pdf, indices) {
+        PDFDocument7.prototype.embedPdf = function(pdf, indices) {
           if (indices === void 0) {
             indices = [0];
           }
@@ -20859,14 +20859,14 @@ var require_PDFDocument = __commonJS({
                     "string",
                     Uint8Array,
                     ArrayBuffer,
-                    [PDFDocument6, "PDFDocument"]
+                    [PDFDocument7, "PDFDocument"]
                   ]);
                   utils_1.assertIs(indices, "indices", [Array]);
-                  if (!(pdf instanceof PDFDocument6)) return [3, 1];
+                  if (!(pdf instanceof PDFDocument7)) return [3, 1];
                   _a = pdf;
                   return [3, 3];
                 case 1:
-                  return [4, PDFDocument6.load(pdf)];
+                  return [4, PDFDocument7.load(pdf)];
                 case 2:
                   _a = _b.sent();
                   _b.label = 3;
@@ -20878,7 +20878,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
+        PDFDocument7.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var embeddedPage;
             return tslib_1.__generator(this, function(_a) {
@@ -20893,7 +20893,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
+        PDFDocument7.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
           if (boundingBoxes === void 0) {
             boundingBoxes = [];
           }
@@ -20943,7 +20943,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.flush = function() {
+        PDFDocument7.prototype.flush = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
@@ -20971,7 +20971,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.save = function(options) {
+        PDFDocument7.prototype.save = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21001,7 +21001,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.saveAsBase64 = function(options) {
+        PDFDocument7.prototype.saveAsBase64 = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21021,7 +21021,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.findPageForAnnotationRef = function(ref) {
+        PDFDocument7.prototype.findPageForAnnotationRef = function(ref) {
           var pages = this.getPages();
           for (var idx = 0, len = pages.length; idx < len; idx++) {
             var page = pages[idx];
@@ -21032,7 +21032,7 @@ var require_PDFDocument = __commonJS({
           }
           return void 0;
         };
-        PDFDocument6.prototype.embedAll = function(embeddables) {
+        PDFDocument7.prototype.embedAll = function(embeddables) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var idx, len;
             return tslib_1.__generator(this, function(_a) {
@@ -21058,7 +21058,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.updateInfoDict = function() {
+        PDFDocument7.prototype.updateInfoDict = function() {
           var pdfLib = "pdf-lib (https://github.com/Hopding/pdf-lib)";
           var now = /* @__PURE__ */ new Date();
           var info = this.getInfoDict();
@@ -21069,7 +21069,7 @@ var require_PDFDocument = __commonJS({
           if (!info.get(core_1.PDFName.of("CreationDate")))
             this.setCreationDate(now);
         };
-        PDFDocument6.prototype.getInfoDict = function() {
+        PDFDocument7.prototype.getInfoDict = function() {
           var existingInfo = this.context.lookup(this.context.trailerInfo.Info);
           if (existingInfo instanceof core_1.PDFDict)
             return existingInfo;
@@ -21077,15 +21077,15 @@ var require_PDFDocument = __commonJS({
           this.context.trailerInfo.Info = this.context.register(newInfo);
           return newInfo;
         };
-        PDFDocument6.prototype.assertFontkit = function() {
+        PDFDocument7.prototype.assertFontkit = function() {
           if (!this.fontkit)
             throw new errors_1.FontkitNotRegisteredError();
           return this.fontkit;
         };
-        return PDFDocument6;
+        return PDFDocument7;
       })()
     );
-    exports.default = PDFDocument5;
+    exports.default = PDFDocument6;
     function assertIsLiteralOrHexString(pdfObject) {
       if (!(pdfObject instanceof core_1.PDFHexString) && !(pdfObject instanceof core_1.PDFString)) {
         throw new core_1.UnexpectedObjectTypeError([core_1.PDFHexString, core_1.PDFString], pdfObject);
@@ -82522,7 +82522,7 @@ var ru = {
   "submitted.title": "\u0412\u0430\u0448\u0430 \u0437\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430!",
   "submitted.id": "\u041D\u043E\u043C\u0435\u0440 \u0437\u0430\u044F\u0432\u043A\u0438",
   "submitted.text": "\u041D\u0430\u0448 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0441\u0432\u044F\u0436\u0435\u0442\u0441\u044F \u0441 \u0432\u0430\u043C\u0438 \u0438 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442 \u0437\u0430\u043A\u0430\u0437.",
-  "submitted.qr": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435",
+  "submitted.qr": "\u0412\u0430\u0448\u0430 \u043C\u0435\u0431\u0435\u043B\u044C \u0432 PDF",
   "submitted.qrHint": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u2014 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F PDF.",
   "submitted.finish": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
   "submitted.countdown": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u0432\u0435\u0440\u043D\u0451\u043C\u0441\u044F \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
@@ -82557,7 +82557,8 @@ var ru = {
   "site.call": "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C",
   "site.telegram": "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram",
   "nav.nextLabel": "\u0414\u0430\u043B\u0435\u0435: {label}",
-  "submitted.openPdf": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 (PDF)",
+  "submitted.openPdf": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C PDF \u043C\u043E\u0435\u0439 \u043C\u0435\u0431\u0435\u043B\u0438",
+  "submitted.openGuide": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 (PDF)",
   "submitted.newProject": "\u041D\u0430\u0447\u0430\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0435\u043A\u0442",
   "nav.back": "\u041D\u0430\u0437\u0430\u0434",
   "nav.next": "\u0414\u0430\u043B\u0435\u0435",
@@ -82967,7 +82968,7 @@ var ru = {
   "cart.addMore": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0435\u0449\u0451",
   "cart.note": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435 \u0435\u0449\u0451 {count} \u2014 \u0432\u0441\u0451 \u0443\u0439\u0434\u0451\u0442 \u043E\u0434\u043D\u0438\u043C \u0437\u0430\u043A\u0430\u0437\u043E\u043C.",
   "submitted.orderId": "\u041D\u043E\u043C\u0435\u0440 \u0437\u0430\u043A\u0430\u0437\u0430",
-  "submitted.qrEach": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0438\u0437\u0434\u0435\u043B\u0438\u044F \u2014 \u0432 \u0441\u0432\u043E\u0451\u043C QR-\u043A\u043E\u0434\u0435.",
+  "submitted.qrEach": "PDF \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0438\u0437\u0434\u0435\u043B\u0438\u044F \u2014 \u0432 \u0441\u0432\u043E\u0451\u043C QR-\u043A\u043E\u0434\u0435.",
   "start.product": "\u0418\u0437\u0434\u0435\u043B\u0438\u0435",
   "start.title.wardrobe": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0448\u043A\u0430\u0444",
   "start.title.pedestal": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0443\u043C\u0431\u0443",
@@ -83129,7 +83130,7 @@ var uz = {
   "submitted.id": "Ariza raqami",
   "submitted.text": "Menejerimiz siz bilan bog'lanadi va buyurtmani tasdiqlaydi.",
   "submitted.finish": "Yakunlash",
-  "submitted.qr": "Yig'ish ko'rsatmasi",
+  "submitted.qr": "Mebelingiz PDF'da",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
   // ADR-050: the short form, the help sheet
@@ -83163,7 +83164,8 @@ var uz = {
   "site.call": "Qo'ng'iroq qilish",
   "site.telegram": "Telegram'da yozish",
   "nav.nextLabel": "Keyingi: {label}",
-  "submitted.openPdf": "Yig'ish ko'rsatmasini ochish (PDF)",
+  "submitted.openPdf": "Mebelim PDF'ini ochish",
+  "submitted.openGuide": "Yig'ish ko'rsatmasi (PDF)",
   "submitted.newProject": "Yangi loyiha boshlash",
   "nav.back": "Orqaga",
   "nav.readyReview": "Tayyor \u2014 ko'rib chiqish",
@@ -83530,7 +83532,7 @@ var uz = {
   "cart.addMore": "Savatga qo'shish va yana tanlash",
   "cart.note": "Savatda yana {count} ta mahsulot bor \u2014 hammasi bitta buyurtmada yuboriladi.",
   "submitted.orderId": "Buyurtma raqami",
-  "submitted.qrEach": "Har bir mahsulotning yig'ish yo'riqnomasi \u2014 o'z QR kodida.",
+  "submitted.qrEach": "Har bir mahsulotning PDF'i \u2014 o'z QR kodida.",
   "start.product": "Mahsulot",
   "start.whatTitle": "Nima buyurtma qilmoqchisiz?",
   "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
@@ -83961,7 +83963,7 @@ async function loadFonts(doc) {
   const embed = (list) => Promise.all(list.map((b642) => doc.embedFont(Buffer.from(b642, "base64"), { subset: true })));
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
-function drawLogo(w, x, yTop, width, white = false, only) {
+function drawLogo(w, x, yTop, width, white = false) {
   const k = width / LOGO_VIEWBOX.width;
   for (const p of LOGO_PATHS) {
     const c = white && p.fill !== "#009FE2" ? "#FFFFFF" : p.fill;
@@ -83970,7 +83972,7 @@ function drawLogo(w, x, yTop, width, white = false, only) {
       x: x + p.tx * k,
       y: yTop - p.ty * k,
       scale: k,
-      color: only ?? (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
+      color: (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
     });
   }
 }
@@ -84277,8 +84279,32 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
       return;
     }
     const [a, c] = [b.min, b.max];
-    const s = fresh2 ? NEW : OLD;
+    const s = it?.paint ?? (fresh2 ? NEW : OLD);
     const o = { stroke: s.stroke, width: s.width };
+    if (it?.outline) {
+      const pts = it.outline;
+      const area = pts.reduce((sum, [px, pz], i) => {
+        const [qx, qz] = pts[(i + 1) % pts.length];
+        return sum + px * qz - qx * pz;
+      }, 0);
+      pts.forEach(([px, pz], i) => {
+        const [qx, qz] = pts[(i + 1) % pts.length];
+        const [nx, nz] = area > 0 ? [qz - pz, px - qx] : [pz - qz, qx - px];
+        if (nx + nz <= 0) return;
+        const fill = nz > nx ? s.front : s.right;
+        polygon(w, [P([px, a[1], pz]), P([qx, a[1], qz]), P([qx, c[1], qz]), P([px, c[1], pz])], {
+          fill,
+          stroke: fill,
+          width: 0.2
+        });
+      });
+      polygon(
+        w,
+        pts.map(([px, pz]) => P([px, c[1], pz])),
+        { fill: s.top, ...o }
+      );
+      return;
+    }
     polygon(
       w,
       [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
@@ -84333,99 +84359,11 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
     w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
     w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: "center" });
   }
+  return P;
 }
 
-// server/orderPdf.ts
-var t = (key, values) => translate("uz", key, values);
-var ROLE_NAMES = {
-  side: "Yon devor",
-  top: "Yuqori qopqoq",
-  bottom: "Pastki taglik",
-  partition: "Oraliq devor",
-  back: "Orqa devor",
-  plinth: "Tsokol",
-  door: "Eshik",
-  shelf: "Polka",
-  drawer_front: "Tortma old paneli",
-  drawer_side: "Tortma yon devori",
-  drawer_back: "Tortma orqa devori",
-  drawer_bottom: "Tortma tagi",
-  worktop: "Stoleshnitsa",
-  leg: "Oyoq paneli",
-  modesty: "Old to'siq paneli"
-};
-var decorName = (id) => {
-  const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  return m.code ? `${t(m.decorName)} (${m.code})` : t(m.decorName);
-};
-function cutList(result) {
-  const rows = /* @__PURE__ */ new Map();
-  for (const p of result.panels) {
-    if (p.role === "frame") continue;
-    const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
-    const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
-    const key = [
-      p.role,
-      p.label ?? "",
-      p.lengthMm,
-      p.widthMm,
-      p.thicknessMm,
-      p.material,
-      edgeLength,
-      edgeWidth
-    ].map(String).join("|");
-    const row = rows.get(key);
-    if (row) {
-      row.count += 1;
-      row.panelIds.push(p.id);
-    } else
-      rows.set(key, {
-        role: p.role,
-        name: p.label ? `${ROLE_NAMES[p.role] ?? p.role} \u2014 ${p.label}` : ROLE_NAMES[p.role] ?? p.role,
-        lengthMm: p.lengthMm,
-        widthMm: p.widthMm,
-        thicknessMm: p.thicknessMm,
-        count: 1,
-        material: decorName(p.material),
-        edgeLength,
-        edgeWidth,
-        panelIds: [p.id]
-      });
-  }
-  return [...rows.values()].sort(
-    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.name.localeCompare(b.name)
-  );
-}
-function orderPdfInput(lead) {
-  const template = currentTemplate(lead.templateId || "wardrobe");
-  if (!template) return null;
-  let raw;
-  try {
-    raw = JSON.parse(lead.paramsJson);
-  } catch {
-    return null;
-  }
-  const params = resolveParams(template, raw).params;
-  const result = generate(template, params);
-  if (!result.dimensions) return null;
-  return { lead, template, params, result };
-}
-
-// server/types.ts
-var LEAD_STATUSES = [
-  "Yangi",
-  "Qo'ng'iroq qilindi",
-  "Tasdiqlandi",
-  "Ishlab chiqarishga berildi",
-  "Bekor qilindi"
-];
-var MAX_TELEGRAM_ATTEMPTS = 5;
-var isDemoPriceList = (priceList) => priceList.startsWith("demo");
-
-// server/orderSheet.ts
-var import_pdf_lib5 = __toESM(require_cjs(), 1);
-var import_qrcode_generator = __toESM(require_qrcode(), 1);
+// server/customerPdf.ts
+var import_pdf_lib6 = __toESM(require_cjs(), 1);
 
 // src/lead/summary.ts
 var cm = (mm2) => Math.abs(mm2 % 10) === 5 ? String(mm2 / 10).replace(".", ",") : String(Math.round(mm2 / 10));
@@ -84544,6 +84482,87 @@ function mainBoard(result) {
     if (p.role !== "back" && p.role !== "drawer_bottom" && p.role !== "frame")
       area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
   return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+// server/orderSheet.ts
+var import_pdf_lib5 = __toESM(require_cjs(), 1);
+var import_qrcode_generator = __toESM(require_qrcode(), 1);
+
+// server/orderPdf.ts
+var t = (key, values) => translate("uz", key, values);
+var ROLE_NAMES = {
+  side: "Yon devor",
+  top: "Yuqori qopqoq",
+  bottom: "Pastki taglik",
+  partition: "Oraliq devor",
+  back: "Orqa devor",
+  plinth: "Tsokol",
+  door: "Eshik",
+  shelf: "Polka",
+  drawer_front: "Tortma old paneli",
+  drawer_side: "Tortma yon devori",
+  drawer_back: "Tortma orqa devori",
+  drawer_bottom: "Tortma tagi",
+  worktop: "Stoleshnitsa",
+  leg: "Oyoq paneli",
+  modesty: "Old to'siq paneli"
+};
+var decorName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  return m.code ? `${t(m.decorName)} (${m.code})` : t(m.decorName);
+};
+function cutList(result) {
+  const rows = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
+    const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
+    const key = [
+      p.role,
+      p.label ?? "",
+      p.lengthMm,
+      p.widthMm,
+      p.thicknessMm,
+      p.material,
+      edgeLength,
+      edgeWidth
+    ].map(String).join("|");
+    const row = rows.get(key);
+    if (row) {
+      row.count += 1;
+      row.panelIds.push(p.id);
+    } else
+      rows.set(key, {
+        role: p.role,
+        name: p.label ? `${ROLE_NAMES[p.role] ?? p.role} \u2014 ${p.label}` : ROLE_NAMES[p.role] ?? p.role,
+        lengthMm: p.lengthMm,
+        widthMm: p.widthMm,
+        thicknessMm: p.thicknessMm,
+        count: 1,
+        material: decorName(p.material),
+        edgeLength,
+        edgeWidth,
+        panelIds: [p.id]
+      });
+  }
+  return [...rows.values()].sort(
+    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.name.localeCompare(b.name)
+  );
+}
+function orderPdfInput(lead) {
+  const template = currentTemplate(lead.templateId || "wardrobe");
+  if (!template) return null;
+  let raw;
+  try {
+    raw = JSON.parse(lead.paramsJson);
+  } catch {
+    return null;
+  }
+  const params = resolveParams(template, raw).params;
+  const result = generate(template, params);
+  if (!result.dimensions) return null;
+  return { lead, template, params, result };
 }
 
 // server/workshopAssemblyPdf.ts
@@ -85262,7 +85281,7 @@ async function buildOrderPdf(input) {
   const right = PAGE.w - PAGE.m;
   const header = (title, sub2) => {
     s.newPage();
-    drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K, false, INK2);
+    drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K);
     s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 450 });
     const room = 440;
     const lines = s.width(sub2, 12) > room ? sub2.split(" \xB7 ") : [sub2];
@@ -85627,6 +85646,21 @@ function feetPlan(s, pr) {
     (a, b) => s.dimV(side + 22, y + a * k, y + b * k, mm(b - a), 11.5, side)
   );
 }
+
+// server/customerPdf.ts
+var WHITE3 = (0, import_pdf_lib6.rgb)(1, 1, 1);
+var PANEL = (0, import_pdf_lib6.rgb)(0.965, 0.968, 0.973);
+
+// server/types.ts
+var LEAD_STATUSES = [
+  "Yangi",
+  "Qo'ng'iroq qilindi",
+  "Tasdiqlandi",
+  "Ishlab chiqarishga berildi",
+  "Bekor qilindi"
+];
+var MAX_TELEGRAM_ATTEMPTS = 5;
+var isDemoPriceList = (priceList) => priceList.startsWith("demo");
 
 // server/rateLimit.ts
 function clientIp(req) {

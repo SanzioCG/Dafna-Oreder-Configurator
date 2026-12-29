@@ -8,6 +8,7 @@ import {
   linkSecretFromEnv,
   missingEnv,
   olderLinkSecretsFromEnv,
+  siteOriginFromEnv,
   storeFromEnv,
 } from '../config';
 
@@ -18,6 +19,7 @@ export async function GET(request: Request): Promise<Response> {
     store: storeFromEnv(process.env),
     secret: linkSecretFromEnv(process.env),
     olderSecrets: olderLinkSecretsFromEnv(process.env),
+    siteOrigin: siteOriginFromEnv(process.env),
     log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
   });
 }

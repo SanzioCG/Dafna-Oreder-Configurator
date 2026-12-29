@@ -651,6 +651,10 @@ export interface Item {
   arrow?: boolean;
   /** ADR-049: a handle or a foot, drawn in its own shape instead of its box */
   fitting?: Fitting;
+  /** the board's own colours instead of the steps' grey and amber */
+  paint?: typeof OLD;
+  /** ADR-042: a milled top's outline as [x, z] in mm (with `paint`), instead of its box */
+  outline?: [number, number][];
 }
 
 /** ADR-049: a handle, a foot, a slide's rail as items of the 3D drawing */
@@ -730,7 +734,7 @@ function paintOrder(items: Item[]): Item[] {
 }
 
 /** what is built in light grey, what goes in at this step in amber with a dark outline */
-const OLD = {
+export const OLD = {
   top: rgb(0.98, 0.98, 0.99),
   front: rgb(0.93, 0.94, 0.95),
   right: rgb(0.86, 0.87, 0.89),
@@ -752,7 +756,7 @@ const AMBER = rgb(1, 0.93, 0.8);
 const TIP = rgb(1, 0.96, 0.88);
 const WHITE = rgb(1, 1, 1);
 
-/** Draws the items fitted into the frame. */
+/** Draws the items fitted into the frame; answers where a point (mm) is on the page. */
 export function drawIso(
   w: Writer,
   items: Item[],
@@ -760,7 +764,7 @@ export function drawIso(
   arrows = true,
   /** boxes that only take part in the fit (the whole product: one scale for every step) */
   fit: Box[] = [],
-) {
+): (p: V3) => [number, number] {
   let x0 = Infinity;
   let x1 = -Infinity;
   let y0 = Infinity;
@@ -792,8 +796,33 @@ export function drawIso(
       return;
     }
     const [a, c] = [b.min, b.max];
-    const s = fresh ? NEW : OLD;
+    const s = it?.paint ?? (fresh ? NEW : OLD);
     const o = { stroke: s.stroke, width: s.width };
+    if (it?.outline) {
+      const pts = it.outline;
+      const area = pts.reduce((sum, [px, pz], i) => {
+        const [qx, qz] = pts[(i + 1) % pts.length]!;
+        return sum + px * qz - qx * pz;
+      }, 0);
+      pts.forEach(([px, pz], i) => {
+        const [qx, qz] = pts[(i + 1) % pts.length]!;
+        // the edge's outward side; drawn when it looks at the reader
+        const [nx, nz] = area > 0 ? [qz - pz, px - qx] : [pz - qz, qx - px];
+        if (nx + nz <= 0) return;
+        const fill = nz > nx ? s.front : s.right;
+        polygon(w, [P([px, a[1], pz]), P([qx, a[1], qz]), P([qx, c[1], qz]), P([px, c[1], pz])], {
+          fill,
+          stroke: fill,
+          width: 0.2,
+        });
+      });
+      polygon(
+        w,
+        pts.map(([px, pz]) => P([px, c[1], pz])),
+        { fill: s.top, ...o },
+      );
+      return;
+    }
     polygon(
       w,
       [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
@@ -853,6 +882,7 @@ export function drawIso(
     w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
     w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: 'center' });
   }
+  return P;
 }
 
 /** Where a board comes from when it is put in place (mm offset). */
