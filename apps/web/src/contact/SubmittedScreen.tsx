@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
+import { customerPdfPath } from '../lead/api';
 import type { LeadSummary } from '../lead/summary';
 import { Button } from '../ui/Button';
 import { QrCode } from '../ui/QrCode';
@@ -13,7 +14,7 @@ interface Props {
   summary: LeadSummary;
   /** PNG data URL captured at submit time (absent when the capture failed) */
   renderPng?: string;
-  /** D-12: "/api/assembly?id=…&t=…" -> QR code for the customer's phone */
+  /** D-12: "/api/assembly?id=…&t=…"; ADR-053: the QR code opens the customer's document */
   assemblyPath?: string;
   /**
    * D-25: a multi-product order - every product with its application ID, a one-line summary
@@ -32,7 +33,8 @@ interface Props {
 /**
  * "Arizangiz yuborildi!" (D-5): the real application ID from the API, what happens next, the
  * render and a short summary. "Yakunlash" or the 45 s countdown -> full session reset.
- * D-12: a QR code to the assembly instructions PDF (signed link, no personal data in it).
+ * ADR-053: a QR code to the customer's document (signed link, no personal data in it); the
+ * assembly instructions stay as a quiet link on the website.
  */
 export function SubmittedScreen({
   id,
@@ -64,16 +66,28 @@ export function SubmittedScreen({
     }, 250);
     return () => window.clearInterval(timer);
   }, [site]);
+  const href = (path: string) => new URL(path, window.location.origin).href;
   const pdfLink = (path: string) => (
-    <a
-      className="btn btn-secondary btn-wide submitted-pdf"
-      href={new URL(path, window.location.origin).href}
-      target="_blank"
-      rel="noreferrer"
-      data-testid="submitted-pdf"
-    >
-      {t('submitted.openPdf')}
-    </a>
+    <>
+      <a
+        className="btn btn-secondary btn-wide submitted-pdf"
+        href={href(customerPdfPath(path))}
+        target="_blank"
+        rel="noreferrer"
+        data-testid="submitted-pdf"
+      >
+        {t('submitted.openPdf')}
+      </a>
+      <a
+        className="submitted-guide"
+        href={href(path)}
+        target="_blank"
+        rel="noreferrer"
+        data-testid="submitted-guide"
+      >
+        {t('submitted.openGuide')}
+      </a>
+    </>
   );
 
   const colors = summary.colorsLine;
@@ -105,7 +119,7 @@ export function SubmittedScreen({
               <li key={it.id} className="submitted-item">
                 {it.assemblyPath && (
                   <QrCode
-                    value={new URL(it.assemblyPath, window.location.origin).href}
+                    value={href(customerPdfPath(it.assemblyPath))}
                     label={t('submitted.qr')}
                   />
                 )}
@@ -130,10 +144,7 @@ export function SubmittedScreen({
         {multi && <p className="muted">{t('submitted.qrEach')}</p>}
         {!multi && assemblyPath && (
           <div className="submitted-qr" data-testid="submitted-qr">
-            <QrCode
-              value={new URL(assemblyPath, window.location.origin).href}
-              label={t('submitted.qr')}
-            />
+            <QrCode value={href(customerPdfPath(assemblyPath))} label={t('submitted.qr')} />
             <p>
               <strong>{t('submitted.qr')}</strong>
               <span className="muted">{t('submitted.qrHint')}</span>

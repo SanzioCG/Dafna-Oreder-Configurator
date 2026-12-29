@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { buildAssemblyPdf } from './assemblyPdf';
+import { buildCustomerPdf } from './customerPdf';
 import { NOT_FOUND_HTML } from './notFoundPage';
 import { orderPdfInput, type OrderPdfInput } from './orderPdf';
 import { readSample } from './sample';
@@ -36,7 +37,12 @@ export const MODEL_PAGE = '/3d';
 
 /** ADR-051: the whole address of that page; the token is the assembly link's own */
 export function modelUrl(id: string, secret: string, origin: string): string {
-  return `${origin.replace(/\/+$/, '')}${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+  return `${origin.replace(/\/+$/, '')}${modelPath(id, secret)}`;
+}
+
+/** ADR-051: the same page on the site it is opened from (the office's own list) */
+export function modelPath(id: string, secret: string): string {
+  return `${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
 }
 
 function validToken(id: string, token: string, secret: string): boolean {
@@ -56,6 +62,8 @@ export interface AssemblyDeps {
   secret: string;
   /** ADR-029: older keys whose links (already printed as QR codes) stay valid */
   olderSecrets?: readonly string[];
+  /** the site's public address, for the 3D link in the customer's document */
+  siteOrigin?: string;
   log?: (event: string, detail?: Record<string, unknown>) => void;
   now?: () => Date;
 }
@@ -110,11 +118,40 @@ function modelAnswer({ template, params, result }: OrderPdfInput, lang: 'uz' | '
   });
 }
 
+const pdfAnswer = (pdf: Uint8Array, id: string) =>
+  new Response(pdf as BodyInit, {
+    status: 200,
+    headers: {
+      'content-type': 'application/pdf',
+      'content-disposition': `inline; filename="Dafna-${id}.pdf"`,
+      'cache-control': 'private, max-age=3600',
+    },
+  });
+
+/**
+ * ADR-053: the links under one token: `view=1` the 3D page's data, `doc=customer` the customer's
+ * own document, else the assembly guide (the links printed before)
+ */
+async function answerWith(
+  input: OrderPdfInput,
+  id: string,
+  lang: 'uz' | 'ru',
+  query: URLSearchParams,
+  model: string,
+): Promise<Response> {
+  if (query.get('view') === '1') return modelAnswer(input, lang);
+  if (query.get('doc') === 'customer')
+    return pdfAnswer(await buildCustomerPdf({ ...input, id, lang, modelUrl: model }), id);
+  const { template, params, result } = input;
+  return pdfAnswer(await buildAssemblyPdf({ id, lang, template, params, result }), id);
+}
+
 export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<Response> {
   if (req.method !== 'GET') return text(405, 'method not allowed');
   const url = new URL(req.url);
   const id = url.searchParams.get('id') ?? '';
   const token = url.searchParams.get('t') ?? '';
+  const origin = (deps.siteOrigin ?? url.origin).replace(/\/+$/, '');
   const sample = url.searchParams.get('s');
   if (sample !== null) {
     // ADR-052: the test mode's 3D link; the product is in the link, no application is read
@@ -125,7 +162,15 @@ export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<
       (deps.now ?? (() => new Date()))(),
     );
     const input = product && orderPdfInput(product as LeadRecord);
-    return input ? modelAnswer(input, product.lang === 'ru' ? 'ru' : 'uz') : notFound();
+    if (!input) return notFound();
+    const link = new URLSearchParams({ s: sample, t: token });
+    return answerWith(
+      input,
+      'SINOV',
+      product.lang === 'ru' ? 'ru' : 'uz',
+      url.searchParams,
+      `${origin}${MODEL_PAGE}?${link}`,
+    );
   }
   if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...(deps.olderSecrets ?? [])]))
     return notFound();
@@ -138,21 +183,11 @@ export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<
   }
   const input = lead ? orderPdfInput(lead) : null;
   if (!lead || !input) return notFound();
-  const lang = lead.lang === 'ru' ? 'ru' : 'uz';
-  if (url.searchParams.get('view') === '1') return modelAnswer(input, lang);
-  const pdf = await buildAssemblyPdf({
-    id: lead.id,
-    lang,
-    template: input.template,
-    params: input.params,
-    result: input.result,
-  });
-  return new Response(pdf as BodyInit, {
-    status: 200,
-    headers: {
-      'content-type': 'application/pdf',
-      'content-disposition': `inline; filename="Dafna-${lead.id}.pdf"`,
-      'cache-control': 'private, max-age=3600',
-    },
-  });
+  return answerWith(
+    input,
+    lead.id,
+    lead.lang === 'ru' ? 'ru' : 'uz',
+    url.searchParams,
+    modelUrl(lead.id, deps.secret, origin),
+  );
 }

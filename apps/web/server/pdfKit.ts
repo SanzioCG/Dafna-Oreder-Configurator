@@ -221,15 +221,7 @@ export async function loadFonts(doc: PDFDocument): Promise<Fonts> {
 // ---------- logo ----------
 
 /** Draws the Dafna logo with its top-left corner at (x, yTop), `width` points wide. */
-export function drawLogo(
-  w: Writer,
-  x: number,
-  yTop: number,
-  width: number,
-  white = false,
-  /** the whole logo in one colour */
-  only?: ReturnType<typeof rgb>,
-) {
+export function drawLogo(w: Writer, x: number, yTop: number, width: number, white = false) {
   const k = width / LOGO_VIEWBOX.width;
   for (const p of LOGO_PATHS) {
     const c = white && p.fill !== '#009FE2' ? '#FFFFFF' : p.fill;
@@ -238,7 +230,7 @@ export function drawLogo(
       x: x + p.tx * k,
       y: yTop - p.ty * k,
       scale: k,
-      color: only ?? rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255),
+      color: rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255),
     });
   }
 }

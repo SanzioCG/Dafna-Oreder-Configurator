@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import type { PriceList } from '@dafna/engine';
 import type { SampleAnswer, SampleMessage } from '../src/lead/sample';
-import { MODEL_PAGE } from './assemblyLink';
+import { ASSEMBLY_PATH, MODEL_PAGE } from './assemblyLink';
 import { MemoryLeadStore } from './memory';
 import { orderPdfInput } from './orderPdf';
 import { buildOrderPdf } from './orderSheet';
@@ -76,10 +76,15 @@ export async function handleSample(req: Request, deps: SampleDeps): Promise<Resp
   });
   if (!answer.ok) return answer;
   const { id, ids } = (await answer.json()) as { id: string; ids?: string[] };
+  // ADR-053: the customer's links work in a test too, the product is in them
+  const paths = messages.flatMap((m) =>
+    m.modelUrl ? [ASSEMBLY_PATH + new URL(m.modelUrl).search] : [],
+  );
   const body: SampleAnswer = {
     id: sampleId(id),
     status: 'submitted',
     ...(ids ? { ids: ids.map(sampleId) } : {}),
+    ...(paths.length === messages.length ? { assemblyPath: paths[0], assemblyPaths: paths } : {}),
     sample: messages,
   };
   return new Response(JSON.stringify(body), {

@@ -20407,10 +20407,10 @@ var require_PDFDocument = __commonJS({
     var PDFEmbeddedFile_1 = tslib_1.__importDefault(require_PDFEmbeddedFile());
     var PDFJavaScript_1 = tslib_1.__importDefault(require_PDFJavaScript());
     var JavaScriptEmbedder_1 = tslib_1.__importDefault(require_JavaScriptEmbedder());
-    var PDFDocument5 = (
+    var PDFDocument6 = (
       /** @class */
       (function() {
-        function PDFDocument6(context, ignoreEncryption, updateMetadata) {
+        function PDFDocument7(context, ignoreEncryption, updateMetadata) {
           var _this = this;
           this.defaultWordBreaks = [" "];
           this.computePages = function() {
@@ -20449,7 +20449,7 @@ var require_PDFDocument = __commonJS({
           if (updateMetadata)
             this.updateInfoDict();
         }
-        PDFDocument6.load = function(pdf, options) {
+        PDFDocument7.load = function(pdf, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20467,12 +20467,12 @@ var require_PDFDocument = __commonJS({
                   return [4, core_1.PDFParser.forBytesWithOptions(bytes, parseSpeed, throwOnInvalidObject, capNumbers).parseDocument()];
                 case 1:
                   context = _f.sent();
-                  return [2, new PDFDocument6(context, ignoreEncryption, updateMetadata)];
+                  return [2, new PDFDocument7(context, ignoreEncryption, updateMetadata)];
               }
             });
           });
         };
-        PDFDocument6.create = function(options) {
+        PDFDocument7.create = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -20485,14 +20485,14 @@ var require_PDFDocument = __commonJS({
               pageTreeRef = context.register(pageTree);
               catalog = core_1.PDFCatalog.withContextAndPages(context, pageTreeRef);
               context.trailerInfo.Root = context.register(catalog);
-              return [2, new PDFDocument6(context, false, updateMetadata)];
+              return [2, new PDFDocument7(context, false, updateMetadata)];
             });
           });
         };
-        PDFDocument6.prototype.registerFontkit = function(fontkit2) {
+        PDFDocument7.prototype.registerFontkit = function(fontkit2) {
           this.fontkit = fontkit2;
         };
-        PDFDocument6.prototype.getForm = function() {
+        PDFDocument7.prototype.getForm = function() {
           var form = this.formCache.access();
           if (form.hasXFA()) {
             console.warn("Removing XFA form data as pdf-lib does not support reading or writing XFA");
@@ -20500,63 +20500,63 @@ var require_PDFDocument = __commonJS({
           }
           return form;
         };
-        PDFDocument6.prototype.getTitle = function() {
+        PDFDocument7.prototype.getTitle = function() {
           var title = this.getInfoDict().lookup(core_1.PDFName.Title);
           if (!title)
             return void 0;
           assertIsLiteralOrHexString(title);
           return title.decodeText();
         };
-        PDFDocument6.prototype.getAuthor = function() {
+        PDFDocument7.prototype.getAuthor = function() {
           var author = this.getInfoDict().lookup(core_1.PDFName.Author);
           if (!author)
             return void 0;
           assertIsLiteralOrHexString(author);
           return author.decodeText();
         };
-        PDFDocument6.prototype.getSubject = function() {
+        PDFDocument7.prototype.getSubject = function() {
           var subject = this.getInfoDict().lookup(core_1.PDFName.Subject);
           if (!subject)
             return void 0;
           assertIsLiteralOrHexString(subject);
           return subject.decodeText();
         };
-        PDFDocument6.prototype.getKeywords = function() {
+        PDFDocument7.prototype.getKeywords = function() {
           var keywords = this.getInfoDict().lookup(core_1.PDFName.Keywords);
           if (!keywords)
             return void 0;
           assertIsLiteralOrHexString(keywords);
           return keywords.decodeText();
         };
-        PDFDocument6.prototype.getCreator = function() {
+        PDFDocument7.prototype.getCreator = function() {
           var creator = this.getInfoDict().lookup(core_1.PDFName.Creator);
           if (!creator)
             return void 0;
           assertIsLiteralOrHexString(creator);
           return creator.decodeText();
         };
-        PDFDocument6.prototype.getProducer = function() {
+        PDFDocument7.prototype.getProducer = function() {
           var producer = this.getInfoDict().lookup(core_1.PDFName.Producer);
           if (!producer)
             return void 0;
           assertIsLiteralOrHexString(producer);
           return producer.decodeText();
         };
-        PDFDocument6.prototype.getCreationDate = function() {
+        PDFDocument7.prototype.getCreationDate = function() {
           var creationDate = this.getInfoDict().lookup(core_1.PDFName.CreationDate);
           if (!creationDate)
             return void 0;
           assertIsLiteralOrHexString(creationDate);
           return creationDate.decodeDate();
         };
-        PDFDocument6.prototype.getModificationDate = function() {
+        PDFDocument7.prototype.getModificationDate = function() {
           var modificationDate = this.getInfoDict().lookup(core_1.PDFName.ModDate);
           if (!modificationDate)
             return void 0;
           assertIsLiteralOrHexString(modificationDate);
           return modificationDate.decodeDate();
         };
-        PDFDocument6.prototype.setTitle = function(title, options) {
+        PDFDocument7.prototype.setTitle = function(title, options) {
           utils_1.assertIs(title, "title", ["string"]);
           var key = core_1.PDFName.of("Title");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(title));
@@ -20565,63 +20565,63 @@ var require_PDFDocument = __commonJS({
             prefs.setDisplayDocTitle(true);
           }
         };
-        PDFDocument6.prototype.setAuthor = function(author) {
+        PDFDocument7.prototype.setAuthor = function(author) {
           utils_1.assertIs(author, "author", ["string"]);
           var key = core_1.PDFName.of("Author");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(author));
         };
-        PDFDocument6.prototype.setSubject = function(subject) {
+        PDFDocument7.prototype.setSubject = function(subject) {
           utils_1.assertIs(subject, "author", ["string"]);
           var key = core_1.PDFName.of("Subject");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(subject));
         };
-        PDFDocument6.prototype.setKeywords = function(keywords) {
+        PDFDocument7.prototype.setKeywords = function(keywords) {
           utils_1.assertIs(keywords, "keywords", [Array]);
           var key = core_1.PDFName.of("Keywords");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(keywords.join(" ")));
         };
-        PDFDocument6.prototype.setCreator = function(creator) {
+        PDFDocument7.prototype.setCreator = function(creator) {
           utils_1.assertIs(creator, "creator", ["string"]);
           var key = core_1.PDFName.of("Creator");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(creator));
         };
-        PDFDocument6.prototype.setProducer = function(producer) {
+        PDFDocument7.prototype.setProducer = function(producer) {
           utils_1.assertIs(producer, "creator", ["string"]);
           var key = core_1.PDFName.of("Producer");
           this.getInfoDict().set(key, core_1.PDFHexString.fromText(producer));
         };
-        PDFDocument6.prototype.setLanguage = function(language) {
+        PDFDocument7.prototype.setLanguage = function(language) {
           utils_1.assertIs(language, "language", ["string"]);
           var key = core_1.PDFName.of("Lang");
           this.catalog.set(key, core_1.PDFString.of(language));
         };
-        PDFDocument6.prototype.setCreationDate = function(creationDate) {
+        PDFDocument7.prototype.setCreationDate = function(creationDate) {
           utils_1.assertIs(creationDate, "creationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("CreationDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(creationDate));
         };
-        PDFDocument6.prototype.setModificationDate = function(modificationDate) {
+        PDFDocument7.prototype.setModificationDate = function(modificationDate) {
           utils_1.assertIs(modificationDate, "modificationDate", [[Date, "Date"]]);
           var key = core_1.PDFName.of("ModDate");
           this.getInfoDict().set(key, core_1.PDFString.fromDate(modificationDate));
         };
-        PDFDocument6.prototype.getPageCount = function() {
+        PDFDocument7.prototype.getPageCount = function() {
           if (this.pageCount === void 0)
             this.pageCount = this.getPages().length;
           return this.pageCount;
         };
-        PDFDocument6.prototype.getPages = function() {
+        PDFDocument7.prototype.getPages = function() {
           return this.pageCache.access();
         };
-        PDFDocument6.prototype.getPage = function(index) {
+        PDFDocument7.prototype.getPage = function(index) {
           var pages = this.getPages();
           utils_1.assertRange(index, "index", 0, pages.length - 1);
           return pages[index];
         };
-        PDFDocument6.prototype.getPageIndices = function() {
+        PDFDocument7.prototype.getPageIndices = function() {
           return utils_1.range(0, this.getPageCount());
         };
-        PDFDocument6.prototype.removePage = function(index) {
+        PDFDocument7.prototype.removePage = function(index) {
           var pageCount = this.getPageCount();
           if (this.pageCount === 0)
             throw new errors_1.RemovePageFromEmptyDocumentError();
@@ -20629,11 +20629,11 @@ var require_PDFDocument = __commonJS({
           this.catalog.removeLeafNode(index);
           this.pageCount = pageCount - 1;
         };
-        PDFDocument6.prototype.addPage = function(page) {
+        PDFDocument7.prototype.addPage = function(page) {
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
           return this.insertPage(this.getPageCount(), page);
         };
-        PDFDocument6.prototype.insertPage = function(index, page) {
+        PDFDocument7.prototype.insertPage = function(index, page) {
           var pageCount = this.getPageCount();
           utils_1.assertRange(index, "index", 0, pageCount);
           utils_1.assertIs(page, "page", ["undefined", [PDFPage_1.default, "PDFPage"], Array]);
@@ -20651,13 +20651,13 @@ var require_PDFDocument = __commonJS({
           this.pageCount = pageCount + 1;
           return page;
         };
-        PDFDocument6.prototype.copyPages = function(srcDoc, indices) {
+        PDFDocument7.prototype.copyPages = function(srcDoc, indices) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var copier, srcPages, copiedPages, idx, len, srcPage, copiedPage, ref;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument6, "PDFDocument"]]);
+                  utils_1.assertIs(srcDoc, "srcDoc", [[PDFDocument7, "PDFDocument"]]);
                   utils_1.assertIs(indices, "indices", [Array]);
                   return [4, srcDoc.flush()];
                 case 1:
@@ -20676,13 +20676,13 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.copy = function() {
+        PDFDocument7.prototype.copy = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var pdfCopy, contentPages, idx, len;
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  return [4, PDFDocument6.create()];
+                  return [4, PDFDocument7.create()];
                 case 1:
                   pdfCopy = _a.sent();
                   return [4, pdfCopy.copyPages(this, this.getPageIndices())];
@@ -20718,7 +20718,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.addJavaScript = function(name, script) {
+        PDFDocument7.prototype.addJavaScript = function(name, script) {
           utils_1.assertIs(name, "name", ["string"]);
           utils_1.assertIs(script, "script", ["string"]);
           var embedder = JavaScriptEmbedder_1.default.for(script, name);
@@ -20726,7 +20726,7 @@ var require_PDFDocument = __commonJS({
           var javaScript = PDFJavaScript_1.default.of(ref, this, embedder);
           this.javaScripts.push(javaScript);
         };
-        PDFDocument6.prototype.attach = function(attachment, name, options) {
+        PDFDocument7.prototype.attach = function(attachment, name, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20754,7 +20754,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedFont = function(font, options) {
+        PDFDocument7.prototype.embedFont = function(font, options) {
           if (options === void 0) {
             options = {};
           }
@@ -20797,7 +20797,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedStandardFont = function(font, customName) {
+        PDFDocument7.prototype.embedStandardFont = function(font, customName) {
           utils_1.assertIs(font, "font", ["string"]);
           if (!utils_1.isStandardFont(font)) {
             throw new TypeError("`font` must be one of type `StandardFonts`");
@@ -20808,7 +20808,7 @@ var require_PDFDocument = __commonJS({
           this.fonts.push(pdfFont);
           return pdfFont;
         };
-        PDFDocument6.prototype.embedJpg = function(jpg) {
+        PDFDocument7.prototype.embedJpg = function(jpg) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20827,7 +20827,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPng = function(png) {
+        PDFDocument7.prototype.embedPng = function(png) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var bytes, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a) {
@@ -20846,7 +20846,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPdf = function(pdf, indices) {
+        PDFDocument7.prototype.embedPdf = function(pdf, indices) {
           if (indices === void 0) {
             indices = [0];
           }
@@ -20859,14 +20859,14 @@ var require_PDFDocument = __commonJS({
                     "string",
                     Uint8Array,
                     ArrayBuffer,
-                    [PDFDocument6, "PDFDocument"]
+                    [PDFDocument7, "PDFDocument"]
                   ]);
                   utils_1.assertIs(indices, "indices", [Array]);
-                  if (!(pdf instanceof PDFDocument6)) return [3, 1];
+                  if (!(pdf instanceof PDFDocument7)) return [3, 1];
                   _a = pdf;
                   return [3, 3];
                 case 1:
-                  return [4, PDFDocument6.load(pdf)];
+                  return [4, PDFDocument7.load(pdf)];
                 case 2:
                   _a = _b.sent();
                   _b.label = 3;
@@ -20878,7 +20878,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
+        PDFDocument7.prototype.embedPage = function(page, boundingBox, transformationMatrix) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var embeddedPage;
             return tslib_1.__generator(this, function(_a) {
@@ -20893,7 +20893,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
+        PDFDocument7.prototype.embedPages = function(pages, boundingBoxes, transformationMatrices) {
           if (boundingBoxes === void 0) {
             boundingBoxes = [];
           }
@@ -20943,7 +20943,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.flush = function() {
+        PDFDocument7.prototype.flush = function() {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             return tslib_1.__generator(this, function(_a) {
               switch (_a.label) {
@@ -20971,7 +20971,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.save = function(options) {
+        PDFDocument7.prototype.save = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21001,7 +21001,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.saveAsBase64 = function(options) {
+        PDFDocument7.prototype.saveAsBase64 = function(options) {
           if (options === void 0) {
             options = {};
           }
@@ -21021,7 +21021,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.findPageForAnnotationRef = function(ref) {
+        PDFDocument7.prototype.findPageForAnnotationRef = function(ref) {
           var pages = this.getPages();
           for (var idx = 0, len = pages.length; idx < len; idx++) {
             var page = pages[idx];
@@ -21032,7 +21032,7 @@ var require_PDFDocument = __commonJS({
           }
           return void 0;
         };
-        PDFDocument6.prototype.embedAll = function(embeddables) {
+        PDFDocument7.prototype.embedAll = function(embeddables) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var idx, len;
             return tslib_1.__generator(this, function(_a) {
@@ -21058,7 +21058,7 @@ var require_PDFDocument = __commonJS({
             });
           });
         };
-        PDFDocument6.prototype.updateInfoDict = function() {
+        PDFDocument7.prototype.updateInfoDict = function() {
           var pdfLib = "pdf-lib (https://github.com/Hopding/pdf-lib)";
           var now = /* @__PURE__ */ new Date();
           var info = this.getInfoDict();
@@ -21069,7 +21069,7 @@ var require_PDFDocument = __commonJS({
           if (!info.get(core_1.PDFName.of("CreationDate")))
             this.setCreationDate(now);
         };
-        PDFDocument6.prototype.getInfoDict = function() {
+        PDFDocument7.prototype.getInfoDict = function() {
           var existingInfo = this.context.lookup(this.context.trailerInfo.Info);
           if (existingInfo instanceof core_1.PDFDict)
             return existingInfo;
@@ -21077,15 +21077,15 @@ var require_PDFDocument = __commonJS({
           this.context.trailerInfo.Info = this.context.register(newInfo);
           return newInfo;
         };
-        PDFDocument6.prototype.assertFontkit = function() {
+        PDFDocument7.prototype.assertFontkit = function() {
           if (!this.fontkit)
             throw new errors_1.FontkitNotRegisteredError();
           return this.fontkit;
         };
-        return PDFDocument6;
+        return PDFDocument7;
       })()
     );
-    exports.default = PDFDocument5;
+    exports.default = PDFDocument6;
     function assertIsLiteralOrHexString(pdfObject) {
       if (!(pdfObject instanceof core_1.PDFHexString) && !(pdfObject instanceof core_1.PDFString)) {
         throw new core_1.UnexpectedObjectTypeError([core_1.PDFHexString, core_1.PDFString], pdfObject);
@@ -80266,6 +80266,67 @@ var FAMILY_BOARDS = /* @__PURE__ */ new Set([
   )
 ]);
 
+// ../../packages/engine/src/contour.ts
+function contourCorners(panel) {
+  const { lengthMm: L, widthMm: W, contour } = panel;
+  const r = contour?.cornerRadiusMm ?? 0;
+  const cut = contour?.cornerCutMm ?? 0;
+  const corner = (x, y, a, b) => cut > 0 ? [
+    { x: x + a[0] * cut, y: y + a[1] * cut, r: 0 },
+    { x: x + b[0] * cut, y: y + b[1] * cut, r: 0 }
+  ] : [{ x, y, r }];
+  const mid = L / 2;
+  const { front, back } = contour ?? {};
+  return [
+    ...corner(0, 0, [0, 1], [1, 0]),
+    ...front ? [
+      { x: mid - front.openMm / 2, y: 0, r: front.radiusMm },
+      { x: mid - front.innerMm / 2, y: front.depthMm, r: front.radiusMm },
+      { x: mid + front.innerMm / 2, y: front.depthMm, r: front.radiusMm },
+      { x: mid + front.openMm / 2, y: 0, r: front.radiusMm }
+    ] : [],
+    ...corner(L, 0, [-1, 0], [0, 1]),
+    ...corner(L, W, [0, -1], [-1, 0]),
+    ...back ? [
+      { x: mid + back.openMm / 2, y: W, r: back.radiusMm },
+      { x: mid + back.innerMm / 2, y: W - back.depthMm, r: back.radiusMm },
+      { x: mid - back.innerMm / 2, y: W - back.depthMm, r: back.radiusMm },
+      { x: mid - back.openMm / 2, y: W, r: back.radiusMm }
+    ] : [],
+    ...corner(0, W, [1, 0], [0, -1])
+  ];
+}
+function contourPoints(panel, insetMm = 0, steps = 12) {
+  const c = contourCorners(panel);
+  const n3 = c.length;
+  const dir = c.map((p, i) => {
+    const q = c[(i + 1) % n3];
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    return { x: (q.x - p.x) / d, y: (q.y - p.y) / d };
+  });
+  return c.flatMap((p, i) => {
+    const a = dir[(i + n3 - 1) % n3];
+    const b = dir[i];
+    const cross = a.x * b.y - a.y * b.x;
+    const dot2 = a.x * b.x + a.y * b.y;
+    const side = Math.sign(cross) || 1;
+    const r = Math.max(0, p.r - side * insetMm);
+    const k = insetMm / (1 + dot2);
+    const x = p.x - (a.y + b.y) * k;
+    const y = p.y + (a.x + b.x) * k;
+    const m = side * r / (1 + dot2);
+    const cx = x - (a.y + b.y) * m;
+    const cy = y + (a.x + b.x) * m;
+    const from = Math.atan2(-a.x, a.y);
+    const turn = Math.atan2(cross, dot2);
+    return Array.from({ length: steps + 1 }, (_, j) => {
+      const t = from + turn * j / steps;
+      const [nx, ny] = [Math.cos(t), Math.sin(t)];
+      return { x: cx + side * r * nx, y: cy + side * r * ny, nx, ny };
+    });
+  });
+}
+
 // ../../packages/engine/src/extension.ts
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
@@ -82075,7 +82136,7 @@ var ru = {
   "submitted.title": "\u0412\u0430\u0448\u0430 \u0437\u0430\u044F\u0432\u043A\u0430 \u043E\u0442\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0430!",
   "submitted.id": "\u041D\u043E\u043C\u0435\u0440 \u0437\u0430\u044F\u0432\u043A\u0438",
   "submitted.text": "\u041D\u0430\u0448 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0441\u0432\u044F\u0436\u0435\u0442\u0441\u044F \u0441 \u0432\u0430\u043C\u0438 \u0438 \u043F\u043E\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442 \u0437\u0430\u043A\u0430\u0437.",
-  "submitted.qr": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435",
+  "submitted.qr": "\u0412\u0430\u0448\u0430 \u043C\u0435\u0431\u0435\u043B\u044C \u0432 PDF",
   "submitted.qrHint": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u2014 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F PDF.",
   "submitted.finish": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
   "submitted.countdown": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u0432\u0435\u0440\u043D\u0451\u043C\u0441\u044F \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
@@ -82110,7 +82171,8 @@ var ru = {
   "site.call": "\u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u044C",
   "site.telegram": "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram",
   "nav.nextLabel": "\u0414\u0430\u043B\u0435\u0435: {label}",
-  "submitted.openPdf": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0438\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044E \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 (PDF)",
+  "submitted.openPdf": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C PDF \u043C\u043E\u0435\u0439 \u043C\u0435\u0431\u0435\u043B\u0438",
+  "submitted.openGuide": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 (PDF)",
   "submitted.newProject": "\u041D\u0430\u0447\u0430\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0435\u043A\u0442",
   "nav.back": "\u041D\u0430\u0437\u0430\u0434",
   "nav.next": "\u0414\u0430\u043B\u0435\u0435",
@@ -82520,7 +82582,7 @@ var ru = {
   "cart.addMore": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0443 \u0438 \u0432\u044B\u0431\u0440\u0430\u0442\u044C \u0435\u0449\u0451",
   "cart.note": "\u0412 \u043A\u043E\u0440\u0437\u0438\u043D\u0435 \u0435\u0449\u0451 {count} \u2014 \u0432\u0441\u0451 \u0443\u0439\u0434\u0451\u0442 \u043E\u0434\u043D\u0438\u043C \u0437\u0430\u043A\u0430\u0437\u043E\u043C.",
   "submitted.orderId": "\u041D\u043E\u043C\u0435\u0440 \u0437\u0430\u043A\u0430\u0437\u0430",
-  "submitted.qrEach": "\u0418\u043D\u0441\u0442\u0440\u0443\u043A\u0446\u0438\u044F \u043F\u043E \u0441\u0431\u043E\u0440\u043A\u0435 \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0438\u0437\u0434\u0435\u043B\u0438\u044F \u2014 \u0432 \u0441\u0432\u043E\u0451\u043C QR-\u043A\u043E\u0434\u0435.",
+  "submitted.qrEach": "PDF \u043A\u0430\u0436\u0434\u043E\u0433\u043E \u0438\u0437\u0434\u0435\u043B\u0438\u044F \u2014 \u0432 \u0441\u0432\u043E\u0451\u043C QR-\u043A\u043E\u0434\u0435.",
   "start.product": "\u0418\u0437\u0434\u0435\u043B\u0438\u0435",
   "start.title.wardrobe": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0448\u043A\u0430\u0444",
   "start.title.pedestal": "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0443\u043C\u0431\u0443",
@@ -82682,7 +82744,7 @@ var uz = {
   "submitted.id": "Ariza raqami",
   "submitted.text": "Menejerimiz siz bilan bog'lanadi va buyurtmani tasdiqlaydi.",
   "submitted.finish": "Yakunlash",
-  "submitted.qr": "Yig'ish ko'rsatmasi",
+  "submitted.qr": "Mebelingiz PDF'da",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
   // ADR-050: the short form, the help sheet
@@ -82716,7 +82778,8 @@ var uz = {
   "site.call": "Qo'ng'iroq qilish",
   "site.telegram": "Telegram'da yozish",
   "nav.nextLabel": "Keyingi: {label}",
-  "submitted.openPdf": "Yig'ish ko'rsatmasini ochish (PDF)",
+  "submitted.openPdf": "Mebelim PDF'ini ochish",
+  "submitted.openGuide": "Yig'ish ko'rsatmasi (PDF)",
   "submitted.newProject": "Yangi loyiha boshlash",
   "nav.back": "Orqaga",
   "nav.readyReview": "Tayyor \u2014 ko'rib chiqish",
@@ -83083,7 +83146,7 @@ var uz = {
   "cart.addMore": "Savatga qo'shish va yana tanlash",
   "cart.note": "Savatda yana {count} ta mahsulot bor \u2014 hammasi bitta buyurtmada yuboriladi.",
   "submitted.orderId": "Buyurtma raqami",
-  "submitted.qrEach": "Har bir mahsulotning yig'ish yo'riqnomasi \u2014 o'z QR kodida.",
+  "submitted.qrEach": "Har bir mahsulotning PDF'i \u2014 o'z QR kodida.",
   "start.product": "Mahsulot",
   "start.whatTitle": "Nima buyurtma qilmoqchisiz?",
   "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
@@ -83514,7 +83577,7 @@ async function loadFonts(doc) {
   const embed = (list) => Promise.all(list.map((b642) => doc.embedFont(Buffer.from(b642, "base64"), { subset: true })));
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
-function drawLogo(w, x, yTop, width, white = false, only) {
+function drawLogo(w, x, yTop, width, white = false) {
   const k = width / LOGO_VIEWBOX.width;
   for (const p of LOGO_PATHS) {
     const c = white && p.fill !== "#009FE2" ? "#FFFFFF" : p.fill;
@@ -83523,7 +83586,7 @@ function drawLogo(w, x, yTop, width, white = false, only) {
       x: x + p.tx * k,
       y: yTop - p.ty * k,
       scale: k,
-      color: only ?? (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
+      color: (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
     });
   }
 }
@@ -84232,8 +84295,32 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
       return;
     }
     const [a, c] = [b.min, b.max];
-    const s = fresh2 ? NEW : OLD;
+    const s = it?.paint ?? (fresh2 ? NEW : OLD);
     const o = { stroke: s.stroke, width: s.width };
+    if (it?.outline) {
+      const pts = it.outline;
+      const area = pts.reduce((sum, [px, pz], i) => {
+        const [qx, qz] = pts[(i + 1) % pts.length];
+        return sum + px * qz - qx * pz;
+      }, 0);
+      pts.forEach(([px, pz], i) => {
+        const [qx, qz] = pts[(i + 1) % pts.length];
+        const [nx, nz] = area > 0 ? [qz - pz, px - qx] : [pz - qz, qx - px];
+        if (nx + nz <= 0) return;
+        const fill = nz > nx ? s.front : s.right;
+        polygon(w, [P([px, a[1], pz]), P([qx, a[1], qz]), P([qx, c[1], qz]), P([px, c[1], pz])], {
+          fill,
+          stroke: fill,
+          width: 0.2
+        });
+      });
+      polygon(
+        w,
+        pts.map(([px, pz]) => P([px, c[1], pz])),
+        { fill: s.top, ...o }
+      );
+      return;
+    }
     polygon(
       w,
       [P([a[0], c[1], a[2]]), P([c[0], c[1], a[2]]), P([c[0], c[1], c[2]]), P([a[0], c[1], c[2]])],
@@ -84288,6 +84375,7 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
     w.page.drawCircle({ x: cx, y: cy, size: 8.5, color: it.number ? BLUE : INK });
     w.text(it.label, cx, cy - 3.3, { size: 9, bold: true, color: WHITE, align: "center" });
   }
+  return P;
 }
 function pullOut(p, product, reach2) {
   const b = boardBox(p);
@@ -84737,6 +84825,616 @@ async function buildAssemblyPdf(input) {
     });
   });
   return doc.save();
+}
+
+// server/customerPdf.ts
+var import_pdf_lib6 = __toESM(require_cjs(), 1);
+
+// src/lead/summary.ts
+var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
+function summarizeResult(params, result, lang, template = wardrobeTemplate) {
+  const t = (key, values) => translate(lang, key, values);
+  const label = (key, value) => {
+    const k = `option.${key}.${value}`;
+    const s = t(k);
+    return s === k ? value : s;
+  };
+  const decor = (id) => {
+    const m = id ? getMaterial(allMaterials, id) : void 0;
+    return m ? t(m.decorName) : id ?? "";
+  };
+  const code = (id) => id && getMaterial(allMaterials, id)?.code || null;
+  if (template.bazis) return bazisSummary(result, template, lang, t, decor, code, params);
+  const { params: p } = resolveParams(template, params);
+  const w = Number(p.width);
+  const h = Number(p.height);
+  const d = Number(p.depth);
+  const product = template.templateId;
+  const role = (r) => result.panels.find((x) => x.role === r)?.material;
+  let mainId;
+  let secondId;
+  let mainLabel = t("present.corpus");
+  let secondLabel = t("present.door");
+  let sections;
+  let doors;
+  if (product === "desk") {
+    mainId = role("worktop");
+    secondId = role("leg") ?? role("frame");
+    mainLabel = t("present.top");
+    secondLabel = t("present.legs");
+    sections = label("legs", String(p.legs));
+    doors = "";
+  } else if (product === "pedestal") {
+    mainId = role("side");
+    secondId = role("drawer_front") ?? role("door");
+    secondLabel = t("present.front");
+    sections = label("layout", String(p.layout));
+    doors = label("pedestalBase", String(p.base));
+  } else {
+    mainId = role("side");
+    secondId = role("door");
+    const parts = result.sections.map((s) => `${s.index + 1}) ${label("interior", s.preset)}`);
+    sections = `${t("c.parts", { count: result.sections.length })}: ${parts.join("; ")}`;
+    doors = result.sections.map((s) => `${s.index + 1}) ${label("doorSection", s.doorType)}`).join("; ");
+  }
+  const main = decor(mainId);
+  const second = secondId ? decor(secondId) : null;
+  return {
+    product,
+    productName: t(`product.${product}`),
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    // founder 2026-12-01: width × depth × height, as Dafna writes it
+    sizeMm: `${w} \xD7 ${d} \xD7 ${h}`,
+    sizeCm: `${cm(w)} \xD7 ${cm(d)} \xD7 ${cm(h)} ${t("unit.cm")}`,
+    corpus: main,
+    door: second,
+    corpusCode: code(mainId),
+    doorCode: code(secondId),
+    colorsLine: [`${mainLabel}: ${main}`, ...second ? [`${secondLabel}: ${second}`] : []].join(
+      " \xB7 "
+    ),
+    sections,
+    doors
+  };
+}
+function bazisSummary(result, template, lang, t, decor, code, params) {
+  const dims = result.dimensions;
+  const chosen = template.parameters.some((p) => p.key === "interior1");
+  const fill = (preset) => t(`option.interior.${preset}`);
+  const fills = chosen && result.sections.length > 0 ? `${t("step.interior")}: ${result.sections.length === 1 ? fill(result.sections[0].preset) : result.sections.map((s) => `${s.index + 1}) ${fill(s.preset)}`).join("; ")}` : "";
+  const shelved = !chosen || result.sections.some((s) => s.preset === "shelves");
+  const counts = [
+    ["shelves", "param.shelfCount"],
+    ["drawers", "param.drawerCount"]
+  ].map(([key, label]) => {
+    const def = template.parameters.find((p) => p.key === key);
+    if (!def || key === "shelves" && !shelved) return null;
+    return `${t(label)}: ${String(params[key] ?? def.default)}`;
+  }).filter((x) => x !== null);
+  const lift = template.bazis.param?.lift;
+  const range = lift ? `${t("summary.lift")}: ${cm(lift.minMm)}\u2013${cm(lift.maxMm)} ${t("unit.cm")}` : "";
+  const parts = [fills, ...counts, range].filter((x) => x !== "").join(" \xB7 ");
+  const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
+  const board = mainBoard(result);
+  const frame = lift ? result.panels.find((p) => p.role === "frame")?.material : void 0;
+  const name = template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId;
+  return {
+    product: template.templateId,
+    productName: name,
+    widthMm: w,
+    heightMm: h,
+    depthMm: d,
+    // ADR-042: the electric desk is ordered by its top; its height range is in `sections`
+    sizeMm: lift ? `${w} \xD7 ${d}` : `${w} \xD7 ${d} \xD7 ${h}`,
+    sizeCm: `${[w, d, ...lift ? [] : [h]].map(cm).join(" \xD7 ")} ${t("unit.cm")}`,
+    corpus: decor(board),
+    door: frame ? decor(frame) : null,
+    corpusCode: code(board),
+    doorCode: null,
+    colorsLine: [
+      `${t(frame ? "param.topMaterial" : "param.decor")}: ${decor(board)}`,
+      ...frame ? [`${t("param.frameColor")}: ${decor(frame)}`] : []
+    ].join(" \xB7 "),
+    sections: parts,
+    doors: ""
+  };
+}
+function mainBoard(result) {
+  const area = /* @__PURE__ */ new Map();
+  for (const p of result.panels)
+    if (p.role !== "back" && p.role !== "drawer_bottom" && p.role !== "frame")
+      area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
+  return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+// src/site.ts
+var DAFNA_CONTACT = {
+  phone: "+998 78 555 33 55",
+  tel: "tel:+998785553355",
+  telegram: null
+};
+
+// server/orderSheet.ts
+var import_pdf_lib5 = __toESM(require_cjs(), 1);
+var import_qrcode_generator = __toESM(require_qrcode(), 1);
+
+// server/orderPdf.ts
+function orderPdfInput(lead) {
+  const template = currentTemplate(lead.templateId || "wardrobe");
+  if (!template) return null;
+  let raw;
+  try {
+    raw = JSON.parse(lead.paramsJson);
+  } catch {
+    return null;
+  }
+  const params = resolveParams(template, raw).params;
+  const result = generate(template, params);
+  if (!result.dimensions) return null;
+  return { lead, template, params, result };
+}
+
+// server/workshopAssemblyPdf.ts
+var import_pdf_lib4 = __toESM(require_cjs(), 1);
+var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
+
+// server/orderSheet.ts
+var grey = (hex2) => {
+  const n3 = parseInt(hex2, 16);
+  return (0, import_pdf_lib5.rgb)((n3 >> 16) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255);
+};
+var INK2 = grey("191D24");
+var MUTED2 = grey("6B7280");
+var LINE2 = grey("D5D9E0");
+var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
+var INSIDE = grey("F7F8F9");
+var METAL = grey("AAB0B8");
+var PAGE = { w: 842, h: 1190, m: 32 };
+var K = Writer.W / PAGE.w;
+var Sheet = class {
+  constructor(w) {
+    this.w = w;
+  }
+  w;
+  newPage() {
+    this.w.page = this.w.doc.addPage([Writer.W, Writer.H]);
+    this.w.pages.push(this.w.page);
+  }
+  pt = (x, y) => [x * K, Writer.H - y * K];
+  text(s, x, y, o = {}) {
+    this.w.text(s, ...this.pt(x, y), {
+      ...o,
+      size: (o.size ?? 12.5) * K,
+      color: o.color ?? INK2,
+      maxWidth: o.maxWidth && o.maxWidth * K
+    });
+  }
+  width = (s, size, bold = false) => this.w.width(s, size * K, bold) / K;
+  line(x1, y1, x2, y2, color = INK2, width = 1, dash) {
+    this.w.line(
+      ...this.pt(x1, y1),
+      ...this.pt(x2, y2),
+      color,
+      width * K,
+      dash?.map((d) => d * K)
+    );
+  }
+  rect(x, y, w, h, fill, stroke, width = 1.1) {
+    this.w.rect(...this.pt(x, y + h), w * K, h * K, { fill, stroke, width: width * K });
+  }
+  /** a dimension: its line with ticks and the value on it (beside it when it has no room) */
+  dimH(x1, x2, y, label, size = 13, from) {
+    this.dim(true, x1, x2, y, label, size, from);
+  }
+  dimV(x, y1, y2, label, size = 13, from) {
+    this.dim(false, y1, y2, x, label, size, from);
+  }
+  dim(across, a, b, at, label, size, from) {
+    const p = (along, off = 0) => across ? [along, at + off] : [at + off, along];
+    if (from !== void 0)
+      for (const v of [a, b])
+        this.line(...across ? [v, from] : [from, v], ...p(v), LINE2, 0.8);
+    this.line(...p(a), ...p(b), INK2, 1);
+    for (const v of [a, b]) {
+      const [x, y] = p(v);
+      this.line(x - 4, y + 4, x + 4, y - 4, INK2, 1.4);
+    }
+    const w = this.width(label, size, true);
+    const room = Math.abs(b - a);
+    const [cx, cy] = p((a + b) / 2);
+    if (room >= (across ? w + 14 : size + 8)) {
+      this.rect(cx - w / 2 - 4, cy - size * 0.62, w + 8, size * 1.24, WHITE2);
+      this.text(label, cx, cy + size * 0.36, { size, bold: true, align: "center" });
+    } else if (across) this.text(label, cx, cy + size + 8, { size, bold: true, align: "center" });
+    else this.text(label, cx + 9, cy + size * 0.36, { size, bold: true });
+  }
+  /** the floor under a view */
+  floor(x1, x2, y) {
+    this.line(x1, y, x2, y, INK2, 1.6);
+    for (let x = x1 + 6; x < x2; x += 9) this.line(x, y, x - 6, y + 7, MUTED2, 0.7);
+  }
+  /** draws inside a circle only, then its outline */
+  circle(cx, cy, r, inside) {
+    const [x, y] = this.pt(cx, cy);
+    const R = r * K;
+    const c = R * 0.5523;
+    const { page } = this.w;
+    page.pushOperators(
+      (0, import_pdf_lib5.pushGraphicsState)(),
+      (0, import_pdf_lib5.moveTo)(x + R, y),
+      (0, import_pdf_lib5.appendBezierCurve)(x + R, y + c, x + c, y + R, x, y + R),
+      (0, import_pdf_lib5.appendBezierCurve)(x - c, y + R, x - R, y + c, x - R, y),
+      (0, import_pdf_lib5.appendBezierCurve)(x - R, y - c, x - c, y - R, x, y - R),
+      (0, import_pdf_lib5.appendBezierCurve)(x + c, y - R, x + R, y - c, x + R, y),
+      (0, import_pdf_lib5.clip)(),
+      (0, import_pdf_lib5.endPath)()
+    );
+    inside();
+    page.pushOperators((0, import_pdf_lib5.popGraphicsState)());
+    page.drawCircle({ x, y, size: R, borderColor: INK2, borderWidth: 1.6 * K });
+  }
+  /** the QR code with a white quiet zone; returns nothing, `size` includes the zone */
+  qr(value, x, y, size) {
+    const qr = (0, import_qrcode_generator.default)(0, "M");
+    qr.addData(value);
+    qr.make();
+    const n3 = qr.getModuleCount();
+    const m = size / (n3 + 8);
+    this.rect(x, y, size, size, WHITE2, INK2, 1.3);
+    let d = "";
+    for (let r = 0; r < n3; r++)
+      for (let c = 0; c < n3; c++) {
+        if (!qr.isDark(r, c)) continue;
+        let e = c;
+        while (e + 1 < n3 && qr.isDark(r, e + 1)) e += 1;
+        d += `M${((c + 4) * m * K).toFixed(3)} ${((r + 4) * m * K).toFixed(3)}h${((e - c + 1) * m * K).toFixed(3)}v${(m * K).toFixed(3)}h${((c - e - 1) * m * K).toFixed(3)}z`;
+        c = e;
+      }
+    const [px, py] = this.pt(x, y);
+    this.w.page.drawSvgPath(d, { x: px, y: py, color: INK2 });
+  }
+  dot(x, y, r, fill, stroke = INK2) {
+    const [px, py] = this.pt(x, y);
+    this.w.page.drawCircle({
+      x: px,
+      y: py,
+      size: r * K,
+      color: fill,
+      borderColor: stroke,
+      borderWidth: 1.2 * K
+    });
+  }
+  /** a button that opens the address when tapped in the PDF */
+  button(label, url, x, y, w, h) {
+    const { doc, page } = this.w;
+    const [px, py] = this.pt(x, y);
+    const [W, H, r] = [w * K, h * K, h * K / 2];
+    page.drawSvgPath(
+      `M${r} 0H${W - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${r}A${r} ${r} 0 0 1 ${r} 0Z`,
+      { x: px, y: py, color: INK2 }
+    );
+    this.text(label, x + w / 2, y + h / 2 + 6, {
+      size: 17,
+      bold: true,
+      color: WHITE2,
+      align: "center"
+    });
+    page.node.addAnnot(
+      doc.context.register(
+        doc.context.obj({
+          Type: "Annot",
+          Subtype: "Link",
+          Rect: [...this.pt(x, y + h), ...this.pt(x + w, y)],
+          Border: [0, 0, 0],
+          A: { Type: "Action", S: import_pdf_lib5.PDFName.of("URI"), URI: import_pdf_lib5.PDFString.of(url) }
+        })
+      )
+    );
+  }
+};
+
+// server/customerPdf.ts
+var TXT2 = {
+  uz: {
+    title: "Sizning mebelingiz",
+    order: "Ariza",
+    cm: "sm",
+    colour: "Rangi",
+    inside: "Ichida nimalar bor",
+    door: "Eshik",
+    drawer: "Tortma",
+    shelf: "Polka",
+    rail: "Kiyim ilgichi",
+    handle: "Dastak",
+    push: "Bosib ochiladi",
+    foot: "Nojka",
+    see: "3D\u2019da aylantirib ko\u2018ring",
+    how: "Telefon kamerasini QR\u2019ga tuting yoki tugmani bosing.",
+    open: "3D modelni ochish",
+    help: "Savolingiz bormi? Qo\u2018ng\u2018iroq qiling va ariza raqamini ayting"
+  },
+  ru: {
+    title: "\u0412\u0430\u0448\u0430 \u043C\u0435\u0431\u0435\u043B\u044C",
+    order: "\u0417\u0430\u044F\u0432\u043A\u0430",
+    cm: "\u0441\u043C",
+    colour: "\u0426\u0432\u0435\u0442",
+    inside: "\u0427\u0442\u043E \u0432\u043D\u0443\u0442\u0440\u0438",
+    door: "\u0414\u0432\u0435\u0440\u044C",
+    drawer: "\u042F\u0449\u0438\u043A",
+    shelf: "\u041F\u043E\u043B\u043A\u0430",
+    rail: "\u0412\u0435\u0448\u0430\u043B\u043A\u0430 \u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B",
+    handle: "\u0420\u0443\u0447\u043A\u0430",
+    push: "\u041E\u0442\u043A\u0440\u044B\u0442\u0438\u0435 \u043D\u0430\u0436\u0430\u0442\u0438\u0435\u043C",
+    foot: "\u041D\u043E\u0436\u043A\u0430",
+    see: "\u041F\u043E\u043A\u0440\u0443\u0442\u0438\u0442\u0435 \u043C\u043E\u0434\u0435\u043B\u044C \u0432 3D",
+    how: "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u043D\u0430 QR-\u043A\u043E\u0434 \u0438\u043B\u0438 \u043D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443.",
+    open: "\u041E\u0442\u043A\u0440\u044B\u0442\u044C 3D-\u043C\u043E\u0434\u0435\u043B\u044C",
+    help: "\u0415\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441? \u041F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u0438 \u043D\u0430\u0437\u043E\u0432\u0438\u0442\u0435 \u043D\u043E\u043C\u0435\u0440 \u0437\u0430\u044F\u0432\u043A\u0438"
+  }
+};
+var WHITE3 = (0, import_pdf_lib6.rgb)(1, 1, 1);
+var PANEL = (0, import_pdf_lib6.rgb)(0.965, 0.968, 0.973);
+var rgbOf = (material) => {
+  const n3 = parseInt((getMaterial(allMaterials, material)?.colorHex ?? "#e2e4e7").slice(1), 16);
+  return [(n3 >> 16) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255];
+};
+function paintOf(p) {
+  const c = rgbOf(p.material);
+  const lit = (k) => (0, import_pdf_lib6.rgb)(...c.map((v) => k > 1 ? 1 - (1 - v) * (2 - k) : v * k));
+  const dark = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] < 0.3;
+  return {
+    top: lit(1.35),
+    front: lit(1.06),
+    right: lit(0.84),
+    stroke: dark ? (0, import_pdf_lib6.rgb)(0.62, 0.64, 0.68) : (0, import_pdf_lib6.rgb)(0.24, 0.24, 0.27),
+    width: 0.55
+  };
+}
+var outlineOf = (p, b) => p.contour ? { outline: contourPoints(p).map((c) => [b.min[0] + c.x, b.max[2] - c.y]) } : {};
+var shifted = (b, z) => ({
+  min: [b.min[0], b.min[1], b.min[2] + z],
+  max: [b.max[0], b.max[1], b.max[2] + z]
+});
+function opened(b) {
+  const [w, t] = [b.max[0] - b.min[0], b.max[2] - b.min[2]];
+  return {
+    min: [b.min[0], b.min[1], b.max[2]],
+    max: [b.min[0] + t, b.max[1], b.max[2] + w]
+  };
+}
+async function buildCustomerPdf(input) {
+  const { id, template, params, result, lang, modelUrl: modelUrl2 } = input;
+  const T = TXT2[lang];
+  const doc = await import_pdf_lib6.PDFDocument.create();
+  doc.setTitle(`Dafna \u2014 ${T.title} ${id}`);
+  doc.setProducer("Dafna configurator");
+  const w = new Writer(doc, await loadFonts(doc));
+  const s = new Sheet(w);
+  const { M } = Writer;
+  const right = Writer.W - M;
+  const summary = summarizeResult(params, result, lang, template);
+  const cm2 = (v) => `${String(Math.round(v) / 10).replace(".", ",")} ${T.cm}`;
+  const boards = result.panels.map((p) => ({ p, box: boardBox(p) }));
+  const fittings = modelFittings(template, result);
+  const product = union(boards.map((b) => b.box));
+  if (fittings.some((f) => f.kind === "foot")) product.min[1] = 0;
+  const [x0, y0, z0] = product.min;
+  const [x1, y1, z1] = product.max;
+  const header = (title, sub2) => {
+    w.newPage();
+    drawLogo(w, M, Writer.H - M, 88);
+    w.text(`${T.order} ${id}`, right, Writer.H - M - 17, {
+      size: 9.5,
+      bold: true,
+      align: "right"
+    });
+    w.text(title, M, Writer.H - 106, {
+      size: Math.min(25, 25 * (right - M) / w.width(title, 25, true)),
+      bold: true
+    });
+    w.text(sub2, M, Writer.H - 127, { size: 13, color: MUTED });
+  };
+  const inside = boards.some(({ p }) => /^(door|shelf|drawer_front)$/.test(p.role));
+  const low = inside ? 0 : 150;
+  header(summary.productName, summary.sizeCm);
+  const seen = fittings.filter((f) => f.kind !== "slide");
+  const P = drawIso(
+    w,
+    [
+      ...boards.map(({ p, box }) => ({
+        box,
+        fresh: false,
+        off: [0, 0, 0],
+        paint: paintOf(p),
+        ...outlineOf(p, box)
+      })),
+      ...fittingItems(seen)
+    ],
+    { x: M + 46, y: 178 + low, w: right - M - 86, h: 500 - low },
+    false,
+    [product]
+  );
+  const size = (a, b, out, label) => {
+    const [p, q] = [P(a), P(b)];
+    const at = (v, k) => [
+      v[0] + out[0] * k,
+      v[1] + out[1] * k
+    ];
+    for (const v of [p, q]) w.line(...at(v, 5), ...at(v, 25), LINE, 0.6);
+    const [c, d] = [at(p, 20), at(q, 20)];
+    w.line(...c, ...d, INK, 0.9);
+    for (const v of [c, d]) w.page.drawCircle({ x: v[0], y: v[1], size: 1.9, color: INK });
+    const [mx, my] = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+    const tw = w.width(label, 14, true) + 12;
+    const beside = out[1] === 0;
+    if (!beside) w.rect(mx - tw / 2, my - 10, tw, 20, { fill: WHITE3 });
+    w.text(label, beside ? mx - tw / 2 - 2 : mx, my - 5, { size: 14, bold: true, align: "center" });
+  };
+  const lift = template.bazis?.param?.lift;
+  size([x0, y0, z1], [x1, y0, z1], [-0.5, -0.87], cm2(x1 - x0));
+  size([x1, y0, z1], [x1, y0, z0], [0.5, -0.87], cm2(z1 - z0));
+  size(
+    [x0, y0, z1],
+    [x0, y1, z1],
+    [-1, 0],
+    lift ? `${lift.minMm / 10}\u2013${lift.maxMm / 10} ${T.cm}` : cm2(y1 - y0)
+  );
+  const colours = [
+    ...new Set(
+      boards.filter(
+        ({ p }) => p.role !== "back" && p.role !== "frame" && !/^drawer_(?!front)/.test(p.role)
+      ).map(({ p }) => p.material)
+    )
+  ];
+  w.text(T.colour, M, 118 + low, { size: 13, bold: true });
+  colours.slice(0, 3).forEach((material, i) => {
+    const m = getMaterial(allMaterials, material);
+    const x = M + i * (right - M) / Math.max(2, Math.min(3, colours.length));
+    w.page.drawCircle({
+      x: x + 15,
+      y: 85 + low,
+      size: 15,
+      color: (0, import_pdf_lib6.rgb)(...rgbOf(material)),
+      borderColor: LINE,
+      borderWidth: 0.8
+    });
+    w.text(m ? translate(lang, m.decorName) : material, x + 40, 81 + low, {
+      size: 12,
+      bold: true,
+      maxWidth: (right - M) / Math.max(2, colours.length) - 48
+    });
+  });
+  if (inside) insidePage();
+  if (modelUrl2) {
+    w.rect(M, 66, right - M, 148, { fill: PANEL });
+    const u = 842 / Writer.W;
+    s.qr(modelUrl2, (M + 14) * u, (Writer.H - 200) * u, 120 * u);
+    w.text(T.see, M + 158, 168, { size: 18, bold: true });
+    w.text(T.how, M + 158, 147, { size: 10.5, color: MUTED, maxWidth: right - M - 172 });
+    s.button(T.open, modelUrl2, (M + 158) * u, (Writer.H - 124) * u, 230 * u, 40 * u);
+  }
+  w.pages.forEach((page, i) => {
+    w.page = page;
+    w.text(`${T.help}: ${DAFNA_CONTACT.phone}`, M, 36, { size: 9, color: MUTED });
+    w.text(`${i + 1} / ${w.pages.length}`, right, 36, { size: 9, bold: true, align: "right" });
+  });
+  return doc.save();
+  function insidePage() {
+    header(T.inside, summary.productName);
+    const doors = boards.filter(({ p }) => p.role === "door");
+    const drawerFronts = boards.filter(({ p }) => p.role === "drawer_front").sort((a, b) => b.box.min[1] - a.box.min[1]);
+    const drawerZ = new Map(
+      drawerFronts.map(({ p }, i) => [
+        drawerOf(p),
+        (z1 - z0) * (drawerFronts.length > 1 ? 0.18 + 0.5 * i / (drawerFronts.length - 1) : 0.5)
+      ])
+    );
+    const items = [];
+    const spots = /* @__PURE__ */ new Map();
+    const spot = (kind, v) => spots.set(kind, [...spots.get(kind) ?? [], v]);
+    const ghosts = [];
+    for (const { p, box } of boards) {
+      let at = box;
+      if (p.role === "door") {
+        if (p.hingeSide === "right") {
+          ghosts.push(box);
+          continue;
+        }
+        at = opened(box);
+        spot("door", [at.max[0], (at.min[1] + at.max[1]) / 2, (at.min[2] + at.max[2]) / 2]);
+      } else if (p.role.startsWith("drawer_")) at = shifted(box, drawerZ.get(drawerOf(p)) ?? 0);
+      const c = centre(at);
+      if (p.role === "shelf") spot("shelf", [c[0], at.max[1], at.max[2]]);
+      if (p.role === "drawer_front") spot("drawer", [c[0], c[1], at.max[2]]);
+      items.push({ box: at, fresh: false, off: [0, 0, 0], paint: paintOf(p) });
+    }
+    if (!spots.has("door") && ghosts[0]) {
+      const { min, max } = ghosts[0];
+      spot("door", [(min[0] + max[0]) / 2, min[1] + (max[1] - min[1]) * 0.1, max[2]]);
+    }
+    const dark = { ...paintOf(boards[0].p), top: MUTED, front: INK, right: INK, stroke: INK };
+    for (const r of result.rails) {
+      const box = railBox(r);
+      items.push({ box, fresh: false, off: [0, 0, 0], paint: dark });
+      spot("rail", centre(box));
+    }
+    const onDoor = new Set(doors.map(({ p }) => p.id));
+    const shown = [];
+    for (const f of seen) {
+      if (f.panelId && onDoor.has(f.panelId)) continue;
+      const on = boards.find(({ p }) => p.id === f.panelId)?.p;
+      const z = on?.role === "drawer_front" ? drawerZ.get(drawerOf(on)) ?? 0 : 0;
+      shown.push(z ? { ...f, position: [f.position[0], f.position[1], f.position[2] + z] } : f);
+    }
+    items.push(...fittingItems(shown));
+    const Q = drawIso(w, items, { x: M, y: 352, w: right - M, h: 330 }, false, ghosts);
+    for (const { min, max } of ghosts) {
+      const corners = [
+        [min[0], min[1], max[2]],
+        [max[0], min[1], max[2]],
+        max,
+        [min[0], max[1], max[2]]
+      ];
+      corners.forEach((c, i) => w.line(...Q(c), ...Q(corners[(i + 1) % 4]), INK, 1.1, [4, 3]));
+    }
+    const bom = computeBom(template, params, result).filter((b) => b.kind === "hardware");
+    const ofKind = (kind) => bom.filter((b) => hardwareV1.items.find((i) => i.id === b.ref)?.kind === kind);
+    const cards = [];
+    const counted = (kind, count) => {
+      const places = spots.get(kind);
+      if (count > 0) cards.push({ name: T[kind], count, at: places?.[places.length >> 1] });
+    };
+    counted("door", doors.length);
+    counted("drawer", boards.filter(({ p }) => p.role === "drawer_front").length);
+    counted("shelf", boards.filter(({ p }) => p.role === "shelf").length);
+    counted("rail", result.rails.length);
+    const pushed = !fittings.some((f) => f.kind === "handle");
+    for (const kind of ["handle", "foot"]) {
+      const of = ofKind(kind);
+      if (of.length > 0)
+        cards.push({
+          // a push latch instead of a handle
+          name: kind === "handle" && pushed ? T.push : T[kind],
+          count: of.reduce((n3, b) => n3 + b.qty, 0),
+          icon: kind === "handle" && pushed ? null : pictogramOf(of[0].ref)
+        });
+    }
+    let no = 0;
+    const [cw, ch, gap] = [(right - M - 16) / 3, 42, 8];
+    cards.slice(0, 6).forEach((c, i) => {
+      const x = M + i % 3 * (cw + gap);
+      const y = 290 - Math.floor(i / 3) * (ch + gap);
+      w.rect(x, y, cw, ch, { stroke: LINE, width: 0.8 });
+      const [bx, by] = [x + 21, y + ch / 2];
+      if (c.icon) drawPictogram(w, c.icon, bx - 10, by + 10, 20);
+      else if (c.at) {
+        no += 1;
+        for (const [px, py, r] of [
+          [bx, by, 11],
+          [...Q(c.at), 10]
+        ]) {
+          w.page.drawCircle({
+            x: px,
+            y: py,
+            size: r,
+            color: INK,
+            borderColor: WHITE3,
+            borderWidth: 1
+          });
+          w.text(String(no), px, py - 3.6, { size: 10, bold: true, color: WHITE3, align: "center" });
+        }
+      }
+      const count = `\xD7 ${c.count}`;
+      const tx = c.icon || c.at ? 40 : 14;
+      const room = cw - tx - 12 - w.width(count, 12, true) - 6;
+      const words = Math.max(7.5, Math.min(10.5, 10.5 * room / w.width(c.name, 10.5, true)));
+      w.text(c.name, x + tx, by - 3.6, { size: words, bold: true, maxWidth: room + 1 });
+      w.text(count, x + cw - 10, by - 4.2, { size: 12, bold: true, align: "right" });
+    });
+  }
 }
 
 // server/notFoundPage.ts
@@ -85260,22 +85958,6 @@ var NOT_FOUND_HTML = `<!doctype html>
 </html>
 `;
 
-// server/orderPdf.ts
-function orderPdfInput(lead) {
-  const template = currentTemplate(lead.templateId || "wardrobe");
-  if (!template) return null;
-  let raw;
-  try {
-    raw = JSON.parse(lead.paramsJson);
-  } catch {
-    return null;
-  }
-  const params = resolveParams(template, raw).params;
-  const result = generate(template, params);
-  if (!result.dimensions) return null;
-  return { lead, template, params, result };
-}
-
 // server/sample.ts
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
@@ -85289,148 +85971,6 @@ var LEAD_STATUSES = [
   "Bekor qilindi"
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
-
-// server/orderSheet.ts
-var import_pdf_lib5 = __toESM(require_cjs(), 1);
-var import_qrcode_generator = __toESM(require_qrcode(), 1);
-
-// src/lead/summary.ts
-var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
-function summarizeResult(params, result, lang, template = wardrobeTemplate) {
-  const t = (key, values) => translate(lang, key, values);
-  const label = (key, value) => {
-    const k = `option.${key}.${value}`;
-    const s = t(k);
-    return s === k ? value : s;
-  };
-  const decor = (id) => {
-    const m = id ? getMaterial(allMaterials, id) : void 0;
-    return m ? t(m.decorName) : id ?? "";
-  };
-  const code = (id) => id && getMaterial(allMaterials, id)?.code || null;
-  if (template.bazis) return bazisSummary(result, template, lang, t, decor, code, params);
-  const { params: p } = resolveParams(template, params);
-  const w = Number(p.width);
-  const h = Number(p.height);
-  const d = Number(p.depth);
-  const product = template.templateId;
-  const role = (r) => result.panels.find((x) => x.role === r)?.material;
-  let mainId;
-  let secondId;
-  let mainLabel = t("present.corpus");
-  let secondLabel = t("present.door");
-  let sections;
-  let doors;
-  if (product === "desk") {
-    mainId = role("worktop");
-    secondId = role("leg") ?? role("frame");
-    mainLabel = t("present.top");
-    secondLabel = t("present.legs");
-    sections = label("legs", String(p.legs));
-    doors = "";
-  } else if (product === "pedestal") {
-    mainId = role("side");
-    secondId = role("drawer_front") ?? role("door");
-    secondLabel = t("present.front");
-    sections = label("layout", String(p.layout));
-    doors = label("pedestalBase", String(p.base));
-  } else {
-    mainId = role("side");
-    secondId = role("door");
-    const parts = result.sections.map((s) => `${s.index + 1}) ${label("interior", s.preset)}`);
-    sections = `${t("c.parts", { count: result.sections.length })}: ${parts.join("; ")}`;
-    doors = result.sections.map((s) => `${s.index + 1}) ${label("doorSection", s.doorType)}`).join("; ");
-  }
-  const main = decor(mainId);
-  const second = secondId ? decor(secondId) : null;
-  return {
-    product,
-    productName: t(`product.${product}`),
-    widthMm: w,
-    heightMm: h,
-    depthMm: d,
-    // founder 2026-12-01: width × depth × height, as Dafna writes it
-    sizeMm: `${w} \xD7 ${d} \xD7 ${h}`,
-    sizeCm: `${cm(w)} \xD7 ${cm(d)} \xD7 ${cm(h)} ${t("unit.cm")}`,
-    corpus: main,
-    door: second,
-    corpusCode: code(mainId),
-    doorCode: code(secondId),
-    colorsLine: [`${mainLabel}: ${main}`, ...second ? [`${secondLabel}: ${second}`] : []].join(
-      " \xB7 "
-    ),
-    sections,
-    doors
-  };
-}
-function bazisSummary(result, template, lang, t, decor, code, params) {
-  const dims = result.dimensions;
-  const chosen = template.parameters.some((p) => p.key === "interior1");
-  const fill = (preset) => t(`option.interior.${preset}`);
-  const fills = chosen && result.sections.length > 0 ? `${t("step.interior")}: ${result.sections.length === 1 ? fill(result.sections[0].preset) : result.sections.map((s) => `${s.index + 1}) ${fill(s.preset)}`).join("; ")}` : "";
-  const shelved = !chosen || result.sections.some((s) => s.preset === "shelves");
-  const counts = [
-    ["shelves", "param.shelfCount"],
-    ["drawers", "param.drawerCount"]
-  ].map(([key, label]) => {
-    const def = template.parameters.find((p) => p.key === key);
-    if (!def || key === "shelves" && !shelved) return null;
-    return `${t(label)}: ${String(params[key] ?? def.default)}`;
-  }).filter((x) => x !== null);
-  const lift = template.bazis.param?.lift;
-  const range = lift ? `${t("summary.lift")}: ${cm(lift.minMm)}\u2013${cm(lift.maxMm)} ${t("unit.cm")}` : "";
-  const parts = [fills, ...counts, range].filter((x) => x !== "").join(" \xB7 ");
-  const [w, h, d] = dims ? [dims.widthMm, dims.heightMm, dims.depthMm] : [0, 0, 0];
-  const board = mainBoard(result);
-  const frame = lift ? result.panels.find((p) => p.role === "frame")?.material : void 0;
-  const name = template.bazis.names[lang] ?? template.bazis.names.uz ?? template.templateId;
-  return {
-    product: template.templateId,
-    productName: name,
-    widthMm: w,
-    heightMm: h,
-    depthMm: d,
-    // ADR-042: the electric desk is ordered by its top; its height range is in `sections`
-    sizeMm: lift ? `${w} \xD7 ${d}` : `${w} \xD7 ${d} \xD7 ${h}`,
-    sizeCm: `${[w, d, ...lift ? [] : [h]].map(cm).join(" \xD7 ")} ${t("unit.cm")}`,
-    corpus: decor(board),
-    door: frame ? decor(frame) : null,
-    corpusCode: code(board),
-    doorCode: null,
-    colorsLine: [
-      `${t(frame ? "param.topMaterial" : "param.decor")}: ${decor(board)}`,
-      ...frame ? [`${t("param.frameColor")}: ${decor(frame)}`] : []
-    ].join(" \xB7 "),
-    sections: parts,
-    doors: ""
-  };
-}
-function mainBoard(result) {
-  const area = /* @__PURE__ */ new Map();
-  for (const p of result.panels)
-    if (p.role !== "back" && p.role !== "drawer_bottom" && p.role !== "frame")
-      area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
-  return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
-}
-
-// server/workshopAssemblyPdf.ts
-var import_pdf_lib4 = __toESM(require_cjs(), 1);
-var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
-var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
-
-// server/orderSheet.ts
-var grey = (hex2) => {
-  const n3 = parseInt(hex2, 16);
-  return (0, import_pdf_lib5.rgb)((n3 >> 16) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255);
-};
-var INK2 = grey("191D24");
-var MUTED2 = grey("6B7280");
-var LINE2 = grey("D5D9E0");
-var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
-var INSIDE = grey("F7F8F9");
-var METAL = grey("AAB0B8");
-var PAGE = { w: 842, h: 1190, m: 32 };
-var K = Writer.W / PAGE.w;
 
 // server/ids.ts
 var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
@@ -85465,6 +86005,13 @@ function linkSecretFrom(material) {
 }
 function assemblyToken(id, secret) {
   return createHmac2("sha256", secret).update(`assembly:${id}`).digest("base64url").slice(0, 22);
+}
+var MODEL_PAGE = "/3d";
+function modelUrl(id, secret, origin) {
+  return `${origin.replace(/\/+$/, "")}${modelPath(id, secret)}`;
+}
+function modelPath(id, secret) {
+  return `${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
 }
 function validToken(id, token, secret) {
   const want = Buffer.from(assemblyToken(id, secret));
@@ -85511,11 +86058,27 @@ function modelAnswer({ template, params, result }, lang) {
     }
   });
 }
+var pdfAnswer = (pdf, id) => new Response(pdf, {
+  status: 200,
+  headers: {
+    "content-type": "application/pdf",
+    "content-disposition": `inline; filename="Dafna-${id}.pdf"`,
+    "cache-control": "private, max-age=3600"
+  }
+});
+async function answerWith(input, id, lang, query, model) {
+  if (query.get("view") === "1") return modelAnswer(input, lang);
+  if (query.get("doc") === "customer")
+    return pdfAnswer(await buildCustomerPdf({ ...input, id, lang, modelUrl: model }), id);
+  const { template, params, result } = input;
+  return pdfAnswer(await buildAssemblyPdf({ id, lang, template, params, result }), id);
+}
 async function handleAssembly(req, deps) {
   if (req.method !== "GET") return text(405, "method not allowed");
   const url = new URL(req.url);
   const id = url.searchParams.get("id") ?? "";
   const token = url.searchParams.get("t") ?? "";
+  const origin = (deps.siteOrigin ?? url.origin).replace(/\/+$/, "");
   const sample = url.searchParams.get("s");
   if (sample !== null) {
     const product = readSample(
@@ -85525,7 +86088,15 @@ async function handleAssembly(req, deps) {
       (deps.now ?? (() => /* @__PURE__ */ new Date()))()
     );
     const input2 = product && orderPdfInput(product);
-    return input2 ? modelAnswer(input2, product.lang === "ru" ? "ru" : "uz") : notFound();
+    if (!input2) return notFound();
+    const link = new URLSearchParams({ s: sample, t: token });
+    return answerWith(
+      input2,
+      "SINOV",
+      product.lang === "ru" ? "ru" : "uz",
+      url.searchParams,
+      `${origin}${MODEL_PAGE}?${link}`
+    );
   }
   if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...deps.olderSecrets ?? []]))
     return notFound();
@@ -85538,23 +86109,13 @@ async function handleAssembly(req, deps) {
   }
   const input = lead ? orderPdfInput(lead) : null;
   if (!lead || !input) return notFound();
-  const lang = lead.lang === "ru" ? "ru" : "uz";
-  if (url.searchParams.get("view") === "1") return modelAnswer(input, lang);
-  const pdf = await buildAssemblyPdf({
-    id: lead.id,
-    lang,
-    template: input.template,
-    params: input.params,
-    result: input.result
-  });
-  return new Response(pdf, {
-    status: 200,
-    headers: {
-      "content-type": "application/pdf",
-      "content-disposition": `inline; filename="Dafna-${lead.id}.pdf"`,
-      "cache-control": "private, max-age=3600"
-    }
-  });
+  return answerWith(
+    input,
+    lead.id,
+    lead.lang === "ru" ? "ru" : "uz",
+    url.searchParams,
+    modelUrl(lead.id, deps.secret, origin)
+  );
 }
 
 // server/conflict.ts
@@ -86765,6 +87326,10 @@ function storeFromEnv(env) {
   if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
   return new GoogleSheetsStore({ sheetId: env.GOOGLE_SHEET_ID, account });
 }
+function siteOriginFromEnv(env) {
+  if (env.SITE_URL) return env.SITE_URL;
+  return env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : void 0;
+}
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
 var KIOSK_LIMIT = { limit: 10, windowMs: 10 * 60 * 1e3 };
 var catalogSingleton = null;
@@ -86792,6 +87357,7 @@ async function GET(request) {
     store: storeFromEnv(process.env),
     secret: linkSecretFromEnv(process.env),
     olderSecrets: olderLinkSecretsFromEnv(process.env),
+    siteOrigin: siteOriginFromEnv(process.env),
     log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
   });
 }

@@ -252,7 +252,7 @@ describe('the website (2026-12-05): the back button goes to the previous screen,
 });
 
 describe('D-44 "Arizangiz yuborildi" on the website', () => {
-  it('no countdown, "Yangi loyiha boshlash", the assembly PDF as a link', async () => {
+  it('no countdown, "Yangi loyiha boshlash", the PDFs as links', async () => {
     const { SubmittedScreen } = await import('./contact/SubmittedScreen');
     const { I18nProvider } = await import('./i18n/I18n');
     const onFinish = vi.fn();
@@ -274,7 +274,10 @@ describe('D-44 "Arizangiz yuborildi" on the website', () => {
     expect(screen.queryByTestId('submitted-countdown')).toBeNull();
     expect(screen.getByTestId('submitted-finish').textContent).toBe(uz['submitted.newProject']);
     const pdf = screen.getByTestId('submitted-pdf') as HTMLAnchorElement;
-    expect(pdf.href).toContain('/api/assembly?id=DFN-261125-AB12');
+    // ADR-053: the customer's document first, the assembly guide as a quiet link
+    expect(pdf.href).toContain('/api/assembly?id=DFN-261125-AB12&t=x&doc=customer');
+    const guide = screen.getByTestId('submitted-guide') as HTMLAnchorElement;
+    expect(guide.href).toMatch(/AB12&t=x$/);
     expect(pdf.target).toBe('_blank');
   });
 });

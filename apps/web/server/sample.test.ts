@@ -51,7 +51,6 @@ describe('ADR-052: the test mode', () => {
     expect(res.status).toBe(200);
     const answer = (await res.json()) as SampleAnswer;
     expect(answer.id).toMatch(/^SINOV-261229-/);
-    expect(answer.assemblyPath).toBeUndefined();
     expect(answer.sample).toHaveLength(1);
     const [m] = answer.sample;
     expect(m!.text).toContain(answer.id);
@@ -74,6 +73,14 @@ describe('ADR-052: the test mode', () => {
     const text = await view.text();
     expect(text).toContain('800 × 400 × 1830');
     expect(text).not.toMatch(/Aziz|901234567/);
+
+    // ADR-053: so does the customer's document
+    const pdf = await handleAssembly(new Request(`http://x${answer.assemblyPath}&doc=customer`), {
+      store,
+      secret: 's',
+      now: () => NOW,
+    });
+    expect(pdf.headers.get('content-type')).toBe('application/pdf');
   });
 
   it('several products: a message each; a help request is shown as one', async () => {
