@@ -13,6 +13,7 @@ import type { StaffUser } from '../../server/staffAuth';
 import { priceName } from '../manager/PriceAlerts';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { B2bPage } from './B2bPage';
+import { DEMO_MARK, DEMO_URL } from './demo';
 import type { SiteGoods } from './request';
 import { STUDIO_URL } from './studioLink';
 
@@ -481,4 +482,37 @@ describe('ADR-048 the B2B cost page', () => {
     expect(value.off).toEqual(['edge']);
     expect(value.extra).toMatchObject([{ name: 'Qadoqlash', price: 1_000_000 }]);
   });
+
+  it('ADR-056 the demo keeps to itself: its requests, its settings, a mark on its offer', async () => {
+    localStorage.setItem('dafna-b2b-requests', '"real"');
+    window.history.replaceState(null, '', DEMO_URL);
+    try {
+      const { deps, asked } = open('manager');
+      await start('Namuna mijoz');
+      // its frame has no price in any list yet
+      await add('b2b-loft-desk');
+      expect(screen.getByTestId('b2b-demo')).toBeTruthy();
+      const before = total();
+      fireEvent.click(screen.getByTestId('b2b-items-open'));
+      fireEvent.click(screen.getByTestId('b2b-item-edge'));
+      fireEvent.click(screen.getByTestId('b2b-items-save'));
+      await waitFor(() => expect(total()).toBeLessThan(before), { timeout: 5000 });
+      expect((await deps.store.loadVersioned()).value.off).toEqual([]);
+
+      fireEvent.click(screen.getByTestId('b2b-back'));
+      fireEvent.click(screen.getByTestId('b2b-stage-offer'));
+      fireEvent.change(screen.getByTestId('b2b-markup'), { target: { value: '25' } });
+      expect(screen.getByTestId('b2b-sheet').textContent).toContain(DEMO_MARK);
+      const give = screen.getByTestId<HTMLButtonElement>('b2b-give');
+      await waitFor(() => expect(give.disabled).toBe(false), { timeout: 5000 });
+      fireEvent.click(give);
+      await waitFor(() => expect(saved[0]?.name).toMatch(/^Namuna, /), { timeout: 15_000 });
+
+      expect(asked.some((a) => a.startsWith('PUT'))).toBe(false);
+      expect(localStorage.getItem('dafna-b2b-requests')).toBe('"real"');
+      expect(localStorage.getItem('dafna-b2b-requests-namoyish')).toContain('Namuna mijoz');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  }, 30_000);
 });

@@ -1,4 +1,5 @@
 import { B2B_URL } from './b2bApi';
+import { DEMO_MARK, isDemo } from './demo';
 import { photoOf, type Offer, type OfferRow } from './offer';
 import { readPicture } from './pictureFile';
 import type { Pictures } from './pictures';
@@ -29,10 +30,14 @@ export async function offerFile(
     import('./offerPdf'),
     shopPictures(offer.rows, fetchImpl),
   ]);
-  const bytes = await offerPdf(request, offer, (r) =>
-    r.image ? (shop.get(r.image) ?? null) : photoOf(r, pictures),
+  const demo = isDemo();
+  const bytes = await offerPdf(
+    request,
+    offer,
+    (r) => (r.image ? (shop.get(r.image) ?? null) : photoOf(r, pictures)),
+    demo ? DEMO_MARK : undefined,
   );
-  const name = `Dafna taklif, ${request.name.trim() || NO_NAME}, ${offer.no}-variant.pdf`;
+  const name = `${demo ? 'Namuna, ' : ''}Dafna taklif, ${request.name.trim() || NO_NAME}, ${offer.no}-variant.pdf`;
   return {
     // what Windows allows in a file's name
     file: new File([bytes as BlobPart], name.replace(/[\\/:*?"<>|]+/g, ' '), {

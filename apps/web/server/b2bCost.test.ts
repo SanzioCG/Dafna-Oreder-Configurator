@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { currentTemplate, defaultParams, newB2bPiece, type CostSettings } from '@dafna/engine';
+import {
+  B2B_MODELS,
+  FAMILY_MODELS,
+  currentTemplate,
+  defaultParams,
+  newB2bPiece,
+  priceListDemo,
+  type CostSettings,
+} from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import type { B2bLine, ErpPickRef, RequestCost } from '../src/b2b/request';
 import {
@@ -85,16 +93,16 @@ function setup(oneC: B2bErp | null = erp) {
     limiter: new RateLimiter(1000, 60_000),
     now: () => new Date('2026-12-25T10:00:00Z'),
   };
-  const call = (method: string, who: string, body?: unknown) =>
+  const call = (method: string, who: string, body?: unknown, query = '') =>
     handleB2b(
-      new Request('http://x/api/b2b', {
+      new Request(`http://x/api/b2b${query}`, {
         method,
         headers: { 'x-test-staff': who },
         body: body === undefined ? undefined : JSON.stringify(body),
       }),
       deps,
     );
-  return { call };
+  return { call, store };
 }
 
 describe('ADR-048 /api/b2b', () => {
@@ -356,5 +364,43 @@ describe('ADR-048 a product of dafna.uz in the request', () => {
     expect(parseLine(goods)).toMatchObject({ site: null });
     expect(parseLine({ ...goods, site: { ...site, url: '../x' } })).toBeNull();
     expect(parseLine({ ...goods, site: { ...site, image: 'https://x/1.png' } })).toBeNull();
+  });
+});
+
+describe('ADR-056 the demo', () => {
+  it('has a price for every furniture where the office has none yet, and saves nothing', async () => {
+    const { call, store } = setup();
+    const services = (['m2', 'edge_m', 'product', 'pct'] as const).map((basis) => ({
+      id: `s_${basis}`,
+      name: basis,
+      basis,
+      products: [],
+      price: 0,
+    }));
+    await store.save({ ...priceListDemo, demo: false, services }, 'x');
+    const before = JSON.stringify(await store.load());
+    const lines = [
+      ...FAMILY_MODELS.map((t) => ({
+        ...site,
+        templateId: t.templateId,
+        templateVersion: t.templateVersion,
+        params: defaultParams(t),
+      })),
+      ...B2B_MODELS.map((m) => own(m.id)),
+    ].map((l, i) => ({ ...l, id: `a${i}` }));
+    const sold = async (query: string) =>
+      (await (await call('POST', 'manager', { lines, markup: 25 }, query)).json()) as RequestCost;
+    expect((await sold('')).sell).toBeNull();
+    const demo = await sold('?namoyish=1');
+    expect(demo.lines.filter((l) => l.sell === null)).toEqual([]);
+    // none of it passes for a real price
+    expect(demo.lines.flatMap((l) => l.cost.lines).some((l) => l.source === 'erp')).toBe(false);
+    expect(demo.demo).toBeGreaterThan(demo.total / 2);
+
+    expect((await call('PUT', 'admin', { settings, version: 'x' }, '?namoyish=1')).status).toBe(
+      403,
+    );
+    expect((await call('POST', 'operator', { lines }, '?namoyish=1')).status).toBe(403);
+    expect(JSON.stringify(await store.load())).toBe(before);
   });
 });
