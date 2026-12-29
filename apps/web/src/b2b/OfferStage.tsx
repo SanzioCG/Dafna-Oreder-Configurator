@@ -11,7 +11,16 @@ import { day } from './day';
 import { Foot } from './Foot';
 import { MAX_B2B_MARKUP } from './limits';
 import { offerFile } from './offerFile';
-import { STATES, goodsText, photoOf, rowsOf, sameRows, type Offer, type OfferState } from './offer';
+import {
+  STATES,
+  goodsText,
+  photoOf,
+  rowsOf,
+  sameRows,
+  type Offer,
+  type OfferRow,
+  type OfferState,
+} from './offer';
 import type { Pictures } from './pictures';
 import type { CustomerRequest, RequestsState } from './requests';
 import { saveFile } from './saveFile';
@@ -344,8 +353,11 @@ function Sheet({
   onEdit: (id: string) => void;
 }) {
   const so = (n: number | null) => (n === null ? '—' : money(n));
+  const pictureOf = (r: OfferRow) => (r.image ? sitePicture(r.image, 256) : photoOf(r, pictures));
+  // as in the PDF: with no pictures at all there is no column for them
+  const pictured = offer.rows.some((r) => pictureOf(r));
   return (
-    <article className="b2b-sheet" data-testid="b2b-sheet">
+    <article className="b2b-sheet" data-pictured={pictured || undefined} data-testid="b2b-sheet">
       <header>
         <img src={LOGO_URL.light} alt="Dafna" />
         <p>
@@ -369,7 +381,7 @@ function Sheet({
         </thead>
         <tbody>
           {offer.rows.map((r) => {
-            const picture = r.image ? sitePicture(r.image, 256) : photoOf(r, pictures);
+            const picture = pictureOf(r);
             return (
               <tr
                 key={r.id}

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
-import { finds } from './find';
+import { finds } from '../ui/find';
 import type { SiteGoods } from './request';
 import { sitePicture, type SiteGoodsState } from './siteGoods';
 

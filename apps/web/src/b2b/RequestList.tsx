@@ -1,12 +1,12 @@
-import { allMaterials, getMaterial } from '@dafna/engine';
 import { Link2, Palette, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
-import { chipBackground } from '../ui/MaterialSwatch';
+import { ColourGrid } from '../ui/ColourGrid';
+import { COLOUR_WORDS, swatchOf } from '../manager/ColourField';
 import type { CostAnswer } from './b2bApi';
-import { coloursFor, coloursOf, type ColourOffer } from './colours';
+import { coloursFor, coloursOf, paintedSays, type ColourOffer } from './colours';
 import { Dialog } from './Dialog';
 import { Quantity } from './Quantity';
 import type { B2bLine, LineCost } from './request';
@@ -15,9 +15,6 @@ import type { RequestsState } from './requests';
 import { countIn, lineTitle, mostOf, useLineView, withCount } from './requestState';
 import { RequestSum } from './RequestStrip';
 import { Thumb } from './Thumb';
-
-const swatch = (id: string) =>
-  chipBackground(id, getMaterial(allMaterials, id)?.colorHex ?? '#cccccc');
 
 /** A customer's request as a list: every thing with its picture, colour, quantity and cost. */
 export function RequestList({
@@ -43,11 +40,9 @@ export function RequestList({
       return next;
     });
   const paint = (o: ColourOffer) => {
-    const tops = o.lines.filter((p) => p.topKept).length;
     state.updateAll(
       o.lines.map((p) => p.line),
-      `${o.lines.length} ta mebel rangi: ${t(o.colour)}` +
-        (tops > 0 ? `. ${tops} tasida stol usti o'z rangida qoldi` : ''),
+      paintedSays(o.lines, t(o.colour)),
     );
     setPainting(false);
     setMarked(new Set());
@@ -226,7 +221,7 @@ function Row({
       <span className="b2b-row-colours">
         {colours.map((c) => (
           <span key={c.id}>
-            <i style={{ background: swatch(c.id) }} />
+            <i style={{ background: swatchOf(c.id) }} />
             {c.swapped ?? (c.name ? t(c.name) : c.id)}
           </span>
         ))}
@@ -274,6 +269,22 @@ function Colours({
   const furniture = lines.filter((l) => l.kind !== 'goods');
   const offers = coloursFor(furniture);
   const goods = lines.length - furniture.length;
+  const fits = offers.filter((o) => o.lines.length === furniture.length);
+  const partly = offers.filter((o) => !fits.includes(o));
+  const colourOf = (o: ColourOffer) => {
+    const tops = o.lines.filter((p) => p.topKept).length;
+    return {
+      id: o.id,
+      name: t(o.colour),
+      background: swatchOf(o.id),
+      more: [
+        !fits.includes(o) && `${furniture.length} tadan ${o.lines.length} tasiga`,
+        tops > 0 && `${tops} tasida stol usti o'zgarmaydi`,
+      ]
+        .filter(Boolean)
+        .join(', '),
+    };
+  };
   return (
     <Dialog title={`Rangi: ${countOf(lines)}`} wide onClose={onClose}>
       {goods > 0 && (
@@ -282,28 +293,17 @@ function Colours({
       {offers.length === 0 ? (
         <p>Belgilanganlar orasida rangi o&apos;zgaradigan mebel yo&apos;q.</p>
       ) : (
-        <div className="b2b-decors" role="group" aria-label="Rang">
-          {offers.map((o) => {
-            const tops = o.lines.filter((p) => p.topKept).length;
-            return (
-              <button
-                key={o.colour}
-                type="button"
-                onClick={() => onPick(o)}
-                data-testid="b2b-colour"
-              >
-                <i style={{ background: swatch(o.id) }} />
-                <span>{t(o.colour)}</span>
-                <small>
-                  {o.lines.length === furniture.length
-                    ? 'hammasiga mos'
-                    : `${furniture.length} tadan ${o.lines.length} tasiga mos`}
-                  {tops > 0 && `, ${tops} tasida stol usti o'zgarmaydi`}
-                </small>
-              </button>
-            );
-          })}
-        </div>
+        <ColourGrid
+          label="Rang"
+          words={COLOUR_WORDS}
+          autoFocus
+          testId="b2b-colour"
+          groups={[
+            { key: 'all', title: 'Hammasiga mos', colours: fits.map(colourOf) },
+            { key: 'some', title: 'Bir qismiga mos', colours: partly.map(colourOf) },
+          ]}
+          onPick={(id) => onPick(offers.find((o) => o.id === id)!)}
+        />
       )}
     </Dialog>
   );

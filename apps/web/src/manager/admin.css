@@ -904,6 +904,225 @@
   gap: 12px;
 }
 
+/* ---------- colours (ColourField.tsx, ADR-055) ---------- */
+
+.mgr-colour {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mgr-colour:hover {
+  border-color: var(--adm-accent);
+}
+.mgr-colour i {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius-sm);
+}
+.mgr-colour span {
+  flex: 1;
+  min-width: 0;
+}
+.mgr-colour strong {
+  display: block;
+  font-weight: 500;
+}
+.mgr-colour small {
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-colour em {
+  color: var(--adm-accent);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* beside the furniture, which shows each colour at once */
+.mgr-side {
+  display: block;
+  padding: 0;
+  background: none;
+}
+.mgr-side-card {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: 16px;
+  background: var(--adm-surface);
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.25);
+}
+.mgr-side[data-side='left'] .mgr-side-card {
+  inset: 0 auto 0 0;
+}
+.mgr-side-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.mgr-side-card .mgr-sub {
+  margin: 0;
+}
+.mgr-side-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text-2);
+  cursor: pointer;
+}
+.mgr-side-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface-2);
+}
+.mgr-side-tabs button {
+  flex: 1;
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--adm-radius-sm);
+  background: none;
+  color: var(--adm-text-2);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mgr-side-tabs button[aria-pressed='true'] {
+  background: var(--adm-surface);
+  color: var(--adm-text);
+}
+.mgr-side-card footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--adm-border);
+}
+.mgr-side-card .colours {
+  flex: 1;
+  min-height: 0;
+}
+.mgr-side button:focus-visible {
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
+
+.mgr-modal .colours,
+.mgr-modal .swatch-groups {
+  gap: 16px;
+}
+/* the search stays in sight above what scrolls; room for the ring round a chosen one */
+.mgr-side .swatch-groups {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 3px 16px;
+  overflow-y: auto;
+  touch-action: auto;
+}
+.mgr-modal .colours-find .icon {
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  color: var(--adm-text-2);
+}
+.mgr-modal .colours-find input:not([type='checkbox']):not([type='color']) {
+  min-height: 40px;
+  max-width: none;
+  padding-left: 36px;
+}
+.mgr-modal .colours-find input::placeholder {
+  color: var(--adm-text-2);
+}
+.mgr-modal .colours-none {
+  color: var(--adm-text-2);
+  font-size: 14px;
+}
+.mgr-modal .swatch-group-title {
+  margin: 0 0 8px;
+  color: var(--adm-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mgr-modal .swatch-group-title small {
+  margin-left: 8px;
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.mgr-modal .swatches {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+}
+.mgr-modal .swatch,
+.mgr-modal .swatch.selected {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--adm-radius);
+  background: none;
+  color: var(--adm-text);
+  cursor: pointer;
+}
+.mgr-modal .swatch-chip {
+  border-radius: var(--adm-radius);
+  box-shadow: inset 0 0 0 1px var(--adm-border-strong);
+}
+.mgr-modal .swatch:hover .swatch-chip {
+  box-shadow:
+    inset 0 0 0 1px var(--adm-surface),
+    0 0 0 1px var(--adm-accent);
+}
+.mgr-modal .swatch.selected .swatch-chip {
+  box-shadow:
+    inset 0 0 0 2px var(--adm-surface),
+    0 0 0 2px var(--adm-accent);
+}
+.mgr-modal .swatch-check {
+  width: 28px;
+  height: 28px;
+  background: var(--adm-accent);
+  color: var(--adm-on-accent);
+}
+.mgr-modal .swatch-check .icon {
+  width: 16px;
+  height: 16px;
+}
+.mgr-modal .swatch-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+  text-align: left;
+}
+.mgr-modal .swatch.selected .swatch-name {
+  color: var(--adm-accent);
+}
+.mgr-modal .swatch-name small {
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
 /* ---------- sign-in, password forms ---------- */
 
 .mgr-login {

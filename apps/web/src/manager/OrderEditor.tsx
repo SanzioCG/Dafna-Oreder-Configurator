@@ -1,9 +1,9 @@
-import { allMaterials, collectionDecors, currentTemplate, getMaterial } from '@dafna/engine';
+import { allMaterials, collectionDecors, currentTemplate } from '@dafna/engine';
 import { useEffect, useRef, useState } from 'react';
-import { translate } from '../i18n/I18n';
 import { MAX_QUANTITY } from '../lead/api';
 import { optionsOf } from '../state/models';
 import { Button } from '../ui/Button';
+import { ColourField, type ColourPart } from './ColourField';
 import {
   editOrder,
   orderError,
@@ -22,12 +22,6 @@ const ROWS: [key: string, label: string][] = [
   ['shelves', 'Polkalar soni'],
   ['drawers', 'Tortmalar soni'],
 ];
-
-/** a decor's catalog name, never translated (founder: material names stay as Dafna writes them) */
-const decorName = (id: string) => {
-  const m = getMaterial(allMaterials, id);
-  return m ? translate('uz', m.decorName) : id;
-};
 
 /**
  * ADR-026 update: the office changes the product as agreed with the customer on the phone - a
@@ -88,6 +82,30 @@ export function OrderEditor({
   const withCurrent = <T,>(list: T[], current: T) =>
     list.includes(current) ? list : [current, ...list];
 
+  const colours: ColourPart[] = [
+    'decor' in values && {
+      name: 'decor',
+      label: 'Rang',
+      options: withCurrent(
+        collectionDecors(template, allMaterials),
+        String(order.choice.values.decor),
+      ),
+      value: String(values.decor),
+      onChange: (id: string) => set('decor', id),
+    },
+    // ADR-042: the electric desk's steel frame
+    'frameColor' in values && {
+      name: 'frameColor',
+      label: 'Karkas rangi',
+      options: withCurrent(
+        (template.parameters.find((p) => p.key === 'frameColor')?.options ?? []).map(String),
+        String(order.choice.values.frameColor),
+      ),
+      value: String(values.frameColor),
+      onChange: (id: string) => set('frameColor', id),
+    },
+  ].filter((p) => p !== false);
+
   const save = async () => {
     setBusy(true);
     setError(null);
@@ -126,47 +144,7 @@ export function OrderEditor({
             </label>
           );
         })}
-        {'decor' in values && (
-          <label className="mgr-field">
-            <span>Rang</span>
-            <select
-              value={String(values.decor)}
-              onChange={(e) => set('decor', e.target.value)}
-              data-testid="order-edit-decor"
-            >
-              {withCurrent(
-                collectionDecors(template, allMaterials),
-                String(order.choice.values.decor),
-              ).map((id) => (
-                <option key={id} value={id}>
-                  {decorName(id)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {/* ADR-042: the electric desk's steel frame */}
-        {'frameColor' in values && (
-          <label className="mgr-field">
-            <span>Karkas rangi</span>
-            <select
-              value={String(values.frameColor)}
-              onChange={(e) => set('frameColor', e.target.value)}
-              data-testid="order-edit-frameColor"
-            >
-              {withCurrent(
-                (template.parameters.find((p) => p.key === 'frameColor')?.options ?? []).map(
-                  String,
-                ),
-                String(order.choice.values.frameColor),
-              ).map((id) => (
-                <option key={id} value={id}>
-                  {decorName(id)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <ColourField testId="order-edit" parts={colours} />
         <label className="mgr-field">
           <span>Soni</span>
           <select

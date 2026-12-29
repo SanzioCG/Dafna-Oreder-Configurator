@@ -85,7 +85,13 @@ function load(): Saved {
     const only = Array.isArray(lines) && lines.length > 0 && checked({ id: newId(), lines });
     if (only) return { requests: [only], open: only.id };
   } catch {
-    // nothing readable is kept: start empty
+    // cannot be read: start empty, but what was there is not written over for good
+    try {
+      const was = localStorage.getItem(STORE);
+      if (was) localStorage.setItem(`${STORE}-unread`, was);
+    } catch {
+      // no storage at all
+    }
   }
   return { requests: [], open: null };
 }
@@ -98,11 +104,15 @@ export function useRequests() {
     stageOf(state.requests.find((r) => r.id === state.open)),
   );
   const [undo, setUndo] = useState<{ text: string; was: Saved } | null>(null);
+  /** the browser refused to keep them: they live as long as the page */
+  const [unkept, setUnkept] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem(STORE, JSON.stringify(state));
+      setUnkept(false);
     } catch {
-      // private mode: the requests live as long as the page
+      // private mode or no room: the requests live as long as the page, and that is said
+      setUnkept(true);
     }
   }, [state]);
   useEffect(() => {
@@ -139,6 +149,7 @@ export function useRequests() {
   return {
     requests: state.requests,
     current,
+    unkept,
     lines,
     line: lines.find((l) => l.id === selected) ?? null,
     select(id: string | null) {

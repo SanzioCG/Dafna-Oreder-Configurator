@@ -228,6 +228,8 @@ export const ru: Messages = {
   'decor.oakCasellaNatural': 'Дуб Каселла натуральный',
   'decor.oakShermanCognac': 'Дуб Шерман коньяк',
   'decor.oakGladstoneTobacco': 'Дуб Гладстоун табак',
+  'color.find': 'Название, например: Дуб',
+  'color.none': 'Цвета с таким названием нет. Введите другое слово',
   'color.group.plain': 'Однотонные',
   'color.group.wood': 'Дерево',
   'color.doorOnly': 'только фасад',

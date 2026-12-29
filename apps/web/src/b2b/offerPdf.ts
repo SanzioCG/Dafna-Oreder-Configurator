@@ -18,7 +18,6 @@ const LOWEST = Writer.M + 24;
 /** the furniture is what is sold: its picture is large; what goes with it, small */
 const LARGE = { w: 170, h: 124 };
 const SMALL = { w: 76, h: 60 };
-const TEXT_X = Writer.M + LARGE.w + 14;
 
 export async function offerPdf(
   to: { name: string; who: string },
@@ -54,6 +53,8 @@ export async function offerPdf(
   };
   heads();
 
+  // no pictures at all: their column would be an empty hole
+  const textX = offer.rows.some((r) => pictureOf(r)) ? Writer.M + LARGE.w + 14 : Writer.M;
   const images = new Map<string, PDFImage>();
   for (const r of offer.rows) {
     const data = pictureOf(r);
@@ -64,9 +65,9 @@ export async function offerPdf(
     }
     const box = r.image || r.each !== null ? SMALL : LARGE;
     const lines = [
-      ...split(w, r.title, 11, true, COUNT - 30 - TEXT_X).map((text) => ({ text, bold: true })),
+      ...split(w, r.title, 11, true, COUNT - 30 - textX).map((text) => ({ text, bold: true })),
       ...r.about.flatMap((a) =>
-        split(w, a, 9, false, COUNT - 30 - TEXT_X).map((text) => ({ text, bold: false })),
+        split(w, a, 9, false, COUNT - 30 - textX).map((text) => ({ text, bold: false })),
       ),
     ];
     const texts = lines.reduce((s, l) => s + (l.bold ? 15 : 13), 0);
@@ -88,7 +89,7 @@ export async function offerPdf(
     let y = middle + texts / 2;
     for (const l of lines) {
       y -= l.bold ? 15 : 13;
-      w.text(l.text, TEXT_X, y + 4, l.bold ? { size: 11, bold: true } : { size: 9, color: MUTED });
+      w.text(l.text, textX, y + 4, l.bold ? { size: 11, bold: true } : { size: 9, color: MUTED });
     }
     const at = { size: 10, align: 'right' as const };
     const price = r.price ?? 0;

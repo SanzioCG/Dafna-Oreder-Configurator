@@ -5,6 +5,7 @@ import { money } from '../manager/model';
 import { usedBoards } from '../manager/sameBoard';
 import type { StaffUser } from '../auth/staffSession';
 import { useI18n } from '../i18n/I18n';
+import { decorName } from '../manager/ColourField';
 import { useTheme } from '../theme/ThemeProvider';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { liftRangeOf } from '../viewer/liftMotion';
@@ -21,7 +22,7 @@ import { OwnForm } from './OwnForm';
 import { RequestPage } from './RequestPage';
 import { Requests } from './Requests';
 import { RequestStrip } from './RequestStrip';
-import { preferBoards } from './colours';
+import { painted, paintedSays, preferBoards } from './colours';
 import { usePictures } from './pictures';
 import { useRequests } from './requests';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
@@ -114,6 +115,28 @@ export function Calculator({
     setWanted(null);
   };
 
+  /** a board's colour for the furniture that is not on screen */
+  const rest = lines.filter((l) => l.kind !== 'goods' && l.id !== line?.id);
+  const inColourOf = (id: string) => {
+    const colour = getMaterial(allMaterials, id)?.decorName;
+    if (!colour) return [];
+    return rest.flatMap((l) => {
+      const p = painted(l, colour);
+      // what has it already is not one more to do
+      return p && JSON.stringify(p.line) !== JSON.stringify(l) ? [p] : [];
+    });
+  };
+  const others = rest.length > 0 && {
+    count: (id: string) => inColourOf(id).length,
+    apply: (id: string) => {
+      const done = inColourOf(id);
+      request.updateAll(
+        done.map((p) => p.line),
+        paintedSays(done, decorName(id)),
+      );
+    },
+  };
+
   const save = async () => {
     if (!draft) return;
     if (draft.extra.some((e) => !e.name.trim())) return setNote('Har bir bandga nom yozing');
@@ -158,6 +181,12 @@ export function Calculator({
             <LogOut className="mgr-icon" aria-hidden />
           </button>
         </header>
+        {request.unkept && (
+          <p className="b2b-unkept" role="alert">
+            Brauzer so&apos;rovlarni saqlay olmayapti. Sahifani yopsangiz, ular yo&apos;qoladi:
+            taklifni PDF qilib oling va brauzer xotirasini bo&apos;shating.
+          </p>
+        )}
         {request.current && line && (
           <RequestStrip
             lines={lines}
@@ -182,16 +211,17 @@ export function Calculator({
             fetchImpl={fetchImpl}
           />
         ) : (
-          <div className="b2b-body">
+          <main className="b2b-body">
             <section className="b2b-form" aria-label="Mebel">
               {line.kind === 'own' ? (
                 <OwnForm
                   id={line.id}
                   piece={line.piece}
+                  others={others || undefined}
                   onChange={(piece) => request.update({ ...line, piece })}
                 />
               ) : line.kind === 'site' ? (
-                <FurnitureForm line={line} onChange={request.update} />
+                <FurnitureForm line={line} others={others || undefined} onChange={request.update} />
               ) : (
                 <GoodsForm key={line.id} line={line} onChange={request.update} />
               )}
@@ -278,7 +308,7 @@ export function Calculator({
                 onRemove={() => request.remove([line.id])}
               />
             )}
-          </div>
+          </main>
         )}
         {adding && (
           <AddDialog
