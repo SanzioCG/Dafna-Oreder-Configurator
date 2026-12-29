@@ -82,7 +82,7 @@ export interface LeadRecord {
   original: string;
   /**
    * ADR-050: what the customer asked for besides the order, in the office's words
-   * (REQUEST_LABELS); '' = an ordinary application
+   * (requestText: what, the step they stopped on, what is not chosen yet); '' = an ordinary application
    */
   request: string;
 }

@@ -78930,8 +78930,8 @@ var ru = {
   "lead.noPayment": "\u0421\u0435\u0439\u0447\u0430\u0441 \u043E\u043F\u043B\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0443\u0436\u043D\u043E.",
   "help.box.title": "\u041D\u0435 \u0443\u0432\u0435\u0440\u0435\u043D\u044B? \u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0432\u044B\u0431\u0440\u0430\u0442\u044C",
   "help.box.button": "\u041F\u043E\u043C\u043E\u0449\u044C",
-  "help.size_help.title": "\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0440\u0430\u0437\u043C\u0435\u0440\u0430\u043C\u0438",
-  "help.size_help.text": "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442 \u0438 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u0432\u0430\u043C\u0438 \u043F\u043E\u0434\u0431\u0435\u0440\u0451\u0442 \u0440\u0430\u0437\u043C\u0435\u0440 \u043F\u043E\u0434 \u0432\u0430\u0448\u0443 \u043A\u043E\u043C\u043D\u0430\u0442\u0443.",
+  "help.help.title": "\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C",
+  "help.help.text": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440. \u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0443\u0432\u0438\u0434\u0438\u0442, \u0447\u0442\u043E \u0432\u044B \u0443\u0436\u0435 \u0432\u044B\u0431\u0440\u0430\u043B\u0438, \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442 \u0438 \u043F\u043E\u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u0442\u044C.",
   "help.callback.title": "\u041C\u044B \u0432\u0430\u043C \u043F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u043C",
   "help.callback.text": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043E\u0442\u0432\u0435\u0442\u0438\u0442 \u043D\u0430 \u0432\u0430\u0448\u0438 \u0432\u043E\u043F\u0440\u043E\u0441\u044B.",
   "help.submit": "\u041F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043C\u043D\u0435",
@@ -79532,8 +79532,8 @@ var uz = {
   "lead.noPayment": "Hozir hech narsa to'lash kerak emas.",
   "help.box.title": "Ikkilanyapsizmi? Tanlashga yordam beramiz",
   "help.box.button": "Yordam olish",
-  "help.size_help.title": "O'lcham tanlashda yordam beramiz",
-  "help.size_help.text": "Menejer qo'ng'iroq qilib, xonangizga mos o'lchamni birga tanlaydi.",
+  "help.help.title": "Tanlashda yordam beramiz",
+  "help.help.text": "Raqamingizni qoldiring. Menejer shu yergacha nimani tanlaganingizni ko'rib, qo'ng'iroq qiladi va davomini birga tanlaydi.",
   "help.callback.title": "Sizga qo'ng'iroq qilamiz",
   "help.callback.text": "Raqamingizni qoldiring, menejer savollaringizga javob beradi.",
   "help.submit": "Menga qo'ng'iroq qiling",
@@ -81953,6 +81953,23 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// src/lead/api.ts
+var STEP_LABELS = {
+  size: "O'lcham",
+  interior: "Ichki",
+  color: "Rang",
+  hardware: "Mexanizm"
+};
+var NOT_CHOSEN_PREFIX = "Hali tanlamagan: ";
+function readRequest(cell) {
+  const parts = cell.split(" \xB7 ");
+  const notChosen = parts.find((p) => p.startsWith(NOT_CHOSEN_PREFIX));
+  return {
+    parts,
+    notChosen: notChosen ? notChosen.slice(NOT_CHOSEN_PREFIX.length).split(", ") : []
+  };
+}
+
 // server/staffAuth.ts
 import { createHash as createHash4, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;
@@ -83133,7 +83150,7 @@ function priceLine(lead) {
   const demo = isDemoPriceList(lead.priceList) ? " \xB7 sinov narxi" : "";
   return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
 }
-function productLines(lead) {
+function productLines(lead, notChosen = []) {
   const cm2 = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
   const sizeCm = cm2.length >= 2 && cm2.every((x) => Number.isFinite(x)) ? `${cm2.join(" \xD7 ")} sm` : "";
   const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
@@ -83143,9 +83160,10 @@ function productLines(lead) {
   ) : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
   return [
+    // ADR-050: a value the visitor never got to is the model's own, not a choice: left out
     `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
-    `\u{1F3A8} ${escapeHtml(colors)}`,
-    ...lead.sections ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
+    ...notChosen.includes(STEP_LABELS.color) ? [] : [`\u{1F3A8} ${escapeHtml(colors)}`],
+    ...lead.sections && !notChosen.includes(STEP_LABELS.interior) ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
     ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : []
   ];
 }
@@ -83154,15 +83172,20 @@ var orderLines = (lead) => [
   ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
 ];
 function telegramText(lead) {
+  const request = lead.request ? readRequest(lead.request) : null;
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const price = priceLine(lead);
   return [
     `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
-    ...lead.request ? [`\u{1F64B} <b>${escapeHtml(lead.request)}</b>`] : [],
+    // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
+    ...(request?.parts ?? []).map(
+      (p, i) => i === 0 ? `\u{1F64B} <b>${escapeHtml(p)}</b>` : `${i === 1 ? "\u{1F4CC}" : "\u23F3"} ${escapeHtml(p)}`
+    ),
     ...orderLines(lead),
     `\u{1F464} ${escapeHtml(name || "Ism yozilmagan")}`,
     `\u{1F4DE} ${escapeHtml(lead.phone)}`,
-    ...productLines(lead),
+    ...request ? ["<b>Shu paytgacha tanlagani:</b>"] : [],
+    ...productLines(lead, request?.notChosen),
     ...price ? [price] : [],
     `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`

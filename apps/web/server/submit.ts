@@ -7,8 +7,8 @@ import {
 import {
   MAX_ORDER_ITEMS,
   MAX_QUANTITY,
-  REQUEST_LABELS,
-  isRequestKind,
+  isHelpRequest,
+  requestText,
   type SubmitErrorCode,
   type SubmitRequest,
 } from '../src/lead/api';
@@ -165,7 +165,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   if (b.kioskId !== undefined && (typeof b.kioskId !== 'string' || !KIOSK_RE.test(b.kioskId))) {
     bad.push('kioskId');
   }
-  if (b.request !== undefined && !isRequestKind(b.request)) bad.push('request');
+  if (b.request !== undefined && !isHelpRequest(b.request)) bad.push('request');
   if (!isObject(b.contact)) bad.push('contact');
   const items = readItems(b, bad);
   if (bad.length > 0) return fail(400, 'invalid_request', { fields: bad });
@@ -280,7 +280,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
         priceList: priced?.priceList ?? '',
         edited: '',
         original: '',
-        request: b.request ? REQUEST_LABELS[b.request] : '',
+        request: b.request ? requestText(b.request) : '',
       };
       const stored = await deps.store.append(lead);
       ids[i] = id;

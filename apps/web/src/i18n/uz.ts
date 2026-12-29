@@ -106,8 +106,9 @@ export const uz = {
   'lead.noPayment': "Hozir hech narsa to'lash kerak emas.",
   'help.box.title': 'Ikkilanyapsizmi? Tanlashga yordam beramiz',
   'help.box.button': 'Yordam olish',
-  'help.size_help.title': "O'lcham tanlashda yordam beramiz",
-  'help.size_help.text': "Menejer qo'ng'iroq qilib, xonangizga mos o'lchamni birga tanlaydi.",
+  'help.help.title': 'Tanlashda yordam beramiz',
+  'help.help.text':
+    "Raqamingizni qoldiring. Menejer shu yergacha nimani tanlaganingizni ko'rib, qo'ng'iroq qiladi va davomini birga tanlaydi.",
   'help.callback.title': "Sizga qo'ng'iroq qilamiz",
   'help.callback.text': 'Raqamingizni qoldiring, menejer savollaringizga javob beradi.',
   'help.submit': "Menga qo'ng'iroq qiling",

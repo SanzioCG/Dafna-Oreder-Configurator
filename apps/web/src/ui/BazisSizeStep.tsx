@@ -5,8 +5,8 @@ import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { cmText, formatSize, unitSystemFor } from '../viewer/dimensions';
 import { liftRangeOf } from '../viewer/liftMotion';
-import { Button, IconButton } from './Button';
-import { ArrowRightIcon, MinusIcon, PlusIcon } from './icons';
+import { IconButton } from './Button';
+import { MinusIcon, PlusIcon } from './icons';
 import { NoteIcon } from './interiorIcons';
 import { blockingIssue } from './optionAvailability';
 import { customerReason } from './plainText';
@@ -72,16 +72,7 @@ export function sizeHints(
  * the size does to the construction is said under the row; the size and the price at the bottom.
  * Staff: a long row (the 8 heights) is a stepper with its construction range in mm.
  */
-export function BazisSizeStep({
-  mode,
-  config,
-  onHelp,
-}: {
-  mode: Mode;
-  config: Configurator;
-  /** ADR-050: "Yordam beramiz" (customers of the website) */
-  onHelp?: () => void;
-}) {
+export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurator }) {
   const { t } = useI18n();
   const staff = mode === 'staff';
   const units = unitSystemFor(mode);
@@ -115,8 +106,6 @@ export function BazisSizeStep({
             : t('step.size.hint.bazis')}
         </p>
       </div>
-      {/* above the sizes: under them it was off the screen; one size only - nothing to hesitate about */}
-      {onHelp && !fixed && <SizeHelp onHelp={onHelp} />}
       {ROWS.map(([key, labelKey, isSize]) => {
         const def = config.template.parameters.find((p) => p.key === key);
         // founder 2026-12-05: the counts of a 5.0.0 model are chosen on "Ichki"
@@ -165,27 +154,6 @@ export function BazisSizeStep({
       })}
       <SizePriceLine mode={mode} config={config} />
     </section>
-  );
-}
-
-/** ADR-050: almost half of the visitors left on this step - an offer of help in sight at once */
-function SizeHelp({ onHelp }: { onHelp: () => void }) {
-  const { t } = useI18n();
-  return (
-    <div className="size-help" data-testid="size-help">
-      <span className="size-help-icon" aria-hidden="true">
-        ?
-      </span>
-      <h3>{t('help.box.title')}</h3>
-      <Button
-        variant="secondary"
-        iconAfter={<ArrowRightIcon />}
-        onClick={onHelp}
-        data-testid="size-help-open"
-      >
-        {t('help.box.button')}
-      </Button>
-    </div>
   );
 }
 

@@ -357,15 +357,31 @@ describe('POST /api/submit', () => {
       delete b.kioskId;
       return b;
     };
-    expect((await send(site({ request: 'size_help' }))).status).toBe(200);
+    expect(
+      (
+        await send(
+          site({
+            product: 'modest-wardrobe',
+            params: defaultParams(currentTemplate('modest-wardrobe')!),
+            request: { kind: 'help', step: 'interior', notChosen: ['color'] },
+          }),
+        )
+      ).status,
+    ).toBe(200);
     expect(store.rows[0]).toMatchObject({
       firstName: '',
       status: 'Yangi',
       managerNote: '',
-      request: "O'lcham tanlashda yordam so'radi",
+      request: "Yordam so'radi · To'xtagan qadami: Ichki · Hali tanlamagan: Rang",
     });
     const text = telegramText(store.rows[0]!);
-    expect(text).toContain("🙋 <b>O'lcham tanlashda yordam so'radi</b>");
+    expect(text).toContain(
+      "🙋 <b>Yordam so'radi</b>\n📌 To'xtagan qadami: Ichki\n⏳ Hali tanlamagan: Rang\n",
+    );
+    expect(text).toContain('📐 50 × 40 × 183 sm');
+    expect(text).toContain('🗄 Ichki');
+    // never opened "Rang": its default is not told as a choice
+    expect(text).not.toContain('🎨');
     expect(text).toContain('👤 Ism yozilmagan');
     const other = await send(
       site({ idempotencyKey: '7f0c2a4e-1b2d-4c3e-9f8a-0123456789ac', request: 'x' as never }),

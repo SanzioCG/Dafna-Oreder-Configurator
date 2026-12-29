@@ -7,7 +7,7 @@ import { CompareSheet } from './cart/CompareSheet';
 import { MAX_ORDER_ITEMS, clampQuantity, newCartUid, orderItems, type CartItem } from './cart/cart';
 import { ContactScreen } from './contact/ContactScreen';
 import { HelpSheet } from './contact/HelpSheet';
-import type { RequestKind } from './lead/api';
+import type { HelpRequest, HelpStep, RequestKind } from './lead/api';
 import { SubmittedScreen } from './contact/SubmittedScreen';
 import { installKioskGuards, kioskId, requestConsultant } from './kiosk';
 import { summarizeParams } from './lead/summary';
@@ -201,6 +201,8 @@ function Configurator({
     if (!item) return;
     setCart((c) => c.filter((x) => x.uid !== uid));
     config.switchProduct(item.product, item.params);
+    // ADR-050: it was finished once: every value is the customer's
+    seenSteps.current = new Set(['size', 'interior', 'color']);
     setCartOpen(false);
     setCompareOpen(false);
     setStep('size');
@@ -378,10 +380,26 @@ function Configurator({
     setConsultantOpen(true);
   };
   // ADR-050: the website's "Yordam beramiz" / "Qayta qo'ng'iroq": the number and the product on screen
-  const [help, setHelp] = useState<RequestKind | null>(null);
+  const [help, setHelp] = useState<HelpRequest | null>(null);
+  /** the steps opened for this product: the others still hold the model's own values */
+  const seenSteps = useRef(new Set<string>());
+  useEffect(() => {
+    if (step === 'start') seenSteps.current = new Set();
+    // the review shows every value
+    else if (step === 'review') seenSteps.current = new Set(['size', 'interior', 'color']);
+    else seenSteps.current.add(step);
+  }, [step]);
   const askHelp = (kind: RequestKind) => {
     visit.help();
-    setHelp(kind);
+    const opened = seenSteps.current;
+    setHelp({
+      kind,
+      step: step as HelpStep,
+      // "Mexanizm" is only shown, there is nothing to choose on it
+      notChosen: stepsFor(config.template, config.view.result)
+        .map((s) => s.key)
+        .filter((k): k is HelpStep => (k === 'interior' || k === 'color') && !opened.has(k)),
+    });
   };
   const canAskHelp =
     !kiosk && mode === 'customer' && flow === 'configurator' && step !== 'start' && !compareOpen;
@@ -560,7 +578,7 @@ function Configurator({
           site={!kiosk}
           onStartProduct={setStartProduct}
           startProduct={kiosk ? undefined : startProduct}
-          onSizeHelp={canAskHelp ? () => askHelp('size_help') : undefined}
+          onHelp={canAskHelp ? () => askHelp('help') : undefined}
         />
         {cartOpen && flow === 'configurator' && (
           <CartSheet
@@ -647,7 +665,7 @@ function Configurator({
         )}
         {help && (
           <HelpSheet
-            kind={help}
+            request={help}
             source={{ product: config.product, params: config.params, captureRender }}
             productLine={`${modelName(config.template, lang)} · ${summarizeParams(config.params, lang, config.template).sizeCm}`}
             onClose={() => setHelp(null)}

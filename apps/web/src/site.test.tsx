@@ -376,19 +376,47 @@ describe('ADR-050 help where the visitors stop', () => {
     render(<App />);
     startWardrobe();
     fireEvent.click(document.querySelector('[data-param="width"] [data-value="700"]')!);
-    fireEvent.click(screen.getByTestId('size-help-open'));
+    fireEvent.click(screen.getByTestId('help-open'));
     expect(screen.getByTestId('help-product').textContent).toBe(
       'Garderob MODEST · 70 × 40 × 183 sm',
     );
     phone('901234567');
     fireEvent.click(screen.getByTestId('phone-form-consent'));
     await send();
-    expect(bodies[0]).toMatchObject({ request: 'size_help', params: { width: 700 } });
+    expect(bodies[0]).toMatchObject({
+      request: { kind: 'help', step: 'size', notChosen: ['interior', 'color'] },
+      params: { width: 700 },
+    });
     expect(screen.getByTestId('help-sent').textContent).toContain('DFN-261229-HELP');
     fireEvent.click(screen.getByTestId('help-continue'));
     expect(screen.queryByTestId('help-sheet')).toBeNull();
     expect(flow()).toBe('configurator');
     expect(screen.getByTestId('chosen-width').textContent).toBe('70 sm');
+  });
+
+  it('every step has it, in both languages; the request says where the visitor stopped', async () => {
+    const { ru } = await import('./i18n/ru');
+    const bodies = stubSubmit(200);
+    render(<App />);
+    startWardrobe();
+    const next = () => fireEvent.click(document.querySelector('.panel-footer .btn-primary')!);
+    for (let i = 0; i < 3; i++) {
+      expect(screen.getByTestId('help-row').textContent).toContain(uz['help.box.title']);
+      next();
+    }
+    // "Mexanizm"; back on "Rang"
+    expect(screen.getByTestId('help-row')).toBeTruthy();
+    fireEvent.click(document.querySelector('.panel-footer .btn-back')!);
+    fireEvent.click(document.querySelectorAll('.site-header .lang')[1]!);
+    expect(screen.getByTestId('help-row').textContent).toContain(ru['help.box.title']);
+    fireEvent.click(screen.getByTestId('help-open'));
+    phone('901234567');
+    fireEvent.click(screen.getByTestId('phone-form-consent'));
+    await send();
+    expect(bodies[0]).toMatchObject({
+      lang: 'ru',
+      request: { kind: 'help', step: 'color', notChosen: [] },
+    });
   });
 
   it('the header: a call back once a product is on screen; Escape closes the sheet', () => {
@@ -408,7 +436,7 @@ describe('ADR-050 help where the visitors stop', () => {
     window.localStorage.setItem(KIOSK_KEY, '1');
     render(<App />);
     startWardrobe();
-    expect(screen.queryByTestId('size-help')).toBeNull();
+    expect(screen.queryByTestId('help-row')).toBeNull();
   });
 });
 

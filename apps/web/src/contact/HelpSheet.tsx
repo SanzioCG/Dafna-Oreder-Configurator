@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
-import type { RequestKind } from '../lead/api';
+import type { HelpRequest } from '../lead/api';
 import type { OrderSource } from '../cart/orderBody';
 import { Button, IconButton } from '../ui/Button';
 import { CheckIcon, CloseIcon } from '../ui/icons';
 import { PhoneForm } from './PhoneForm';
 
 /**
- * ADR-050: "Yordam beramiz" (the size step) and "Qayta qo'ng'iroq" (the header) on the website: the
+ * ADR-050: "Yordam beramiz" (every step) and "Qayta qo'ng'iroq" (the header) on the website: the
  * visitor leaves the number, the manager gets the product as it is on screen. It closes back to
  * the same step with nothing lost, so the visitor can also go on alone.
  */
 export function HelpSheet({
-  kind,
+  request,
   source,
   productLine,
   onClose,
 }: {
-  kind: RequestKind;
+  request: HelpRequest;
   source: OrderSource;
   /** "Garderob MODEST · 70 × 40 × 183 sm" */
   productLine: string;
@@ -55,7 +55,7 @@ export function HelpSheet({
         data-testid="help-sheet"
       >
         <div className="help-head">
-          <h2 id="help-title">{t(sentId ? 'help.sent.title' : `help.${kind}.title`)}</h2>
+          <h2 id="help-title">{t(sentId ? 'help.sent.title' : `help.${request.kind}.title`)}</h2>
           <IconButton label={t('consultant.close')} icon={<CloseIcon />} onClick={onClose} />
         </div>
         {sentId ? (
@@ -73,13 +73,13 @@ export function HelpSheet({
           </div>
         ) : (
           <>
-            <p className="muted">{t(`help.${kind}.text`)}</p>
+            <p className="muted">{t(`help.${request.kind}.text`)}</p>
             <p className="help-product" data-testid="help-product">
               {productLine}
             </p>
             <PhoneForm
               source={source}
-              request={kind}
+              request={request}
               submitLabel={t('help.submit')}
               onSubmitted={(o) => setSentId(o.id)}
             />

@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/I18n';
 import {
   newIdempotencyKey,
   submitApplication,
-  type RequestKind,
+  type HelpRequest,
   type SubmitErrorCode,
   type SubmitOutcome,
   type SubmitRequest,
@@ -32,7 +32,7 @@ export function PhoneForm({
 }: {
   source: OrderSource;
   /** absent = an ordinary application */
-  request?: RequestKind;
+  request?: HelpRequest;
   submitLabel: string;
   onSubmitted: (outcome: Submitted) => void;
   /** the visitor went into the phone field (the funnel's "contact" screen) */

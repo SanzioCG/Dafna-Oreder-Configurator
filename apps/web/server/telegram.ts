@@ -1,3 +1,4 @@
+import { STEP_LABELS, readRequest } from '../src/lead/api';
 import { isDemoPriceList, type LeadRecord, type Notifier, type WorkshopSender } from './types';
 
 const escapeHtml = (s: string) =>
@@ -19,7 +20,7 @@ export function priceLine(lead: Pick<LeadRecord, 'price' | 'priceList' | 'quanti
 }
 
 /** what was ordered: size, colours, interior, doors (the sales message and the workshop's) */
-function productLines(lead: LeadRecord): string[] {
+function productLines(lead: LeadRecord, notChosen: string[] = []): string[] {
   // width × depth × height; the electric desk: its top's length × width (ADR-042)
   const cm = lead.sizeMm.split(' × ').map((x) => Math.round(Number(x) / 10));
   const sizeCm =
@@ -38,9 +39,12 @@ function productLines(lead: LeadRecord): string[] {
     `${main}: ${lead.corpus}` +
     (lead.door && lead.door !== '—' ? ` · ${second}: ${lead.door}` : '');
   return [
+    // ADR-050: a value the visitor never got to is the model's own, not a choice: left out
     `📐 ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
-    `🎨 ${escapeHtml(colors)}`,
-    ...(lead.sections ? [`🗄 ${escapeHtml(lead.sections)}`] : []),
+    ...(notChosen.includes(STEP_LABELS.color) ? [] : [`🎨 ${escapeHtml(colors)}`]),
+    ...(lead.sections && !notChosen.includes(STEP_LABELS.interior)
+      ? [`🗄 ${escapeHtml(lead.sections)}`]
+      : []),
     ...(lead.doors
       ? [`🚪 ${lead.templateId === 'pedestal' ? 'Asos' : 'Eshiklar'}: ${escapeHtml(lead.doors)}`]
       : []),
@@ -60,15 +64,20 @@ const orderLines = (lead: LeadRecord) => [
  * +998XXXXXXXXX so Telegram turns it into a tappable number. Customer input is escaped.
  */
 export function telegramText(lead: LeadRecord): string {
+  const request = lead.request ? readRequest(lead.request) : null;
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
   const price = priceLine(lead);
   return [
     `🆕 <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
-    ...(lead.request ? [`🙋 <b>${escapeHtml(lead.request)}</b>`] : []),
+    // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
+    ...(request?.parts ?? []).map((p, i) =>
+      i === 0 ? `🙋 <b>${escapeHtml(p)}</b>` : `${i === 1 ? '📌' : '⏳'} ${escapeHtml(p)}`,
+    ),
     ...orderLines(lead),
     `👤 ${escapeHtml(name || 'Ism yozilmagan')}`,
     `📞 ${escapeHtml(lead.phone)}`,
-    ...productLines(lead),
+    ...(request ? ['<b>Shu paytgacha tanlagani:</b>'] : []),
+    ...productLines(lead, request?.notChosen),
     ...(price ? [price] : []),
     `📍 Kiosk: ${escapeHtml(lead.kiosk || '—')} · Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`,

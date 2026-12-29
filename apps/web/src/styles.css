@@ -4940,8 +4940,9 @@ html[lang='ru'] .step-tab.done .step-label {
   }
 }
 
-/* ADR-050: "Ikkilanyapsizmi?" on the size step - one low row above the sizes */
-.size-help {
+/* ADR-050: "Ikkilanyapsizmi?" - one low row above the card of every step */
+.help-row {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -4950,7 +4951,7 @@ html[lang='ru'] .step-tab.done .step-label {
   background: var(--paper);
   color: var(--ink);
 }
-.size-help-icon {
+.help-row-icon {
   display: grid;
   place-items: center;
   flex: none;
@@ -4961,14 +4962,14 @@ html[lang='ru'] .step-tab.done .step-label {
   color: var(--on-ink);
   font-weight: var(--fw-bold);
 }
-.size-help h3 {
+.help-row h3 {
   flex: 1;
   min-width: 0;
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   line-height: var(--lh-snug);
 }
-.size-help .btn {
+.help-row .btn {
   flex: none;
   min-height: var(--tap);
   padding: 0 var(--space-4);
@@ -5049,7 +5050,7 @@ html[lang='ru'] .step-tab.done .step-label {
   content: '▴';
 }
 @media (max-width: 768px) {
-  .size-help-icon {
+  .help-row-icon {
     display: none;
   }
   /* the phone field on the first screen of the review */
