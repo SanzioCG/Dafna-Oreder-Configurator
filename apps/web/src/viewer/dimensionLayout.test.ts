@@ -26,13 +26,21 @@ function look(
   size: Size,
   azimuth: number,
   elevation: number,
-  opts: { obstacles?: V3[][]; sections?: [number, number][]; previous?: Map<DimAxis, string> } = {},
+  opts: {
+    obstacles?: V3[][];
+    sections?: [number, number][];
+    previous?: Map<DimAxis, string>;
+    view?: { width: number; height: number };
+    /** the camera's distance, in the largest size of the product */
+    away?: number;
+  } = {},
 ) {
+  const view = opts.view ?? VIEW;
   const { widthMm: W, heightMm: H, depthMm: D } = size;
-  const cam = new PerspectiveCamera(32, VIEW.width / VIEW.height, 10, 100000);
+  const cam = new PerspectiveCamera(32, view.width / view.height, 10, 100000);
   const a = (azimuth * Math.PI) / 180;
   const e = (elevation * Math.PI) / 180;
-  const dist = 2.8 * Math.max(W, H, D);
+  const dist = (opts.away ?? 2.8) * Math.max(W, H, D);
   cam.position.set(
     W / 2 + dist * Math.sin(a) * Math.cos(e),
     H / 2 + dist * Math.sin(e),
@@ -43,8 +51,8 @@ function look(
   const project = (p: V3) => {
     const v = new Vector3(...p).project(cam);
     return {
-      x: ((v.x + 1) / 2) * VIEW.width,
-      y: ((1 - v.y) / 2) * VIEW.height,
+      x: ((v.x + 1) / 2) * view.width,
+      y: ((1 - v.y) / 2) * view.height,
       front: v.z < 1,
     };
   };
@@ -55,7 +63,7 @@ function look(
     project,
     camera: [cam.position.x, cam.position.y, cam.position.z],
     obstacles: opts.obstacles ?? [],
-    viewport: VIEW,
+    viewport: view,
     bottomInset: 0,
     fontPx: FONT,
     previous: opts.previous ?? new Map(),
@@ -126,6 +134,29 @@ describe('dimension lines keep off the product (ADR-044)', () => {
         }
       }
     expect(placed).toBeGreaterThan(500);
+  });
+
+  it("a phone's low 3D zone: no label is cut off at its top, none over another", () => {
+    const narrow: Size = { widthMm: 500, heightMm: 1830, depthMm: 400 };
+    for (let azimuth = 10; azimuth <= 80; azimuth += 5) {
+      const { placements, dims } = look(narrow, azimuth, 12, {
+        view: { width: 390, height: 260 },
+        away: 2.35,
+      });
+      const boxes = dims.flatMap((d) => {
+        const c = placements.get(d.key)?.label;
+        return c ? [{ c, ...labelSize(d.label, 15) }] : [];
+      });
+      boxes.forEach((a, i) => {
+        expect(a.c.y - a.h / 2, `at ${azimuth}`).toBeGreaterThanOrEqual(0);
+        for (const b of boxes.slice(i + 1))
+          expect(
+            Math.abs(a.c.x - b.c.x) >= (a.w + b.w) / 2 ||
+              Math.abs(a.c.y - b.c.y) >= (a.h + b.h) / 2 - 2,
+            `over each other at ${azimuth}`,
+          ).toBe(true);
+      });
+    }
   });
 
   it('the usual view: all three sizes, the labels apart', () => {

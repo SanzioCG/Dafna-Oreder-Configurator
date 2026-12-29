@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { optionsOf } from '../state/models';
 import { liftRangeOf } from '../viewer/liftMotion';
-import { Decors } from './Decors';
+import { ColourField, type ColourPart } from '../manager/ColourField';
 import type { SiteLine } from './request';
 
 const SIZES = [
@@ -22,9 +22,12 @@ const SIZES = [
 /** A site model: its size (any within the construction's range), what is inside it, its decor. */
 export function FurnitureForm({
   line,
+  others,
   onChange,
 }: {
   line: SiteLine;
+  /** its colour for the rest of the request */
+  others: ColourPart['others'];
   onChange: (l: SiteLine) => void;
 }) {
   const { t } = useI18n();
@@ -108,21 +111,31 @@ export function FurnitureForm({
         </div>
       ))}
 
-      <Decors
-        label={frame ? 'Stol usti' : 'Material'}
-        options={decors}
-        value={String(params.decor)}
-        onChange={(id) => setParam('decor', id)}
+      <ColourField
+        testId="b2b"
+        side="left"
+        parts={[
+          {
+            name: 'decor',
+            label: frame ? 'Stol usti' : 'Material',
+            options: decors,
+            value: String(params.decor),
+            onChange: (id) => setParam('decor', id),
+            others,
+          },
+          ...(frame
+            ? [
+                {
+                  name: 'frame',
+                  label: 'Karkas rangi',
+                  options: (frame.options ?? []).map(String),
+                  value: String(params.frameColor ?? frame.default),
+                  onChange: (id: string) => setParam('frameColor', id),
+                },
+              ]
+            : []),
+        ]}
       />
-      {frame && (
-        <Decors
-          label="Karkas rangi"
-          name="frame"
-          options={(frame.options ?? []).map(String)}
-          value={String(params.frameColor ?? frame.default)}
-          onChange={(id) => setParam('frameColor', id)}
-        />
-      )}
     </>
   );
 }

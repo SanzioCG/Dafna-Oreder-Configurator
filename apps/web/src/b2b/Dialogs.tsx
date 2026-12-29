@@ -6,14 +6,15 @@ import { offeredModels } from '../manager/sameBoard';
 import { MODEL_PICTURES } from '../start/modelPictures';
 import { Button } from '../ui/Button';
 import { useCost, type CostAnswer } from './b2bApi';
+import { Asked } from './Asked';
 import { Dialog } from './Dialog';
 import { ErpSearch } from './ErpSearch';
-import { finds } from './find';
+import { finds } from '../ui/find';
 import { MAX_B2B_LINES } from './limits';
 import { PieceDrawing } from './PieceDrawing';
 import { Quantity } from './Quantity';
 import type { B2bLine, ErpFound } from './request';
-import { countOf } from './Requests';
+import { countOf } from './AllRequests';
 import type { RequestsState } from './requests';
 import {
   countIn,
@@ -139,7 +140,7 @@ export function AddDialog({
             {lines.length > 0 ? (
               <>
                 <strong data-testid="b2b-added">{countOf(lines)}</strong>
-                <small>{cost.report ? `${money(cost.report.total)} so'm` : ' '}</small>
+                <small>{cost.report ? `Tannarxi ${money(cost.report.total)} so'm` : ' '}</small>
               </>
             ) : (
               <small>Hali hech narsa qo&apos;shilmadi</small>
@@ -156,6 +157,7 @@ export function AddDialog({
         </>
       }
     >
+      {state.current && <Asked request={state.current} />}
       <div className="b2b-tabs" role="group" aria-label="Turi">
         {(to ? [GOODS, ERP] : TABS).map((f) => (
           <button key={f} type="button" aria-pressed={f === tab} onClick={() => setTab(f)}>
@@ -193,6 +195,7 @@ export function AddDialog({
                       <article key={l.id}>
                         <Picture line={l} />
                         <span>{lineTitle(l)}</span>
+                        <small>Tannarxi</small>
                         <strong>{c ? `${money(c.alone)} so'm` : '…'}</strong>
                         <PutIn thing={l} state={state} testId={`b2b-model-${id}`} />
                       </article>

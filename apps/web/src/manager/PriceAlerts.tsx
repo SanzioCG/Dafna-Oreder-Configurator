@@ -11,12 +11,13 @@ import {
 } from '@dafna/engine';
 import { translate } from '../i18n/translate';
 import { Button } from '../ui/Button';
-import { EDGE_BAND_KEY, HW_KIND, money } from './model';
+import { B2B_PART, EDGE_BAND_KEY, HW_KIND, money } from './model';
 import { offeredModels, usedBoards } from './sameBoard';
 
 /** a board's / hardware item's / the edge band's name as the office reads it */
 export function priceName(id: string): string {
   if (id === EDGE_BAND_KEY) return 'Kromka (1 metr)';
+  if (B2B_PART[id]) return B2B_PART[id];
   const hw = hardwareV1.items.find((i) => i.id === id);
   if (hw?.kind === 'lift_frame') return translate('uz', 'hw.lift.name');
   if (hw) {
@@ -61,15 +62,18 @@ export function demoHardware(list: PriceList): string[] {
 export function PriceAlerts({
   list,
   held,
+  heldOnly = false,
   onAccept,
 }: {
   list: PriceList;
   held: HeldPrice[];
+  /** the page shows the rest itself */
+  heldOnly?: boolean;
   /** undefined = this person may not accept (ADR-031 update: an assistant) */
   onAccept?: (h: HeldPrice[]) => void;
 }) {
-  const boards = unpricedBoards(list);
-  const hardware = demoHardware(list);
+  const boards = heldOnly ? [] : unpricedBoards(list);
+  const hardware = heldOnly ? [] : demoHardware(list);
   if (held.length + boards.length + hardware.length === 0) return null;
   return (
     <div className="mgr-card mgr-alerts" data-testid="mgr-price-alerts">

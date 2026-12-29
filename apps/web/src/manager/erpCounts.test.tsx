@@ -14,6 +14,7 @@ describe('D-50 items per 1C folder', () => {
     let answer: (v: Record<string, number>) => void = () => {};
     const api: ErpApi = {
       search: () => ok([]),
+      match: async () => ({ ok: true, value: {} }),
       prices: () => ok({}),
       pictures: () => ok({}),
       copyPicture: () => ok(''),

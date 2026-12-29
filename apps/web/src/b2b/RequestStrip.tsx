@@ -5,7 +5,7 @@ import { Button } from '../ui/Button';
 import type { CostAnswer } from './b2bApi';
 import { MAX_B2B_LINES } from './limits';
 import type { B2bLine } from './request';
-import { countOf } from './Requests';
+import { countOf } from './AllRequests';
 import { lineTitle } from './requestState';
 import { Thumb } from './Thumb';
 
@@ -16,6 +16,7 @@ export function RequestStrip({
   cost,
   onSelect,
   onAdd,
+  back = "Ro'yxat",
 }: {
   lines: B2bLine[];
   selected: string | null;
@@ -23,6 +24,8 @@ export function RequestStrip({
   /** null = the list */
   onSelect: (id: string | null) => void;
   onAdd: () => void;
+  /** where the way back leads */
+  back?: string;
 }) {
   const r = cost.report;
   const list = useRef<HTMLOListElement>(null);
@@ -38,7 +41,7 @@ export function RequestStrip({
         onClick={() => onSelect(null)}
         data-testid="b2b-back"
       >
-        Ro&apos;yxat
+        {back}
       </Button>
       <ol ref={list}>
         {lines.map((l, i) => {

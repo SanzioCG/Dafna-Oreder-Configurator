@@ -49,3 +49,11 @@ export function matchesSearch(words: string[], item: { name: string; article: st
     (item.article !== '' && foldText(item.article) === foldText(words.join(' ')))
   );
 }
+
+/** what is known of a part's 1C item: its article, or its name there; `words` = all in the name */
+export interface ErpWant {
+  id: string;
+  article?: string;
+  name?: string;
+  words?: string[];
+}

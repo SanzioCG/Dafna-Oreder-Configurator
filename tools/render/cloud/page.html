@@ -183,13 +183,115 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
       }
-      .color {
+      /* a colour: a button that says which one is on and opens all of them */
+      .paint {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        padding: 6px 12px 6px 6px;
+        text-align: left;
+      }
+      .paint span {
+        flex: 1;
+        min-width: 0;
+      }
+      .paint small,
+      .paint strong {
+        display: block;
+        font-weight: 400;
+      }
+      .paint small {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .paint em {
+        font-style: normal;
+        font-size: 14px;
+        color: var(--blue);
+      }
+      /* beside the 3D, which shows each colour as it is tried */
+      #coloursDialog {
+        margin: 0 auto 0 0;
+        padding: 0;
+        width: min(460px, 100vw);
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: 0 0 32px #0003;
+        overflow: hidden;
+      }
+      /* nothing over the 3D: the colour there must be the colour */
+      #coloursDialog::backdrop {
+        background: none;
+      }
+      #coloursDialog > div {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        height: 100%;
+        padding: 20px;
+      }
+      #coloursDialog h2 {
+        margin: 0;
+      }
+      #colourParts {
         display: flex;
         gap: 8px;
-        align-items: end;
+        flex-wrap: wrap;
       }
-      .color label {
+      #colourParts button[aria-pressed='true'] {
+        border-color: var(--blue);
+        color: var(--blue);
+        font-weight: 600;
+      }
+      #colourFind {
+        width: 100%;
+      }
+      #colourAll[hidden] + button {
+        grid-column: 1 / -1;
+      }
+      #tiles {
         flex: 1;
+        overflow: auto;
+        /* room for the outline of the chosen one */
+        margin: 0 -6px;
+        padding: 4px 6px;
+      }
+      #tiles h3 {
+        margin: 4px 0 10px;
+        font-size: 14px;
+      }
+      #tiles section {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 14px 10px;
+        margin-bottom: 20px;
+      }
+      #tiles button {
+        display: block;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.25;
+        align-self: start;
+      }
+      #tiles .swatch {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        margin-bottom: 6px;
+      }
+      #tiles [aria-checked='true'] .swatch {
+        outline: 3px solid var(--blue);
+        outline-offset: 1px;
+      }
+      #tiles [aria-checked='true'] {
+        font-weight: 600;
       }
       .swatch {
         flex: none;
@@ -198,6 +300,10 @@
         border-radius: 8px;
         border: 1px solid var(--line);
         background-size: cover;
+      }
+      /* no colour of its own chosen */
+      .swatch.none {
+        background: linear-gradient(135deg, #fff 48.5%, var(--line) 49.5% 50.5%, #fff 51.5%);
       }
       .stack {
         display: grid;
@@ -498,12 +604,8 @@
             <label
               >Eni, mm<input id="rWidth" type="number" min="1600" max="3600" step="10" value="2400"
             /></label>
-            <div class="color">
-              <i class="swatch"></i><label>Old tomoni<select id="rFront"></select></label>
-            </div>
-            <div class="color">
-              <i class="swatch"></i><label>Qolgan qismi<select id="rBody"></select></label>
-            </div>
+            <div class="color"><select id="rFront" aria-label="Old tomoni" hidden></select></div>
+            <div class="color"><select id="rBody" aria-label="Qolgan qismi" hidden></select></div>
           </section>
           <div class="stack">
             <button class="main" id="go">Rasm chiqarish</button>
@@ -541,6 +643,24 @@
         </main>
       </div>
     </div>
+
+    <dialog id="coloursDialog" aria-labelledby="coloursTitle">
+      <div>
+        <h2 id="coloursTitle"></h2>
+        <div id="colourParts" role="group" aria-label="Qaysi qismi"></div>
+        <input
+          id="colourFind"
+          type="search"
+          placeholder="Nomi yoki kodi, masalan: Дуб yoki dub"
+          aria-label="Rangni nomi yoki kodi bilan topish"
+        />
+        <div id="tiles" role="radiogroup" aria-labelledby="coloursTitle"></div>
+        <div class="two">
+          <button type="button" id="colourAll">Hamma mebelga</button
+          ><button type="button" class="main" id="colourDone">Tayyor</button>
+        </div>
+      </div>
+    </dialog>
 
     <dialog id="modelsDialog" aria-labelledby="modelsTitle">
       <form id="modelForm" class="stack">
@@ -728,37 +848,173 @@
           );
           for (const [label, photo] of [
             ['Katalog', true],
-            ['Katalog, teksturasiz (faqat rang)', false],
+            ['Faqat rang', false],
           ])
             group(
               label,
-              offer.decors.filter((d) => d.photo === photo).map((d) => [d.id, d.name]),
+              offer.decors.filter((d) => Boolean(d.photo) === photo).map((d) => [d.id, d.name]),
             );
           if ([...select.options].some((o) => o.value === was)) select.value = was;
         }
-        function paint(select) {
-          const swatch = select.closest('.color').querySelector('.swatch');
-          const photo = offer.textures.find((t) => t.name === select.value),
-            decor = offer.decors.find((d) => d.id === select.value);
-          swatch.style.backgroundImage = photo
-            ? `url("/api/textures/${encodeURIComponent(photo.file)}")`
-            : 'none';
-          swatch.style.backgroundColor = decor && !photo ? decor.color : '#fff';
+        /** the staff's own photo, the catalogue's, or the plain colour */
+        function looks(value) {
+          const own = offer.textures.find((t) => t.name === value);
+          if (own) return `url("/api/textures/${encodeURIComponent(own.file)}") center / cover`;
+          const decor = offer.decors.find((d) => d.id === value);
+          if (!decor) return '';
+          return decor.photo
+            ? `${decor.color} url("/api/decors/${decor.id}.jpg") center / cover`
+            : decor.color;
         }
-        function colour(label, key, first) {
-          const select = el('select');
-          select.dataset.key = key;
-          const row = el(
-            'div',
-            { className: 'color' },
-            el('i', { className: 'swatch' }),
-            el('label', {}, label, select),
+        const swatchOf = (value) => {
+          const look = looks(value);
+          const i = el('i', { className: look ? 'swatch' : 'swatch none' });
+          i.style.background = look;
+          return i;
+        };
+        const nameOf = (select) => select.selectedOptions[0]?.textContent ?? '';
+        /** what is chosen is kept in a hidden list; the button beside it shows it */
+        function paint(select) {
+          const button = select.parentElement.querySelector('button');
+          button.replaceChildren(
+            swatchOf(select.value || select.dataset.usual),
+            el(
+              'span',
+              {},
+              el('small', { textContent: select.ariaLabel }),
+              el('strong', { textContent: nameOf(select) }),
+            ),
+            el('em', { textContent: 'Almashtirish' }),
           );
+        }
+        function dress(select) {
+          const button = el('button', { type: 'button', className: 'paint' });
+          button.ariaHasPopup = 'dialog';
+          button.onclick = () => openColours(select);
+          select.before(button);
+          select.onchange = () => paint(select);
+        }
+        /** `usual`: the board it has while nothing is chosen, when that is known */
+        function colour(label, key, first, usual) {
+          const select = el('select', { hidden: true, ariaLabel: label });
+          select.dataset.key = key;
+          select.dataset.first = first;
+          select.dataset.usual = usual ?? '';
+          const row = el('div', { className: 'color' }, select);
+          dress(select);
           decorOptions(select, first);
           paint(select);
-          select.onchange = () => paint(select);
           return row;
         }
+
+        // ---- choosing a colour, the same way as on the site (ui/ColourGrid.tsx, ADR-055)
+        let painting, finds, stoodAt;
+        const put = (select, value) => {
+          select.value = value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        /** the same part of the other furniture, where this colour is not on yet */
+        const others = () =>
+          [...document.querySelectorAll('#items [data-key]')].filter(
+            (s) =>
+              s.dataset.key === painting.dataset.key &&
+              s !== painting &&
+              s.value !== painting.value,
+          );
+        const has = (select, value) => [...select.options].some((o) => o.value === value);
+        async function openColours(select) {
+          painting = select;
+          $('colourFind').value = '';
+          showColours();
+          // the furniture turns to the new colour beside the window: brought into sight for that time
+          stoodAt = scrollY;
+          if (!$('spin').hidden) $('spin').scrollIntoView({ block: 'start' });
+          $('coloursDialog').showModal();
+          $('colourFind').focus();
+          finds ??= (await import('/spin.js')).finds;
+          if ($('colourFind').value) showColours();
+        }
+        function showColours() {
+          $('coloursTitle').textContent = painting.ariaLabel;
+          const parts = [
+            ...painting.closest('.item, #reception').querySelectorAll('.color select'),
+          ];
+          $('colourParts').hidden = parts.length < 2;
+          $('colourParts').replaceChildren(
+            ...parts.map((s) => {
+              const b = el('button', { type: 'button', textContent: s.ariaLabel });
+              b.ariaPressed = String(s === painting);
+              b.onclick = () => {
+                painting = s;
+                showColours();
+              };
+              return b;
+            }),
+          );
+          const tile = (o) => {
+            const b = el(
+              'button',
+              { type: 'button', role: 'radio' },
+              swatchOf(o.value || painting.dataset.usual),
+              o.text,
+            );
+            b.ariaChecked = String(o.value === painting.value);
+            b.dataset.value = o.value;
+            b.onclick = () => {
+              put(painting, o.value);
+              for (const t of $('tiles').querySelectorAll('button'))
+                t.ariaChecked = String(t === b);
+              tellOthers();
+            };
+            return b;
+          };
+          const q = $('colourFind').value.trim();
+          const code = (o) => offer.decors.find((d) => d.id === o.value)?.code ?? '';
+          const found = (o) => !q || !finds || finds(q, `${o.text} ${code(o)}`);
+          const groups = [];
+          for (const g of painting.children) {
+            const all = (g.tagName === 'OPTGROUP' ? [...g.children] : [g]).filter(found);
+            if (!all.length) continue;
+            if (g.label && g.tagName === 'OPTGROUP')
+              groups.push(el('h3', { textContent: g.label }));
+            groups.push(el('section', {}, ...all.map(tile)));
+          }
+          if (!groups.length)
+            groups.push(
+              el('p', {
+                className: 'note',
+                role: 'status',
+                textContent: "Bunday nomli rang yo'q. Boshqa so'z yozing",
+              }),
+            );
+          $('tiles').replaceChildren(...groups);
+          tellOthers();
+        }
+        function tellOthers() {
+          const all = $('colourAll');
+          all.hidden = !painting.dataset.key || $('items').children.length < 2;
+          all.disabled = !others().some((s) => has(s, painting.value));
+        }
+        $('colourFind').oninput = showColours;
+        $('colourFind').onkeydown = (e) => {
+          if (e.key !== 'Enter') return;
+          const only = $('tiles').querySelectorAll('button');
+          if (only.length === 1) only[0].click();
+        };
+        $('colourAll').onclick = () => {
+          for (const s of others()) if (has(s, painting.value)) put(s, painting.value);
+          tellOthers();
+        };
+        $('colourDone').onclick = () => $('coloursDialog').close();
+        $('coloursDialog').onclick = (e) => {
+          if (e.target === $('coloursDialog')) $('coloursDialog').close();
+        };
+        $('coloursDialog').onclose = () => {
+          painting.parentElement?.querySelector('button').focus({ preventScroll: true });
+          scrollTo(0, stoodAt);
+        };
+        dress($('rFront'));
+        dress($('rBody'));
 
         // ---- the inside of B2B furniture, as the cost calculator (/b2b) has it
         function field(label, key, value, min, max) {
@@ -924,7 +1180,7 @@
                 return el('label', {}, `${SIZES[s.key]}, mm`, input);
               }),
             );
-            const body = colour('Rangi', 'material', "O'z rangi");
+            const body = colour('Rangi', 'material', "O'z rangi", model.decor);
             rest.replaceChildren(sizes, ...(model.b2b ? inside(model.b2b, from?.build) : []), body);
             const shape = model.b2b?.shape;
             const same = 'Yuqoridagi rangda';
@@ -1341,7 +1597,7 @@
             }),
           );
           for (const s of document.querySelectorAll('.color select')) {
-            decorOptions(s, s.dataset.key ? "O'z rangi" : '');
+            decorOptions(s, s.dataset.first);
             paint(s);
           }
         }
@@ -1484,7 +1740,6 @@
                 el('label', {}, radio, el('img', { src: `/scenes/${id}.jpg`, alt: '' }), name),
               );
             }
-            for (const id of ['rFront', 'rBody']) $(id).onchange = () => paint($(id));
             showPhotos();
             showModels();
             $('rBody').value = 'ldsp_kashemir_5981_16';

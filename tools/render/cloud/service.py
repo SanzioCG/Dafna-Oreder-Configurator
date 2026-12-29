@@ -10,12 +10,15 @@ import hashlib
 import hmac
 import io
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from pathlib import Path
 
@@ -29,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 RENDER = HERE.parent
 sys.path.insert(0, str(RENDER))
 
-from render import DOORS, JobError, pieces_of  # noqa: E402
+from render import DOORS, SITE_PUBLIC, JobError, pieces_of  # noqa: E402
 from studio.check import look_at  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
@@ -40,6 +43,12 @@ SIGNED_IN_FOR = 30 * 24 * 3600
 MOST_WAITING = 12  # orders not finished yet: a stuck finger must not spend the month's money
 GIVEN_UP_AFTER = 45 * 60
 ID = re.compile(r"^[0-9a-f]{32}$")
+# the B2B page draws its pictures here without this page's password: its server gives the staff
+# signed in there a ticket, and is asked whether a ticket is its own
+B2B_SITE = os.environ.get("DAFNA_B2B_SITE", "https://konfigurator.dafna.uz")
+TICKET = re.compile(r"^(\d{10})\.[\w-]{43}$")
+TICKET_LASTS = 2 * 3600  # the longest a ticket may say of itself
+B2B_MAY = re.compile(r"^/api/orders(/[0-9a-f]{32}(\.png)?)?$")
 TEXTURE_NAME = re.compile(r"^[\w][\w .()#-]{0,58}[\w)]$")
 
 
@@ -288,10 +297,23 @@ def save_texture(files, name, width, height, surface, data):
 # ---- the page
 
 
-def make_app(files, catalog, password, start, secure=True):
+def ask_b2b(ticket):
+    """Whether the B2B page's server gave this ticket; None = it did not answer."""
+    asked = urllib.request.Request(f"{B2B_SITE}/api/b2b?studio={ticket}", headers={"User-Agent": "dafna-render"})
+    try:
+        with urllib.request.urlopen(asked, timeout=15) as answer:
+            return answer.status == 200
+    except urllib.error.HTTPError as e:
+        return False if e.code == 403 else None
+    except OSError:
+        return None
+
+
+def make_app(files, catalog, password, start, secure=True, ask=ask_b2b):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     key = hashlib.scrypt(password.encode(), salt=b"dafna-render", n=2**14, r=8, p=1)
     failures = []  # when wrong passwords were tried
+    tickets, wrong_tickets = {}, []  # the B2B page's: until when each is good; when wrong ones came
 
     def signed(until):
         mark = hmac.new(key, str(until).encode(), hashlib.sha256).digest()
@@ -303,11 +325,49 @@ def make_app(files, catalog, password, start, secure=True):
             return False
         return hmac.compare_digest(signed(int(until)), request.cookies["dafna_render"])
 
+    async def has_ticket(request):
+        """The B2B page may order a picture and fetch it by its number, nothing else."""
+        given = request.headers.get("authorization", "").removeprefix("Bearer ")
+        found, now = TICKET.match(given), time.time()
+        if not found or not B2B_MAY.match(request.url.path):
+            return False
+        if request.method == "GET" and request.url.path == "/api/orders":
+            return False
+        until = int(found[1])
+        if not now < until < now + TICKET_LASTS:
+            return False
+        if given in tickets:
+            return True
+        wrong_tickets[:] = [t for t in wrong_tickets if t > now - 600]
+        if len(wrong_tickets) >= 60:
+            return False
+        good = await run_in_threadpool(ask, given)
+        if good is False:
+            wrong_tickets.append(now)
+        if good:
+            for old in [t for t, end in tickets.items() if end < now]:
+                del tickets[old]
+            tickets[given] = until
+        return bool(good)
+
+    def for_b2b(response):
+        response.headers["Access-Control-Allow-Origin"] = B2B_SITE
+        response.headers["Access-Control-Allow-Headers"] = "authorization, content-type"
+        response.headers["Access-Control-Max-Age"] = "600"
+        response.headers["Vary"] = "Origin"
+        return response
+
     @app.middleware("http")
     async def guard(request: Request, call_next):
-        if request.url.path not in ("/", "/login") and not is_signed_in(request):
-            return JSONResponse({"detail": "Qayta kiring"}, 401)
+        b2b = request.headers.get("origin") == B2B_SITE
+        if b2b and request.method == "OPTIONS":
+            return for_b2b(Response(status_code=204))
+        if request.url.path not in ("/", "/login") and not is_signed_in(request) and not await has_ticket(request):
+            refused = JSONResponse({"detail": "Qayta kiring"}, 401)
+            return for_b2b(refused) if b2b else refused
         response = await call_next(request)
+        if b2b:
+            for_b2b(response)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -422,18 +482,40 @@ def make_app(files, catalog, password, start, secure=True):
                 raise HTTPException(404, "Rasm topilmadi") from None
         return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
 
+    @app.get("/api/orders/{id}")
+    def one_order(id: str):
+        if not ID.match(id):
+            raise HTTPException(404, "Rasm topilmadi")
+        with files.lock:
+            files.sync()
+            found = next((o for o in orders() if o["id"] == id), None)
+        if not found:
+            raise HTTPException(404, "Rasm topilmadi")
+        return found
+
+    def small_photo(file, headers=None):
+        with Image.open(file) as photo:
+            small = photo.convert("RGB")
+        small.thumbnail((240, 240))
+        out = io.BytesIO()
+        small.save(out, "JPEG", quality=85)
+        return Response(out.getvalue(), media_type="image/jpeg", headers=headers)
+
     @app.get("/api/textures/{file}")
     def thumbnail(file: str):
         with files.lock:
             files.sync()
             if file not in {p.name for p in files.textures.iterdir()}:
                 raise HTTPException(404, "Tekstura topilmadi")
-            with Image.open(files.textures / file) as photo:
-                small = photo.convert("RGB")
-        small.thumbnail((240, 240))
-        out = io.BytesIO()
-        small.save(out, "JPEG", quality=85)
-        return Response(out.getvalue(), media_type="image/jpeg")
+            return small_photo(files.textures / file)
+
+    @app.get("/api/decors/{id}.jpg")
+    def decor_photo(id: str):
+        """The site's own photo of a catalogue board, for the colour picker."""
+        photo = next((d["photo"] for d in catalog["decors"] if d["id"] == id), None)
+        if not photo:
+            raise HTTPException(404, "Tekstura topilmadi")
+        return small_photo(SITE_PUBLIC / photo.lstrip("/"), {"Cache-Control": "private, max-age=86400"})
 
     async def upload(request, most):
         data = bytearray()

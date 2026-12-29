@@ -104,3 +104,28 @@ order in that CRM themselves. Keep it simple.
   change asked, agreed). The cost and the markup are never on it. A picture replaced later does change on an old one.
 - Not done: requests on the server (another computer does not see them), rooms, pictures coming from the studio
   by themselves.
+
+## Update 2026-12-29 (2): one person makes the whole offer
+
+Founder: "one person works on an offer, that is why I said UX"; the customer's feedback on a finished offer must be
+taken in and the offer renewed, changing the furniture as in the configurator.
+
+- **Pictures are drawn from this page.** `Rasmini chiqarish` orders them from the studio and each comes back to its
+  furniture by itself, also after the page was closed. No second page, password or file carried by hand; bringing a
+  file and the studio's own page (other scenes, other angles) stay.
+  - The browser talks to the studio directly (a drawing takes longer than a Vercel function may). `/api/b2b`
+    `{action: 'studio'}` gives admin and manager a **ticket**: an end time (1 hour) signed with the session secret.
+    The studio asks `GET /api/b2b?studio=<ticket>` whether it is ours, so no secret is shared or added. A ticket may
+    order a picture and fetch it by its number, nothing else; only this site's origin gets CORS headers.
+  - The studio has to be deployed before or together with the site, else a picture ends in "javob bermadi".
+- **The PDF is a file, in one click** (`offerPdf.ts`, `pdf-lib` in the browser, loaded when asked for). The customer's
+  name still never leaves the browser. The browser's print window is no longer used. The shop's pictures carry no
+  CORS header, so they come through `GET /api/b2b?picture=<file>`, which reads the shop's own picture address only.
+- **Feedback and the next variant.** "O'zgartirish so'radi" asks what the customer said. That and their need stay in
+  sight over the furniture, the pictures, the add window and an open piece. Every line of the paper leads to its own
+  size, colour and fittings with the 3D, the cost and the customer's price beside them.
+- **A variant given out keeps its pictures too** (corrects the last line of the update above): they are copied when it is given.
+  A picture of furniture changed since is said to be old before the next PDF.
+- Later, not now (founder): an agreed offer put into the CRM by itself. Customer, contact, phone, need, rows and prices are kept in
+  fields of their own for that. The INN is not asked for here.
+- Not done: requests on the server, rooms.

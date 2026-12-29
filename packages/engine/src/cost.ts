@@ -82,7 +82,11 @@ function fromErp(id: string, list: PriceList): boolean {
  * even when a figure stands in the list. Hardware and the edge band are trial while they stand at
  * the demo list's figure.
  */
-function sourceOf(line: Pick<BomLine, 'kind' | 'ref'>, price: number, list: PriceList): CostSource {
+export function priceSourceOf(
+  line: Pick<BomLine, 'kind' | 'ref'>,
+  price: number,
+  list: PriceList,
+): CostSource {
   if (price <= 0) return 'none';
   // a 1C item picked by the B2B staff (b2bCost.ts), priced by 1C just now
   if (line.ref.startsWith('x1c_')) return 'erp';
@@ -154,7 +158,7 @@ export function costOf(
       ...(l.sheets !== undefined ? { sheets: l.sheets } : {}),
       unitPrice: l.unitPrice,
       cost: l.cost,
-      source: sourceOf(l, l.unitPrice, list),
+      source: priceSourceOf(l, l.unitPrice, list),
       on: !off.has(item),
     };
   });

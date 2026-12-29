@@ -81,6 +81,15 @@ export function painted(l: B2bLine, colour: string): Painted | null {
   return any ? { line: { ...l, piece }, topKept } : null;
 }
 
+/** what is said after several pieces took a colour */
+export const paintedSays = (done: Painted[], name: string) => {
+  const tops = done.filter((p) => p.topKept).length;
+  return (
+    `${done.length} ta mebel rangi: ${name}` +
+    (tops > 0 ? `. ${tops} tasida stol usti o'z rangida qoldi` : '')
+  );
+};
+
 export interface ColourOffer {
   colour: string;
   /** a board of it, for the picture */

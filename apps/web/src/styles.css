@@ -992,44 +992,89 @@ p {
   color: var(--ink);
 }
 
-/* ---------- material swatches ---------- */
+/* ---------- colours (ui/ColourGrid.tsx, ADR-055) ---------- */
 
-.swatch-picker {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* catalog 1.0.0: plain colours, then wood decors */
+.swatch-picker,
+.colours,
 .swatch-groups {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
+.colours-find {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.colours-find .icon {
+  position: absolute;
+  left: var(--space-4);
+  width: 1.25rem;
+  height: 1.25rem;
+  pointer-events: none;
+}
+.colours-find input {
+  width: 100%;
+  min-height: max(2.75rem, 40px);
+  padding: 0 var(--space-4) 0 3rem;
+  border: var(--line-in-card);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  /* a phone zooms the page in on a field with smaller letters */
+  font-size: max(var(--fs-md), 16px);
+  touch-action: manipulation;
+  user-select: text;
+}
+.colours-find input::placeholder {
+  color: #646a73;
+  opacity: 1;
+}
+.colours-find input:focus-visible {
+  outline: var(--focus-line);
+  outline-offset: 2px;
+}
+.colours-none {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-md);
+}
+
+/* catalog 1.0.0: plain colours, then wood decors */
 .swatch-group-title {
   margin-bottom: var(--space-2);
   font-size: var(--fs-sm);
   font-weight: var(--fw-bold);
   color: var(--ink);
 }
+.swatch-group-title small {
+  margin-left: var(--space-2);
+  font-size: inherit;
+  font-weight: var(--fw-regular);
+}
 
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: var(--space-3);
 }
 
 .swatch {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-2) var(--space-3);
   border: var(--line-in-card);
   border-radius: var(--radius-card);
   background: var(--paper);
   color: var(--ink);
+}
+.swatch:focus-visible {
+  outline: var(--focus-line);
+  outline-offset: 2px;
 }
 
 .swatch.selected {
@@ -1041,14 +1086,11 @@ p {
   position: relative;
   display: grid;
   place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-  border: var(--line-in-card);
-}
-
-.swatch.selected .swatch-chip {
-  border: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-card) - var(--space-2));
+  /* a white board on the white card */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
 }
 
 .swatch-check {
@@ -1071,11 +1113,18 @@ p {
   font-weight: var(--fw-bold);
   text-align: center;
   line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
 }
 
 .swatch-name small {
   display: block;
   font-weight: var(--fw-regular);
+}
+
+@media (max-width: 768px) {
+  .swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ---------- interior options ---------- */
@@ -3318,8 +3367,8 @@ button.model-card {
 .site-theme button {
   display: grid;
   place-items: center;
-  width: 2.125rem;
-  height: 1.9rem;
+  width: max(2.125rem, 34px);
+  height: max(1.9rem, 30px);
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
@@ -3340,15 +3389,15 @@ button.model-card {
   height: 1.05rem;
 }
 .site-contact-btn {
-  min-height: 2.5rem;
+  min-height: max(2.5rem, 38px);
   padding: 0 var(--space-3) 0 0.2rem;
-  font-size: 0.73rem;
+  font-size: max(0.73rem, 13px);
 }
 .site-contact-badge {
   display: grid;
   place-items: center;
-  width: 2.08rem;
-  height: 2.08rem;
+  width: max(2.08rem, 30px);
+  height: max(2.08rem, 30px);
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--on-ink);
@@ -3358,10 +3407,10 @@ button.model-card {
   height: 1.04rem;
 }
 .site-header .lang {
-  min-width: 2.34rem;
-  min-height: 1.9rem;
+  min-width: max(2.34rem, 36px);
+  min-height: max(1.9rem, 30px);
   padding: 0 var(--space-2);
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 13px);
 }
 .site-header .lang-switch {
   padding: 0.16rem;
@@ -4427,6 +4476,8 @@ html[lang='ru'] .step-tab.done .step-label {
     display: block;
     left: var(--space-3);
     top: var(--space-2);
+    /* two short lines: the dimensions stand beside it */
+    max-width: 6.5rem;
     font-size: var(--fs-2xs);
   }
   .app.site .viewer-hint-full {

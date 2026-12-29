@@ -55,6 +55,12 @@ export const saveCostSettings = (
 export const searchErp = (q: string, what: ErpWhat, fetchImpl: typeof fetch = fetch) =>
   call<{ items: ErpFound[] }>('POST', { action: 'search', q, what }, fetchImpl);
 
+/** what the picture studio lets this page in with; null = we have none to give */
+export async function studioTicket(fetchImpl: typeof fetch = fetch): Promise<string | null> {
+  const r = await call<{ ticket: string }>('POST', { action: 'studio' }, fetchImpl);
+  return r.ok ? r.value.ticket : null;
+}
+
 const DEBOUNCE_MS = 250;
 
 export interface CostAnswer {

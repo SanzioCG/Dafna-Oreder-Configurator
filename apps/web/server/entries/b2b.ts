@@ -11,7 +11,7 @@ import {
   siteList,
   type B2bDeps,
 } from '../b2bCost';
-import { authOfEnv, catalogFromEnv, customerPricesFromEnv } from '../config';
+import { authOfEnv, catalogFromEnv, customerPricesFromEnv, sessionSecretFromEnv } from '../config';
 import { erpFromEnv } from '../erp1c';
 import { RateLimiter } from '../rateLimit';
 import { siteGoodsSource } from '../siteGoods';
@@ -37,6 +37,7 @@ function handle(request: Request): Promise<Response> {
   deps ??= {
     erp: erp && b2bErp(erp),
     siteGoods,
+    secret: sessionSecretFromEnv(process.env),
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,

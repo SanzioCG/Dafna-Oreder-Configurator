@@ -18,6 +18,8 @@ export interface OfferRow {
   image: string;
   /** goes with the furniture above it, so many with one piece */
   each: number | null;
+  /** given out: the picture it had then (pictures.ts), null = none. A later picture is not its */
+  photo?: string | null;
 }
 export type OfferState = 'sent' | 'change' | 'agreed';
 /** a variant as the customer got it: later changes of the request do not touch it */
@@ -27,6 +29,8 @@ export interface Offer {
   state: OfferState;
   rows: OfferRow[];
   total: number;
+  /** what the customer wants changed, in their words */
+  feedback?: string;
 }
 
 export const STATES: Record<OfferState, string> = {
@@ -63,6 +67,7 @@ export function offersOf(raw: unknown): Offer[] {
       typeof o?.no === 'number' &&
       typeof o.at === 'string' &&
       typeof o.total === 'number' &&
+      (o.feedback === undefined || typeof o.feedback === 'string') &&
       typeof o.state === 'string' &&
       o.state in STATES &&
       Array.isArray(o.rows) &&
@@ -70,7 +75,15 @@ export function offersOf(raw: unknown): Offer[] {
   );
 }
 
-export const sameRows = (a: OfferRow[], b: OfferRow[]) => JSON.stringify(a) === JSON.stringify(b);
+/** the same things at the same prices; the pictures are compared apart (`photoOf`) */
+export const sameRows = (a: OfferRow[], b: OfferRow[]) => {
+  const bare = (rows: OfferRow[]) => JSON.stringify(rows.map((r) => ({ ...r, photo: undefined })));
+  return bare(a) === bare(b);
+};
+
+/** the staff's or the studio's picture of a row; one given out keeps its own */
+export const photoOf = (r: OfferRow, pictures: { byId: (id: string) => string | null }) =>
+  r.photo === null ? null : pictures.byId(r.photo ?? r.id);
 
 /** the agreed things in words, to be at hand while the order is written in the CRM */
 export const goodsText = (o: Offer): string =>

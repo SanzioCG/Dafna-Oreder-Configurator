@@ -5,10 +5,12 @@ import { money } from '../manager/model';
 import { usedBoards } from '../manager/sameBoard';
 import type { StaffUser } from '../auth/staffSession';
 import { useI18n } from '../i18n/I18n';
+import { decorName } from '../manager/ColourField';
 import { useTheme } from '../theme/ThemeProvider';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
+import { Asked } from './Asked';
 import { CostItems } from './CostItems';
 import { CostPanel, NumberField, type Wanted } from './CostPanel';
 import { Dialog } from './Dialog';
@@ -18,15 +20,15 @@ import { Fittings } from './Fittings';
 import { FurnitureForm } from './FurnitureForm';
 import { OwnForm } from './OwnForm';
 import { RequestPage } from './RequestPage';
-import { Requests } from './Requests';
+import { Requests } from './AllRequests';
 import { RequestStrip } from './RequestStrip';
-import { preferBoards } from './colours';
+import { painted, paintedSays, preferBoards } from './colours';
 import { usePictures } from './pictures';
 import { useRequests } from './requests';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
 import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
 import { pickOf, useLineView } from './requestState';
-import { studioLink } from './studioLink';
+import { useStudio } from './studio';
 import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
@@ -54,11 +56,13 @@ export function Calculator({
   const pictures = usePictures(
     () =>
       new Set(
-        request.requests.flatMap((r) =>
-          [...r.lines, ...r.offers.flatMap((o) => o.rows)].map((x) => x.id),
-        ),
+        request.requests.flatMap((r) => [
+          ...r.lines.map((l) => l.id),
+          ...r.offers.flatMap((o) => o.rows).flatMap((x) => [x.id, x.photo ?? x.id]),
+        ]),
       ),
   );
+  const studio = useStudio(pictures, fetchImpl);
   // the office may have changed the collections' boards since the last visit
   useEffect(() => preferBoards(usedBoards()), []);
   // on a phone the whole page scrolls: another view starts at its top
@@ -99,8 +103,6 @@ export function Calculator({
   }, [whole]);
   const template = line?.kind === 'site' ? currentTemplate(line.templateId) : undefined;
 
-  const picture = line && studioLink(line);
-
   /** the 1C item found goes where it was looked for */
   const take = (f: ErpFound) => {
     if (!line || line.kind === 'goods' || !wanted) return;
@@ -111,6 +113,28 @@ export function Calculator({
         : { ...line, swap: { ...line.swap, [wanted.own]: pick } },
     );
     setWanted(null);
+  };
+
+  /** a board's colour for the furniture that is not on screen */
+  const rest = lines.filter((l) => l.kind !== 'goods' && l.id !== line?.id);
+  const inColourOf = (id: string) => {
+    const colour = getMaterial(allMaterials, id)?.decorName;
+    if (!colour) return [];
+    return rest.flatMap((l) => {
+      const p = painted(l, colour);
+      // what has it already is not one more to do
+      return p && JSON.stringify(p.line) !== JSON.stringify(l) ? [p] : [];
+    });
+  };
+  const others = rest.length > 0 && {
+    count: (id: string) => inColourOf(id).length,
+    apply: (id: string) => {
+      const done = inColourOf(id);
+      request.updateAll(
+        done.map((p) => p.line),
+        paintedSays(done, decorName(id)),
+      );
+    },
   };
 
   const save = async () => {
@@ -142,7 +166,7 @@ export function Calculator({
           <img src={logoUrl} alt="Dafna" draggable={false} />
           <span className="b2b-title">B2B</span>
           <h1>So&apos;rov va takliflar</h1>
-          <a className="b2b-head-link" href="/manager" target="_blank" rel="noreferrer">
+          <a className="b2b-head-link" href="/manager#narxlar" target="_blank" rel="noreferrer">
             <ExternalLink className="mgr-icon" aria-hidden />
             Narxlarni tahrirlash
           </a>
@@ -157,15 +181,23 @@ export function Calculator({
             <LogOut className="mgr-icon" aria-hidden />
           </button>
         </header>
+        {request.unkept && (
+          <p className="b2b-unkept" role="alert">
+            Brauzer so&apos;rovlarni saqlay olmayapti. Sahifani yopsangiz, ular yo&apos;qoladi:
+            taklifni PDF qilib oling va brauzer xotirasini bo&apos;shating.
+          </p>
+        )}
         {request.current && line && (
           <RequestStrip
             lines={lines}
             selected={line.id}
             cost={cost}
             onSelect={request.select}
+            back={request.stage === 'offer' ? 'Taklifga qaytish' : undefined}
             onAdd={() => setAdding({ to: null })}
           />
         )}
+        {request.current && line && <Asked request={request.current} />}
         {request.current === null ? (
           <Requests state={request} onNew={request.create} />
         ) : line === null ? (
@@ -174,19 +206,22 @@ export function Calculator({
             state={request}
             cost={cost}
             pictures={pictures}
+            studio={studio}
             onAdd={(to) => setAdding({ to })}
+            fetchImpl={fetchImpl}
           />
         ) : (
-          <div className="b2b-body">
+          <main className="b2b-body">
             <section className="b2b-form" aria-label="Mebel">
               {line.kind === 'own' ? (
                 <OwnForm
                   id={line.id}
                   piece={line.piece}
+                  others={others || undefined}
                   onChange={(piece) => request.update({ ...line, piece })}
                 />
               ) : line.kind === 'site' ? (
-                <FurnitureForm line={line} onChange={request.update} />
+                <FurnitureForm line={line} others={others || undefined} onChange={request.update} />
               ) : (
                 <GoodsForm key={line.id} line={line} onChange={request.update} />
               )}
@@ -224,17 +259,20 @@ export function Calculator({
                     : "Bu o'lchamda mebel yig'ilmaydi"}
                 </p>
               )}
-              {view && picture && (
-                <a
+              {view && line.kind !== 'goods' && (
+                <button
+                  type="button"
                   className="b2b-picture"
-                  href={picture}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() => {
+                    // one that is ready or on its way is not drawn twice
+                    if (pictures.of(line)?.old !== false && !studio.of(line)) studio.add([line]);
+                    request.go('pictures');
+                  }}
                   data-testid="b2b-picture"
                 >
                   <Camera className="mgr-icon" aria-hidden />
-                  Rasmini chiqarish
-                </a>
+                  {pictures.of(line)?.old === false ? "Rasmini ko'rish" : 'Rasmini chiqarish'}
+                </button>
               )}
               {boardSwapped(line) && (
                 <p className="b2b-stage-note">
@@ -270,7 +308,7 @@ export function Calculator({
                 onRemove={() => request.remove([line.id])}
               />
             )}
-          </div>
+          </main>
         )}
         {adding && (
           <AddDialog

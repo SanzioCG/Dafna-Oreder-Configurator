@@ -9,6 +9,7 @@ afterEach(cleanup);
 const ok = <T,>(value: T) => Promise.resolve({ ok: true as const, value });
 const api = (copy: ErpApi['copyPicture']): ErpApi => ({
   search: () => ok([]),
+  match: async () => ({ ok: true, value: {} }),
   prices: () => ok({}),
   pictures: () => ok({}),
   copyPicture: copy,

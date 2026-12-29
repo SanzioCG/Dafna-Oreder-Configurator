@@ -119,6 +119,14 @@ export function CostPanel({
             </strong>
           </div>
         )}
+        {r && r.sell !== null && (
+          <div>
+            <span>Mijozga, 1 dona</span>
+            <strong className="b2b-order" data-testid="b2b-line-sell">
+              {money(r.sell)} so&apos;m
+            </strong>
+          </div>
+        )}
         {r && r.cost.alone > r.cost.total && (
           <p className="mgr-sub">
             Yakka o&apos;zi qilinsa {money(r.cost.alone)} so&apos;m. Butun so&apos;rov birga

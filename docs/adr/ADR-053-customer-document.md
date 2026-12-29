@@ -1,6 +1,6 @@
 # ADR-053: The customer gets a document of their own
 
-- Status: proposed (waits for the founder's yes on the sample)
+- Status: accepted (2026-12-29: the founder approved publishing it)
 - Date: 2026-12-29
 - Changes: D-12 / D-57 (what the customer's QR code and link open), builds on ADR-051
 

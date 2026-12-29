@@ -1,12 +1,14 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, Check } from 'lucide-react';
 import { Button } from '../ui/Button';
 import type { CostAnswer } from './b2bApi';
+import { Asked } from './Asked';
 import { CustomerStage } from './CustomerStage';
 import { Foot } from './Foot';
 import { OfferStage } from './OfferStage';
 import type { Pictures } from './pictures';
 import { PicturesStage } from './PicturesStage';
 import type { B2bLine } from './request';
+import type { StudioState } from './studio';
 import { RequestList } from './RequestList';
 import { NO_NAME, STAGES, type CustomerRequest, type RequestsState, type Stage } from './requests';
 
@@ -42,17 +44,29 @@ export function RequestPage({
   state,
   cost,
   pictures,
+  studio,
   onAdd,
+  fetchImpl,
 }: {
   state: RequestsState;
   cost: CostAnswer;
   pictures: Pictures;
+  studio: StudioState;
   /** null = a thing of its own; a line = goods that go with it */
   onAdd: (to: B2bLine | null) => void;
+  fetchImpl?: typeof fetch;
 }) {
   const request = state.current!;
   const { stage } = state;
   const missing = lacks(request, stage, cost, pictures);
+  const drawable =
+    stage === 'pictures'
+      ? request.lines.filter((l) => {
+          if (l.kind === 'goods' || pictures.of(l)?.old === false) return false;
+          const job = studio.of(l);
+          return !job || job.state === 'failed';
+        })
+      : [];
   const next = STAGES[STAGES.indexOf(stage) + 1];
   return (
     <main className="b2b-page" data-foot>
@@ -88,8 +102,11 @@ export function RequestPage({
         })}
       </nav>
       {stage === 'customer' && <CustomerStage request={request} onNote={state.note} />}
+      {(stage === 'furniture' || stage === 'pictures') && <Asked request={request} />}
       {stage === 'furniture' && <RequestList state={state} cost={cost} onAdd={onAdd} />}
-      {stage === 'pictures' && <PicturesStage lines={state.lines} pictures={pictures} />}
+      {stage === 'pictures' && (
+        <PicturesStage lines={state.lines} pictures={pictures} studio={studio} />
+      )}
       {stage === 'offer' && (
         <OfferStage
           key={request.id}
@@ -97,12 +114,23 @@ export function RequestPage({
           request={request}
           cost={cost}
           pictures={pictures}
+          fetchImpl={fetchImpl}
         />
       )}
       {next && (
         <Foot says={missing}>
+          {drawable.length > 0 && (
+            <Button
+              variant="primary"
+              icon={<Camera className="mgr-icon" aria-hidden />}
+              onClick={() => studio.add(drawable)}
+              data-testid="b2b-draw-all"
+            >
+              {drawable.length} ta rasmni chiqarish
+            </Button>
+          )}
           <Button
-            variant="primary"
+            variant={drawable.length > 0 ? 'secondary' : 'primary'}
             iconAfter={<ArrowRight className="mgr-icon" aria-hidden />}
             onClick={() => {
               state.go(next);

@@ -24,30 +24,35 @@ export function StepNavigation({
   const current = steps.findIndex((s) => s.key === step);
   return (
     <nav className="steps" aria-label={t('nav.steps')}>
-      {steps.map((s, i) => (
-        <button
-          key={s.key}
-          type="button"
-          className={
-            s.key === step ? 'step-tab active' : i < current ? 'step-tab done' : 'step-tab'
-          }
-          disabled={!s.enabled}
-          aria-current={s.key === step ? 'step' : undefined}
-          onClick={() => onStepChange(s.key)}
-        >
-          <span className="step-num" style={{ '--step': s.color } as React.CSSProperties}>
-            {i < current ? <CheckIcon className="icon step-check" /> : i + 1}
-          </span>
-          <span className="step-label">
-            {s.key === 'interior' && product !== 'wardrobe'
-              ? t(`step.interior.${product}`)
-              : s.key === 'review' && s.key === step
-                ? t(`step.ready.${product}`)
-                : t(s.labelKey)}
-          </span>
-          {!s.enabled && <span className="step-soon">{t('step.comingSoon')}</span>}
-        </button>
-      ))}
+      {steps.map((s, i) => {
+        const name =
+          s.key === 'interior' && product !== 'wardrobe'
+            ? t(`step.interior.${product}`)
+            : s.key === 'review' && s.key === step
+              ? t(`step.ready.${product}`)
+              : t(s.labelKey);
+        return (
+          <button
+            key={s.key}
+            // a done step shows only its check
+            aria-label={name}
+            title={i < current ? name : undefined}
+            type="button"
+            className={
+              s.key === step ? 'step-tab active' : i < current ? 'step-tab done' : 'step-tab'
+            }
+            disabled={!s.enabled}
+            aria-current={s.key === step ? 'step' : undefined}
+            onClick={() => onStepChange(s.key)}
+          >
+            <span className="step-num" style={{ '--step': s.color } as React.CSSProperties}>
+              {i < current ? <CheckIcon className="icon step-check" /> : i + 1}
+            </span>
+            <span className="step-label">{name}</span>
+            {!s.enabled && <span className="step-soon">{t('step.comingSoon')}</span>}
+          </button>
+        );
+      })}
     </nav>
   );
 }

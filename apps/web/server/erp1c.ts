@@ -1,5 +1,11 @@
-import { boardType } from '../src/manager/boardType';
-import { codeSpellings, matchesSearch, wordParts } from '../src/manager/erpText';
+import { boardType, notBoard } from '../src/manager/boardType';
+import {
+  codeSpellings,
+  foldText,
+  matchesSearch,
+  wordParts,
+  type ErpWant,
+} from '../src/manager/erpText';
 import { copyPicture, emanPicture } from './emanSite';
 import type { AuthOf } from './prices';
 import { worksCatalogue } from './staffAuth';
@@ -141,6 +147,55 @@ export async function erpSearch(
     }
     out.push(item);
     if (out.length >= top) break;
+  }
+  return out;
+}
+
+/**
+ * ADR-054: the 1C item each part surely is: the only one with its article (and the words its name
+ * must hold), or the only one of its name. Several or none: left out, a person chooses.
+ */
+export async function erpMatch(cfg: ErpConfig, wants: ErpWant[]): Promise<Record<string, ErpItem>> {
+  const plain = (s: string) => foldText(s).replace(/\s+/g, ' ').trim();
+  /** the stock report cut its longer names short */
+  const named = (item: string, name: string) =>
+    plain(item) === plain(name) || (name.length >= 40 && plain(item).startsWith(plain(name)));
+  const filters = [
+    ...new Set(
+      wants.flatMap((w) =>
+        w.article
+          ? codeSpellings(w.article).map((a) => `Артикул eq ${lit(a)}`)
+          : w.name
+            ? [`substringof(${lit(w.name)}, Description)`]
+            : [],
+      ),
+    ),
+  ];
+  const rows = (
+    await Promise.all(
+      chunks(filters, 12).map((part) =>
+        odata<RawItem>(cfg, 'Catalog_Номенклатура', {
+          $filter: part.join(' or '),
+          $select: ITEM_SELECT,
+          $expand: 'ЕдиницаИзмерения',
+          $top: '500',
+        }),
+      ),
+    )
+  ).flat();
+  const items = new Map(
+    rows.filter((r) => !r.IsFolder && !r.DeletionMark).map((r) => [r.Ref_Key, toItem(r)]),
+  );
+  const out: Record<string, ErpItem> = {};
+  for (const w of wants) {
+    const fits = [...items.values()].filter(
+      (i) =>
+        (w.article ? plain(i.article) === plain(w.article) : !!w.name && named(i.name, w.name)) &&
+        (w.words ?? []).every((x) => plain(i.name).includes(plain(x))) &&
+        // the same decor and article are sold as a film and an edge band too
+        !(w.words && notBoard(i.name)),
+    );
+    if (fits.length === 1) out[w.id] = fits[0]!;
   }
   return out;
 }
@@ -576,6 +631,18 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
       const kind = typeof b.kind === 'string' ? b.kind : '';
       const page = await erpItemsOfKind(deps.erp, kind, Math.min(skip, 100_000));
       return json(200, page);
+    }
+    if (body.action === 'match') {
+      const { wants } = body as { wants?: unknown };
+      const text = (x: unknown) => x === undefined || (typeof x === 'string' && x.length <= 120);
+      const ok = (w: Partial<ErpWant> | null) =>
+        typeof w?.id === 'string' &&
+        text(w.article) &&
+        text(w.name) &&
+        (w.words === undefined || (Array.isArray(w.words) && w.words.every(text)));
+      if (!Array.isArray(wants) || wants.length > 60 || !wants.every(ok))
+        return json(400, { error: { code: 'invalid_request' } });
+      return json(200, { matches: await erpMatch(deps.erp, wants as ErpWant[]) });
     }
     if (body.action === 'prices') {
       const articles = Array.isArray(body.articles)

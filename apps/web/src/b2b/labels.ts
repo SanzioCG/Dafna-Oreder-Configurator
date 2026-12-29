@@ -8,7 +8,7 @@ import {
   type CostSource,
   type PriceService,
 } from '@dafna/engine';
-import { BASIS, HW_KIND } from '../manager/model';
+import { B2B_PART, BASIS, HW_KIND } from '../manager/model';
 import { priceName } from '../manager/PriceAlerts';
 import { offeredModels } from '../manager/sameBoard';
 
@@ -28,9 +28,7 @@ const KIND: Record<string, string> = {
 
 const OWN: Record<string, string> = {
   ...Object.fromEntries(B2B_MODELS.map((m) => [m.id, m.name])),
-  b2b_tube_30: 'Profil 30 × 30',
-  b2b_lock: 'Tumba qulfi',
-  b2b_grommet: KIND.grommet!,
+  ...B2B_PART,
 };
 /** B2B's own furniture and the parts only it has */
 export const ownName = (id: string): string => OWN[id] ?? id;

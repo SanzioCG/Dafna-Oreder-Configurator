@@ -1,4 +1,4 @@
-import type { BoardType } from './boardType';
+import { boardSub } from './boardType';
 import { ColorField } from './ColorField';
 import {
   FAMILY_BOARDS,
@@ -116,13 +116,6 @@ function rows(draft: CatalogDraft): { shown: Row[]; repeats: string[] } {
 }
 
 /**
- * ADR-045: what a board is looked for in 1C with: its article (the supplier's number after "#", or
- * the maker's code without the maker), then its name - always the original one
- */
-const boardSub = (kind: string): BoardType | undefined =>
-  kind === 'ldsp' || kind === 'mdf' || kind === 'hdf' ? kind : undefined;
-
-/**
  * The 1C items the founder named for boards whose name on the site is another one (2026-12-23,
  * 2026-12-25): searched first
  */
@@ -134,6 +127,10 @@ const NAMED_IN_1C: Record<string, string> = {
   egger_u963_st9_16: '4,575 Антрацит',
 };
 
+/**
+ * ADR-045: what a board is looked for in 1C with: its article (the supplier's number after "#", or
+ * the maker's code without the maker), then its name - always the original one
+ */
 export function erpQueries(row: Pick<Row, 'id' | 'name' | 'code' | 'kind'>): string[] {
   const code = row.code ?? '';
   const article = /#\s*(.+)$/.exec(code)?.[1] ?? code.replace(/^(egger|kronospan)\s+/i, '');

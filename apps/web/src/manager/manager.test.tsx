@@ -756,9 +756,9 @@ describe('ADR-026 update: the office changes the product agreed on the phone', (
     ]);
     expect(screen.getByTestId('order-edit-shelves')).toBeTruthy();
     expect(screen.queryByTestId('order-edit-drawers')).toBeNull();
-    expect(
-      [...(screen.getByTestId('order-edit-decor') as HTMLSelectElement).options].length,
-    ).toBeGreaterThan(1);
+    fireEvent.click(screen.getByTestId('order-edit-decor'));
+    expect(screen.getAllByTestId(/^order-edit-decor-/).length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByTestId('colour-done'));
     expect((screen.getByTestId('order-edit-save') as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(width, { target: { value: '800' } });
     fireEvent.change(screen.getByTestId('order-edit-quantity'), { target: { value: '2' } });

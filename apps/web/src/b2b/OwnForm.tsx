@@ -8,7 +8,7 @@ import {
   type B2bSection,
 } from '@dafna/engine';
 import { Minus, Plus } from 'lucide-react';
-import { Decors } from './Decors';
+import { ColourField, type ColourPart } from '../manager/ColourField';
 import { SizeField } from './FurnitureForm';
 
 const SIZES = [
@@ -27,10 +27,13 @@ const boards = (from: number, to: number) =>
 export function OwnForm({
   id,
   piece,
+  others,
   onChange,
 }: {
   id: string;
   piece: B2bPiece;
+  /** a colour of it for the rest of the request */
+  others: ColourPart['others'];
   onChange: (p: B2bPiece) => void;
 }) {
   const model = b2bModel(piece.model)!;
@@ -40,27 +43,63 @@ export function OwnForm({
   const cabinet = model.shape === 'cabinet';
   const most = Math.min(MAX_B2B_SECTIONS, Math.floor(piece.width / 250));
   const lowerFits = piece.height >= 1200 && piece.depth >= 350;
+  const { shape } = model;
+  const fronts =
+    shape === 'pedestal' ||
+    shape === 'manager' ||
+    piece.doors !== 'none' ||
+    piece.sections.some((s) => s.drawers > 0);
+  const colours: ColourPart[] = [
+    (shape === 'metal' || shape === 'manager') && {
+      name: 'top',
+      label: 'Stol usti',
+      options: boards(16, 40),
+      value: piece.top,
+      onChange: (top: string) => set({ top }),
+      others,
+    },
+    (shape !== 'metal' || piece.panels) && {
+      name: 'body',
+      label: shape === 'metal' ? 'Oraliq plita' : 'Korpus',
+      options: boards(16, 18),
+      value: piece.body,
+      // one colour until another is chosen for the fronts
+      onChange: (body: string) =>
+        set({ body, ...(piece.front === piece.body ? { front: body } : {}) }),
+      others,
+    },
+    fronts && {
+      name: 'front',
+      label: shape === 'manager' ? 'Yon tumba va oyoq' : 'Eshik va tortma',
+      options: boards(16, 18),
+      value: piece.front,
+      onChange: (front: string) => set({ front }),
+      others,
+    },
+  ].filter((p) => p !== false);
   return (
     <>
-      {SIZES.map(([key, label]) => (
-        <SizeField
-          key={`${id}-${key}`}
-          name={key}
-          label={label}
-          min={model[key][0]}
-          max={model[key][1]}
-          value={piece[key]}
-          standard={[]}
-          onChange={(v) => {
-            const next = { ...piece, [key]: v };
-            // what no longer fits goes with the size
-            if (cabinet) next.sections = next.sections.slice(0, Math.floor(next.width / 250));
-            if (next.doors === 'lower' && (next.height < 1200 || next.depth < 350))
-              next.doors = 'none';
-            onChange(next);
-          }}
-        />
-      ))}
+      <div className="b2b-sizes">
+        {SIZES.map(([key, label]) => (
+          <SizeField
+            key={`${id}-${key}`}
+            name={key}
+            label={label}
+            min={model[key][0]}
+            max={model[key][1]}
+            value={piece[key]}
+            standard={[]}
+            onChange={(v) => {
+              const next = { ...piece, [key]: v };
+              // what no longer fits goes with the size
+              if (cabinet) next.sections = next.sections.slice(0, Math.floor(next.width / 250));
+              if (next.doors === 'lower' && (next.height < 1200 || next.depth < 350))
+                next.doors = 'none';
+              onChange(next);
+            }}
+          />
+        ))}
+      </div>
 
       {model.shape === 'metal' && (
         <label className="b2b-switch">
@@ -153,37 +192,7 @@ export function OwnForm({
         </>
       )}
 
-      {(model.shape === 'metal' || model.shape === 'manager') && (
-        <Decors
-          label="Stol usti"
-          name="top"
-          options={boards(16, 40)}
-          value={piece.top}
-          onChange={(top) => set({ top })}
-        />
-      )}
-      {(model.shape !== 'metal' || piece.panels) && (
-        <Decors
-          label={model.shape === 'metal' ? 'Oraliq plita' : 'Korpus'}
-          name="body"
-          options={boards(16, 18)}
-          value={piece.body}
-          // one colour until another is chosen for the fronts
-          onChange={(body) => set({ body, ...(piece.front === piece.body ? { front: body } : {}) })}
-        />
-      )}
-      {(model.shape === 'pedestal' ||
-        model.shape === 'manager' ||
-        piece.doors !== 'none' ||
-        piece.sections.some((s) => s.drawers > 0)) && (
-        <Decors
-          label={model.shape === 'manager' ? 'Yon tumba va oyoq' : 'Eshik va tortma'}
-          name="front"
-          options={boards(16, 18)}
-          value={piece.front}
-          onChange={(front) => set({ front })}
-        />
-      )}
+      <ColourField testId="b2b" side="left" parts={colours} />
       <p className="mgr-sub">
         Ro&apos;yxatda yo&apos;q plitani o&apos;ng tomondagi hisobdan 1C orqali almashtiring.
       </p>

@@ -118,7 +118,8 @@ export function BazisColorStep({ config }: { config: Configurator }) {
         </p>
       </div>
       <div className="param" data-param="decor">
-        <span className="param-label">{label}</span>
+        {/* the only choice of the step: its title has said it */}
+        {frame && <span className="param-label">{label}</span>}
         <MaterialSwatch
           options={options}
           value={value}

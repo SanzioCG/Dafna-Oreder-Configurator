@@ -21,7 +21,7 @@ export function Requests({ state, onNew }: { state: RequestsState; onNew: () => 
   const { requests } = state;
   if (requests.length === 0)
     return (
-      <div className="b2b-empty">
+      <main className="b2b-empty">
         <h2>Hali so&apos;rov yo&apos;q</h2>
         <p>
           Har mijozga bitta so&apos;rov oching. Mebel, kreslo va boshqa hamma narsasi shunga
@@ -30,7 +30,7 @@ export function Requests({ state, onNew }: { state: RequestsState; onNew: () => 
         <Button variant="primary" onClick={onNew} data-testid="b2b-new">
           Yangi so&apos;rov
         </Button>
-      </div>
+      </main>
     );
   return (
     <main className="b2b-page">
@@ -46,6 +46,12 @@ export function Requests({ state, onNew }: { state: RequestsState; onNew: () => 
           Yangi so&apos;rov
         </Button>
       </div>
+      {requests.length >= MAX_B2B_REQUESTS && (
+        <p className="b2b-hint" role="status">
+          Bu brauzerga {MAX_B2B_REQUESTS} ta so&apos;rov sig&apos;adi. Yangisini ochish uchun
+          keraksizini o&apos;chiring.
+        </p>
+      )}
       <ul className="b2b-requests">
         {requests.map((r) => (
           <li key={r.id}>

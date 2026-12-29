@@ -232,6 +232,8 @@ export const uz = {
   'decor.oakCasellaNatural': 'Дуб Каселла натуральный',
   'decor.oakShermanCognac': 'Дуб Шерман коньяк',
   'decor.oakGladstoneTobacco': 'Дуб Гладстоун табак',
+  'color.find': 'Rang nomi: Дуб yoki dub',
+  'color.none': "Bunday nomli rang yo'q. Boshqa so'z yozing",
   'color.group.plain': 'Bir xil ranglar',
   'color.group.wood': "Yog'och",
   'color.doorOnly': 'faqat eshik',

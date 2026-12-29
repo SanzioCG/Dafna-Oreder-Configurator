@@ -1150,7 +1150,7 @@ var require_trees = __commonJS({
       var stree = desc.stat_desc.static_tree;
       var has_stree = desc.stat_desc.has_stree;
       var extra = desc.stat_desc.extra_bits;
-      var base = desc.stat_desc.extra_base;
+      var base2 = desc.stat_desc.extra_base;
       var max_length = desc.stat_desc.max_length;
       var h;
       var n3, m;
@@ -1175,8 +1175,8 @@ var require_trees = __commonJS({
         }
         s.bl_count[bits]++;
         xbits = 0;
-        if (n3 >= base) {
-          xbits = extra[n3 - base];
+        if (n3 >= base2) {
+          xbits = extra[n3 - base2];
         }
         f = tree[n3 * 2];
         s.opt_len += f * (bits + xbits);
@@ -3510,7 +3510,7 @@ var require_inftrees = __commonJS({
       var low;
       var mask;
       var next;
-      var base = null;
+      var base2 = null;
       var base_index = 0;
       var end;
       var count = new utils.Buf16(MAXBITS + 1);
@@ -3568,16 +3568,16 @@ var require_inftrees = __commonJS({
         }
       }
       if (type === CODES) {
-        base = extra = work;
+        base2 = extra = work;
         end = 19;
       } else if (type === LENS) {
-        base = lbase;
+        base2 = lbase;
         base_index -= 257;
         extra = lext;
         extra_index -= 257;
         end = 256;
       } else {
-        base = dbase;
+        base2 = dbase;
         extra = dext;
         end = -1;
       }
@@ -3600,7 +3600,7 @@ var require_inftrees = __commonJS({
           here_val = work[sym];
         } else if (work[sym] > end) {
           here_op = extra[extra_index + work[sym]];
-          here_val = base[base_index + work[sym]];
+          here_val = base2[base_index + work[sym]];
         } else {
           here_op = 32 + 64;
           here_val = 0;
@@ -24272,26 +24272,26 @@ var require_fontkit_umd = __commonJS({
             return formatError(value);
           }
         }
-        var base = "", array = false, braces = ["{", "}"];
+        var base2 = "", array = false, braces = ["{", "}"];
         if (isArray(value)) {
           array = true;
           braces = ["[", "]"];
         }
         if (isFunction(value)) {
           var n3 = value.name ? ": " + value.name : "";
-          base = " [Function" + n3 + "]";
+          base2 = " [Function" + n3 + "]";
         }
         if (isRegExp(value)) {
-          base = " " + RegExp.prototype.toString.call(value);
+          base2 = " " + RegExp.prototype.toString.call(value);
         }
         if (isDate(value)) {
-          base = " " + Date.prototype.toUTCString.call(value);
+          base2 = " " + Date.prototype.toUTCString.call(value);
         }
         if (isError(value)) {
-          base = " " + formatError(value);
+          base2 = " " + formatError(value);
         }
         if (keys2.length === 0 && (!array || value.length == 0)) {
-          return braces[0] + base + braces[1];
+          return braces[0] + base2 + braces[1];
         }
         if (recurseTimes < 0) {
           if (isRegExp(value)) {
@@ -24310,7 +24310,7 @@ var require_fontkit_umd = __commonJS({
           });
         }
         ctx.seen.pop();
-        return reduceToSingleString(output, base, braces);
+        return reduceToSingleString(output, base2, braces);
       }
       function formatPrimitive(ctx, value) {
         if (isUndefined(value)) return ctx.stylize("undefined", "undefined");
@@ -24397,15 +24397,15 @@ var require_fontkit_umd = __commonJS({
         }
         return name + ": " + str;
       }
-      function reduceToSingleString(output, base, braces) {
+      function reduceToSingleString(output, base2, braces) {
         var length = output.reduce(function(prev, cur) {
           if (cur.indexOf("\n") >= 0) ;
           return prev + cur.replace(/\u001b\[\d\d?m/g, "").length + 1;
         }, 0);
         if (length > 60) {
-          return braces[0] + (base === "" ? "" : base + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
+          return braces[0] + (base2 === "" ? "" : base2 + "\n ") + " " + output.join(",\n  ") + " " + braces[1];
         }
-        return braces[0] + base + " " + output.join(", ") + " " + braces[1];
+        return braces[0] + base2 + " " + output.join(", ") + " " + braces[1];
       }
       function isArray(ar) {
         return Array.isArray(ar);
@@ -42423,7 +42423,7 @@ var require_fontkit_umd = __commonJS({
       var clcidx = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
       var code_tree = new Tree();
       var lengths = new Uint8Array(288 + 32);
-      function tinf_build_bits_base(bits2, base, delta, first) {
+      function tinf_build_bits_base(bits2, base2, delta, first) {
         var i2, sum;
         for (i2 = 0; i2 < delta; ++i2) {
           bits2[i2] = 0;
@@ -42432,7 +42432,7 @@ var require_fontkit_umd = __commonJS({
           bits2[i2 + delta] = i2 / delta | 0;
         }
         for (sum = first, i2 = 0; i2 < 30; ++i2) {
-          base[i2] = sum;
+          base2[i2] = sum;
           sum += 1 << bits2[i2];
         }
       }
@@ -42491,8 +42491,8 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits(d, num2, base) {
-        if (!num2) return base;
+      function tinf_read_bits(d, num2, base2) {
+        if (!num2) return base2;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -42500,7 +42500,7 @@ var require_fontkit_umd = __commonJS({
         var val = d.tag & 65535 >>> 16 - num2;
         d.tag >>>= num2;
         d.bitcount -= num2;
-        return val + base;
+        return val + base2;
       }
       function tinf_decode_symbol(d, t2) {
         while (d.bitcount < 24) {
@@ -42916,7 +42916,7 @@ var require_fontkit_umd = __commonJS({
         var stree = desc.stat_desc.static_tree;
         var has_stree = desc.stat_desc.has_stree;
         var extra = desc.stat_desc.extra_bits;
-        var base = desc.stat_desc.extra_base;
+        var base2 = desc.stat_desc.extra_base;
         var max_length = desc.stat_desc.max_length;
         var h;
         var n3, m;
@@ -42941,8 +42941,8 @@ var require_fontkit_umd = __commonJS({
           }
           s.bl_count[bits2]++;
           xbits = 0;
-          if (n3 >= base) {
-            xbits = extra[n3 - base];
+          if (n3 >= base2) {
+            xbits = extra[n3 - base2];
           }
           f = tree[n3 * 2];
           s.opt_len += f * (bits2 + xbits);
@@ -45224,7 +45224,7 @@ var require_fontkit_umd = __commonJS({
         var low;
         var mask;
         var next;
-        var base = null;
+        var base2 = null;
         var base_index = 0;
         var end;
         var count = new common.Buf16(MAXBITS + 1);
@@ -45282,16 +45282,16 @@ var require_fontkit_umd = __commonJS({
           }
         }
         if (type === CODES) {
-          base = extra = work;
+          base2 = extra = work;
           end = 19;
         } else if (type === LENS) {
-          base = lbase;
+          base2 = lbase;
           base_index -= 257;
           extra = lext;
           extra_index -= 257;
           end = 256;
         } else {
-          base = dbase;
+          base2 = dbase;
           extra = dext;
           end = -1;
         }
@@ -45314,7 +45314,7 @@ var require_fontkit_umd = __commonJS({
             here_val = work[sym];
           } else if (work[sym] > end) {
             here_op = extra[extra_index + work[sym]];
-            here_val = base[base_index + work[sym]];
+            here_val = base2[base_index + work[sym]];
           } else {
             here_op = 32 + 64;
             here_val = 0;
@@ -47035,10 +47035,10 @@ var require_fontkit_umd = __commonJS({
           return positions;
         };
         _proto.positionCluster = function positionCluster(glyphs, positions, clusterStart, clusterEnd) {
-          var base = glyphs[clusterStart];
-          var baseBox = base.cbox.copy();
-          if (base.codePoints.length > 1) {
-            baseBox.minX += (base.codePoints.length - 1) * baseBox.width / base.codePoints.length;
+          var base2 = glyphs[clusterStart];
+          var baseBox = base2.cbox.copy();
+          if (base2.codePoints.length > 1) {
+            baseBox.minX += (base2.codePoints.length - 1) * baseBox.width / base2.codePoints.length;
           }
           var xOffset = -positions[clusterStart].xAdvance;
           var yOffset = 0;
@@ -50450,7 +50450,7 @@ var require_fontkit_umd = __commonJS({
             glyphs.splice(_i3++, 0, g);
             end++;
           }
-          var base = end;
+          var base2 = end;
           var limit = start;
           var hasReph = false;
           if (indicConfig.rephPos !== POSITIONS.Ra_To_Become_Reph && features2.rphf && start + 3 <= end && (indicConfig.rephMode === "Implicit" && !isJoiner(glyphs[start + 2]) || indicConfig.rephMode === "Explicit" && glyphs[start + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
@@ -50460,7 +50460,7 @@ var require_fontkit_umd = __commonJS({
               while (limit < end && isJoiner(glyphs[limit])) {
                 limit++;
               }
-              base = start;
+              base2 = start;
               hasReph = true;
             }
           } else if (indicConfig.rephMode === "Log_Repha" && glyphs[start].shaperInfo.category === CATEGORIES.Repha) {
@@ -50468,7 +50468,7 @@ var require_fontkit_umd = __commonJS({
             while (limit < end && isJoiner(glyphs[limit])) {
               limit++;
             }
-            base = start;
+            base2 = start;
             hasReph = true;
           }
           switch (indicConfig.basePos) {
@@ -50479,13 +50479,13 @@ var require_fontkit_umd = __commonJS({
                 var _info = glyphs[--_i4].shaperInfo;
                 if (isConsonant(glyphs[_i4])) {
                   if (_info.position !== POSITIONS.Below_C && (_info.position !== POSITIONS.Post_C || seenBelow)) {
-                    base = _i4;
+                    base2 = _i4;
                     break;
                   }
                   if (_info.position === POSITIONS.Below_C) {
                     seenBelow = true;
                   }
-                  base = _i4;
+                  base2 = _i4;
                 } else if (start < _i4 && _info.category === CATEGORIES.ZWJ && glyphs[_i4 - 1].shaperInfo.category === CATEGORIES.H) {
                   break;
                 }
@@ -50493,25 +50493,25 @@ var require_fontkit_umd = __commonJS({
               break;
             }
             case "First": {
-              base = start;
-              for (var _i5 = base + 1; _i5 < end; _i5++) {
+              base2 = start;
+              for (var _i5 = base2 + 1; _i5 < end; _i5++) {
                 if (isConsonant(glyphs[_i5])) {
                   glyphs[_i5].shaperInfo.position = POSITIONS.Below_C;
                 }
               }
             }
           }
-          if (hasReph && base === start && limit - base <= 2) {
+          if (hasReph && base2 === start && limit - base2 <= 2) {
             hasReph = false;
           }
-          for (var _i6 = start; _i6 < base; _i6++) {
+          for (var _i6 = start; _i6 < base2; _i6++) {
             var _info2 = glyphs[_i6].shaperInfo;
             _info2.position = Math.min(POSITIONS.Pre_C, _info2.position);
           }
-          if (base < end) {
-            glyphs[base].shaperInfo.position = POSITIONS.Base_C;
+          if (base2 < end) {
+            glyphs[base2].shaperInfo.position = POSITIONS.Base_C;
           }
-          for (var _i7 = base + 1; _i7 < end; _i7++) {
+          for (var _i7 = base2 + 1; _i7 < end; _i7++) {
             if (glyphs[_i7].shaperInfo.category === CATEGORIES.M) {
               for (var j = _i7 + 1; j < end; j++) {
                 if (isConsonant(glyphs[j])) {
@@ -50527,7 +50527,7 @@ var require_fontkit_umd = __commonJS({
           }
           if (plan.isOldSpec) {
             var disallowDoubleHalants = plan.unicodeScript !== "Malayalam";
-            for (var _i8 = base + 1; _i8 < end; _i8++) {
+            for (var _i8 = base2 + 1; _i8 < end; _i8++) {
               if (glyphs[_i8].shaperInfo.category === CATEGORIES.H) {
                 var _j = void 0;
                 for (_j = end - 1; _j > _i8; _j--) {
@@ -50561,8 +50561,8 @@ var require_fontkit_umd = __commonJS({
               lastPos = _info3.position;
             }
           }
-          var last = base;
-          for (var _i10 = base + 1; _i10 < end; _i10++) {
+          var last = base2;
+          for (var _i10 = base2 + 1; _i10 < end; _i10++) {
             if (isConsonant(glyphs[_i10])) {
               for (var _j3 = last + 1; _j3 < _i10; _j3++) {
                 if (glyphs[_j3].shaperInfo.position < POSITIONS.SMVD) {
@@ -50581,7 +50581,7 @@ var require_fontkit_umd = __commonJS({
           glyphs.splice.apply(glyphs, [start, arr.length].concat(arr));
           for (var _i11 = start; _i11 < end; _i11++) {
             if (glyphs[_i11].shaperInfo.position === POSITIONS.Base_C) {
-              base = _i11;
+              base2 = _i11;
               break;
             }
           }
@@ -50589,28 +50589,28 @@ var require_fontkit_umd = __commonJS({
             glyphs[_i12].features.rphf = true;
           }
           var blwf = !plan.isOldSpec && indicConfig.blwfMode === "Pre_And_Post";
-          for (var _i13 = start; _i13 < base; _i13++) {
+          for (var _i13 = start; _i13 < base2; _i13++) {
             glyphs[_i13].features.half = true;
             if (blwf) {
               glyphs[_i13].features.blwf = true;
             }
           }
-          for (var _i14 = base + 1; _i14 < end; _i14++) {
+          for (var _i14 = base2 + 1; _i14 < end; _i14++) {
             glyphs[_i14].features.abvf = true;
             glyphs[_i14].features.pstf = true;
             glyphs[_i14].features.blwf = true;
           }
           if (plan.isOldSpec && plan.unicodeScript === "Devanagari") {
-            for (var _i15 = start; _i15 + 1 < base; _i15++) {
-              if (glyphs[_i15].shaperInfo.category === CATEGORIES.Ra && glyphs[_i15 + 1].shaperInfo.category === CATEGORIES.H && (_i15 + 1 === base || glyphs[_i15 + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
+            for (var _i15 = start; _i15 + 1 < base2; _i15++) {
+              if (glyphs[_i15].shaperInfo.category === CATEGORIES.Ra && glyphs[_i15 + 1].shaperInfo.category === CATEGORIES.H && (_i15 + 1 === base2 || glyphs[_i15 + 2].shaperInfo.category === CATEGORIES.ZWJ)) {
                 glyphs[_i15].features.blwf = true;
                 glyphs[_i15 + 1].features.blwf = true;
               }
             }
           }
           var prefLen = 2;
-          if (features2.pref && base + prefLen < end) {
-            for (var _i16 = base + 1; _i16 + prefLen - 1 < end; _i16++) {
+          if (features2.pref && base2 + prefLen < end) {
+            for (var _i16 = base2 + 1; _i16 + prefLen - 1 < end; _i16++) {
               var _g2 = [glyphs[_i16].copy(), glyphs[_i16 + 1].copy()];
               if (wouldSubstitute(_g2, "pref")) {
                 for (var _j4 = 0; _j4 < prefLen; _j4++) {
@@ -50644,18 +50644,18 @@ var require_fontkit_umd = __commonJS({
         var features2 = font._layoutEngine.engine.GSUBProcessor.features;
         for (var start = 0, end = nextSyllable(glyphs, 0); start < glyphs.length; start = end, end = nextSyllable(glyphs, start)) {
           var tryPref = !!features2.pref;
-          var base = start;
-          for (; base < end; base++) {
-            if (glyphs[base].shaperInfo.position >= POSITIONS.Base_C) {
-              if (tryPref && base + 1 < end) {
-                for (var i2 = base + 1; i2 < end; i2++) {
+          var base2 = start;
+          for (; base2 < end; base2++) {
+            if (glyphs[base2].shaperInfo.position >= POSITIONS.Base_C) {
+              if (tryPref && base2 + 1 < end) {
+                for (var i2 = base2 + 1; i2 < end; i2++) {
                   if (glyphs[i2].features.pref) {
                     if (!(glyphs[i2].substituted && glyphs[i2].isLigated && !glyphs[i2].isMultiplied)) {
-                      base = i2;
-                      while (base < end && isHalantOrCoeng(glyphs[base])) {
-                        base++;
+                      base2 = i2;
+                      while (base2 < end && isHalantOrCoeng(glyphs[base2])) {
+                        base2++;
                       }
-                      glyphs[base].shaperInfo.position = POSITIONS.BASE_C;
+                      glyphs[base2].shaperInfo.position = POSITIONS.BASE_C;
                       tryPref = false;
                     }
                     break;
@@ -50663,7 +50663,7 @@ var require_fontkit_umd = __commonJS({
                 }
               }
               if (plan.unicodeScript === "Malayalam") {
-                for (var _i18 = base + 1; _i18 < end; _i18++) {
+                for (var _i18 = base2 + 1; _i18 < end; _i18++) {
                   while (_i18 < end && isJoiner(glyphs[_i18])) {
                     _i18++;
                   }
@@ -50675,27 +50675,27 @@ var require_fontkit_umd = __commonJS({
                     _i18++;
                   }
                   if (_i18 < end && isConsonant(glyphs[_i18]) && glyphs[_i18].shaperInfo.position === POSITIONS.Below_C) {
-                    base = _i18;
-                    glyphs[base].shaperInfo.position = POSITIONS.Base_C;
+                    base2 = _i18;
+                    glyphs[base2].shaperInfo.position = POSITIONS.Base_C;
                   }
                 }
               }
-              if (start < base && glyphs[base].shaperInfo.position > POSITIONS.Base_C) {
-                base--;
+              if (start < base2 && glyphs[base2].shaperInfo.position > POSITIONS.Base_C) {
+                base2--;
               }
               break;
             }
           }
-          if (base === end && start < base && glyphs[base - 1].shaperInfo.category === CATEGORIES.ZWJ) {
-            base--;
+          if (base2 === end && start < base2 && glyphs[base2 - 1].shaperInfo.category === CATEGORIES.ZWJ) {
+            base2--;
           }
-          if (base < end) {
-            while (start < base && glyphs[base].shaperInfo.category & (CATEGORIES.N | HALANT_OR_COENG_FLAGS)) {
-              base--;
+          if (base2 < end) {
+            while (start < base2 && glyphs[base2].shaperInfo.category & (CATEGORIES.N | HALANT_OR_COENG_FLAGS)) {
+              base2--;
             }
           }
-          if (start + 1 < end && start < base) {
-            var newPos = base === end ? base - 2 : base - 1;
+          if (start + 1 < end && start < base2) {
+            var newPos = base2 === end ? base2 - 2 : base2 - 1;
             if (plan.unicodeScript !== "Malayalam" && plan.unicodeScript !== "Tamil") {
               while (newPos > start && !(glyphs[newPos].shaperInfo.category & (CATEGORIES.M | HALANT_OR_COENG_FLAGS))) {
                 newPos--;
@@ -50712,8 +50712,8 @@ var require_fontkit_umd = __commonJS({
               for (var _i19 = newPos; _i19 > start; _i19--) {
                 if (glyphs[_i19 - 1].shaperInfo.position === POSITIONS.Pre_M) {
                   var oldPos = _i19 - 1;
-                  if (oldPos < base && base <= newPos) {
-                    base--;
+                  if (oldPos < base2 && base2 <= newPos) {
+                    base2--;
                   }
                   var tmp = glyphs[oldPos];
                   glyphs.splice.apply(glyphs, [oldPos, 0].concat(glyphs.splice(oldPos + 1, newPos - oldPos)));
@@ -50729,24 +50729,24 @@ var require_fontkit_umd = __commonJS({
             var found = false;
             if (rephPos !== POSITIONS.After_Post) {
               newRephPos = start + 1;
-              while (newRephPos < base && !isHalantOrCoeng(glyphs[newRephPos])) {
+              while (newRephPos < base2 && !isHalantOrCoeng(glyphs[newRephPos])) {
                 newRephPos++;
               }
-              if (newRephPos < base && isHalantOrCoeng(glyphs[newRephPos])) {
-                if (newRephPos + 1 < base && isJoiner(glyphs[newRephPos + 1])) {
+              if (newRephPos < base2 && isHalantOrCoeng(glyphs[newRephPos])) {
+                if (newRephPos + 1 < base2 && isJoiner(glyphs[newRephPos + 1])) {
                   newRephPos++;
                 }
                 found = true;
               }
               if (!found && rephPos === POSITIONS.After_Main) {
-                newRephPos = base;
+                newRephPos = base2;
                 while (newRephPos + 1 < end && glyphs[newRephPos + 1].shaperInfo.position <= POSITIONS.After_Main) {
                   newRephPos++;
                 }
                 found = newRephPos < end;
               }
               if (!found && rephPos === POSITIONS.After_Sub) {
-                newRephPos = base;
+                newRephPos = base2;
                 while (newRephPos + 1 < end && !(glyphs[newRephPos + 1].shaperInfo.position & (POSITIONS.Post_C | POSITIONS.After_Post | POSITIONS.SMVD))) {
                   newRephPos++;
                 }
@@ -50755,11 +50755,11 @@ var require_fontkit_umd = __commonJS({
             }
             if (!found) {
               newRephPos = start + 1;
-              while (newRephPos < base && !isHalantOrCoeng(glyphs[newRephPos])) {
+              while (newRephPos < base2 && !isHalantOrCoeng(glyphs[newRephPos])) {
                 newRephPos++;
               }
-              if (newRephPos < base && isHalantOrCoeng(glyphs[newRephPos])) {
-                if (newRephPos + 1 < base && isJoiner(glyphs[newRephPos + 1])) {
+              if (newRephPos < base2 && isHalantOrCoeng(glyphs[newRephPos])) {
+                if (newRephPos + 1 < base2 && isJoiner(glyphs[newRephPos + 1])) {
                   newRephPos++;
                 }
                 found = true;
@@ -50771,7 +50771,7 @@ var require_fontkit_umd = __commonJS({
                 newRephPos--;
               }
               if (isHalantOrCoeng(glyphs[newRephPos])) {
-                for (var _i20 = base + 1; _i20 < newRephPos; _i20++) {
+                for (var _i20 = base2 + 1; _i20 < newRephPos; _i20++) {
                   if (glyphs[_i20].shaperInfo.category === CATEGORIES.M) {
                     newRephPos--;
                   }
@@ -50781,22 +50781,22 @@ var require_fontkit_umd = __commonJS({
             var reph = glyphs[start];
             glyphs.splice.apply(glyphs, [start, 0].concat(glyphs.splice(start + 1, newRephPos - start)));
             glyphs[newRephPos] = reph;
-            if (start < base && base <= newRephPos) {
-              base--;
+            if (start < base2 && base2 <= newRephPos) {
+              base2--;
             }
           }
-          if (tryPref && base + 1 < end) {
-            for (var _i21 = base + 1; _i21 < end; _i21++) {
+          if (tryPref && base2 + 1 < end) {
+            for (var _i21 = base2 + 1; _i21 < end; _i21++) {
               if (glyphs[_i21].features.pref) {
                 if (glyphs[_i21].isLigated && !glyphs[_i21].isMultiplied) {
-                  var _newPos = base;
+                  var _newPos = base2;
                   if (plan.unicodeScript !== "Malayalam" && plan.unicodeScript !== "Tamil") {
                     while (_newPos > start && !(glyphs[_newPos - 1].shaperInfo.category & (CATEGORIES.M | HALANT_OR_COENG_FLAGS))) {
                       _newPos--;
                     }
                     if (_newPos > start && glyphs[_newPos - 1].shaperInfo.category === CATEGORIES.M) {
                       var _oldPos2 = _i21;
-                      for (var j = base + 1; j < _oldPos2; j++) {
+                      for (var j = base2 + 1; j < _oldPos2; j++) {
                         if (glyphs[j].shaperInfo.category === CATEGORIES.M) {
                           _newPos--;
                           break;
@@ -50813,8 +50813,8 @@ var require_fontkit_umd = __commonJS({
                   var _tmp = glyphs[_oldPos];
                   glyphs.splice.apply(glyphs, [_newPos + 1, 0].concat(glyphs.splice(_newPos, _oldPos - _newPos)));
                   glyphs[_newPos] = _tmp;
-                  if (_newPos <= base && base < _oldPos) {
-                    base++;
+                  if (_newPos <= base2 && base2 < _oldPos) {
+                    base2++;
                   }
                 }
                 break;
@@ -52853,13 +52853,13 @@ var require_fontkit_umd = __commonJS({
                     var numBlends = stack.pop();
                     var numOperands = numBlends * blendVector.length;
                     var delta = stack.length - numOperands;
-                    var base = delta - numBlends;
+                    var base2 = delta - numBlends;
                     for (var i2 = 0; i2 < numBlends; i2++) {
-                      var sum = stack[base + i2];
+                      var sum = stack[base2 + i2];
                       for (var j = 0; j < blendVector.length; j++) {
                         sum += blendVector[j] * stack[delta++];
                       }
-                      stack[base + i2] = sum;
+                      stack[base2 + i2] = sum;
                     }
                     while (numOperands--) {
                       stack.pop();
@@ -54862,7 +54862,7 @@ var require_fontkit_umd = __commonJS({
       var clcidx$1 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
       var code_tree$1 = new Tree$1();
       var lengths$1 = new Uint8Array(288 + 32);
-      function tinf_build_bits_base$1(bits2, base, delta, first) {
+      function tinf_build_bits_base$1(bits2, base2, delta, first) {
         var i2, sum;
         for (i2 = 0; i2 < delta; ++i2) {
           bits2[i2] = 0;
@@ -54871,7 +54871,7 @@ var require_fontkit_umd = __commonJS({
           bits2[i2 + delta] = i2 / delta | 0;
         }
         for (sum = first, i2 = 0; i2 < 30; ++i2) {
-          base[i2] = sum;
+          base2[i2] = sum;
           sum += 1 << bits2[i2];
         }
       }
@@ -54930,8 +54930,8 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits$1(d, num2, base) {
-        if (!num2) return base;
+      function tinf_read_bits$1(d, num2, base2) {
+        if (!num2) return base2;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
@@ -54939,7 +54939,7 @@ var require_fontkit_umd = __commonJS({
         var val = d.tag & 65535 >>> 16 - num2;
         d.tag >>>= num2;
         d.bitcount -= num2;
-        return val + base;
+        return val + base2;
       }
       function tinf_decode_symbol$1(d, t2) {
         while (d.bitcount < 24) {
@@ -62043,12 +62043,12 @@ function layoutDrawers(panels, count) {
   const hf = (hi - lo - (count - 1) * gap) / count;
   const made = [];
   for (let i = 0; i < count; i++) {
-    const base = lo + i * (hf + gap);
+    const base2 = lo + i * (hf + gap);
     for (const part2 of proto) {
       const p = copy2(part2);
       p.id = part2.id.replace(DRAWER_ID, `$1${i + 1}$3`);
       const [a, b] = extent(part2, 1);
-      const bottom = base + (a - f0);
+      const bottom = base2 + (a - f0);
       const f = fieldsOf(part2);
       if (f && f[1] !== "thicknessMm") {
         const height = part2.role === "drawer_front" ? hf : hf - (f1 - f0 - (b - a));
@@ -62106,11 +62106,11 @@ var onPins = (p) => Object.values(p.edges).every((e) => e.bandId);
 function hardwareV3(x, panels, perDrawer, posted, hangers) {
   const kind = (ref) => hardwareV1.items.find((i) => i.id === ref)?.kind;
   const count = (list, f) => list.filter(f).length;
-  const shelves = (list) => list.filter((p) => p.role === "shelf");
+  const shelves2 = (list) => list.filter((p) => p.role === "shelf");
   const extraDrawers = count(panels, (p) => p.role === "drawer_front") - count(x.proto.panels, (p) => p.role === "drawer_front");
   const extraDoors = count(panels, (p) => p.role === "door") - count(x.proto.panels, (p) => p.role === "door");
-  const extraPinned = count(shelves(panels), onPins) - count(shelves(x.proto.panels), onPins);
-  const extraScrewed = count(shelves(panels), (p) => !onPins(p)) - count(shelves(x.proto.panels), (p) => !onPins(p));
+  const extraPinned = count(shelves2(panels), onPins) - count(shelves2(x.proto.panels), onPins);
+  const extraScrewed = count(shelves2(panels), (p) => !onPins(p)) - count(shelves2(x.proto.panels), (p) => !onPins(p));
   const hinges = panels.filter((p) => p.role === "door").reduce((n3, door) => n3 + hingeCount(door.widthMm), 0);
   return x.proto.hardware.map(({ ref, qty }) => {
     switch (kind(ref)) {
@@ -62247,11 +62247,11 @@ var RAIL_DROP = 50;
 var HANGER_DROP = 40;
 var HANGER_FRONT = 20;
 function shelfKinds(panels, spec) {
-  const shelves = panels.filter((p) => p.role === "shelf");
-  const fixed = shelves.find((p) => !onPins(p)) ?? shelves[0];
+  const shelves2 = panels.filter((p) => p.role === "shelf");
+  const fixed = shelves2.find((p) => !onPins(p)) ?? shelves2[0];
   if (!fixed) return null;
-  const removable = shelves.find(onPins) ?? fixed;
-  const hat = shelves.find((p) => p.id === spec.hatShelf) ?? fixed;
+  const removable = shelves2.find(onPins) ?? fixed;
+  const hat = shelves2.find((p) => p.id === spec.hatShelf) ?? fixed;
   return { fixed: copy2(fixed), removable: copy2(removable), hat: copy2(hat) };
 }
 function compartmentsOf(panels) {
@@ -62322,8 +62322,8 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       rest.splice(where < 0 ? rest.length : Math.min(where, rest.length), 0, ...made);
       out = rest;
     }
-    const shelves = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
-    const summary = shelves.map((p) => ({
+    const shelves2 = out.filter((p) => inside(p, comp)).sort((p, q) => p.position[1] - q.position[1]);
+    const summary = shelves2.map((p) => ({
       id: p.id,
       yMm: r1(extent(p, 1)[0]),
       kind: onPins(p) ? "removable" : "fixed",
@@ -62331,7 +62331,7 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       depthMm: p.widthMm
     }));
     const hanging = HANGING.has(fill);
-    const top2 = shelves.at(-1);
+    const top2 = shelves2.at(-1);
     const hat = top2 && extent(top2, 1)[0] > (y0 + y1) / 2 ? top2 : v6 && hanging ? out.find((p) => p.role === "top") : void 0;
     const railList = [];
     if (hanging && hat) {
@@ -62377,12 +62377,12 @@ function layoutInterior(panels, spec, kinds, params, shelfCount, drawnHanger, de
       const [da, db] = extent(p, 0);
       return Math.min(db, b) - Math.max(da, a) > (b - a) / 2 || da >= a - 1 && db <= b + 1;
     });
-    const below = shelves.filter((p) => hat && p !== hat).at(-1);
+    const below = shelves2.filter((p) => hat && p !== hat).at(-1);
     sections.push({
       index: i,
       innerWidthMm: r1(b - a),
       innerHeightMm: r1(y1 - y0),
-      innerDepthMm: shelves[0]?.widthMm ?? kinds.fixed.widthMm,
+      innerDepthMm: shelves2[0]?.widthMm ?? kinds.fixed.widthMm,
       xStartMm: r1(a),
       doorType: doors.length === 0 ? "none" : doors.length > 1 ? "double" : doors[0].hingeSide === "right" ? "single_right" : "single_left",
       preset: fill,
@@ -62994,8 +62994,8 @@ function layoutOf(template, p, catalog) {
   const t = getMaterial(catalog, corpus)?.thicknessMm ?? 16;
   const frontT = getMaterial(catalog, front)?.thicknessMm ?? t;
   const backT = getMaterial(catalog, back)?.thicknessMm ?? 3;
-  const base = p.base === "plinth" ? "plinth" : "castors";
-  const baseH = base === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
+  const base2 = p.base === "plinth" ? "plinth" : "castors";
+  const baseH = base2 === "castors" ? n2(template, "castorHeightMm") : n2(template, "plinthHeightMm");
   const D = Number(p.depth);
   return {
     W: Number(p.width),
@@ -63005,7 +63005,7 @@ function layoutOf(template, p, catalog) {
     frontT,
     backT,
     baseH,
-    base,
+    base: base2,
     carcassDepth: D - backT - frontT - n2(template, "frontGapMm"),
     corpus,
     front,
@@ -63618,6 +63618,125 @@ function generatePedestal(template, params, catalog) {
 }
 registerGenerator(PEDESTAL_GENERATOR, { validate: validatePedestal, generate: generatePedestal });
 
+// ../../packages/engine/src/b2bFurniture.ts
+var SONOMA = "ldsp_oak_sonoma_16";
+var SONOMA_TOP = "ldsp_oak_sonoma_light_22";
+var base = {
+  body: SONOMA,
+  front: SONOMA,
+  top: SONOMA_TOP,
+  panels: false,
+  drawers: 0,
+  castors: false,
+  doors: "none",
+  sections: []
+};
+var shelves = (n3) => ({ shelves: n3, drawers: 0, rail: false });
+var B2B_MODELS = [
+  {
+    id: "b2b-loft-desk",
+    name: "Ish stoli, metall karkas",
+    shape: "metal",
+    productType: "desk",
+    width: [900, 2e3],
+    depth: [500, 900],
+    height: [700, 800],
+    start: { ...base, width: 1400, depth: 700, height: 760, panels: true }
+  },
+  {
+    id: "b2b-pedestal",
+    name: "Tumba, tortmali",
+    shape: "pedestal",
+    productType: "pedestal",
+    width: [350, 600],
+    depth: [400, 650],
+    height: [450, 750],
+    start: { ...base, width: 430, depth: 550, height: 500, drawers: 3, castors: true }
+  },
+  {
+    id: "b2b-wardrobe",
+    name: "Garderob shkafi",
+    shape: "cabinet",
+    productType: "wardrobe",
+    width: [400, 2400],
+    depth: [400, 650],
+    height: [1600, 2400],
+    start: {
+      ...base,
+      width: 900,
+      depth: 550,
+      height: 1860,
+      doors: "full",
+      sections: [{ shelves: 1, drawers: 0, rail: true }]
+    }
+  },
+  {
+    id: "b2b-office-cabinet",
+    name: "Ofis shkafi, usti ochiq",
+    shape: "cabinet",
+    productType: "wardrobe",
+    width: [400, 2400],
+    depth: [400, 600],
+    height: [1500, 2400],
+    start: {
+      ...base,
+      width: 900,
+      depth: 520,
+      height: 2e3,
+      doors: "lower",
+      sections: [shelves(2), shelves(2)]
+    }
+  },
+  {
+    id: "b2b-shelving",
+    name: "Ochiq stellaj",
+    shape: "cabinet",
+    productType: "wardrobe",
+    width: [400, 2400],
+    depth: [250, 600],
+    height: [600, 2400],
+    start: { ...base, width: 800, depth: 350, height: 1800, sections: [shelves(4)] }
+  },
+  {
+    id: "b2b-reze",
+    name: "Rahbar stoli REZE",
+    shape: "manager",
+    productType: "desk",
+    width: [1600, 2400],
+    depth: [700, 1e3],
+    height: [720, 800],
+    start: { ...base, width: 1900, depth: 900, height: 750, front: "ldsp_kashemir_5981_16" }
+  },
+  {
+    id: "b2b-coffee-table",
+    name: "Jurnal stoli, metall karkas",
+    shape: "metal",
+    productType: "desk",
+    width: [600, 1400],
+    depth: [400, 800],
+    height: [350, 600],
+    start: { ...base, width: 1e3, depth: 500, height: 550 }
+  }
+];
+var own = (id, kind, unit) => ({
+  id,
+  kind,
+  unit,
+  brand: "",
+  nameKey: id,
+  softClose: false,
+  unconfirmed: true
+});
+var B2B_HARDWARE = [
+  own("b2b_tube_30", "tube", "m"),
+  own("b2b_lock", "lock", "pcs"),
+  own("b2b_grommet", "grommet", "pcs")
+];
+var b2bHardware = {
+  ...hardwareV1,
+  items: [...hardwareV1.items, ...B2B_HARDWARE]
+};
+
 // server/assemblyPdf.ts
 var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
@@ -63841,6 +63960,8 @@ var uz = {
   "decor.oakCasellaNatural": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.oakShermanCognac": "\u0414\u0443\u0431 \u0428\u0435\u0440\u043C\u0430\u043D \u043A\u043E\u043D\u044C\u044F\u043A",
   "decor.oakGladstoneTobacco": "\u0414\u0443\u0431 \u0413\u043B\u0430\u0434\u0441\u0442\u043E\u0443\u043D \u0442\u0430\u0431\u0430\u043A",
+  "color.find": "Rang nomi: \u0414\u0443\u0431 yoki dub",
+  "color.none": "Bunday nomli rang yo'q. Boshqa so'z yozing",
   "color.group.plain": "Bir xil ranglar",
   "color.group.wood": "Yog'och",
   "color.doorOnly": "faqat eshik",
@@ -64513,10 +64634,16 @@ function inSom(p, usdRate) {
   return USD.test(p.currency) && usdRate ? Math.round(p.price * usdRate) : null;
 }
 var sheetPrice = (som, unit, sheet) => PER_M2.test(unit) ? Math.round(som * sheet.lengthMm * sheet.widthMm / 1e6) : som;
+var HARDWARE = new Set(b2bHardware.items.map((i) => i.id));
+var BY_METRE = /* @__PURE__ */ new Set([
+  EDGE_BAND_KEY,
+  ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
+]);
+var METRE = /^(м|m|м\.?\s?п|п\.?\s?м|пог.*|метр.*)\.?$/i;
 var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 var HELD_CHANGE = 0.3;
 var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
-function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map((i) => i.id))) {
+function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
   const out = {
     list,
     updated: [],
@@ -64539,7 +64666,7 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
       out.ambiguous.push(id);
       continue;
     }
-    if (p.price === null || p.price <= 0) {
+    if (p.price === null || p.price <= 0 || BY_METRE.has(id) && !METRE.test(p.unit.trim())) {
       out.noPrice.push(id);
       continue;
     }
@@ -64711,9 +64838,9 @@ var CachedStaff = class {
   }
   /** `list` is a change of what get() returned */
   async save(list) {
-    const base = this.cached?.version;
+    const base2 = this.cached?.version;
     this.cached = null;
-    await this.store.save(list, base);
+    await this.store.save(list, base2);
   }
 };
 function resendMailer(apiKey, from, fetchImpl = fetch) {
@@ -65431,9 +65558,9 @@ var SheetTab = class {
       const meta = await this.api(
         "?fields=sheets(properties(sheetId,title),developerMetadata(metadataId,metadataKey,metadataValue),bandedRanges(bandedRangeId),protectedRanges(protectedRangeId,description))"
       );
-      const own = meta.sheets?.find((s) => s.properties.title === this.title);
-      if (!own) return;
-      const marks = (own.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
+      const own2 = meta.sheets?.find((s) => s.properties.title === this.title);
+      if (!own2) return;
+      const marks = (own2.developerMetadata ?? []).filter((m) => m.metadataKey === TAB_FORMAT_KEY);
       if (marks.some((m) => m.metadataValue === TAB_FORMAT_VERSION)) {
         this.formatChecked = true;
         return;
@@ -65442,11 +65569,11 @@ var SheetTab = class {
         method: "POST",
         body: {
           requests: tabFormatRequests(
-            own.properties.sheetId,
+            own2.properties.sheetId,
             columnCount,
             {
-              bandedRangeIds: (own.bandedRanges ?? []).map((b) => b.bandedRangeId),
-              protectedRangeIds: (own.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
+              bandedRangeIds: (own2.bandedRanges ?? []).map((b) => b.bandedRangeId),
+              protectedRangeIds: (own2.protectedRanges ?? []).filter((p) => p.description === TAB_PROTECTION).map((p) => p.protectedRangeId),
               metadataIds: marks.map((m) => m.metadataId)
             },
             this.look
@@ -65487,8 +65614,8 @@ function ownSecret(env, key) {
   return void 0;
 }
 function sessionSecretFromEnv(env) {
-  const own = ownSecret(env, "SESSION_SECRET");
-  if (own) return own;
+  const own2 = ownSecret(env, "SESSION_SECRET");
+  if (own2) return own2;
   const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
   if (!account) throw new Error("google service account missing");
   return sessionSecretFrom(account.private_key);
@@ -65688,6 +65815,39 @@ async function erpSearch(cfg, q, top = 30, only) {
   }
   return out;
 }
+async function erpMatch(cfg, wants) {
+  const plain = (s) => foldText(s).replace(/\s+/g, " ").trim();
+  const named = (item, name) => plain(item) === plain(name) || name.length >= 40 && plain(item).startsWith(plain(name));
+  const filters = [
+    ...new Set(
+      wants.flatMap(
+        (w) => w.article ? codeSpellings(w.article).map((a) => `\u0410\u0440\u0442\u0438\u043A\u0443\u043B eq ${lit(a)}`) : w.name ? [`substringof(${lit(w.name)}, Description)`] : []
+      )
+    )
+  ];
+  const rows = (await Promise.all(
+    chunks(filters, 12).map(
+      (part2) => odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
+        $filter: part2.join(" or "),
+        $select: ITEM_SELECT,
+        $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F",
+        $top: "500"
+      })
+    )
+  )).flat();
+  const items = new Map(
+    rows.filter((r) => !r.IsFolder && !r.DeletionMark).map((r) => [r.Ref_Key, toItem(r)])
+  );
+  const out = {};
+  for (const w of wants) {
+    const fits2 = [...items.values()].filter(
+      (i) => (w.article ? plain(i.article) === plain(w.article) : !!w.name && named(i.name, w.name)) && (w.words ?? []).every((x) => plain(i.name).includes(plain(x))) && // the same decor and article are sold as a film and an edge band too
+      !(w.words && notBoard(i.name))
+    );
+    if (fits2.length === 1) out[w.id] = fits2[0];
+  }
+  return out;
+}
 function defaultGroup(name) {
   if (/^(infinity|yechim|nuomi|опора)(\s|$)/i.test(name.trim())) return "hardware";
   if (/лдсп|лмдф|лхдф|дсп|мдф|хдф|двп|кромк|столешниц|hpl|акрил|perfect\s*sense|осп|плен|шаттдекор|термопласт|ультрадекор|frente|agt/i.test(
@@ -65751,7 +65911,7 @@ async function erpKindCounts(cfg, now = Date.now()) {
   if (countCache && countCache.url === cfg.url && now - countCache.at <= 10 * 6e4)
     return countCache.counts;
   const tree = await kindTree(cfg, now);
-  const own = /* @__PURE__ */ new Map();
+  const own2 = /* @__PURE__ */ new Map();
   for (let page = 0; page < 40; page++) {
     const rows = await odata(cfg, "Catalog_\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430", {
       $filter: "IsFolder eq false and DeletionMark eq false",
@@ -65762,12 +65922,12 @@ async function erpKindCounts(cfg, now = Date.now()) {
     });
     for (const r of rows) {
       const k = r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key;
-      if (k && k !== ROOT_FOLDER) own.set(k, (own.get(k) ?? 0) + 1);
+      if (k && k !== ROOT_FOLDER) own2.set(k, (own2.get(k) ?? 0) + 1);
     }
     if (rows.length < COUNT_PAGE) break;
   }
   const counts = {};
-  for (const [kind, n3] of own)
+  for (const [kind, n3] of own2)
     for (let k = kind, depth = 0; k && k !== ROOT_FOLDER && depth < 20; depth++) {
       counts[k] = (counts[k] ?? 0) + n3;
       k = tree.parentOf(k);
@@ -66001,6 +66161,14 @@ async function handleErp(req, deps) {
       const kind = typeof b.kind === "string" ? b.kind : "";
       const page = await erpItemsOfKind(deps.erp, kind, Math.min(skip, 1e5));
       return json(200, page);
+    }
+    if (body.action === "match") {
+      const { wants } = body;
+      const text = (x) => x === void 0 || typeof x === "string" && x.length <= 120;
+      const ok = (w) => typeof w?.id === "string" && text(w.article) && text(w.name) && (w.words === void 0 || Array.isArray(w.words) && w.words.every(text));
+      if (!Array.isArray(wants) || wants.length > 60 || !wants.every(ok))
+        return json(400, { error: { code: "invalid_request" } });
+      return json(200, { matches: await erpMatch(deps.erp, wants) });
     }
     if (body.action === "prices") {
       const articles = Array.isArray(body.articles) ? body.articles.filter((a) => typeof a === "string" && a.length <= 40) : null;

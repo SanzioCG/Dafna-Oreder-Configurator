@@ -67,6 +67,10 @@ rasmlari bitta setupda: burchak, obyektiv, yorug'lik bir xil. Server faqat ishla
 Parol modal.com'dagi `custom-secret` secret'ida, `PASSWORD` nomi bilan turadi; almashtirilsa, qayta deploy
 qilinadi va hamma qaytadan kiradi. Kompyuterda sinash: `python cloud/local.py <parol>` (fastapi, uvicorn).
 
+Saytning B2B sahifasi (`/b2b`) rasmni shu serverdan parolsiz, 1 soatlik chipta bilan so'raydi: chiptani saytning o'zi
+beradi, server uni saytdan so'rab tekshiradi (ADR-048). Chipta faqat rasm buyurtma qiladi va o'shani oladi. Boshqa manzildagi
+sayt bilan sinash uchun `DAFNA_B2B_SITE`.
+
 Videokarta sinovi (sahifaga tegmaydi): `modal run cloud/gpu_sinov.py`, har bir karta uchun soniya va narxni aytadi.
 
 ## Ichi

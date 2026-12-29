@@ -13,7 +13,7 @@ export const PRODUCT_WIDTH_FILL = 0.8;
  * ADR-044: room for the dimension lines and labels beside the product, in rem (they keep their size
  * on the screen, so the room is not a length in mm); at most this share of the half zone.
  */
-export const DIMENSION_ROOM_REM = { x: 4.5, y: 3 };
+export const DIMENSION_ROOM_REM = { x: 4.5, y: 4 };
 const ROOM_MAX = 0.4;
 
 export function dimensionPad(width: number, height: number, remPx: number) {
