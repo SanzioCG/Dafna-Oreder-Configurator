@@ -61932,7 +61932,7 @@ function generatePedestal(template, params, catalog) {
 registerGenerator(PEDESTAL_GENERATOR, { validate: validatePedestal, generate: generatePedestal });
 
 // server/assemblyPdf.ts
-var import_pdf_lib2 = __toESM(require_cjs(), 1);
+var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
 // src/i18n/uz.ts
 var uz = {
@@ -62533,36 +62533,40 @@ var FILL = (0, import_pdf_lib.rgb)(0.94, 0.95, 0.96);
 var ACCENT = (0, import_pdf_lib.rgb)(1, 0.68, 0.12);
 var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
 
+// server/pdfFittings.ts
+var import_pdf_lib2 = __toESM(require_cjs(), 1);
+var CREASE = Math.cos(35 * Math.PI / 180);
+
 // server/assemblyPdf.ts
 var S = 1 / Math.sqrt(6);
 var OLD = {
-  top: (0, import_pdf_lib2.rgb)(0.98, 0.98, 0.99),
-  front: (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95),
-  right: (0, import_pdf_lib2.rgb)(0.86, 0.87, 0.89),
-  stroke: (0, import_pdf_lib2.rgb)(0.6, 0.62, 0.66),
+  top: (0, import_pdf_lib3.rgb)(0.98, 0.98, 0.99),
+  front: (0, import_pdf_lib3.rgb)(0.93, 0.94, 0.95),
+  right: (0, import_pdf_lib3.rgb)(0.86, 0.87, 0.89),
+  stroke: (0, import_pdf_lib3.rgb)(0.6, 0.62, 0.66),
   width: 0.4
 };
 var NEW = {
-  top: (0, import_pdf_lib2.rgb)(1, 0.9, 0.7),
-  front: (0, import_pdf_lib2.rgb)(1, 0.82, 0.52),
-  right: (0, import_pdf_lib2.rgb)(0.95, 0.7, 0.33),
+  top: (0, import_pdf_lib3.rgb)(1, 0.9, 0.7),
+  front: (0, import_pdf_lib3.rgb)(1, 0.82, 0.52),
+  right: (0, import_pdf_lib3.rgb)(0.95, 0.7, 0.33),
   stroke: INK,
   width: 0.8
 };
-var BLUE = (0, import_pdf_lib2.rgb)(0, 0.624, 0.89);
-var MINT = (0, import_pdf_lib2.rgb)(0.725, 0.941, 0.827);
-var CHIP = (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95);
-var AMBER = (0, import_pdf_lib2.rgb)(1, 0.93, 0.8);
-var TIP = (0, import_pdf_lib2.rgb)(1, 0.96, 0.88);
-var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
+var BLUE = (0, import_pdf_lib3.rgb)(0, 0.624, 0.89);
+var MINT = (0, import_pdf_lib3.rgb)(0.725, 0.941, 0.827);
+var CHIP = (0, import_pdf_lib3.rgb)(0.93, 0.94, 0.95);
+var AMBER = (0, import_pdf_lib3.rgb)(1, 0.93, 0.8);
+var TIP = (0, import_pdf_lib3.rgb)(1, 0.96, 0.88);
+var WHITE = (0, import_pdf_lib3.rgb)(1, 1, 1);
 
 // server/orderPdf.ts
-var import_pdf_lib3 = __toESM(require_cjs(), 1);
+var import_pdf_lib4 = __toESM(require_cjs(), 1);
 
 // server/workshopAssemblyPdf.ts
-var import_pdf_lib4 = __toESM(require_cjs(), 1);
-var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
-var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
+var import_pdf_lib5 = __toESM(require_cjs(), 1);
+var THIN = (0, import_pdf_lib5.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib5.rgb)(0.6, 0.62, 0.66);
 
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";

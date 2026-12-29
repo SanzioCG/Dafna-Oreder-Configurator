@@ -1,4 +1,4 @@
-import { brandItem, hingesForDoor, type Panel, type Rail } from '@dafna/engine';
+import { brandItem, hingesForDoor, type Fitting, type Panel, type Rail } from '@dafna/engine';
 import { Edges } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
@@ -14,6 +14,7 @@ import {
 } from './materials';
 import { DOOR_OPEN_DEG, gapShade, openAngles } from './doorSwing';
 import { isLiftDesk } from './liftMotion';
+import { FittingMesh, SlideRail } from './Fittings';
 import { LiftDesk } from './LiftDesk';
 import {
   DOOR_CLEAR,
@@ -123,6 +124,7 @@ function DoorLeaf({
   motion,
   covers,
   gap,
+  handles = [],
 }: {
   panel: Panel;
   open: boolean;
@@ -139,6 +141,8 @@ function DoorLeaf({
   covers?: string[];
   /** the shade seen through the gap round an inset leaf while it is closed (ADR-043) */
   gap?: ReturnType<typeof gapShade>;
+  /** ADR-049: its handle, turning with it */
+  handles?: Fitting[];
 }) {
   const pivot = useRef<Group>(null);
   const shade = useRef<Mesh>(null);
@@ -177,6 +181,9 @@ function DoorLeaf({
     <>
       <group ref={pivot} position={[hingeX, y, frontZ]}>
         <Board panel={panel} position={[-sign * half, 0, -panel.thicknessMm / 2]} />
+        {handles.map((f) => (
+          <FittingMesh key={f.id} fitting={f} origin={[hingeX, y, frontZ]} />
+        ))}
         {children}
       </group>
       {gap && (
@@ -481,6 +488,7 @@ function Drawer({
   demo,
   motion,
   doors,
+  fittings,
 }: {
   id: string;
   parts: Panel[];
@@ -489,6 +497,8 @@ function Drawer({
   motion: MotionState;
   /** doors in front of this drawer: it waits until they are open */
   doors: string[];
+  /** ADR-049: its handle and its two slides */
+  fittings: Fitting[];
 }) {
   const group = useRef<Group>(null);
   const offset = useRef(0);
@@ -497,9 +507,14 @@ function Drawer({
   const pull = DRAWER_SHOW_PULL * depth;
   const show = mech?.show ?? false;
   const slideBrand = mech?.slideBrand ?? 'strax';
+  const handles = fittings.filter((f) => f.kind === 'handle');
+  // the Bazis files draw a ball slide; a hidden (under-mount) one keeps the plain bars
+  const hidden = brandItem('slide', slideBrand)?.slideMount === 'under';
+  const slides = hidden ? [] : fittings.filter((f) => f.kind === 'slide');
+  const plain = show && slides.length === 0;
   const bars = useMemo(
-    () => (show ? slideBars(parts, slideBrand) : null),
-    [parts, show, slideBrand],
+    () => (plain ? slideBars(parts, slideBrand) : null),
+    [parts, plain, slideBrand],
   );
   useFrame((_, dt) => {
     const forced = demo.current;
@@ -528,8 +543,17 @@ function Drawer({
             position={p.position}
           />
         ))}
+        {handles.map((f) => (
+          <FittingMesh key={f.id} fitting={f} />
+        ))}
+        {slides.map((f) => (
+          <SlideRail key={f.id} fitting={f} part="drawer" lit={show} />
+        ))}
         {bars && <Bars bars={bars.moving} material={mechMaterial} />}
       </group>
+      {slides.map((f) => (
+        <SlideRail key={f.id} fitting={f} part="carcass" lit={show} />
+      ))}
       {bars && <Bars bars={bars.fixed} material={mechFixedMaterial} />}
     </>
   );
@@ -571,16 +595,21 @@ function DemoDriver({
   return null;
 }
 
+const NO_FITTINGS: Fitting[] = [];
+
 /** Renders panels and rails in product millimetre coordinates (parent group scales to metres). */
 export function Wardrobe3D({
   panels,
   rails = [],
+  fittings = NO_FITTINGS,
   doorsOpen,
   doorOverride,
   mech,
 }: {
   panels: Panel[];
   rails?: Rail[];
+  /** ADR-049: handles, slides and feet (`modelFittings`) */
+  fittings?: Fitting[];
   doorsOpen: boolean;
   doorOverride?: MutableRefObject<number | null>;
   /** D-10: hardware step (open / pull out / highlight) and the closing demo */
@@ -619,8 +648,14 @@ export function Wardrobe3D({
           demo={drawerDemo}
           motion={motion.current}
           doors={doorsOf.get(id) ?? []}
+          fittings={fittings.filter((f) => parts.some((p) => p.id === f.panelId))}
         />
       ))}
+      {fittings
+        .filter((f) => f.kind === 'foot')
+        .map((f) => (
+          <FittingMesh key={f.id} fitting={f} />
+        ))}
       {rails.map((r) => (
         <RailMesh key={`${r.id}:${r.lengthMm}:${r.position.join(',')}`} rail={r} />
       ))}
@@ -641,6 +676,7 @@ export function Wardrobe3D({
             motion={motion.current}
             covers={coverage.get(p.id) ?? []}
             gap={gaps.get(p.id)}
+            handles={fittings.filter((f) => f.panelId === p.id)}
           >
             {show && (
               <DoorHinges

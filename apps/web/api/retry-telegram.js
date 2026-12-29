@@ -10807,9 +10807,9 @@ var require_UPNG = __commonJS({
       if (alwaysBlend) for (var j = 0; j < frms.length; j++) {
         var frm = frms[j];
         if (frm.blend == 1) continue;
-        var r0 = frm.rect, r12 = frms[j - 1].rect;
-        var miX = Math.min(r0.x, r12.x), miY = Math.min(r0.y, r12.y);
-        var maX = Math.max(r0.x + r0.width, r12.x + r12.width), maY = Math.max(r0.y + r0.height, r12.y + r12.height);
+        var r0 = frm.rect, r13 = frms[j - 1].rect;
+        var miX = Math.min(r0.x, r13.x), miY = Math.min(r0.y, r13.y);
+        var maX = Math.max(r0.x + r0.width, r13.x + r13.width), maY = Math.max(r0.y + r0.height, r13.y + r13.height);
         var r = {
           x: miX,
           y: miY,
@@ -13713,9 +13713,9 @@ var require_PDFWidgetAnnotation = __commonJS({
         };
         PDFWidgetAnnotation2.prototype.getOnValue = function() {
           var _a;
-          var normal = (_a = this.getAppearances()) === null || _a === void 0 ? void 0 : _a.normal;
-          if (normal instanceof PDFDict_1.default) {
-            var keys = normal.keys();
+          var normal2 = (_a = this.getAppearances()) === null || _a === void 0 ? void 0 : _a.normal;
+          if (normal2 instanceof PDFDict_1.default) {
+            var keys = normal2.keys();
             for (var idx = 0, len = keys.length; idx < len; idx++) {
               var key = keys[idx];
               if (key !== PDFName_1.default.of("Off"))
@@ -17281,7 +17281,7 @@ var require_operations = __commonJS({
       });
       if (!options.filled)
         return outline;
-      var dot = exports.drawEllipse({
+      var dot2 = exports.drawEllipse({
         x: options.x,
         y: options.y,
         xScale: outlineScale * 0.45,
@@ -17290,7 +17290,7 @@ var require_operations = __commonJS({
         borderColor: void 0,
         borderWidth: 0
       });
-      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], outline, dot, [operators_1.popGraphicsState()]);
+      return tslib_1.__spreadArrays([operators_1.pushGraphicsState()], outline, dot2, [operators_1.popGraphicsState()]);
     };
     exports.drawButton = function(options) {
       var x = objects_1.asNumber(options.x);
@@ -18662,24 +18662,24 @@ var require_PDFField = __commonJS({
           return widget;
         };
         PDFField2.prototype.updateWidgetAppearanceWithFont = function(widget, font, _a) {
-          var normal = _a.normal, rollover = _a.rollover, down = _a.down;
+          var normal2 = _a.normal, rollover = _a.rollover, down = _a.down;
           this.updateWidgetAppearances(widget, {
-            normal: this.createAppearanceStream(widget, normal, font),
+            normal: this.createAppearanceStream(widget, normal2, font),
             rollover: rollover && this.createAppearanceStream(widget, rollover, font),
             down: down && this.createAppearanceStream(widget, down, font)
           });
         };
         PDFField2.prototype.updateOnOffWidgetAppearance = function(widget, onValue, _a) {
-          var normal = _a.normal, rollover = _a.rollover, down = _a.down;
+          var normal2 = _a.normal, rollover = _a.rollover, down = _a.down;
           this.updateWidgetAppearances(widget, {
-            normal: this.createAppearanceDict(widget, normal, onValue),
+            normal: this.createAppearanceDict(widget, normal2, onValue),
             rollover: rollover && this.createAppearanceDict(widget, rollover, onValue),
             down: down && this.createAppearanceDict(widget, down, onValue)
           });
         };
         PDFField2.prototype.updateWidgetAppearances = function(widget, _a) {
-          var normal = _a.normal, rollover = _a.rollover, down = _a.down;
-          widget.setNormalAppearance(normal);
+          var normal2 = _a.normal, rollover = _a.rollover, down = _a.down;
+          widget.setNormalAppearance(normal2);
           if (rollover) {
             widget.setRolloverAppearance(rollover);
           } else {
@@ -18837,10 +18837,10 @@ var require_PDFCheckBox = __commonJS({
           for (var idx = 0, len = widgets.length; idx < len; idx++) {
             var widget = widgets[idx];
             var state = widget.getAppearanceState();
-            var normal = (_a = widget.getAppearances()) === null || _a === void 0 ? void 0 : _a.normal;
-            if (!(normal instanceof core_1.PDFDict))
+            var normal2 = (_a = widget.getAppearances()) === null || _a === void 0 ? void 0 : _a.normal;
+            if (!(normal2 instanceof core_1.PDFDict))
               return true;
-            if (state && !normal.has(state))
+            if (state && !normal2.has(state))
               return true;
           }
           return false;
@@ -19418,10 +19418,10 @@ var require_PDFRadioGroup = __commonJS({
           for (var idx = 0, len = widgets.length; idx < len; idx++) {
             var widget = widgets[idx];
             var state = widget.getAppearanceState();
-            var normal = (_a = widget.getAppearances()) === null || _a === void 0 ? void 0 : _a.normal;
-            if (!(normal instanceof core_1.PDFDict))
+            var normal2 = (_a = widget.getAppearances()) === null || _a === void 0 ? void 0 : _a.normal;
+            if (!(normal2 instanceof core_1.PDFDict))
               return true;
-            if (state && !normal.has(state))
+            if (state && !normal2.has(state))
               return true;
           }
           return false;
@@ -23231,13 +23231,13 @@ var require_fontkit_umd = __commonJS({
           }
           var i2 = 0;
           var mul = 1;
-          var sub = 0;
+          var sub2 = 0;
           this[offset] = value & 255;
           while (++i2 < byteLength3 && (mul *= 256)) {
-            if (value < 0 && sub === 0 && this[offset + i2 - 1] !== 0) {
-              sub = 1;
+            if (value < 0 && sub2 === 0 && this[offset + i2 - 1] !== 0) {
+              sub2 = 1;
             }
-            this[offset + i2] = (value / mul >> 0) - sub & 255;
+            this[offset + i2] = (value / mul >> 0) - sub2 & 255;
           }
           return offset + byteLength3;
         };
@@ -23250,13 +23250,13 @@ var require_fontkit_umd = __commonJS({
           }
           var i2 = byteLength3 - 1;
           var mul = 1;
-          var sub = 0;
+          var sub2 = 0;
           this[offset + i2] = value & 255;
           while (--i2 >= 0 && (mul *= 256)) {
-            if (value < 0 && sub === 0 && this[offset + i2 + 1] !== 0) {
-              sub = 1;
+            if (value < 0 && sub2 === 0 && this[offset + i2 + 1] !== 0) {
+              sub2 = 1;
             }
-            this[offset + i2] = (value / mul >> 0) - sub & 255;
+            this[offset + i2] = (value / mul >> 0) - sub2 & 255;
           }
           return offset + byteLength3;
         };
@@ -65259,11 +65259,11 @@ function frontPlan(template, L) {
   if (L.layout === "drawers2_file") {
     const smallMin = n2(template, "smallFrontMinHeightMm");
     const small = Math.max(smallMin, (zone - n2(template, "fileFrontHeightMm") - 2 * gap) / 2);
-    const file = zone - 2 * small - 2 * gap;
+    const file2 = zone - 2 * small - 2 * gap;
     return [
-      { y: y0, h: half(file) },
-      { y: half(y0 + file + gap), h: half(small) },
-      { y: half(y0 + file + small + 2 * gap), h: half(small) }
+      { y: y0, h: half(file2) },
+      { y: half(y0 + file2 + gap), h: half(small) },
+      { y: half(y0 + file2 + small + 2 * gap), h: half(small) }
     ];
   }
   const h = (zone - 2 * gap) / 3;
@@ -65819,14 +65819,14 @@ function validatePedestal(params, template, catalog) {
   const issues = [...resolved.issues];
   const { drawers } = build2(template, L);
   if (L.layout === "drawers2_file") {
-    const file = drawers[0];
+    const file2 = drawers[0];
     const minW = n2(template, "fileDrawerMinBoxWidthMm");
     const minH = n2(template, "fileDrawerMinBoxHeightMm");
-    if (file && (file.boxWidthMm - 2 * L.t < minW || file.boxHeightMm < minH)) {
+    if (file2 && (file2.boxWidthMm - 2 * L.t < minW || file2.boxHeightMm < minH)) {
       issues.push(
         issue("FILE_DRAWER_TOO_SMALL", "warning", "layout", {
-          boxWidthMm: file.boxWidthMm - 2 * L.t,
-          boxHeightMm: file.boxHeightMm,
+          boxWidthMm: file2.boxWidthMm - 2 * L.t,
+          boxHeightMm: file2.boxHeightMm,
           minWidthMm: minW,
           minHeightMm: minH
         })
@@ -78823,8 +78823,1624 @@ function applyCatalogExtension(ext) {
   }
 }
 
+// ../../packages/engine/catalog/fittings.v1.json
+var fittings_v1_default = {
+  note: "ADR-049: read from Dafna's Bazis files by tools/bazis/fittings.py; not edited by hand. mm.",
+  shapes: {
+    glide_white_5: [
+      {
+        material: "\u041F\u043B\u0430\u0441\u0442\u043C\u0430\u0441\u0441\u0430 \u0431\u0435\u043B\u044B\u0439",
+        vertices: [
+          -25,
+          0,
+          -8,
+          25,
+          -5,
+          -8,
+          -25,
+          -5,
+          -8,
+          25,
+          0,
+          -8,
+          25,
+          -5,
+          8,
+          25,
+          0,
+          8,
+          -25,
+          -5,
+          8,
+          -25,
+          0,
+          8
+        ],
+        triangles: [
+          0,
+          1,
+          2,
+          0,
+          3,
+          1,
+          3,
+          4,
+          1,
+          3,
+          5,
+          4,
+          5,
+          6,
+          4,
+          5,
+          7,
+          6,
+          7,
+          2,
+          6,
+          7,
+          0,
+          2,
+          5,
+          0,
+          7,
+          0,
+          5,
+          3,
+          2,
+          4,
+          6,
+          4,
+          2,
+          1
+        ]
+      }
+    ],
+    handle_rim_160: [
+      {
+        material: "\u0421\u0442\u0430\u043B\u044C \u0447\u0435\u0440\u043D\u0430\u044F\r6235",
+        vertices: [
+          -61.44,
+          -4,
+          0,
+          -61.44,
+          4,
+          0,
+          -61.44,
+          4,
+          7.8,
+          -61.44,
+          -4,
+          7.8,
+          -60.84,
+          4,
+          10.78,
+          -60.84,
+          -4,
+          10.78,
+          -59.15,
+          4,
+          13.32,
+          -59.15,
+          -4,
+          13.32,
+          -56.62,
+          4,
+          15.01,
+          -56.62,
+          -4,
+          15.01,
+          -53.64,
+          4,
+          15.6,
+          -53.64,
+          -4,
+          15.6,
+          53.64,
+          4,
+          15.6,
+          53.64,
+          -4,
+          15.6,
+          56.62,
+          4,
+          15.01,
+          56.62,
+          -4,
+          15.01,
+          59.15,
+          4,
+          13.32,
+          59.15,
+          -4,
+          13.32,
+          60.84,
+          4,
+          10.78,
+          60.84,
+          -4,
+          10.78,
+          61.44,
+          4,
+          7.8,
+          61.44,
+          -4,
+          7.8,
+          61.44,
+          4,
+          0,
+          61.44,
+          -4,
+          0,
+          98.56,
+          4,
+          0,
+          98.56,
+          -4,
+          0,
+          98.56,
+          4,
+          10.62,
+          98.56,
+          -4,
+          10.62,
+          98.04,
+          4,
+          13.9,
+          98.04,
+          -4,
+          13.9,
+          96.54,
+          4,
+          16.86,
+          96.54,
+          -4,
+          16.86,
+          94.19,
+          4,
+          19.21,
+          94.19,
+          -4,
+          19.21,
+          91.23,
+          4,
+          20.72,
+          91.23,
+          -4,
+          20.72,
+          87.94,
+          4,
+          21.24,
+          87.94,
+          -4,
+          21.24,
+          -87.94,
+          4,
+          21.24,
+          -87.94,
+          -4,
+          21.24,
+          -91.23,
+          4,
+          20.72,
+          -91.23,
+          -4,
+          20.72,
+          -94.19,
+          4,
+          19.21,
+          -94.19,
+          -4,
+          19.21,
+          -96.54,
+          4,
+          16.86,
+          -96.54,
+          -4,
+          16.86,
+          -98.04,
+          4,
+          13.9,
+          -98.04,
+          -4,
+          13.9,
+          -98.56,
+          4,
+          10.62,
+          -98.56,
+          -4,
+          10.62,
+          -98.56,
+          4,
+          0,
+          -98.56,
+          -4,
+          0
+        ],
+        triangles: [
+          0,
+          1,
+          2,
+          0,
+          2,
+          3,
+          2,
+          4,
+          5,
+          2,
+          5,
+          3,
+          4,
+          6,
+          7,
+          4,
+          7,
+          5,
+          6,
+          8,
+          9,
+          6,
+          9,
+          7,
+          8,
+          10,
+          11,
+          8,
+          11,
+          9,
+          11,
+          10,
+          12,
+          11,
+          12,
+          13,
+          12,
+          14,
+          15,
+          12,
+          15,
+          13,
+          14,
+          16,
+          17,
+          14,
+          17,
+          15,
+          16,
+          18,
+          19,
+          16,
+          19,
+          17,
+          18,
+          20,
+          21,
+          18,
+          21,
+          19,
+          21,
+          20,
+          22,
+          21,
+          22,
+          23,
+          23,
+          22,
+          24,
+          23,
+          24,
+          25,
+          25,
+          24,
+          26,
+          25,
+          26,
+          27,
+          26,
+          28,
+          29,
+          26,
+          29,
+          27,
+          28,
+          30,
+          31,
+          28,
+          31,
+          29,
+          30,
+          32,
+          33,
+          30,
+          33,
+          31,
+          32,
+          34,
+          35,
+          32,
+          35,
+          33,
+          34,
+          36,
+          37,
+          34,
+          37,
+          35,
+          37,
+          36,
+          38,
+          37,
+          38,
+          39,
+          38,
+          40,
+          41,
+          38,
+          41,
+          39,
+          40,
+          42,
+          43,
+          40,
+          43,
+          41,
+          42,
+          44,
+          45,
+          42,
+          45,
+          43,
+          44,
+          46,
+          47,
+          44,
+          47,
+          45,
+          46,
+          48,
+          49,
+          46,
+          49,
+          47,
+          49,
+          48,
+          50,
+          49,
+          50,
+          51,
+          51,
+          50,
+          1,
+          51,
+          1,
+          0,
+          1,
+          50,
+          2,
+          50,
+          48,
+          2,
+          2,
+          48,
+          4,
+          48,
+          46,
+          4,
+          4,
+          46,
+          6,
+          46,
+          44,
+          6,
+          6,
+          44,
+          8,
+          44,
+          42,
+          8,
+          8,
+          42,
+          10,
+          42,
+          40,
+          10,
+          10,
+          40,
+          12,
+          40,
+          38,
+          12,
+          38,
+          36,
+          12,
+          36,
+          34,
+          12,
+          12,
+          34,
+          14,
+          34,
+          32,
+          14,
+          14,
+          32,
+          16,
+          32,
+          30,
+          16,
+          16,
+          30,
+          18,
+          30,
+          28,
+          18,
+          18,
+          28,
+          20,
+          28,
+          26,
+          20,
+          20,
+          26,
+          22,
+          26,
+          24,
+          22,
+          51,
+          0,
+          49,
+          0,
+          3,
+          49,
+          49,
+          3,
+          47,
+          3,
+          5,
+          47,
+          47,
+          5,
+          45,
+          5,
+          7,
+          45,
+          45,
+          7,
+          43,
+          7,
+          9,
+          43,
+          43,
+          9,
+          41,
+          9,
+          11,
+          41,
+          41,
+          11,
+          39,
+          11,
+          13,
+          39,
+          39,
+          13,
+          37,
+          13,
+          15,
+          37,
+          37,
+          15,
+          35,
+          15,
+          17,
+          35,
+          35,
+          17,
+          33,
+          17,
+          19,
+          33,
+          33,
+          19,
+          31,
+          19,
+          21,
+          31,
+          31,
+          21,
+          29,
+          21,
+          23,
+          29,
+          29,
+          23,
+          27,
+          23,
+          25,
+          27
+        ]
+      }
+    ],
+    foot_bingo_20: [
+      {
+        material: "\u0425\u0440\u043E\u043C\r-5",
+        vertices: [
+          -24,
+          0,
+          -7,
+          24,
+          -2,
+          -7,
+          -24,
+          -2,
+          -7,
+          24,
+          0,
+          -7,
+          24,
+          -2,
+          7,
+          24,
+          0,
+          7,
+          -24,
+          -2,
+          7,
+          -24,
+          0,
+          7
+        ],
+        triangles: [
+          0,
+          1,
+          2,
+          0,
+          3,
+          1,
+          3,
+          4,
+          1,
+          3,
+          5,
+          4,
+          5,
+          6,
+          4,
+          5,
+          7,
+          6,
+          7,
+          2,
+          6,
+          7,
+          0,
+          2,
+          7,
+          3,
+          0,
+          3,
+          7,
+          5,
+          1,
+          6,
+          2,
+          6,
+          1,
+          4
+        ]
+      },
+      {
+        material: "\u041F\u043B\u0430\u0441\u0442\u043C\u0430\u0441\u0441\u0430 \u0447\u0435\u0440\u043D\u044B\u0439",
+        vertices: [
+          -12.5,
+          -2,
+          -12.5,
+          12.5,
+          -20,
+          -12.5,
+          -12.5,
+          -20,
+          -12.5,
+          12.5,
+          -2,
+          -12.5,
+          12.5,
+          -20,
+          12.5,
+          12.5,
+          -2,
+          12.5,
+          -12.5,
+          -20,
+          12.5,
+          -12.5,
+          -2,
+          12.5
+        ],
+        triangles: [
+          0,
+          1,
+          2,
+          0,
+          3,
+          1,
+          3,
+          4,
+          1,
+          3,
+          5,
+          4,
+          5,
+          6,
+          4,
+          5,
+          7,
+          6,
+          7,
+          2,
+          6,
+          7,
+          0,
+          2,
+          5,
+          0,
+          7,
+          0,
+          5,
+          3,
+          2,
+          4,
+          6,
+          4,
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  slide: {
+    carcass: [
+      [13, -21.9],
+      [13, 21.9],
+      [1, 21.9],
+      [1, 17.9],
+      [2.5, 17.9],
+      [2.5, 20.4],
+      [11.5, 20.4],
+      [11.5, -20.4],
+      [2.5, -20.4],
+      [2.5, -17.9],
+      [1, -17.9],
+      [1, -21.9]
+    ],
+    drawer: [
+      [0, -11.9],
+      [0, 11.9],
+      [8, 11.9],
+      [8, 10.4],
+      [1.5, 10.4],
+      [1.5, -10.4],
+      [8, -10.4],
+      [8, -11.9]
+    ]
+  },
+  places: {
+    "modest-desk": [
+      {
+        size: "800x750x600",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 523,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 767,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 767,
+            z: 523,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      },
+      {
+        size: "1000x750x600",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 523,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 967,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 967,
+            z: 523,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      },
+      {
+        size: "1200x750x600",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 523,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1167,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1167,
+            z: 523,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      },
+      {
+        size: "1400x750x600",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 523,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1367,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1367,
+            z: 523,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      },
+      {
+        size: "800x750x465",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 388,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 767,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 767,
+            z: 388,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      },
+      {
+        size: "1000x750x465",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 388,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 967,
+            z: 77,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 967,
+            z: 388,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      }
+    ],
+    "modest-workdesk-1": [
+      {
+        size: "1200x750x600",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 75,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 525,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1167,
+            z: 75,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1167,
+            z: 525,
+            along: "z"
+          }
+        ],
+        slide: {
+          lengthMm: 300,
+          aboveSideBottomMm: 41.9,
+          sideMm: 300
+        },
+        drawnHandles: [
+          {
+            at: [225, 517.2, 591],
+            along: "x"
+          }
+        ]
+      }
+    ],
+    "modest-workdesk-2": [
+      {
+        size: "1200x750x600",
+        feet: [
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 89,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 33,
+            z: 511,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 417,
+            z: 254,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 417,
+            z: 511,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1167,
+            z: 89,
+            along: "z"
+          },
+          {
+            ref: "glide_white_5",
+            x: 1167,
+            z: 511,
+            along: "z"
+          }
+        ],
+        slide: {
+          lengthMm: 300,
+          aboveSideBottomMm: 41.9,
+          sideMm: 400
+        },
+        drawnHandles: [
+          {
+            at: [225, 408, 591],
+            along: "x"
+          },
+          {
+            at: [225, 525, 591],
+            along: "x"
+          }
+        ]
+      }
+    ],
+    "modest-pedestal-3": [
+      {
+        size: "400x520x450",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 40,
+            z: 40,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 40,
+            z: 410,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 360,
+            z: 40,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 360,
+            z: 410,
+            along: "z"
+          }
+        ],
+        slide: {
+          lengthMm: 350,
+          aboveSideBottomMm: 41.9,
+          sideMm: 350
+        },
+        drawnHandles: [
+          {
+            at: [200, 114.2, 446],
+            along: "x"
+          },
+          {
+            at: [200, 269.5, 446],
+            along: "x"
+          },
+          {
+            at: [200, 424.8, 446],
+            along: "x"
+          }
+        ]
+      }
+    ],
+    "modest-pedestal-2": [
+      {
+        size: "400x520x450",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 400,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 350,
+            z: 50,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 350,
+            z: 400,
+            along: "z"
+          }
+        ],
+        slide: {
+          lengthMm: 350,
+          aboveSideBottomMm: 41.9,
+          sideMm: 350
+        },
+        drawnHandles: [
+          {
+            at: [209.5, 302, 446],
+            along: "x"
+          },
+          {
+            at: [209.5, 423.5, 446],
+            along: "x"
+          }
+        ]
+      }
+    ],
+    "modest-wardrobe": [
+      {
+        size: "550x1800x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 350,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 500,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 500,
+            z: 350,
+            along: "x"
+          }
+        ],
+        drawnHandles: [
+          {
+            at: [490.5, 910, 398],
+            along: "y"
+          }
+        ]
+      },
+      {
+        size: "550x1400x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 40,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 40,
+            z: 350,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 510,
+            z: 100,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 510,
+            z: 350,
+            along: "x"
+          }
+        ],
+        drawnHandles: [
+          {
+            at: [490.5, 920, 398],
+            along: "y"
+          }
+        ]
+      }
+    ],
+    "modest-office": [
+      {
+        size: "720x1800x350",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 52,
+            z: 32,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 52,
+            z: 300,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 360,
+            z: 175,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 668,
+            z: 32,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 668,
+            z: 300,
+            along: "z"
+          }
+        ],
+        drawnHandles: [
+          {
+            at: [318, 910, 350],
+            along: "y"
+          },
+          {
+            at: [402, 910, 350],
+            along: "y"
+          }
+        ]
+      }
+    ],
+    "modest-office-open": [
+      {
+        size: "720x1400x350",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 52,
+            z: 32,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 52,
+            z: 318,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 668,
+            z: 32,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 668,
+            z: 318,
+            along: "z"
+          }
+        ],
+        drawnHandles: [
+          {
+            at: [320, 584, 350],
+            along: "y"
+          },
+          {
+            at: [404, 584, 350],
+            along: "y"
+          }
+        ]
+      }
+    ],
+    "modest-combined": [
+      {
+        size: "800x1800x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 52,
+            z: 32,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 52,
+            z: 300,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 521.2,
+            z: 177.2,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 748,
+            z: 32,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 748,
+            z: 300,
+            along: "z"
+          }
+        ],
+        drawnHandles: [
+          {
+            at: [472, 910, 400],
+            along: "y"
+          }
+        ]
+      }
+    ],
+    "cyber-office": [
+      {
+        size: "800x1830x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 350,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 750,
+            z: 50,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 750,
+            z: 350,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      }
+    ],
+    "cyber-office-small": [
+      {
+        size: "800x1200x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 350,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 747,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 747,
+            z: 350,
+            along: "x"
+          }
+        ],
+        drawnHandles: []
+      }
+    ],
+    "cyber-wardrobe": [
+      {
+        size: "800x1830x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 350,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 750,
+            z: 50,
+            along: "z"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 750,
+            z: 350,
+            along: "z"
+          }
+        ],
+        drawnHandles: []
+      }
+    ],
+    "cyber-wardrobe-small": [
+      {
+        size: "800x1200x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 350,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 747,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 747,
+            z: 350,
+            along: "x"
+          }
+        ],
+        drawnHandles: []
+      }
+    ],
+    "cyber-combined": [
+      {
+        size: "1200x1200x400",
+        feet: [
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 50,
+            z: 350,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 600,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 600,
+            z: 350,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 1150,
+            z: 50,
+            along: "x"
+          },
+          {
+            ref: "foot_bingo_20",
+            x: 1150,
+            z: 350,
+            along: "x"
+          }
+        ],
+        drawnHandles: []
+      }
+    ]
+  }
+};
+
+// ../../packages/engine/src/fittings.ts
+var file = fittings_v1_default;
+var FITTING_SHAPES = file.shapes;
+var SLIDE_SECTION = file.slide;
+var HANDLE_EDGE_MM = 40;
+var HANDLE_HEIGHT_MM = 910;
+var HANDLE_TOP_MM = 120;
+var SLIDE_ABOVE_MM = 41.9;
+var SLIDE_STEP_MM = 50;
+var EDGE_MM = 100;
+function reach(p) {
+  const [rx, , rz] = p.rotation;
+  const size = rz === 90 ? [p.thicknessMm, p.lengthMm, p.widthMm] : rx === 90 ? [p.lengthMm, p.widthMm, p.thicknessMm] : [p.lengthMm, p.thicknessMm, p.widthMm];
+  return [0, 1, 2].map((i) => [p.position[i] - size[i] / 2, p.position[i] + size[i] / 2]);
+}
+var r12 = (v) => Math.round(v * 10) / 10;
+function carry(v, [a, b], [c, d]) {
+  if (v - a <= EDGE_MM && v - a <= b - v) return c + (v - a);
+  if (b - v <= EDGE_MM) return d - (b - v);
+  return c + (v - a) / (b - a) * (d - c);
+}
+var UPRIGHT = /* @__PURE__ */ new Set(["side", "partition", "leg"]);
+function feet(template, result) {
+  const places = file.places[template.templateId];
+  const dims = result.dimensions;
+  if (!places || !dims) return [];
+  const count = (ref) => result.hardware?.find((h) => h.ref === ref)?.qty ?? 0;
+  const off = (size) => {
+    const [w = 0, h = 0, d = 0] = size.split("x").map(Number);
+    return Math.abs(w - dims.widthMm) + Math.abs(h - dims.heightMm) + Math.abs(d - dims.depthMm);
+  };
+  const place = places.filter((s) => s.feet.length > 0 && count(s.feet[0].ref) === s.feet.length).sort((a, b) => off(a.size) - off(b.size))[0];
+  const drawn = place && template.bazis?.sizes.find((s) => s.id === place.size);
+  if (!place || !drawn) return [];
+  const under = Math.min(...result.panels.map((p) => reach(p)[1][0]));
+  return place.feet.map((f, i) => {
+    const board = drawn.panels.find((p) => {
+      const [x2, , z2] = reach(p);
+      return UPRIGHT.has(p.role) && f.x >= x2[0] && f.x <= x2[1] && f.z >= z2[0] - EDGE_MM && f.z <= z2[1] + EDGE_MM;
+    });
+    const now = board && result.panels.find((p) => p.id === board.id);
+    const [bx, , bz] = board && now ? reach(board) : [null, null, null];
+    const x = bx && now ? reach(now)[0][0] + (f.x - bx[0]) : carry(f.x, [0, drawn.widthMm], [0, dims.widthMm]);
+    const z = bz && now ? carry(f.z, bz, reach(now)[2]) : carry(f.z, [0, drawn.depthMm], [0, dims.depthMm]);
+    return {
+      id: `foot-${i + 1}`,
+      kind: "foot",
+      shape: f.ref,
+      position: [r12(x), r12(under), r12(z)],
+      rotation: [0, f.along === "z" ? 90 : 0, 0]
+    };
+  });
+}
+function handles(template, result) {
+  const ref = result.hardware?.find((h) => h.qty > 0 && h.ref.startsWith("handle_"))?.ref;
+  if (!ref || !FITTING_SHAPES[ref]) return [];
+  const lying = template.productType !== "wardrobe";
+  return result.panels.filter((p) => p.role === "door" || p.role === "drawer_front").map((p) => {
+    const [x, y, z] = reach(p);
+    const middle = (r) => (r[0] + r[1]) / 2;
+    const base2 = { id: `handle-${p.id}`, kind: "handle", shape: ref, panelId: p.id };
+    if (p.role === "drawer_front" || lying)
+      return {
+        ...base2,
+        position: [
+          r12(middle(x)),
+          r12(p.role === "drawer_front" ? middle(y) : y[1] - HANDLE_EDGE_MM),
+          z[1]
+        ],
+        rotation: [0, 0, 0]
+      };
+    return {
+      ...base2,
+      position: [
+        r12(p.hingeSide === "right" ? x[0] + HANDLE_EDGE_MM : x[1] - HANDLE_EDGE_MM),
+        r12(Math.min(HANDLE_HEIGHT_MM, y[1] - HANDLE_TOP_MM)),
+        z[1]
+      ],
+      rotation: [0, 0, 90]
+    };
+  });
+}
+function slides(template, result) {
+  if (!result.hardware?.some((h) => h.qty > 0 && h.ref.startsWith("slide_"))) return [];
+  const drawn = template.bazis?.sizes.find((s) => s.slideLengthsMm?.length);
+  const longest = drawn?.slideLengthsMm?.at(-1);
+  if (!longest) return [];
+  const sides = result.panels.filter((p) => p.role === "drawer_side");
+  return sides.map((p) => {
+    const [x, y, z] = reach(p);
+    const other = sides.find(
+      (q) => q !== p && q.id.replace(/-(left|right)$/, "") === p.id.replace(/-(left|right)$/, "")
+    );
+    const outward = other && other.position[0] < p.position[0] ? 1 : -1;
+    const fits = Math.floor((z[1] - z[0]) / SLIDE_STEP_MM) * SLIDE_STEP_MM;
+    return {
+      id: `slide-${p.id}`,
+      kind: "slide",
+      shape: "slide",
+      position: [outward > 0 ? x[1] : x[0], r12(y[0] + SLIDE_ABOVE_MM), z[1]],
+      rotation: [0, 0, 0],
+      panelId: p.id,
+      outward,
+      lengthMm: Math.min(longest, fits)
+    };
+  });
+}
+function modelFittings(template, result) {
+  if (!template.bazis || result.panels.length === 0) return [];
+  return [...feet(template, result), ...handles(template, result), ...slides(template, result)];
+}
+function placePoint(f, [x, y, z]) {
+  const [px, py, pz] = f.position;
+  if (f.rotation[2] === 90) return [px - y, py + x, pz + z];
+  if (f.rotation[1] === 90) return [px + z, py + y, pz - x];
+  return [px + x, py + y, pz + z];
+}
+function fittingTriangles(f) {
+  if (f.kind === "slide") {
+    const rail = (section) => {
+      const at = ([x, y], z) => [
+        f.position[0] + (f.outward ?? 1) * x,
+        f.position[1] + y,
+        f.position[2] + z
+      ];
+      const len = -(f.lengthMm ?? 0);
+      return section.flatMap((a, i) => {
+        const b = section[(i + 1) % section.length];
+        return [
+          [at(a, 0), at(b, 0), at(b, len)],
+          [at(a, 0), at(b, len), at(a, len)]
+        ];
+      });
+    };
+    return [
+      { material: "carcass", points: rail(SLIDE_SECTION.carcass) },
+      { material: "drawer", points: rail(SLIDE_SECTION.drawer) }
+    ];
+  }
+  return (FITTING_SHAPES[f.shape] ?? []).map((m) => ({
+    material: m.material,
+    points: Array.from(
+      { length: m.triangles.length / 3 },
+      (_, t3) => [0, 1, 2].map((k) => {
+        const v = m.triangles[3 * t3 + k] * 3;
+        return placePoint(f, [m.vertices[v], m.vertices[v + 1], m.vertices[v + 2]]);
+      })
+    )
+  }));
+}
+function fittingBox(f) {
+  const pts = fittingTriangles(f).flatMap((m) => m.points.flat());
+  return {
+    min: [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]))),
+    max: [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])))
+  };
+}
+
 // server/assemblyPdf.ts
-var import_pdf_lib2 = __toESM(require_cjs(), 1);
+var import_pdf_lib3 = __toESM(require_cjs(), 1);
 
 // src/i18n/ru.ts
 var ru = {
@@ -80316,6 +81932,69 @@ function polygon(w, pts, o) {
   });
 }
 
+// server/pdfFittings.ts
+var import_pdf_lib2 = __toESM(require_cjs(), 1);
+var itemColour = (material) => /бел/i.test(material) ? (0, import_pdf_lib2.rgb)(0.97, 0.97, 0.97) : /хром/i.test(material) ? (0, import_pdf_lib2.rgb)(0.78, 0.8, 0.82) : (0, import_pdf_lib2.rgb)(0.24, 0.25, 0.27);
+var CREASE = Math.cos(35 * Math.PI / 180);
+var sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+var dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+var normal = ([a, b, c]) => {
+  const [u, v] = [sub(b, a), sub(c, a)];
+  const n3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const len = Math.hypot(...n3) || 1;
+  return [n3[0] / len, n3[1] / len, n3[2] / len];
+};
+function drawFitting(w, f, project, towards, { fill, stroke = INK, width = 0.4 } = {}) {
+  const depth = (points) => Math.max(...points.flat().map((p) => dot(p, towards)));
+  const parts = fittingTriangles(f).map((m) => ({
+    material: m.material,
+    facing: m.points.map((t3) => ({ t: t3, n: normal(t3) })).filter(({ n: n3 }) => dot(n3, towards) > 0.01).sort((a, b) => depth([a.t]) - depth([b.t]))
+  })).sort((a, b) => depth(a.facing.map((x) => x.t)) - depth(b.facing.map((x) => x.t)));
+  for (const { material, facing } of parts) {
+    if (fill)
+      for (const { t: t3 } of facing) {
+        const colour = fill(material);
+        polygon(w, t3.map(project), { fill: colour, stroke: colour, width: 0.15 });
+      }
+    const edges = /* @__PURE__ */ new Map();
+    for (const { t: t3, n: n3 } of facing)
+      t3.forEach((a, i) => {
+        const b = t3[(i + 1) % 3];
+        const key = [a, b].map((p) => p.map((v) => v.toFixed(2)).join()).sort().join("|");
+        const e = edges.get(key);
+        if (e) e.normals.push(n3);
+        else edges.set(key, { a, b, normals: [n3] });
+      });
+    for (const { a, b, normals } of edges.values())
+      if (normals.length < 2 || dot(normals[0], normals[1]) < CREASE) {
+        const [p, q] = [project(a), project(b)];
+        w.line(p[0], p[1], q[0], q[1], stroke, width);
+      }
+  }
+}
+function drawSlideSection(w, f, project, colour = INK) {
+  for (const section of [SLIDE_SECTION.carcass, SLIDE_SECTION.drawer])
+    polygon(
+      w,
+      section.map(
+        ([x, y]) => project([f.position[0] + (f.outward ?? 1) * x, f.position[1] + y, f.position[2]])
+      ),
+      { stroke: colour, width: 0.25 }
+    );
+}
+function slideBoxes(f) {
+  const { min, max } = fittingBox(f);
+  const reach2 = (section) => {
+    const xs = section.map(([x]) => f.position[0] + (f.outward ?? 1) * x);
+    const ys = section.map(([, y]) => f.position[1] + y);
+    return {
+      min: [Math.min(...xs), Math.min(...ys), min[2]],
+      max: [Math.max(...xs), Math.max(...ys), max[2]]
+    };
+  };
+  return { carcass: reach2(SLIDE_SECTION.carcass), drawer: reach2(SLIDE_SECTION.drawer) };
+}
+
 // server/assemblyPdf.ts
 var LEGACY_HW = {
   uz: {
@@ -80435,6 +82114,15 @@ function assemblyParts(result, rank = () => 0) {
 var C = Math.SQRT1_2;
 var S = 1 / Math.sqrt(6);
 var iso = (p) => [(p[0] - p[2]) * C, (2 * p[1] - p[0] - p[2]) * S];
+function fittingItems(fittings, o = {}) {
+  return fittings.map((f) => ({
+    box: f.kind === "slide" ? slideBoxes(f)[o.rail ?? "drawer"] : fittingBox(f),
+    fresh: o.fresh ?? false,
+    off: o.off ?? [0, 0, 0],
+    arrow: false,
+    ...f.kind === "slide" ? {} : { fitting: f }
+  }));
+}
 var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var moved = (b, o) => ({ min: add(b.min, o), max: add(b.max, o) });
 var centre = (b) => [
@@ -80485,25 +82173,25 @@ function paintOrder(items) {
   return out;
 }
 var OLD = {
-  top: (0, import_pdf_lib2.rgb)(0.98, 0.98, 0.99),
-  front: (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95),
-  right: (0, import_pdf_lib2.rgb)(0.86, 0.87, 0.89),
-  stroke: (0, import_pdf_lib2.rgb)(0.6, 0.62, 0.66),
+  top: (0, import_pdf_lib3.rgb)(0.98, 0.98, 0.99),
+  front: (0, import_pdf_lib3.rgb)(0.93, 0.94, 0.95),
+  right: (0, import_pdf_lib3.rgb)(0.86, 0.87, 0.89),
+  stroke: (0, import_pdf_lib3.rgb)(0.6, 0.62, 0.66),
   width: 0.4
 };
 var NEW = {
-  top: (0, import_pdf_lib2.rgb)(1, 0.9, 0.7),
-  front: (0, import_pdf_lib2.rgb)(1, 0.82, 0.52),
-  right: (0, import_pdf_lib2.rgb)(0.95, 0.7, 0.33),
+  top: (0, import_pdf_lib3.rgb)(1, 0.9, 0.7),
+  front: (0, import_pdf_lib3.rgb)(1, 0.82, 0.52),
+  right: (0, import_pdf_lib3.rgb)(0.95, 0.7, 0.33),
   stroke: INK,
   width: 0.8
 };
-var BLUE = (0, import_pdf_lib2.rgb)(0, 0.624, 0.89);
-var MINT = (0, import_pdf_lib2.rgb)(0.725, 0.941, 0.827);
-var CHIP = (0, import_pdf_lib2.rgb)(0.93, 0.94, 0.95);
-var AMBER = (0, import_pdf_lib2.rgb)(1, 0.93, 0.8);
-var TIP = (0, import_pdf_lib2.rgb)(1, 0.96, 0.88);
-var WHITE = (0, import_pdf_lib2.rgb)(1, 1, 1);
+var BLUE = (0, import_pdf_lib3.rgb)(0, 0.624, 0.89);
+var MINT = (0, import_pdf_lib3.rgb)(0.725, 0.941, 0.827);
+var CHIP = (0, import_pdf_lib3.rgb)(0.93, 0.94, 0.95);
+var AMBER = (0, import_pdf_lib3.rgb)(1, 0.93, 0.8);
+var TIP = (0, import_pdf_lib3.rgb)(1, 0.96, 0.88);
+var WHITE = (0, import_pdf_lib3.rgb)(1, 1, 1);
 function drawIso(w, items, frame, arrows = true, fit = []) {
   let x0 = Infinity;
   let x1 = -Infinity;
@@ -80526,7 +82214,15 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
     const [u, v] = iso(p);
     return [ox + u * k, oy + v * k];
   };
-  const face = (b, fresh2) => {
+  const face = (b, fresh2, it) => {
+    if (it?.fitting) {
+      const o2 = fresh2 ? it.off : [0, 0, 0];
+      drawFitting(w, it.fitting, (p) => P(add(p, o2)), [1, 1, 1], {
+        fill: itemColour,
+        width: 0.25
+      });
+      return;
+    }
     const [a, c] = [b.min, b.max];
     const s = fresh2 ? NEW : OLD;
     const o = { stroke: s.stroke, width: s.width };
@@ -80566,10 +82262,10 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
       { fill: INK }
     );
   };
-  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true);
-  for (const it of paintOrder(old)) face(it.box, false);
+  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true, it);
+  for (const it of paintOrder(old)) face(it.box, false, it);
   for (const it of fresh) arrow(it);
-  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true);
+  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true, it);
   const seen = /* @__PURE__ */ new Set();
   const placed = [];
   for (const it of fresh) {
@@ -80587,7 +82283,7 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
 }
 
 // server/orderPdf.ts
-var import_pdf_lib3 = __toESM(require_cjs(), 1);
+var import_pdf_lib4 = __toESM(require_cjs(), 1);
 
 // src/lead/summary.ts
 var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
@@ -80811,7 +82507,7 @@ async function buildOrderPdf({
   params,
   result
 }) {
-  const doc = await import_pdf_lib3.PDFDocument.create();
+  const doc = await import_pdf_lib4.PDFDocument.create();
   doc.setTitle(`Dafna \u2014 ariza ${lead.id}`);
   doc.setProducer("Dafna configurator");
   const fonts = await loadFonts(doc);
@@ -80821,16 +82517,16 @@ async function buildOrderPdf({
   const summary = summarizeResult(params, result, "uz", template);
   w.newPage();
   w.rect(0, Writer.H - 64, Writer.W, 64, { fill: INK });
-  w.text("DAFNA", M, Writer.H - 40, { size: 20, bold: true, color: (0, import_pdf_lib3.rgb)(1, 1, 1) });
+  w.text("DAFNA", M, Writer.H - 40, { size: 20, bold: true, color: (0, import_pdf_lib4.rgb)(1, 1, 1) });
   w.text(`Ariza ${lead.id}`, right, Writer.H - 34, {
     size: 14,
     bold: true,
-    color: (0, import_pdf_lib3.rgb)(1, 1, 1),
+    color: (0, import_pdf_lib4.rgb)(1, 1, 1),
     align: "right"
   });
   w.text(`${summary.productName} \xB7 ${lead.createdAt}`, right, Writer.H - 50, {
     size: 9,
-    color: (0, import_pdf_lib3.rgb)(0.8, 0.82, 0.85),
+    color: (0, import_pdf_lib4.rgb)(0.8, 0.82, 0.85),
     align: "right"
   });
   w.y = Writer.H - 64 - 22;
@@ -80889,7 +82585,8 @@ async function buildOrderPdf({
       w: right - M - 26,
       h: w.y - 30 - (M + 40)
     },
-    lift && `${lift.minMm}\u2013${lift.maxMm}`
+    lift && `${lift.minMm}\u2013${lift.maxMm}`,
+    modelFittings(template, result)
   );
   w.text("Yon ko\u2018rinish", sideX, w.y, { size: 10, bold: true });
   w.newPage();
@@ -81035,7 +82732,7 @@ async function buildOrderPdf({
   });
   return doc.save();
 }
-function drawViews(w, result, area, heightText) {
+function drawViews(w, result, area, heightText, fittings = []) {
   const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
@@ -81044,6 +82741,7 @@ function drawViews(w, result, area, heightText) {
       lo[i] = Math.min(lo[i], b.min[i]);
       hi[i] = Math.max(hi[i], b.max[i]);
     }
+  if (fittings.some((f) => f.kind === "foot")) lo[1] = Math.min(lo[1], 0);
   const W = hi[0] - lo[0];
   const H = hi[1] - lo[1];
   const D = hi[2] - lo[2];
@@ -81058,7 +82756,7 @@ function drawViews(w, result, area, heightText) {
   for (const { p, b } of order) {
     if (fronts.has(p.role) || p.role === "back") continue;
     w.rect(fx(b.min[0]), fy(b.min[1]), (b.max[0] - b.min[0]) * k, (b.max[1] - b.min[1]) * k, {
-      fill: p.role === "frame" ? (0, import_pdf_lib3.rgb)(0.55, 0.58, 0.62) : FILL,
+      fill: p.role === "frame" ? (0, import_pdf_lib4.rgb)(0.55, 0.58, 0.62) : FILL,
       stroke: INK,
       width: 0.5
     });
@@ -81073,7 +82771,7 @@ function drawViews(w, result, area, heightText) {
     const y0 = fy(b.min[1]);
     const ww = (b.max[0] - b.min[0]) * k;
     const hh = (b.max[1] - b.min[1]) * k;
-    w.rect(x0, y0, ww, hh, { fill: (0, import_pdf_lib3.rgb)(1, 1, 1), stroke: INK, width: 0.8 });
+    w.rect(x0, y0, ww, hh, { fill: (0, import_pdf_lib4.rgb)(1, 1, 1), stroke: INK, width: 0.8 });
   }
   for (const { p, b } of boxes) {
     if (p.role !== "door") continue;
@@ -81093,6 +82791,9 @@ function drawViews(w, result, area, heightText) {
       w.rect(hingeX - 2, yy - 2, 4, 4, { fill: ACCENT });
     }
   }
+  const bought = fittings.filter((f) => f.kind !== "slide");
+  for (const f of bought)
+    drawFitting(w, f, (p) => [fx(p[0]), fy(p[1])], [0, 0, 1], { fill: itemColour, width: 0.3 });
   w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
   w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
   for (const s of result.sections) {
@@ -81114,6 +82815,17 @@ function drawViews(w, result, area, heightText) {
       width: 0.4
     });
   }
+  for (const f of fittings) {
+    if (f.kind !== "slide" || f.outward !== 1) continue;
+    for (const b of Object.values(slideBoxes(f)))
+      w.rect(sx(b.max[2]), fy(b.min[1]), (b.max[2] - b.min[2]) * k, (b.max[1] - b.min[1]) * k, {
+        stroke: MUTED,
+        width: 0.4,
+        dash: [2, 1.5]
+      });
+  }
+  for (const f of bought)
+    drawFitting(w, f, (p) => [sx(p[2]), fy(p[1])], [1, 0, 0], { fill: itemColour, width: 0.3 });
   w.dim(sx(hi[2]), fy(hi[1]) + 14, sx(lo[2]), fy(hi[1]) + 14, `${Math.round(D)}`);
   return sideX;
 }
@@ -81442,7 +83154,7 @@ function giblabForLead(lead) {
 }
 
 // server/workshopAssemblyPdf.ts
-var import_pdf_lib4 = __toESM(require_cjs(), 1);
+var import_pdf_lib5 = __toESM(require_cjs(), 1);
 function workshopAssemblyInput(lead) {
   const input = orderPdfInput(lead);
   if (!input) return null;
@@ -81540,8 +83252,8 @@ function shelfGaps(result) {
   return out;
 }
 var fromSide = (p) => p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
-var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
-var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
+var THIN = (0, import_pdf_lib5.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib5.rgb)(0.6, 0.62, 0.66);
 var BIG_DIM = { color: INK, size: 10, bold: true, width: 0.35 };
 var SMALL_DIM = { color: INK, size: 7.5, width: 0.25 };
 var PART_DIM = { color: INK, size: 8.5, bold: true, width: 0.3 };
@@ -81549,7 +83261,7 @@ var fmt = (n3) => String(Math.round(n3 * 10) / 10).replace(".", ",");
 async function buildWorkshopAssemblyPdf(input) {
   const { id, template, params, result } = input;
   const quantity = Math.max(1, input.quantity);
-  const doc = await import_pdf_lib4.PDFDocument.create();
+  const doc = await import_pdf_lib5.PDFDocument.create();
   doc.setTitle(`Dafna \u2014 \u0447\u0435\u0440\u0442\u0435\u0436 ${id}`);
   doc.setProducer("Dafna configurator");
   const w = new Writer(doc, await loadFonts(doc));
@@ -81563,7 +83275,10 @@ async function buildWorkshopAssemblyPdf(input) {
   const rows = drawingRows(result);
   const boards = result.panels.filter((p) => p.role !== "frame");
   const all = [...result.panels.map(boardBox), ...result.rails.map(railBox)];
+  const fittings = modelFittings(template, result);
+  const bought = fittings.filter((f) => f.kind !== "slide");
   const lo = [0, 1, 2].map((k2) => Math.min(...all.map((b) => b.min[k2])));
+  if (fittings.some((f) => f.kind === "foot")) lo[1] = Math.min(lo[1], 0);
   const hi = [0, 1, 2].map((k2) => Math.max(...all.map((b) => b.max[k2])));
   const [W, H, D] = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
   const dims = result.dimensions;
@@ -81645,6 +83360,38 @@ async function buildWorkshopAssemblyPdf(input) {
   draw(front);
   draw(side);
   draw(top);
+  const onFrontView = (p) => [
+    frontX + (p[0] - lo[0]) * k,
+    frontY + (p[1] - lo[1]) * k
+  ];
+  const lines = { width: 0.3 };
+  for (const f of bought) {
+    drawFitting(w, f, onFrontView, [0, 0, 1], lines);
+    drawFitting(
+      w,
+      f,
+      (p) => [sideX + (p[2] - lo[2]) * k, frontY + (p[1] - lo[1]) * k],
+      [1, 0, 0],
+      lines
+    );
+    if (f.kind === "handle")
+      drawFitting(
+        w,
+        f,
+        (p) => [frontX + (p[0] - lo[0]) * k, topY + (hi[2] - p[2]) * k],
+        [0, 1, 0],
+        lines
+      );
+  }
+  for (const f of fittings) {
+    if (f.kind !== "slide") continue;
+    drawSlideSection(w, f, onFrontView);
+    if (f.outward === 1)
+      for (const b of Object.values(slideBoxes(f))) {
+        const [x, y2, bw, bh] = side(b);
+        w.rect(x, y2, bw, bh, { stroke: INK, width: 0.25 });
+      }
+  }
   for (const g of shelfGaps(result)) {
     const gx = frontX + (g.x0 - lo[0]) * k + 10;
     const y0 = frontY + (g.y0 - lo[1]) * k;
@@ -81706,7 +83453,10 @@ async function buildWorkshopAssemblyPdf(input) {
   const isoFrame = { x: M + 30, y: tbY + TB + 40, w: PW * 0.42 - M - 30, h: PH - 2 * M - TB - 90 };
   drawIso(
     w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
+    [
+      ...result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] })),
+      ...fittingItems(bought)
+    ],
     isoFrame,
     false
   );
@@ -83191,7 +84941,7 @@ var TelegramNotifier = class {
     if (assembly) await this.sendDocument(chatId, lead, assembly, "assembly");
   }
   /** D-11 order PDF / D-16 GibLab file as a Telegram document */
-  async sendDocument(chatId, lead, file, kind) {
+  async sendDocument(chatId, lead, file2, kind) {
     const form = new FormData();
     form.append("chat_id", chatId);
     form.append(
@@ -83200,7 +84950,7 @@ var TelegramNotifier = class {
     );
     form.append(
       "document",
-      new Blob([file], {
+      new Blob([file2], {
         type: kind === "giblab" ? "application/xml" : "application/pdf"
       }),
       kind === "pdf" ? `Dafna-${lead.id}.pdf` : kind === "assembly" ? `Dafna-${lead.id}-chizma.pdf` : `Dafna-${lead.id}.project`
