@@ -4948,8 +4948,8 @@ html[lang='ru'] .step-tab.done .step-label {
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: 1.25rem;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--success);
+  color: var(--on-success);
 }
 .help-row-icon {
   display: grid;
