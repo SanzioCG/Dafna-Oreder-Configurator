@@ -83960,7 +83960,7 @@ var Writer = class _Writer {
 };
 async function loadFonts(doc) {
   doc.registerFontkit(import_fontkit.default);
-  const embed = (list) => Promise.all(list.map((b642) => doc.embedFont(Buffer.from(b642, "base64"), { subset: true })));
+  const embed = (list) => Promise.all(list.map((b642) => doc.embedFont(b642, { subset: true })));
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
 function drawLogo(w, x, yTop, width, white = false) {

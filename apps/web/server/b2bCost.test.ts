@@ -284,6 +284,62 @@ describe('ADR-048 /api/b2b', () => {
   });
 });
 
+describe('ADR-048 pictures on the B2B page', () => {
+  const now = new Date('2026-12-29T10:00:00Z');
+  const deps = (more: Partial<B2bDeps> = {}): B2bDeps => ({
+    store: new MemoryCostSettingsStore(),
+    prices: new CachedPrices(new MemoryPriceStore(), 0),
+    auth: usersAuth({ manager: user('manager'), operator: user('operator') }),
+    limiter: new RateLimiter(1000, 60_000),
+    now: () => now,
+    secret: 's'.repeat(40),
+    ...more,
+  });
+  const get = (query: string, d = deps()) => handleB2b(new Request(`http://x/api/b2b?${query}`), d);
+  const ticket = (who: string, d = deps()) =>
+    handleB2b(
+      new Request('http://x/api/b2b', {
+        method: 'POST',
+        headers: { 'x-test-staff': who },
+        body: JSON.stringify({ action: 'studio' }),
+      }),
+      d,
+    );
+
+  it('a ticket for the studio: only for staff who see money, for an hour, and only ours', async () => {
+    expect((await ticket('')).status).toBe(401);
+    expect((await ticket('operator')).status).toBe(403);
+    const { ticket: t } = (await (await ticket('manager')).json()) as { ticket: string };
+    expect(t).toMatch(/^\d{10}\.[\w-]{43}$/);
+    expect((await get(`studio=${t}`)).status).toBe(200);
+    const later = deps({ now: () => new Date(now.getTime() + 61 * 60_000) });
+    expect((await get(`studio=${t}`, later)).status).toBe(403);
+    expect((await get(`studio=${t}`, deps({ secret: 'z'.repeat(40) }))).status).toBe(403);
+    expect((await get(`studio=${t.replace(/^\d/, '9')}`)).status).toBe(403);
+    expect((await get('studio=')).status).toBe(403);
+    expect((await ticket('manager', deps({ secret: undefined }))).status).toBe(503);
+  });
+
+  it("the shop's picture: its own files only, and nothing that is not a picture", async () => {
+    const asked: string[] = [];
+    const answer = (type: string, status = 200) =>
+      deps({
+        fetchImpl: (async (url: string) => {
+          asked.push(url);
+          return new Response('x', { status, headers: { 'content-type': type } });
+        }) as typeof fetch,
+      });
+    const ok = await get('picture=abc-1.webp', answer('image/jpeg'));
+    expect([ok.status, ok.headers.get('content-type')]).toEqual([200, 'image/jpeg']);
+    expect(asked[0]).toContain('https://dafna.uz/_next/image?url=https%3A%2F%2Fcdn.dafna.uz%2F');
+    expect((await get('picture=a.svg', answer('image/svg+xml'))).status).toBe(404);
+    expect((await get('picture=a.jpg', answer('image/jpeg', 404))).status).toBe(404);
+    for (const bad of ['', '../x.jpg', 'a/b.jpg', '.x', 'a%26w=1'])
+      expect((await get(`picture=${bad}`, answer('image/jpeg'))).status).toBe(400);
+    expect(asked).toHaveLength(3);
+  });
+});
+
 describe('ADR-048 a product of dafna.uz in the request', () => {
   const site = { article: '19452', url: 'skamya', image: '1.webp', price: 900_000 };
   const goods = {

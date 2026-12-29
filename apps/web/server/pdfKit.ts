@@ -214,7 +214,7 @@ export class Writer {
 export async function loadFonts(doc: PDFDocument): Promise<Fonts> {
   doc.registerFontkit(fontkit);
   const embed = (list: string[]) =>
-    Promise.all(list.map((b64) => doc.embedFont(Buffer.from(b64, 'base64'), { subset: true })));
+    Promise.all(list.map((b64) => doc.embedFont(b64, { subset: true })));
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
 

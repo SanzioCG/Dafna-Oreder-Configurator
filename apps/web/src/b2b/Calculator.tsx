@@ -9,6 +9,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
+import { Asked } from './Asked';
 import { CostItems } from './CostItems';
 import { CostPanel, NumberField, type Wanted } from './CostPanel';
 import { Dialog } from './Dialog';
@@ -26,7 +27,7 @@ import { useRequests } from './requests';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
 import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
 import { pickOf, useLineView } from './requestState';
-import { studioLink } from './studioLink';
+import { useStudio } from './studio';
 import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
@@ -54,11 +55,13 @@ export function Calculator({
   const pictures = usePictures(
     () =>
       new Set(
-        request.requests.flatMap((r) =>
-          [...r.lines, ...r.offers.flatMap((o) => o.rows)].map((x) => x.id),
-        ),
+        request.requests.flatMap((r) => [
+          ...r.lines.map((l) => l.id),
+          ...r.offers.flatMap((o) => o.rows).flatMap((x) => [x.id, x.photo ?? x.id]),
+        ]),
       ),
   );
+  const studio = useStudio(pictures, fetchImpl);
   // the office may have changed the collections' boards since the last visit
   useEffect(() => preferBoards(usedBoards()), []);
   // on a phone the whole page scrolls: another view starts at its top
@@ -98,8 +101,6 @@ export function Calculator({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [whole]);
   const template = line?.kind === 'site' ? currentTemplate(line.templateId) : undefined;
-
-  const picture = line && studioLink(line);
 
   /** the 1C item found goes where it was looked for */
   const take = (f: ErpFound) => {
@@ -163,9 +164,11 @@ export function Calculator({
             selected={line.id}
             cost={cost}
             onSelect={request.select}
+            back={request.stage === 'offer' ? 'Taklifga qaytish' : undefined}
             onAdd={() => setAdding({ to: null })}
           />
         )}
+        {request.current && line && <Asked request={request.current} />}
         {request.current === null ? (
           <Requests state={request} onNew={request.create} />
         ) : line === null ? (
@@ -174,7 +177,9 @@ export function Calculator({
             state={request}
             cost={cost}
             pictures={pictures}
+            studio={studio}
             onAdd={(to) => setAdding({ to })}
+            fetchImpl={fetchImpl}
           />
         ) : (
           <div className="b2b-body">
@@ -224,17 +229,20 @@ export function Calculator({
                     : "Bu o'lchamda mebel yig'ilmaydi"}
                 </p>
               )}
-              {view && picture && (
-                <a
+              {view && line.kind !== 'goods' && (
+                <button
+                  type="button"
                   className="b2b-picture"
-                  href={picture}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() => {
+                    // one that is ready or on its way is not drawn twice
+                    if (pictures.of(line)?.old !== false && !studio.of(line)) studio.add([line]);
+                    request.go('pictures');
+                  }}
                   data-testid="b2b-picture"
                 >
                   <Camera className="mgr-icon" aria-hidden />
-                  Rasmini chiqarish
-                </a>
+                  {pictures.of(line)?.old === false ? "Rasmini ko'rish" : 'Rasmini chiqarish'}
+                </button>
               )}
               {boardSwapped(line) && (
                 <p className="b2b-stage-note">

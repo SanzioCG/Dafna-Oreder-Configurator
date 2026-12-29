@@ -6,6 +6,7 @@ import { offeredModels } from '../manager/sameBoard';
 import { MODEL_PICTURES } from '../start/modelPictures';
 import { Button } from '../ui/Button';
 import { useCost, type CostAnswer } from './b2bApi';
+import { Asked } from './Asked';
 import { Dialog } from './Dialog';
 import { ErpSearch } from './ErpSearch';
 import { finds } from './find';
@@ -156,6 +157,7 @@ export function AddDialog({
         </>
       }
     >
+      {state.current && <Asked request={state.current} />}
       <div className="b2b-tabs" role="group" aria-label="Turi">
         {(to ? [GOODS, ERP] : TABS).map((f) => (
           <button key={f} type="button" aria-pressed={f === tab} onClick={() => setTab(f)}>

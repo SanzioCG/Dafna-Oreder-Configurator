@@ -340,6 +340,44 @@
 .b2b-trust .mgr-icon {
   margin-top: 2px;
 }
+.mgr-shell.b2b .b2b-asked {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-asked > span {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 12px;
+}
+.b2b-asked b {
+  color: var(--adm-text-2);
+  font-weight: 500;
+}
+.b2b-asked > span > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.b2b-asked[aria-expanded='true'] > span > span {
+  display: block;
+}
+.b2b-strip ~ .b2b-asked {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  padding: 8px 16px;
+}
 .b2b-failed {
   display: flex;
   flex-direction: column;
@@ -828,7 +866,8 @@
   border-radius: var(--adm-radius);
   background: var(--adm-surface);
   color: var(--adm-accent);
-  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 /* ---------- the requests, and one of them as a list ---------- */
@@ -1484,6 +1523,26 @@
   box-shadow: var(--adm-ring);
 }
 
+/* being drawn */
+.b2b-shot[data-going] {
+  animation: b2b-going 1.6s ease-in-out infinite;
+}
+@keyframes b2b-going {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .b2b-shot[data-going] {
+    animation: none;
+  }
+}
+.b2b-shots a.mgr-link {
+  align-self: start;
+  font-size: 12px;
+  text-decoration: none;
+}
+
 /* the offer: the staff's side, and the customer's paper (white in the dark theme too) */
 .b2b-offer {
   display: grid;
@@ -1579,7 +1638,7 @@
   white-space: nowrap;
 }
 .b2b-sheet td:first-child {
-  width: 120px;
+  width: 190px;
   padding-left: 0;
 }
 .b2b-sheet td:nth-child(2) {
@@ -1588,20 +1647,34 @@
 }
 .b2b-sheet td img {
   display: block;
-  width: 112px;
-  height: 84px;
+  width: 88px;
+  height: 68px;
+  margin: 0 auto;
   object-fit: contain;
 }
-.b2b-sheet [data-under] td img {
-  width: 72px;
-  height: 56px;
-  margin-left: 40px;
+.b2b-sheet [data-large] td img {
+  width: 180px;
+  height: 132px;
 }
 .b2b-sheet small {
   display: block;
   color: #555;
   font-size: 12px;
   line-height: 16px;
+}
+.mgr-shell.b2b .b2b-sheet td button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  /* the paper is white in the dark theme too */
+  color: #0a6fb5;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 .b2b-sheet-total {
   display: flex;
@@ -1655,47 +1728,15 @@
     width: 64px;
   }
   .b2b-sheet td img,
-  .b2b-sheet [data-under] td img {
+  .b2b-sheet [data-large] td img {
     width: 56px;
     height: 44px;
-    margin-left: 0;
-  }
-}
-@page {
-  margin: 14mm;
-}
-@media print {
-  html:has(.b2b-sheet),
-  body:has(.b2b-sheet),
-  body:has(.b2b-sheet) #root,
-  .mgr-shell.b2b:has(.b2b-sheet),
-  .b2b-page:has(.b2b-sheet) {
-    display: block;
-    position: static;
-    width: auto;
-    max-width: none;
-    height: auto;
     margin: 0;
-    padding: 0;
-    overflow: visible;
-    background: #fff;
   }
-  .b2b:has(.b2b-sheet) > :not(.b2b-page),
-  .b2b-page:has(.b2b-sheet) > :not(.b2b-offer),
-  .b2b-offer-side {
-    display: none !important;
-  }
-  .b2b-offer {
-    display: block;
-  }
-  .b2b-sheet {
-    padding: 0;
-    border: 0;
-  }
-  .b2b-sheet tr {
-    break-inside: avoid;
-  }
-  .b2b-sheet-total {
-    break-inside: avoid;
+}
+@media (max-width: 760px) {
+  .b2b-asked > span {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }

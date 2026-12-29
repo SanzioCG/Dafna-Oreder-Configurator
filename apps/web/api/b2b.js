@@ -47044,10 +47044,10 @@ var require_fontkit_umd = __commonJS({
           var yOffset = 0;
           var yGap = this.font.unitsPerEm / 16;
           for (var index = clusterStart + 1; index <= clusterEnd; index++) {
-            var mark = glyphs[index];
-            var markBox = mark.cbox;
+            var mark2 = glyphs[index];
+            var markBox = mark2.cbox;
             var position = positions[index];
-            var combiningClass = this.getCombiningClass(mark.codePoints[0]);
+            var combiningClass = this.getCombiningClass(mark2.codePoints[0]);
             if (combiningClass !== "Not_Reordered") {
               position.xOffset = position.yOffset = 0;
               switch (combiningClass) {
@@ -131235,6 +131235,115 @@ async function pricesOf(cfg, list) {
   return out;
 }
 
+// server/siteGoods.ts
+var SITE = "https://dafna.uz";
+var SECTIONS = ["office", "home", "horeca", "aiko-tovar", "special", "house", "nowystyl", "new"];
+var PAGE = 200;
+var AT_ONCE = 5;
+var FEWEST = 100;
+var text = (x) => typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "";
+function toGoods(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const r = raw;
+  const price = Math.round(Number(r.price));
+  const url = text(r.url);
+  const image = text(r.image);
+  const nameRu = text(r.name_ru);
+  const name = text(r.name_uz) || nameRu;
+  if (!name || !/^[\w.-]+$/.test(url) || !(price > 0 && price <= MAX_GOODS_PRICE)) return null;
+  return {
+    article: text(r.article).slice(0, 40),
+    name: name.slice(0, 200),
+    nameRu: nameRu.slice(0, 200),
+    price,
+    url,
+    image: /^[\w.-]+$/.test(image) ? image : ""
+  };
+}
+function parseCategory(html) {
+  const data = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
+  if (!data) return null;
+  const props = JSON.parse(data).props?.pageProps;
+  if (!Array.isArray(props?.initialProducts) || !props.initialPaginationData) return null;
+  return {
+    goods: props.initialProducts.map(toGoods).filter((g) => g !== null),
+    pages: Math.min(20, Number(props.initialPaginationData.pageCount) || 1)
+  };
+}
+async function readPage(section, page, fetchImpl) {
+  let why = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetchImpl(
+        `${SITE}/uz/catalog/${section}?pageSize=${PAGE}${page > 1 ? `&page=${page}` : ""}`,
+        { headers: { accept: "text/html" }, signal: AbortSignal.timeout(15e3) }
+      );
+      if (res.status === 404) return { goods: [], pages: 1 };
+      const found = res.ok ? parseCategory(await res.text()) : null;
+      if (found) return found;
+      why = `status ${res.status}`;
+    } catch (e) {
+      why = e instanceof Error ? e.message : String(e);
+    }
+  }
+  throw new Error(`site_goods ${section} ${page}: ${why}`);
+}
+async function inTurn(xs, run) {
+  const out = [];
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(AT_ONCE, xs.length) }, async () => {
+      while (next < xs.length) {
+        const i = next++;
+        out[i] = await run(xs[i]);
+      }
+    })
+  );
+  return out;
+}
+async function readSiteGoods(fetchImpl = fetch) {
+  const first = await inTurn(SECTIONS, (s) => readPage(s, 1, fetchImpl));
+  const rest = SECTIONS.flatMap(
+    (s, i) => Array.from({ length: first[i].pages - 1 }, (_, k) => [s, k + 2])
+  );
+  const more = await inTurn(rest, ([s, page]) => readPage(s, page, fetchImpl));
+  const all = /* @__PURE__ */ new Map();
+  for (const { goods } of [...first, ...more]) for (const g of goods) all.set(g.url, g);
+  if (all.size < FEWEST) throw new Error(`site_goods: only ${all.size} products`);
+  return [...all.values()];
+}
+var KEEP_MS = 30 * 6e4;
+function siteGoodsSource(fetchImpl = fetch, now = Date.now) {
+  let kept = null;
+  let running = null;
+  return async () => {
+    if (kept && now() - kept.at < KEEP_MS) return kept.goods;
+    running ??= readSiteGoods(fetchImpl).then((goods) => {
+      kept = { at: now(), goods };
+      return goods;
+    }).finally(() => {
+      running = null;
+    });
+    return running;
+  };
+}
+
+// server/studioTicket.ts
+import { createHmac as createHmac2, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var TICKET_MS = 36e5;
+var mark = (until, secret) => createHmac2("sha256", secret).update(`studio|${until}`).digest();
+function signTicket(secret, now) {
+  const until = String(Math.floor((now + TICKET_MS) / 1e3));
+  return `${until}.${mark(until, secret).toString("base64url")}`;
+}
+function isTicket(ticket, secret, now) {
+  const [until, mac] = ticket.split(".");
+  if (!until || !mac || !/^\d{10}$/.test(until) || Number(until) * 1e3 < now) return false;
+  const want = mark(until, secret);
+  const got = Buffer.from(mac, "base64url");
+  return got.length === want.length && timingSafeEqual2(got, want);
+}
+
 // server/b2bCost.ts
 var COST_TAB = "B2B tannarx";
 var HEADER2 = ["Turi", "Kalit", "Nomi", "Narxi", "Birligi", "Mahsulotlar", "Saqlangan"];
@@ -131343,6 +131452,15 @@ async function handleB2b(req, deps2) {
   if (!["GET", "PUT", "POST"].includes(req.method)) return fail(405, "method_not_allowed");
   if (!deps2.limiter.take(clientIp(req))) return fail(429, "rate_limited");
   if (asksSiteGoods(req)) return siteList(deps2);
+  if (req.method === "GET") {
+    const asked = new URL(req.url).searchParams;
+    const [image, ticket] = [asked.get("picture"), asked.get("studio")];
+    if (image !== null) return sitePhoto(image, deps2);
+    if (ticket !== null) {
+      const ours = deps2.secret && isTicket(ticket, deps2.secret, deps2.now().getTime());
+      return ours ? json(200, { ok: true }) : fail(403, "forbidden");
+    }
+  }
   try {
     const user = await deps2.auth(req);
     if (!user) return fail(401, "unauthorized");
@@ -131359,6 +131477,8 @@ async function handleB2b(req, deps2) {
       return fail(400, "invalid_request");
     }
     if (req.method === "PUT") return await save(body, deps2);
+    if (body.action === "studio")
+      return deps2.secret ? json(200, { ticket: signTicket(deps2.secret, deps2.now().getTime()) }) : fail(503, "studio_unavailable");
     return body.action === "search" ? await search(body, deps2) : await report(body, deps2);
   } catch (e) {
     deps2.log?.("b2b_failed", { message: e instanceof Error ? e.message : String(e) });
@@ -131375,6 +131495,22 @@ async function siteList(deps2) {
     return res;
   } catch (e) {
     deps2.log?.("b2b_site_failed", { message: e instanceof Error ? e.message : String(e) });
+    return fail(502, "site_unavailable");
+  }
+}
+async function sitePhoto(image, deps2) {
+  if (!/^[\w-][\w.-]{0,199}$/.test(image)) return fail(400, "invalid_request");
+  const at = encodeURIComponent(`https://cdn.dafna.uz/products/${image}`);
+  try {
+    const res = await (deps2.fetchImpl ?? fetch)(`${SITE}/_next/image?url=${at}&w=828&q=75`, {
+      signal: AbortSignal.timeout(15e3)
+    });
+    const type = res.headers.get("content-type") ?? "";
+    if (!res.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return fail(404, "not_found");
+    return new Response(await res.arrayBuffer(), {
+      headers: { "content-type": type, "cache-control": "public, max-age=86400, s-maxage=604800" }
+    });
+  } catch {
     return fail(502, "site_unavailable");
   }
 }
@@ -131781,8 +131917,8 @@ var LINE2 = grey("D5D9E0");
 var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
 var INSIDE = grey("F7F8F9");
 var METAL = grey("AAB0B8");
-var PAGE = { w: 842, h: 1190, m: 32 };
-var K = Writer.W / PAGE.w;
+var PAGE2 = { w: 842, h: 1190, m: 32 };
+var K = Writer.W / PAGE2.w;
 
 // server/customerPdf.ts
 var WHITE3 = (0, import_pdf_lib6.rgb)(1, 1, 1);
@@ -131851,99 +131987,6 @@ function authFromEnv(env) {
 }
 var authOfEnv = (env) => (req) => workingUser(req, authFromEnv(env));
 
-// server/siteGoods.ts
-var SITE = "https://dafna.uz";
-var SECTIONS = ["office", "home", "horeca", "aiko-tovar", "special", "house", "nowystyl", "new"];
-var PAGE2 = 200;
-var AT_ONCE = 5;
-var FEWEST = 100;
-var text = (x) => typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "";
-function toGoods(raw) {
-  if (typeof raw !== "object" || raw === null) return null;
-  const r = raw;
-  const price = Math.round(Number(r.price));
-  const url = text(r.url);
-  const image = text(r.image);
-  const nameRu = text(r.name_ru);
-  const name = text(r.name_uz) || nameRu;
-  if (!name || !/^[\w.-]+$/.test(url) || !(price > 0 && price <= MAX_GOODS_PRICE)) return null;
-  return {
-    article: text(r.article).slice(0, 40),
-    name: name.slice(0, 200),
-    nameRu: nameRu.slice(0, 200),
-    price,
-    url,
-    image: /^[\w.-]+$/.test(image) ? image : ""
-  };
-}
-function parseCategory(html) {
-  const data = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
-  if (!data) return null;
-  const props = JSON.parse(data).props?.pageProps;
-  if (!Array.isArray(props?.initialProducts) || !props.initialPaginationData) return null;
-  return {
-    goods: props.initialProducts.map(toGoods).filter((g) => g !== null),
-    pages: Math.min(20, Number(props.initialPaginationData.pageCount) || 1)
-  };
-}
-async function readPage(section, page, fetchImpl) {
-  let why = "";
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetchImpl(
-        `${SITE}/uz/catalog/${section}?pageSize=${PAGE2}${page > 1 ? `&page=${page}` : ""}`,
-        { headers: { accept: "text/html" }, signal: AbortSignal.timeout(15e3) }
-      );
-      if (res.status === 404) return { goods: [], pages: 1 };
-      const found = res.ok ? parseCategory(await res.text()) : null;
-      if (found) return found;
-      why = `status ${res.status}`;
-    } catch (e) {
-      why = e instanceof Error ? e.message : String(e);
-    }
-  }
-  throw new Error(`site_goods ${section} ${page}: ${why}`);
-}
-async function inTurn(xs, run) {
-  const out = [];
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(AT_ONCE, xs.length) }, async () => {
-      while (next < xs.length) {
-        const i = next++;
-        out[i] = await run(xs[i]);
-      }
-    })
-  );
-  return out;
-}
-async function readSiteGoods(fetchImpl = fetch) {
-  const first = await inTurn(SECTIONS, (s) => readPage(s, 1, fetchImpl));
-  const rest = SECTIONS.flatMap(
-    (s, i) => Array.from({ length: first[i].pages - 1 }, (_, k) => [s, k + 2])
-  );
-  const more = await inTurn(rest, ([s, page]) => readPage(s, page, fetchImpl));
-  const all = /* @__PURE__ */ new Map();
-  for (const { goods } of [...first, ...more]) for (const g of goods) all.set(g.url, g);
-  if (all.size < FEWEST) throw new Error(`site_goods: only ${all.size} products`);
-  return [...all.values()];
-}
-var KEEP_MS = 30 * 6e4;
-function siteGoodsSource(fetchImpl = fetch, now = Date.now) {
-  let kept = null;
-  let running = null;
-  return async () => {
-    if (kept && now() - kept.at < KEEP_MS) return kept.goods;
-    running ??= readSiteGoods(fetchImpl).then((goods) => {
-      kept = { at: now(), goods };
-      return goods;
-    }).finally(() => {
-      running = null;
-    });
-    return running;
-  };
-}
-
 // server/entries/b2b.ts
 var siteGoods = siteGoodsSource();
 var log = (event, detail) => console.error(JSON.stringify({ event, ...detail }));
@@ -131963,6 +132006,7 @@ function handle(request) {
   deps ??= {
     erp: erp && b2bErp(erp),
     siteGoods,
+    secret: sessionSecretFromEnv(process.env),
     store: new GoogleSheetsCostSettingsStore({ sheetId: process.env.GOOGLE_SHEET_ID, account }),
     prices: customerPricesFromEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,

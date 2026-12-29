@@ -49,7 +49,9 @@ import { erpPrices, erpSearch, type ErpConfig, type ErpItem, type ErpPrice } fro
 import { SheetTab, type PriceSheetConfig } from './priceSheet';
 import { tashkentMinute, templateOf, type AuthOf, type PriceSource } from './prices';
 import { clientIp, type RateLimiter } from './rateLimit';
+import { SITE } from './siteGoods';
 import { seesMoney } from './staffAuth';
+import { isTicket, signTicket } from './studioTicket';
 
 /**
  * ADR-048: the B2B cost calculator. The prices are the configurator's (tab "Narxlar", read only
@@ -64,6 +66,9 @@ import { seesMoney } from './staffAuth';
  *   POST /api/b2b  {action: 'search', q, what} -> {items: ErpFound[]} (any item of 1C)
  *   GET  /api/b2b?list=site -> {goods: SiteGoods[]}: what dafna.uz sells. The shop shows it to
  *                  everyone, so this one answer needs no sign-in and Vercel's CDN keeps it
+ *   GET  /api/b2b?picture=<file> -> a product's picture: the shop lets no other page read it
+ *   POST /api/b2b  {action: 'studio'} -> {ticket}: to have pictures drawn (studioTicket.ts)
+ *   GET  /api/b2b?studio=<ticket> -> 200 when the ticket is ours; the studio asks, without sign-in
  *   GET  /api/b2b  -> {settings, version, services}
  *   PUT  /api/b2b  {settings, version} -> the same; 409 when a colleague saved meanwhile
  *
@@ -210,6 +215,10 @@ export interface B2bDeps {
   erp?: B2bErp | null;
   /** the goods of dafna.uz */
   siteGoods?: () => Promise<SiteGoods[]>;
+  /** signs the studio's tickets */
+  secret?: string;
+  /** reads the shop's pictures */
+  fetchImpl?: typeof fetch;
   auth: AuthOf;
   limiter: RateLimiter;
   now: () => Date;
@@ -231,6 +240,15 @@ export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> 
   if (!['GET', 'PUT', 'POST'].includes(req.method)) return fail(405, 'method_not_allowed');
   if (!deps.limiter.take(clientIp(req))) return fail(429, 'rate_limited');
   if (asksSiteGoods(req)) return siteList(deps);
+  if (req.method === 'GET') {
+    const asked = new URL(req.url).searchParams;
+    const [image, ticket] = [asked.get('picture'), asked.get('studio')];
+    if (image !== null) return sitePhoto(image, deps);
+    if (ticket !== null) {
+      const ours = deps.secret && isTicket(ticket, deps.secret, deps.now().getTime());
+      return ours ? json(200, { ok: true }) : fail(403, 'forbidden');
+    }
+  }
   try {
     const user = await deps.auth(req);
     if (!user) return fail(401, 'unauthorized');
@@ -248,6 +266,10 @@ export async function handleB2b(req: Request, deps: B2bDeps): Promise<Response> 
       return fail(400, 'invalid_request');
     }
     if (req.method === 'PUT') return await save(body, deps);
+    if (body.action === 'studio')
+      return deps.secret
+        ? json(200, { ticket: signTicket(deps.secret, deps.now().getTime()) })
+        : fail(503, 'studio_unavailable');
     return body.action === 'search' ? await search(body, deps) : await report(body, deps);
   } catch (e) {
     deps.log?.('b2b_failed', { message: e instanceof Error ? e.message : String(e) });
@@ -269,6 +291,24 @@ export async function siteList(deps: Pick<B2bDeps, 'siteGoods' | 'log'>): Promis
     return res;
   } catch (e) {
     deps.log?.('b2b_site_failed', { message: e instanceof Error ? e.message : String(e) });
+    return fail(502, 'site_unavailable');
+  }
+}
+
+/** the shop makes it 828 px wide itself, a JPEG for one who names no other kind */
+async function sitePhoto(image: string, deps: B2bDeps): Promise<Response> {
+  if (!/^[\w-][\w.-]{0,199}$/.test(image)) return fail(400, 'invalid_request');
+  const at = encodeURIComponent(`https://cdn.dafna.uz/products/${image}`);
+  try {
+    const res = await (deps.fetchImpl ?? fetch)(`${SITE}/_next/image?url=${at}&w=828&q=75`, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    const type = res.headers.get('content-type') ?? '';
+    if (!res.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return fail(404, 'not_found');
+    return new Response(await res.arrayBuffer(), {
+      headers: { 'content-type': type, 'cache-control': 'public, max-age=86400, s-maxage=604800' },
+    });
+  } catch {
     return fail(502, 'site_unavailable');
   }
 }

@@ -3,9 +3,9 @@ import type { B2bLine } from './request';
 import { studioItem } from './studioLink';
 
 /**
- * ADR-048, update 2026-12-29: the finished pictures of a request's furniture. The studio
- * (tools/render) is a page of its own, so the staff bring its picture here themselves. Kept in
- * this browser like the requests, in IndexedDB: localStorage has no room for pictures.
+ * ADR-048, update 2026-12-29: the finished pictures of a request's furniture, drawn by the studio
+ * (studio.ts) or brought by the staff. Kept in this browser like the requests, in IndexedDB:
+ * localStorage has no room for pictures.
  */
 interface Kept {
   /** the line's id */
@@ -13,20 +13,26 @@ interface Kept {
   /** the furniture it shows; changed since = the picture is old */
   of: string;
   data: string;
+  /** what the studio had to guess */
+  note?: string | null;
 }
 export interface Pictures {
   /** the picture of a line, and whether the furniture is still the one on it */
-  of: (l: B2bLine) => { data: string; old: boolean } | null;
+  of: (l: B2bLine) => { data: string; old: boolean; note: string | null } | null;
   byId: (id: string) => string | null;
-  put: (l: B2bLine, data: string) => void;
+  /** `of` = the furniture on it, see `shows` */
+  put: (id: string, of: string, data: string, note?: string | null) => void;
   drop: (id: string) => void;
+  /** keeps a picture as it is now under another id; null = there is none */
+  keep: (id: string, as: string) => string | null;
   /** the browser refused to keep one: it lives as long as the page */
   unkept: boolean;
 }
 
 const DB = 'dafna-b2b-pictures';
 const TABLE = 'pictures';
-const shows = (l: B2bLine) => JSON.stringify(studioItem(l));
+/** the furniture of a line, as a picture shows it */
+export const shows = (l: B2bLine) => JSON.stringify(studioItem(l));
 
 let opened: Promise<IDBDatabase> | null = null;
 const open = () =>
@@ -74,9 +80,9 @@ export function usePictures(used: () => Set<string>): Pictures {
     // read once, as the page opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const put = useCallback((l: B2bLine, data: string) => {
-    const one = { id: l.id, of: shows(l), data };
-    setKept((now) => new Map(now).set(l.id, one));
+  const put = useCallback((id: string, of: string, data: string, note: string | null = null) => {
+    const one = { id, of, data, note };
+    setKept((now) => new Map(now).set(id, one));
     act('readwrite', (t) => t.put(one)).catch(() => setUnkept(true));
   }, []);
   const drop = useCallback((id: string) => {
@@ -86,11 +92,17 @@ export function usePictures(used: () => Set<string>): Pictures {
   return {
     of: (l) => {
       const one = kept.get(l.id);
-      return one ? { data: one.data, old: one.of !== shows(l) } : null;
+      return one ? { data: one.data, old: one.of !== shows(l), note: one.note ?? null } : null;
     },
     byId: (id) => kept.get(id)?.data ?? null,
     put,
     drop,
+    keep: (id, as) => {
+      const one = kept.get(id);
+      if (!one) return null;
+      put(as, one.of, one.data, one.note);
+      return as;
+    },
     unkept,
   };
 }

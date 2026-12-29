@@ -3,7 +3,7 @@ import type { PictureItem } from './picture';
 import type { B2bLine } from './request';
 
 /** the picture studio's staff page (tools/render/cloud), with a password of its own */
-const STUDIO_URL = 'https://sanziocg--dafna-render.modal.run/';
+export const STUDIO_URL = 'https://sanziocg--dafna-render.modal.run/';
 
 /** the line's furniture as the studio takes it; null = a bought-in thing, it has no 3D model */
 export function studioItem(line: B2bLine): PictureItem | null {
