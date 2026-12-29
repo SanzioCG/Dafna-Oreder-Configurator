@@ -340,6 +340,10 @@
 .b2b-trust .mgr-icon {
   margin-top: 2px;
 }
+.b2b-trust a {
+  color: inherit;
+  font-weight: 500;
+}
 .mgr-shell.b2b .b2b-asked {
   display: grid;
   gap: 6px;

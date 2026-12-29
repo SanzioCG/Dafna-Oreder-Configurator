@@ -151,11 +151,14 @@ export function OfferStage({
           </dl>
           {share > 0 && (
             <p className="b2b-trust" role="note">
-              Tannarxning {share}% sinov narxida. Haqiqiy narxlar kiritilmaguncha bu taklifni
-              mijozga bermang.{' '}
-              <a href="/manager#narxlar" target="_blank" rel="noreferrer">
-                Real narxlarni kiritish
-              </a>
+              <span>
+                {' '}
+                Tannarxning {share}% sinov narxida. Haqiqiy narxlar kiritilmaguncha bu taklifni
+                mijozga bermang.{' '}
+                <a href="/manager#narxlar" target="_blank" rel="noreferrer">
+                  Real narxlarni kiritish
+                </a>
+              </span>{' '}
             </p>
           )}
           {outdated > 0 && (
