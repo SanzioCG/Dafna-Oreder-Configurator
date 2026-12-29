@@ -1,9 +1,12 @@
 import {
   allMaterials,
   computeBom,
+  fittingBox,
   getMaterial,
   hardwareV1,
   hingesForDoor,
+  modelFittings,
+  type Fitting,
   type GenerateResult,
   type Panel,
   type Params,
@@ -25,6 +28,7 @@ import {
   type Box,
   type V3,
 } from './pdfKit';
+import { drawFitting, itemColour, slideBoxes } from './pdfFittings';
 import { PICTOGRAMS, PICTOGRAM_LINE, PICTOGRAM_SIZE, type Pictogram } from './pdfPictograms';
 
 /**
@@ -645,6 +649,22 @@ export interface Item {
   number?: boolean;
   /** D-57: one arrow per part (a glued part, a drawer, a carcass), not per board */
   arrow?: boolean;
+  /** ADR-049: a handle or a foot, drawn in its own shape instead of its box */
+  fitting?: Fitting;
+}
+
+/** ADR-049: a handle, a foot, a slide's rail as items of the 3D drawing */
+export function fittingItems(
+  fittings: Fitting[],
+  o: { off?: V3; fresh?: boolean; rail?: 'carcass' | 'drawer' } = {},
+): Item[] {
+  return fittings.map((f) => ({
+    box: f.kind === 'slide' ? slideBoxes(f)[o.rail ?? 'drawer'] : fittingBox(f),
+    fresh: o.fresh ?? false,
+    off: o.off ?? [0, 0, 0],
+    arrow: false,
+    ...(f.kind === 'slide' ? {} : { fitting: f }),
+  }));
 }
 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -762,7 +782,15 @@ export function drawIso(
     const [u, v] = iso(p);
     return [ox + u * k, oy + v * k];
   };
-  const face = (b: Box, fresh: boolean) => {
+  const face = (b: Box, fresh: boolean, it?: Item) => {
+    if (it?.fitting) {
+      const o = fresh ? it.off : ([0, 0, 0] as V3);
+      drawFitting(w, it.fitting, (p) => P(add(p, o)), [1, 1, 1], {
+        fill: itemColour,
+        width: 0.25,
+      });
+      return;
+    }
     const [a, c] = [b.min, b.max];
     const s = fresh ? NEW : OLD;
     const o = { stroke: s.stroke, width: s.width };
@@ -805,10 +833,10 @@ export function drawIso(
       { fill: INK },
     );
   };
-  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true);
-  for (const it of paintOrder(old)) face(it.box, false);
+  for (const it of fresh.filter(isBehind)) face(moved(it.box, it.off), true, it);
+  for (const it of paintOrder(old)) face(it.box, false, it);
   for (const it of fresh) arrow(it);
-  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true);
+  for (const it of fresh.filter((f) => !isBehind(f))) face(moved(it.box, it.off), true, it);
   // letters on the new boards (one per letter is enough); every door number
   const seen = new Set<string>();
   const placed: [number, number][] = [];
@@ -913,6 +941,11 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   const letterOf = new Map<string, string>();
   for (const part of parts) for (const pid of part.panelIds) letterOf.set(pid, part.letter);
   const all = result.panels.map(boardBox);
+  // ADR-049: the handles, slides and feet in their own shape
+  const fittings = modelFittings(template, result);
+  const feetShown = fittings.filter((f) => f.kind === 'foot');
+  const onBoards = (ps: Panel[], kind: Fitting['kind']) =>
+    fittings.filter((f) => f.kind === kind && ps.some((p) => p.id === f.panelId));
   const product = union(all);
   const reach = Math.max(...[0, 1, 2].map((k) => product.max[k]! - product.min[k]!));
   const bom = computeBom(template, params, result);
@@ -1032,6 +1065,10 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   y = Writer.H - M;
   const built: Panel[] = [];
   const builtRails: Rail[] = [];
+  let feetOn = false;
+  let drawersOn = false;
+  const bringsFeet = (st: AssemblyStep) =>
+    st.hardware.some((ref) => hardwareV1.items.find((i) => i.id === ref)?.kind === 'foot');
   const PAD = 15;
   const DRAW_H = 205;
   const drawers = [...new Set(result.panels.filter(isDrawer).map(drawerOf))];
@@ -1164,6 +1201,8 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       tip.forEach((l, k) => w.text(l, M + PAD + 10, ty - 17 - k * 12, { size: 8.5 }));
     }
     y = top - cardHt - 14;
+    if (bringsFeet(st)) feetOn = true;
+    if (st.view === 'drawers-in') drawersOn = true;
     if (st.view !== 'join') {
       built.push(...st.panels);
       builtRails.push(...st.rails);
@@ -1179,6 +1218,15 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       fresh: false,
       off: [0, 0, 0] as V3,
     }));
+    const oldFittings = [
+      ...(feetOn ? fittingItems(feetShown) : []),
+      ...fittingItems(
+        onBoards(
+          built.filter((p) => !isDrawer(p) || drawersOn),
+          'handle',
+        ),
+      ),
+    ];
     if (st.view === 'drawer-box' || st.view === 'drawer-bottom') {
       // one drawer, exploded (the same for all of them: "× N")
       const first = drawers[0];
@@ -1227,15 +1275,20 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
     }
     if (st.view === 'drawers-in') {
       const drawerBoards = result.panels.filter(isDrawer);
+      const out: V3 = [0, 0, reach * 0.55];
       drawIso(
         w,
         [
           ...old(built.filter((p) => !isDrawer(p))),
           ...oldRails,
+          ...oldFittings,
+          ...fittingItems(onBoards(drawerBoards, 'slide'), { rail: 'carcass' }),
+          ...fittingItems(onBoards(drawerBoards, 'slide'), { off: out, fresh: true }),
+          ...fittingItems(onBoards(drawerBoards, 'handle'), { off: out, fresh: true }),
           ...drawerBoards.map((p) => ({
             box: boardBox(p),
             fresh: true,
-            off: [0, 0, reach * 0.55] as V3,
+            off: out,
             label: p.role === 'drawer_front' ? letterOf.get(p.id) : undefined,
             arrow: p.role === 'drawer_front',
           })),
@@ -1274,6 +1327,13 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
       [
         ...old(built),
         ...oldRails,
+        ...oldFittings,
+        ...(bringsFeet(st)
+          ? fittingItems(feetShown, { off: [0, -reach * 0.12, 0], fresh: true })
+          : []),
+        ...st.panels.flatMap((p) =>
+          fittingItems(onBoards([p], 'handle'), { off: pullOut(p, product, reach), fresh: true }),
+        ),
         ...st.panels.map((p) => ({
           box: boardBox(p),
           fresh: true,
@@ -1316,7 +1376,10 @@ export async function buildAssemblyPdf(input: AssemblyPdfInput): Promise<Uint8Ar
   doneBox.h = y - 32 - doneBox.y;
   drawIso(
     w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
+    [
+      ...result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
+      ...fittingItems(fittings.filter((f) => f.kind !== 'slide')),
+    ],
     { x: doneBox.x + 60, y: doneBox.y + 10, w: doneBox.w - 120, h: doneBox.h - 20 },
     false,
   );

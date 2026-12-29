@@ -3,6 +3,7 @@ import {
   computeBom,
   getMaterial,
   hardwareV1,
+  modelFittings,
   type GenerateResult,
   type Panel,
   type Params,
@@ -10,7 +11,14 @@ import {
 } from '@dafna/engine';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { translate } from '../src/i18n/translate';
-import { assemblyParts, drawIso, hardwareLabel, railBox, type AssemblyPart } from './assemblyPdf';
+import {
+  assemblyParts,
+  drawIso,
+  fittingItems,
+  hardwareLabel,
+  railBox,
+  type AssemblyPart,
+} from './assemblyPdf';
 import { orderPdfInput } from './orderPdf';
 import {
   DIM,
@@ -24,6 +32,7 @@ import {
   type Box,
   type V3,
 } from './pdfKit';
+import { drawFitting, drawSlideSection, slideBoxes } from './pdfFittings';
 import type { LeadRecord } from './types';
 
 /**
@@ -237,7 +246,11 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   const rows = drawingRows(result);
   const boards = result.panels.filter((p) => p.role !== 'frame');
   const all = [...result.panels.map(boardBox), ...result.rails.map(railBox)];
+  const fittings = modelFittings(template, result);
+  const bought = fittings.filter((f) => f.kind !== 'slide');
   const lo = [0, 1, 2].map((k) => Math.min(...all.map((b) => b.min[k]!)));
+  // ADR-049: a product on feet stands on the floor, as its height is given
+  if (fittings.some((f) => f.kind === 'foot')) lo[1] = Math.min(lo[1]!, 0);
   const hi = [0, 1, 2].map((k) => Math.max(...all.map((b) => b.max[k]!)));
   const [W, H, D] = [hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!];
   const dims = result.dimensions;
@@ -333,6 +346,39 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   draw(front);
   draw(side);
   draw(top);
+  // ADR-049: the handles, slides and feet in the shape the Bazis file has them
+  const onFrontView = (p: V3): [number, number] => [
+    frontX + (p[0] - lo[0]!) * k,
+    frontY + (p[1] - lo[1]!) * k,
+  ];
+  const lines = { width: 0.3 };
+  for (const f of bought) {
+    drawFitting(w, f, onFrontView, [0, 0, 1], lines);
+    drawFitting(
+      w,
+      f,
+      (p) => [sideX + (p[2] - lo[2]!) * k, frontY + (p[1] - lo[1]!) * k],
+      [1, 0, 0],
+      lines,
+    );
+    if (f.kind === 'handle')
+      drawFitting(
+        w,
+        f,
+        (p) => [frontX + (p[0] - lo[0]!) * k, topY + (hi[2]! - p[2]) * k],
+        [0, 1, 0],
+        lines,
+      );
+  }
+  for (const f of fittings) {
+    if (f.kind !== 'slide') continue;
+    drawSlideSection(w, f, onFrontView);
+    if (f.outward === 1)
+      for (const b of Object.values(slideBoxes(f))) {
+        const [x, y, bw, bh] = side(b);
+        w.rect(x, y, bw, bh, { stroke: INK, width: 0.25 });
+      }
+  }
   // founder 2026-12-17: the clear distances between the shelves, inside each opening
   for (const g of shelfGaps(result)) {
     const gx = frontX + (g.x0 - lo[0]!) * k + 10;
@@ -404,7 +450,10 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   const isoFrame = { x: M + 30, y: tbY + TB + 40, w: PW * 0.42 - M - 30, h: PH - 2 * M - TB - 90 };
   drawIso(
     w,
-    result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
+    [
+      ...result.panels.map((p) => ({ box: boardBox(p), fresh: false, off: [0, 0, 0] as V3 })),
+      ...fittingItems(bought),
+    ],
     isoFrame,
     false,
   );

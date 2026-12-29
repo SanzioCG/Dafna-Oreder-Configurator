@@ -4,7 +4,9 @@ import {
   generate,
   getParamDef,
   kioskParams,
+  modelFittings,
   validate,
+  type Fitting,
   type GenerateResult,
   type ParamValue,
   type Params,
@@ -25,6 +27,8 @@ export const CATALOG = allMaterials;
 
 export interface ViewGeometry {
   result: GenerateResult;
+  /** ADR-049: the bought parts that show: handles, slides, feet */
+  fittings?: Fitting[];
   widthMm: number;
   heightMm: number;
   depthMm: number;
@@ -55,6 +59,7 @@ export function toView(result: GenerateResult, p: Params, template?: Template): 
   const dims = template?.bazis ? result.dimensions : null;
   return {
     result,
+    fittings: template ? modelFittings(template, result) : [],
     widthMm: dims ? dims.widthMm : Number(p.width),
     heightMm: dims ? dims.heightMm : Number(p.height),
     depthMm: dims ? dims.depthMm : Number(p.depth),

@@ -149,6 +149,7 @@ export function Scene({
           <Wardrobe3D
             panels={view.result.panels}
             rails={view.result.rails}
+            fittings={view.fittings}
             doorsOpen={doorsOpen}
             doorOverride={doorOverride}
             mech={mech}

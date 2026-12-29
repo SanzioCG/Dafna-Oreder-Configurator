@@ -215,3 +215,15 @@ export {
   type MaterialTexture,
   type MaterialUsage,
 } from './extension.js';
+export {
+  FITTING_SHAPES,
+  SLIDE_SECTION,
+  fittingBox,
+  fittingTriangles,
+  modelFittings,
+  placePoint,
+  type Fitting,
+  type FittingBox,
+  type FittingMesh,
+  type SlideSection,
+} from './fittings.js';
