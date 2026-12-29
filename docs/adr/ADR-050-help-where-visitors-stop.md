@@ -15,8 +15,8 @@ send it. The founder sketched a solution for both places.
 - **Every step** (founder, 2026-12-29: not only the sizes; in Uzbek and Russian) has a low row above
   its card that offers help. Under the sizes, as first drawn, it was below the screen's edge on every
   common screen. It opens a sheet with the phone number and the consent. The visitor stays on the step
-  and can go on alone. The row is light red (`--help`) so that it stands out: the founder chose it
-  over green, side by side (2026-12-29).
+  and can go on alone. The row is light blue (`--help`) so that it stands out: the founder's
+  choice after seeing green and light red (2026-12-29).
 - **What the office gets:** the step the visitor stopped on, what they chose up to there, and which
   choices they have not opened yet. Those still hold the model's defaults, so Telegram names them as
   not chosen instead of printing them as a choice.
