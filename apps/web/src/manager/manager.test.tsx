@@ -521,6 +521,7 @@ describe('D-19 manager price page', () => {
 
 interface PriceListLike {
   markupPct: number;
+  b2bMarkupPct?: number;
   boardBilling?: string;
   laborPerM2: number;
   services: { name: string; basis: string; price: number }[];
