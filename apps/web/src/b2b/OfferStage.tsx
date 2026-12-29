@@ -25,7 +25,7 @@ import {
 import type { Pictures } from './pictures';
 import type { CustomerRequest, RequestsState } from './requests';
 import { saveFile } from './saveFile';
-import { sitePicture } from './siteGoods';
+import { pictureUrl } from './outsideGoods';
 
 /**
  * The customer's price and the paper they get. Every paper given out is kept as it was; the
@@ -364,7 +364,7 @@ function Sheet({
   onEdit: (id: string) => void;
 }) {
   const so = (n: number | null) => (n === null ? '—' : money(n));
-  const pictureOf = (r: OfferRow) => (r.image ? sitePicture(r.image, 256) : photoOf(r, pictures));
+  const pictureOf = (r: OfferRow) => (r.image ? pictureUrl(r.image, 256) : photoOf(r, pictures));
   // as in the PDF: with no pictures at all there is no column for them
   const pictured = offer.rows.some((r) => pictureOf(r));
   return (

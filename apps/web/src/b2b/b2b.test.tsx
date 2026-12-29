@@ -176,22 +176,58 @@ describe('ADR-048 the B2B cost page', () => {
     expect(screen.getAllByTestId('b2b-line')).toHaveLength(1);
   });
 
-  it('a bought-in thing by hand; the request is still there after a reload', async () => {
-    open('manager');
+  it("the office's own goods: name, photo and price from /manager, nothing typed here", async () => {
+    applyCatalogExtension({
+      ...EMPTY_EXTENSION,
+      goods: [
+        {
+          id: 'x_g1',
+          name: 'Kreslo Xitoy',
+          photoUrl: 'https://p.test/1.jpg',
+          collections: ['MODEST'],
+          visible: true,
+        },
+        { id: 'x_g2', name: 'Eski lampa', collections: ['MODEST'], visible: false },
+      ],
+    });
+    const prices = new MemoryPriceStore();
+    const list = { ...priceListDemo, hardware: { ...priceListDemo.hardware, x_g1: 600_000 } };
+    await prices.save(list, '2026-12-30 10:00');
+    open('manager', prices);
     await start();
-    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulotlar' }));
-    fireEvent.click(await screen.findByTestId('b2b-goods-typed'));
-    fireEvent.change(screen.getByTestId('b2b-goods-name'), { target: { value: 'Kreslo' } });
-    fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '600000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Tashqi tovarlar' }));
+    expect(screen.queryByText('Eski lampa')).toBeNull();
+    expect(screen.queryByTestId('b2b-goods-typed')).toBeNull();
+    expect(screen.getByTestId('b2b-outside-hint').querySelector('a')!.getAttribute('href')).toBe(
+      '/manager#tovarlar',
+    );
+    await waitFor(
+      () =>
+        expect(screen.getByRole('dialog').textContent!.replace(/\s/g, '')).toContain("600000so'm"),
+      { timeout: 5000 },
+    );
+    fireEvent.click(screen.getByTestId('b2b-outside-x_g1'));
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    fireEvent.click(screen.getByTestId('b2b-line'));
     fireEvent.change(screen.getByTestId('b2b-quantity'), { target: { value: '4' } });
     await waitFor(() => expect(requestTotal()).toBe(2_400_000), { timeout: 5000 });
+    expect(screen.queryByTestId('b2b-goods-price')).toBeNull();
+    // the office changes the price: the kept request follows
+    await prices.save(
+      { ...list, hardware: { ...list.hardware, x_g1: 700_000 } },
+      '2026-12-30 11:00',
+    );
     cleanup();
-    open('manager');
-    expect((await screen.findByTestId('b2b-line')).textContent).toContain('Kreslo');
+    open('manager', prices);
+    expect((await screen.findByTestId('b2b-line')).textContent).toContain('Kreslo Xitoy');
+    await waitFor(() => expect(requestTotal()).toBe(2_800_000), { timeout: 5000 });
     expect(screen.getByRole('heading', { name: 'Sinov mijoz' })).toBeTruthy();
+    expect(document.querySelector('.b2b-pic img')!.getAttribute('src')).toBe(
+      'https://p.test/1.jpg',
+    );
   });
 
-  it('a product of dafna.uz: found by name, at the shop price until another is typed', async () => {
+  it("a product of dafna.uz: found by name, at the shop's price of today", async () => {
     chair = 1_040_000;
     open('manager');
     await start();
@@ -209,11 +245,6 @@ describe('ADR-048 the B2B cost page', () => {
     chair = 1_200_000;
     open('manager');
     await waitFor(() => expect(requestTotal()).toBe(1_200_000), { timeout: 5000 });
-    fireEvent.click(screen.getByTestId('b2b-line'));
-    // what Dafna pays, typed by the staff, is no longer the shop's price
-    fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '700000' } });
-    await waitFor(() => expect(requestTotal()).toBe(700_000), { timeout: 5000 });
-    expect(screen.queryByText('sayt')).toBeNull();
   });
 
   it('a board is chosen by its name, typed in Latin letters too', async () => {

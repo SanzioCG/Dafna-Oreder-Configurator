@@ -185,7 +185,9 @@ function Row({
         ? `Kodi ${line.site.article}`
         : line.pick
           ? '1C dan'
-          : "Qo'lda yozilgan"
+          : line.outside
+            ? 'Tashqi tovar'
+            : "Qo'lda yozilgan"
       : view
         ? `${view.widthMm} × ${view.depthMm} × ${view.heightMm} mm`
         : "Bu o'lchamda yig'ilmaydi";

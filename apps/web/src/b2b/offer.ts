@@ -1,6 +1,7 @@
 import type { Translate } from '../i18n/I18n';
 import { money } from '../manager/model';
 import { coloursOf } from './colours';
+import { imageOf } from './outsideGoods';
 import type { B2bLine, RequestCost } from './request';
 import { lineTitle, resultOf } from './requestState';
 
@@ -14,7 +15,7 @@ export interface OfferRow {
   quantity: number;
   /** so'm for one; null = there is none to offer yet */
   price: number | null;
-  /** the shop's picture of a product, its file name */
+  /** a product's picture: the shop's file name, or the address of the office's own photo */
   image: string;
   /** goes with the furniture above it, so many with one piece */
   each: number | null;
@@ -53,7 +54,7 @@ export function rowsOf(lines: B2bLine[], report: RequestCost | null, t: Translat
       ],
       quantity: l.quantity,
       price: report?.lines.find((c) => c.id === l.id)?.sell ?? null,
-      image: (l.kind === 'goods' && l.site?.image) || '',
+      image: l.kind === 'goods' ? imageOf(l) : '',
       each: l.kind === 'goods' && l.to ? l.to.each : null,
     };
   });

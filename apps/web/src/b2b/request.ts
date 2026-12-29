@@ -58,11 +58,13 @@ export interface SiteGoods extends SiteGoodsRef {
 export interface GoodsLine extends Line {
   kind: 'goods';
   name: string;
-  /** so'm, typed; the 1C item's own price when there is one */
+  /** so'm: the 1C item's or the shop's; typed by hand in requests older than 2026-12-30 only */
   price: number;
   pick: ErpPickRef | null;
-  /** a product of dafna.uz; `price` is the shop's until the staff type another */
+  /** a product of dafna.uz */
   site?: SiteGoodsRef | null;
+  /** ADR-058: the id of a thing the office added on "Tashqi tovarlar": named and priced there */
+  outside?: string;
   /** goes with a furniture line: so many with each piece of it, `quantity` follows from that */
   to?: { line: string; each: number };
 }

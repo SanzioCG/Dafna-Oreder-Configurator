@@ -140,6 +140,23 @@ describe('ADR-048 /api/b2b', () => {
     expect(r.demo).toBeGreaterThan(0);
   });
 
+  it("a thing added on /manager: its price is the office's, not what the page says", async () => {
+    const { call, store } = setup();
+    const chair = { id: 'g1', kind: 'goods', quantity: 2, name: 'x', price: 5, pick: null };
+    await store.save(
+      { ...priceListDemo, hardware: { ...priceListDemo.hardware, x_g1: 600_000 } },
+      '2026-12-30 10:00',
+    );
+    const ask = async (outside: string) => {
+      const r = await call('POST', 'admin', { lines: [{ ...chair, outside }], markup: 25 });
+      return r.status === 200 ? ((await r.json()) as RequestCost) : r.status;
+    };
+    expect(await ask('x_g1')).toMatchObject({ total: 1_200_000, sell: 1_500_000 });
+    // not priced yet: nothing is offered
+    expect(await ask('x_g2')).toMatchObject({ total: 0, sell: null });
+    expect(await ask('../x')).toBe(400);
+  });
+
   it("the customer's price: the cost with the markup, whole thousands; the shop's goods as in the shop", async () => {
     const goods = {
       id: 'g1',

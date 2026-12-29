@@ -154,8 +154,9 @@ const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
 ];
-/** /manager#narxlar: the B2B page's way to the prices */
-const FIRST = (): Section => (window.location.hash === '#narxlar' ? 'real' : 'home');
+/** the sections /b2b leads to, by the address after # */
+const LINKED: Record<string, Section> = { '#narxlar': 'real', '#tovarlar': 'outside' };
+const FIRST = (): Section => LINKED[window.location.hash] ?? 'home';
 const LABEL: Record<Section, string> = Object.fromEntries(
   NAV.flatMap((g) => g.items.map((i) => [i.id, i.label])),
 ) as Record<Section, string>;

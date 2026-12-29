@@ -2,6 +2,7 @@ import {
   NO_COST_SETTINGS,
   allMaterials,
   b2bModel,
+  catalogExtension,
   boardThickness,
   buildB2b,
   checkB2bPiece,
@@ -382,6 +383,8 @@ async function search(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
 
 const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const REF = /^[a-z][a-z0-9_]{0,79}$/;
+/** an entry of "Tashqi tovarlar" (catalog.ts) */
+const OUTSIDE_ID = /^x_g\d{1,6}$/;
 const isRecord = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -438,6 +441,9 @@ export function parseLine(raw: unknown): B2bLine | null {
     const site = raw.site == null ? null : parseSite(raw.site);
     if (raw.site != null && !site) return null;
     if (typeof name !== 'string' || !isPrice(price)) return null;
+    const { outside } = raw;
+    if (outside !== undefined && (typeof outside !== 'string' || !OUTSIDE_ID.test(outside)))
+      return null;
     return {
       id,
       quantity,
@@ -446,6 +452,7 @@ export function parseLine(raw: unknown): B2bLine | null {
       price: Math.round(price),
       pick,
       site,
+      ...(outside !== undefined && { outside }),
     };
   }
   const changes = parseChanges(raw);
@@ -566,6 +573,12 @@ async function costRequest(
     settings,
   );
   const out = lines.map((l): Omit<LineCost, 'sell'> => {
+    if (l.kind === 'goods' && l.outside) {
+      // ADR-058: the office's name and price of today, whatever the page sent
+      const name = catalogExtension().goods?.find((g) => g.id === l.outside)?.name ?? l.name;
+      const goods = costGoods(name, list.hardware[l.outside] ?? 0, 'entered');
+      return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
+    }
     if (l.kind === 'goods') {
       const price = l.pick ? priced(l.pick).price : l.price;
       const goods = costGoods(

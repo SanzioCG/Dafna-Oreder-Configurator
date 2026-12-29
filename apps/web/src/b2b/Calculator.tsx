@@ -12,7 +12,7 @@ import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
 import { Asked } from './Asked';
 import { CostItems } from './CostItems';
-import { CostPanel, NumberField, type Wanted } from './CostPanel';
+import { CostPanel, type Wanted } from './CostPanel';
 import { DEMO_URL, isDemo } from './demo';
 import { Dialog } from './Dialog';
 import { AddDialog } from './Dialogs';
@@ -27,10 +27,11 @@ import { painted, paintedSays, preferBoards } from './colours';
 import { usePictures } from './pictures';
 import { useRequests } from './requests';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
-import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
-import { pickOf, useLineView } from './requestState';
+import { OUTSIDE_URL, imageOf, pictureUrl } from './outsideGoods';
+import type { B2bLine, ErpFound, GoodsLine } from './request';
+import { lineTitle, pickOf, useLineView } from './requestState';
 import { useStudio } from './studio';
-import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
+import { atSitePrice, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
  * The customers' requests; one of them as a list; one line of it - left: how it is built,
@@ -247,7 +248,7 @@ export function Calculator({
               ) : line.kind === 'site' ? (
                 <FurnitureForm line={line} others={others || undefined} onChange={request.update} />
               ) : (
-                <GoodsForm key={line.id} line={line} onChange={request.update} />
+                <GoodsForm line={line} />
               )}
               <Fittings line={line} cost={cost} state={request} onWant={setWanted} />
             </section>
@@ -269,11 +270,11 @@ export function Calculator({
                     }}
                   />
                 </ErrorBoundary>
-              ) : line.kind === 'goods' && line.site?.image ? (
+              ) : line.kind === 'goods' && imageOf(line) ? (
                 <img
                   className="b2b-photo"
-                  src={sitePicture(line.site.image, 828)}
-                  alt={line.name}
+                  src={pictureUrl(imageOf(line), 828)}
+                  alt={lineTitle(line)}
                   draggable={false}
                 />
               ) : (
@@ -378,43 +379,21 @@ function Undo({ text, back, close }: { text: string; back: () => void; close: ()
 const boardSwapped = (l: B2bLine) =>
   l.kind !== 'goods' && Object.keys(l.swap).some((id) => getMaterial(allMaterials, id));
 
-/** A bought-in thing: its name, and its price when it is not 1C's. */
-function GoodsForm({ line, onChange }: { line: GoodsLine; onChange: (l: GoodsLine) => void }) {
+/** A bought-in thing. Its name and price are written on /manager, in 1C or in the shop, never here. */
+function GoodsForm({ line }: { line: GoodsLine }) {
   return (
     <>
-      <label className="mgr-field">
-        <span>Nomi</span>
-        <input
-          type="text"
-          value={line.name}
-          maxLength={200}
-          placeholder="Masalan: Ofis kreslosi"
-          onChange={(e) => onChange({ ...line, name: e.target.value })}
-          data-testid="b2b-goods-name"
-        />
-      </label>
+      <h3>{lineTitle(line)}</h3>
       {line.pick ? (
         <p className="mgr-sub">
           Narxi 1C dan olinadi: {money(line.price)} so&apos;m, 1 {line.pick.unit || 'dona'}.
         </p>
-      ) : (
-        <label className="mgr-field">
-          <span>{line.site ? 'Narxi' : 'Olish narxi'}, so&apos;m</span>
-          <NumberField
-            value={line.price}
-            min={0}
-            max={MAX_GOODS_PRICE}
-            onChange={(price) => onChange({ ...line, price: Math.round(price) })}
-            testId="b2b-goods-price"
-          />
-        </label>
-      )}
-      {line.site && (
+      ) : line.site ? (
         <>
           <p className="mgr-sub" data-testid="b2b-site-note">
             {line.price === line.site.price
-              ? 'Bu saytdagi sotuv narxi, tannarx emas. Olish narxini bilsangiz, shu yerga yozing.'
-              : `Saytda ${money(line.site.price)} so'mga sotiladi.`}
+              ? 'Bu saytdagi sotuv narxi, tannarx emas.'
+              : `Olish narxi ${money(line.price)} so'm, saytda ${money(line.site.price)} so'mga sotiladi.`}
           </p>
           <a
             className="b2b-head-link"
@@ -426,6 +405,16 @@ function GoodsForm({ line, onChange }: { line: GoodsLine; onChange: (l: GoodsLin
             Saytda ochish, kodi {line.site.article}
           </a>
         </>
+      ) : line.outside ? (
+        <>
+          <p className="mgr-sub">Nomi, rasmi va narxi boshqaruv sahifasida yoziladi.</p>
+          <a className="b2b-head-link" href={OUTSIDE_URL} target="_blank" rel="noreferrer">
+            <ExternalLink className="mgr-icon" aria-hidden />
+            «Tashqi tovarlar»ni ochish
+          </a>
+        </>
+      ) : (
+        <p className="mgr-sub">Nomi va narxi avval shu yerda qo&apos;lda yozilgan.</p>
       )}
     </>
   );

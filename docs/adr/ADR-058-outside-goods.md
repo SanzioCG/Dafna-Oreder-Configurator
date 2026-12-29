@@ -40,3 +40,15 @@ and its photo is what the configurator shows. A 3D model of it may follow later.
   are kept in the list and the form says that they show nowhere yet.
 - A change of a collection's fitting also shows on older applications opened again, as hinges and
   slides did before: their stored price stays.
+
+## Update 2026-12-30: B2B offers them too, and types nothing
+
+Founder, on the "add to the request" window of `/b2b`: "these names and prices we do in the configurator's admin
+panel".
+
+- The window has a group "Tashqi tovarlar": every visible finished good, whatever its collection, with its photo.
+  A line keeps only the good's id (`GoodsLine.outside`); the server takes its name and cost from the office's list
+  of today and adds B2B's markup, as for furniture.
+- "Nomi va narxini qo'lda yozish" is gone, and so is typing a purchase price over a product of dafna.uz: it is sold
+  at the shop's price anyway. The window leads to `/manager#tovarlar` instead. The 1C search stays.
+- Requests kept from before with a thing typed by hand still open and count at the price they had.

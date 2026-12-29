@@ -129286,6 +129286,9 @@ function applyCatalogExtension(ext) {
     if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
 }
+function catalogExtension() {
+  return current2;
+}
 
 // src/b2b/demo.ts
 var DEMO = "namoyish";
@@ -129300,10 +129303,13 @@ var WORK = {
   manual_m: 0
 };
 var PART = { m: 3e4, pcs: 2e4 };
+var GOODS = 5e5;
 function demoPrices(list) {
   const hardware = { ...list.hardware };
   for (const h of b2bHardware.items)
     if (!(hardware[h.id] > 0)) hardware[h.id] = h.unit === "m" ? PART.m : PART.pcs;
+  for (const g of catalogExtension().goods ?? [])
+    if (!(hardware[g.id] > 0)) hardware[g.id] = GOODS;
   return {
     ...list,
     demo: true,
@@ -131714,6 +131720,7 @@ async function search(body, deps2) {
 }
 var GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var REF = /^[a-z][a-z0-9_]{0,79}$/;
+var OUTSIDE_ID = /^x_g\d{1,6}$/;
 var isRecord = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function parsePick(raw) {
   if (!isRecord(raw)) return null;
@@ -131763,6 +131770,9 @@ function parseLine(raw) {
     const site = raw.site == null ? null : parseSite(raw.site);
     if (raw.site != null && !site) return null;
     if (typeof name !== "string" || !isPrice(price)) return null;
+    const { outside } = raw;
+    if (outside !== void 0 && (typeof outside !== "string" || !OUTSIDE_ID.test(outside)))
+      return null;
     return {
       id,
       quantity,
@@ -131770,7 +131780,8 @@ function parseLine(raw) {
       name: name.slice(0, 200),
       price: Math.round(price),
       pick,
-      site
+      site,
+      ...outside !== void 0 && { outside }
     };
   }
   const changes = parseChanges(raw);
@@ -131870,6 +131881,11 @@ async function costRequest(lines, settings, markup, list, pricesAt, deps2) {
     settings
   );
   const out = lines.map((l) => {
+    if (l.kind === "goods" && l.outside) {
+      const name = catalogExtension().goods?.find((g) => g.id === l.outside)?.name ?? l.name;
+      const goods = costGoods(name, list.hardware[l.outside] ?? 0, "entered");
+      return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
+    }
     if (l.kind === "goods") {
       const price = l.pick ? priced(l.pick).price : l.price;
       const goods = costGoods(
