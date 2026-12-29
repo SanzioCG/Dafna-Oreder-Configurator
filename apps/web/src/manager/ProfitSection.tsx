@@ -149,12 +149,12 @@ export function Preview({ list }: { list: PriceList }) {
           <tr>
             <th>Model</th>
             <th>Listlar (raskroy)</th>
-            <th>Plitalar</th>
-            <th>Kromka</th>
-            <th>Furnitura</th>
-            <th>Xizmatlar</th>
-            <th>Foyda</th>
-            <th>Mijoz ko&apos;radi</th>
+            <th className="mgr-num">Plitalar</th>
+            <th className="mgr-num">Kromka</th>
+            <th className="mgr-num">Furnitura</th>
+            <th className="mgr-num">Xizmatlar</th>
+            <th className="mgr-num">Foyda</th>
+            <th className="mgr-num">Mijoz ko&apos;radi</th>
           </tr>
         </thead>
         <tbody>
@@ -174,12 +174,12 @@ export function Preview({ list }: { list: PriceList }) {
                   </small>
                 ))}
               </td>
-              <td>{money(r.boards)}</td>
-              <td>{money(r.edges)}</td>
-              <td>{money(r.hardware)}</td>
-              <td>{money(r.servicesTotal + r.labor + r.assembly)}</td>
-              <td>{money(r.markup)}</td>
-              <td>
+              <td className="mgr-num">{money(r.boards)}</td>
+              <td className="mgr-num">{money(r.edges)}</td>
+              <td className="mgr-num">{money(r.hardware)}</td>
+              <td className="mgr-num">{money(r.servicesTotal + r.labor + r.assembly)}</td>
+              <td className="mgr-num">{money(r.markup)}</td>
+              <td className="mgr-num">
                 <strong data-testid={`mgr-total-${t.templateId}`}>
                   {money(r.total)} so&apos;m
                 </strong>
