@@ -5,6 +5,8 @@
  * Bundled with three.js into dist/spin.js (geometry.mjs --bundle).
  */
 import * as THREE from 'three';
+/** the site's own search: a colour is found by its name in Cyrillic or in Latin letters */
+export { finds } from '../../../apps/web/src/ui/find';
 
 const RAD = Math.PI / 180;
 const GAP = 220; // mm between two pieces, as in the studio (studio/rooms.py)

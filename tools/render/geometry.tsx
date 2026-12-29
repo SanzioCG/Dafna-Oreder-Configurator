@@ -237,7 +237,7 @@ function catalog() {
       name: translate('uz', m.decorName),
       code: m.code ?? '',
       color: m.colorHex,
-      photo: Boolean(textureFor(m.id)),
+      photo: textureFor(m.id)?.url ?? null,
     }));
   return { models: [...models, ...b2bCatalog()], decors };
 }

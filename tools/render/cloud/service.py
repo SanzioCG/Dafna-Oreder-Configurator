@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 RENDER = HERE.parent
 sys.path.insert(0, str(RENDER))
 
-from render import DOORS, JobError, pieces_of  # noqa: E402
+from render import DOORS, SITE_PUBLIC, JobError, pieces_of  # noqa: E402
 from studio.check import look_at  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
 
@@ -493,18 +493,29 @@ def make_app(files, catalog, password, start, secure=True, ask=ask_b2b):
             raise HTTPException(404, "Rasm topilmadi")
         return found
 
+    def small_photo(file, headers=None):
+        with Image.open(file) as photo:
+            small = photo.convert("RGB")
+        small.thumbnail((240, 240))
+        out = io.BytesIO()
+        small.save(out, "JPEG", quality=85)
+        return Response(out.getvalue(), media_type="image/jpeg", headers=headers)
+
     @app.get("/api/textures/{file}")
     def thumbnail(file: str):
         with files.lock:
             files.sync()
             if file not in {p.name for p in files.textures.iterdir()}:
                 raise HTTPException(404, "Tekstura topilmadi")
-            with Image.open(files.textures / file) as photo:
-                small = photo.convert("RGB")
-        small.thumbnail((240, 240))
-        out = io.BytesIO()
-        small.save(out, "JPEG", quality=85)
-        return Response(out.getvalue(), media_type="image/jpeg")
+            return small_photo(files.textures / file)
+
+    @app.get("/api/decors/{id}.jpg")
+    def decor_photo(id: str):
+        """The site's own photo of a catalogue board, for the colour picker."""
+        photo = next((d["photo"] for d in catalog["decors"] if d["id"] == id), None)
+        if not photo:
+            raise HTTPException(404, "Tekstura topilmadi")
+        return small_photo(SITE_PUBLIC / photo.lstrip("/"), {"Cache-Control": "private, max-age=86400"})
 
     async def upload(request, most):
         data = bytearray()
