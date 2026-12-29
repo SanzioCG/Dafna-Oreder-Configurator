@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { SharedModel } from '../src/share/sharedModel';
 import { NOT_FOUND_HTML } from './notFoundPage';
 import {
   FAMILY_MODELS,
@@ -14,7 +15,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs build script without type declarations
 import { pictogramModule } from '../scripts/build-pictograms.mjs';
-import { assemblyPath, assemblyToken, handleAssembly } from './assemblyLink';
+import { assemblyPath, assemblyToken, handleAssembly, modelUrl } from './assemblyLink';
 import {
   assemblyParts,
   assemblySteps,
@@ -325,6 +326,37 @@ describe('D-12 assembly link', () => {
     expect((await get('/api/assembly?id=DFN-261113-AB12&t=nope')).status).toBe(404);
     expect((await get(assemblyPath('DFN-261113-ZZ99', secret))).status).toBe(404);
     expect((await get('/api/assembly?id=../../etc&t=x')).status).toBe(404);
+  });
+
+  const collectionLead = (over: Partial<LeadRecord> = {}) =>
+    lead('wardrobe', {
+      templateId: 'modest-combined',
+      paramsJson: JSON.stringify(
+        defaultParams(FAMILY_MODELS.find((m) => m.templateId === 'modest-combined')!),
+      ),
+      ...over,
+    });
+
+  it('ADR-051: the 3D page gets the ordered product, nothing personal, by the same token', async () => {
+    const store = new MemoryLeadStore();
+    await store.append(collectionLead({ lang: 'ru' }));
+    const link = new URL(modelUrl('DFN-261113-AB12', secret, 'https://example.test/'));
+    expect(link.href.startsWith('https://example.test/3d?')).toBe(true);
+    const get = (query: string) =>
+      handleAssembly(new Request(`http://x/api/assembly?${query}&view=1`), { store, secret });
+    const res = await get(link.searchParams.toString());
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const model = (await res.json()) as SharedModel;
+    expect(Object.keys(model).sort()).toEqual(['lang', 'name', 'sizeMm', 'view']);
+    expect(model.lang).toBe('ru');
+    expect(model.view.result.panels.length).toBeGreaterThan(5);
+    expect(model.view.fittings!.some((f) => f.kind === 'foot')).toBe(true);
+    expect(model.view.result.issues).toEqual([]);
+    const row = collectionLead();
+    for (const personal of [row.firstName, row.phone])
+      expect(JSON.stringify(model)).not.toContain(personal);
+    expect((await get('id=DFN-261113-AB12&t=nope')).status).toBe(404);
   });
 
   it('ADR-034: a bad or unknown link gets the 404 page (html, uncached, no order data)', async () => {

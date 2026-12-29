@@ -9,9 +9,10 @@ import {
   summaryColumns,
   type PricedItem,
 } from './application';
-import { assemblyPath } from './assemblyLink';
+import { assemblyPath, modelUrl } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
-import { buildOrderPdf, orderPdfInput } from './orderPdf';
+import { orderPdfInput } from './orderPdf';
+import { buildOrderPdf } from './orderSheet';
 import { buildWorkshopAssemblyPdf, workshopAssemblyInput } from './workshopAssemblyPdf';
 import type { AuthOf } from './prices';
 import { isOperator, seesMoney, type Assignee, type StaffUser } from './staffAuth';
@@ -64,6 +65,8 @@ export interface OrdersDeps {
   sheetUrl: string | null;
   /** D-12 key of the assembly-instructions link (the order's PDF in the row's drawer) */
   linkSecret?: string;
+  /** ADR-051: the site's public address (the drawing's QR code) */
+  siteOrigin?: string;
   /** D-54: active managers and operators (an application is given to one of them) */
   people?: () => Promise<Assignee[]>;
   /**
@@ -79,14 +82,14 @@ export interface OrdersDeps {
   engineVersion?: string;
   now?: () => Date;
   /** ADR-026 update: the workshop's order PDF (null = cannot be built); default: buildOrderPdf */
-  orderPdf?: (lead: StoredLead) => Promise<Uint8Array | null>;
+  orderPdf?: (lead: StoredLead, modelUrl?: string) => Promise<Uint8Array | null>;
   /** ADR-035: the assemblers' card (null = cannot be built); default: buildWorkshopAssemblyPdf */
   assemblyPdf?: (lead: StoredLead) => Promise<Uint8Array | null>;
 }
 
-const defaultOrderPdf = async (lead: StoredLead) => {
+const defaultOrderPdf = async (lead: StoredLead, modelUrl?: string) => {
   const input = orderPdfInput(lead);
-  return input ? buildOrderPdf(input) : null;
+  return input ? buildOrderPdf({ ...input, modelUrl }) : null;
 };
 
 const defaultAssemblyPdf = async (lead: StoredLead) => {
@@ -277,10 +280,11 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
   if (req.method === 'GET') {
     const query = new URL(req.url).searchParams;
     const pdfId = query.get('pdf');
-    if (pdfId !== null) return orderPdfResponse(pdfId, 'order', deps);
+    if (pdfId !== null) return orderPdfResponse(pdfId, 'order', deps, new URL(req.url).origin);
     // ADR-035: the assemblers' card, for everyone who works the applications
     const assemblyId = query.get('assembly');
-    if (assemblyId !== null) return orderPdfResponse(assemblyId, 'assembly', deps);
+    if (assemblyId !== null)
+      return orderPdfResponse(assemblyId, 'assembly', deps, new URL(req.url).origin);
     const rows = (await deps.store.listAll()).filter((r) => r.id);
     // newest first
     const orders = rows
@@ -538,14 +542,19 @@ async function orderPdfResponse(
   id: string,
   which: 'order' | 'assembly',
   deps: OrdersDeps,
+  origin: string,
 ): Promise<Response> {
   const row = id ? await deps.store.findById(id) : null;
   if (!row) return json(404, { error: { code: 'not_found' } });
+  // ADR-051: the drawing's QR code; the address the office itself uses when none is set
+  const link = deps.linkSecret
+    ? modelUrl(row.id, deps.linkSecret, deps.siteOrigin ?? origin)
+    : undefined;
   let pdf: Uint8Array | null = null;
   try {
     pdf =
       which === 'order'
-        ? await (deps.orderPdf ?? defaultOrderPdf)(row)
+        ? await (deps.orderPdf ?? defaultOrderPdf)(row, link)
         : await (deps.assemblyPdf ?? defaultAssemblyPdf)(row);
   } catch (e) {
     deps.log?.(`${which}_pdf_failed`, { id: row.id, message: (e as Error).message });

@@ -8,6 +8,7 @@ import {
   linkSecretFromEnv,
   notifierFromEnv,
   peopleOfEnv,
+  siteOriginFromEnv,
   customerPricesFromEnv,
   storeFromEnv,
 } from '../config';
@@ -28,6 +29,7 @@ function handle(request: Request): Promise<Response> {
     store: storeFromEnv(process.env),
     auth: authOfEnv(process.env),
     linkSecret: linkSecretFromEnv(process.env),
+    siteOrigin: siteOriginFromEnv(process.env),
     people: peopleOfEnv(process.env),
     sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID}/edit`,
     // founder 2026-12-03: "Ishlab chiqarishga berildi" sends the files to the workshop's chat

@@ -16,6 +16,8 @@ const ManagerPage = lazy(() =>
 );
 // ADR-048: the B2B staff's cost calculator, apart from the configurator's screens
 const B2bPage = lazy(() => import('./b2b/B2bPage').then((m) => ({ default: m.B2bPage })));
+// ADR-051: the ordered product to turn by hand (the drawing's QR code)
+const ModelPage = lazy(() => import('./share/ModelPage').then((m) => ({ default: m.ModelPage })));
 const page = window.location.pathname.replace(/\/+$/, '');
 // 2026-12-11: a browser without WebGL is handled by the 3D's ErrorBoundary (friendly note);
 // React's default "caught error" console dump is skipped for it, everything else is logged
@@ -27,9 +29,11 @@ createRoot(root, {
 }).render(
   <StrictMode>
     <ErrorBoundary fallback={<PageFailed />}>
-      {page === '/manager' || page === '/b2b' ? (
-        <ThemeProvider fallback="light">
-          <Suspense fallback={null}>{page === '/b2b' ? <B2bPage /> : <ManagerPage />}</Suspense>
+      {page === '/manager' || page === '/b2b' || page === '/3d' ? (
+        <ThemeProvider fallback="light" only={page === '/3d' ? 'light' : undefined}>
+          <Suspense fallback={null}>
+            {page === '/b2b' ? <B2bPage /> : page === '/3d' ? <ModelPage /> : <ManagerPage />}
+          </Suspense>
         </ThemeProvider>
       ) : (
         <App />

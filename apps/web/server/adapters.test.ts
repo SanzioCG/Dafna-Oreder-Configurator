@@ -88,6 +88,14 @@ describe('Telegram notifier', () => {
     expect(telegramText(LEAD)).not.toContain('Buyurtma');
   });
 
+  it('ADR-051: both messages open the 3D model; without an address there is no line', () => {
+    const url = 'https://example.test/3d?id=DFN-1&t=abc';
+    const line = '<a href="https://example.test/3d?id=DFN-1&amp;t=abc">3D modelni ochish</a>';
+    expect(telegramText(LEAD, url)).toContain(line);
+    expect(workshopText(LEAD, 'Malika', { pdf: false, giblab: false }, url)).toContain(line);
+    expect(telegramText(LEAD)).not.toContain('3D modelni');
+  });
+
   it('message: ID, escaped name, tappable +998 phone, size, colours, interior, kiosk, status', () => {
     const text = telegramText(LEAD);
     expect(text).toContain('DFN-261105-K7QM');
