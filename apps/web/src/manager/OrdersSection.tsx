@@ -435,6 +435,11 @@ export function OrdersSection({
                     <span className="mgr-customer">
                       {customerName(o)}
                       <small>{orderPhone(o)}</small>
+                      {o.request && (
+                        <small className="mgr-request" data-testid={`orders-request-${o.id}`}>
+                          {o.request}
+                        </small>
+                      )}
                     </span>
                   </td>
                   <td>
@@ -660,6 +665,7 @@ function OrderDrawer({
   };
 
   const facts: [string, string][] = [
+    ...(order.request ? ([["So'rov", order.request]] as [string, string][]) : []),
     ['Mahsulot', order.quantity > 1 ? `${order.product} × ${order.quantity}` : order.product],
     // founder 2026-12-03: what the customer saw when sending (ADR-031: who sees money)
     ...(showMoney

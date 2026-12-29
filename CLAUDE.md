@@ -14,8 +14,7 @@ workshop. Context: [README.md](README.md), [docs/PROJECT.md](docs/PROJECT.md), `
 - `apps/web/src`: React 19 + Vite + React Three Fiber UI (steps, 3D, manager page, i18n uz/ru).
 - `apps/web/server`: Vercel Function handlers (TS) + tests. `scripts/build-api.mjs` bundles
   `server/entries/*.ts` with esbuild into `apps/web/api/*.js` — **the bundles are committed**.
-- `docs/adr`: decisions (ADR-001 … ADR-051). `tools/bazis`: Python Bazis reader (run by hand).
-  `tools/render`: photoreal pictures for price offers (Blender, run by hand).
+- `docs/adr`: decisions (ADR-001 … ADR-052). `tools/bazis`: Python Bazis reader (run by hand).
 
 ## Commands (repo root, pnpm 12 via corepack, Node ≥ 20)
 
@@ -25,6 +24,7 @@ workshop. Context: [README.md](README.md), [docs/PROJECT.md](docs/PROJECT.md), `
 - After changing server, engine or i18n: in `apps/web` run `node scripts/build-api.mjs`,
   otherwise `server/bundle.test.ts` fails (stale bundle).
 - Dev: `pnpm dev` → http://localhost:5173/ (`/manager`, `?mode=staff`).
+- `tools/render`: photoreal pictures for price offers (Blender, run by hand, own README).
 
 ## Hard rules
 

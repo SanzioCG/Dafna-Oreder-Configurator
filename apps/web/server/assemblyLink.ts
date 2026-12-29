@@ -1,11 +1,12 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { buildAssemblyPdf } from './assemblyPdf';
 import { NOT_FOUND_HTML } from './notFoundPage';
-import { orderPdfInput } from './orderPdf';
+import { orderPdfInput, type OrderPdfInput } from './orderPdf';
+import { readSample } from './sample';
 import { summarizeResult } from '../src/lead/summary';
 import type { SharedModel } from '../src/share/sharedModel';
 import { modelFittings } from '@dafna/engine';
-import type { LeadStore } from './types';
+import type { LeadRecord, LeadStore } from './types';
 
 /**
  * D-12: the customer's link to the assembly instructions (QR on the "submitted" screen):
@@ -56,6 +57,7 @@ export interface AssemblyDeps {
   /** ADR-029: older keys whose links (already printed as QR codes) stay valid */
   olderSecrets?: readonly string[];
   log?: (event: string, detail?: Record<string, unknown>) => void;
+  now?: () => Date;
 }
 
 const text = (status: number, body: string) =>
@@ -78,11 +80,53 @@ const notFound = () =>
     },
   });
 
+/**
+ * ADR-051: the page turns exactly what was ordered; only the furniture, nothing personal, and no
+ * engine notes (the customer reads this page)
+ */
+function modelAnswer({ template, params, result }: OrderPdfInput, lang: 'uz' | 'ru'): Response {
+  const { widthMm, heightMm, depthMm } = result.dimensions!;
+  const summary = summarizeResult(params, result, lang, template);
+  const model: SharedModel = {
+    lang,
+    name: summary.productName,
+    sizeMm: summary.sizeMm,
+    view: {
+      result: { ...result, issues: [], hardware: undefined },
+      fittings: modelFittings(template, result),
+      widthMm,
+      heightMm,
+      depthMm,
+    },
+  };
+  return new Response(JSON.stringify(model), {
+    status: 200,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      // the office may still change the product
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex',
+    },
+  });
+}
+
 export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<Response> {
   if (req.method !== 'GET') return text(405, 'method not allowed');
   const url = new URL(req.url);
   const id = url.searchParams.get('id') ?? '';
   const token = url.searchParams.get('t') ?? '';
+  const sample = url.searchParams.get('s');
+  if (sample !== null) {
+    // ADR-052: the test mode's 3D link; the product is in the link, no application is read
+    const product = readSample(
+      sample,
+      token,
+      [deps.secret, ...(deps.olderSecrets ?? [])],
+      (deps.now ?? (() => new Date()))(),
+    );
+    const input = product && orderPdfInput(product as LeadRecord);
+    return input ? modelAnswer(input, product.lang === 'ru' ? 'ru' : 'uz') : notFound();
+  }
   if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...(deps.olderSecrets ?? [])]))
     return notFound();
   let lead;
@@ -95,34 +139,7 @@ export async function handleAssembly(req: Request, deps: AssemblyDeps): Promise<
   const input = lead ? orderPdfInput(lead) : null;
   if (!lead || !input) return notFound();
   const lang = lead.lang === 'ru' ? 'ru' : 'uz';
-  if (url.searchParams.get('view') === '1') {
-    // ADR-051: the page turns exactly what was ordered; only the furniture, nothing personal, and
-    // no engine notes (the customer reads this page)
-    const { template, params, result } = input;
-    const { widthMm, heightMm, depthMm } = result.dimensions!;
-    const summary = summarizeResult(params, result, lang, template);
-    const model: SharedModel = {
-      lang,
-      name: summary.productName,
-      sizeMm: summary.sizeMm,
-      view: {
-        result: { ...result, issues: [], hardware: undefined },
-        fittings: modelFittings(template, result),
-        widthMm,
-        heightMm,
-        depthMm,
-      },
-    };
-    return new Response(JSON.stringify(model), {
-      status: 200,
-      headers: {
-        'content-type': 'application/json; charset=utf-8',
-        // the office may still change the product
-        'cache-control': 'no-store',
-        'x-robots-tag': 'noindex',
-      },
-    });
-  }
+  if (url.searchParams.get('view') === '1') return modelAnswer(input, lang);
   const pdf = await buildAssemblyPdf({
     id: lead.id,
     lang,

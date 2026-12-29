@@ -39,6 +39,7 @@ const lead = (id: string, createdAt: string, extra: Partial<LeadRecord> = {}): L
   priceList: '',
   edited: '',
   original: '',
+  request: '',
   ...extra,
 });
 

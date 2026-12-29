@@ -42,6 +42,8 @@
   --step-interior: #cfc6ff; /* lavender — 3 "Ichki" (unconfirmed) */
   --step-hardware: #ffc9a8; /* peach — "Mexanizmlar" (D-9, unconfirmed) */
   --step-review: #009fe3; /* cyan — 4 "Ko'rib chiqish" */
+  --help: #8fd6ff; /* help row on every step (ADR-050, founder: light blue) */
+  --on-help: #191d24;
   --accent-peach: #fdcdbd; /* consultant button, info cards */
 
   /* ---- outline rules ---- */

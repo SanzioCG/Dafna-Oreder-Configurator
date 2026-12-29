@@ -19,6 +19,7 @@ import { ConsultantButton } from './ConsultantButton';
 import { ArrowLeftIcon, ArrowRightIcon, MoonIcon, SunIcon } from './icons';
 import { InteriorStep } from './InteriorStep';
 import { OptionsStep } from './OptionsStep';
+import { HelpRow } from './HelpRow';
 import { HardwareBlock } from './HardwareBlock';
 import { FooterPrice, PriceBreakdown, PriceTag } from './PriceTag';
 import { ParamControl } from './ParamControl';
@@ -78,6 +79,8 @@ interface StepPanelProps {
   onStartProduct?: (product: ProductId | null) => void;
   /** the website: the products screen (null) or a product's models, kept by the app */
   startProduct?: ProductId | null;
+  /** ADR-050: help on every step (the website's customers) */
+  onHelp?: () => void;
 }
 
 /**
@@ -102,6 +105,7 @@ export function StepPanel({
   site = false,
   onStartProduct,
   startProduct,
+  onHelp,
 }: StepPanelProps) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme, logoUrl } = useTheme();
@@ -275,6 +279,7 @@ export function StepPanel({
             </span>
           )}
         </p>
+        {onHelp && <HelpRow onHelp={onHelp} />}
         <div className="controls">
           {/* ADR-025: a collection model has its drawn sizes and its decor only */}
           {step === 'size' && bazis && <BazisSizeStep mode={mode} config={config} />}

@@ -2,6 +2,8 @@ import { useI18n } from '../i18n/I18n';
 import { isBazis, kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { stepsFor } from '../steps';
+import { PhoneForm, type Submitted } from '../contact/PhoneForm';
+import type { OrderSource } from '../cart/orderBody';
 import { Button } from './Button';
 import { specRows } from './specRows';
 import { StepNavigation } from './StepNavigation';
@@ -20,7 +22,9 @@ const money = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))
  * table (size, the decors, sections) and the actions. D-63: on a computer the same panel sits on
  * the right of the 3D (Figma "Desktop / 6 Ko'rib chiqish"): the step pills, one card (headline,
  * the price as a pill, the table, "Butun buyurtma") and the actions under it. The kiosk keeps the
- * presentation over the 3D (this panel is never rendered there). Hardware rows come later.
+ * presentation over the 3D (this panel is never rendered there).
+ * ADR-050: the phone form stands here, under the price and three lines about the product (87% of the
+ * visitors left before the separate contact screen); the other rows are folded.
  */
 export function ReviewPanel({
   config,
@@ -28,7 +32,9 @@ export function ReviewPanel({
   cartCount,
   orderTotal,
   canAddMore,
-  onConfirm,
+  source,
+  onSubmitted,
+  onTouched,
   onAddMore,
   onCompare,
   onEdit,
@@ -42,7 +48,10 @@ export function ReviewPanel({
   /** D-60: the whole order with this product (its pieces nested together; null: not known) */
   orderTotal: number | 'ask' | null;
   canAddMore: boolean;
-  onConfirm: () => void;
+  /** ADR-050: what the form sends (the product on screen, with the cart when there is one) */
+  source: OrderSource;
+  onSubmitted: (outcome: Submitted) => void;
+  onTouched?: () => void;
   onAddMore: () => void;
   /** ADR-046: next to what the cart holds (absent: nothing to compare with) */
   onCompare?: () => void;
@@ -54,15 +63,25 @@ export function ReviewPanel({
   const { template, params, view } = config;
   const steps = stepsFor(template, view.result);
   const product = template.templateId;
+  const kind = kindOf(template);
   const rows = specRows(params, view.result, lang, template);
+  const specs = (list: [string, string][], testId: string) => (
+    <dl className="review-specs" data-testid={testId}>
+      {list.map(([k, v], i) => (
+        <div key={i}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <section className="review-panel" data-testid="review-panel">
       <div className="step-progress review-progress">
         <p>
           <strong>
-            {steps.length} / {steps.length} · {t('step.review')}
+            {steps.length} / {steps.length} · {t(`step.ready.${kind}`)}
           </strong>
-          <span>{t('nav.nextLabel', { label: t('contact.title') })}</span>
         </p>
         <div className="step-progress-bars" aria-hidden="true">
           {steps.map((s) => (
@@ -74,13 +93,13 @@ export function ReviewPanel({
         <StepNavigation
           step="review"
           onStepChange={onStep}
-          product={isBazis(template) ? kindOf(template) : product}
+          product={isBazis(template) ? kind : product}
           steps={steps}
         />
       </div>
       <div className="review-card">
-        <h1 className="review-title">{t('present.title')}</h1>
-        <p className="review-sub">{t(presentSubtitleKey(kindOf(template)))}</p>
+        <h1 className="review-title">{t(`review.title.${kind}`)}</h1>
+        <p className="review-sub">{t('review.subtitle')}</p>
         {price !== null && (
           <div className="review-price" data-testid="review-price">
             <span>{t('price.total')}</span>
@@ -89,14 +108,13 @@ export function ReviewPanel({
             </strong>
           </div>
         )}
-        <dl className="review-specs" data-testid="review-specs">
-          {rows.map(([k, v], i) => (
-            <div key={i}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
+        {specs(rows.slice(0, 3), 'review-specs')}
+        {rows.length > 3 && (
+          <details className="review-more">
+            <summary>{t('review.more')}</summary>
+            {specs(rows.slice(3), 'review-specs-more')}
+          </details>
+        )}
         {cartCount > 0 && (
           <p className="present-cart-note">{t('cart.note', { count: cartCount })}</p>
         )}
@@ -110,11 +128,17 @@ export function ReviewPanel({
             </strong>
           </div>
         )}
+        <div className="review-lead">
+          <h2>{t('review.leaveNumber')}</h2>
+          <PhoneForm
+            source={source}
+            submitLabel={t('review.submit')}
+            onSubmitted={onSubmitted}
+            onTouched={onTouched}
+          />
+        </div>
       </div>
       <div className="review-actions">
-        <Button variant="success" large onClick={onConfirm} data-testid="review-confirm">
-          {t(cartCount > 0 ? 'cart.orderAll' : 'present.confirm')}
-        </Button>
         {canAddMore && (
           <Button variant="secondary" onClick={onAddMore} data-testid="review-cart-add">
             {t('cart.addMore')}

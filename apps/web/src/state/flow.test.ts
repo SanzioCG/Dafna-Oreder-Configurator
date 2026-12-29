@@ -35,6 +35,8 @@ describe('flow state machine', () => {
       'presentation:edit',
       'ready_to_confirm:confirm',
       'ready_to_confirm:edit',
+      // ADR-050: the website's review sends the application itself
+      'ready_to_confirm:submitted',
       'contact:back',
       'contact:submitted',
     ]);

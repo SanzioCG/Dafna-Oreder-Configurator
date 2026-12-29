@@ -18,7 +18,9 @@ import {
 import { PHONE_COUNTRY_CODE, formatPhoneDigits, normalizePhoneDigits } from '../lead/phone';
 import { Button } from '../ui/Button';
 import { ArrowLeftIcon, CheckIcon, CloseIcon, SpinnerIcon, WarningIcon } from '../ui/icons';
-import { orderItems, type CartItem } from '../cart/cart';
+import type { CartItem } from '../cart/cart';
+import { failKey } from '../lead/failKey';
+import { orderBody } from '../cart/orderBody';
 import { OnScreenKeyboard } from './OnScreenKeyboard';
 import { autoCapitalize, backspace, insertText, type KeyboardLayout } from './keyboard';
 
@@ -57,16 +59,10 @@ export interface ContactScreenProps {
   submit?: (body: SubmitRequest) => Promise<SubmitOutcome>;
 }
 
-const failKey = (code: SubmitErrorCode) =>
-  code === 'network' ||
-  code === 'timeout' ||
-  code === 'rate_limited' ||
-  code === 'invalid_configuration'
-    ? `contact.fail.${code}`
-    : 'contact.fail.generic';
-
 /**
  * Contact screen (D-5): name (required), surname (optional), phone +998 + 9 digits, consent.
+ * ADR-050: the kiosk's and the website's cart; on the website the name is optional and the phone
+ * field has the focus.
  * States: empty / filled / validation error (on blur or submit) / submitting (locked) /
  * submission error (message + "Qayta urinish" with the SAME idempotency key, data kept).
  * Typing happens on the on-screen keyboard; the OS keyboard is suppressed (inputMode="none").
@@ -90,7 +86,7 @@ export function ContactScreen({
     phone: '',
     consent: false,
   });
-  const [active, setActive] = useState<TextField | null>('firstName');
+  const [active, setActive] = useState<TextField | null>(nativeKeyboard ? 'phone' : 'firstName');
   const [script, setScript] = useState<'latin' | 'cyrillic'>(lang === 'ru' ? 'cyrillic' : 'latin');
   const [touched, setTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [showAll, setShowAll] = useState(false);
@@ -107,14 +103,17 @@ export function ContactScreen({
     consent: useRef<HTMLInputElement>(null),
   };
 
-  const errors: ContactErrors = useMemo(() => validateContact(contact), [contact]);
+  const errors: ContactErrors = useMemo(
+    () => validateContact(contact, { nameOptional: nativeKeyboard }),
+    [contact, nativeKeyboard],
+  );
   const valid = Object.keys(errors).length === 0;
   const locked = status === 'submitting';
   const shownError = (f: ContactField) => (showAll || touched[f] ? errors[f] : undefined);
 
-  // the name field has the focus when the screen opens
+  // the first field to fill has the focus when the screen opens
   useEffect(() => {
-    refs.firstName.current?.focus();
+    refs[nativeKeyboard ? 'phone' : 'firstName'].current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -169,28 +168,23 @@ export function ContactScreen({
     }
     setStatus('submitting');
     setFailCode(null);
-    let renderPng: string | undefined;
-    try {
-      renderPng = includeCurrent ? (captureRender?.() ?? undefined) : undefined;
-    } catch {
-      renderPng = undefined; // the render is a bonus, never a blocker
-    }
-    // D-25: a cart goes as one order (`items`); a single product keeps the single form
-    const order =
-      cart.length > 0
-        ? { items: orderItems(cart, includeCurrent ? { product, params, renderPng } : null) }
-        : { product, params };
+    const { order, renderPng } = orderBody({
+      product,
+      params,
+      cart,
+      includeCurrent,
+      captureRender,
+    });
     const outcome = await submit({
       idempotencyKey: keyRef.current,
       ...order,
       contact: cleanContact(contact),
       lang,
       ...(kioskId ? { kioskId } : {}),
-      ...(renderPng && cart.length === 0 ? { renderPng } : {}),
       ...(honeypot ? { website: honeypot } : {}),
     });
     if (outcome.ok) {
-      onSubmitted(outcome.id, renderPng ?? cart[0]?.renderPng, outcome.assemblyPath, {
+      onSubmitted(outcome.id, renderPng, outcome.assemblyPath, {
         ids: outcome.ids,
         assemblyPaths: outcome.assemblyPaths,
       });
@@ -252,7 +246,10 @@ export function ContactScreen({
 
         <div className="contact-names">
           <label className={`contact-field${shownError('firstName') ? ' has-error' : ''}`}>
-            <span className="contact-label">{t('contact.firstName')}</span>
+            <span className="contact-label">
+              {t('contact.firstName')}{' '}
+              {nativeKeyboard && <span className="muted">({t('contact.optional')})</span>}
+            </span>
             <input
               {...fieldProps('firstName')}
               value={contact.firstName}

@@ -60284,7 +60284,7 @@ var require_qrcode = __commonJS({
 });
 
 // server/assemblyLink.ts
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash as createHash2, createHmac, timingSafeEqual } from "node:crypto";
 
 // ../../packages/engine/catalog/materials.v0.json
 var materials_v0_default = {
@@ -82526,6 +82526,31 @@ var ru = {
   "submitted.qrHint": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u2014 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F PDF.",
   "submitted.finish": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
   "submitted.countdown": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u0432\u0435\u0440\u043D\u0451\u043C\u0441\u044F \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
+  // ADR-050: the short form, the help sheet
+  "step.ready.wardrobe": "\u0412\u0430\u0448 \u0448\u043A\u0430\u0444 \u0433\u043E\u0442\u043E\u0432",
+  "step.ready.pedestal": "\u0412\u0430\u0448\u0430 \u0442\u0443\u043C\u0431\u0430 \u0433\u043E\u0442\u043E\u0432\u0430",
+  "step.ready.desk": "\u0412\u0430\u0448 \u0441\u0442\u043E\u043B \u0433\u043E\u0442\u043E\u0432",
+  "review.title.wardrobe": "\u041E\u0431\u0441\u0443\u0434\u0438\u043C \u0432\u0430\u0448 \u0448\u043A\u0430\u0444?",
+  "review.title.pedestal": "\u041E\u0431\u0441\u0443\u0434\u0438\u043C \u0432\u0430\u0448\u0443 \u0442\u0443\u043C\u0431\u0443?",
+  "review.title.desk": "\u041E\u0431\u0441\u0443\u0434\u0438\u043C \u0432\u0430\u0448 \u0441\u0442\u043E\u043B?",
+  "review.subtitle": "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0443\u0442\u043E\u0447\u043D\u0438\u0442 \u0434\u0435\u0442\u0430\u043B\u0438 \u0438 \u043F\u043E\u043C\u043E\u0436\u0435\u0442 \u043E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437.",
+  "review.more": "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435",
+  "review.leaveNumber": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440, \u043C\u044B \u0441\u0432\u044F\u0436\u0435\u043C\u0441\u044F",
+  "review.submit": "\u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437 \u0441 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440\u043E\u043C",
+  "lead.consent": "\u0421\u043E\u0433\u043B\u0430\u0441\u0435\u043D \u043D\u0430 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0443 \u043D\u043E\u043C\u0435\u0440\u0430 \u0434\u043B\u044F \u0441\u0432\u044F\u0437\u0438 \u043F\u043E \u044D\u0442\u043E\u0439 \u0437\u0430\u044F\u0432\u043A\u0435",
+  "lead.noPayment": "\u0421\u0435\u0439\u0447\u0430\u0441 \u043E\u043F\u043B\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0443\u0436\u043D\u043E.",
+  "help.box.title": "\u041D\u0435 \u0443\u0432\u0435\u0440\u0435\u043D\u044B? \u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0432\u044B\u0431\u0440\u0430\u0442\u044C",
+  "help.box.button": "\u041F\u043E\u043C\u043E\u0449\u044C",
+  "help.help.title": "\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C",
+  "help.help.text": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440. \u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0443\u0432\u0438\u0434\u0438\u0442, \u0447\u0442\u043E \u0432\u044B \u0443\u0436\u0435 \u0432\u044B\u0431\u0440\u0430\u043B\u0438, \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442 \u0438 \u043F\u043E\u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u043A\u043E\u043D\u0447\u0438\u0442\u044C.",
+  "help.callback.title": "\u041C\u044B \u0432\u0430\u043C \u043F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u043C",
+  "help.callback.text": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043E\u0442\u0432\u0435\u0442\u0438\u0442 \u043D\u0430 \u0432\u0430\u0448\u0438 \u0432\u043E\u043F\u0440\u043E\u0441\u044B.",
+  "help.submit": "\u041F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043C\u043D\u0435",
+  "help.sent.title": "\u041D\u043E\u043C\u0435\u0440 \u043F\u0440\u0438\u043D\u044F\u0442",
+  "help.sent.text": "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0441\u043A\u043E\u0440\u043E \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442. \u0410 \u043F\u043E\u043A\u0430 \u043C\u043E\u0436\u0435\u0442\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0432\u044B\u0431\u043E\u0440.",
+  "help.sent.continue": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
+  "site.callback": "\u041E\u0431\u0440\u0430\u0442\u043D\u044B\u0439 \u0437\u0432\u043E\u043D\u043E\u043A",
+  "site.callbackAsk": "\u041F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043C\u043D\u0435",
   "site.contact": "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F",
   "site.contactTitle": "\u0421\u0432\u044F\u0436\u0438\u0442\u0435\u0441\u044C \u0441 \u043D\u0430\u043C\u0438",
   "site.contactText": "\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u043E\u043C\u043E\u0436\u0435\u0442. \u0412\u0430\u0448\u0430 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.",
@@ -83107,6 +83132,31 @@ var uz = {
   "submitted.qr": "Yig'ish ko'rsatmasi",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  // ADR-050: the short form, the help sheet
+  "step.ready.wardrobe": "Shkafingiz tayyor",
+  "step.ready.pedestal": "Tumbangiz tayyor",
+  "step.ready.desk": "Stolingiz tayyor",
+  "review.title.wardrobe": "Shkafingizni muhokama qilamizmi?",
+  "review.title.pedestal": "Tumbangizni muhokama qilamizmi?",
+  "review.title.desk": "Stolingizni muhokama qilamizmi?",
+  "review.subtitle": "Menejer tafsilotlarni aniqlab, buyurtmani rasmiylashtirishga yordam beradi.",
+  "review.more": "Batafsil",
+  "review.leaveNumber": "Raqamingizni qoldiring, o'zimiz qo'ng'iroq qilamiz",
+  "review.submit": "Menejer bilan gaplashish",
+  "lead.consent": "Shu ariza bo'yicha bog'lanish uchun raqamimdan foydalanishga roziman",
+  "lead.noPayment": "Hozir hech narsa to'lash kerak emas.",
+  "help.box.title": "Ikkilanyapsizmi? Tanlashga yordam beramiz",
+  "help.box.button": "Yordam olish",
+  "help.help.title": "Tanlashda yordam beramiz",
+  "help.help.text": "Raqamingizni qoldiring. Menejer shu yergacha nimani tanlaganingizni ko'rib, qo'ng'iroq qiladi va davomini birga tanlaydi.",
+  "help.callback.title": "Sizga qo'ng'iroq qilamiz",
+  "help.callback.text": "Raqamingizni qoldiring, menejer savollaringizga javob beradi.",
+  "help.submit": "Menga qo'ng'iroq qiling",
+  "help.sent.title": "Raqamingiz qabul qilindi",
+  "help.sent.text": "Menejerimiz tez orada qo'ng'iroq qiladi. Xohlasangiz, tanlashda davom eting.",
+  "help.sent.continue": "Davom etish",
+  "site.callback": "Qayta qo'ng'iroq",
+  "site.callbackAsk": "Menga qo'ng'iroq qiling",
   "site.contact": "Bog'lanish",
   "site.contactTitle": "Biz bilan bog'laning",
   "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
@@ -84362,6 +84412,21 @@ function orderPdfInput(lead) {
   return { lead, template, params, result };
 }
 
+// server/types.ts
+var LEAD_STATUSES = [
+  "Yangi",
+  "Qo'ng'iroq qilindi",
+  "Tasdiqlandi",
+  "Ishlab chiqarishga berildi",
+  "Bekor qilindi"
+];
+var MAX_TELEGRAM_ATTEMPTS = 5;
+var isDemoPriceList = (priceList) => priceList.startsWith("demo");
+
+// server/orderSheet.ts
+var import_pdf_lib5 = __toESM(require_cjs(), 1);
+var import_qrcode_generator = __toESM(require_qrcode(), 1);
+
 // src/lead/summary.ts
 var cm = (mm2) => Math.abs(mm2 % 10) === 5 ? String(mm2 / 10).replace(".", ",") : String(Math.round(mm2 / 10));
 function summarizeResult(params, result, lang, template = wardrobeTemplate) {
@@ -84480,349 +84545,6 @@ function mainBoard(result) {
       area.set(p.material, (area.get(p.material) ?? 0) + p.lengthMm * p.widthMm);
   return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
-
-// server/assemblyLink.ts
-var ASSEMBLY_PATH = "/api/assembly";
-function linkSecretFrom(material) {
-  return createHash("sha256").update(`dafna-assembly-link:${material}`).digest("base64");
-}
-function assemblyToken(id, secret) {
-  return createHmac("sha256", secret).update(`assembly:${id}`).digest("base64url").slice(0, 22);
-}
-function assemblyPath(id, secret) {
-  return `${ASSEMBLY_PATH}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
-}
-var MODEL_PAGE = "/3d";
-function modelUrl(id, secret, origin) {
-  return `${origin.replace(/\/+$/, "")}${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
-}
-
-// server/giblab.ts
-import { createHash as createHash2 } from "node:crypto";
-var VERSION = "21052101";
-var CUTTING_TOOL = [
-  ["swSawthick", "4.4"],
-  ["swSawthickDiv", "-1"],
-  ["swPackageHeight", "40"],
-  ["swMaxturns", "6"],
-  ["swComplexBand", "true"],
-  ["swTrimIncludeSaw", "false"],
-  ["swSort", "3"],
-  ["swSortInBand", "3"],
-  ["swMinSizeBand", "0"],
-  ["swMaxSizeBand", "0"],
-  ["swMinPruning", "0"],
-  ["swMaxLengthBand", "0"]
-];
-var EDGELINE_TOOL = [
-  ["elRestSide", "0"],
-  ["elMinSize", "0"],
-  ["elWidthPreJoint", "0"],
-  ["elCost", "0"]
-];
-var CUTTING = [
-  ["cTrimL", "5"],
-  ["cTrimW", "5"],
-  ["cAllowanceWorkpiece", "0"],
-  ["cMinDimDetail", "45"],
-  ["cMaxPartsOnPattern", "0"],
-  ["printable", "true"],
-  ["startNewPage", "true"],
-  ["cPrefLargePacket", "false"],
-  ["cCombiningParts", "false"],
-  ["cGroupParts", "0"],
-  ["cCostByItem", "true"],
-  ["cCostByItemRound", "11"]
-];
-var CUTTING_TAIL = [
-  ["cCostType", "0"],
-  ["cCostCut", "0"],
-  ["cFillRep", "0.9"],
-  ["cCPF", "0.9"],
-  ["cMinDimRegWaste1", "1000"],
-  ["cMinDimRegWaste2", "1000"],
-  ["cBusinessWaste", "0.5"],
-  ["cTrimWaste", "true"],
-  ["cSaveDrawCut", "false"],
-  ["csDirectCut", "0"],
-  ["csTexture", "true"],
-  ["cSizeMode", "0"]
-];
-var EDGELINE = [
-  ["elWastePRC", "0"],
-  ["elCalcMat", "true"],
-  ["elSymbol", "A"],
-  ["elColor", "#000000"],
-  ["elLineMark", "0"],
-  ["elRoundMat", "20"],
-  ["elRoundLength", "20"],
-  ["elMinDimDetail", "0"]
-];
-var COSTS = [
-  ["costMaterial", "0"],
-  ["costOperation", "0"],
-  ["costTotal", "0"]
-];
-var STOCK_COUNT = "1000";
-function sheetSize(materialId) {
-  const m = getMaterial(allMaterials, materialId);
-  if (!m || m.kind !== "ldsp" || m.code) return [2800, 2070];
-  return [2750, 1830];
-}
-function bandWidth(boardMm) {
-  return [22, 28, 35, 42].find((w) => w >= boardMm + 4) ?? Math.ceil(boardMm + 6);
-}
-function num(v) {
-  return String(Math.round(v * 100) / 100);
-}
-var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-var el = (tag, attrs, children = "") => {
-  const a = attrs.map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
-  return children ? `<${tag}${a}>${children}</${tag}>` : `<${tag}${a} />`;
-};
-var t2 = (key) => translate("uz", key);
-function decorName2(id) {
-  const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  return m.code ? `${m.code} ${t2(m.decorName)}` : t2(m.decorName);
-}
-var EDGE_ORDER = ["elb", "ell", "elr", "elt"];
-var PLAIN = {
-  left: "ell",
-  right: "elr",
-  back: "elt",
-  front: "elb"
-};
-var TURNED = {
-  back: "ell",
-  front: "elr",
-  left: "elb",
-  right: "elt"
-};
-function giblabParts(result) {
-  const rows = cutList(result);
-  const rowOf = /* @__PURE__ */ new Map();
-  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf.set(id, i)));
-  const parts = /* @__PURE__ */ new Map();
-  const bands = /* @__PURE__ */ new Map();
-  for (const p of result.panels) {
-    const row = rowOf.get(p.id);
-    if (row === void 0) continue;
-    if (getMaterial(allMaterials, p.material)?.kind === "metal") continue;
-    const turned = grainAcross(p);
-    const map = turned ? TURNED : PLAIN;
-    const edges = {};
-    const bandMm = /* @__PURE__ */ new Map();
-    for (const side of ["front", "back", "left", "right"]) {
-      const e = p.edges[side];
-      if (!e.bandId) continue;
-      const key = `${e.bandId}|${e.thicknessMm ?? ""}|${p.material}|${p.thicknessMm}`;
-      if (!bands.has(key)) {
-        const thick = e.thicknessMm ? `${num(e.thicknessMm)} mm` : e.bandId;
-        bands.set(key, {
-          key,
-          name: `Kromka ${thick}, ${decorName2(p.material)}`,
-          w: bandWidth(p.thicknessMm),
-          metres: 0
-        });
-      }
-      edges[map[side]] = key;
-      const along = side === "front" || side === "back" ? p.lengthMm : p.widthMm;
-      bandMm.set(key, (bandMm.get(key) ?? 0) + along);
-    }
-    const l = turned ? p.widthMm : p.lengthMm;
-    const w = turned ? p.lengthMm : p.widthMm;
-    const txt = p.grainDirection !== null;
-    const partKey = [row, l, w, txt, p.material, ...EDGE_ORDER.map((e) => edges[e] ?? "")].join(
-      "|"
-    );
-    const part2 = parts.get(partKey);
-    if (part2) part2.count += 1;
-    else
-      parts.set(partKey, {
-        name: `${row + 1}. ${rows[row].name}`,
-        l,
-        w,
-        txt,
-        count: 1,
-        material: p.material,
-        edges,
-        bandMm
-      });
-  }
-  for (const part2 of parts.values())
-    for (const [key, mm2] of part2.bandMm) bands.get(key).metres += mm2 * part2.count / 1e3;
-  return { parts: [...parts.values()], bands: [...bands.values()] };
-}
-function millis(createdAt) {
-  const ms = Date.parse(`${createdAt.replace(" ", "T")}+05:00`);
-  return String(Number.isFinite(ms) ? ms : 0);
-}
-function projectUuid(id) {
-  const h = createHash2("sha256").update(`dafna-giblab:${id}`).digest("hex");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
-}
-function buildGiblab({ id, createdAt, result }) {
-  const { parts, bands } = giblabParts(result);
-  const materials = [...new Set(parts.map((p) => p.material))];
-  let goodId = 1;
-  const productId = goodId++;
-  const cuttingToolId = goodId++;
-  const edgelineToolIds = bands.map(() => goodId++);
-  const sheetIds = materials.map(() => goodId++);
-  const bandIds = bands.map(() => goodId++);
-  let partId = 1;
-  const stockIds = materials.map(() => partId++);
-  for (const p of parts) p.id = partId++;
-  let opId = 1;
-  const csIds = materials.map(() => opId++);
-  const elIds = bands.map(() => opId++);
-  const elOf = new Map(bands.map((b, i) => [b.key, i]));
-  const partXml = (p) => {
-    const attrs = [
-      ["l", num(p.l)],
-      ["w", num(p.w)],
-      ["dl", num(p.l)],
-      ["dw", num(p.w)],
-      ["jl", num(p.l)],
-      ["jw", num(p.w)],
-      ["cl", num(p.l)],
-      ["cw", num(p.w)],
-      ["minusCount", "0"],
-      ["count", String(p.count)],
-      ["usedCount", String(p.count)],
-      ["txt", String(p.txt)],
-      ["name", p.name],
-      ["id", String(p.id)]
-    ];
-    for (const e of EDGE_ORDER) {
-      const key = p.edges[e];
-      if (!key) continue;
-      const i = elOf.get(key);
-      attrs.push([e, `@operation#${elIds[i]}`], [`${e}Mat`, bands[i].name]);
-    }
-    return el("part", attrs);
-  };
-  const goods = [
-    el(
-      "good",
-      [
-        ["typeId", "product"],
-        ["count", "1"],
-        ["id", String(productId)],
-        ["name", id],
-        ["costMaterial", "0"],
-        ["costOperation", "0"],
-        ["cost", "0"]
-      ],
-      parts.map(partXml).join("")
-    ),
-    el("good", [["typeId", "tool.cutting"], ...CUTTING_TOOL, ["id", String(cuttingToolId)]]),
-    ...edgelineToolIds.map(
-      (gid) => el("good", [["typeId", "tool.edgeline"], ...EDGELINE_TOOL, ["id", String(gid)]])
-    ),
-    ...materials.map((mid, i) => {
-      const [l, w] = sheetSize(mid);
-      const thick = getMaterial(allMaterials, mid)?.thicknessMm ?? 16;
-      return el(
-        "good",
-        [
-          ["typeId", "sheet"],
-          ["t", num(thick)],
-          ["w", num(w)],
-          ["l", num(l)],
-          ["name", `${decorName2(mid)}, ${num(thick)} mm`],
-          ["cost", "0"],
-          ["id", String(sheetIds[i])]
-        ],
-        el("part", [
-          ["l", num(l)],
-          ["w", num(w)],
-          ["count", STOCK_COUNT],
-          ["id", String(stockIds[i])]
-        ])
-      );
-    }),
-    ...bands.map(
-      (b, i) => el("good", [
-        ["typeId", "band"],
-        ["w", num(b.w)],
-        ["t", "0"],
-        ["name", b.name],
-        ["count", num(b.metres)],
-        ["cost", "0"],
-        ["id", String(bandIds[i])]
-      ])
-    )
-  ];
-  const operations = [
-    ...materials.map((mid, i) => {
-      const [l, w] = sheetSize(mid);
-      const thick = getMaterial(allMaterials, mid)?.thicknessMm ?? 16;
-      const own = parts.filter((p) => p.material === mid);
-      return el(
-        "operation",
-        [
-          ...CUTTING,
-          ["w", num(w)],
-          ["l", num(l)],
-          ["t", num(thick)],
-          ...CUTTING_TAIL,
-          ["tool1", String(cuttingToolId)],
-          ["typeId", "CS"],
-          ...COSTS,
-          ["id", String(csIds[i])]
-        ],
-        el("material", [["id", String(sheetIds[i])]]) + own.map((p) => el("part", [["id", String(p.id)]])).join("") + el("part", [["id", String(stockIds[i])]])
-      );
-    }),
-    ...bands.map((b, i) => {
-      const own = parts.filter((p) => Object.values(p.edges).includes(b.key));
-      return el(
-        "operation",
-        [
-          ...EDGELINE,
-          ["elLength", num(b.metres)],
-          ["tool1", String(edgelineToolIds[i])],
-          ["typeId", "EL"],
-          ...COSTS,
-          ["printable", "true"],
-          ["startNewPage", "true"],
-          ["id", String(elIds[i])]
-        ],
-        el("material", [
-          ["id", String(bandIds[i])],
-          ["count", num(b.metres)]
-        ]) + own.map((p) => el("part", [["id", String(p.id)]])).join("")
-      );
-    })
-  ];
-  const date = millis(createdAt);
-  return '<?xml version="1.0" encoding="UTF-8"?>' + el(
-    "project",
-    [
-      ["project.uuid", projectUuid(id)],
-      ["version", VERSION],
-      ["costOperation", "0"],
-      ["costMaterial", "0"],
-      ["cost", "0"],
-      ["date", date],
-      ["orderDate", date]
-    ],
-    goods.join("") + operations.join("")
-  );
-}
-function giblabForLead(lead) {
-  const input = orderPdfInput(lead);
-  if (!input) return null;
-  return new TextEncoder().encode(
-    buildGiblab({ id: lead.id, createdAt: lead.createdAt, result: input.result })
-  );
-}
-
-// server/orderSheet.ts
-var import_pdf_lib5 = __toESM(require_cjs(), 1);
-var import_qrcode_generator = __toESM(require_qrcode(), 1);
 
 // server/workshopAssemblyPdf.ts
 var import_pdf_lib4 = __toESM(require_cjs(), 1);
@@ -85906,25 +85628,6 @@ function feetPlan(s, pr) {
   );
 }
 
-// server/conflict.ts
-import { createHash as createHash3 } from "node:crypto";
-var TabConflict = class extends Error {
-  constructor(tab) {
-    super(`tab_conflict: ${tab}`);
-    this.tab = tab;
-    this.name = "TabConflict";
-  }
-  tab;
-};
-var versionOf = (x) => createHash3("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
-function checkVersion(tab, current3, expected) {
-  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
-}
-
-// src/lead/api.ts
-var MAX_ORDER_ITEMS = 5;
-var MAX_QUANTITY = 10;
-
 // server/rateLimit.ts
 function clientIp(req) {
   const fwd = req.headers.get("x-forwarded-for");
@@ -85960,8 +85663,932 @@ var RateLimiter = class {
   }
 };
 
+// src/lead/api.ts
+var MAX_ORDER_ITEMS = 5;
+var MAX_QUANTITY = 10;
+var REQUEST_LABELS = {
+  help: "Yordam so'radi",
+  callback: "Qayta qo'ng'iroq so'radi"
+};
+var STEP_LABELS = {
+  size: "O'lcham",
+  interior: "Ichki",
+  color: "Rang",
+  hardware: "Mexanizm"
+};
+var isStep = (v) => typeof v === "string" && Object.hasOwn(STEP_LABELS, v);
+function isHelpRequest(v) {
+  if (v === null || typeof v !== "object") return false;
+  const r = v;
+  return typeof r.kind === "string" && Object.hasOwn(REQUEST_LABELS, r.kind) && isStep(r.step) && Array.isArray(r.notChosen) && r.notChosen.length <= 4 && r.notChosen.every(isStep);
+}
+var STEP_PREFIX = "To'xtagan qadami: ";
+var NOT_CHOSEN_PREFIX = "Hali tanlamagan: ";
+var requestText = (r) => [
+  REQUEST_LABELS[r.kind],
+  STEP_PREFIX + STEP_LABELS[r.step],
+  ...r.notChosen.length > 0 ? [NOT_CHOSEN_PREFIX + [...new Set(r.notChosen)].map((s) => STEP_LABELS[s]).join(", ")] : []
+].join(" \xB7 ");
+function readRequest(cell) {
+  const parts = cell.split(" \xB7 ");
+  const notChosen = parts.find((p) => p.startsWith(NOT_CHOSEN_PREFIX));
+  return {
+    parts,
+    notChosen: notChosen ? notChosen.slice(NOT_CHOSEN_PREFIX.length).split(", ") : []
+  };
+}
+
+// src/lead/phone.ts
+var PHONE_COUNTRY_CODE = "+998";
+var PHONE_DIGITS = 9;
+function normalizePhoneDigits(input) {
+  let digits = input.replace(/\D/g, "");
+  if (digits.length > PHONE_DIGITS && digits.startsWith("998")) digits = digits.slice(3);
+  return digits.slice(0, PHONE_DIGITS);
+}
+function isValidPhone(digits) {
+  return new RegExp(`^\\d{${PHONE_DIGITS}}$`).test(digits);
+}
+function phoneE164(digits) {
+  return `${PHONE_COUNTRY_CODE}${normalizePhoneDigits(digits)}`;
+}
+
+// src/lead/contact.ts
+var NAME_MAX = 50;
+var NAME_RE = /^[\p{Script=Latin}\p{Script=Cyrillic}][\p{Script=Latin}\p{Script=Cyrillic}ʼʻ'‘’\- ]*$/u;
+function nameError(value, required) {
+  const v = value.trim();
+  if (!v) return required ? "required" : void 0;
+  if (v.length > NAME_MAX || !NAME_RE.test(v)) return "invalid";
+  return void 0;
+}
+function validateContact(c, { nameOptional = false } = {}) {
+  const errors = {};
+  const first = nameError(c.firstName, !nameOptional);
+  if (first) errors.firstName = first;
+  const last = nameError(c.lastName ?? "", false);
+  if (last) errors.lastName = last;
+  if (!c.phone) errors.phone = "required";
+  else if (!isValidPhone(c.phone)) errors.phone = "invalid";
+  if (c.consent !== true) errors.consent = "required";
+  return errors;
+}
+function cleanContact(c) {
+  const clean = (s) => (s ?? "").trim().replace(/\s+/g, " ");
+  return {
+    firstName: clean(c.firstName),
+    lastName: clean(c.lastName),
+    phone: c.phone,
+    consent: c.consent
+  };
+}
+
+// src/state/blocking.ts
+var CUSTOMER_BLOCKING_WARNINGS = [
+  "SHELF_SPAN",
+  "RAIL_DEPTH_SHORT",
+  "RAIL_HEIGHT_SHORT",
+  "DRAWER_SECTION_TOO_WIDE",
+  // D-7 / D-8
+  "DRAWER_TOO_HIGH",
+  "FILE_DRAWER_TOO_SMALL",
+  "PEDESTAL_TOO_HIGH",
+  "DESK_HEIGHT_NOT_ERGONOMIC",
+  "DESK_TOO_SMALL"
+];
+function isCustomerBlocking(issue2) {
+  return issue2.severity === "error" || CUSTOMER_BLOCKING_WARNINGS.includes(issue2.code);
+}
+
+// server/application.ts
+var withCode = (name, code) => code ? `${name} (${code})` : name;
+function checkConfiguration(template, raw, kept = {}) {
+  const resolved = resolveParams(template, raw);
+  const result = generate(template, raw);
+  const blocking = [...resolved.issues, ...result.issues].filter(
+    (i) => isCustomerBlocking(i) || i.code === "UNKNOWN_PARAM"
+  );
+  const nonStandard = template.parameters.filter((d) => {
+    const v = Number(resolved.params[d.key]);
+    return d.customerValues && !d.customerValues.includes(v) && Number(kept[d.key]) !== v;
+  });
+  const codes = [
+    ...blocking.map((i) => i.code),
+    ...nonStandard.length > 0 ? ["NON_STANDARD_SIZE"] : []
+  ];
+  return { params: resolved.params, result, codes };
+}
+function summaryColumns(template, params, result) {
+  const summary = summarizeResult(params, result, "uz", template);
+  return {
+    sizeMm: summary.sizeMm,
+    // manager / production need the supplier code next to the decor name
+    corpus: withCode(summary.corpus, summary.corpusCode),
+    door: summary.door ? withCode(summary.door, summary.doorCode) : "\u2014",
+    sections: summary.sections,
+    doors: summary.doors,
+    product: summary.productName
+  };
+}
+async function priceOfOrder(items, prices, log) {
+  if (!prices || items.length === 0) return null;
+  try {
+    const { list } = await prices.get();
+    const order = priceOrder(items, list);
+    return {
+      // ADR-045: a product without a sure price is saved without one, never with a wrong number
+      lines: order.items.map(
+        (p, i) => p.problems.length > 0 ? null : p.total * items[i].quantity
+      ),
+      priceList: order.priceListVersion
+    };
+  } catch (e) {
+    log("price_failed", { message: e.message });
+    return null;
+  }
+}
+
+// server/ids.ts
+import { createHash } from "node:crypto";
+var ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+function tashkent(now) {
+  return new Date(now.getTime() + TASHKENT_OFFSET_MS);
+}
+var pad = (n3) => String(n3).padStart(2, "0");
+function tashkentTimestamp(now) {
+  const t3 = tashkent(now);
+  return `${t3.getUTCFullYear()}-${pad(t3.getUTCMonth() + 1)}-${pad(t3.getUTCDate())} ${pad(t3.getUTCHours())}:${pad(t3.getUTCMinutes())}:${pad(t3.getUTCSeconds())}`;
+}
+function parseTashkentTimestamp(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);
+  if (!m) return /* @__PURE__ */ new Date(NaN);
+  const [, y, mo, d, h, mi, se] = m.map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, h, mi, se) - TASHKENT_OFFSET_MS);
+}
+function makeApplicationId(idempotencyKey, now, salt = 0) {
+  const t3 = tashkent(now);
+  const date = `${pad(t3.getUTCFullYear() % 100)}${pad(t3.getUTCMonth() + 1)}${pad(t3.getUTCDate())}`;
+  const hash = createHash("sha256").update(`${idempotencyKey}:${salt}`).digest();
+  let suffix = "";
+  for (let i = 0; i < 4; i++) suffix += ID_ALPHABET[hash[i] % ID_ALPHABET.length];
+  return `DFN-${date}-${suffix}`;
+}
+
+// server/submit.ts
+var MAX_BODY_CHARS = 3e6;
+var MAX_RENDER_BYTES = 2e6;
+var MAX_PARAMS_CHARS = 4e3;
+var KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
+var KIOSK_RE = /^[A-Za-z0-9_-]{1,40}$/;
+var PNG_PREFIX = "data:image/png;base64,";
+var PNG_SIGNATURE = [137, 80, 78, 71];
+var json = (status, body) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+var fail = (status, code, extra = {}) => json(status, { error: { code, ...extra } });
+var isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+function decodeRender(value) {
+  if (value === void 0 || value === null || value === "") return void 0;
+  if (typeof value !== "string" || !value.startsWith(PNG_PREFIX)) return null;
+  const bytes = Buffer.from(value.slice(PNG_PREFIX.length), "base64");
+  if (bytes.length === 0 || bytes.length > MAX_RENDER_BYTES) return null;
+  if (!PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return null;
+  return new Uint8Array(bytes);
+}
+function readItems(b, bad) {
+  const multi = b.items !== void 0;
+  const raw = multi ? Array.isArray(b.items) ? b.items : [] : [{ product: b.product ?? "wardrobe", params: b.params, renderPng: b.renderPng }];
+  if (raw.length === 0 || raw.length > MAX_ORDER_ITEMS) bad.push("items");
+  const out = [];
+  raw.slice(0, MAX_ORDER_ITEMS).forEach((r, i) => {
+    const field = (name) => multi ? `items.${i}.${name}` : name;
+    const it = isObject(r) ? r : {};
+    const template = currentTemplate(typeof it.product === "string" ? it.product : "");
+    if (!template) bad.push(field("product"));
+    if (!isObject(it.params) || JSON.stringify(it.params).length > MAX_PARAMS_CHARS) {
+      bad.push(field("params"));
+    }
+    const quantity = it.quantity === void 0 ? 1 : it.quantity;
+    const qtyOk = typeof quantity === "number" && Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY;
+    if (!qtyOk) bad.push(field("quantity"));
+    const render = decodeRender(it.renderPng);
+    if (render === null) bad.push(field("renderPng"));
+    if (template && qtyOk) {
+      out.push({
+        template,
+        params: it.params,
+        quantity,
+        ...render ? { render } : {}
+      });
+    }
+  });
+  return out;
+}
+async function handleSubmit(req, deps2) {
+  const log = deps2.log ?? (() => {
+  });
+  if (req.method !== "POST") return fail(405, "method_not_allowed");
+  if (!deps2.ipLimiter.take(clientIp(req))) return fail(429, "rate_limited");
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_CHARS) return fail(413, "payload_too_large");
+  const text = await req.text();
+  if (text.length > MAX_BODY_CHARS) return fail(413, "payload_too_large");
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return fail(400, "invalid_json");
+  }
+  if (!isObject(body)) return fail(400, "invalid_request");
+  const b = body;
+  if (b.website !== void 0 && b.website !== "") return fail(400, "rejected");
+  const bad = [];
+  if (typeof b.idempotencyKey !== "string" || !KEY_RE.test(b.idempotencyKey)) {
+    bad.push("idempotencyKey");
+  }
+  if (b.lang !== "uz" && b.lang !== "ru") bad.push("lang");
+  if (b.kioskId !== void 0 && (typeof b.kioskId !== "string" || !KIOSK_RE.test(b.kioskId))) {
+    bad.push("kioskId");
+  }
+  if (b.request !== void 0 && !isHelpRequest(b.request)) bad.push("request");
+  if (!isObject(b.contact)) bad.push("contact");
+  const items = readItems(b, bad);
+  if (bad.length > 0) return fail(400, "invalid_request", { fields: bad });
+  const kioskId = b.kioskId ?? "";
+  if (kioskId && !deps2.kioskLimiter.take(kioskId)) return fail(429, "rate_limited");
+  const rawContact = b.contact;
+  const contactIn = {
+    firstName: typeof rawContact.firstName === "string" ? rawContact.firstName : "",
+    lastName: typeof rawContact.lastName === "string" ? rawContact.lastName : "",
+    phone: typeof rawContact.phone === "string" ? rawContact.phone : "",
+    consent: rawContact.consent === true
+  };
+  const contactErrors = validateContact(contactIn, { nameOptional: !kioskId });
+  if (Object.keys(contactErrors).length > 0) {
+    return fail(422, "invalid_contact", { fields: Object.keys(contactErrors) });
+  }
+  const contact = cleanContact(contactIn);
+  const checked = items.map(({ template: tpl, params }) => checkConfiguration(tpl, params));
+  if (checked.some((c) => c.codes.length > 0 || !c.result.dimensions)) {
+    return fail(422, "invalid_configuration", {
+      issues: [...new Set(checked.flatMap((c) => c.codes))]
+    });
+  }
+  const key = b.idempotencyKey;
+  const itemKey = (i) => i === 0 ? key : `${key}~${i + 1}`;
+  const ok = (ids2) => {
+    const secret = deps2.linkSecret;
+    const paths = secret ? ids2.map((id) => assemblyPath(id, secret)) : [];
+    return json(200, {
+      id: ids2[0],
+      status: "submitted",
+      ...paths[0] ? { assemblyPath: paths[0] } : {},
+      ...ids2.length > 1 ? { ids: ids2, ...paths.length > 0 ? { assemblyPaths: paths } : {} } : {}
+    });
+  };
+  const known = [];
+  try {
+    for (let i = 0; i < items.length; i++) {
+      known.push((await deps2.store.findByKey(itemKey(i)))?.id ?? null);
+    }
+  } catch (e) {
+    log("store_lookup_failed", { message: e.message });
+    return fail(503, "storage_failed");
+  }
+  if (known.every((id) => id !== null)) return ok(known);
+  const now = deps2.now();
+  const multi = items.length > 1;
+  const priced = await priceOfOrder(
+    items.map((it, i) => ({
+      template: it.template,
+      params: checked[i].params,
+      quantity: it.quantity
+    })),
+    deps2.prices,
+    log
+  );
+  const ids = [...known];
+  const saved = [];
+  let storeFailed = false;
+  try {
+    let orderId = known[0] ?? "";
+    for (let i = 0; i < items.length; i++) {
+      if (known[i] !== null) continue;
+      const { template: tpl, quantity, render } = items[i];
+      const { params, result } = checked[i];
+      const summary = summaryColumns(tpl, params, result);
+      let id = makeApplicationId(itemKey(i), now);
+      for (let salt = 1; await deps2.store.hasId(id) && salt <= 5; salt++) {
+        id = makeApplicationId(itemKey(i), now, salt);
+      }
+      if (i === 0) orderId = id;
+      const lead = {
+        id,
+        createdAt: tashkentTimestamp(now),
+        status: "Yangi",
+        firstName: contact.firstName,
+        lastName: contact.lastName ?? "",
+        phone: phoneE164(contact.phone),
+        sizeMm: summary.sizeMm,
+        corpus: summary.corpus,
+        door: summary.door,
+        sections: summary.sections,
+        doors: summary.doors,
+        kiosk: kioskId,
+        lang: b.lang,
+        telegram: "pending",
+        managerNote: "",
+        manager: "",
+        assignee: "",
+        paramsJson: JSON.stringify(params),
+        schemaVersion: ORDER_SCHEMA_VERSION,
+        templateVersion: tpl.templateVersion,
+        engineVersion: deps2.engineVersion,
+        idempotencyKey: itemKey(i),
+        telegramAttempts: 0,
+        product: summary.product,
+        templateId: tpl.templateId,
+        orderId: multi ? orderId : "",
+        orderItem: multi ? `${i + 1}/${items.length}` : "",
+        quantity,
+        price: priced?.lines[i] ?? null,
+        priceList: priced?.priceList ?? "",
+        edited: "",
+        original: "",
+        request: b.request ? requestText(b.request) : ""
+      };
+      const stored = await deps2.store.append(lead);
+      ids[i] = id;
+      saved.push({ lead, ref: stored.ref, ...render ? { render } : {} });
+    }
+  } catch (e) {
+    log("store_append_failed", { message: e.message });
+    storeFailed = true;
+  }
+  if (saved.length === 0) return fail(503, "storage_failed");
+  for (const { lead, ref, render } of saved) {
+    let delivered = false;
+    try {
+      await deps2.notifier.notify(lead, render);
+      delivered = true;
+    } catch (e) {
+      log("telegram_failed", { id: lead.id, message: e.message });
+    }
+    await deps2.store.updateTelegram(ref, delivered ? "sent" : "failed", 1).catch((err) => log("store_update_failed", { id: lead.id, message: err.message }));
+  }
+  if (storeFailed) return fail(503, "storage_failed");
+  return ok(ids);
+}
+
+// server/telegram.ts
+var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+var som = (n3) => String(Math.round(n3)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+function priceLine(lead) {
+  if (lead.price === null) return null;
+  const pieces = lead.quantity > 1 ? ` (${lead.quantity} \xD7 ${som(lead.price / lead.quantity)})` : "";
+  const demo = isDemoPriceList(lead.priceList) ? " \xB7 sinov narxi" : "";
+  return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
+}
+function productLines(lead, notChosen = []) {
+  const cm2 = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
+  const sizeCm = cm2.length >= 2 && cm2.every((x) => Number.isFinite(x)) ? `${cm2.join(" \xD7 ")} sm` : "";
+  const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
+  const [main, second] = collection ? (
+    // ADR-042: only the electric desk has a second colour, its steel frame's
+    ["Rang", "Karkas"]
+  ) : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
+  const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
+  return [
+    // ADR-050: a value the visitor never got to is the model's own, not a choice: left out
+    `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
+    ...notChosen.includes(STEP_LABELS.color) ? [] : [`\u{1F3A8} ${escapeHtml(colors)}`],
+    ...lead.sections && !notChosen.includes(STEP_LABELS.interior) ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
+    ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : []
+  ];
+}
+var orderLines = (lead) => [
+  ...lead.orderItem ? [`\u{1F9FE} Buyurtma <b>${escapeHtml(lead.orderId)}</b> \xB7 ${escapeHtml(lead.orderItem)} mahsulot`] : [],
+  ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
+];
+var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
+function telegramText(lead, modelUrl2) {
+  const request = lead.request ? readRequest(lead.request) : null;
+  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
+  const price = priceLine(lead);
+  return [
+    `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
+    // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
+    ...(request?.parts ?? []).map(
+      (p, i) => i === 0 ? `\u{1F64B} <b>${escapeHtml(p)}</b>` : `${i === 1 ? "\u{1F4CC}" : "\u23F3"} ${escapeHtml(p)}`
+    ),
+    ...orderLines(lead),
+    `\u{1F464} ${escapeHtml(name || "Ism yozilmagan")}`,
+    `\u{1F4DE} ${escapeHtml(lead.phone)}`,
+    ...request ? ["<b>Shu paytgacha tanlagani:</b>"] : [],
+    ...productLines(lead, request?.notChosen),
+    ...price ? [price] : [],
+    ...modelLine(modelUrl2),
+    `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
+    `Holat: <b>${escapeHtml(lead.status)}</b>`
+  ].join("\n");
+}
+function workshopText(lead, by, missing, modelUrl2) {
+  const gone = [
+    missing.pdf ? "PDF" : "",
+    missing.giblab ? "GibLab" : "",
+    missing.assembly ? "ustalar chizmasi" : ""
+  ].filter(Boolean);
+  return [
+    `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
+    ...orderLines(lead),
+    ...productLines(lead),
+    ...modelLine(modelUrl2),
+    ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
+    // ADR-026 update: the product was changed on the phone; the files below are the changed one
+    ...lead.edited ? [`\u270F\uFE0F Telefonda o'zgartirilgan (${escapeHtml(lead.edited)}): fayllar yangi holatda`] : [],
+    `\u{1F464} Topshirdi: ${escapeHtml(by)} \xB7 ariza ${escapeHtml(lead.createdAt)}`,
+    ...gone.length > 0 ? [`\u26A0\uFE0F ${gone.join(" va ")} fayli yaratilmadi: texnolog qo'lda tayyorlasin`] : []
+  ].join("\n");
+}
+var CAPTION_LIMIT = 1024;
+async function build3(make, lead) {
+  try {
+    return await make?.(lead) ?? null;
+  } catch {
+    return null;
+  }
+}
+var TelegramNotifier = class {
+  constructor(config) {
+    this.config = config;
+    this.fetchImpl = config.fetch ?? fetch;
+  }
+  config;
+  fetchImpl;
+  async call(method, body, headers) {
+    if (this.config.forceFail) throw new Error("telegram: forced failure (TELEGRAM_FORCE_FAIL)");
+    const res = await this.fetchImpl(`https://api.telegram.org/bot${this.config.token}/${method}`, {
+      method: "POST",
+      body,
+      headers,
+      signal: AbortSignal.timeout(8e3)
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok)
+      throw new Error(`telegram ${method}: ${res.status} ${data?.description ?? ""}`.trim());
+  }
+  /**
+   * A new application to the sales chat: the summary, then the order PDF (the sales team talks
+   * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
+   * goes to the workshop only when the office gives the application to production.
+   */
+  async notify(lead, renderPng) {
+    await this.sendSummary(lead, renderPng);
+    await this.sendOrderPdf(lead);
+  }
+  /**
+   * founder 2026-12-03: the application given to production, to the workshop chat (the sales chat
+   * when none is set): the message, the order PDF and the GibLab file. Unlike a new application,
+   * every send must succeed (throws otherwise: the office sees it and the status stays); a file
+   * that cannot be built is named in the message instead.
+   */
+  async sendToWorkshop(lead, by) {
+    const chatId = this.config.workshopChatId || this.config.chatId;
+    const pdf = await build3(this.config.orderPdf, lead);
+    const giblab = await build3(this.config.giblab, lead);
+    const assembly = await build3(this.config.assemblyPdf, lead);
+    const text = workshopText(
+      lead,
+      by,
+      {
+        pdf: Boolean(this.config.orderPdf) && !pdf,
+        giblab: Boolean(this.config.giblab) && !giblab,
+        assembly: Boolean(this.config.assemblyPdf) && !assembly
+      },
+      this.config.modelUrl?.(lead)
+    );
+    await this.call("sendMessage", JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }), {
+      "content-type": "application/json"
+    });
+    if (pdf) await this.sendDocument(chatId, lead, pdf, "pdf");
+    if (giblab) await this.sendDocument(chatId, lead, giblab, "giblab");
+    if (assembly) await this.sendDocument(chatId, lead, assembly, "assembly");
+  }
+  /** D-11 order PDF / D-16 GibLab file as a Telegram document */
+  async sendDocument(chatId, lead, file2, kind) {
+    const form = new FormData();
+    form.append("chat_id", chatId);
+    form.append(
+      "caption",
+      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, ichki o'lchamlar va 3D model` : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+    );
+    form.append(
+      "document",
+      new Blob([file2], {
+        type: kind === "giblab" ? "application/xml" : "application/pdf"
+      }),
+      kind === "pdf" ? `Dafna-${lead.id}.pdf` : kind === "assembly" ? `Dafna-${lead.id}-chizma.pdf` : `Dafna-${lead.id}.project`
+    );
+    await this.call("sendDocument", form);
+  }
+  /**
+   * D-11: the order sheet as a document after the summary. A bonus like the photo: when it
+   * cannot be built or sent, the notification still counts as delivered (the summary is there,
+   * and a retry would only duplicate it).
+   */
+  async sendOrderPdf(lead) {
+    if (!this.config.orderPdf) return;
+    try {
+      const pdf = await this.config.orderPdf(lead);
+      if (!pdf) return;
+      await this.sendDocument(this.config.chatId, lead, pdf, "pdf");
+    } catch {
+    }
+  }
+  async sendSummary(lead, renderPng) {
+    const text = telegramText(lead, this.config.modelUrl?.(lead));
+    if (renderPng && text.length <= CAPTION_LIMIT) {
+      const form = new FormData();
+      form.append("chat_id", this.config.chatId);
+      form.append("caption", text);
+      form.append("parse_mode", "HTML");
+      form.append(
+        "photo",
+        new Blob([renderPng], { type: "image/png" }),
+        `${lead.id}.png`
+      );
+      try {
+        await this.call("sendPhoto", form);
+        return;
+      } catch {
+      }
+    }
+    await this.call(
+      "sendMessage",
+      JSON.stringify({ chat_id: this.config.chatId, text, parse_mode: "HTML" }),
+      { "content-type": "application/json" }
+    );
+  }
+};
+
+// server/assemblyLink.ts
+var ASSEMBLY_PATH = "/api/assembly";
+function linkSecretFrom(material) {
+  return createHash2("sha256").update(`dafna-assembly-link:${material}`).digest("base64");
+}
+function assemblyToken(id, secret) {
+  return createHmac("sha256", secret).update(`assembly:${id}`).digest("base64url").slice(0, 22);
+}
+function assemblyPath(id, secret) {
+  return `${ASSEMBLY_PATH}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+}
+var MODEL_PAGE = "/3d";
+function modelUrl(id, secret, origin) {
+  return `${origin.replace(/\/+$/, "")}${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+}
+
+// server/giblab.ts
+import { createHash as createHash3 } from "node:crypto";
+var VERSION = "21052101";
+var CUTTING_TOOL = [
+  ["swSawthick", "4.4"],
+  ["swSawthickDiv", "-1"],
+  ["swPackageHeight", "40"],
+  ["swMaxturns", "6"],
+  ["swComplexBand", "true"],
+  ["swTrimIncludeSaw", "false"],
+  ["swSort", "3"],
+  ["swSortInBand", "3"],
+  ["swMinSizeBand", "0"],
+  ["swMaxSizeBand", "0"],
+  ["swMinPruning", "0"],
+  ["swMaxLengthBand", "0"]
+];
+var EDGELINE_TOOL = [
+  ["elRestSide", "0"],
+  ["elMinSize", "0"],
+  ["elWidthPreJoint", "0"],
+  ["elCost", "0"]
+];
+var CUTTING = [
+  ["cTrimL", "5"],
+  ["cTrimW", "5"],
+  ["cAllowanceWorkpiece", "0"],
+  ["cMinDimDetail", "45"],
+  ["cMaxPartsOnPattern", "0"],
+  ["printable", "true"],
+  ["startNewPage", "true"],
+  ["cPrefLargePacket", "false"],
+  ["cCombiningParts", "false"],
+  ["cGroupParts", "0"],
+  ["cCostByItem", "true"],
+  ["cCostByItemRound", "11"]
+];
+var CUTTING_TAIL = [
+  ["cCostType", "0"],
+  ["cCostCut", "0"],
+  ["cFillRep", "0.9"],
+  ["cCPF", "0.9"],
+  ["cMinDimRegWaste1", "1000"],
+  ["cMinDimRegWaste2", "1000"],
+  ["cBusinessWaste", "0.5"],
+  ["cTrimWaste", "true"],
+  ["cSaveDrawCut", "false"],
+  ["csDirectCut", "0"],
+  ["csTexture", "true"],
+  ["cSizeMode", "0"]
+];
+var EDGELINE = [
+  ["elWastePRC", "0"],
+  ["elCalcMat", "true"],
+  ["elSymbol", "A"],
+  ["elColor", "#000000"],
+  ["elLineMark", "0"],
+  ["elRoundMat", "20"],
+  ["elRoundLength", "20"],
+  ["elMinDimDetail", "0"]
+];
+var COSTS = [
+  ["costMaterial", "0"],
+  ["costOperation", "0"],
+  ["costTotal", "0"]
+];
+var STOCK_COUNT = "1000";
+function sheetSize(materialId) {
+  const m = getMaterial(allMaterials, materialId);
+  if (!m || m.kind !== "ldsp" || m.code) return [2800, 2070];
+  return [2750, 1830];
+}
+function bandWidth(boardMm) {
+  return [22, 28, 35, 42].find((w) => w >= boardMm + 4) ?? Math.ceil(boardMm + 6);
+}
+function num(v) {
+  return String(Math.round(v * 100) / 100);
+}
+var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var el = (tag, attrs, children = "") => {
+  const a = attrs.map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
+  return children ? `<${tag}${a}>${children}</${tag}>` : `<${tag}${a} />`;
+};
+var t2 = (key) => translate("uz", key);
+function decorName2(id) {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  return m.code ? `${m.code} ${t2(m.decorName)}` : t2(m.decorName);
+}
+var EDGE_ORDER = ["elb", "ell", "elr", "elt"];
+var PLAIN = {
+  left: "ell",
+  right: "elr",
+  back: "elt",
+  front: "elb"
+};
+var TURNED = {
+  back: "ell",
+  front: "elr",
+  left: "elb",
+  right: "elt"
+};
+function giblabParts(result) {
+  const rows = cutList(result);
+  const rowOf = /* @__PURE__ */ new Map();
+  rows.forEach((r, i) => r.panelIds.forEach((id) => rowOf.set(id, i)));
+  const parts = /* @__PURE__ */ new Map();
+  const bands = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    const row = rowOf.get(p.id);
+    if (row === void 0) continue;
+    if (getMaterial(allMaterials, p.material)?.kind === "metal") continue;
+    const turned = grainAcross(p);
+    const map = turned ? TURNED : PLAIN;
+    const edges = {};
+    const bandMm = /* @__PURE__ */ new Map();
+    for (const side of ["front", "back", "left", "right"]) {
+      const e = p.edges[side];
+      if (!e.bandId) continue;
+      const key = `${e.bandId}|${e.thicknessMm ?? ""}|${p.material}|${p.thicknessMm}`;
+      if (!bands.has(key)) {
+        const thick = e.thicknessMm ? `${num(e.thicknessMm)} mm` : e.bandId;
+        bands.set(key, {
+          key,
+          name: `Kromka ${thick}, ${decorName2(p.material)}`,
+          w: bandWidth(p.thicknessMm),
+          metres: 0
+        });
+      }
+      edges[map[side]] = key;
+      const along = side === "front" || side === "back" ? p.lengthMm : p.widthMm;
+      bandMm.set(key, (bandMm.get(key) ?? 0) + along);
+    }
+    const l = turned ? p.widthMm : p.lengthMm;
+    const w = turned ? p.lengthMm : p.widthMm;
+    const txt = p.grainDirection !== null;
+    const partKey = [row, l, w, txt, p.material, ...EDGE_ORDER.map((e) => edges[e] ?? "")].join(
+      "|"
+    );
+    const part2 = parts.get(partKey);
+    if (part2) part2.count += 1;
+    else
+      parts.set(partKey, {
+        name: `${row + 1}. ${rows[row].name}`,
+        l,
+        w,
+        txt,
+        count: 1,
+        material: p.material,
+        edges,
+        bandMm
+      });
+  }
+  for (const part2 of parts.values())
+    for (const [key, mm2] of part2.bandMm) bands.get(key).metres += mm2 * part2.count / 1e3;
+  return { parts: [...parts.values()], bands: [...bands.values()] };
+}
+function millis(createdAt) {
+  const ms = Date.parse(`${createdAt.replace(" ", "T")}+05:00`);
+  return String(Number.isFinite(ms) ? ms : 0);
+}
+function projectUuid(id) {
+  const h = createHash3("sha256").update(`dafna-giblab:${id}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+function buildGiblab({ id, createdAt, result }) {
+  const { parts, bands } = giblabParts(result);
+  const materials = [...new Set(parts.map((p) => p.material))];
+  let goodId = 1;
+  const productId = goodId++;
+  const cuttingToolId = goodId++;
+  const edgelineToolIds = bands.map(() => goodId++);
+  const sheetIds = materials.map(() => goodId++);
+  const bandIds = bands.map(() => goodId++);
+  let partId = 1;
+  const stockIds = materials.map(() => partId++);
+  for (const p of parts) p.id = partId++;
+  let opId = 1;
+  const csIds = materials.map(() => opId++);
+  const elIds = bands.map(() => opId++);
+  const elOf = new Map(bands.map((b, i) => [b.key, i]));
+  const partXml = (p) => {
+    const attrs = [
+      ["l", num(p.l)],
+      ["w", num(p.w)],
+      ["dl", num(p.l)],
+      ["dw", num(p.w)],
+      ["jl", num(p.l)],
+      ["jw", num(p.w)],
+      ["cl", num(p.l)],
+      ["cw", num(p.w)],
+      ["minusCount", "0"],
+      ["count", String(p.count)],
+      ["usedCount", String(p.count)],
+      ["txt", String(p.txt)],
+      ["name", p.name],
+      ["id", String(p.id)]
+    ];
+    for (const e of EDGE_ORDER) {
+      const key = p.edges[e];
+      if (!key) continue;
+      const i = elOf.get(key);
+      attrs.push([e, `@operation#${elIds[i]}`], [`${e}Mat`, bands[i].name]);
+    }
+    return el("part", attrs);
+  };
+  const goods = [
+    el(
+      "good",
+      [
+        ["typeId", "product"],
+        ["count", "1"],
+        ["id", String(productId)],
+        ["name", id],
+        ["costMaterial", "0"],
+        ["costOperation", "0"],
+        ["cost", "0"]
+      ],
+      parts.map(partXml).join("")
+    ),
+    el("good", [["typeId", "tool.cutting"], ...CUTTING_TOOL, ["id", String(cuttingToolId)]]),
+    ...edgelineToolIds.map(
+      (gid) => el("good", [["typeId", "tool.edgeline"], ...EDGELINE_TOOL, ["id", String(gid)]])
+    ),
+    ...materials.map((mid, i) => {
+      const [l, w] = sheetSize(mid);
+      const thick = getMaterial(allMaterials, mid)?.thicknessMm ?? 16;
+      return el(
+        "good",
+        [
+          ["typeId", "sheet"],
+          ["t", num(thick)],
+          ["w", num(w)],
+          ["l", num(l)],
+          ["name", `${decorName2(mid)}, ${num(thick)} mm`],
+          ["cost", "0"],
+          ["id", String(sheetIds[i])]
+        ],
+        el("part", [
+          ["l", num(l)],
+          ["w", num(w)],
+          ["count", STOCK_COUNT],
+          ["id", String(stockIds[i])]
+        ])
+      );
+    }),
+    ...bands.map(
+      (b, i) => el("good", [
+        ["typeId", "band"],
+        ["w", num(b.w)],
+        ["t", "0"],
+        ["name", b.name],
+        ["count", num(b.metres)],
+        ["cost", "0"],
+        ["id", String(bandIds[i])]
+      ])
+    )
+  ];
+  const operations = [
+    ...materials.map((mid, i) => {
+      const [l, w] = sheetSize(mid);
+      const thick = getMaterial(allMaterials, mid)?.thicknessMm ?? 16;
+      const own = parts.filter((p) => p.material === mid);
+      return el(
+        "operation",
+        [
+          ...CUTTING,
+          ["w", num(w)],
+          ["l", num(l)],
+          ["t", num(thick)],
+          ...CUTTING_TAIL,
+          ["tool1", String(cuttingToolId)],
+          ["typeId", "CS"],
+          ...COSTS,
+          ["id", String(csIds[i])]
+        ],
+        el("material", [["id", String(sheetIds[i])]]) + own.map((p) => el("part", [["id", String(p.id)]])).join("") + el("part", [["id", String(stockIds[i])]])
+      );
+    }),
+    ...bands.map((b, i) => {
+      const own = parts.filter((p) => Object.values(p.edges).includes(b.key));
+      return el(
+        "operation",
+        [
+          ...EDGELINE,
+          ["elLength", num(b.metres)],
+          ["tool1", String(edgelineToolIds[i])],
+          ["typeId", "EL"],
+          ...COSTS,
+          ["printable", "true"],
+          ["startNewPage", "true"],
+          ["id", String(elIds[i])]
+        ],
+        el("material", [
+          ["id", String(bandIds[i])],
+          ["count", num(b.metres)]
+        ]) + own.map((p) => el("part", [["id", String(p.id)]])).join("")
+      );
+    })
+  ];
+  const date = millis(createdAt);
+  return '<?xml version="1.0" encoding="UTF-8"?>' + el(
+    "project",
+    [
+      ["project.uuid", projectUuid(id)],
+      ["version", VERSION],
+      ["costOperation", "0"],
+      ["costMaterial", "0"],
+      ["cost", "0"],
+      ["date", date],
+      ["orderDate", date]
+    ],
+    goods.join("") + operations.join("")
+  );
+}
+function giblabForLead(lead) {
+  const input = orderPdfInput(lead);
+  if (!input) return null;
+  return new TextEncoder().encode(
+    buildGiblab({ id: lead.id, createdAt: lead.createdAt, result: input.result })
+  );
+}
+
+// server/conflict.ts
+import { createHash as createHash4 } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash4("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current3, expected) {
+  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
+
 // server/staffAuth.ts
-import { createHash as createHash4, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash5, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
 var SCRYPT = { N: 16384, r: 8, p: 1 };
@@ -86068,7 +86695,9 @@ var COLUMNS = [
   { key: "priceList", header: "Narxlar" },
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+  { key: "original", header: "Asl ariza" },
+  // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -86115,35 +86744,8 @@ function readPrice(cell) {
   return Number.isSafeInteger(n3) ? n3 : null;
 }
 
-// server/ids.ts
-import { createHash as createHash5 } from "node:crypto";
-var ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
-function tashkent(now) {
-  return new Date(now.getTime() + TASHKENT_OFFSET_MS);
-}
-var pad = (n3) => String(n3).padStart(2, "0");
-function tashkentTimestamp(now) {
-  const t3 = tashkent(now);
-  return `${t3.getUTCFullYear()}-${pad(t3.getUTCMonth() + 1)}-${pad(t3.getUTCDate())} ${pad(t3.getUTCHours())}:${pad(t3.getUTCMinutes())}:${pad(t3.getUTCSeconds())}`;
-}
-function parseTashkentTimestamp(s) {
-  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);
-  if (!m) return /* @__PURE__ */ new Date(NaN);
-  const [, y, mo, d, h, mi, se] = m.map(Number);
-  return new Date(Date.UTC(y, mo - 1, d, h, mi, se) - TASHKENT_OFFSET_MS);
-}
-function makeApplicationId(idempotencyKey, now, salt = 0) {
-  const t3 = tashkent(now);
-  const date = `${pad(t3.getUTCFullYear() % 100)}${pad(t3.getUTCMonth() + 1)}${pad(t3.getUTCDate())}`;
-  const hash = createHash5("sha256").update(`${idempotencyKey}:${salt}`).digest();
-  let suffix = "";
-  for (let i = 0; i < 4; i++) suffix += ID_ALPHABET[hash[i] % ID_ALPHABET.length];
-  return `DFN-${date}-${suffix}`;
-}
-
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "8";
+var SHEET_FORMAT_VERSION = "9";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -86186,7 +86788,8 @@ var COLUMN_WIDTHS = {
   manager: 130,
   assignee: 120,
   price: 120,
-  edited: 200
+  edited: 200,
+  request: 190
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -86492,17 +87095,6 @@ function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
     }
   ];
 }
-
-// server/types.ts
-var LEAD_STATUSES = [
-  "Yangi",
-  "Qo'ng'iroq qilindi",
-  "Tasdiqlandi",
-  "Ishlab chiqarishga berildi",
-  "Bekor qilindi"
-];
-var MAX_TELEGRAM_ATTEMPTS = 5;
-var isDemoPriceList = (priceList) => priceList.startsWith("demo");
 
 // server/sheets.ts
 var SHEET_TITLE = "Arizalar";
@@ -87400,190 +87992,6 @@ var GoogleSheetsCatalogStore = class {
   }
 };
 
-// server/telegram.ts
-var escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-var som = (n3) => String(Math.round(n3)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-function priceLine(lead) {
-  if (lead.price === null) return null;
-  const pieces = lead.quantity > 1 ? ` (${lead.quantity} \xD7 ${som(lead.price / lead.quantity)})` : "";
-  const demo = isDemoPriceList(lead.priceList) ? " \xB7 sinov narxi" : "";
-  return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
-}
-function productLines(lead) {
-  const cm2 = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
-  const sizeCm = cm2.length >= 2 && cm2.every((x) => Number.isFinite(x)) ? `${cm2.join(" \xD7 ")} sm` : "";
-  const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
-  const [main, second] = collection ? (
-    // ADR-042: only the electric desk has a second colour, its steel frame's
-    ["Rang", "Karkas"]
-  ) : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
-  const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
-  return [
-    `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
-    `\u{1F3A8} ${escapeHtml(colors)}`,
-    ...lead.sections ? [`\u{1F5C4} ${escapeHtml(lead.sections)}`] : [],
-    ...lead.doors ? [`\u{1F6AA} ${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : []
-  ];
-}
-var orderLines = (lead) => [
-  ...lead.orderItem ? [`\u{1F9FE} Buyurtma <b>${escapeHtml(lead.orderId)}</b> \xB7 ${escapeHtml(lead.orderItem)} mahsulot`] : [],
-  ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
-];
-var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
-function telegramText(lead, modelUrl2) {
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
-  const price = priceLine(lead);
-  return [
-    `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
-    ...orderLines(lead),
-    `\u{1F464} ${escapeHtml(name)}`,
-    `\u{1F4DE} ${escapeHtml(lead.phone)}`,
-    ...productLines(lead),
-    ...price ? [price] : [],
-    ...modelLine(modelUrl2),
-    `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
-    `Holat: <b>${escapeHtml(lead.status)}</b>`
-  ].join("\n");
-}
-function workshopText(lead, by, missing, modelUrl2) {
-  const gone = [
-    missing.pdf ? "PDF" : "",
-    missing.giblab ? "GibLab" : "",
-    missing.assembly ? "ustalar chizmasi" : ""
-  ].filter(Boolean);
-  return [
-    `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
-    ...orderLines(lead),
-    ...productLines(lead),
-    ...modelLine(modelUrl2),
-    ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
-    // ADR-026 update: the product was changed on the phone; the files below are the changed one
-    ...lead.edited ? [`\u270F\uFE0F Telefonda o'zgartirilgan (${escapeHtml(lead.edited)}): fayllar yangi holatda`] : [],
-    `\u{1F464} Topshirdi: ${escapeHtml(by)} \xB7 ariza ${escapeHtml(lead.createdAt)}`,
-    ...gone.length > 0 ? [`\u26A0\uFE0F ${gone.join(" va ")} fayli yaratilmadi: texnolog qo'lda tayyorlasin`] : []
-  ].join("\n");
-}
-var CAPTION_LIMIT = 1024;
-async function build3(make, lead) {
-  try {
-    return await make?.(lead) ?? null;
-  } catch {
-    return null;
-  }
-}
-var TelegramNotifier = class {
-  constructor(config) {
-    this.config = config;
-    this.fetchImpl = config.fetch ?? fetch;
-  }
-  config;
-  fetchImpl;
-  async call(method, body, headers) {
-    if (this.config.forceFail) throw new Error("telegram: forced failure (TELEGRAM_FORCE_FAIL)");
-    const res = await this.fetchImpl(`https://api.telegram.org/bot${this.config.token}/${method}`, {
-      method: "POST",
-      body,
-      headers,
-      signal: AbortSignal.timeout(8e3)
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data?.ok)
-      throw new Error(`telegram ${method}: ${res.status} ${data?.description ?? ""}`.trim());
-  }
-  /**
-   * A new application to the sales chat: the summary, then the order PDF (the sales team talks
-   * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
-   * goes to the workshop only when the office gives the application to production.
-   */
-  async notify(lead, renderPng) {
-    await this.sendSummary(lead, renderPng);
-    await this.sendOrderPdf(lead);
-  }
-  /**
-   * founder 2026-12-03: the application given to production, to the workshop chat (the sales chat
-   * when none is set): the message, the order PDF and the GibLab file. Unlike a new application,
-   * every send must succeed (throws otherwise: the office sees it and the status stays); a file
-   * that cannot be built is named in the message instead.
-   */
-  async sendToWorkshop(lead, by) {
-    const chatId = this.config.workshopChatId || this.config.chatId;
-    const pdf = await build3(this.config.orderPdf, lead);
-    const giblab = await build3(this.config.giblab, lead);
-    const assembly = await build3(this.config.assemblyPdf, lead);
-    const text = workshopText(
-      lead,
-      by,
-      {
-        pdf: Boolean(this.config.orderPdf) && !pdf,
-        giblab: Boolean(this.config.giblab) && !giblab,
-        assembly: Boolean(this.config.assemblyPdf) && !assembly
-      },
-      this.config.modelUrl?.(lead)
-    );
-    await this.call("sendMessage", JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }), {
-      "content-type": "application/json"
-    });
-    if (pdf) await this.sendDocument(chatId, lead, pdf, "pdf");
-    if (giblab) await this.sendDocument(chatId, lead, giblab, "giblab");
-    if (assembly) await this.sendDocument(chatId, lead, assembly, "assembly");
-  }
-  /** D-11 order PDF / D-16 GibLab file as a Telegram document */
-  async sendDocument(chatId, lead, file2, kind) {
-    const form = new FormData();
-    form.append("chat_id", chatId);
-    form.append(
-      "caption",
-      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, ichki o'lchamlar va 3D model` : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
-    );
-    form.append(
-      "document",
-      new Blob([file2], {
-        type: kind === "giblab" ? "application/xml" : "application/pdf"
-      }),
-      kind === "pdf" ? `Dafna-${lead.id}.pdf` : kind === "assembly" ? `Dafna-${lead.id}-chizma.pdf` : `Dafna-${lead.id}.project`
-    );
-    await this.call("sendDocument", form);
-  }
-  /**
-   * D-11: the order sheet as a document after the summary. A bonus like the photo: when it
-   * cannot be built or sent, the notification still counts as delivered (the summary is there,
-   * and a retry would only duplicate it).
-   */
-  async sendOrderPdf(lead) {
-    if (!this.config.orderPdf) return;
-    try {
-      const pdf = await this.config.orderPdf(lead);
-      if (!pdf) return;
-      await this.sendDocument(this.config.chatId, lead, pdf, "pdf");
-    } catch {
-    }
-  }
-  async sendSummary(lead, renderPng) {
-    const text = telegramText(lead, this.config.modelUrl?.(lead));
-    if (renderPng && text.length <= CAPTION_LIMIT) {
-      const form = new FormData();
-      form.append("chat_id", this.config.chatId);
-      form.append("caption", text);
-      form.append("parse_mode", "HTML");
-      form.append(
-        "photo",
-        new Blob([renderPng], { type: "image/png" }),
-        `${lead.id}.png`
-      );
-      try {
-        await this.call("sendPhoto", form);
-        return;
-      } catch {
-      }
-    }
-    await this.call(
-      "sendMessage",
-      JSON.stringify({ chat_id: this.config.chatId, text, parse_mode: "HTML" }),
-      { "content-type": "application/json" }
-    );
-  }
-};
-
 // server/config.ts
 var REQUIRED_ENV = [
   "TELEGRAM_BOT_TOKEN",
@@ -87692,321 +88100,6 @@ async function applyCatalogFromEnv(env) {
   } catch (e) {
     console.error(JSON.stringify({ event: "catalog_load_failed", message: e.message }));
   }
-}
-
-// src/lead/phone.ts
-var PHONE_COUNTRY_CODE = "+998";
-var PHONE_DIGITS = 9;
-function normalizePhoneDigits(input) {
-  let digits = input.replace(/\D/g, "");
-  if (digits.length > PHONE_DIGITS && digits.startsWith("998")) digits = digits.slice(3);
-  return digits.slice(0, PHONE_DIGITS);
-}
-function isValidPhone(digits) {
-  return new RegExp(`^\\d{${PHONE_DIGITS}}$`).test(digits);
-}
-function phoneE164(digits) {
-  return `${PHONE_COUNTRY_CODE}${normalizePhoneDigits(digits)}`;
-}
-
-// src/lead/contact.ts
-var NAME_MAX = 50;
-var NAME_RE = /^[\p{Script=Latin}\p{Script=Cyrillic}][\p{Script=Latin}\p{Script=Cyrillic}ʼʻ'‘’\- ]*$/u;
-function nameError(value, required) {
-  const v = value.trim();
-  if (!v) return required ? "required" : void 0;
-  if (v.length > NAME_MAX || !NAME_RE.test(v)) return "invalid";
-  return void 0;
-}
-function validateContact(c) {
-  const errors = {};
-  const first = nameError(c.firstName, true);
-  if (first) errors.firstName = first;
-  const last = nameError(c.lastName ?? "", false);
-  if (last) errors.lastName = last;
-  if (!c.phone) errors.phone = "required";
-  else if (!isValidPhone(c.phone)) errors.phone = "invalid";
-  if (c.consent !== true) errors.consent = "required";
-  return errors;
-}
-function cleanContact(c) {
-  const clean = (s) => (s ?? "").trim().replace(/\s+/g, " ");
-  return {
-    firstName: clean(c.firstName),
-    lastName: clean(c.lastName),
-    phone: c.phone,
-    consent: c.consent
-  };
-}
-
-// src/state/blocking.ts
-var CUSTOMER_BLOCKING_WARNINGS = [
-  "SHELF_SPAN",
-  "RAIL_DEPTH_SHORT",
-  "RAIL_HEIGHT_SHORT",
-  "DRAWER_SECTION_TOO_WIDE",
-  // D-7 / D-8
-  "DRAWER_TOO_HIGH",
-  "FILE_DRAWER_TOO_SMALL",
-  "PEDESTAL_TOO_HIGH",
-  "DESK_HEIGHT_NOT_ERGONOMIC",
-  "DESK_TOO_SMALL"
-];
-function isCustomerBlocking(issue2) {
-  return issue2.severity === "error" || CUSTOMER_BLOCKING_WARNINGS.includes(issue2.code);
-}
-
-// server/application.ts
-var withCode = (name, code) => code ? `${name} (${code})` : name;
-function checkConfiguration(template, raw, kept = {}) {
-  const resolved = resolveParams(template, raw);
-  const result = generate(template, raw);
-  const blocking = [...resolved.issues, ...result.issues].filter(
-    (i) => isCustomerBlocking(i) || i.code === "UNKNOWN_PARAM"
-  );
-  const nonStandard = template.parameters.filter((d) => {
-    const v = Number(resolved.params[d.key]);
-    return d.customerValues && !d.customerValues.includes(v) && Number(kept[d.key]) !== v;
-  });
-  const codes = [
-    ...blocking.map((i) => i.code),
-    ...nonStandard.length > 0 ? ["NON_STANDARD_SIZE"] : []
-  ];
-  return { params: resolved.params, result, codes };
-}
-function summaryColumns(template, params, result) {
-  const summary = summarizeResult(params, result, "uz", template);
-  return {
-    sizeMm: summary.sizeMm,
-    // manager / production need the supplier code next to the decor name
-    corpus: withCode(summary.corpus, summary.corpusCode),
-    door: summary.door ? withCode(summary.door, summary.doorCode) : "\u2014",
-    sections: summary.sections,
-    doors: summary.doors,
-    product: summary.productName
-  };
-}
-async function priceOfOrder(items, prices, log) {
-  if (!prices || items.length === 0) return null;
-  try {
-    const { list } = await prices.get();
-    const order = priceOrder(items, list);
-    return {
-      // ADR-045: a product without a sure price is saved without one, never with a wrong number
-      lines: order.items.map(
-        (p, i) => p.problems.length > 0 ? null : p.total * items[i].quantity
-      ),
-      priceList: order.priceListVersion
-    };
-  } catch (e) {
-    log("price_failed", { message: e.message });
-    return null;
-  }
-}
-
-// server/submit.ts
-var MAX_BODY_CHARS = 3e6;
-var MAX_RENDER_BYTES = 2e6;
-var MAX_PARAMS_CHARS = 4e3;
-var KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
-var KIOSK_RE = /^[A-Za-z0-9_-]{1,40}$/;
-var PNG_PREFIX = "data:image/png;base64,";
-var PNG_SIGNATURE = [137, 80, 78, 71];
-var json = (status, body) => new Response(JSON.stringify(body), {
-  status,
-  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
-});
-var fail = (status, code, extra = {}) => json(status, { error: { code, ...extra } });
-var isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-function decodeRender(value) {
-  if (value === void 0 || value === null || value === "") return void 0;
-  if (typeof value !== "string" || !value.startsWith(PNG_PREFIX)) return null;
-  const bytes = Buffer.from(value.slice(PNG_PREFIX.length), "base64");
-  if (bytes.length === 0 || bytes.length > MAX_RENDER_BYTES) return null;
-  if (!PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return null;
-  return new Uint8Array(bytes);
-}
-function readItems(b, bad) {
-  const multi = b.items !== void 0;
-  const raw = multi ? Array.isArray(b.items) ? b.items : [] : [{ product: b.product ?? "wardrobe", params: b.params, renderPng: b.renderPng }];
-  if (raw.length === 0 || raw.length > MAX_ORDER_ITEMS) bad.push("items");
-  const out = [];
-  raw.slice(0, MAX_ORDER_ITEMS).forEach((r, i) => {
-    const field = (name) => multi ? `items.${i}.${name}` : name;
-    const it = isObject(r) ? r : {};
-    const template = currentTemplate(typeof it.product === "string" ? it.product : "");
-    if (!template) bad.push(field("product"));
-    if (!isObject(it.params) || JSON.stringify(it.params).length > MAX_PARAMS_CHARS) {
-      bad.push(field("params"));
-    }
-    const quantity = it.quantity === void 0 ? 1 : it.quantity;
-    const qtyOk = typeof quantity === "number" && Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_QUANTITY;
-    if (!qtyOk) bad.push(field("quantity"));
-    const render = decodeRender(it.renderPng);
-    if (render === null) bad.push(field("renderPng"));
-    if (template && qtyOk) {
-      out.push({
-        template,
-        params: it.params,
-        quantity,
-        ...render ? { render } : {}
-      });
-    }
-  });
-  return out;
-}
-async function handleSubmit(req, deps2) {
-  const log = deps2.log ?? (() => {
-  });
-  if (req.method !== "POST") return fail(405, "method_not_allowed");
-  if (!deps2.ipLimiter.take(clientIp(req))) return fail(429, "rate_limited");
-  const declared = Number(req.headers.get("content-length") ?? "0");
-  if (declared > MAX_BODY_CHARS) return fail(413, "payload_too_large");
-  const text = await req.text();
-  if (text.length > MAX_BODY_CHARS) return fail(413, "payload_too_large");
-  let body;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return fail(400, "invalid_json");
-  }
-  if (!isObject(body)) return fail(400, "invalid_request");
-  const b = body;
-  if (b.website !== void 0 && b.website !== "") return fail(400, "rejected");
-  const bad = [];
-  if (typeof b.idempotencyKey !== "string" || !KEY_RE.test(b.idempotencyKey)) {
-    bad.push("idempotencyKey");
-  }
-  if (b.lang !== "uz" && b.lang !== "ru") bad.push("lang");
-  if (b.kioskId !== void 0 && (typeof b.kioskId !== "string" || !KIOSK_RE.test(b.kioskId))) {
-    bad.push("kioskId");
-  }
-  if (!isObject(b.contact)) bad.push("contact");
-  const items = readItems(b, bad);
-  if (bad.length > 0) return fail(400, "invalid_request", { fields: bad });
-  const kioskId = b.kioskId ?? "";
-  if (kioskId && !deps2.kioskLimiter.take(kioskId)) return fail(429, "rate_limited");
-  const rawContact = b.contact;
-  const contactIn = {
-    firstName: typeof rawContact.firstName === "string" ? rawContact.firstName : "",
-    lastName: typeof rawContact.lastName === "string" ? rawContact.lastName : "",
-    phone: typeof rawContact.phone === "string" ? rawContact.phone : "",
-    consent: rawContact.consent === true
-  };
-  const contactErrors = validateContact(contactIn);
-  if (Object.keys(contactErrors).length > 0) {
-    return fail(422, "invalid_contact", { fields: Object.keys(contactErrors) });
-  }
-  const contact = cleanContact(contactIn);
-  const checked = items.map(({ template: tpl, params }) => checkConfiguration(tpl, params));
-  if (checked.some((c) => c.codes.length > 0 || !c.result.dimensions)) {
-    return fail(422, "invalid_configuration", {
-      issues: [...new Set(checked.flatMap((c) => c.codes))]
-    });
-  }
-  const key = b.idempotencyKey;
-  const itemKey = (i) => i === 0 ? key : `${key}~${i + 1}`;
-  const ok = (ids2) => {
-    const secret = deps2.linkSecret;
-    const paths = secret ? ids2.map((id) => assemblyPath(id, secret)) : [];
-    return json(200, {
-      id: ids2[0],
-      status: "submitted",
-      ...paths[0] ? { assemblyPath: paths[0] } : {},
-      ...ids2.length > 1 ? { ids: ids2, ...paths.length > 0 ? { assemblyPaths: paths } : {} } : {}
-    });
-  };
-  const known = [];
-  try {
-    for (let i = 0; i < items.length; i++) {
-      known.push((await deps2.store.findByKey(itemKey(i)))?.id ?? null);
-    }
-  } catch (e) {
-    log("store_lookup_failed", { message: e.message });
-    return fail(503, "storage_failed");
-  }
-  if (known.every((id) => id !== null)) return ok(known);
-  const now = deps2.now();
-  const multi = items.length > 1;
-  const priced = await priceOfOrder(
-    items.map((it, i) => ({
-      template: it.template,
-      params: checked[i].params,
-      quantity: it.quantity
-    })),
-    deps2.prices,
-    log
-  );
-  const ids = [...known];
-  const saved = [];
-  let storeFailed = false;
-  try {
-    let orderId = known[0] ?? "";
-    for (let i = 0; i < items.length; i++) {
-      if (known[i] !== null) continue;
-      const { template: tpl, quantity, render } = items[i];
-      const { params, result } = checked[i];
-      const summary = summaryColumns(tpl, params, result);
-      let id = makeApplicationId(itemKey(i), now);
-      for (let salt = 1; await deps2.store.hasId(id) && salt <= 5; salt++) {
-        id = makeApplicationId(itemKey(i), now, salt);
-      }
-      if (i === 0) orderId = id;
-      const lead = {
-        id,
-        createdAt: tashkentTimestamp(now),
-        status: "Yangi",
-        firstName: contact.firstName,
-        lastName: contact.lastName ?? "",
-        phone: phoneE164(contact.phone),
-        sizeMm: summary.sizeMm,
-        corpus: summary.corpus,
-        door: summary.door,
-        sections: summary.sections,
-        doors: summary.doors,
-        kiosk: kioskId,
-        lang: b.lang,
-        telegram: "pending",
-        managerNote: "",
-        manager: "",
-        assignee: "",
-        paramsJson: JSON.stringify(params),
-        schemaVersion: ORDER_SCHEMA_VERSION,
-        templateVersion: tpl.templateVersion,
-        engineVersion: deps2.engineVersion,
-        idempotencyKey: itemKey(i),
-        telegramAttempts: 0,
-        product: summary.product,
-        templateId: tpl.templateId,
-        orderId: multi ? orderId : "",
-        orderItem: multi ? `${i + 1}/${items.length}` : "",
-        quantity,
-        price: priced?.lines[i] ?? null,
-        priceList: priced?.priceList ?? "",
-        edited: "",
-        original: ""
-      };
-      const stored = await deps2.store.append(lead);
-      ids[i] = id;
-      saved.push({ lead, ref: stored.ref, ...render ? { render } : {} });
-    }
-  } catch (e) {
-    log("store_append_failed", { message: e.message });
-    storeFailed = true;
-  }
-  if (saved.length === 0) return fail(503, "storage_failed");
-  for (const { lead, ref, render } of saved) {
-    let delivered = false;
-    try {
-      await deps2.notifier.notify(lead, render);
-      delivered = true;
-    } catch (e) {
-      log("telegram_failed", { id: lead.id, message: e.message });
-    }
-    await deps2.store.updateTelegram(ref, delivered ? "sent" : "failed", 1).catch((err) => log("store_update_failed", { id: lead.id, message: err.message }));
-  }
-  if (storeFailed) return fail(503, "storage_failed");
-  return ok(ids);
 }
 
 // server/entries/submit.ts

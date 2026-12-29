@@ -13,6 +13,9 @@
  * thing the flow needs from it (the confirm button appears as soon as the doors have closed).
  * The submission itself (submitting / error / retry) is local to the contact screen.
  *
+ * ADR-050: the website's review sends the application itself (ready_to_confirm -> submitted); the
+ * contact screen stays for the kiosk and for the cart.
+ *
  * D-25: "Buyurtma berish" in the cart goes from the configurator straight to the contact form
  * (`checkout`); its "back" then returns to the configurator (`cancel`).
  */
@@ -24,7 +27,8 @@ export type FlowEvent =
 const TRANSITIONS: Record<FlowState, Partial<Record<FlowEvent, FlowState>>> = {
   configurator: { present: 'presentation', checkout: 'contact' },
   presentation: { doorsClosed: 'ready_to_confirm', edit: 'configurator' },
-  ready_to_confirm: { confirm: 'contact', edit: 'configurator' },
+  // ADR-050: the website's review has the phone field itself
+  ready_to_confirm: { confirm: 'contact', edit: 'configurator', submitted: 'submitted' },
   contact: { back: 'ready_to_confirm', cancel: 'configurator', submitted: 'submitted' },
   submitted: {},
 };

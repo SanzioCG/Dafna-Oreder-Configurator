@@ -60451,21 +60451,6 @@ var METAL = grey("AAB0B8");
 var PAGE = { w: 842, h: 1190, m: 32 };
 var K = Writer.W / PAGE.w;
 
-// server/conflict.ts
-import { createHash } from "node:crypto";
-var TabConflict = class extends Error {
-  constructor(tab) {
-    super(`tab_conflict: ${tab}`);
-    this.tab = tab;
-    this.name = "TabConflict";
-  }
-  tab;
-};
-var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
-function checkVersion(tab, current, expected) {
-  if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
-}
-
 // server/rateLimit.ts
 function clientIp(req) {
   const fwd = req.headers.get("x-forwarded-for");
@@ -60500,6 +60485,24 @@ var RateLimiter = class {
     }
   }
 };
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/conflict.ts
+import { createHash } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current, expected) {
+  if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
+}
 
 // server/staffAuth.ts
 import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
@@ -60723,7 +60726,9 @@ var COLUMNS = [
   { key: "priceList", header: "Narxlar" },
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+  { key: "original", header: "Asl ariza" },
+  // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -60735,9 +60740,6 @@ function columnLetter(index) {
   return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
 }
 var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
 
 // server/sheetFormat.ts
 var HEADER_BG = "#191d24";

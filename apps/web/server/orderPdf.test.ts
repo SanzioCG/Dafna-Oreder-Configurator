@@ -42,6 +42,7 @@ const lead = (templateId: string): LeadRecord => ({
   priceList: '',
   edited: '',
   original: '',
+  request: '',
 });
 
 describe('D-11 order PDF for the workshop', () => {

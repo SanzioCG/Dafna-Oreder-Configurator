@@ -128597,6 +128597,31 @@ var uz = {
   "submitted.qr": "Yig'ish ko'rsatmasi",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  // ADR-050: the short form, the help sheet
+  "step.ready.wardrobe": "Shkafingiz tayyor",
+  "step.ready.pedestal": "Tumbangiz tayyor",
+  "step.ready.desk": "Stolingiz tayyor",
+  "review.title.wardrobe": "Shkafingizni muhokama qilamizmi?",
+  "review.title.pedestal": "Tumbangizni muhokama qilamizmi?",
+  "review.title.desk": "Stolingizni muhokama qilamizmi?",
+  "review.subtitle": "Menejer tafsilotlarni aniqlab, buyurtmani rasmiylashtirishga yordam beradi.",
+  "review.more": "Batafsil",
+  "review.leaveNumber": "Raqamingizni qoldiring, o'zimiz qo'ng'iroq qilamiz",
+  "review.submit": "Menejer bilan gaplashish",
+  "lead.consent": "Shu ariza bo'yicha bog'lanish uchun raqamimdan foydalanishga roziman",
+  "lead.noPayment": "Hozir hech narsa to'lash kerak emas.",
+  "help.box.title": "Ikkilanyapsizmi? Tanlashga yordam beramiz",
+  "help.box.button": "Yordam olish",
+  "help.help.title": "Tanlashda yordam beramiz",
+  "help.help.text": "Raqamingizni qoldiring. Menejer shu yergacha nimani tanlaganingizni ko'rib, qo'ng'iroq qiladi va davomini birga tanlaydi.",
+  "help.callback.title": "Sizga qo'ng'iroq qilamiz",
+  "help.callback.text": "Raqamingizni qoldiring, menejer savollaringizga javob beradi.",
+  "help.submit": "Menga qo'ng'iroq qiling",
+  "help.sent.title": "Raqamingiz qabul qilindi",
+  "help.sent.text": "Menejerimiz tez orada qo'ng'iroq qiladi. Xohlasangiz, tanlashda davom eting.",
+  "help.sent.continue": "Davom etish",
+  "site.callback": "Qayta qo'ng'iroq",
+  "site.callbackAsk": "Menga qo'ng'iroq qiling",
   "site.contact": "Bog'lanish",
   "site.contactTitle": "Biz bilan bog'laning",
   "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
@@ -129270,25 +129295,6 @@ var METAL = grey("AAB0B8");
 var PAGE = { w: 842, h: 1190, m: 32 };
 var K = Writer.W / PAGE.w;
 
-// server/conflict.ts
-import { createHash } from "node:crypto";
-var TabConflict = class extends Error {
-  constructor(tab) {
-    super(`tab_conflict: ${tab}`);
-    this.tab = tab;
-    this.name = "TabConflict";
-  }
-  tab;
-};
-var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
-function checkVersion(tab, current3, expected) {
-  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
-}
-
-// src/lead/api.ts
-var MAX_ORDER_ITEMS = 5;
-var MAX_QUANTITY = 10;
-
 // server/rateLimit.ts
 function clientIp(req) {
   const fwd = req.headers.get("x-forwarded-for");
@@ -129323,6 +129329,28 @@ var RateLimiter = class {
     }
   }
 };
+
+// src/lead/api.ts
+var MAX_ORDER_ITEMS = 5;
+var MAX_QUANTITY = 10;
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/conflict.ts
+import { createHash } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current3, expected) {
+  if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
+}
 
 // server/staffAuth.ts
 import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
@@ -129697,7 +129725,9 @@ var COLUMNS = [
   { key: "priceList", header: "Narxlar" },
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+  { key: "original", header: "Asl ariza" },
+  // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -129709,9 +129739,6 @@ function columnLetter(index) {
   return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
 }
 var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
 
 // server/sheetFormat.ts
 var HEADER_BG = "#191d24";

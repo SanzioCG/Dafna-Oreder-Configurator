@@ -60451,21 +60451,6 @@ var METAL = grey("AAB0B8");
 var PAGE = { w: 842, h: 1190, m: 32 };
 var K = Writer.W / PAGE.w;
 
-// server/conflict.ts
-import { createHash } from "node:crypto";
-var TabConflict = class extends Error {
-  constructor(tab) {
-    super(`tab_conflict: ${tab}`);
-    this.tab = tab;
-    this.name = "TabConflict";
-  }
-  tab;
-};
-var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
-function checkVersion(tab, current, expected) {
-  if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
-}
-
 // server/rateLimit.ts
 var RateLimiter = class {
   constructor(limit, windowMs, now = Date.now) {
@@ -60496,6 +60481,24 @@ var RateLimiter = class {
     }
   }
 };
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
+// server/conflict.ts
+import { createHash } from "node:crypto";
+var TabConflict = class extends Error {
+  constructor(tab) {
+    super(`tab_conflict: ${tab}`);
+    this.tab = tab;
+    this.name = "TabConflict";
+  }
+  tab;
+};
+var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+function checkVersion(tab, current, expected) {
+  if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
+}
 
 // server/staffAuth.ts
 import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
@@ -60679,7 +60682,7 @@ var json = (status, body, cookie2) => new Response(JSON.stringify(body), {
     ...cookie2 ? { "set-cookie": cookie2 } : {}
   }
 });
-function clientIp(req) {
+function clientIp2(req) {
   const fwd = req.headers.get("x-forwarded-for");
   return (fwd ? fwd.split(",")[0] : req.headers.get("x-real-ip"))?.trim() || "unknown";
 }
@@ -60736,7 +60739,7 @@ async function authRequest(req, deps) {
   }
   if (body.action === "logout") return json(200, { ok: true }, cookie("", 0, deps.secure));
   if (body.action === "login") {
-    if (!deps.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
+    if (!deps.limiter.take(clientIp2(req))) return json(429, { error: { code: "rate_limited" } });
     const login = text(body.login, 40).toLowerCase();
     const password = typeof body.password === "string" ? body.password.slice(0, 200) : "";
     if (login === ADMIN_LOGIN) {
@@ -60758,7 +60761,7 @@ async function authRequest(req, deps) {
   }
   if (body.action === "forgot") {
     if (!deps.mailer) return json(503, { error: { code: "mail_not_configured" } });
-    if (!deps.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
+    if (!deps.limiter.take(clientIp2(req))) return json(429, { error: { code: "rate_limited" } });
     const email = emailOf(body.email);
     if (!email) return json(400, { error: { code: "invalid_email" } });
     const a = (await deps.staff.get()).find((x) => x.active && x.email === email);
@@ -60775,7 +60778,7 @@ async function authRequest(req, deps) {
     return json(200, { ok: true });
   }
   if (body.action === "reset") {
-    if (!deps.limiter.take(clientIp(req))) return json(429, { error: { code: "rate_limited" } });
+    if (!deps.limiter.take(clientIp2(req))) return json(429, { error: { code: "rate_limited" } });
     const s = readSession(text(body.token, 1e3), deps.secret, deps.now(), "reset");
     const list2 = await deps.staff.get();
     const i = s ? list2.findIndex((x) => x.login === s.l) : -1;
@@ -60945,7 +60948,9 @@ var COLUMNS = [
   { key: "priceList", header: "Narxlar" },
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+  { key: "original", header: "Asl ariza" },
+  // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -60957,9 +60962,6 @@ function columnLetter(index) {
   return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
 }
 var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
 
 // server/sheetFormat.ts
 var HEADER_BG = "#191d24";
