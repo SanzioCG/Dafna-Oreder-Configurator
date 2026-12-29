@@ -152,6 +152,9 @@ export function newIdempotencyKey(): string {
 const isAssemblyPath = (v: unknown): v is string =>
   typeof v === 'string' && v.startsWith('/api/assembly?');
 
+/** ADR-053: the customer's own document, under the assembly guide's link and token */
+export const customerPdfPath = (assemblyPath: string) => `${assemblyPath}&doc=customer`;
+
 /**
  * Client side of /api/submit: 15 s timeout, typed outcome, never throws.
  * `fetchImpl` is injectable for tests.

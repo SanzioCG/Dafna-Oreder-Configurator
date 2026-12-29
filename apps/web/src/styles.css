@@ -3506,6 +3506,13 @@ button.model-card {
 .submitted-pdf {
   text-decoration: none;
 }
+.submitted-guide {
+  align-self: center;
+  color: inherit;
+  font-size: 0.875rem;
+  opacity: 0.7;
+  text-decoration: none;
+}
 .submitted-item .submitted-pdf {
   margin-top: var(--space-2);
 }

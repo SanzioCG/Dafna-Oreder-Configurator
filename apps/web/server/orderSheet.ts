@@ -348,7 +348,7 @@ export async function buildOrderPdf(
   const right = PAGE.w - PAGE.m;
   const header = (title: string, sub: string) => {
     s.newPage();
-    drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K, false, INK);
+    drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K);
     s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 450 });
     // two long board names take a line each, clear of the date on the right
     const room = 440;
