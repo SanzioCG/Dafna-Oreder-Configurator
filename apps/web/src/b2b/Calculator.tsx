@@ -20,7 +20,7 @@ import { Fittings } from './Fittings';
 import { FurnitureForm } from './FurnitureForm';
 import { OwnForm } from './OwnForm';
 import { RequestPage } from './RequestPage';
-import { Requests } from './Requests';
+import { Requests } from './AllRequests';
 import { RequestStrip } from './RequestStrip';
 import { painted, paintedSays, preferBoards } from './colours';
 import { usePictures } from './pictures';

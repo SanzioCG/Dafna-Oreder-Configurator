@@ -5,7 +5,7 @@ import { Button } from '../ui/Button';
 import type { CostAnswer } from './b2bApi';
 import { MAX_B2B_LINES } from './limits';
 import type { B2bLine } from './request';
-import { countOf } from './Requests';
+import { countOf } from './AllRequests';
 import { lineTitle } from './requestState';
 import { Thumb } from './Thumb';
 

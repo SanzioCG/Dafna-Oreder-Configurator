@@ -10,7 +10,7 @@ import { coloursFor, coloursOf, paintedSays, type ColourOffer } from './colours'
 import { Dialog } from './Dialog';
 import { Quantity } from './Quantity';
 import type { B2bLine, LineCost } from './request';
-import { countOf } from './Requests';
+import { countOf } from './AllRequests';
 import type { RequestsState } from './requests';
 import { countIn, lineTitle, mostOf, useLineView, withCount } from './requestState';
 import { RequestSum } from './RequestStrip';

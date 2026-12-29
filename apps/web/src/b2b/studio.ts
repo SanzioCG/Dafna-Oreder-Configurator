@@ -81,12 +81,12 @@ export class Studio {
 
   /** asked again after a failure, or for furniture changed since, it takes the older one's place */
   add(lines: B2bLine[]) {
-    const fresh = lines.map((l): Job => ({
-      id: l.id,
-      of: shows(l),
-      order: null,
-      state: 'waiting',
-    }));
+    const fresh = lines.map((l): Job => {
+      const of = shows(l);
+      // the studio fell silent while it drew this very furniture: fetched, not drawn twice
+      const order = this.jobs.find((j) => j.id === l.id && j.of === of)?.order ?? null;
+      return { id: l.id, of, order, state: 'waiting' };
+    });
     this.silences = 0;
     this.set([...this.jobs.filter((j) => !fresh.some((f) => f.id === j.id)), ...fresh]);
     this.wake(0);

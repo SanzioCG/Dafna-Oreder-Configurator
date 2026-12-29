@@ -103,7 +103,7 @@ export function OfferStage({
       const given = rows.map((r) =>
         r.image ? r : { ...r, photo: pictures.keep(r.id, `${r.id}/${draft.no}`) },
       );
-      state.note({ offers: [...offers, { ...draft, rows: given, total, state: 'sent' }] });
+      state.give(request.id, { ...draft, rows: given, total, state: 'sent' });
       setLooked(null);
     });
   };
@@ -119,6 +119,10 @@ export function OfferStage({
     }
   };
 
+  /** what keeps the offer from having a price, by name */
+  const priceless = [
+    ...new Set(rows.filter((r) => r.price === null).map((r) => `«${r.title}»`)),
+  ].join(', ');
   const says =
     shown.state !== null
       ? shown.state === 'agreed'
@@ -131,7 +135,7 @@ export function OfferStage({
           : cost.error
             ? 'Narx hisoblanmadi. Internetni tekshiring'
             : !cost.stale && total === null
-              ? "Ba'zi qatorlarning narxi to'liq emas, «Mebel» qadamida ko'ring"
+              ? `Narxi to'liq emas: ${priceless}. «Mebel» qadamida ochib ko'ring`
               : null;
 
   return (

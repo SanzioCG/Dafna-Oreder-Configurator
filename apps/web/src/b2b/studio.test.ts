@@ -110,4 +110,22 @@ describe('ADR-048 pictures drawn without leaving the page', () => {
     await vi.waitFor(() => expect(t.done).toHaveBeenCalledTimes(2));
     close();
   });
+
+  it('the network gone for a moment: what was being drawn is fetched, not drawn again', async () => {
+    let down = false;
+    const t = setup({ down: () => down });
+    const { s, close } = t.make();
+    const lines = furniture(1);
+    const off = s.subscribe(() => {
+      if (s.list()[0]?.order) down = true;
+    });
+    s.add(lines);
+    await vi.waitFor(() => expect(s.list()[0]?.state).toBe('failed'));
+    off();
+    down = false;
+    s.add(lines);
+    await vi.waitFor(() => expect(t.done).toHaveBeenCalledTimes(1));
+    expect(t.orders.size).toBe(1);
+    close();
+  });
 });
