@@ -407,6 +407,7 @@
 .mgr-login .btn,
 .mgr-modal .btn {
   min-height: 36px;
+  text-decoration: none;
   height: 36px;
   padding: 0 14px;
   gap: 6px;
@@ -1540,6 +1541,32 @@
 }
 .mgr-order-body > .btn {
   align-self: flex-start;
+}
+.mgr-order-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mgr-order-more summary {
+  width: fit-content;
+  color: var(--adm-text-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+.mgr-order-more a {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  color: var(--adm-text);
+  font-size: 14px;
+  text-decoration: none;
+}
+.mgr-order-more a:hover span {
+  color: var(--adm-accent);
+}
+.mgr-order-more small {
+  color: var(--adm-text-2);
+  font-size: 12px;
 }
 .mgr-order-customer {
   flex: none;

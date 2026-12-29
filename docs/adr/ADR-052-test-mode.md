@@ -1,6 +1,6 @@
 # ADR-052: A test mode that stores and sends nothing
 
-- Status: proposed (waits for the founder's yes to go live)
+- Status: accepted (live 2026-12-29, PR #41)
 - Date: 2026-12-29
 
 ## Context

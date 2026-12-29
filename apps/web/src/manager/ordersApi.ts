@@ -51,6 +51,8 @@ export interface OrderRow {
   priceList: string;
   /** the customer's assembly instructions PDF */
   pdfPath?: string;
+  /** ADR-051: the page where the product is turned by hand */
+  modelPath?: string;
   /** ADR-026 update: who changed the product on the phone, and when ('' = as sent) */
   edited?: string;
   /** ADR-026 update: the application as the customer sent it (after a change) */

@@ -85495,7 +85495,10 @@ function assemblyToken(id, secret) {
 }
 var MODEL_PAGE = "/3d";
 function modelUrl(id, secret, origin) {
-  return `${origin.replace(/\/+$/, "")}${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+  return `${origin.replace(/\/+$/, "")}${modelPath(id, secret)}`;
+}
+function modelPath(id, secret) {
+  return `${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
 }
 
 // server/giblab.ts

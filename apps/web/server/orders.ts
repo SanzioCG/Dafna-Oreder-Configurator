@@ -9,7 +9,7 @@ import {
   summaryColumns,
   type PricedItem,
 } from './application';
-import { assemblyPath, modelUrl } from './assemblyLink';
+import { assemblyPath, modelPath, modelUrl } from './assemblyLink';
 import { tashkentTimestamp } from './ids';
 import { orderPdfInput } from './orderPdf';
 import { handleSample } from './sample';
@@ -144,6 +144,8 @@ export interface OrderRow {
   priceList: string;
   /** the customer's assembly instructions PDF (signed link), when the key is known */
   pdfPath?: string;
+  /** ADR-051: the page where the product is turned by hand */
+  modelPath?: string;
   /** ADR-026 update: who changed the product on the phone, and when ('' = as sent) */
   edited: string;
   /** ADR-026 update: the application as the customer sent it (after a change) */
@@ -243,7 +245,9 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   quantity: r.quantity,
   price: r.price ?? null,
   priceList: r.priceList ?? '',
-  ...(linkSecret && r.id ? { pdfPath: assemblyPath(r.id, linkSecret) } : {}),
+  ...(linkSecret && r.id
+    ? { pdfPath: assemblyPath(r.id, linkSecret), modelPath: modelPath(r.id, linkSecret) }
+    : {}),
   edited: r.edited ?? '',
   ...(originalOf(r) ? { original: originalOf(r) } : {}),
   ...(choiceOf(r) ? { choice: choiceOf(r) } : {}),

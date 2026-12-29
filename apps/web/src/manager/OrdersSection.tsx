@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Box,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -814,40 +815,56 @@ function OrderDrawer({
               Mijoz yuborgan holatga qaytarildi
             </p>
           )}
-          {/* ADR-026 update: what the workshop would get now, checked before the hand-off */}
-          <a
-            className="btn btn-secondary"
-            href={workshopPdfPath(order)}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="order-workshop-pdf"
-          >
-            <FileText className="mgr-icon" aria-hidden />
-            Sex uchun chizma (PDF)
-          </a>
-          {/* ADR-035: the masters' drawing: views, positions, specification */}
-          <a
-            className="btn btn-secondary"
-            href={workshopAssemblyPath(order)}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-testid="order-workshop-assembly"
-          >
-            <FileText className="mgr-icon" aria-hidden />
-            Ustalar uchun chizma (PDF)
-          </a>
-          {order.pdfPath && (
+          {/* ADR-051 update: the model and the one drawing in sight, the workshop's own papers folded */}
+          <div className="mgr-order-docs">
+            {order.modelPath && (
+              <a
+                className="btn btn-secondary"
+                href={order.modelPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="order-model"
+              >
+                <Box className="mgr-icon" aria-hidden />
+                3D model
+              </a>
+            )}
+            {/* ADR-026 update: what the workshop would get now, checked before the hand-off */}
             <a
               className="btn btn-secondary"
-              href={order.pdfPath}
+              href={workshopPdfPath(order)}
               target="_blank"
               rel="noopener noreferrer"
-              data-testid="order-pdf"
+              data-testid="order-workshop-pdf"
             >
               <FileText className="mgr-icon" aria-hidden />
-              Yig&apos;ish yo&apos;riqnomasi (PDF)
+              Chizma (PDF)
             </a>
-          )}
+          </div>
+          <details className="mgr-order-more" data-testid="order-more-docs">
+            <summary>Boshqa hujjatlar</summary>
+            {/* ADR-035: the masters' drawing: views, positions, specification */}
+            <a
+              href={workshopAssemblyPath(order)}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="order-workshop-assembly"
+            >
+              <span>Ustalar varag&apos;i (PDF)</span>
+              <small>Detallar va furnitura ro&apos;yxati, sex uchun</small>
+            </a>
+            {order.pdfPath && (
+              <a
+                href={order.pdfPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="order-pdf"
+              >
+                <span>Yig&apos;ish yo&apos;riqnomasi (PDF)</span>
+                <small>Mebelni qadam-baqadam yig&apos;ish</small>
+              </a>
+            )}
+          </details>
           {office && (
             <label className="mgr-field">
               <span>Mas&apos;ul (kim qo&apos;ng&apos;iroq qiladi)</span>

@@ -73,6 +73,10 @@ describe('D-47 "Buyurtmalar": the applications for signed-in staff', () => {
     expect(body.sheetUrl).toBeNull();
     // the customer's assembly PDF, signed like the QR code's link
     expect(body.orders[0]!.pdfPath).toMatch(/^\/api\/assembly\?id=DFN-2&t=/);
+    // ADR-051 update: the 3D page, under the same token
+    expect(body.orders[0]!.modelPath).toBe(
+      body.orders[0]!.pdfPath!.replace('/api/assembly', '/3d'),
+    );
     expect(JSON.stringify(body)).not.toContain('engine params');
     expect(JSON.stringify(body)).not.toContain('k-DFN');
   });

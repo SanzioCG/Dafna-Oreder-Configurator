@@ -1,6 +1,6 @@
 # ADR-051: One order document for the customer and the workshop, with a turnable 3D model
 
-- Status: proposed (founder approved the design direction on 2026-12-29; the live release waits for his yes)
+- Status: accepted (live 2026-12-29, PR #40)
 - Date: 2026-12-29
 - Changes: D-11 (the order PDF), uses D-12 / ADR-029 (the link's token)
 
@@ -42,3 +42,10 @@ neutral colours, without the parts table. The feet must be on it: they are part 
 
 - Whoever has the document can open the model; it shows nothing that is not on the document.
 - `cutList` and `orderPdfInput` stay in `orderPdf.ts` for GibLab and the masters' sheet.
+
+## Update 2026-12-29: one drawing in the office's order window
+
+The window on `/manager` had three PDF buttons side by side and no way to the 3D model. Now two are in
+sight, "3D model" (`modelPath`, the same signed link as the QR code) and "Chizma (PDF)" (this
+document). The masters' sheet and the assembly instructions are folded under "Boshqa hujjatlar",
+each with a line that says what it is for. Nothing the workshop or Telegram receives changes.
