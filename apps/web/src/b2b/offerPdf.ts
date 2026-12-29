@@ -24,6 +24,8 @@ export async function offerPdf(
   offer: Pick<Offer, 'no' | 'at' | 'rows' | 'total'>,
   /** a JPEG as a data URL; null = none */
   pictureOf: (r: OfferRow) => string | null,
+  /** said on every page */
+  mark?: string,
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const w = new Writer(doc, await loadFonts(doc));
@@ -105,6 +107,11 @@ export async function offerPdf(
   w.text('Jami', Writer.M, w.y, { size: 14 });
   w.text(`${money(offer.total)} so'm`, RIGHT, w.y, { size: 16, bold: true, align: 'right' });
 
+  if (mark)
+    for (const page of w.pages) {
+      w.page = page;
+      w.text(mark, Writer.M, Writer.M - 10, { size: 10, bold: true });
+    }
   if (w.pages.length > 1)
     w.pages.forEach((page, i) => {
       w.page = page;

@@ -1,3 +1,4 @@
+import { ownSections } from './inside';
 import {
   B2B_HARDWARE,
   allMaterials,
@@ -142,7 +143,8 @@ export function useLineView(l: B2bLine | null): ViewGeometry | null {
     if (!result?.dimensions) return null;
     if (l.kind === 'site') return toView(result, l.params, currentTemplate(l.templateId));
     const { widthMm, heightMm, depthMm } = result.dimensions;
-    return { result, widthMm, heightMm, depthMm };
+    const sections = l.kind === 'own' ? ownSections(l.piece) : [];
+    return { result: { ...result, sections }, widthMm, heightMm, depthMm };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [what, l?.id]);
 }
