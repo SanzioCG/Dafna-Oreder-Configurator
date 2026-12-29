@@ -129,3 +129,8 @@ taken in and the offer renewed, changing the furniture as in the configurator.
 - Later, not now (founder): an agreed offer put into the CRM by itself. Customer, contact, phone, need, rows and prices are kept in
   fields of their own for that. The INN is not asked for here.
 - Not done: requests on the server, rooms.
+
+## Update 2026-12-30: every picture of an offer is the same size
+
+- Founder, on an offer with a large wardrobe and small chairs: "the pictures should be about the same size". Furniture and
+  goods stand in the same square with a thin line around it, on the page and in the PDF; the picture is fitted into it whole.

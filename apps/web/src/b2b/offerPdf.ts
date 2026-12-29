@@ -15,9 +15,10 @@ const RIGHT = Writer.W - Writer.M;
 const COUNT = RIGHT - 170;
 const PRICE = RIGHT - 85;
 const LOWEST = Writer.M + 24;
-/** the furniture is what is sold: its picture is large; what goes with it, small */
-const LARGE = { w: 170, h: 124 };
-const SMALL = { w: 76, h: 60 };
+/** every picture stands in the same square, furniture and goods alike (founder 2026-12-30) */
+const PICTURE = 88;
+/** white between the square's line and the picture */
+const AIR = 4;
 
 export async function offerPdf(
   to: { name: string; who: string },
@@ -56,7 +57,7 @@ export async function offerPdf(
   heads();
 
   // no pictures at all: their column would be an empty hole
-  const textX = offer.rows.some((r) => pictureOf(r)) ? Writer.M + LARGE.w + 14 : Writer.M;
+  const textX = offer.rows.some((r) => pictureOf(r)) ? Writer.M + PICTURE + 14 : Writer.M;
   const images = new Map<string, PDFImage>();
   for (const r of offer.rows) {
     const data = pictureOf(r);
@@ -65,7 +66,6 @@ export async function offerPdf(
       image = images.get(data) ?? (await doc.embedJpg(data));
       images.set(data, image);
     }
-    const box = r.image || r.each !== null ? SMALL : LARGE;
     const lines = [
       ...split(w, r.title, 11, true, COUNT - 30 - textX).map((text) => ({ text, bold: true })),
       ...r.about.flatMap((a) =>
@@ -73,7 +73,7 @@ export async function offerPdf(
       ),
     ];
     const texts = lines.reduce((s, l) => s + (l.bold ? 15 : 13), 0);
-    const high = Math.max(image ? box.h : 0, texts) + 16;
+    const high = Math.max(image ? PICTURE : 0, texts) + 16;
     if (w.y - high < LOWEST) {
       w.newPage();
       w.y -= 10;
@@ -81,9 +81,17 @@ export async function offerPdf(
     }
     const middle = w.y - high / 2;
     if (image) {
-      const fit = image.scaleToFit(box.w, box.h);
+      w.page.drawRectangle({
+        x: Writer.M,
+        y: middle - PICTURE / 2,
+        width: PICTURE,
+        height: PICTURE,
+        borderColor: LINE,
+        borderWidth: 0.5,
+      });
+      const fit = image.scaleToFit(PICTURE - 2 * AIR, PICTURE - 2 * AIR);
       w.page.drawImage(image, {
-        x: Writer.M + (LARGE.w - fit.width) / 2,
+        x: Writer.M + (PICTURE - fit.width) / 2,
         y: middle - fit.height / 2,
         ...fit,
       });
