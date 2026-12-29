@@ -19,7 +19,13 @@ import {
   type PriceList,
   type PriceService,
 } from '@dafna/engine';
-import { MAX_B2B_ADDED, MAX_B2B_LINES, MAX_B2B_QUANTITY } from '../src/b2b/limits';
+import {
+  MAX_B2B_ADDED,
+  MAX_B2B_GOODS,
+  MAX_B2B_LINES,
+  MAX_B2B_MARKUP,
+  MAX_B2B_QUANTITY,
+} from '../src/b2b/limits';
 import {
   ERP_WHAT,
   MAX_GOODS_PRICE,
@@ -50,8 +56,9 @@ import { seesMoney } from './staffAuth';
  * here); what the cost is made of is B2B's own (tab "B2B tannarx"), so changing it never touches
  * the price a customer of the site gets.
  *
- *   POST /api/b2b  {lines, settings} -> RequestCost (src/b2b/request.ts): a whole request, its
- *                  pieces cut together, every picked 1C item at 1C's price of today
+ *   POST /api/b2b  {lines, settings, markup?} -> RequestCost (src/b2b/request.ts): a whole request,
+ *                  its pieces cut together, every picked 1C item at 1C's price of today; with a
+ *                  markup (%) also what each is offered to the customer for
  *                  (the page's settings travel with the question: no Google Sheets read per change,
  *                  and a switch shows its effect before it is saved)
  *   POST /api/b2b  {action: 'search', q, what} -> {items: ErpFound[]} (any item of 1C)
@@ -369,7 +376,8 @@ export function parseLine(raw: unknown): B2bLine | null {
   const { id, quantity } = raw;
   if (typeof id !== 'string' || !/^[a-z0-9]{1,30}$/.test(id)) return null;
   if (typeof quantity !== 'number' || !Number.isInteger(quantity)) return null;
-  if (quantity < 1 || quantity > MAX_B2B_QUANTITY) return null;
+  const most = raw.kind === 'goods' ? MAX_B2B_GOODS : MAX_B2B_QUANTITY;
+  if (quantity < 1 || quantity > most) return null;
   if (raw.kind === 'goods') {
     const { name, price } = raw;
     const pick = raw.pick === null ? null : parsePick(raw.pick);
@@ -415,17 +423,25 @@ async function report(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, 'invalid_request');
   if (body.lines.length > MAX_B2B_LINES) return fail(400, 'too_many_lines');
+  const markup = body.markup ?? null;
+  if (markup !== null && !isMarkup(markup)) return fail(400, 'invalid_request');
   // the office's own materials and sizes must be known before the lines are read
   await deps.catalog?.get();
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, 'invalid_request');
   const { list, updatedAt } = await deps.prices.get();
-  return json(200, await costRequest(lines as B2bLine[], settings, list, updatedAt, deps));
+  return json(200, await costRequest(lines as B2bLine[], settings, markup, list, updatedAt, deps));
 }
+
+const isMarkup = (x: unknown): x is number =>
+  typeof x === 'number' && x >= 0 && x <= MAX_B2B_MARKUP;
+/** the customer's prices are whole thousands of so'm */
+const SELL_STEP = 1000;
 
 async function costRequest(
   lines: B2bLine[],
   settings: CostSettings,
+  markup: number | null,
   list: PriceList,
   pricesAt: string | null,
   deps: B2bDeps,
@@ -488,7 +504,7 @@ async function costRequest(
     allMaterials,
     settings,
   );
-  const out = lines.map((l): LineCost => {
+  const out = lines.map((l): Omit<LineCost, 'sell'> => {
     if (l.kind === 'goods') {
       const price = l.pick ? priced(l.pick).price : l.price;
       const goods = costGoods(
@@ -511,9 +527,19 @@ async function costRequest(
   });
   const sum = (of: (c: LineCost['cost']) => number) =>
     out.reduce((s, l, i) => s + of(l.cost) * lines[i]!.quantity, 0);
+  const priceOf = (l: B2bLine, { cost, problems }: Omit<LineCost, 'sell'>): number | null => {
+    // the shop's own goods cost the customer what the shop asks, whatever Dafna pays for them
+    if (l.kind === 'goods' && l.site) return l.site.price;
+    if (markup === null || problems.length > 0 || cost.unpriced > 0 || cost.total <= 0) return null;
+    return Math.ceil((cost.total * (1 + markup / 100)) / SELL_STEP) * SELL_STEP;
+  };
+  const sells = out.map((l, i) => priceOf(lines[i]!, l));
   return {
-    lines: out,
+    lines: out.map((l, i) => ({ ...l, sell: sells[i]! })),
     total: sum((c) => c.total),
+    sell: sells.includes(null)
+      ? null
+      : sells.reduce<number>((s, p, i) => s + p! * lines[i]!.quantity, 0),
     demo: sum((c) => c.demo),
     boards: cost.boards,
     erpFailed,

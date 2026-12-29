@@ -10,20 +10,17 @@ import {
   newB2bPiece,
   type GenerateResult,
 } from '@dafna/engine';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { priceName } from '../manager/PriceAlerts';
 import { modelName, startParams } from '../state/models';
 import { toView, type ViewGeometry } from '../state/useConfigurator';
-import { MAX_B2B_LINES } from './limits';
 import { ownName } from './labels';
+import { MAX_B2B_EACH, MAX_B2B_QUANTITY } from './limits';
 import type { B2bLine, Changes, ErpFound, ErpPickRef, GoodsLine, SiteGoods } from './request';
-
-/** ADR-048: the request on screen. It stays in this browser until the offer tool can keep it. */
-const STORE = 'dafna-b2b-request';
 
 let last = 0;
 /** never twice in a page, nor after a reload */
-const newId = () => {
+export const newId = () => {
   last = Math.max(last + 1, Date.now());
   return last.toString(36);
 };
@@ -62,6 +59,34 @@ export const newSiteGoods = ({ article, url, image, price, name }: SiteGoods): G
   price,
   site: { article, url, image, price },
 });
+/** the goods as they go with one line of furniture */
+export const goingWith = (g: GoodsLine, to: B2bLine | null): GoodsLine =>
+  to ? { ...g, to: { line: to.id, each: 1 } } : g;
+/** the number the staff change: of a thing that goes with furniture, how many with one piece */
+export const countIn = (l: B2bLine) => (l.kind === 'goods' && l.to ? l.to.each : l.quantity);
+export const withCount = (l: B2bLine, n: number): B2bLine =>
+  l.kind === 'goods' && l.to
+    ? { ...l, to: { ...l.to, each: Math.min(MAX_B2B_EACH, n) } }
+    : { ...l, quantity: Math.min(MAX_B2B_QUANTITY, n) };
+export const mostOf = (l: B2bLine) =>
+  l.kind === 'goods' && l.to ? MAX_B2B_EACH : MAX_B2B_QUANTITY;
+
+/** every furniture line with its own goods right after it, their quantities worked out anew */
+export function settled(lines: B2bLine[]): B2bLine[] {
+  const own = (l: B2bLine) =>
+    l.kind === 'goods' && l.to && lines.find((x) => x.id === l.to!.line && x.kind !== 'goods');
+  return lines.flatMap((l): B2bLine[] => {
+    if (own(l)) return [];
+    if (l.kind === 'goods') {
+      // its furniture is gone: it stays as a thing of its own
+      const { to, ...alone } = l;
+      return [to ? alone : l];
+    }
+    const mine = lines.filter((g): g is GoodsLine => g.kind === 'goods' && g.to?.line === l.id);
+    return [l, ...mine.map((g) => ({ ...g, quantity: g.to!.each * l.quantity }))];
+  });
+}
+
 export const pickOf = (f: ErpFound): ErpPickRef => ({
   key: f.key,
   name: f.name,
@@ -70,9 +95,14 @@ export const pickOf = (f: ErpFound): ErpPickRef => ({
 });
 
 /** a saved line, unless what it is made of is gone since */
-function usable(l: B2bLine): boolean {
+export function usable(l: B2bLine): boolean {
   if (typeof l?.id !== 'string' || !(l.quantity >= 1)) return false;
-  if (l.kind === 'goods') return typeof l.name === 'string' && typeof l.price === 'number';
+  if (l.kind === 'goods')
+    return (
+      typeof l.name === 'string' &&
+      typeof l.price === 'number' &&
+      (l.to === undefined || (typeof l.to?.line === 'string' && l.to.each >= 1))
+    );
   if (!l.swap || !l.counts || !Array.isArray(l.added)) return false;
   if (l.kind === 'own') return checkB2bPiece(l.piece, () => true) !== null;
   return (
@@ -82,58 +112,17 @@ function usable(l: B2bLine): boolean {
   );
 }
 
-function load(): B2bLine[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORE) ?? '[]');
-    return Array.isArray(saved) ? (saved as B2bLine[]).filter(usable).slice(0, MAX_B2B_LINES) : [];
-  } catch {
-    return [];
+/** the same thing in the same form: one more of it is a larger quantity, not another line */
+export function sameThing(a: B2bLine, b: B2bLine): boolean {
+  if (a.kind === 'goods' || b.kind === 'goods') {
+    if (a.kind !== b.kind || a.kind !== 'goods' || b.kind !== 'goods') return false;
+    if (a.to?.line !== b.to?.line) return false;
+    if (a.site || b.site) return a.site?.url === b.site?.url;
+    return a.pick !== null && a.pick.key === b.pick?.key;
   }
+  const bare = (l: B2bLine) => JSON.stringify({ ...l, id: '', quantity: 0 });
+  return bare(a) === bare(b);
 }
-
-export function useRequest() {
-  const [lines, setLines] = useState(load);
-  const [selected, setSelected] = useState<string | null>(lines[0]?.id ?? null);
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(lines));
-    } catch {
-      // private mode: the request lives as long as the page
-    }
-  }, [lines]);
-  const line = lines.find((l) => l.id === selected) ?? null;
-  return {
-    lines,
-    line,
-    select: setSelected,
-    add(l: B2bLine) {
-      setLines((ls) => [...ls, l]);
-      setSelected(l.id);
-    },
-    update(next: B2bLine) {
-      setLines((ls) => ls.map((l) => (l.id === next.id ? next : l)));
-    },
-    /** the same change to every line; a line that comes back itself is left as it is */
-    each(change: (l: B2bLine) => B2bLine) {
-      setLines((ls) => {
-        const next = ls.map(change);
-        return next.some((l, i) => l !== ls[i]) ? next : ls;
-      });
-    },
-    copy(l: B2bLine) {
-      const twin = { ...structuredClone(l), id: newId() };
-      setLines((ls) => ls.flatMap((x) => (x.id === l.id ? [x, twin] : [x])));
-      setSelected(twin.id);
-    },
-    remove(id: string) {
-      const i = lines.findIndex((l) => l.id === id);
-      const rest = lines.filter((l) => l.id !== id);
-      setLines(rest);
-      if (selected === id) setSelected(rest[Math.min(i, rest.length - 1)]?.id ?? null);
-    },
-  };
-}
-export type RequestState = ReturnType<typeof useRequest>;
 
 /** the line's furniture; null = a bought-in thing */
 export function resultOf(l: B2bLine): GenerateResult | null {
@@ -168,3 +157,13 @@ export const lineTitle = (l: B2bLine): string =>
 /** the name of our own material or hardware */
 export const ourName = (id: string): string =>
   B2B_HARDWARE.some((h) => h.id === id) ? ownName(id) : priceName(id);
+
+/** its own part again in the place of a 1C item (one item may stand for several of ours) */
+export function withoutSwap(l: B2bLine, own: string): B2bLine {
+  if (l.kind === 'goods') return l;
+  const key = l.swap[own]?.key;
+  return {
+    ...l,
+    swap: Object.fromEntries(Object.entries(l.swap).filter(([, p]) => p.key !== key)),
+  };
+}

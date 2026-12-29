@@ -24,6 +24,7 @@ workshop. Context: [README.md](README.md), [docs/PROJECT.md](docs/PROJECT.md), `
 - After changing server, engine or i18n: in `apps/web` run `node scripts/build-api.mjs`,
   otherwise `server/bundle.test.ts` fails (stale bundle).
 - Dev: `pnpm dev` → http://localhost:5173/ (`/manager`, `?mode=staff`).
+- `tools/render`: photoreal pictures for price offers (Blender, run by hand, own README).
 
 ## Hard rules
 

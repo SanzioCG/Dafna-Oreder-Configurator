@@ -1,8 +1,8 @@
 import { allMaterials, currentTemplate, getMaterial, type CostSettings } from '@dafna/engine';
-import { ExternalLink, LogOut } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Camera, ExternalLink, LogOut } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { money } from '../manager/model';
-import { Button } from '../ui/Button';
+import { usedBoards } from '../manager/sameBoard';
 import type { StaffUser } from '../auth/staffSession';
 import { useI18n } from '../i18n/I18n';
 import { useTheme } from '../theme/ThemeProvider';
@@ -14,16 +14,23 @@ import { CostPanel, NumberField, type Wanted } from './CostPanel';
 import { Dialog } from './Dialog';
 import { AddDialog } from './Dialogs';
 import { ErpSearch } from './ErpSearch';
+import { Fittings } from './Fittings';
 import { FurnitureForm } from './FurnitureForm';
 import { OwnForm } from './OwnForm';
+import { RequestPage } from './RequestPage';
+import { Requests } from './Requests';
 import { RequestStrip } from './RequestStrip';
+import { preferBoards } from './colours';
+import { usePictures } from './pictures';
+import { useRequests } from './requests';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
 import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
-import { pickOf, useLineView, useRequest } from './requestState';
+import { pickOf, useLineView } from './requestState';
+import { studioLink } from './studioLink';
 import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
- * Top: the customer's request, line by line. Under it the chosen line - left: how it is built,
+ * The customers' requests; one of them as a list; one line of it - left: how it is built,
  * middle: its 3D, right: its cost, or the list of what the cost counts.
  */
 export function Calculator({
@@ -39,10 +46,27 @@ export function Calculator({
 }) {
   const { t } = useI18n();
   const { logoUrl } = useTheme();
-  const request = useRequest();
+  const request = useRequests();
   const { lines, line } = request;
   const view = useLineView(line);
-  const [adding, setAdding] = useState(false);
+  /** the window to add things is open; `to` = the furniture they are to go with */
+  const [adding, setAdding] = useState<{ to: B2bLine | null } | null>(null);
+  const pictures = usePictures(
+    () =>
+      new Set(
+        request.requests.flatMap((r) =>
+          [...r.lines, ...r.offers.flatMap((o) => o.rows)].map((x) => x.id),
+        ),
+      ),
+  );
+  // the office may have changed the collections' boards since the last visit
+  useEffect(() => preferBoards(usedBoards()), []);
+  // on a phone the whole page scrolls: another view starts at its top
+  const shell = useRef<HTMLDivElement>(null);
+  const where = line ? 'line' : `${request.current?.id} ${request.stage}`;
+  useEffect(() => {
+    if (shell.current) shell.current.scrollTop = 0;
+  }, [where]);
   const siteGoods = useSiteGoods(fetchImpl);
   const { each } = request;
   const { goods } = siteGoods;
@@ -64,8 +88,18 @@ export function Calculator({
     lines,
     useMemo(() => countable(settings), [settings]),
     fetchImpl,
+    request.current?.markup,
   );
+  const whole = cost.stale ? null : (cost.report?.total ?? null);
+  const { note: keep } = request;
+  useEffect(() => {
+    if (whole !== null) keep({ total: whole });
+    // `keep` only sets state; it is new on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [whole]);
   const template = line?.kind === 'site' ? currentTemplate(line.templateId) : undefined;
+
+  const picture = line && studioLink(line);
 
   /** the 1C item found goes where it was looked for */
   const take = (f: ErpFound) => {
@@ -103,11 +137,11 @@ export function Calculator({
 
   return (
     <>
-      <div className="mgr-shell b2b" data-testid="b2b">
+      <div className="mgr-shell b2b" data-testid="b2b" ref={shell}>
         <header className="b2b-head">
           <img src={logoUrl} alt="Dafna" draggable={false} />
           <span className="b2b-title">B2B</span>
-          <h1>Tannarx kalkulatori</h1>
+          <h1>So&apos;rov va takliflar</h1>
           <a className="b2b-head-link" href="/manager" target="_blank" rel="noreferrer">
             <ExternalLink className="mgr-icon" aria-hidden />
             Narxlarni tahrirlash
@@ -123,24 +157,25 @@ export function Calculator({
             <LogOut className="mgr-icon" aria-hidden />
           </button>
         </header>
-        <RequestStrip
-          lines={lines}
-          selected={line?.id ?? null}
-          cost={cost}
-          onSelect={request.select}
-          onAdd={() => setAdding(true)}
-        />
-        {line === null ? (
-          <div className="b2b-empty">
-            <h2>So&apos;rov bo&apos;sh</h2>
-            <p>
-              Mijoz so&apos;ragan mebellarni qo&apos;shing. O&apos;lchami, ichi, plitasi va
-              furniturasini o&apos;zgartirasiz, tannarx darrov chiqadi.
-            </p>
-            <Button variant="primary" onClick={() => setAdding(true)} data-testid="b2b-add-first">
-              Mebel qo&apos;shish
-            </Button>
-          </div>
+        {request.current && line && (
+          <RequestStrip
+            lines={lines}
+            selected={line.id}
+            cost={cost}
+            onSelect={request.select}
+            onAdd={() => setAdding({ to: null })}
+          />
+        )}
+        {request.current === null ? (
+          <Requests state={request} onNew={request.create} />
+        ) : line === null ? (
+          <RequestPage
+            key={request.current.id}
+            state={request}
+            cost={cost}
+            pictures={pictures}
+            onAdd={(to) => setAdding({ to })}
+          />
         ) : (
           <div className="b2b-body">
             <section className="b2b-form" aria-label="Mebel">
@@ -155,6 +190,7 @@ export function Calculator({
               ) : (
                 <GoodsForm key={line.id} line={line} onChange={request.update} />
               )}
+              <Fittings line={line} cost={cost} state={request} onWant={setWanted} />
             </section>
             <div className="b2b-stage">
               {view ? (
@@ -188,6 +224,18 @@ export function Calculator({
                     : "Bu o'lchamda mebel yig'ilmaydi"}
                 </p>
               )}
+              {view && picture && (
+                <a
+                  className="b2b-picture"
+                  href={picture}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-testid="b2b-picture"
+                >
+                  <Camera className="mgr-icon" aria-hidden />
+                  Rasmini chiqarish
+                </a>
+              )}
               {boardSwapped(line) && (
                 <p className="b2b-stage-note">
                   3D da rang o&apos;zgarmaydi: 1C plitasining rasmi yo&apos;q
@@ -219,22 +267,23 @@ export function Calculator({
                 onWant={setWanted}
                 onItems={() => setDraft(saved.settings)}
                 onCopy={() => request.copy(line)}
-                onRemove={() => request.remove(line.id)}
+                onRemove={() => request.remove([line.id])}
               />
             )}
           </div>
         )}
         {adding && (
           <AddDialog
+            state={request}
+            cost={cost}
+            settings={saved.settings}
             siteGoods={siteGoods}
-            onAdd={(l) => {
-              request.add(l);
-              setAdding(false);
-            }}
-            onClose={() => setAdding(false)}
+            to={adding.to}
+            onClose={() => setAdding(null)}
             fetchImpl={fetchImpl}
           />
         )}
+        {request.undo && !adding && <Undo key={request.undo.text} {...request.undo} />}
         {wanted && (
           <Dialog title={wanted.title} onClose={() => setWanted(null)}>
             <ErpSearch what={wanted.what} onPick={take} fetchImpl={fetchImpl} />
@@ -242,6 +291,25 @@ export function Calculator({
         )}
       </div>
     </>
+  );
+}
+
+const UNDO_MS = 8000;
+/** what was just done to several things, and the way back */
+function Undo({ text, back, close }: { text: string; back: () => void; close: () => void }) {
+  useEffect(() => {
+    const id = setTimeout(close, UNDO_MS);
+    return () => clearTimeout(id);
+    // `close` only sets state; it is new on every render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div className="b2b-undo" role="status">
+      <span>{text}</span>
+      <button type="button" onClick={back} data-testid="b2b-undo">
+        Qaytarish
+      </button>
+    </div>
   );
 }
 

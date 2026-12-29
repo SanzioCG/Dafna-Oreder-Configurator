@@ -17,8 +17,8 @@ possibilities must be wider. What the cost counts "will be settled later". Many 
   pieces are cut together (D-60). Lines are of three kinds:
   - B2B's own furniture (`packages/engine/src/b2bFurniture.ts`): a desk and a coffee table on a metal frame,
     a drawer pedestal, a wardrobe, an office cabinet, open shelving, the REZE manager's desk. Free sizes;
-    a cabinet is put together from compartments, each with its shelves, drawers and clothes rail. The ids
-    and size ranges are the picture studio's (`tools/render/studio/custom.py`), so both mean one piece.
+    a cabinet is put together from compartments, each with its shelves, drawers and clothes rail. The
+    picture studio draws these same parts (ADR-047, eighth update).
   - every model the site sells, any size within its template's range;
   - a bought-in thing: an item of 1C, or a name and a price typed by hand.
 - **Any item of 1C.** Every board, edge band and hardware line may be replaced by any 1C item, its count
@@ -63,3 +63,44 @@ Founder: the "Tayyor mahsulot" tab must show what is on the website; the materia
   about; the staff may type what Dafna pays instead. A kept request follows the shop's price until then.
 - A material is chosen in a dialog of large pictures, searched by name or code in Cyrillic or Latin letters.
 - Not certain: the shop has no published API; when it changes its pages the tab says so, and 1C and typing stay.
+
+## Update 2026-12-29: several customers, several things at once
+
+Founder: adding several different things for one customer must be quick. A clickable sample was shown first; the
+answer was "ok, go on, feedback later".
+
+- **A request belongs to a customer.** The page opens on the list of requests; each has the customer's name, its lines
+  and its last cost. They stay in the browser (`dafna-b2b-requests`, at most 100) until the server keeps them; the only
+  request of before becomes the first one. The name is never sent to the server, which gets the lines alone.
+- **One window adds everything**: collections, B2B's furniture, the shop's goods, 1C, with one search and a quantity on
+  every card. It stays open until "Tayyor". One more of the same thing is a larger quantity, not another line; a thing
+  changed since (size, colour, a 1C part) is a line of its own.
+- The request is a list first (picture as it is now, size, colours, quantity, cost); a line opens its construction, 3D
+  and cost as before.
+- **One colour for the marked lines.** A board is replaced only by one just as thick, so the construction stays: a
+  22 mm work top not made in the colour keeps its own, and the page says so. A collection takes its own decors only.
+  Colour and deletion can be taken back for 8 seconds.
+- A line whose model or board has changed since is still dropped, but the page now says how many were.
+- Not done: rooms (groups that can be copied), pictures of a whole request, the offer, requests on the server.
+
+## Update 2026-12-29: from the customer to the agreement
+
+Founder: the office already has a CRM; our part goes up to the agreement with the customer, the staff then place the
+order in that CRM themselves. Keep it simple.
+
+- **Four stages** in any order: Mijoz, Mebel, Rasmlar, Taklif. Each has one main button and says what is missing;
+  nothing missing blocks the way except a price that is not whole. No link to the CRM and no order form of our own.
+- **Customer**: name, contact person, phone, need in their words. In this browser only, never sent to the server.
+- **Goods that go with furniture**: a line of goods may belong to a furniture line, so many with each piece (`to`).
+  Its quantity follows the furniture's; it is copied and deleted with it.
+- **Fittings** have a section of their own beside the construction; one 1C choice can be put into all other furniture
+  with the same part. The 3D and the pictures still show the old part.
+- **Pictures**: the studio (ADR-047) is a separate page with its own password, so the staff bring the finished file
+  back by hand. Kept in IndexedDB; a picture is marked old once its furniture has changed.
+- **The customer's price** is computed on the server (`markup` in, `sell` out): cost plus a percent the staff type,
+  rounded up to 1 000 so'm. The shop's goods stay at the shop's price. The office has not said what its usual markup
+  is, so there is no default. A line with an unpriced item has no customer's price and the offer cannot be made.
+- **The offer** is printed to PDF by the browser. Every paper given out is kept as it was, with the answer (waiting,
+  change asked, agreed). The cost and the markup are never on it. A picture replaced later does change on an old one.
+- Not done: requests on the server (another computer does not see them), rooms, pictures coming from the studio
+  by themselves.

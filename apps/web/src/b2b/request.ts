@@ -63,6 +63,8 @@ export interface GoodsLine extends Line {
   pick: ErpPickRef | null;
   /** a product of dafna.uz; `price` is the shop's until the staff type another */
   site?: SiteGoodsRef | null;
+  /** goes with a furniture line: so many with each piece of it, `quantity` follows from that */
+  to?: { line: string; each: number };
 }
 export type B2bLine = OwnLine | SiteLine | GoodsLine;
 
@@ -70,6 +72,8 @@ export interface LineCost {
   id: string;
   /** one piece */
   cost: PieceCost;
+  /** what one is offered to the customer for; null = no markup yet, or the cost is not whole */
+  sell: number | null;
   /** the number is not right: 'configuration' (it cannot be built), a board larger than its sheet */
   problems: string[];
   /** a site model's parts in no price: connectors, screws, shelf pins */
@@ -79,6 +83,8 @@ export interface LineCost {
 export interface RequestCost {
   lines: LineCost[];
   total: number;
+  /** the offer's sum; null = at least one line has no price for the customer */
+  sell: number | null;
   /** the part of `total` on trial prices */
   demo: number;
   /** whole sheets of the request, per board */

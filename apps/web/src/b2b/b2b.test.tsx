@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { EMPTY_EXTENSION, applyCatalogExtension, hardwareV1 } from '@dafna/engine';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MemoryCostSettingsStore,
   handleB2b,
@@ -14,6 +14,9 @@ import { priceName } from '../manager/PriceAlerts';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { B2bPage } from './B2bPage';
 import type { SiteGoods } from './request';
+
+// jsdom has no canvas
+vi.mock('./pictureFile', () => ({ readPicture: async () => 'data:image/jpeg;base64,AA' }));
 
 afterEach(() => {
   cleanup();
@@ -81,13 +84,26 @@ function open(role: StaffUser['role']) {
 }
 const total = () => Number(screen.getByTestId('b2b-total').textContent!.replace(/\D/g, ''));
 const shown = () => waitFor(() => expect(total()).toBeGreaterThan(0), { timeout: 5000 });
-const add = async (model: string, family?: string) => {
-  fireEvent.click(await screen.findByTestId('b2b-add'));
-  if (family) fireEvent.click(screen.getByRole('button', { name: family }));
+/** a new request; the window to add things opens by itself */
+const start = async (name = 'Sinov mijoz') => {
+  fireEvent.click(await screen.findByTestId('b2b-new'));
+  fireEvent.change(screen.getByTestId('b2b-name'), { target: { value: name } });
+  fireEvent.click(screen.getByTestId('b2b-next'));
+};
+/** put in the open request, then its own page */
+const add = async (model: string) => {
+  if (!screen.queryByTestId('b2b-q')) fireEvent.click(await screen.findByTestId('b2b-add'));
   fireEvent.click(screen.getByTestId(`b2b-model-${model}`));
+  fireEvent.click(screen.getByTestId('b2b-add-done'));
+  const back = screen.queryByTestId('b2b-back');
+  if (back) fireEvent.click(back);
+  fireEvent.click(screen.getAllByTestId('b2b-line').at(-1)!);
   await shown();
 };
-const desk = () => add('modest-workdesk-1', 'MODEST');
+const desk = async () => {
+  await start();
+  await add('modest-workdesk-1');
+};
 const requestTotal = () =>
   Number(screen.getByTestId('b2b-request-total').textContent!.replace(/\D/g, ''));
 
@@ -117,11 +133,11 @@ describe('ADR-048 the B2B cost page', () => {
 
   it('a request of several pieces, one put together freely with a 1C part', async () => {
     open('manager');
-    await screen.findByText("So'rov bo'sh");
+    await screen.findByText("Hali so'rov yo'q");
     await desk();
     const first = total();
     await add('b2b-wardrobe');
-    expect(screen.getAllByTestId('b2b-line')).toHaveLength(2);
+    expect(screen.getAllByTestId('b2b-strip-line')).toHaveLength(2);
     // the second line's own cost, and both in the request's
     await waitFor(() => expect(requestTotal()).toBeGreaterThan(first), { timeout: 5000 });
     const plain = total();
@@ -145,8 +161,8 @@ describe('ADR-048 the B2B cost page', () => {
 
   it('a bought-in thing by hand; the request is still there after a reload', async () => {
     open('manager');
-    fireEvent.click(await screen.findByTestId('b2b-add'));
-    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulot' }));
+    await start();
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulotlar' }));
     fireEvent.click(await screen.findByTestId('b2b-goods-typed'));
     fireEvent.change(screen.getByTestId('b2b-goods-name'), { target: { value: 'Kreslo' } });
     fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '600000' } });
@@ -155,16 +171,19 @@ describe('ADR-048 the B2B cost page', () => {
     cleanup();
     open('manager');
     expect((await screen.findByTestId('b2b-line')).textContent).toContain('Kreslo');
+    expect(screen.getByRole('heading', { name: 'Sinov mijoz' })).toBeTruthy();
   });
 
   it('a product of dafna.uz: found by name, at the shop price until another is typed', async () => {
     chair = 1_040_000;
     open('manager');
-    fireEvent.click(await screen.findByTestId('b2b-add'));
-    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulot' }));
+    await start();
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor mahsulotlar' }));
     expect(await screen.findAllByTestId('b2b-site-item')).toHaveLength(2);
-    fireEvent.change(screen.getByTestId('b2b-site-q'), { target: { value: 'kreslo siniy' } });
+    fireEvent.change(screen.getByTestId('b2b-q'), { target: { value: 'kreslo siniy' } });
     fireEvent.click(screen.getByTestId('b2b-site-item'));
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    fireEvent.click(screen.getByTestId('b2b-line'));
     await waitFor(() => expect(requestTotal()).toBe(1_040_000), { timeout: 5000 });
     expect(screen.getByText('sayt')).toBeTruthy();
     expect(screen.getByTestId('b2b-site-note').textContent).toContain('tannarx emas');
@@ -173,6 +192,7 @@ describe('ADR-048 the B2B cost page', () => {
     chair = 1_200_000;
     open('manager');
     await waitFor(() => expect(requestTotal()).toBe(1_200_000), { timeout: 5000 });
+    fireEvent.click(screen.getByTestId('b2b-line'));
     // what Dafna pays, typed by the staff, is no longer the shop's price
     fireEvent.change(screen.getByTestId('b2b-goods-price'), { target: { value: '700000' } });
     await waitFor(() => expect(requestTotal()).toBe(700_000), { timeout: 5000 });
@@ -181,6 +201,7 @@ describe('ADR-048 the B2B cost page', () => {
 
   it('a board is chosen by its name, typed in Latin letters too', async () => {
     open('manager');
+    await start();
     await add('b2b-wardrobe');
     fireEvent.click(screen.getByTestId('b2b-body'));
     const all = screen.getAllByTestId(/^b2b-body-/).length;
@@ -193,6 +214,171 @@ describe('ADR-048 the B2B cost page', () => {
     fireEvent.click(other);
     expect(screen.queryByTestId('b2b-decor-q')).toBeNull();
     expect(screen.getByTestId('b2b-body').textContent).toContain(name);
+  });
+
+  it('several things at once with their quantities; the window stays open, nothing is doubled', async () => {
+    open('manager');
+    await start('Birinchi mijoz');
+    fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
+    fireEvent.click(screen.getByTestId('b2b-model-b2b-wardrobe'));
+    const window = within(screen.getByRole('dialog'));
+    const n = window.getByRole('textbox', { name: 'Garderob shkafi: soni' });
+    fireEvent.change(n, { target: { value: '6' } });
+    expect(screen.getByTestId('b2b-added').textContent).toBe('2 xil, 7 dona');
+    // down to none: out of the request
+    fireEvent.click(window.getByRole('button', { name: 'Stol MODEST: bitta kam' }));
+    expect(screen.getByTestId('b2b-added').textContent).toBe('1 xil, 6 dona');
+    // the price of one is told before it is added
+    await waitFor(
+      () =>
+        expect(screen.getByTestId('b2b-model-modest-desk').parentElement!.textContent).toMatch(
+          /\d so'm/,
+        ),
+      { timeout: 5000 },
+    );
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    await waitFor(() => expect(requestTotal()).toBeGreaterThan(0), { timeout: 5000 });
+    // a second customer's request leaves the first as it was
+    fireEvent.click(screen.getByTestId('b2b-home'));
+    await start('Ikkinchi mijoz');
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    expect(screen.queryByTestId('b2b-line')).toBeNull();
+    fireEvent.click(screen.getByTestId('b2b-home'));
+    const [second, first] = screen.getAllByTestId('b2b-request');
+    expect(second!.textContent).toContain('Ikkinchi mijoz');
+    expect(first!.textContent).toMatch(/Birinchi mijoz.*1 xil, 6 dona.*so'm/);
+  });
+
+  it('one colour for several lines; what cannot have it keeps its own; there is a way back', async () => {
+    open('manager');
+    await start();
+    fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
+    fireEvent.click(screen.getByTestId('b2b-model-b2b-wardrobe'));
+    fireEvent.click((await screen.findAllByTestId('b2b-site-item'))[0]!);
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    const rows = () => screen.getAllByTestId('b2b-line').map((b) => b.closest('li')!.textContent);
+    expect(rows()[0]).toContain('Кашемир');
+    expect(rows()[1]).toContain('Дуб Сонома');
+    fireEvent.click(screen.getByTestId('b2b-all'));
+    fireEvent.click(screen.getByTestId('b2b-paint'));
+    expect(screen.getByText("1 ta tayyor mahsulotning rangi o'zgarmaydi.")).toBeTruthy();
+    const kashemir = screen
+      .getAllByTestId('b2b-colour')
+      .filter((b) => b.querySelector('span')!.textContent === 'Кашемир');
+    expect(kashemir).toHaveLength(1);
+    expect(kashemir[0]!.textContent).toContain('hammasiga mos');
+    fireEvent.click(kashemir[0]!);
+    expect(rows()[1]).toContain('Кашемир');
+    fireEvent.click(screen.getByTestId('b2b-undo'));
+    expect(rows()[1]).toContain('Дуб Сонома');
+  });
+
+  it('the one request kept before there were several is still there', async () => {
+    localStorage.setItem(
+      'dafna-b2b-request',
+      JSON.stringify([
+        { id: 'a', kind: 'goods', quantity: 3, name: 'Eski kreslo', price: 5, pick: null },
+        { id: 'b', kind: 'site', quantity: 1, templateId: 'modest-desk', templateVersion: '0.0.1' },
+      ]),
+    );
+    open('manager');
+    expect((await screen.findByTestId('b2b-line')).textContent).toContain('Eski kreslo');
+    // a line of a model changed since is not dropped in silence
+    expect(screen.getByTestId('b2b-lost').textContent).toContain('1 ta qator');
+  });
+
+  it('from the customer to the agreement: goods with furniture, a picture, a price, an answer', async () => {
+    chair = 1_040_000;
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    open('manager');
+    await start('Kelishuv mijozi');
+    fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    // two chairs with every desk, and three desks
+    fireEvent.click(screen.getByTestId('b2b-attach'));
+    fireEvent.click((await screen.findAllByTestId('b2b-site-item'))[1]!);
+    const window_ = within(screen.getByRole('dialog'));
+    fireEvent.click(window_.getByRole('button', { name: /bitta ko'p/ }));
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    fireEvent.click(screen.getByRole('button', { name: "Stol MODEST: bitta ko'p" }));
+    fireEvent.click(screen.getByRole('button', { name: "Stol MODEST: bitta ko'p" }));
+    const rows = screen.getAllByTestId('b2b-line');
+    expect(rows[1]!.closest('li')!.textContent).toContain('jami 6 dona');
+
+    fireEvent.click(screen.getByTestId('b2b-next'));
+    expect(screen.getByTestId('b2b-missing').textContent).toContain('1 ta mebelning rasmi');
+    fireEvent.change(screen.getByTestId('b2b-shot-file'), {
+      target: { files: [new File([''], 'a')] },
+    });
+    await screen.findByText('Rasm tayyor');
+
+    fireEvent.click(screen.getByTestId('b2b-next'));
+    const give = () => screen.getByTestId<HTMLButtonElement>('b2b-give');
+    // no markup of our own invention: nothing is offered before the staff say it
+    expect(give().disabled).toBe(true);
+    expect(screen.getByTestId('b2b-missing').textContent).toContain('ustama');
+    fireEvent.change(screen.getByTestId('b2b-markup'), { target: { value: '25' } });
+    await waitFor(() => expect(give().disabled).toBe(false), { timeout: 5000 });
+    const sheet = screen.getByTestId('b2b-sheet').textContent!;
+    expect(sheet).toContain('Kelishuv mijozi');
+    expect(sheet.replace(/\s/g, '')).toContain('6240000');
+    expect(sheet).not.toMatch(/tannarx|ustama|%/i);
+    fireEvent.click(give());
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByTestId('b2b-agreed'));
+    expect(screen.getByTestId('b2b-missing').textContent).toContain('CRM');
+
+    // the agreed paper is kept as it was; more furniture makes another
+    fireEvent.click(screen.getByTestId('b2b-stage-furniture'));
+    fireEvent.click(screen.getByRole('button', { name: "Stol MODEST: bitta ko'p" }));
+    fireEvent.click(screen.getByTestId('b2b-stage-offer'));
+    await screen.findByText('2-variant, yangi', undefined, { timeout: 5000 });
+    expect(screen.getByTestId('b2b-sheet').textContent!.replace(/\s/g, '')).toContain('6240000');
+    fireEvent.click(screen.getByTestId('b2b-home'));
+    expect(screen.getByTestId('b2b-request').textContent).toContain('Kelishildi');
+    print.mockRestore();
+  });
+
+  it('the furniture goes with its goods; nothing about the customer is sent', async () => {
+    const bodies: string[] = [];
+    const real = JSON.stringify;
+    const spy = vi.spyOn(JSON, 'stringify').mockImplementation(((v: unknown, ...r: []) => {
+      const text = real(v, ...r);
+      if (v && typeof v === 'object' && 'settings' in v && 'lines' in v) bodies.push(text);
+      return text;
+    }) as typeof JSON.stringify);
+    open('manager');
+    await start('Maxfiy mijoz');
+    fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    fireEvent.click(screen.getByTestId('b2b-attach'));
+    fireEvent.click((await screen.findAllByTestId('b2b-site-item'))[0]!);
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    await waitFor(() => expect(requestTotal()).toBeGreaterThan(0), { timeout: 5000 });
+    expect(bodies.length).toBeGreaterThan(0);
+    expect(bodies.join()).not.toContain('Maxfiy');
+    spy.mockRestore();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Stol MODEST: belgilash' }));
+    fireEvent.click(screen.getByTestId('b2b-remove-marked'));
+    expect(screen.queryByTestId('b2b-line')).toBeNull();
+    fireEvent.click(screen.getByTestId('b2b-undo'));
+    expect(screen.getAllByTestId('b2b-line')).toHaveLength(2);
+  });
+
+  it('a fitting chosen once goes to the other furniture too', async () => {
+    open('manager');
+    await start();
+    await add('b2b-pedestal');
+    fireEvent.click(screen.getByTitle('Nusxa olish'));
+    await shown();
+    const fit = await screen.findAllByTestId(/^b2b-fit-slide/);
+    fireEvent.click(fit[0]!);
+    fireEvent.change(screen.getByTestId('b2b-erp-q'), { target: { value: 'Blum' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Topish' }));
+    fireEvent.click(await screen.findByTestId('b2b-erp-item'));
+    fireEvent.click(await screen.findByTestId('b2b-fit-all'));
+    await waitFor(() => expect(screen.queryByTestId('b2b-fit-all')).toBeNull());
+    expect(screen.getByTestId('b2b-undo')).toBeTruthy();
   });
 
   it('no part is shown by its key', () => {

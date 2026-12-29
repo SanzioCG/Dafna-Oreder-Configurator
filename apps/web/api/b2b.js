@@ -129272,6 +129272,9 @@ function applyCatalogExtension(ext) {
 
 // src/b2b/limits.ts
 var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+var MAX_B2B_MARKUP = 500;
 var MAX_B2B_LINES = 40;
 var MAX_B2B_ADDED = 30;
 
@@ -131465,7 +131468,8 @@ function parseLine(raw) {
   const { id, quantity } = raw;
   if (typeof id !== "string" || !/^[a-z0-9]{1,30}$/.test(id)) return null;
   if (typeof quantity !== "number" || !Number.isInteger(quantity)) return null;
-  if (quantity < 1 || quantity > MAX_B2B_QUANTITY) return null;
+  const most = raw.kind === "goods" ? MAX_B2B_GOODS : MAX_B2B_QUANTITY;
+  if (quantity < 1 || quantity > most) return null;
   if (raw.kind === "goods") {
     const { name, price } = raw;
     const pick = raw.pick === null ? null : parsePick(raw.pick);
@@ -131508,13 +131512,17 @@ async function report(body, deps2) {
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, "invalid_request");
   if (body.lines.length > MAX_B2B_LINES) return fail(400, "too_many_lines");
+  const markup = body.markup ?? null;
+  if (markup !== null && !isMarkup(markup)) return fail(400, "invalid_request");
   await deps2.catalog?.get();
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, "invalid_request");
   const { list, updatedAt } = await deps2.prices.get();
-  return json(200, await costRequest(lines, settings, list, updatedAt, deps2));
+  return json(200, await costRequest(lines, settings, markup, list, updatedAt, deps2));
 }
-async function costRequest(lines, settings, list, pricesAt, deps2) {
+var isMarkup = (x) => typeof x === "number" && x >= 0 && x <= MAX_B2B_MARKUP;
+var SELL_STEP = 1e3;
+async function costRequest(lines, settings, markup, list, pricesAt, deps2) {
   const picked = lines.flatMap(
     (l) => l.kind === "goods" ? l.pick ? [l.pick] : [] : [...Object.values(l.swap), ...l.added.map((a) => a.pick)]
   );
@@ -131588,9 +131596,16 @@ async function costRequest(lines, settings, list, pricesAt, deps2) {
     };
   });
   const sum = (of) => out.reduce((s, l, i) => s + of(l.cost) * lines[i].quantity, 0);
+  const priceOf = (l, { cost: cost2, problems }) => {
+    if (l.kind === "goods" && l.site) return l.site.price;
+    if (markup === null || problems.length > 0 || cost2.unpriced > 0 || cost2.total <= 0) return null;
+    return Math.ceil(cost2.total * (1 + markup / 100) / SELL_STEP) * SELL_STEP;
+  };
+  const sells = out.map((l, i) => priceOf(lines[i], l));
   return {
-    lines: out,
+    lines: out.map((l, i) => ({ ...l, sell: sells[i] })),
     total: sum((c) => c.total),
+    sell: sells.includes(null) ? null : sells.reduce((s, p, i) => s + p * lines[i].quantity, 0),
     demo: sum((c) => c.demo),
     boards: cost.boards,
     erpFailed,
