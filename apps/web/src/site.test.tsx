@@ -114,9 +114,11 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     expect(screen.queryByTestId('review-panel')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const panel = screen.getByTestId('review-panel');
-    expect(panel.textContent).toContain(uz['present.title']);
+    expect(panel.textContent).toContain(uz['review.title.wardrobe']);
     expect(panel.textContent).toContain('5 / 5');
-    const specs = [...screen.getByTestId('review-specs').querySelectorAll('div')].map((d) => [
+    // ADR-049: three rows, the others folded under "Batafsil"
+    expect(screen.getByTestId('review-specs').querySelectorAll('div')).toHaveLength(3);
+    const specs = [...panel.querySelectorAll('.review-specs div')].map((d) => [
       d.querySelector('dt')!.textContent,
       d.querySelector('dd')!.textContent,
     ]);
@@ -145,14 +147,14 @@ describe('D-43 the website (konfigurator.dafna.uz) vs a shop kiosk', () => {
     fireEvent.click(screen.getByTestId('to-review'));
     fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
     const panel = screen.getByTestId('review-panel');
-    expect(panel.querySelector('.review-sub')!.textContent).toBe(uz['present.subtitle.desk']);
+    expect(panel.querySelector('.review-title')!.textContent).toBe(uz['review.title.desk']);
     expect(screen.getByTestId('present-title').textContent).toContain(uz['present.subtitle.desk']);
     const labels = () =>
       [...screen.getByTestId('review-specs').querySelectorAll('dt')].map((d) => d.textContent);
     expect(labels()).toEqual([uz['summary.model'], uz['summary.size'], uz['param.decor']]);
     fireEvent.click(screen.getByRole('button', { name: /RU|Рус/ }));
     expect(new Set(labels()).size).toBe(labels().length);
-    expect(panel.querySelector('.review-sub')!.textContent).toBe(ru['present.subtitle.desk']);
+    expect(panel.querySelector('.review-title')!.textContent).toBe(ru['review.title.desk']);
   });
 
   it('D-63: the review on a computer - the step pills with the steps before done; a pill goes back', () => {
@@ -288,6 +290,125 @@ describe('self-test 2026-12-11: the 3D behind a models list is that product', ()
     fireEvent.click(screen.getByTestId('collection-MODEST'));
     fireEvent.click(screen.getByRole('button', { name: `Stol MODEST: ${uz['start.choose']}` }));
     expect(app().getAttribute('data-config-model')).toBe('modest-desk');
+  });
+});
+
+describe('ADR-049 help where the visitors stop', () => {
+  /** answers of /api/submit, in order; the bodies sent to it */
+  const stubSubmit = (...statuses: number[]) => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (url !== '/api/submit') return Promise.reject(new TypeError('offline'));
+      bodies.push(JSON.parse(String(init!.body)) as Record<string, unknown>);
+      const status = statuses[Math.min(bodies.length, statuses.length) - 1]!;
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(
+            status === 200
+              ? { id: 'DFN-261229-HELP', status: 'submitted' }
+              : { error: { code: 'storage_failed' } },
+          ),
+          { status },
+        ),
+      );
+    });
+    return bodies;
+  };
+  afterEach(() => vi.unstubAllGlobals());
+  const send = () => act(async () => fireEvent.click(screen.getByTestId('phone-form-submit')));
+  const phone = (v: string) =>
+    fireEvent.change(screen.getByTestId('phone-form-phone'), { target: { value: v } });
+  const flow = () => document.querySelector('.app')?.getAttribute('data-flow');
+  const toReview = () => {
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+  };
+
+  it('the review: the number and the consent alone send the application', async () => {
+    const bodies = stubSubmit(503, 200);
+    render(<App />);
+    toReview();
+    await send();
+    expect(screen.getByText(uz['contact.err.phone.required'])).toBeTruthy();
+    expect(screen.getByText(uz['contact.err.consent.required'])).toBeTruthy();
+    expect(bodies).toHaveLength(0);
+    phone('+998 90 123 45 67');
+    fireEvent.click(screen.getByTestId('phone-form-consent'));
+    await send();
+    // refused by the server: the number stays, a retry has the same key
+    expect(screen.getByTestId('phone-form-fail').textContent).toContain(uz['contact.fail.generic']);
+    await send();
+    expect(bodies[1]!.idempotencyKey).toBe(bodies[0]!.idempotencyKey);
+    expect(bodies[1]).toMatchObject({
+      product: 'modest-wardrobe',
+      params: { width: 500 },
+      contact: { firstName: '', phone: '901234567', consent: true },
+    });
+    expect(bodies[1]!.request).toBeUndefined();
+    expect(flow()).toBe('submitted');
+    expect(screen.getByTestId('submitted-id').textContent).toBe('DFN-261229-HELP');
+  });
+
+  it('the review with a cart sends the whole order', async () => {
+    const bodies = stubSubmit(200);
+    render(<App />);
+    toReview();
+    fireEvent.click(screen.getByTestId('cart-add'));
+    // the wardrobe's models again: another one of them
+    openCollection('MODEST');
+    fireEvent.click(
+      screen.getByRole('button', { name: `Ofis shkafi MODEST: ${uz['start.choose']}` }),
+    );
+    fireEvent.click(screen.getByTestId('to-review'));
+    fireEvent.click(screen.getByRole('button', { name: uz['present.skip'] }));
+    phone('901234567');
+    fireEvent.click(screen.getByTestId('phone-form-consent'));
+    await send();
+    expect((bodies[0]!.items as { product: string }[]).map((i) => i.product)).toEqual([
+      'modest-wardrobe',
+      'modest-office',
+    ]);
+  });
+
+  it('the size step: help sends the chosen size and the visitor stays on the step', async () => {
+    const bodies = stubSubmit(200);
+    render(<App />);
+    startWardrobe();
+    fireEvent.click(document.querySelector('[data-param="width"] [data-value="700"]')!);
+    fireEvent.click(screen.getByTestId('size-help-open'));
+    expect(screen.getByTestId('help-product').textContent).toBe(
+      'Garderob MODEST · 70 × 40 × 183 sm',
+    );
+    phone('901234567');
+    fireEvent.click(screen.getByTestId('phone-form-consent'));
+    await send();
+    expect(bodies[0]).toMatchObject({ request: 'size_help', params: { width: 700 } });
+    expect(screen.getByTestId('help-sent').textContent).toContain('DFN-261229-HELP');
+    fireEvent.click(screen.getByTestId('help-continue'));
+    expect(screen.queryByTestId('help-sheet')).toBeNull();
+    expect(flow()).toBe('configurator');
+    expect(screen.getByTestId('chosen-width').textContent).toBe('70 sm');
+  });
+
+  it('the header: a call back once a product is on screen; Escape closes the sheet', () => {
+    render(<App />);
+    fireEvent.click(screen.getByTestId('site-contact'));
+    expect(screen.queryByTestId('site-callback')).toBeNull();
+    fireEvent.click(screen.getByTestId('site-contact'));
+    startWardrobe();
+    fireEvent.click(screen.getByTestId('site-contact'));
+    fireEvent.click(screen.getByTestId('site-callback'));
+    expect(screen.getByTestId('help-sheet').textContent).toContain(uz['help.callback.title']);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('help-sheet')).toBeNull();
+  });
+
+  it('a kiosk has its consultant instead', () => {
+    window.localStorage.setItem(KIOSK_KEY, '1');
+    render(<App />);
+    startWardrobe();
+    expect(screen.queryByTestId('size-help')).toBeNull();
   });
 });
 

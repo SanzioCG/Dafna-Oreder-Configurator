@@ -78,6 +78,8 @@ interface StepPanelProps {
   onStartProduct?: (product: ProductId | null) => void;
   /** the website: the products screen (null) or a product's models, kept by the app */
   startProduct?: ProductId | null;
+  /** ADR-049: help with the size (the website's customers) */
+  onSizeHelp?: () => void;
 }
 
 /**
@@ -102,6 +104,7 @@ export function StepPanel({
   site = false,
   onStartProduct,
   startProduct,
+  onSizeHelp,
 }: StepPanelProps) {
   const { t, lang, setLang } = useI18n();
   const { theme, toggleTheme, logoUrl } = useTheme();
@@ -277,7 +280,9 @@ export function StepPanel({
         </p>
         <div className="controls">
           {/* ADR-025: a collection model has its drawn sizes and its decor only */}
-          {step === 'size' && bazis && <BazisSizeStep mode={mode} config={config} />}
+          {step === 'size' && bazis && (
+            <BazisSizeStep mode={mode} config={config} onHelp={onSizeHelp} />
+          )}
           {step === 'color' && bazis && <BazisColorStep config={config} />}
           {step === 'size' && !bazis && <SizeStep mode={mode} config={config} />}
           {step === 'color' && !bazis && <ColorStep mode={mode} config={config} />}

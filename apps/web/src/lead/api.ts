@@ -17,6 +17,18 @@ export interface SubmitItem {
 export const MAX_ORDER_ITEMS = 5;
 export const MAX_QUANTITY = 10;
 
+/**
+ * ADR-049: what a visitor of the website asks for besides an order: help with the size, or a call
+ * back. The label is what the office reads (Telegram, the sheet, /manager).
+ */
+export const REQUEST_LABELS = {
+  size_help: "O'lcham tanlashda yordam so'radi",
+  callback: "Qayta qo'ng'iroq so'radi",
+} as const;
+export type RequestKind = keyof typeof REQUEST_LABELS;
+export const isRequestKind = (v: unknown): v is RequestKind =>
+  typeof v === 'string' && Object.hasOwn(REQUEST_LABELS, v);
+
 /** POST /api/submit request body (contract shared by the kiosk and the API). */
 export interface SubmitRequest {
   /**
@@ -34,6 +46,8 @@ export interface SubmitRequest {
   kioskId?: string;
   /** data:image/png;base64,… (~1280 px wide render of the configured wardrobe) */
   renderPng?: string;
+  /** ADR-049: absent = an ordinary application */
+  request?: RequestKind;
   /** honeypot: always empty for humans (hidden field); bots fill it */
   website?: string;
 }

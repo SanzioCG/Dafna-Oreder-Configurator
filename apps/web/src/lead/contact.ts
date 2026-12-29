@@ -29,10 +29,16 @@ function nameError(value: string, required: boolean): ContactError | undefined {
   return undefined;
 }
 
-/** Field errors in form order (firstName, lastName, phone, consent); empty = valid. */
-export function validateContact(c: ContactInput): ContactErrors {
+/**
+ * Field errors in form order (firstName, lastName, phone, consent); empty = valid. ADR-049: on the
+ * website the name is optional (the manager asks it on the phone).
+ */
+export function validateContact(
+  c: ContactInput,
+  { nameOptional = false }: { nameOptional?: boolean } = {},
+): ContactErrors {
   const errors: ContactErrors = {};
-  const first = nameError(c.firstName, true);
+  const first = nameError(c.firstName, !nameOptional);
   if (first) errors.firstName = first;
   const last = nameError(c.lastName ?? '', false);
   if (last) errors.lastName = last;

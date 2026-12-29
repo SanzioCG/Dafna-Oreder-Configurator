@@ -537,7 +537,7 @@ export function StatsSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   tally={Object.fromEntries(r.byProduct.map((p) => [p.product, p]))}
                   names={productNames(r.byProduct.map((p) => p.product))}
                 />
-                {r.askedHelp > 0 && <p className="mgr-note">Konsultant chaqirgan: {r.askedHelp}</p>}
+                {r.askedHelp > 0 && <p className="mgr-note">Yordam so&apos;ragan: {r.askedHelp}</p>}
               </div>
             )}
             {view === 'table' && (

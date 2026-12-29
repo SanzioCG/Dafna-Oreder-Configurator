@@ -5,8 +5,8 @@ import { optionsOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { cmText, formatSize, unitSystemFor } from '../viewer/dimensions';
 import { liftRangeOf } from '../viewer/liftMotion';
-import { IconButton } from './Button';
-import { MinusIcon, PlusIcon } from './icons';
+import { Button, IconButton } from './Button';
+import { ArrowRightIcon, MinusIcon, PlusIcon } from './icons';
 import { NoteIcon } from './interiorIcons';
 import { blockingIssue } from './optionAvailability';
 import { customerReason } from './plainText';
@@ -72,7 +72,16 @@ export function sizeHints(
  * the size does to the construction is said under the row; the size and the price at the bottom.
  * Staff: a long row (the 8 heights) is a stepper with its construction range in mm.
  */
-export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurator }) {
+export function BazisSizeStep({
+  mode,
+  config,
+  onHelp,
+}: {
+  mode: Mode;
+  config: Configurator;
+  /** ADR-049: "Yordam beramiz" (customers of the website) */
+  onHelp?: () => void;
+}) {
   const { t } = useI18n();
   const staff = mode === 'staff';
   const units = unitSystemFor(mode);
@@ -153,7 +162,33 @@ export function BazisSizeStep({ mode, config }: { mode: Mode; config: Configurat
         );
       })}
       <SizePriceLine mode={mode} config={config} />
+      {/* one size only: there is nothing to hesitate about */}
+      {onHelp && !fixed && <SizeHelp onHelp={onHelp} />}
     </section>
+  );
+}
+
+/** ADR-049: almost half of the visitors left on this step - an offer of help right where it is */
+function SizeHelp({ onHelp }: { onHelp: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="size-help" data-testid="size-help">
+      <span className="size-help-icon" aria-hidden="true">
+        ?
+      </span>
+      <div>
+        <h3>{t('help.box.title')}</h3>
+        <p>{t('help.box.text')}</p>
+        <Button
+          variant="secondary"
+          iconAfter={<ArrowRightIcon />}
+          onClick={onHelp}
+          data-testid="size-help-open"
+        >
+          {t('help.box.button')}
+        </Button>
+      </div>
+    </div>
   );
 }
 

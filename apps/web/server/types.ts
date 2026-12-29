@@ -80,6 +80,11 @@ export interface LeadRecord {
    * OriginalApplication; hidden in the sheet); '' = never changed
    */
   original: string;
+  /**
+   * ADR-049: what the customer asked for besides the order, in the office's words
+   * (REQUEST_LABELS); '' = an ordinary application
+   */
+  request: string;
 }
 
 /** ADR-026 update: what the customer sent, kept when the office first changes the product */

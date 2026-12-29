@@ -36,6 +36,8 @@ export interface OrderRow {
   kiosk: string;
   telegram: string;
   managerNote: string;
+  /** ADR-049: "O'lcham tanlashda yordam so'radi"… ('' = an ordinary application) */
+  request?: string;
   /** who last changed the status / note */
   manager: string;
   /** D-54: the login of who has the application ("Mas'ul"); '' = nobody yet */
@@ -254,7 +256,9 @@ export const tashkentDay = (now = new Date(), shiftDays = 0) =>
     timeZone: 'Asia/Tashkent',
   });
 
-export const customerName = (o: OrderRow) => [o.firstName, o.lastName].filter(Boolean).join(' ');
+export const customerName = (o: OrderRow) =>
+  // ADR-049: the website asks for the number only
+  [o.firstName, o.lastName].filter(Boolean).join(' ') || 'Ism yozilmagan';
 export const orderSource = (o: OrderRow) => (o.kiosk ? `Kiosk ${o.kiosk}` : 'Sayt');
 
 /** the pill colour of a status (admin.css .mgr-pill[data-tone]) */

@@ -41,7 +41,9 @@ export function StepNavigation({
           <span className="step-label">
             {s.key === 'interior' && product !== 'wardrobe'
               ? t(`step.interior.${product}`)
-              : t(s.labelKey)}
+              : s.key === 'review' && s.key === step
+                ? t(`step.ready.${product}`)
+                : t(s.labelKey)}
           </span>
           {!s.enabled && <span className="step-soon">{t('step.comingSoon')}</span>}
         </button>

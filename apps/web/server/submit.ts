@@ -7,6 +7,8 @@ import {
 import {
   MAX_ORDER_ITEMS,
   MAX_QUANTITY,
+  REQUEST_LABELS,
+  isRequestKind,
   type SubmitErrorCode,
   type SubmitRequest,
 } from '../src/lead/api';
@@ -163,6 +165,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   if (b.kioskId !== undefined && (typeof b.kioskId !== 'string' || !KIOSK_RE.test(b.kioskId))) {
     bad.push('kioskId');
   }
+  if (b.request !== undefined && !isRequestKind(b.request)) bad.push('request');
   if (!isObject(b.contact)) bad.push('contact');
   const items = readItems(b, bad);
   if (bad.length > 0) return fail(400, 'invalid_request', { fields: bad });
@@ -177,7 +180,8 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
     phone: typeof rawContact.phone === 'string' ? rawContact.phone : '',
     consent: rawContact.consent === true,
   };
-  const contactErrors = validateContact(contactIn);
+  // ADR-049: the website asks for the number only; the kiosk's form still requires the name
+  const contactErrors = validateContact(contactIn, { nameOptional: !kioskId });
   if (Object.keys(contactErrors).length > 0) {
     return fail(422, 'invalid_contact', { fields: Object.keys(contactErrors) });
   }
@@ -276,6 +280,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
         priceList: priced?.priceList ?? '',
         edited: '',
         original: '',
+        request: b.request ? REQUEST_LABELS[b.request] : '',
       };
       const stored = await deps.store.append(lead);
       ids[i] = id;

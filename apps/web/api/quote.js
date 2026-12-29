@@ -126910,6 +126910,32 @@ var uz = {
   "submitted.qr": "Yig'ish ko'rsatmasi",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  // ADR-049: the short form, the help sheet
+  "step.ready.wardrobe": "Shkafingiz tayyor",
+  "step.ready.pedestal": "Tumbangiz tayyor",
+  "step.ready.desk": "Stolingiz tayyor",
+  "review.title.wardrobe": "Shkafingizni muhokama qilamizmi?",
+  "review.title.pedestal": "Tumbangizni muhokama qilamizmi?",
+  "review.title.desk": "Stolingizni muhokama qilamizmi?",
+  "review.subtitle": "Menejer tafsilotlarni aniqlab, buyurtmani rasmiylashtirishga yordam beradi.",
+  "review.more": "Batafsil",
+  "review.leaveNumber": "Raqamingizni qoldiring, o'zimiz qo'ng'iroq qilamiz",
+  "review.submit": "Menejer bilan gaplashish",
+  "lead.consent": "Shu ariza bo'yicha bog'lanish uchun raqamimdan foydalanishga roziman",
+  "lead.noPayment": "Hozir hech narsa to'lash kerak emas.",
+  "help.box.title": "Ikkilanyapsizmi? Tanlashga yordam beramiz",
+  "help.box.text": "Raqamingizni qoldiring: menejer o'lchamni tanlashga yordam beradi. Tanlagan mebelingiz uning oldida turadi.",
+  "help.box.button": "O'lchamda yordam bering",
+  "help.size_help.title": "O'lcham tanlashda yordam beramiz",
+  "help.size_help.text": "Menejer qo'ng'iroq qilib, xonangizga mos o'lchamni birga tanlaydi.",
+  "help.callback.title": "Sizga qo'ng'iroq qilamiz",
+  "help.callback.text": "Raqamingizni qoldiring, menejer savollaringizga javob beradi.",
+  "help.submit": "Menga qo'ng'iroq qiling",
+  "help.sent.title": "Raqamingiz qabul qilindi",
+  "help.sent.text": "Menejerimiz tez orada qo'ng'iroq qiladi. Xohlasangiz, tanlashda davom eting.",
+  "help.sent.continue": "Davom etish",
+  "site.callback": "Qayta qo'ng'iroq",
+  "site.callbackAsk": "Menga qo'ng'iroq qiling",
   "site.contact": "Bog'lanish",
   "site.contactTitle": "Biz bilan bog'laning",
   "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
@@ -127882,7 +127908,9 @@ var COLUMNS = [
   { key: "priceList", header: "Narxlar" },
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+  { key: "original", header: "Asl ariza" },
+  // ADR-049: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");

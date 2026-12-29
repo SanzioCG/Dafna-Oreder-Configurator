@@ -17,6 +17,7 @@ import { retryNotifications } from './retry';
 import { assemblyPath } from './assemblyLink';
 import { CachedPrices, MemoryPriceStore, handleQuote } from './prices';
 import { handleSubmit, type SubmitDeps } from './submit';
+import { telegramText } from './telegram';
 import { MAX_TELEGRAM_ATTEMPTS } from './types';
 
 /** 1×1 transparent PNG */
@@ -139,6 +140,8 @@ describe('sheet row mapping', () => {
       'Narxlar',
       "O'zgartirildi",
       'Asl ariza',
+      // ADR-049
+      "So'rov",
     ]);
   });
 
@@ -345,6 +348,30 @@ describe('POST /api/submit', () => {
     );
     expect(letters.json.error.fields).toEqual(['phone']);
     expect(store.rows).toHaveLength(0);
+  });
+
+  it('ADR-049: the website sends the number only; a help request is told to the office', async () => {
+    const contact = { firstName: '', phone: '901234567', consent: true };
+    const site = (over: Partial<SubmitRequest>) => {
+      const b = body({ contact, ...over });
+      delete b.kioskId;
+      return b;
+    };
+    expect((await send(site({ request: 'size_help' }))).status).toBe(200);
+    expect(store.rows[0]).toMatchObject({
+      firstName: '',
+      status: 'Yangi',
+      managerNote: '',
+      request: "O'lcham tanlashda yordam so'radi",
+    });
+    const text = telegramText(store.rows[0]!);
+    expect(text).toContain("🙋 <b>O'lcham tanlashda yordam so'radi</b>");
+    expect(text).toContain('👤 Ism yozilmagan');
+    const other = await send(
+      site({ idempotencyKey: '7f0c2a4e-1b2d-4c3e-9f8a-0123456789ac', request: 'x' as never }),
+    );
+    expect(other.json.error.fields).toEqual(['request']);
+    expect(store.rows).toHaveLength(1);
   });
 
   it('request shape, honeypot, JSON, size, render, method', async () => {

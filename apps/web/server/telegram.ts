@@ -64,8 +64,9 @@ export function telegramText(lead: LeadRecord): string {
   const price = priceLine(lead);
   return [
     `🆕 <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
+    ...(lead.request ? [`🙋 <b>${escapeHtml(lead.request)}</b>`] : []),
     ...orderLines(lead),
-    `👤 ${escapeHtml(name)}`,
+    `👤 ${escapeHtml(name || 'Ism yozilmagan')}`,
     `📞 ${escapeHtml(lead.phone)}`,
     ...productLines(lead),
     ...(price ? [price] : []),

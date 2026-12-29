@@ -4865,3 +4865,226 @@ html[lang='ru'] .step-tab.done .step-label {
     flex: 1 0 100%;
   }
 }
+
+/* ADR-049: the website's short form (the review and the help sheet) */
+.phone-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.phone-form .contact-field {
+  gap: var(--space-1);
+}
+.phone-form .contact-label {
+  font-size: var(--fs-sm);
+}
+.phone-form .phone-box {
+  min-height: 3.25rem;
+  font-size: var(--fs-xl);
+}
+.phone-form .consent-check {
+  min-height: var(--tap);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+.phone-form .consent-box {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+.phone-form .contact-error {
+  font-size: var(--fs-sm);
+}
+.phone-form .contact-fail {
+  font-size: var(--fs-sm);
+}
+.phone-form-note {
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.review-more summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+}
+.review-lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.review-lead h2 {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+@media (max-width: 768px) {
+  /* the number is asked for as early as possible: a lower 3D, the form as its own card */
+  .app.site[data-flow='ready_to_confirm'] .viewer {
+    height: clamp(11rem, 27dvh, 16rem);
+  }
+  .review-lead {
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    color: var(--ink);
+  }
+}
+@media (min-width: 769px) {
+  .review-lead {
+    padding-top: var(--space-4);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 14%, transparent);
+  }
+}
+
+/* ADR-049: "Ikkilanyapsizmi?" on the size step */
+.size-help {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border-radius: 1.25rem;
+  background: var(--tile);
+  color: var(--ink);
+}
+.size-help > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.size-help-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  font-weight: var(--fw-bold);
+}
+.size-help h3 {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+}
+.size-help p {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+}
+
+/* ADR-049: the help sheet - a card on a computer, a bottom sheet on a phone */
+.help-backdrop {
+  z-index: 70;
+  background: rgb(0 0 0 / 0.45);
+}
+.help-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(28rem, 92vw);
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+}
+.help-sheet:focus {
+  outline: 0;
+}
+.help-sheet .muted {
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.help-head h2 {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+.help-product {
+  padding: var(--space-3) var(--space-4);
+  border-radius: 1rem;
+  background: var(--tile);
+  font-weight: var(--fw-bold);
+}
+.help-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.help-sent-badge {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--success);
+  color: var(--on-success);
+}
+@media (max-width: 768px) {
+  .help-backdrop {
+    place-items: end stretch;
+  }
+  .help-sheet {
+    width: auto;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+}
+.size-help > div {
+  min-width: 0;
+}
+.review-more summary::after {
+  content: '▾';
+  margin-left: var(--space-2);
+}
+.review-more[open] summary::after {
+  content: '▴';
+}
+@media (max-width: 768px) {
+  .size-help-icon {
+    display: none;
+  }
+  .size-help .btn {
+    max-width: 100%;
+    padding: 0 var(--space-4);
+    font-size: var(--fs-md, 1rem);
+  }
+  /* the phone field on the first screen of the review */
+  .review-title {
+    margin-top: 0;
+    font-size: var(--fs-xl);
+  }
+  .review-price {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+  }
+  .review-price strong {
+    font-size: var(--fs-xl);
+  }
+  .review-specs div {
+    padding: var(--space-2) 0;
+  }
+  .review-more {
+    margin-block: calc(-1 * var(--space-2));
+  }
+  .review-lead {
+    padding-block: var(--space-3);
+  }
+  .review-lead h2 {
+    font-size: 1rem;
+  }
+}

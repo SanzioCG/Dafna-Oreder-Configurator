@@ -78776,6 +78776,32 @@ var ru = {
   "submitted.qrHint": "\u041D\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043A\u0430\u043C\u0435\u0440\u0443 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430 \u2014 \u043E\u0442\u043A\u0440\u043E\u0435\u0442\u0441\u044F PDF.",
   "submitted.finish": "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C",
   "submitted.countdown": "\u0427\u0435\u0440\u0435\u0437 {s} \u0441 \u0432\u0435\u0440\u043D\u0451\u043C\u0441\u044F \u043D\u0430 \u0433\u043B\u0430\u0432\u043D\u044B\u0439 \u044D\u043A\u0440\u0430\u043D",
+  // ADR-049: the short form, the help sheet
+  "step.ready.wardrobe": "\u0412\u0430\u0448 \u0448\u043A\u0430\u0444 \u0433\u043E\u0442\u043E\u0432",
+  "step.ready.pedestal": "\u0412\u0430\u0448\u0430 \u0442\u0443\u043C\u0431\u0430 \u0433\u043E\u0442\u043E\u0432\u0430",
+  "step.ready.desk": "\u0412\u0430\u0448 \u0441\u0442\u043E\u043B \u0433\u043E\u0442\u043E\u0432",
+  "review.title.wardrobe": "\u041E\u0431\u0441\u0443\u0434\u0438\u043C \u0432\u0430\u0448 \u0448\u043A\u0430\u0444?",
+  "review.title.pedestal": "\u041E\u0431\u0441\u0443\u0434\u0438\u043C \u0432\u0430\u0448\u0443 \u0442\u0443\u043C\u0431\u0443?",
+  "review.title.desk": "\u041E\u0431\u0441\u0443\u0434\u0438\u043C \u0432\u0430\u0448 \u0441\u0442\u043E\u043B?",
+  "review.subtitle": "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0443\u0442\u043E\u0447\u043D\u0438\u0442 \u0434\u0435\u0442\u0430\u043B\u0438 \u0438 \u043F\u043E\u043C\u043E\u0436\u0435\u0442 \u043E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437.",
+  "review.more": "\u041F\u043E\u0434\u0440\u043E\u0431\u043D\u0435\u0435",
+  "review.leaveNumber": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440, \u043C\u044B \u0441\u0432\u044F\u0436\u0435\u043C\u0441\u044F",
+  "review.submit": "\u041E\u0431\u0441\u0443\u0434\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437 \u0441 \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440\u043E\u043C",
+  "lead.consent": "\u0421\u043E\u0433\u043B\u0430\u0441\u0435\u043D \u043D\u0430 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0443 \u043D\u043E\u043C\u0435\u0440\u0430 \u0434\u043B\u044F \u0441\u0432\u044F\u0437\u0438 \u043F\u043E \u044D\u0442\u043E\u0439 \u0437\u0430\u044F\u0432\u043A\u0435",
+  "lead.noPayment": "\u0421\u0435\u0439\u0447\u0430\u0441 \u043E\u043F\u043B\u0430\u0447\u0438\u0432\u0430\u0442\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0443\u0436\u043D\u043E.",
+  "help.box.title": "\u041D\u0435 \u0443\u0432\u0435\u0440\u0435\u043D\u044B? \u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0432\u044B\u0431\u0440\u0430\u0442\u044C",
+  "help.box.text": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440: \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u043E\u043C\u043E\u0436\u0435\u0442 \u0441 \u0440\u0430\u0437\u043C\u0435\u0440\u0430\u043C\u0438. \u0412\u044B\u0431\u0440\u0430\u043D\u043D\u0430\u044F \u043C\u0435\u0431\u0435\u043B\u044C \u0443\u0436\u0435 \u0431\u0443\u0434\u0435\u0442 \u0443 \u043D\u0435\u0433\u043E \u043F\u0435\u0440\u0435\u0434 \u0433\u043B\u0430\u0437\u0430\u043C\u0438.",
+  "help.box.button": "\u041F\u043E\u043C\u043E\u0433\u0438\u0442\u0435 \u0441 \u0440\u0430\u0437\u043C\u0435\u0440\u0430\u043C\u0438",
+  "help.size_help.title": "\u041F\u043E\u043C\u043E\u0436\u0435\u043C \u0441 \u0440\u0430\u0437\u043C\u0435\u0440\u0430\u043C\u0438",
+  "help.size_help.text": "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442 \u0438 \u0432\u043C\u0435\u0441\u0442\u0435 \u0441 \u0432\u0430\u043C\u0438 \u043F\u043E\u0434\u0431\u0435\u0440\u0451\u0442 \u0440\u0430\u0437\u043C\u0435\u0440 \u043F\u043E\u0434 \u0432\u0430\u0448\u0443 \u043A\u043E\u043C\u043D\u0430\u0442\u0443.",
+  "help.callback.title": "\u041C\u044B \u0432\u0430\u043C \u043F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u043C",
+  "help.callback.text": "\u041E\u0441\u0442\u0430\u0432\u044C\u0442\u0435 \u043D\u043E\u043C\u0435\u0440, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043E\u0442\u0432\u0435\u0442\u0438\u0442 \u043D\u0430 \u0432\u0430\u0448\u0438 \u0432\u043E\u043F\u0440\u043E\u0441\u044B.",
+  "help.submit": "\u041F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043C\u043D\u0435",
+  "help.sent.title": "\u041D\u043E\u043C\u0435\u0440 \u043F\u0440\u0438\u043D\u044F\u0442",
+  "help.sent.text": "\u041C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u0441\u043A\u043E\u0440\u043E \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442. \u0410 \u043F\u043E\u043A\u0430 \u043C\u043E\u0436\u0435\u0442\u0435 \u043F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C \u0432\u044B\u0431\u043E\u0440.",
+  "help.sent.continue": "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C",
+  "site.callback": "\u041E\u0431\u0440\u0430\u0442\u043D\u044B\u0439 \u0437\u0432\u043E\u043D\u043E\u043A",
+  "site.callbackAsk": "\u041F\u0435\u0440\u0435\u0437\u0432\u043E\u043D\u0438\u0442\u0435 \u043C\u043D\u0435",
   "site.contact": "\u0421\u0432\u044F\u0437\u0430\u0442\u044C\u0441\u044F",
   "site.contactTitle": "\u0421\u0432\u044F\u0436\u0438\u0442\u0435\u0441\u044C \u0441 \u043D\u0430\u043C\u0438",
   "site.contactText": "\u0415\u0441\u043B\u0438 \u0435\u0441\u0442\u044C \u0432\u043E\u043F\u0440\u043E\u0441\u044B, \u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440 \u043F\u043E\u043C\u043E\u0436\u0435\u0442. \u0412\u0430\u0448\u0430 \u043A\u043E\u043D\u0444\u0438\u0433\u0443\u0440\u0430\u0446\u0438\u044F \u0441\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u0441\u044F.",
@@ -79353,6 +79379,32 @@ var uz = {
   "submitted.qr": "Yig'ish ko'rsatmasi",
   "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
   "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  // ADR-049: the short form, the help sheet
+  "step.ready.wardrobe": "Shkafingiz tayyor",
+  "step.ready.pedestal": "Tumbangiz tayyor",
+  "step.ready.desk": "Stolingiz tayyor",
+  "review.title.wardrobe": "Shkafingizni muhokama qilamizmi?",
+  "review.title.pedestal": "Tumbangizni muhokama qilamizmi?",
+  "review.title.desk": "Stolingizni muhokama qilamizmi?",
+  "review.subtitle": "Menejer tafsilotlarni aniqlab, buyurtmani rasmiylashtirishga yordam beradi.",
+  "review.more": "Batafsil",
+  "review.leaveNumber": "Raqamingizni qoldiring, o'zimiz qo'ng'iroq qilamiz",
+  "review.submit": "Menejer bilan gaplashish",
+  "lead.consent": "Shu ariza bo'yicha bog'lanish uchun raqamimdan foydalanishga roziman",
+  "lead.noPayment": "Hozir hech narsa to'lash kerak emas.",
+  "help.box.title": "Ikkilanyapsizmi? Tanlashga yordam beramiz",
+  "help.box.text": "Raqamingizni qoldiring: menejer o'lchamni tanlashga yordam beradi. Tanlagan mebelingiz uning oldida turadi.",
+  "help.box.button": "O'lchamda yordam bering",
+  "help.size_help.title": "O'lcham tanlashda yordam beramiz",
+  "help.size_help.text": "Menejer qo'ng'iroq qilib, xonangizga mos o'lchamni birga tanlaydi.",
+  "help.callback.title": "Sizga qo'ng'iroq qilamiz",
+  "help.callback.text": "Raqamingizni qoldiring, menejer savollaringizga javob beradi.",
+  "help.submit": "Menga qo'ng'iroq qiling",
+  "help.sent.title": "Raqamingiz qabul qilindi",
+  "help.sent.text": "Menejerimiz tez orada qo'ng'iroq qiladi. Xohlasangiz, tanlashda davom eting.",
+  "help.sent.continue": "Davom etish",
+  "site.callback": "Qayta qo'ng'iroq",
+  "site.callbackAsk": "Menga qo'ng'iroq qiling",
   "site.contact": "Bog'lanish",
   "site.contactTitle": "Biz bilan bog'laning",
   "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
@@ -81957,7 +82009,9 @@ var COLUMNS = [
   { key: "priceList", header: "Narxlar" },
   // ADR-026 update: the office's change of the product, and the application as sent (appended)
   { key: "edited", header: "O'zgartirildi" },
-  { key: "original", header: "Asl ariza" }
+  { key: "original", header: "Asl ariza" },
+  // ADR-049: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
+  { key: "request", header: "So'rov" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -82014,7 +82068,7 @@ function parseTashkentTimestamp(s) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "8";
+var SHEET_FORMAT_VERSION = "9";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -82057,7 +82111,8 @@ var COLUMN_WIDTHS = {
   manager: 130,
   assignee: 120,
   price: 120,
-  edited: 200
+  edited: 200,
+  request: 190
 };
 var HIDDEN_KEYS = [
   "paramsJson",

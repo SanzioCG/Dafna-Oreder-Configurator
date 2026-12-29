@@ -2477,3 +2477,12 @@
   flex: none;
   text-decoration: none;
 }
+
+/* ADR-049: what the visitor asked for (help with the size, a call back) */
+.mgr-customer .mgr-request {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff1c2;
+  color: #6b4600;
+  font-weight: 600;
+}

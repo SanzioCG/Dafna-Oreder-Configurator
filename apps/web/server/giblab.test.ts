@@ -39,6 +39,7 @@ const lead = (templateId: string, over: Record<string, unknown> = {}): LeadRecor
     priceList: '',
     edited: '',
     original: '',
+    request: '',
   };
 };
 
