@@ -31,7 +31,7 @@ import { handleSubmit } from './submit';
 import { modelHangers } from '../src/viewer/mechanisms';
 import { telegramText } from './telegram';
 
-/** ADR-056: what the staff add on "Tashqi tovarlar" */
+/** ADR-058: what the staff add on "Tashqi tovarlar" */
 afterEach(() => applyCatalogExtension(EMPTY_EXTENSION));
 
 const PHOTO = 'https://abc.public.blob.vercel-storage.com/decors/x.jpg';
@@ -64,7 +64,7 @@ const merged = (incoming: unknown, saved: CatalogExtension = EMPTY_EXTENSION) =>
 };
 const modest = () => FAMILY_MODELS.find((m) => m.templateId === 'modest-office')!;
 
-describe('ADR-056 fittings', () => {
+describe('ADR-058 fittings', () => {
   it('a foot typed by hand stands in the collection after one save, with its price and photo', () => {
     const r = merged({
       hardware: [foot],
@@ -127,7 +127,7 @@ describe('ADR-056 fittings', () => {
   });
 });
 
-describe('ADR-056 a board and finished goods', () => {
+describe('ADR-058 a board and finished goods', () => {
   it('a board becomes a colour of the collection in the same save', () => {
     const own = collectionDecors(modest(), allMaterials);
     const r = merged({

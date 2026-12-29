@@ -133,7 +133,7 @@ function readItems(b: Record<string, unknown>, bad: string[]): OrderItem[] {
 }
 
 /**
- * ADR-056: the finished goods of the request, by their catalogue ids. One hidden a minute ago is still
+ * ADR-058: the finished goods of the request, by their catalogue ids. One hidden a minute ago is still
  * taken (the customer chose it, the manager talks it over); an unknown one is refused.
  */
 function readGoodsOf(raw: unknown, bad: string[]): { id: string; name: string; qty: number }[] {

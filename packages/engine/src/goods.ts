@@ -1,7 +1,7 @@
 import type { PriceList } from './bom.js';
 
 /**
- * ADR-056: a finished thing Dafna buys (imported, or from a local shop: a chair, a lamp) and sells
+ * ADR-058: a finished thing Dafna buys (imported, or from a local shop: a chair, a lamp) and sells
  * next to a collection's furniture. Added on the manager page; it is no part of any construction:
  * never cut, never in a bill of materials. Like every catalogue entry it is hidden, not deleted.
  */

@@ -5293,7 +5293,7 @@ html[data-sinov] .app {
   font-weight: var(--fw-bold);
 }
 
-/* ---------- ADR-056: finished goods next to the furniture (review, cart) ---------- */
+/* ---------- ADR-058: finished goods next to the furniture (review, cart) ---------- */
 .goods {
   display: flex;
   flex-direction: column;

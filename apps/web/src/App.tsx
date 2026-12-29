@@ -256,7 +256,7 @@ function Configurator({
       : price && !price.stale && priceVisible(mode, price)
         ? (price.total ?? ('ask' as const))
         : null;
-  // ADR-056: the finished goods chosen so far; they stay while the customer takes another product
+  // ADR-058: the finished goods chosen so far; they stay while the customer takes another product
   const [goodsQty, setGoodsQty] = useState<Record<string, number>>({});
   const goodsLines = chosenGoods(goodsQty);
   const goodsTotal = goodsSum(goodsLines);

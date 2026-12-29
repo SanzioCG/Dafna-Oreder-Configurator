@@ -29,7 +29,7 @@ export const BASIS: { value: PriceService['basis']; label: string; unit: string 
   { value: 'manual_m', label: "1 metr — qo'lda (avtomatik hisoblanmaydi)", unit: "so'm / m" },
 ];
 
-/** ADR-056: the types a new fitting is chosen from, with the word the workshop uses beside it */
+/** ADR-058: the types a new fitting is chosen from, with the word the workshop uses beside it */
 export const FITTING_LABEL: Record<FittingKind, string> = {
   hinge: 'Petlya (eshik uchun)',
   slide: "Yo'naltiruvchi (tortma uchun, juft)",
@@ -155,7 +155,7 @@ interface ErpFields {
   /** D-34: the eman.uz picture copied into our store (a board's decor photo) */
   erpPicture?: string;
   /**
-   * ADR-056: this entry's name until "Saqlash" gives it an id, so that a collection can take it in
+   * ADR-058: this entry's name until "Saqlash" gives it an id, so that a collection can take it in
    * the same save (outsideDecor). Without `erpArticle`, `erpPrice` is a price typed by hand
    */
   newKey?: string;
@@ -177,7 +177,7 @@ export interface CatalogDraft {
   textures?: Record<string, MaterialTexture>;
   /** founder 2026-12-01: a collection's decors, hardware and sizes ("Kolleksiyalar") */
   collections?: Record<string, CollectionSettings>;
-  /** ADR-056: finished things sold next to the furniture ("Tashqi tovarlar") */
+  /** ADR-058: finished things sold next to the furniture ("Tashqi tovarlar") */
   goods?: GoodsDraft[];
   /** ADR-057: collections being prepared ("Kolleksiyalar") */
   projects?: ProjectDraft[];
@@ -300,7 +300,7 @@ export function fieldText(field: string | undefined): string {
  * collection names it by its 1C key and the server puts the new id in (server/catalog.ts)
  */
 export const erpDecor = (key: string) => `erp:${key}`;
-/** ADR-056: the same for an entry typed by hand on "Tashqi tovarlar" */
+/** ADR-058: the same for an entry typed by hand on "Tashqi tovarlar" */
 export const newRef = (key: string) => `new:${key}`;
 /** how a collection names an entry of the draft: its id, or until "Saqlash" its 1C / own key */
 export const draftRef = (x: { id?: string; erpKey?: string; newKey?: string }) =>

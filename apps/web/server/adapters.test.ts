@@ -582,7 +582,7 @@ describe('Google Sheets store', () => {
     // founder 2026-12-03: + Narx, so'm (AC), Narxlar (AD)
     // ADR-026 update: + O'zgartirildi (AE), Asl ariza (AF)
     // ADR-050: + So'rov (AG)
-    // ADR-056: + Qo'shimcha tovarlar (AH)
+    // ADR-058: + Qo'shimcha tovarlar (AH)
     expect(LAST_COLUMN).toBe('AH');
   });
 

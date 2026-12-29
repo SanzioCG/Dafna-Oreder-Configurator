@@ -639,7 +639,7 @@ function DecorsView({
 }
 
 function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draft: CatalogDraft }) {
-  // ADR-056: an added fitting not saved yet stands under its own key
+  // ADR-058: an added fitting not saved yet stands under its own key
   const fresh = draft.hardware.flatMap((h) => {
     const id = h.id === undefined ? draftRef(h) : undefined;
     return id ? [{ id, kind: h.kind, name: `${h.brand} ${h.model}`, price: h.erpPrice }] : [];

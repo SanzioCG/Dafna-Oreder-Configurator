@@ -16,7 +16,7 @@ export interface GoodsChoice {
 }
 
 /**
- * ADR-056: the finished goods (chairs, lamps) that go with the collection, on the review: a photo,
+ * ADR-058: the finished goods (chairs, lamps) that go with the collection, on the review: a photo,
  * the name, the price and how many. They join the same application; the 3D does not show them.
  */
 export function GoodsPicker({ family, offers, onQuantity }: GoodsChoice) {

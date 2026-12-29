@@ -33,7 +33,7 @@ export function BazisMechanismStep({
   const hangers = modelHangers(config.view.result, config.template);
   // ADR-042: the electric desk's lifting frame
   const lift = liftFrameOf(config.view.result) && liftRangeOf(config.template);
-  // ADR-056: what the staff added for the collection, with its photo
+  // ADR-058: what the staff added for the collection, with its photo
   const added = addedFittings(config.view.result, config.template);
   const others = added.filter((a) => a.kind !== 'lift_frame');
   const moving = lift || mechs.length > 0;

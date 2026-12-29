@@ -781,7 +781,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   for (const l of links) {
     if (l.article) parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
     if (l.price === undefined) continue;
-    // ADR-056: a finished good's cost stands with the hardware's, under its own id
+    // ADR-058: a finished good's cost stands with the hardware's, under its own id
     if (l.kind !== 'material') parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
       parsed.list.boardSheets = {

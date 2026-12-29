@@ -47,7 +47,7 @@ export const COLUMNS: { key: keyof LeadRecord; header: string }[] = [
   { key: 'original', header: 'Asl ariza' },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
   { key: 'request', header: "So'rov" },
-  // ADR-056: finished goods ordered with the furniture, one per line ('' = none; appended)
+  // ADR-058: finished goods ordered with the furniture, one per line ('' = none; appended)
   { key: 'goods', header: "Qo'shimcha tovarlar" },
 ];
 

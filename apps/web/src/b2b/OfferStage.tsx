@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import type { CostAnswer } from './b2bApi';
 import { Asked } from './Asked';
 import { day } from './day';
+import { DEMO_MARK, isDemo } from './demo';
 import { Foot } from './Foot';
 import { amount } from './labels';
 import { MAX_B2B_MARKUP } from './limits';
@@ -428,6 +429,7 @@ function Sheet({
         <span>Jami</span>
         <strong>{offer.total === null ? '—' : `${money(offer.total)} so'm`}</strong>
       </p>
+      {isDemo() && <p className="b2b-sheet-mark">{DEMO_MARK}</p>}
     </article>
   );
 }

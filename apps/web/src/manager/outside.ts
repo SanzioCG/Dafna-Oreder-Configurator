@@ -13,7 +13,7 @@ import { translate } from '../i18n/I18n';
 import { HW_KIND, newRef, type CatalogDraft } from './model';
 import { offeredModels } from './sameBoard';
 
-/** ADR-056 "Tashqi tovarlar": how a thing bought outside 1C gets into the collections' lists. */
+/** ADR-058 "Tashqi tovarlar": how a thing bought outside 1C gets into the collections' lists. */
 
 /** the thickness of a board added here: the collections' decors are drawn in it */
 export const OUTSIDE_BOARD_MM = 16;

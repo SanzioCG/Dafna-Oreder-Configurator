@@ -18,7 +18,7 @@ export interface SubmitItem {
 export const MAX_ORDER_ITEMS = 5;
 export const MAX_QUANTITY = 10;
 
-/** ADR-056: a finished good (a chair…) ordered with the furniture, by its catalogue id */
+/** ADR-058: a finished good (a chair…) ordered with the furniture, by its catalogue id */
 export interface SubmitGoods {
   id: string;
   /** 1..MAX_GOODS_QUANTITY */
@@ -102,7 +102,7 @@ export interface SubmitRequest {
   /** D-8: 'wardrobe' (default, older kiosks send nothing) | 'pedestal' | 'desk' */
   product?: string;
   params?: Params;
-  /** ADR-056: goes with the furniture above, never alone */
+  /** ADR-058: goes with the furniture above, never alone */
   goods?: SubmitGoods[];
   contact: ContactInput;
   lang: Lang;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { keptAs } from './demo';
 import type { B2bLine } from './request';
 import { studioItem } from './studioLink';
 
@@ -37,7 +38,7 @@ export const shows = (l: B2bLine) => JSON.stringify(studioItem(l));
 let opened: Promise<IDBDatabase> | null = null;
 const open = () =>
   (opened ??= new Promise((done, failed) => {
-    const ask = indexedDB.open(DB, 1);
+    const ask = indexedDB.open(keptAs(DB), 1);
     ask.onupgradeneeded = () => ask.result.createObjectStore(TABLE, { keyPath: 'id' });
     ask.onsuccess = () => done(ask.result);
     ask.onerror = () => failed(ask.error);

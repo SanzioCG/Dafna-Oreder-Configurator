@@ -94,7 +94,7 @@ export function stepsFor(template: Template, result: GenerateResult): StepDef[] 
     const steps =
       result.panels.some((p) => p.role === 'door' || p.role === 'drawer_front') ||
       isLiftDesk(result.panels) ||
-      // ADR-056: a plain desk has it only for a foot the staff added
+      // ADR-058: a plain desk has it only for a foot the staff added
       addedFittings(result, template).length > 0
         ? BAZIS_STEPS_WITH_HARDWARE
         : BAZIS_STEPS;

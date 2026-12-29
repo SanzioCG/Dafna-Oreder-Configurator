@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { studioTicket } from './b2bApi';
+import { keptAs } from './demo';
 import { readPicture } from './pictureFile';
 import { shows, type Pictures } from './pictures';
 import type { B2bLine } from './request';
@@ -60,7 +61,7 @@ export class Studio {
 
   constructor(private readonly deps: StudioDeps) {
     try {
-      const kept = JSON.parse(localStorage.getItem(STORE) ?? '[]') as Job[];
+      const kept = JSON.parse(localStorage.getItem(keptAs(STORE)) ?? '[]') as Job[];
       if (Array.isArray(kept))
         this.jobs = kept.filter((j) => typeof j?.id === 'string' && typeof j.of === 'string');
     } catch {
@@ -99,7 +100,7 @@ export class Studio {
   private set(jobs: readonly Job[]) {
     this.jobs = jobs;
     try {
-      localStorage.setItem(STORE, JSON.stringify(jobs));
+      localStorage.setItem(keptAs(STORE), JSON.stringify(jobs));
     } catch {
       // private mode: they live as long as the page
     }

@@ -84,7 +84,7 @@ export function telegramText(lead: LeadRecord, modelUrl?: string): string {
     ...(request ? ['<b>Shu paytgacha tanlagani:</b>'] : []),
     ...productLines(lead, request?.notChosen),
     ...(price ? [price] : []),
-    // ADR-056: finished goods, each with its sum (not in the price above)
+    // ADR-058: finished goods, each with its sum (not in the price above)
     ...readGoods(lead.goods).map(
       (g) =>
         `🪑 ${escapeHtml(g.name)} × ${g.quantity}: <b>${g.sum === null ? "narxi yo'q" : `${som(g.sum)} so'm`}</b>`,

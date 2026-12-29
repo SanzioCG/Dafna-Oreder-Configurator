@@ -133,7 +133,7 @@ export interface OrderRow {
   managerNote: string;
   /** ADR-050: help with the size / a call back asked for ('' = an ordinary application) */
   request: string;
-  /** ADR-056: finished goods ordered with it (src/lead/goods.ts; '' = none) */
+  /** ADR-058: finished goods ordered with it (src/lead/goods.ts; '' = none) */
   goods: string;
   manager: string;
   /** D-54: the login of who has the application ('' = nobody yet) */

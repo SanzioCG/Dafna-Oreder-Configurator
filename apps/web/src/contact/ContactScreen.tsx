@@ -47,7 +47,7 @@ export interface ContactScreenProps {
    */
   cart?: CartItem[];
   includeCurrent?: boolean;
-  /** ADR-056: the finished goods chosen with it */
+  /** ADR-058: the finished goods chosen with it */
   goods?: SubmitGoods[];
   onBack: () => void;
   onSubmitted: (

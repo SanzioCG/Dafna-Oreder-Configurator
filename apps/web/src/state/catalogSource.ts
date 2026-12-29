@@ -27,7 +27,7 @@ export async function loadCatalog(
       hardware: ext.hardware,
       textures,
       collections,
-      // ADR-056: the finished goods and what the customer pays for each
+      // ADR-058: the finished goods and what the customer pays for each
       ...(Array.isArray(ext.goods) ? { goods: ext.goods, goodsPrices: ext.goodsPrices ?? {} } : {}),
     };
   } catch {

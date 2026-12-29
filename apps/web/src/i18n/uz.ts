@@ -491,7 +491,7 @@ export const uz = {
   'product.pedestal': 'Ofis tumbasi',
   'product.desk': 'Stol',
   // D-25: cart (several products in one order)
-  // ADR-056: finished goods next to the furniture
+  // ADR-058: finished goods next to the furniture
   'goods.title': '{name} kolleksiyasiga mos tovarlar',
   'goods.chosen': "Qo'shimcha tovarlar",
   'goods.add': "Qo'shish",

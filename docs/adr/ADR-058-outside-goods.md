@@ -1,4 +1,4 @@
-# ADR-056: Goods bought outside 1C, added to the collections by the staff
+# ADR-058: Goods bought outside 1C, added to the collections by the staff
 
 - Status: proposed
 - Date: 2026-12-30

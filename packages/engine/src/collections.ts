@@ -24,7 +24,7 @@ export interface ReplaceItem {
 }
 
 /**
- * ADR-056: may a collection use another item instead of this drawn one? A hinge, slide, handle,
+ * ADR-058: may a collection use another item instead of this drawn one? A hinge, slide, handle,
  * foot, castor, clothes rail, hanger or desk frame; not a push latch: its model is drawn without handles.
  */
 export const isReplaceable = (i: ReplaceItem): boolean =>

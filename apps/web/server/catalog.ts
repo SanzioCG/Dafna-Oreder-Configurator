@@ -96,7 +96,7 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 export interface ErpLink {
   id: string;
   kind: 'material' | 'hardware' | 'goods';
-  /** ADR-056: absent = not in 1C, the price was typed on the page */
+  /** ADR-058: absent = not in 1C, the price was typed on the page */
   article?: string;
   /** ADR-045: the exact 1C item (1C repeats articles) */
   key?: string;
@@ -134,7 +134,7 @@ function erpLinkOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
 }
 
 /**
- * ADR-056: what a new entry brings for the price list: its 1C item, or - for one bought outside
+ * ADR-058: what a new entry brings for the price list: its 1C item, or - for one bought outside
  * 1C - the price typed next to it. null = nothing
  */
 function priceOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
@@ -146,7 +146,7 @@ function priceOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
   return typed?.price ? { price: typed.price, sheet: typed.sheet } : null;
 }
 
-/** ADR-056: the page's own name for an entry that has no id yet */
+/** ADR-058: the page's own name for an entry that has no id yet */
 const newKeyOf = (x: unknown) => {
   const k = (x as { newKey?: unknown } | null)?.newKey;
   return typeof k === 'string' && /^[a-z0-9]{1,20}$/.test(k) ? `new:${k}` : null;
@@ -360,7 +360,7 @@ export function mergeCatalog(
 }
 
 /**
- * ADR-056: the finished goods. Everything about one may change at any time (an application keeps
+ * ADR-058: the finished goods. Everything about one may change at any time (an application keeps
  * its name and sum as text); one missing from the request is kept, a new one gets its id.
  */
 function mergeGoods(
@@ -469,7 +469,7 @@ function mergeProjects(
 
 /**
  * ADR-045: the decors a collection names by a 1C key (`erp:<key>`) under the ids just given;
- * ADR-056: and what was typed by hand (`new:<key>`), its hinges and slides too
+ * ADR-058: and what was typed by hand (`new:<key>`), its hinges and slides too
  */
 function withNewIds(raw: unknown, ids: Map<string, string>): unknown {
   if (ids.size === 0 || typeof raw !== 'object' || raw === null) return raw;
@@ -664,7 +664,7 @@ export function catalogToRows(ext: CatalogExtension): (string | number)[][] {
         to,
       ]),
     ]),
-    // ADR-056: the finished goods; their collections in the code column
+    // ADR-058: the finished goods; their collections in the code column
     ...(ext.goods ?? []).map((g) => [
       'tovar',
       g.id,
@@ -855,7 +855,7 @@ const json = (status: number, body: unknown, maxAge = 0) =>
   });
 
 /**
- * GET /api/catalog: the extension for the kiosk (no costs in it). ADR-056: with finished goods, also
+ * GET /api/catalog: the extension for the kiosk (no costs in it). ADR-058: with finished goods, also
  * what the customer pays for each (final numbers, ADR-016); without the price list they go
  * unpriced ("the manager will tell"), never missing.
  */

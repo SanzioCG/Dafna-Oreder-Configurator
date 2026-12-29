@@ -49,7 +49,7 @@ export function specRows(
               `${h.added?.name ?? t(`hw.hanger.${h.kind}`, { length: h.lengthMm })} — ${t('hw.bazis.count.hinge', { count: h.count })}`,
           ),
         )
-        // ADR-056: and what the staff added for the collection (the frame has its own row)
+        // ADR-058: and what the staff added for the collection (the frame has its own row)
         .concat(
           added
             .filter((a) => a.kind !== 'lift_frame')

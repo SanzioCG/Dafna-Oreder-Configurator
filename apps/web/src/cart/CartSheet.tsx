@@ -39,7 +39,7 @@ export function CartSheet({
 }: {
   mode: Mode;
   cart: CartItem[];
-  /** ADR-056: the finished goods chosen with the furniture */
+  /** ADR-058: the finished goods chosen with the furniture */
   goods: Pick<GoodsChoice, 'lines' | 'onQuantity'>;
   /** D-60: the order's price for exactly this cart (null: not known yet) */
   order: OrderQuote | null;
@@ -79,7 +79,7 @@ export function CartSheet({
     // a 1C name already says its thickness ("… 16мм")
     return /\d\s*(мм|mm)(?![a-zа-я])/i.test(name) ? name : `${name} ${m.thicknessMm}`;
   };
-  /** ADR-056: the goods' sum joins the order's ('null' = one of them has no price) */
+  /** ADR-058: the goods' sum joins the order's ('null' = one of them has no price) */
   const sum = goodsSum(goods.lines);
   const total = !orderShown || order.total === null || sum === null ? null : order.total + sum;
   const pieces = cart.reduce((n, c) => n + c.quantity, 0);

@@ -6,7 +6,7 @@ const cm = (mm: number) => Math.round(mm / 10);
 
 /**
  * ADR-042 (founder 2026-12-23): "Mexanizmlar" of the electric desk - its frame, its height range.
- * ADR-056: a frame the staff added for the collection is shown with its own name and photo.
+ * ADR-058: a frame the staff added for the collection is shown with its own name and photo.
  * No height is entered (founder, the same day): the desk is set at the customer's.
  */
 export function LiftCard({ range, added }: { range: LiftRange; added?: AddedFitting }) {

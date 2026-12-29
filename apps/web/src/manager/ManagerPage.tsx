@@ -139,7 +139,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
-      // ADR-056: what Dafna buys outside 1C: imported, or from local shops
+      // ADR-058: what Dafna buys outside 1C: imported, or from local shops
       { id: 'outside', label: 'Tashqi tovarlar', icon: PackagePlus, roles: OFFICE },
       // ADR-054: every price a cost is made of, the trial ones first
       { id: 'real', label: 'Real narxlar', icon: BadgeCheck, roles: OFFICE },

@@ -86,7 +86,7 @@ export interface LeadRecord {
    */
   request: string;
   /**
-   * ADR-056: the finished goods ordered with the furniture, one per line (src/lead/goods.ts), on the
+   * ADR-058: the finished goods ordered with the furniture, one per line (src/lead/goods.ts), on the
    * order's first application; `price` does not hold them. '' = none
    */
   goods: string;

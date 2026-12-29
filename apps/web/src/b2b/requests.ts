@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { keptAs } from './demo';
 import { MAX_B2B_LINES, MAX_B2B_MARKUP, MAX_B2B_REQUESTS } from './limits';
 import type { B2bLine } from './request';
 import { offersOf, type Offer } from './offer';
@@ -81,21 +82,23 @@ const stageOf = (r: CustomerRequest | undefined): Stage =>
 
 function load(): Saved {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<Saved> | null;
+    const saved = JSON.parse(
+      localStorage.getItem(keptAs(STORE)) ?? 'null',
+    ) as Partial<Saved> | null;
     if (Array.isArray(saved?.requests)) {
       const requests = saved.requests.map(checked).filter((r) => r !== null);
       // before OPEN_STORE it was kept with them
-      const open = localStorage.getItem(OPEN_STORE) ?? saved.open;
+      const open = localStorage.getItem(keptAs(OPEN_STORE)) ?? saved.open;
       return { requests, open: requests.find((r) => r.id === open)?.id ?? null };
     }
-    const lines: unknown = JSON.parse(localStorage.getItem(OLD_STORE) ?? '[]');
+    const lines: unknown = JSON.parse(localStorage.getItem(keptAs(OLD_STORE)) ?? '[]');
     const only = Array.isArray(lines) && lines.length > 0 && checked({ id: newId(), lines });
     if (only) return { requests: [only], open: only.id };
   } catch {
     // cannot be read: start empty, but what was there is not written over for good
     try {
-      const was = localStorage.getItem(STORE);
-      if (was) localStorage.setItem(`${STORE}-unread`, was);
+      const was = localStorage.getItem(keptAs(STORE));
+      if (was) localStorage.setItem(`${keptAs(STORE)}-unread`, was);
     } catch {
       // no storage at all
     }
@@ -116,7 +119,7 @@ export function useRequests() {
   const { requests, open } = state;
   useEffect(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ requests }));
+      localStorage.setItem(keptAs(STORE), JSON.stringify({ requests }));
       setUnkept(false);
     } catch {
       // private mode or no room: the requests live as long as the page, and that is said
@@ -125,7 +128,7 @@ export function useRequests() {
   }, [requests]);
   useEffect(() => {
     try {
-      localStorage.setItem(OPEN_STORE, open ?? '');
+      localStorage.setItem(keptAs(OPEN_STORE), open ?? '');
     } catch {
       // as above
     }
@@ -133,7 +136,7 @@ export function useRequests() {
   useEffect(() => {
     // another tab changed them: what it wrote must not be written over from here
     const other = (e: StorageEvent) => {
-      if (e.key !== STORE) return;
+      if (e.key !== keptAs(STORE)) return;
       const now = load();
       setUndo(null);
       setState((s) => ({

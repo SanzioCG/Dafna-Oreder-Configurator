@@ -54,7 +54,7 @@ export interface CustomMaterial {
 }
 
 /**
- * ADR-056: what a fitting is, chosen from this list when it is added: it says where the fitting
+ * ADR-058: what a fitting is, chosen from this list when it is added: it says where the fitting
  * belongs in the configurator (which drawn item a collection may use it instead of)
  */
 export const FITTING_KINDS = [
@@ -114,7 +114,7 @@ export interface CatalogExtension {
   textures?: Record<string, MaterialTexture>;
   /** founder 2026-12-01: collection name ("MODEST") -> its assortment (collections.ts) */
   collections?: Record<string, CollectionSettings>;
-  /** ADR-056: finished things sold next to the furniture */
+  /** ADR-058: finished things sold next to the furniture */
   goods?: CustomGoods[];
   /** ADR-057: collections being prepared (the office only: GET /api/catalog leaves them out) */
   projects?: CollectionProject[];
@@ -318,7 +318,7 @@ export function extensionMaterial(id: string): Material | undefined {
   return materialById.get(id);
 }
 
-/** ADR-056: a fitting added on the manager page, by its item id (its photo and text) */
+/** ADR-058: a fitting added on the manager page, by its item id (its photo and text) */
 export const extensionHardware = (id: string): CustomHardware | undefined =>
   current.hardware.find((h) => h.id === id);
 

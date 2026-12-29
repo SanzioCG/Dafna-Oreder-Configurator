@@ -38,7 +38,7 @@ export interface OrderRow {
   managerNote: string;
   /** ADR-050: "O'lcham tanlashda yordam so'radi"… ('' = an ordinary application) */
   request?: string;
-  /** ADR-056: finished goods ordered with it (lead/goods.ts) */
+  /** ADR-058: finished goods ordered with it (lead/goods.ts) */
   goods?: string;
   /** who last changed the status / note */
   manager: string;

@@ -47,7 +47,7 @@ export function ReviewPanel({
   price: number | 'ask' | null;
   /** other products already in the cart */
   cartCount: number;
-  /** ADR-056: the finished goods offered with this collection, and what is chosen */
+  /** ADR-058: the finished goods offered with this collection, and what is chosen */
   goods: GoodsChoice;
   /** D-60: the whole order with this product (its pieces nested together; null: not known) */
   orderTotal: number | 'ask' | null;

@@ -1,7 +1,7 @@
 import { catalogExtension, type CustomGoods } from '@dafna/engine';
 
 /**
- * ADR-056: the finished goods (a chair, a lamp) the office offers with a collection. They come with
+ * ADR-058: the finished goods (a chair, a lamp) the office offers with a collection. They come with
  * the catalogue; what the customer pays for each comes from the server as a final number.
  */
 export type GoodsPrices = Record<string, number | null>;

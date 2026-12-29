@@ -2,7 +2,7 @@
 
 - Status: proposed
 - Date: 2026-12-30
-- Changes: builds on ADR-025 (Bazis collections), ADR-056 (goods bought outside 1C)
+- Changes: builds on ADR-025 (Bazis collections), ADR-058 (goods bought outside 1C)
 
 ## Context
 

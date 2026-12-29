@@ -32,7 +32,7 @@ const saved = () => {
   return r;
 };
 
-describe('ADR-056 "Tashqi tovarlar"', () => {
+describe('ADR-058 "Tashqi tovarlar"', () => {
   it('a fitting: its type is asked first, then where it stands; the server takes it', () => {
     render(<Page />);
     click('out-add');

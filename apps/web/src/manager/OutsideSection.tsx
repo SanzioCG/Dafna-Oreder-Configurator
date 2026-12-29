@@ -64,7 +64,7 @@ const freshKey = () =>
   Math.random().toString(36).slice(2, 10).padEnd(8, '0') + Date.now().toString(36).slice(-4);
 
 /**
- * ADR-056 (user 2026-12-29): what Dafna buys outside 1C - imported, or from a local shop - added in
+ * ADR-058 (user 2026-12-29): what Dafna buys outside 1C - imported, or from a local shop - added in
  * one place and one save: a fitting (its type says where it lands), a board as a collection's new
  * colour, a finished thing sold next to the furniture. Its photo is what the customer sees.
  */

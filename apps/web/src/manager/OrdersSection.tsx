@@ -678,7 +678,7 @@ function OrderDrawer({
     ...(showMoney
       ? ([['Narx', orderPrice(order) ?? '— (narx saqlanmagan)']] as [string, string][])
       : []),
-    // ADR-056: chairs and the like: each with its own sum, not in the price above
+    // ADR-058: chairs and the like: each with its own sum, not in the price above
     ...(order.goods ? ([["Qo'shimcha tovarlar", order.goods]] as [string, string][]) : []),
     ["O'lcham, mm", order.sizeMm],
     ['Korpus', order.corpus],

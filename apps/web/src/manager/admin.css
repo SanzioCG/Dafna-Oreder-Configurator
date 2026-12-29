@@ -2810,7 +2810,7 @@
   }
 }
 
-/* ---------- outside goods (OutsideSection.tsx, ADR-056) ---------- */
+/* ---------- outside goods (OutsideSection.tsx, ADR-058) ---------- */
 
 .mgr-out-kinds {
   display: grid;

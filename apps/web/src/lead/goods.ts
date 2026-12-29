@@ -1,5 +1,5 @@
 /**
- * ADR-056: the finished goods of an order in the sheet's cell "Qo'shimcha tovarlar", one per line, as
+ * ADR-058: the finished goods of an order in the sheet's cell "Qo'shimcha tovarlar", one per line, as
  * the office reads them: "Ofis stuli CH-12 × 4 = 3 000 000 so'm". Written on the server, read back
  * by the message, the manager page and a Telegram retry.
  */

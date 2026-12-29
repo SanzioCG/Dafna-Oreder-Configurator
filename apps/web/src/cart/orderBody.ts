@@ -10,7 +10,7 @@ export interface OrderSource {
   /** D-25: empty = the product on screen alone */
   cart?: CartItem[];
   includeCurrent?: boolean;
-  /** ADR-056: the finished goods chosen with it */
+  /** ADR-058: the finished goods chosen with it */
   goods?: SubmitGoods[];
   /** PNG data URL of the 3D view (~1280 px wide), or null when unavailable */
   captureRender?: () => string | null;

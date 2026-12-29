@@ -77485,7 +77485,7 @@ var uz = {
   "product.pedestal": "Ofis tumbasi",
   "product.desk": "Stol",
   // D-25: cart (several products in one order)
-  // ADR-056: finished goods next to the furniture
+  // ADR-058: finished goods next to the furniture
   "goods.title": "{name} kolleksiyasiga mos tovarlar",
   "goods.chosen": "Qo'shimcha tovarlar",
   "goods.add": "Qo'shish",
@@ -78693,7 +78693,7 @@ var COLUMNS = [
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
   { key: "request", header: "So'rov" },
-  // ADR-056: finished goods ordered with the furniture, one per line ('' = none; appended)
+  // ADR-058: finished goods ordered with the furniture, one per line ('' = none; appended)
   { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
@@ -79655,7 +79655,7 @@ function catalogToRows(ext) {
         to
       ])
     ]),
-    // ADR-056: the finished goods; their collections in the code column
+    // ADR-058: the finished goods; their collections in the code column
     ...(ext.goods ?? []).map((g) => [
       "tovar",
       g.id,

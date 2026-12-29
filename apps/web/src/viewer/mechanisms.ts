@@ -92,7 +92,7 @@ export interface ModelHanger {
   kind: 'pullout' | 'rail';
   /** the hardware catalogue item ("hanger_pullout_400", "rail_oval_25") */
   ref: string;
-  /** ADR-056: the one the staff added for the collection: its name, photo and text */
+  /** ADR-058: the one the staff added for the collection: its name, photo and text */
   added?: { name: string; info?: string; photoUrl?: string };
   /** pull-out hangers / rails (one per hanging compartment) */
   count: number;
@@ -139,7 +139,7 @@ export function modelHangers(
 }
 
 /**
- * ADR-056: the handles, feet, castors and desk frame the staff added for the collection, shown
+ * ADR-058: the handles, feet, castors and desk frame the staff added for the collection, shown
  * with their photo. The drawn ones are not listed: there is nothing to tell apart (no photo).
  */
 export interface AddedFitting {
