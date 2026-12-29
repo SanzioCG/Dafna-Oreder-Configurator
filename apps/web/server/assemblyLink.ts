@@ -36,7 +36,12 @@ export const MODEL_PAGE = '/3d';
 
 /** ADR-051: the whole address of that page; the token is the assembly link's own */
 export function modelUrl(id: string, secret: string, origin: string): string {
-  return `${origin.replace(/\/+$/, '')}${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+  return `${origin.replace(/\/+$/, '')}${modelPath(id, secret)}`;
+}
+
+/** ADR-051: the same page on the site it is opened from (the office's own list) */
+export function modelPath(id: string, secret: string): string {
+  return `${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
 }
 
 function validToken(id: string, token: string, secret: string): boolean {
