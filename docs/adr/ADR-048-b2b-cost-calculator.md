@@ -82,3 +82,25 @@ answer was "ok, go on, feedback later".
   Colour and deletion can be taken back for 8 seconds.
 - A line whose model or board has changed since is still dropped, but the page now says how many were.
 - Not done: rooms (groups that can be copied), pictures of a whole request, the offer, requests on the server.
+
+## Update 2026-12-29: from the customer to the agreement
+
+Founder: the office already has a CRM; our part goes up to the agreement with the customer, the staff then place the
+order in that CRM themselves. Keep it simple.
+
+- **Four stages** in any order: Mijoz, Mebel, Rasmlar, Taklif. Each has one main button and says what is missing;
+  nothing missing blocks the way except a price that is not whole. No link to the CRM and no order form of our own.
+- **Customer**: name, contact person, phone, need in their words. In this browser only, never sent to the server.
+- **Goods that go with furniture**: a line of goods may belong to a furniture line, so many with each piece (`to`).
+  Its quantity follows the furniture's; it is copied and deleted with it.
+- **Fittings** have a section of their own beside the construction; one 1C choice can be put into all other furniture
+  with the same part. The 3D and the pictures still show the old part.
+- **Pictures**: the studio (ADR-047) is a separate page with its own password, so the staff bring the finished file
+  back by hand. Kept in IndexedDB; a picture is marked old once its furniture has changed.
+- **The customer's price** is computed on the server (`markup` in, `sell` out): cost plus a percent the staff type,
+  rounded up to 1 000 so'm. The shop's goods stay at the shop's price. The office has not said what its usual markup
+  is, so there is no default. A line with an unpriced item has no customer's price and the offer cannot be made.
+- **The offer** is printed to PDF by the browser. Every paper given out is kept as it was, with the answer (waiting,
+  change asked, agreed). The cost and the markup are never on it. A picture replaced later does change on an old one.
+- Not done: requests on the server (another computer does not see them), rooms, pictures coming from the studio
+  by themselves.

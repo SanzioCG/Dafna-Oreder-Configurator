@@ -1,5 +1,5 @@
 import { allMaterials, getMaterial } from '@dafna/engine';
-import { ArrowLeft, Palette, Plus, Trash2, X } from 'lucide-react';
+import { Link2, Palette, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { money } from '../manager/model';
@@ -12,7 +12,7 @@ import { Quantity } from './Quantity';
 import type { B2bLine, LineCost } from './request';
 import { countOf } from './Requests';
 import type { RequestsState } from './requests';
-import { lineTitle, useLineView } from './requestState';
+import { countIn, lineTitle, mostOf, useLineView, withCount } from './requestState';
 import { RequestSum } from './RequestStrip';
 import { Thumb } from './Thumb';
 
@@ -27,7 +27,7 @@ export function RequestList({
 }: {
   state: RequestsState;
   cost: CostAnswer;
-  onAdd: () => void;
+  onAdd: (to: B2bLine | null) => void;
 }) {
   const { t } = useI18n();
   const { lines } = state;
@@ -53,38 +53,17 @@ export function RequestList({
     setMarked(new Set());
   };
   return (
-    <main className="b2b-page">
-      <div className="b2b-page-head">
-        <button
-          type="button"
-          className="b2b-icon-btn"
-          aria-label="Hamma so'rovlar"
-          title="Hamma so'rovlar"
-          onClick={() => state.open(null)}
-          data-testid="b2b-home"
-        >
-          <ArrowLeft className="mgr-icon" aria-hidden />
-        </button>
-        <input
-          type="text"
-          className="b2b-customer"
-          value={request.name}
-          placeholder="Mijoz nomini yozing"
-          aria-label="Mijoz yoki tashkilot nomi"
-          autoComplete="off"
-          maxLength={80}
-          onChange={(e) => state.note({ name: e.target.value })}
-          data-testid="b2b-name"
-        />
-        {lines.length > 0 && <RequestSum lines={lines} cost={cost} />}
+    <>
+      <div className="b2b-list-head">
         <Button
-          variant="primary"
+          variant={lines.length === 0 ? 'primary' : 'secondary'}
           icon={<Plus className="mgr-icon" aria-hidden />}
-          onClick={onAdd}
+          onClick={() => onAdd(null)}
           data-testid="b2b-add"
         >
           Narsa qo&apos;shish
         </Button>
+        {lines.length > 0 && <RequestSum lines={lines} cost={cost} />}
       </div>
       {request.lost > 0 && (
         <div className="b2b-trust" role="note" data-testid="b2b-lost">
@@ -137,6 +116,7 @@ export function RequestList({
                 onMark={() => mark(l.id)}
                 onOpen={() => state.select(l.id)}
                 onChange={state.update}
+                onAttach={state.full ? null : () => onAdd(l)}
               />
             ))}
           </ul>
@@ -175,7 +155,7 @@ export function RequestList({
         </div>
       )}
       {painting && <Colours lines={chosen} onPick={paint} onClose={() => setPainting(false)} />}
-    </main>
+    </>
   );
 }
 
@@ -187,6 +167,7 @@ function Row({
   onMark,
   onOpen,
   onChange,
+  onAttach,
 }: {
   line: B2bLine;
   marked: boolean;
@@ -195,11 +176,14 @@ function Row({
   onMark: () => void;
   onOpen: () => void;
   onChange: (l: B2bLine) => void;
+  /** goods that go with this furniture; null = the request is full */
+  onAttach: (() => void) | null;
 }) {
   const { t } = useI18n();
   const view = useLineView(line);
   const title = lineTitle(line);
   const colours = coloursOf(line);
+  const attached = line.kind === 'goods' && line.to !== undefined;
   const under =
     line.kind === 'goods'
       ? line.site
@@ -221,7 +205,7 @@ function Row({
             ? 'sayt narxi'
             : null;
   return (
-    <li data-marked={marked || undefined}>
+    <li data-marked={marked || undefined} data-under={attached || undefined}>
       <label className="b2b-mark">
         <input
           type="checkbox"
@@ -246,12 +230,26 @@ function Row({
             {c.swapped ?? (c.name ? t(c.name) : c.id)}
           </span>
         ))}
+        {line.kind !== 'goods' && onAttach && (
+          <button
+            type="button"
+            className="mgr-link b2b-attach"
+            aria-label={`${title}: mahsulot biriktirish`}
+            onClick={onAttach}
+            data-testid="b2b-attach"
+          >
+            <Link2 className="mgr-icon" aria-hidden />
+            Mahsulot biriktirish
+          </button>
+        )}
+        {attached && <small>har biriga, jami {line.quantity} dona</small>}
       </span>
       <Quantity
-        value={line.quantity}
+        value={countIn(line)}
         min={1}
+        max={mostOf(line)}
         label={title}
-        onChange={(quantity) => onChange({ ...line, quantity })}
+        onChange={(n) => onChange(withCount(line, n))}
       />
       <span className="b2b-row-cost" data-stale={stale || undefined}>
         <strong>{cost ? money(cost.cost.total * line.quantity) : '—'}</strong>

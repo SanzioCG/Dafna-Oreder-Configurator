@@ -132,6 +132,29 @@ describe('ADR-048 /api/b2b', () => {
     expect(r.demo).toBeGreaterThan(0);
   });
 
+  it("the customer's price: the cost with the markup, whole thousands; the shop's goods as in the shop", async () => {
+    const goods = {
+      id: 'g1',
+      kind: 'goods',
+      quantity: 400,
+      name: 'Kreslo',
+      price: 700_000,
+      pick: null,
+      site: { article: '1', url: 'kreslo', image: '', price: 1_040_000 },
+      to: { line: 'a1', each: 2 },
+    } as const;
+    const { call } = setup();
+    const ask = (markup?: unknown) => call('POST', 'admin', { lines: [site, goods], markup });
+    const plain = (await (await ask()).json()) as RequestCost;
+    expect(plain.sell).toBeNull();
+    expect(plain.lines.map((l) => l.sell)).toEqual([null, 1_040_000]);
+    const r = (await (await ask(25)).json()) as RequestCost;
+    const one = Math.ceil((r.lines[0]!.cost.total * 1.25) / 1000) * 1000;
+    expect(r.lines[0]!.sell).toBe(one);
+    expect(r.sell).toBe(one + 400 * 1_040_000);
+    for (const bad of [-1, 501, '25', {}]) expect((await ask(bad)).status).toBe(400);
+  });
+
   it('the settings sent with the question count at once', async () => {
     const [plain, set] = [await cost([site]), await cost([site], { settings })];
     const feet = plain.lines[0]!.cost.lines.find((l) => l.item === 'hw_foot')!.cost;

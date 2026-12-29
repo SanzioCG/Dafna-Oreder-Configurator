@@ -15,6 +15,7 @@ import { priceName } from '../manager/PriceAlerts';
 import { modelName, startParams } from '../state/models';
 import { toView, type ViewGeometry } from '../state/useConfigurator';
 import { ownName } from './labels';
+import { MAX_B2B_EACH, MAX_B2B_QUANTITY } from './limits';
 import type { B2bLine, Changes, ErpFound, ErpPickRef, GoodsLine, SiteGoods } from './request';
 
 let last = 0;
@@ -58,6 +59,34 @@ export const newSiteGoods = ({ article, url, image, price, name }: SiteGoods): G
   price,
   site: { article, url, image, price },
 });
+/** the goods as they go with one line of furniture */
+export const goingWith = (g: GoodsLine, to: B2bLine | null): GoodsLine =>
+  to ? { ...g, to: { line: to.id, each: 1 } } : g;
+/** the number the staff change: of a thing that goes with furniture, how many with one piece */
+export const countIn = (l: B2bLine) => (l.kind === 'goods' && l.to ? l.to.each : l.quantity);
+export const withCount = (l: B2bLine, n: number): B2bLine =>
+  l.kind === 'goods' && l.to
+    ? { ...l, to: { ...l.to, each: Math.min(MAX_B2B_EACH, n) } }
+    : { ...l, quantity: Math.min(MAX_B2B_QUANTITY, n) };
+export const mostOf = (l: B2bLine) =>
+  l.kind === 'goods' && l.to ? MAX_B2B_EACH : MAX_B2B_QUANTITY;
+
+/** every furniture line with its own goods right after it, their quantities worked out anew */
+export function settled(lines: B2bLine[]): B2bLine[] {
+  const own = (l: B2bLine) =>
+    l.kind === 'goods' && l.to && lines.find((x) => x.id === l.to!.line && x.kind !== 'goods');
+  return lines.flatMap((l): B2bLine[] => {
+    if (own(l)) return [];
+    if (l.kind === 'goods') {
+      // its furniture is gone: it stays as a thing of its own
+      const { to, ...alone } = l;
+      return [to ? alone : l];
+    }
+    const mine = lines.filter((g): g is GoodsLine => g.kind === 'goods' && g.to?.line === l.id);
+    return [l, ...mine.map((g) => ({ ...g, quantity: g.to!.each * l.quantity }))];
+  });
+}
+
 export const pickOf = (f: ErpFound): ErpPickRef => ({
   key: f.key,
   name: f.name,
@@ -68,7 +97,12 @@ export const pickOf = (f: ErpFound): ErpPickRef => ({
 /** a saved line, unless what it is made of is gone since */
 export function usable(l: B2bLine): boolean {
   if (typeof l?.id !== 'string' || !(l.quantity >= 1)) return false;
-  if (l.kind === 'goods') return typeof l.name === 'string' && typeof l.price === 'number';
+  if (l.kind === 'goods')
+    return (
+      typeof l.name === 'string' &&
+      typeof l.price === 'number' &&
+      (l.to === undefined || (typeof l.to?.line === 'string' && l.to.each >= 1))
+    );
   if (!l.swap || !l.counts || !Array.isArray(l.added)) return false;
   if (l.kind === 'own') return checkB2bPiece(l.piece, () => true) !== null;
   return (
@@ -82,6 +116,7 @@ export function usable(l: B2bLine): boolean {
 export function sameThing(a: B2bLine, b: B2bLine): boolean {
   if (a.kind === 'goods' || b.kind === 'goods') {
     if (a.kind !== b.kind || a.kind !== 'goods' || b.kind !== 'goods') return false;
+    if (a.to?.line !== b.to?.line) return false;
     if (a.site || b.site) return a.site?.url === b.site?.url;
     return a.pick !== null && a.pick.key === b.pick?.key;
   }
@@ -122,3 +157,13 @@ export const lineTitle = (l: B2bLine): string =>
 /** the name of our own material or hardware */
 export const ourName = (id: string): string =>
   B2B_HARDWARE.some((h) => h.id === id) ? ownName(id) : priceName(id);
+
+/** its own part again in the place of a 1C item (one item may stand for several of ours) */
+export function withoutSwap(l: B2bLine, own: string): B2bLine {
+  if (l.kind === 'goods') return l;
+  const key = l.swap[own]?.key;
+  return {
+    ...l,
+    swap: Object.fromEntries(Object.entries(l.swap).filter(([, p]) => p.key !== key)),
+  };
+}

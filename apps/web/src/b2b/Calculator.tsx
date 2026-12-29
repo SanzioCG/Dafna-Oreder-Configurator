@@ -14,12 +14,14 @@ import { CostPanel, NumberField, type Wanted } from './CostPanel';
 import { Dialog } from './Dialog';
 import { AddDialog } from './Dialogs';
 import { ErpSearch } from './ErpSearch';
+import { Fittings } from './Fittings';
 import { FurnitureForm } from './FurnitureForm';
 import { OwnForm } from './OwnForm';
-import { RequestList } from './RequestList';
-import { NewRequest, Requests } from './Requests';
+import { RequestPage } from './RequestPage';
+import { Requests } from './Requests';
 import { RequestStrip } from './RequestStrip';
 import { preferBoards } from './colours';
+import { usePictures } from './pictures';
 import { useRequests } from './requests';
 import { saveCostSettings, useCost, type CostState } from './b2bApi';
 import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
@@ -47,13 +49,21 @@ export function Calculator({
   const request = useRequests();
   const { lines, line } = request;
   const view = useLineView(line);
-  const [adding, setAdding] = useState(false);
-  const [starting, setStarting] = useState(false);
+  /** the window to add things is open; `to` = the furniture they are to go with */
+  const [adding, setAdding] = useState<{ to: B2bLine | null } | null>(null);
+  const pictures = usePictures(
+    () =>
+      new Set(
+        request.requests.flatMap((r) =>
+          [...r.lines, ...r.offers.flatMap((o) => o.rows)].map((x) => x.id),
+        ),
+      ),
+  );
   // the office may have changed the collections' boards since the last visit
   useEffect(() => preferBoards(usedBoards()), []);
   // on a phone the whole page scrolls: another view starts at its top
   const shell = useRef<HTMLDivElement>(null);
-  const where = line ? 'line' : request.current?.id;
+  const where = line ? 'line' : `${request.current?.id} ${request.stage}`;
   useEffect(() => {
     if (shell.current) shell.current.scrollTop = 0;
   }, [where]);
@@ -78,6 +88,7 @@ export function Calculator({
     lines,
     useMemo(() => countable(settings), [settings]),
     fetchImpl,
+    request.current?.markup,
   );
   const whole = cost.stale ? null : (cost.report?.total ?? null);
   const { note: keep } = request;
@@ -130,7 +141,7 @@ export function Calculator({
         <header className="b2b-head">
           <img src={logoUrl} alt="Dafna" draggable={false} />
           <span className="b2b-title">B2B</span>
-          <h1>Tannarx kalkulatori</h1>
+          <h1>So&apos;rov va takliflar</h1>
           <a className="b2b-head-link" href="/manager" target="_blank" rel="noreferrer">
             <ExternalLink className="mgr-icon" aria-hidden />
             Narxlarni tahrirlash
@@ -152,17 +163,18 @@ export function Calculator({
             selected={line.id}
             cost={cost}
             onSelect={request.select}
-            onAdd={() => setAdding(true)}
+            onAdd={() => setAdding({ to: null })}
           />
         )}
         {request.current === null ? (
-          <Requests state={request} onNew={() => setStarting(true)} />
+          <Requests state={request} onNew={request.create} />
         ) : line === null ? (
-          <RequestList
+          <RequestPage
             key={request.current.id}
             state={request}
             cost={cost}
-            onAdd={() => setAdding(true)}
+            pictures={pictures}
+            onAdd={(to) => setAdding({ to })}
           />
         ) : (
           <div className="b2b-body">
@@ -178,6 +190,7 @@ export function Calculator({
               ) : (
                 <GoodsForm key={line.id} line={line} onChange={request.update} />
               )}
+              <Fittings line={line} cost={cost} state={request} onWant={setWanted} />
             </section>
             <div className="b2b-stage">
               {view ? (
@@ -265,18 +278,9 @@ export function Calculator({
             cost={cost}
             settings={saved.settings}
             siteGoods={siteGoods}
-            onClose={() => setAdding(false)}
+            to={adding.to}
+            onClose={() => setAdding(null)}
             fetchImpl={fetchImpl}
-          />
-        )}
-        {starting && (
-          <NewRequest
-            onCreate={(name) => {
-              request.create(name);
-              setStarting(false);
-              setAdding(true);
-            }}
-            onClose={() => setStarting(false)}
           />
         )}
         {request.undo && !adding && <Undo key={request.undo.text} {...request.undo} />}

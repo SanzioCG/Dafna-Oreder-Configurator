@@ -12,10 +12,10 @@ import { useEffect, useRef, useState } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
 import type { CostAnswer } from './b2bApi';
-import { MAX_B2B_ADDED, MAX_B2B_QUANTITY } from './limits';
+import { MAX_B2B_ADDED } from './limits';
 import { NOTES, SOURCE, amount, lineName, unitName } from './labels';
 import type { B2bLine, Changes, ErpPickRef, ErpWhat, LineCost } from './request';
-import { lineTitle, ourName } from './requestState';
+import { countIn, lineTitle, mostOf, ourName, withCount } from './requestState';
 
 const GROUPS: { id: CostGroup; label: string }[] = [
   { id: 'goods', label: 'Mahsulot' },
@@ -102,12 +102,12 @@ export function CostPanel({
           <strong data-testid="b2b-total">{r ? `${money(r.cost.total)} so'm` : '—'}</strong>
         </div>
         <label>
-          <span>Soni</span>
+          <span>{line.kind === 'goods' && line.to ? 'Har biriga' : 'Soni'}</span>
           <NumberField
-            value={line.quantity}
+            value={countIn(line)}
             min={1}
-            max={MAX_B2B_QUANTITY}
-            onChange={(quantity) => onChange({ ...line, quantity: Math.round(quantity) })}
+            max={mostOf(line)}
+            onChange={(n) => onChange(withCount(line, Math.round(n)))}
             testId="b2b-quantity"
           />
         </label>

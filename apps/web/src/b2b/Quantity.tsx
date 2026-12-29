@@ -6,6 +6,7 @@ import { MAX_B2B_QUANTITY } from './limits';
 export function Quantity({
   value,
   min,
+  max = MAX_B2B_QUANTITY,
   label,
   onChange,
   testId,
@@ -13,6 +14,7 @@ export function Quantity({
   value: number;
   /** 0 = it can be taken out */
   min: 0 | 1;
+  max?: number;
   label: string;
   onChange: (n: number) => void;
   testId?: string;
@@ -30,7 +32,7 @@ export function Quantity({
       <NumberField
         value={value}
         min={1}
-        max={MAX_B2B_QUANTITY}
+        max={max}
         onChange={(n) => onChange(Math.round(n))}
         label={`${label}: soni`}
         testId={testId}
@@ -38,7 +40,7 @@ export function Quantity({
       <button
         type="button"
         aria-label={`${label}: bitta ko'p`}
-        disabled={value >= MAX_B2B_QUANTITY}
+        disabled={value >= max}
         onClick={() => onChange(value + 1)}
       >
         <Plus className="mgr-icon" aria-hidden />

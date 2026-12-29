@@ -12,11 +12,14 @@ import { finds } from './find';
 import { MAX_B2B_LINES } from './limits';
 import { PieceDrawing } from './PieceDrawing';
 import { Quantity } from './Quantity';
-import type { B2bLine } from './request';
+import type { B2bLine, ErpFound } from './request';
 import { countOf } from './Requests';
 import type { RequestsState } from './requests';
 import {
+  countIn,
+  goingWith,
   lineTitle,
+  mostOf,
   newGoods,
   newOwn,
   newSite,
@@ -44,10 +47,19 @@ export function PutIn({
   state: RequestsState;
   testId: string;
 }) {
-  const n = state.lines.find((l) => sameThing(l, thing))?.quantity ?? 0;
+  const has = state.lines.find((l) => sameThing(l, thing));
+  const n = has ? countIn(has) : 0;
   const title = lineTitle(thing);
   if (n > 0)
-    return <Quantity value={n} min={0} label={title} onChange={(q) => state.put(thing, q)} />;
+    return (
+      <Quantity
+        value={n}
+        min={0}
+        max={mostOf(thing)}
+        label={title}
+        onChange={(q) => state.put(thing, q)}
+      />
+    );
   return (
     <button
       type="button"
@@ -72,6 +84,7 @@ export function AddDialog({
   cost,
   settings,
   siteGoods,
+  to,
   onClose,
   fetchImpl,
 }: {
@@ -80,21 +93,30 @@ export function AddDialog({
   cost: CostAnswer;
   settings: CostSettings;
   siteGoods: SiteGoodsState;
+  /** the furniture the goods are to go with; null = things of their own */
+  to: B2bLine | null;
   onClose: () => void;
   fetchImpl?: typeof fetch;
 }) {
-  const [tab, setTab] = useState(ALL);
+  const [tab, setTab] = useState(to ? GOODS : ALL);
   const [q, setQ] = useState('');
   const things = useMemo(
-    () => [
-      ...offeredModels().map((m) => newSite(m.templateId)),
-      ...B2B_MODELS.map((m) => newOwn(m.id)),
-    ],
-    [],
+    () =>
+      to
+        ? []
+        : [
+            ...offeredModels().map((m) => newSite(m.templateId)),
+            ...B2B_MODELS.map((m) => newOwn(m.id)),
+          ],
+    [to],
   );
   // what one of each costs, made alone
   const each = useCost(things, settings, fetchImpl);
   const { lines } = state;
+  const inIt = (f: ErpFound) => {
+    const has = lines.find((l) => sameThing(l, goingWith(newGoods(f), to)));
+    return has ? countIn(has) : 0;
+  };
   const shown = (kind: 'site' | 'own') =>
     things.filter((l) => {
       if (l.kind !== kind) return false;
@@ -108,7 +130,7 @@ export function AddDialog({
   const found = groups.some(([, ls]) => ls.length > 0);
   return (
     <Dialog
-      title="So'rovga qo'shish"
+      title={to ? `${lineTitle(to)}: har biriga nima biriktiriladi` : "So'rovga qo'shish"}
       wide
       onClose={onClose}
       footer={
@@ -135,7 +157,7 @@ export function AddDialog({
       }
     >
       <div className="b2b-tabs" role="group" aria-label="Turi">
-        {TABS.map((f) => (
+        {(to ? [GOODS, ERP] : TABS).map((f) => (
           <button key={f} type="button" aria-pressed={f === tab} onClick={() => setTab(f)}>
             {f}
           </button>
@@ -188,7 +210,13 @@ export function AddDialog({
               state={siteGoods}
               q={q}
               onAll={tab === ALL ? () => setTab(GOODS) : undefined}
-              put={(g) => <PutIn thing={newSiteGoods(g)} state={state} testId="b2b-site-item" />}
+              put={(g) => (
+                <PutIn
+                  thing={goingWith(newSiteGoods(g), to)}
+                  state={state}
+                  testId="b2b-site-item"
+                />
+              )}
             />
           </section>
         )}
@@ -200,11 +228,9 @@ export function AddDialog({
         {tab === ERP && (
           <ErpSearch
             what="goods"
-            count={(f) => state.lines.find((l) => sameThing(l, newGoods(f)))?.quantity ?? 0}
+            count={inIt}
             onPick={(f) => {
-              const thing = newGoods(f);
-              const n = state.lines.find((l) => sameThing(l, thing))?.quantity ?? 0;
-              state.put(thing, n + 1);
+              state.put(goingWith(newGoods(f), to), inIt(f) + 1);
             }}
             fetchImpl={fetchImpl}
           />
@@ -214,7 +240,7 @@ export function AddDialog({
             icon={<PencilLine className="mgr-icon" aria-hidden />}
             disabled={state.full}
             onClick={() => {
-              const l = newGoods(null);
+              const l = goingWith(newGoods(null), to);
               state.add(l);
               state.select(l.id);
               onClose();

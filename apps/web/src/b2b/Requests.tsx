@@ -1,16 +1,17 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
-import { Dialog } from './Dialog';
+import { day } from './day';
 import { MAX_B2B_REQUESTS } from './limits';
-import { NO_NAME, type RequestsState } from './requests';
+import { STATES } from './offer';
+import { NO_NAME, type CustomerRequest, type RequestsState } from './requests';
 import { Thumb } from './Thumb';
 
-const day = (iso: string) => {
-  const d = new Date(iso);
-  const two = (n: number) => String(n).padStart(2, '0');
-  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
+/** where the talk with the customer stands */
+const standing = (r: CustomerRequest) => {
+  const last = r.offers.at(-1);
+  if (last) return STATES[last.state];
+  return r.lines.length > 0 ? 'Taklif tayyorlanmoqda' : "Mebel qo'shilmagan";
 };
 export const countOf = (lines: { quantity: number }[]) =>
   `${lines.length} xil, ${lines.reduce((s, l) => s + l.quantity, 0)} dona`;
@@ -24,7 +25,7 @@ export function Requests({ state, onNew }: { state: RequestsState; onNew: () => 
         <h2>Hali so&apos;rov yo&apos;q</h2>
         <p>
           Har mijozga bitta so&apos;rov oching. Mebel, kreslo va boshqa hamma narsasi shunga
-          yig&apos;iladi, tannarxi darrov chiqadi.
+          yig&apos;iladi: tannarxi, rasmlari va mijozga taklif.
         </p>
         <Button variant="primary" onClick={onNew} data-testid="b2b-new">
           Yangi so&apos;rov
@@ -52,15 +53,16 @@ export function Requests({ state, onNew }: { state: RequestsState; onNew: () => 
               <span>
                 <strong>{r.name || NO_NAME}</strong>
                 <small>
-                  {day(r.at)}, {r.lines.length > 0 ? countOf(r.lines) : "hali bo'sh"}
+                  {[day(r.at), r.lines.length > 0 && countOf(r.lines)].filter(Boolean).join(', ')}
                 </small>
+                <em className="b2b-tag">{standing(r)}</em>
               </span>
               <span className="b2b-thumbs">
                 {r.lines.slice(0, 6).map((l) => (
                   <Thumb key={l.id} line={l} />
                 ))}
               </span>
-              <b>{r.total !== null && r.lines.length > 0 ? `${money(r.total)} so'm` : ''}</b>
+              <Sum of={r} />
             </button>
             <button
               type="button"
@@ -81,38 +83,14 @@ export function Requests({ state, onNew }: { state: RequestsState; onNew: () => 
   );
 }
 
-export function NewRequest({
-  onCreate,
-  onClose,
-}: {
-  onCreate: (name: string) => void;
-  onClose: () => void;
-}) {
-  const [name, setName] = useState('');
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    onCreate(name);
-  };
+/** what the customer was offered; before that, what it costs to make */
+function Sum({ of: r }: { of: CustomerRequest }) {
+  const last = r.offers.at(-1);
+  const sum = last?.total ?? (r.lines.length > 0 ? r.total : null);
+  if (sum === null) return <b />;
   return (
-    <Dialog title="Yangi so'rov" onClose={onClose}>
-      <form className="b2b-new" onSubmit={submit}>
-        <label className="mgr-field">
-          <span>Mijoz yoki tashkilot nomi</span>
-          <input
-            type="text"
-            value={name}
-            autoFocus
-            autoComplete="off"
-            maxLength={80}
-            onChange={(e) => setName(e.target.value)}
-            data-testid="b2b-customer"
-          />
-        </label>
-        <p className="mgr-sub">Nomini keyin ham yozish yoki o&apos;zgartirish mumkin.</p>
-        <Button variant="primary" type="submit" data-testid="b2b-create">
-          Ochish va narsa qo&apos;shish
-        </Button>
-      </form>
-    </Dialog>
+    <b>
+      {money(sum)} so&apos;m<small>{last ? 'taklif' : 'tannarx'}</small>
+    </b>
   );
 }

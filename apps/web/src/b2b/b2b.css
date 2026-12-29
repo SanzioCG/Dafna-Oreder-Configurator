@@ -1276,3 +1276,426 @@
     bottom: 58px;
   }
 }
+
+/* ---------- from the customer to the agreement: four stages ---------- */
+.b2b-stages {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  touch-action: auto;
+  border-bottom: 1px solid var(--adm-border);
+}
+.b2b-stages button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px 0 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--adm-text-2);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.b2b-stages i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--adm-surface-2);
+  font-size: 12px;
+  font-style: normal;
+}
+.b2b-stages [data-done] i {
+  background: var(--adm-success-soft);
+  color: var(--adm-success);
+}
+.b2b-stages [aria-current] {
+  border-color: var(--adm-accent);
+  color: var(--adm-text);
+}
+.b2b-foot {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px max(20px, calc((100vw - 1200px) / 2));
+  border-top: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+}
+.b2b-foot p {
+  flex: 1;
+  color: var(--adm-text-2);
+}
+/* above the foot */
+.b2b:has(.b2b-foot) .b2b-bulk,
+.b2b:has(.b2b-foot) .b2b-undo {
+  bottom: 76px;
+}
+.b2b-customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+.mgr-shell.b2b .b2b-customer-form input,
+.b2b-customer-form textarea {
+  width: 100%;
+  max-width: none !important;
+}
+.b2b-customer-form textarea {
+  padding: 8px 12px;
+  border: 1px solid var(--adm-border-strong);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  resize: vertical;
+}
+.b2b-customer-form textarea:focus {
+  border-color: var(--adm-accent);
+  outline: none;
+  box-shadow: var(--adm-ring);
+}
+.b2b-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.b2b-list-head .b2b-sum {
+  width: auto;
+  padding: 0;
+  border: 0;
+  text-align: right;
+}
+.b2b-attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: 12px;
+}
+.b2b-list li[data-under] .b2b-row-open {
+  padding-left: 32px;
+}
+.b2b-row-colours > small {
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.b2b-fittings ul {
+  padding: 0;
+  list-style: none;
+}
+.b2b-fittings li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 0;
+}
+.b2b-fittings li + li {
+  border-top: 1px solid var(--adm-border);
+}
+.b2b-fittings li > span {
+  flex: 1 1 100%;
+}
+.b2b-fittings small {
+  display: block;
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.b2b-fittings .mgr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+/* the finished pictures */
+.b2b-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.b2b-shots li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius-lg);
+  background: var(--adm-surface);
+}
+.b2b-shot {
+  display: grid;
+  place-items: center;
+  height: 180px;
+  border-radius: var(--adm-radius);
+  background: #eef0f2;
+}
+.b2b-shot > * {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  opacity: 0.5;
+}
+.b2b-shot[data-has] {
+  background: #fff;
+}
+.b2b-shot[data-has] > * {
+  width: 100%;
+  height: 180px;
+  opacity: 1;
+}
+.b2b-good {
+  color: var(--adm-success);
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b-shot-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.b2b-file {
+  position: relative;
+  cursor: pointer;
+}
+.mgr-shell.b2b .b2b-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.b2b-file:focus-within {
+  box-shadow: var(--adm-ring);
+}
+
+/* the offer: the staff's side, and the customer's paper (white in the dark theme too) */
+.b2b-offer {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.b2b-offer-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.b2b-offer-side dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.b2b-offer-side dt {
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.b2b-offer-side dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-variants {
+  display: grid;
+  gap: 8px;
+}
+.b2b-variants button {
+  padding: 8px 12px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-variants [aria-pressed='true'] {
+  border-color: var(--adm-accent);
+  background: var(--adm-accent-soft);
+}
+.b2b-variants small {
+  display: block;
+  color: var(--adm-text-2);
+  font-size: 12px;
+}
+.b2b-sheet {
+  padding: 32px;
+  border: 1px solid var(--adm-border);
+  background: #fff;
+  color: #1a1a1a;
+}
+.b2b-sheet header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.b2b-sheet header img {
+  height: 30px;
+}
+.b2b-sheet header p {
+  text-align: right;
+}
+.b2b-sheet h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+}
+.b2b-sheet table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.b2b-sheet th {
+  padding: 8px;
+  border-bottom: 1px solid #1a1a1a;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+}
+.b2b-sheet th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.b2b-sheet td {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  text-align: right;
+  white-space: nowrap;
+}
+.b2b-sheet td:first-child {
+  width: 120px;
+  padding-left: 0;
+}
+.b2b-sheet td:nth-child(2) {
+  text-align: left;
+  white-space: normal;
+}
+.b2b-sheet td img {
+  display: block;
+  width: 112px;
+  height: 84px;
+  object-fit: contain;
+}
+.b2b-sheet [data-under] td img {
+  width: 72px;
+  height: 56px;
+  margin-left: 40px;
+}
+.b2b-sheet small {
+  display: block;
+  color: #555;
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b-sheet-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 8px 0 0;
+  font-size: 18px;
+}
+@media (max-width: 1100px) {
+  .b2b-offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .b2b-foot {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .b2b-foot p:not(:empty) {
+    flex: 1 1 100%;
+    font-size: 12px;
+  }
+  .b2b-foot p:empty {
+    display: none;
+  }
+  .b2b-foot .btn {
+    flex: 1 1 auto;
+  }
+  .b2b-page[data-foot] {
+    padding-bottom: 150px;
+  }
+  .b2b:has(.b2b-foot) .b2b-bulk,
+  .b2b:has(.b2b-foot) .b2b-undo {
+    bottom: 100px;
+  }
+  .b2b-list-head {
+    flex-wrap: wrap;
+  }
+  .b2b-list-head .b2b-sum {
+    text-align: left;
+  }
+  .b2b-stages button {
+    gap: 6px;
+    padding: 0 8px 0 4px;
+  }
+  .b2b-sheet {
+    padding: 16px;
+    overflow-x: auto;
+    touch-action: auto;
+  }
+  .b2b-sheet td:first-child {
+    width: 64px;
+  }
+  .b2b-sheet td img,
+  .b2b-sheet [data-under] td img {
+    width: 56px;
+    height: 44px;
+    margin-left: 0;
+  }
+}
+@page {
+  margin: 14mm;
+}
+@media print {
+  html:has(.b2b-sheet),
+  body:has(.b2b-sheet),
+  body:has(.b2b-sheet) #root,
+  .mgr-shell.b2b:has(.b2b-sheet),
+  .b2b-page:has(.b2b-sheet) {
+    display: block;
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+  .b2b:has(.b2b-sheet) > :not(.b2b-page),
+  .b2b-page:has(.b2b-sheet) > :not(.b2b-offer),
+  .b2b-offer-side {
+    display: none !important;
+  }
+  .b2b-offer {
+    display: block;
+  }
+  .b2b-sheet {
+    padding: 0;
+    border: 0;
+  }
+  .b2b-sheet tr {
+    break-inside: avoid;
+  }
+  .b2b-sheet-total {
+    break-inside: avoid;
+  }
+}
