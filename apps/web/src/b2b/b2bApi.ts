@@ -78,12 +78,10 @@ export function useCost(
   lines: B2bLine[],
   settings: CostSettings,
   fetchImpl: typeof fetch = fetch,
-  /** %, for the customer's prices */
-  markup: number | null = null,
 ): CostAnswer {
   const body = useMemo(
-    () => (lines.length > 0 ? JSON.stringify({ lines, settings, markup }) : null),
-    [lines, settings, markup],
+    () => (lines.length > 0 ? JSON.stringify({ lines, settings }) : null),
+    [lines, settings],
   );
   const [answer, setAnswer] = useState<{
     body: string;

@@ -155,7 +155,11 @@ const NAV: { group: string; items: NavItem[] }[] = [
   },
 ];
 /** the sections /b2b leads to, by the address after # */
-const LINKED: Record<string, Section> = { '#narxlar': 'real', '#tovarlar': 'outside' };
+const LINKED: Record<string, Section> = {
+  '#narxlar': 'real',
+  '#tovarlar': 'outside',
+  '#foyda': 'profit',
+};
 const FIRST = (): Section => LINKED[window.location.hash] ?? 'home';
 const LABEL: Record<Section, string> = Object.fromEntries(
   NAV.flatMap((g) => g.items.map((i) => [i.id, i.label])),
@@ -818,7 +822,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 <ServicesSection list={list} edit={edit} />
               )}
               {section === 'profit' && list && seesMoney(user.role) && (
-                <ProfitSection list={list} edit={edit} />
+                <ProfitSection list={list} edit={edit} fetchImpl={fetchImpl} />
               )}
               {section === 'staff' && user.role === 'admin' && (
                 <StaffSection fetchImpl={fetchImpl} />

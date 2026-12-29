@@ -144,11 +144,15 @@ describe('ADR-048 /api/b2b', () => {
     const { call, store } = setup();
     const chair = { id: 'g1', kind: 'goods', quantity: 2, name: 'x', price: 5, pick: null };
     await store.save(
-      { ...priceListDemo, hardware: { ...priceListDemo.hardware, x_g1: 600_000 } },
+      {
+        ...priceListDemo,
+        b2bMarkupPct: 25,
+        hardware: { ...priceListDemo.hardware, x_g1: 600_000 },
+      },
       '2026-12-30 10:00',
     );
     const ask = async (outside: string) => {
-      const r = await call('POST', 'admin', { lines: [{ ...chair, outside }], markup: 25 });
+      const r = await call('POST', 'admin', { lines: [{ ...chair, outside }] });
       return r.status === 200 ? ((await r.json()) as RequestCost) : r.status;
     };
     expect(await ask('x_g1')).toMatchObject({ total: 1_200_000, sell: 1_500_000 });
@@ -168,33 +172,22 @@ describe('ADR-048 /api/b2b', () => {
       site: { article: '1', url: 'kreslo', image: '', price: 1_040_000 },
       to: { line: 'a1', each: 2 },
     } as const;
-    const { call } = setup();
-    const ask = (markup?: unknown) => call('POST', 'admin', { lines: [site, goods], markup });
-    const plain = (await (await ask()).json()) as RequestCost;
-    expect(plain.sell).toBeNull();
-    expect(plain.lines.map((l) => l.sell)).toEqual([null, 1_040_000]);
-    const r = (await (await ask(25)).json()) as RequestCost;
-    const one = Math.ceil((r.lines[0]!.cost.total * 1.25) / 1000) * 1000;
-    expect(r.lines[0]!.sell).toBe(one);
-    expect(r.sell).toBe(one + 400 * 1_040_000);
-    for (const bad of [-1, 501, '25', {}]) expect((await ask(bad)).status).toBe(400);
-  });
-
-  it("the office's markup is taken from /manager; the request's own wins", async () => {
     const { call, store } = setup();
-    await store.save({ ...priceListDemo, demo: false, b2bMarkupPct: 30 }, '2026-12-30 03:00');
-    const ask = async (markup?: number | null) =>
-      (await (await call('POST', 'admin', { lines: [site], markup })).json()) as RequestCost;
-    const with_ = (r: RequestCost, pct: number) =>
-      Math.ceil((r.total * (1 + pct / 100)) / 1000) * 1000;
-    for (const none of [undefined, null]) {
-      const r = await ask(none);
-      expect([r.sell, r.officeMarkup]).toEqual([with_(r, 30), 30]);
+    // the page cannot name a percent of its own: it is the office's, from /manager
+    const ask = async () =>
+      (await (
+        await call('POST', 'admin', { lines: [site, goods], markup: 10 })
+      ).json()) as RequestCost;
+    const plain = await ask();
+    expect([plain.sell, plain.officeMarkup]).toEqual([null, null]);
+    expect(plain.lines.map((l) => l.sell)).toEqual([null, 1_040_000]);
+    for (const pct of [25, 0]) {
+      await store.save({ ...priceListDemo, demo: false, b2bMarkupPct: pct }, `x${pct}`);
+      const r = await ask();
+      const one = Math.ceil((r.lines[0]!.cost.total * (1 + pct / 100)) / 1000) * 1000;
+      expect([r.lines[0]!.sell, r.officeMarkup]).toEqual([one, pct]);
+      expect(r.sell).toBe(one + 400 * 1_040_000);
     }
-    const r = await ask(10);
-    expect([r.sell, r.officeMarkup]).toEqual([with_(r, 10), 30]);
-    const zero = await ask(0);
-    expect(zero.sell).toBe(with_(zero, 0));
   });
 
   it('the settings sent with the question count at once', async () => {
@@ -423,7 +416,7 @@ describe('ADR-056 the demo', () => {
       ...B2B_MODELS.map((m) => own(m.id)),
     ].map((l, i) => ({ ...l, id: `a${i}` }));
     const sold = async (query: string) =>
-      (await (await call('POST', 'manager', { lines, markup: 25 }, query)).json()) as RequestCost;
+      (await (await call('POST', 'manager', { lines }, query)).json()) as RequestCost;
     expect((await sold('')).sell).toBeNull();
     const demo = await sold('?namoyish=1');
     expect(demo.lines.filter((l) => l.sell === null)).toEqual([]);

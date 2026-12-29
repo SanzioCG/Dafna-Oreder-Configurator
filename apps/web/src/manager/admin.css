@@ -2959,3 +2959,74 @@
   align-items: flex-start;
   gap: 4px;
 }
+
+/* ---------- what B2B's cost counts (B2bCostSection.tsx) ---------- */
+.mgr-b2b-cost {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mgr-b2b-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.b2b-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.b2b-items h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.b2b-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.b2b-switch small {
+  display: block;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-b2b-cost input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--adm-accent);
+}
+.b2b-own {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+.b2b-own-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mgr-b2b-cost .b2b-own-row > input[type='text'],
+.mgr-b2b-cost .b2b-own-row > select {
+  flex: 1;
+  min-width: 0 !important;
+  width: 0 !important;
+  max-width: none !important;
+}
+.b2b-own-row > .b2b-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  cursor: pointer;
+}

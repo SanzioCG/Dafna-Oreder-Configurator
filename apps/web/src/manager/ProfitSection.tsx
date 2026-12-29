@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react';
 import { MAX_B2B_MARKUP } from '../b2b/limits';
 import { translate } from '../i18n/I18n';
 import { startParams } from '../state/models';
+import { B2bCostSection } from './B2bCostSection';
 import { KIND_LABEL, money } from './model';
 import { offeredModels } from './sameBoard';
 
@@ -29,7 +30,15 @@ import { offeredModels } from './sameBoard';
  * default model with the list being edited (before saving), with its sheets per board; the
  * nearest LESTER models of dafna.uz priced the same way to compare.
  */
-export function ProfitSection({ list, edit }: { list: PriceList; edit: (l: PriceList) => void }) {
+export function ProfitSection({
+  list,
+  edit,
+  fetchImpl,
+}: {
+  list: PriceList;
+  edit: (l: PriceList) => void;
+  fetchImpl?: typeof fetch;
+}) {
   return (
     <section className="mgr-section" data-testid="mgr-profit">
       <header className="mgr-section-head">
@@ -82,10 +91,11 @@ export function ProfitSection({ list, edit }: { list: PriceList; edit: (l: Price
           </span>
         </label>
         <p className="mgr-note">
-          B2B takliflariga o&apos;zi tushadi. Bo&apos;sh tursa, taklif narxi chiqmaydi yoki xodim
-          foizni taklifning o&apos;zida yozadi. Saytdagi narxga ta&apos;sir qilmaydi.
+          B2B takliflariga o&apos;zi tushadi. U yerda foiz yozilmaydi: bo&apos;sh tursa, taklif
+          narxi chiqmaydi. Saytdagi narxga ta&apos;sir qilmaydi.
         </p>
       </div>
+      <B2bCostSection fetchImpl={fetchImpl} />
       <div className="mgr-card mgr-profit" data-testid="mgr-billing">
         <div className="mgr-field">
           <span>Plita (list) narxi qanday hisoblanadi</span>

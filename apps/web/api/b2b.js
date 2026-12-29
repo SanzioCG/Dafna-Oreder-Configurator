@@ -129304,6 +129304,7 @@ var WORK = {
 };
 var PART = { m: 3e4, pcs: 2e4 };
 var GOODS = 5e5;
+var MARKUP_PCT = 25;
 function demoPrices(list) {
   const hardware = { ...list.hardware };
   for (const h of b2bHardware.items)
@@ -129313,6 +129314,7 @@ function demoPrices(list) {
   return {
     ...list,
     demo: true,
+    b2bMarkupPct: list.b2bMarkupPct ?? MARKUP_PCT,
     hardware,
     services: list.services?.map((s) => s.price > 0 ? s : { ...s, price: WORK[s.basis] })
   };
@@ -129322,7 +129324,6 @@ function demoPrices(list) {
 var MAX_B2B_QUANTITY = 200;
 var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
-var MAX_B2B_MARKUP = 500;
 var MAX_B2B_LINES = 40;
 var MAX_B2B_ADDED = 30;
 
@@ -131809,24 +131810,14 @@ async function report(body, deps2) {
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, "invalid_request");
   if (body.lines.length > MAX_B2B_LINES) return fail(400, "too_many_lines");
-  const markup = body.markup ?? null;
-  if (markup !== null && !isMarkup(markup)) return fail(400, "invalid_request");
   await deps2.catalog?.get();
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, "invalid_request");
   const { list, updatedAt } = await deps2.prices.get();
   const office = list.b2bMarkupPct ?? null;
-  const cost = await costRequest(
-    lines,
-    settings,
-    markup ?? office,
-    list,
-    updatedAt,
-    deps2
-  );
+  const cost = await costRequest(lines, settings, office, list, updatedAt, deps2);
   return json(200, { ...cost, officeMarkup: office });
 }
-var isMarkup = (x) => typeof x === "number" && x >= 0 && x <= MAX_B2B_MARKUP;
 var SELL_STEP = 1e3;
 async function costRequest(lines, settings, markup, list, pricesAt, deps2) {
   const picked = lines.flatMap(

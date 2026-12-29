@@ -145,3 +145,17 @@ the fee per m² and the percent".
   not everything Dafna uses is in 1C (founder, 2026-12-29). A board linked to 1C still takes its price from there, and
   one 1C does not confirm is still a trial price.
 - The assistant (ADR-031) sees no markup and cannot change it.
+
+## Update 2026-12-30 (2): B2B enters no name, price or percent
+
+Founder: "B2B enters nothing now; the configurator's manager enters it". Whoever makes an offer on `/b2b` chooses
+furniture, sizes, colours and quantities, and writes who the customer is and what they need. Everything that is
+money is entered on `/manager` and only shown on `/b2b`:
+
+- **The markup** is the office's (`b2bMarkupPct`). The field for one customer's own percent is gone, and the server
+  takes none from the page. A percent kept in an older request is dropped; papers given out keep their prices.
+- **What the cost counts** (the switches and B2B's own items, tab "B2B tannarx") moved from `/b2b` to `/manager`,
+  "Foyda va narx" (`manager/B2bCostSection.tsx`). Same data, same API. A page of `/b2b` already open takes a change
+  when it is reloaded.
+- Goods that are not in 1C: ADR-058, its update of the same day.
+- The demo (ADR-056) makes up a markup of 25% where the office has none, as it does with missing prices.

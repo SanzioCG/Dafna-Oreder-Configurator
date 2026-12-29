@@ -22,13 +22,7 @@ import {
 } from '@dafna/engine';
 import { DEMO } from '../src/b2b/demo';
 import { demoPrices } from './b2bDemo';
-import {
-  MAX_B2B_ADDED,
-  MAX_B2B_GOODS,
-  MAX_B2B_LINES,
-  MAX_B2B_MARKUP,
-  MAX_B2B_QUANTITY,
-} from '../src/b2b/limits';
+import { MAX_B2B_ADDED, MAX_B2B_GOODS, MAX_B2B_LINES, MAX_B2B_QUANTITY } from '../src/b2b/limits';
 import {
   ERP_WHAT,
   MAX_GOODS_PRICE,
@@ -61,11 +55,10 @@ import { isTicket, signTicket } from './studioTicket';
  * here); what the cost is made of is B2B's own (tab "B2B tannarx"), so changing it never touches
  * the price a customer of the site gets.
  *
- *   POST /api/b2b  {lines, settings, markup?} -> RequestCost (src/b2b/request.ts): a whole request,
- *                  its pieces cut together, every picked 1C item at 1C's price of today; with a
- *                  markup (%), or the office's own, also what each is offered to the customer for
- *                  (the page's settings travel with the question: no Google Sheets read per change,
- *                  and a switch shows its effect before it is saved)
+ *   POST /api/b2b  {lines, settings} -> RequestCost (src/b2b/request.ts): a whole request,
+ *                  its pieces cut together, every picked 1C item at 1C's price of today; with
+ *                  the office's markup (/manager) also what each is offered to the customer for
+ *                  (the page's settings travel with the question: no Google Sheets read per change)
  *   POST /api/b2b  {action: 'search', q, what} -> {items: ErpFound[]} (any item of 1C)
  *   GET  /api/b2b?list=site -> {goods: SiteGoods[]}: what dafna.uz sells. The shop shows it to
  *                  everyone, so this one answer needs no sign-in and Vercel's CDN keeps it
@@ -482,27 +475,16 @@ async function report(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, 'invalid_request');
   if (body.lines.length > MAX_B2B_LINES) return fail(400, 'too_many_lines');
-  const markup = body.markup ?? null;
-  if (markup !== null && !isMarkup(markup)) return fail(400, 'invalid_request');
   // the office's own materials and sizes must be known before the lines are read
   await deps.catalog?.get();
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, 'invalid_request');
   const { list, updatedAt } = await deps.prices.get();
   const office = list.b2bMarkupPct ?? null;
-  const cost = await costRequest(
-    lines as B2bLine[],
-    settings,
-    markup ?? office,
-    list,
-    updatedAt,
-    deps,
-  );
+  const cost = await costRequest(lines as B2bLine[], settings, office, list, updatedAt, deps);
   return json(200, { ...cost, officeMarkup: office } satisfies RequestCost);
 }
 
-const isMarkup = (x: unknown): x is number =>
-  typeof x === 'number' && x >= 0 && x <= MAX_B2B_MARKUP;
 /** the customer's prices are whole thousands of so'm */
 const SELL_STEP = 1000;
 

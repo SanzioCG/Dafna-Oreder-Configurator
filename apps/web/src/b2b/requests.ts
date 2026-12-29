@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { keptAs } from './demo';
-import { MAX_B2B_LINES, MAX_B2B_MARKUP, MAX_B2B_REQUESTS } from './limits';
+import { MAX_B2B_LINES, MAX_B2B_REQUESTS } from './limits';
 import type { B2bLine } from './request';
 import { offersOf, type Offer } from './offer';
 import { newId, sameThing, settled, usable, withCount } from './requestState';
@@ -12,7 +12,7 @@ export type Stage = (typeof STAGES)[number];
 /**
  * ADR-048, update 2026-12-29: one request for one customer, several of them side by side. They
  * stay in this browser until the server keeps them. Who the customer is never leaves it: the
- * server is sent the lines and the markup only.
+ * server is sent the lines only.
  */
 export interface CustomerRequest {
   id: string;
@@ -22,8 +22,6 @@ export interface CustomerRequest {
   who: string;
   tel: string;
   need: string;
-  /** added to the cost for the customer's price, %; null = the office's own (/manager) */
-  markup: number | null;
   /** what the customer was given, the first one first */
   offers: Offer[];
   /** last changed, ISO */
@@ -60,10 +58,6 @@ function checked(raw: Partial<CustomerRequest> | null): CustomerRequest | null {
     who: text(raw.who),
     tel: text(raw.tel),
     need: text(raw.need),
-    markup:
-      typeof raw.markup === 'number' && raw.markup >= 0 && raw.markup <= MAX_B2B_MARKUP
-        ? raw.markup
-        : null,
     offers: offersOf(raw.offers),
     at: typeof raw.at === 'string' ? raw.at : new Date().toISOString(),
     lines,
@@ -203,7 +197,6 @@ export function useRequests() {
         who: '',
         tel: '',
         need: '',
-        markup: null,
         offers: [],
         at: new Date().toISOString(),
         lines: [],

@@ -1,6 +1,6 @@
-import { allMaterials, currentTemplate, getMaterial, type CostSettings } from '@dafna/engine';
+import { allMaterials, currentTemplate, getMaterial } from '@dafna/engine';
 import { Camera, ExternalLink, LogOut, Presentation } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { money } from '../manager/model';
 import { usedBoards } from '../manager/sameBoard';
 import type { StaffUser } from '../auth/staffSession';
@@ -11,7 +11,6 @@ import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
 import { Asked } from './Asked';
-import { CostItems } from './CostItems';
 import { CostPanel, type Wanted } from './CostPanel';
 import { DEMO_URL, isDemo } from './demo';
 import { Dialog } from './Dialog';
@@ -26,7 +25,7 @@ import { RequestStrip } from './RequestStrip';
 import { painted, paintedSays, preferBoards } from './colours';
 import { usePictures } from './pictures';
 import { useRequests } from './requests';
-import { saveCostSettings, useCost, type CostState } from './b2bApi';
+import { useCost, type CostState } from './b2bApi';
 import { OUTSIDE_URL, imageOf, pictureUrl } from './outsideGoods';
 import type { B2bLine, ErpFound, GoodsLine } from './request';
 import { lineTitle, pickOf, useLineView } from './requestState';
@@ -84,19 +83,10 @@ export function Calculator({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goods]);
   const [wanted, setWanted] = useState<Wanted | null>(null);
-  const [saved, setSaved] = useState(initial);
-  /** the settings being edited (null = the cost is shown); they count at once, before saving */
-  const [draft, setDraft] = useState<CostSettings | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const settings = draft ?? saved.settings;
+  // what the cost counts is set on /manager (B2bCostSection.tsx)
+  const { settings } = initial;
 
-  const cost = useCost(
-    lines,
-    useMemo(() => countable(settings), [settings]),
-    fetchImpl,
-    request.current?.markup,
-  );
+  const cost = useCost(lines, settings, fetchImpl);
   const whole = cost.stale ? null : (cost.report?.total ?? null);
   const { note: keep } = request;
   useEffect(() => {
@@ -138,33 +128,6 @@ export function Calculator({
         paintedSays(done, decorName(id)),
       );
     },
-  };
-
-  const save = async () => {
-    if (!draft) return;
-    if (draft.extra.some((e) => !e.name.trim())) return setNote('Har bir bandga nom yozing');
-    if (demo) {
-      // for this page only: what the office has saved stays as it is
-      setSaved({ ...saved, settings: draft });
-      return setDraft(null);
-    }
-    setBusy(true);
-    setNote(null);
-    const r = await saveCostSettings(draft, saved.version, fetchImpl);
-    setBusy(false);
-    if (r.ok) {
-      setSaved(r.value);
-      return setDraft(null);
-    }
-    if (r.current) {
-      // a colleague saved first: theirs is shown, mine is not written over it
-      setSaved(r.current);
-      setDraft(r.current.settings);
-      return setNote(
-        "Boshqa xodim ro'yxatni hozirgina o'zgartirgan. Endi uniki ko'rinib turibdi, o'zgarishingizni qayta kiriting",
-      );
-    }
-    setNote("Saqlanmadi. Internetni tekshirib, qayta urinib ko'ring");
   };
 
   return (
@@ -305,41 +268,23 @@ export function Calculator({
                 </p>
               )}
             </div>
-            {draft ? (
-              <CostItems
-                settings={draft}
-                services={saved.services}
-                total={cost.report?.lines.find((l) => l.id === line.id)?.cost.total ?? null}
-                stale={cost.stale}
-                busy={busy}
-                note={note}
-                onChange={setDraft}
-                onSave={() => void save()}
-                onCancel={() => {
-                  setDraft(null);
-                  setNote(null);
-                }}
-              />
-            ) : (
-              <CostPanel
-                key={line.id}
-                line={line}
-                size={view && `${view.widthMm} × ${view.depthMm} × ${view.heightMm}`}
-                cost={cost}
-                onChange={request.update}
-                onWant={setWanted}
-                onItems={() => setDraft(saved.settings)}
-                onCopy={() => request.copy(line)}
-                onRemove={() => request.remove([line.id])}
-              />
-            )}
+            <CostPanel
+              key={line.id}
+              line={line}
+              size={view && `${view.widthMm} × ${view.depthMm} × ${view.heightMm}`}
+              cost={cost}
+              onChange={request.update}
+              onWant={setWanted}
+              onCopy={() => request.copy(line)}
+              onRemove={() => request.remove([line.id])}
+            />
           </main>
         )}
         {adding && (
           <AddDialog
             state={request}
             cost={cost}
-            settings={saved.settings}
+            settings={settings}
             siteGoods={siteGoods}
             to={adding.to}
             onClose={() => setAdding(null)}
@@ -419,9 +364,3 @@ function GoodsForm({ line }: { line: GoodsLine }) {
     </>
   );
 }
-
-/** an item still without a name is not refused by the server while it is being typed */
-const countable = (s: CostSettings): CostSettings => ({
-  ...s,
-  extra: s.extra.map((e) => ({ ...e, name: e.name.trim() || '—' })),
-});

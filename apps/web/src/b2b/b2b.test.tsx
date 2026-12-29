@@ -362,7 +362,8 @@ describe('ADR-048 the B2B cost page', () => {
 
   it('from the customer to the agreement: goods with furniture, a picture, a price, an answer', async () => {
     chair = 1_040_000;
-    open('manager');
+    const store = new MemoryPriceStore();
+    open('manager', store);
     await start('Kelishuv mijozi');
     fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
     fireEvent.click(screen.getByTestId('b2b-add-done'));
@@ -386,10 +387,17 @@ describe('ADR-048 the B2B cost page', () => {
 
     fireEvent.click(screen.getByTestId('b2b-next'));
     const give = () => screen.getByTestId<HTMLButtonElement>('b2b-give');
-    // no markup of our own invention: nothing is offered before the staff say it
+    // no markup of our own invention: nothing is offered before the office says it on /manager
     expect(give().disabled).toBe(true);
     expect(screen.getByTestId('b2b-missing').textContent).toContain('ustama');
-    fireEvent.change(screen.getByTestId('b2b-markup'), { target: { value: '25' } });
+    expect(screen.queryByTestId('b2b-markup')).toBeNull();
+    await store.save({ ...priceListDemo, b2bMarkupPct: 25 }, '2026-12-30 03:00');
+    // asked for again with the next change
+    fireEvent.click(screen.getByTestId('b2b-stage-furniture'));
+    fireEvent.click(screen.getByRole('button', { name: "Stol MODEST: bitta ko'p" }));
+    await waitFor(() => expect(requestTotal()).toBeGreaterThan(0), { timeout: 5000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Stol MODEST: bitta kam' }));
+    fireEvent.click(screen.getByTestId('b2b-stage-offer'));
     await waitFor(() => expect(give().disabled).toBe(false), { timeout: 5000 });
     const sheet = screen.getByTestId('b2b-sheet').textContent!;
     expect(sheet).toContain('Kelishuv mijozi');
@@ -444,7 +452,7 @@ describe('ADR-048 the B2B cost page', () => {
     expect(screen.getByTestId('b2b-request').textContent).toContain('Kelishildi');
   }, 30_000);
 
-  it("the lead manager's markup makes the price; another may be typed for one customer", async () => {
+  it('no name, price or percent is entered here: the percent is the one of /manager', async () => {
     const store = new MemoryPriceStore();
     await store.save({ ...priceListDemo, demo: false, b2bMarkupPct: 30 }, '2026-12-30 03:00');
     open('manager', store);
@@ -452,21 +460,14 @@ describe('ADR-048 the B2B cost page', () => {
     fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
     fireEvent.click(screen.getByTestId('b2b-add-done'));
     fireEvent.click(screen.getByTestId('b2b-stage-offer'));
-    const sell = () => Number(screen.getByTestId('b2b-sell').textContent!.replace(/\D/g, ''));
-    await waitFor(() => expect(sell()).toBeGreaterThan(0), { timeout: 5000 });
-    const usual = sell();
-    const field = screen.getByTestId<HTMLInputElement>('b2b-markup');
-    expect([field.value, field.placeholder]).toEqual(['', '30']);
+    const office = screen.getByTestId('b2b-office-markup');
+    await waitFor(() => expect(office.textContent).toBe('30%'), { timeout: 5000 });
     expect(screen.getByTestId<HTMLButtonElement>('b2b-give').disabled).toBe(false);
-    // typed figure by figure, in one and the same field
-    fireEvent.change(field, { target: { value: '1' } });
-    fireEvent.change(field, { target: { value: '10' } });
-    expect(screen.getByTestId('b2b-markup')).toBe(field);
-    await waitFor(() => expect(sell()).toBeLessThan(usual), { timeout: 5000 });
-    expect(screen.getByTestId('b2b-office-markup').textContent).toContain('30%');
-    // emptied: the office's again
-    fireEvent.change(field, { target: { value: '' } });
-    await waitFor(() => expect(sell()).toBe(usual), { timeout: 5000 });
+    expect(screen.getByLabelText('Taklif sozlamalari').querySelector('input')).toBeNull();
+    fireEvent.click(screen.getByTestId('b2b-stage-furniture'));
+    fireEvent.click(screen.getByTestId('b2b-line'));
+    await shown();
+    expect(screen.queryByTestId('b2b-items-open')).toBeNull();
   }, 20_000);
 
   it('the furniture goes with its goods; nothing about the customer is sent', async () => {
@@ -515,49 +516,17 @@ describe('ADR-048 the B2B cost page', () => {
     for (const { id } of hardwareV1.items) expect(priceName(id)).not.toMatch(/^hw\.|_/);
   });
 
-  it('an item is switched off, one is added, and both are saved for everyone', async () => {
-    const { deps } = open('admin');
-    await desk();
-    const before = total();
-    fireEvent.click(screen.getByTestId('b2b-items-open'));
-    fireEvent.click(screen.getByTestId('b2b-item-edge'));
-    fireEvent.click(screen.getByTestId('b2b-own-add'));
-    const own = within(screen.getByTestId('b2b-own'));
-    // no name yet: not saved
-    fireEvent.click(screen.getByTestId('b2b-items-save'));
-    expect(screen.getByRole('alert').textContent).toContain('nom yozing');
-    fireEvent.change(own.getByLabelText('Band nomi'), { target: { value: 'Qadoqlash' } });
-    fireEvent.change(own.getByLabelText('Narxi'), { target: { value: '1 000 000' } });
-    fireEvent.click(screen.getByTestId('b2b-items-save'));
-    await screen.findByTestId('b2b-total');
-    await waitFor(() => expect(total()).toBeGreaterThan(before + 900_000), { timeout: 5000 });
-    expect(
-      within(screen.getByTestId('b2b-group-edge')).getAllByText('hisobga olinmaydi'),
-    ).toBeTruthy();
-    const { value } = await deps.store.loadVersioned();
-    expect(value.off).toEqual(['edge']);
-    expect(value.extra).toMatchObject([{ name: 'Qadoqlash', price: 1_000_000 }]);
-  });
-
   it('ADR-056 the demo keeps to itself: its requests, its settings, a mark on its offer', async () => {
     localStorage.setItem('dafna-b2b-requests', '"real"');
     window.history.replaceState(null, '', DEMO_URL);
     try {
-      const { deps, asked } = open('manager');
+      const { asked } = open('manager');
       await start('Namuna mijoz');
       // its frame has no price in any list yet
       await add('b2b-loft-desk');
       expect(screen.getByTestId('b2b-demo')).toBeTruthy();
-      const before = total();
-      fireEvent.click(screen.getByTestId('b2b-items-open'));
-      fireEvent.click(screen.getByTestId('b2b-item-edge'));
-      fireEvent.click(screen.getByTestId('b2b-items-save'));
-      await waitFor(() => expect(total()).toBeLessThan(before), { timeout: 5000 });
-      expect((await deps.store.loadVersioned()).value.off).toEqual([]);
-
       fireEvent.click(screen.getByTestId('b2b-back'));
       fireEvent.click(screen.getByTestId('b2b-stage-offer'));
-      fireEvent.change(screen.getByTestId('b2b-markup'), { target: { value: '25' } });
       expect(screen.getByTestId('b2b-sheet').textContent).toContain(DEMO_MARK);
       const give = screen.getByTestId<HTMLButtonElement>('b2b-give');
       await waitFor(() => expect(give.disabled).toBe(false), { timeout: 5000 });
