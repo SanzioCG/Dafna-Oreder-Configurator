@@ -221,6 +221,7 @@ export function createDevOrdersHandler() {
         auth: devAuthOf,
         sheetUrl: null,
         linkSecret: DEV_LINK_SECRET,
+        siteOrigin: 'http://localhost:5173',
         people: async () => assignees(await devAuth.staff.get()),
         // ADR-026 update: a product changed on the phone is priced with the dev quote's list
         prices: devPrices.prices,

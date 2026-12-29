@@ -64404,6 +64404,40 @@ var METAL = grey("AAB0B8");
 var PAGE = { w: 842, h: 1190, m: 32 };
 var K = Writer.W / PAGE.w;
 
+// server/rateLimit.ts
+var RateLimiter = class {
+  constructor(limit, windowMs, now = Date.now) {
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.now = now;
+  }
+  limit;
+  windowMs;
+  now;
+  hits = /* @__PURE__ */ new Map();
+  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
+  take(key) {
+    const t = this.now();
+    const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
+    if (recent.length >= this.limit) {
+      this.hits.set(key, recent);
+      return false;
+    }
+    recent.push(t);
+    this.hits.set(key, recent);
+    if (this.hits.size > 5e3) this.prune(t);
+    return true;
+  }
+  prune(t) {
+    for (const [k, v] of this.hits) {
+      if (v.every((x) => t - x >= this.windowMs)) this.hits.delete(k);
+    }
+  }
+};
+
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";
 var TabConflict = class extends Error {
@@ -64538,37 +64572,6 @@ function applyErpPrices(list, prices, hardwareIds = new Set(hardwareV1.items.map
   out.list = next;
   return out;
 }
-
-// server/rateLimit.ts
-var RateLimiter = class {
-  constructor(limit, windowMs, now = Date.now) {
-    this.limit = limit;
-    this.windowMs = windowMs;
-    this.now = now;
-  }
-  limit;
-  windowMs;
-  now;
-  hits = /* @__PURE__ */ new Map();
-  /** Records a hit; false when `key` is over the limit (the hit is then not counted). */
-  take(key) {
-    const t = this.now();
-    const recent = (this.hits.get(key) ?? []).filter((x) => t - x < this.windowMs);
-    if (recent.length >= this.limit) {
-      this.hits.set(key, recent);
-      return false;
-    }
-    recent.push(t);
-    this.hits.set(key, recent);
-    if (this.hits.size > 5e3) this.prune(t);
-    return true;
-  }
-  prune(t) {
-    for (const [k, v] of this.hits) {
-      if (v.every((x) => t - x >= this.windowMs)) this.hits.delete(k);
-    }
-  }
-};
 
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
@@ -64985,9 +64988,6 @@ function columnLetter(index) {
   return index < 26 ? last : String.fromCharCode(64 + Math.floor(index / 26)) + last;
 }
 var LAST_COLUMN = columnLetter(COLUMNS.length - 1);
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
 
 // server/sheetFormat.ts
 var HEADER_BG = "#191d24";

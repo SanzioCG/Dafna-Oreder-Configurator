@@ -1,6 +1,7 @@
 import type { Params } from '@dafna/engine';
 import type { Lang } from '../i18n/translate';
 import type { ContactInput } from './contact';
+import { SAMPLE_URL, isTestMode, showSample, type SampleAnswer } from './sample';
 
 /** D-25: one product of a multi-product order */
 export interface SubmitItem {
@@ -160,10 +161,12 @@ export async function submitApplication(
   fetchImpl: typeof fetch = fetch,
   timeoutMs: number = SUBMIT_TIMEOUT_MS,
 ): Promise<SubmitOutcome> {
+  // ADR-052: decided here, the one way every form sends, so a test can never reach the real address
+  const test = isTestMode();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetchImpl(SUBMIT_URL, {
+    const res = await fetchImpl(test ? SAMPLE_URL : SUBMIT_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -171,6 +174,7 @@ export async function submitApplication(
     });
     const data = (await res.json().catch(() => null)) as SubmitSuccess | SubmitError | null;
     if (res.ok && data && 'id' in data && data.status === 'submitted') {
+      if (test) showSample((data as SampleAnswer).sample);
       return {
         ok: true,
         id: data.id,
@@ -184,6 +188,7 @@ export async function submitApplication(
           : {}),
       };
     }
+    if (test && res.status === 401) showSample(null);
     const code = data && 'error' in data ? data.error.code : 'storage_failed';
     return { ok: false, code };
   } catch {

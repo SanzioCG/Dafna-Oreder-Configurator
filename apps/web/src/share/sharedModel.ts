@@ -16,8 +16,10 @@ export async function loadSharedModel(
   fetchImpl: typeof fetch = fetch,
 ): Promise<SharedModel | null> {
   const from = new URLSearchParams(search);
+  // ADR-052: a sample of the test mode carries the product in the link instead of an ID
+  const sample = from.get('s');
   const query = new URLSearchParams({
-    id: from.get('id') ?? '',
+    ...(sample ? { s: sample } : { id: from.get('id') ?? '' }),
     t: from.get('t') ?? '',
     view: '1',
   });

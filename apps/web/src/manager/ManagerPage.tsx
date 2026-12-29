@@ -36,6 +36,7 @@ import {
   Users,
   Wrench,
   type LucideIcon,
+  FlaskConical,
 } from 'lucide-react';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
@@ -554,6 +555,17 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
             >
               <ArrowRight className="mgr-icon" aria-hidden />
               <span>Konfiguratorni ochish</span>
+            </a>
+            {/* ADR-052: the whole site with nothing stored and nothing sent */}
+            <a
+              className="mgr-nav mgr-open-b2b"
+              href="/?sinov=1"
+              target="_blank"
+              rel="noreferrer"
+              data-testid="mgr-open-test"
+            >
+              <FlaskConical className="mgr-icon" aria-hidden />
+              <span>Sinab ko&apos;rish</span>
             </a>
             {/* ADR-048: the B2B cost calculator, for those who see money */}
             {seesMoney(user.role) && (

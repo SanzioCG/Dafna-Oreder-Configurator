@@ -60284,7 +60284,7 @@ var require_qrcode = __commonJS({
 });
 
 // server/assemblyLink.ts
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac as createHmac2, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 
 // ../../packages/engine/catalog/materials.v0.json
 var materials_v0_default = {
@@ -84293,11 +84293,11 @@ function pullOut(p, product, reach2) {
   const b = boardBox(p);
   const c = centre(b);
   const pc = centre(product);
-  const sign = (v) => v < 0 ? -1 : 1;
+  const sign2 = (v) => v < 0 ? -1 : 1;
   switch (p.role) {
     case "side":
     case "leg":
-      return [sign(c[0] - pc[0]) * reach2 * 0.6, 0, 0];
+      return [sign2(c[0] - pc[0]) * reach2 * 0.6, 0, 0];
     case "top":
     case "worktop":
     case "partition":
@@ -84309,7 +84309,7 @@ function pullOut(p, product, reach2) {
     case "frame":
       return [0, -reach2 * 0.3, 0];
     case "modesty":
-      return [0, 0, sign(c[2] - pc[2]) * reach2 * 0.5];
+      return [0, 0, sign2(c[2] - pc[2]) * reach2 * 0.5];
     default:
       return [0, 0, reach2 * 0.7];
   }
@@ -85276,6 +85276,24 @@ function orderPdfInput(lead) {
   return { lead, template, params, result };
 }
 
+// server/sample.ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
+
+// server/types.ts
+var LEAD_STATUSES = [
+  "Yangi",
+  "Qo'ng'iroq qilindi",
+  "Tasdiqlandi",
+  "Ishlab chiqarishga berildi",
+  "Bekor qilindi"
+];
+var MAX_TELEGRAM_ATTEMPTS = 5;
+
+// server/orderSheet.ts
+var import_pdf_lib5 = __toESM(require_cjs(), 1);
+var import_qrcode_generator = __toESM(require_qrcode(), 1);
+
 // src/lead/summary.ts
 var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
 function summarizeResult(params, result, lang, template = wardrobeTemplate) {
@@ -85395,98 +85413,6 @@ function mainBoard(result) {
   return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-// server/assemblyLink.ts
-var ID_RE = /^[A-Z]{2,5}-\d{6}-[A-Z0-9]{3,8}$/;
-function linkSecretFrom(material) {
-  return createHash("sha256").update(`dafna-assembly-link:${material}`).digest("base64");
-}
-function assemblyToken(id, secret) {
-  return createHmac("sha256", secret).update(`assembly:${id}`).digest("base64url").slice(0, 22);
-}
-function validToken(id, token, secret) {
-  const want = Buffer.from(assemblyToken(id, secret));
-  const got = Buffer.from(token);
-  return want.length === got.length && timingSafeEqual(want, got);
-}
-function validUnderAny(id, token, secrets) {
-  return secrets.map((s) => validToken(id, token, s)).includes(true);
-}
-var text = (status, body) => new Response(body, {
-  status,
-  headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
-});
-var notFound = () => new Response(NOT_FOUND_HTML, {
-  status: 404,
-  headers: {
-    "content-type": "text/html; charset=utf-8",
-    "cache-control": "no-store",
-    "x-robots-tag": "noindex"
-  }
-});
-async function handleAssembly(req, deps) {
-  if (req.method !== "GET") return text(405, "method not allowed");
-  const url = new URL(req.url);
-  const id = url.searchParams.get("id") ?? "";
-  const token = url.searchParams.get("t") ?? "";
-  if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...deps.olderSecrets ?? []]))
-    return notFound();
-  let lead;
-  try {
-    lead = await deps.store.findById(id);
-  } catch (e) {
-    deps.log?.("assembly_lookup_failed", { message: e.message });
-    return text(503, "try again later");
-  }
-  const input = lead ? orderPdfInput(lead) : null;
-  if (!lead || !input) return notFound();
-  const lang = lead.lang === "ru" ? "ru" : "uz";
-  if (url.searchParams.get("view") === "1") {
-    const { template, params, result } = input;
-    const { widthMm, heightMm, depthMm } = result.dimensions;
-    const summary = summarizeResult(params, result, lang, template);
-    const model = {
-      lang,
-      name: summary.productName,
-      sizeMm: summary.sizeMm,
-      view: {
-        result: { ...result, issues: [], hardware: void 0 },
-        fittings: modelFittings(template, result),
-        widthMm,
-        heightMm,
-        depthMm
-      }
-    };
-    return new Response(JSON.stringify(model), {
-      status: 200,
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        // the office may still change the product
-        "cache-control": "no-store",
-        "x-robots-tag": "noindex"
-      }
-    });
-  }
-  const pdf = await buildAssemblyPdf({
-    id: lead.id,
-    lang,
-    template: input.template,
-    params: input.params,
-    result: input.result
-  });
-  return new Response(pdf, {
-    status: 200,
-    headers: {
-      "content-type": "application/pdf",
-      "content-disposition": `inline; filename="Dafna-${lead.id}.pdf"`,
-      "cache-control": "private, max-age=3600"
-    }
-  });
-}
-
-// server/orderSheet.ts
-var import_pdf_lib5 = __toESM(require_cjs(), 1);
-var import_qrcode_generator = __toESM(require_qrcode(), 1);
-
 // server/workshopAssemblyPdf.ts
 var import_pdf_lib4 = __toESM(require_cjs(), 1);
 var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
@@ -85506,6 +85432,131 @@ var METAL = grey("AAB0B8");
 var PAGE = { w: 842, h: 1190, m: 32 };
 var K = Writer.W / PAGE.w;
 
+// server/ids.ts
+var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
+function parseTashkentTimestamp(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);
+  if (!m) return /* @__PURE__ */ new Date(NaN);
+  const [, y, mo, d, h, mi, se] = m.map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, h, mi, se) - TASHKENT_OFFSET_MS);
+}
+
+// server/sample.ts
+var MAX_LINK_CHARS = 3e3;
+var sign = (payload, secret) => createHmac("sha256", secret).update(`sample:${payload}`).digest("base64url").slice(0, 22);
+function readSample(payload, token, secrets, now) {
+  if (payload.length > MAX_LINK_CHARS) return null;
+  const got = Buffer.from(token);
+  const signed = secrets.some((secret) => {
+    const want = Buffer.from(sign(payload, secret));
+    return want.length === got.length && timingSafeEqual(want, got);
+  });
+  if (!signed) return null;
+  const [templateId, paramsJson, lang, until] = JSON.parse(
+    inflateRawSync(Buffer.from(payload, "base64url")).toString("utf8")
+  );
+  return until > now.getTime() ? { templateId, paramsJson, lang } : null;
+}
+
+// server/assemblyLink.ts
+var ID_RE = /^[A-Z]{2,5}-\d{6}-[A-Z0-9]{3,8}$/;
+function linkSecretFrom(material) {
+  return createHash("sha256").update(`dafna-assembly-link:${material}`).digest("base64");
+}
+function assemblyToken(id, secret) {
+  return createHmac2("sha256", secret).update(`assembly:${id}`).digest("base64url").slice(0, 22);
+}
+function validToken(id, token, secret) {
+  const want = Buffer.from(assemblyToken(id, secret));
+  const got = Buffer.from(token);
+  return want.length === got.length && timingSafeEqual2(want, got);
+}
+function validUnderAny(id, token, secrets) {
+  return secrets.map((s) => validToken(id, token, s)).includes(true);
+}
+var text = (status, body) => new Response(body, {
+  status,
+  headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+});
+var notFound = () => new Response(NOT_FOUND_HTML, {
+  status: 404,
+  headers: {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+    "x-robots-tag": "noindex"
+  }
+});
+function modelAnswer({ template, params, result }, lang) {
+  const { widthMm, heightMm, depthMm } = result.dimensions;
+  const summary = summarizeResult(params, result, lang, template);
+  const model = {
+    lang,
+    name: summary.productName,
+    sizeMm: summary.sizeMm,
+    view: {
+      result: { ...result, issues: [], hardware: void 0 },
+      fittings: modelFittings(template, result),
+      widthMm,
+      heightMm,
+      depthMm
+    }
+  };
+  return new Response(JSON.stringify(model), {
+    status: 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      // the office may still change the product
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex"
+    }
+  });
+}
+async function handleAssembly(req, deps) {
+  if (req.method !== "GET") return text(405, "method not allowed");
+  const url = new URL(req.url);
+  const id = url.searchParams.get("id") ?? "";
+  const token = url.searchParams.get("t") ?? "";
+  const sample = url.searchParams.get("s");
+  if (sample !== null) {
+    const product = readSample(
+      sample,
+      token,
+      [deps.secret, ...deps.olderSecrets ?? []],
+      (deps.now ?? (() => /* @__PURE__ */ new Date()))()
+    );
+    const input2 = product && orderPdfInput(product);
+    return input2 ? modelAnswer(input2, product.lang === "ru" ? "ru" : "uz") : notFound();
+  }
+  if (!ID_RE.test(id) || !validUnderAny(id, token, [deps.secret, ...deps.olderSecrets ?? []]))
+    return notFound();
+  let lead;
+  try {
+    lead = await deps.store.findById(id);
+  } catch (e) {
+    deps.log?.("assembly_lookup_failed", { message: e.message });
+    return text(503, "try again later");
+  }
+  const input = lead ? orderPdfInput(lead) : null;
+  if (!lead || !input) return notFound();
+  const lang = lead.lang === "ru" ? "ru" : "uz";
+  if (url.searchParams.get("view") === "1") return modelAnswer(input, lang);
+  const pdf = await buildAssemblyPdf({
+    id: lead.id,
+    lang,
+    template: input.template,
+    params: input.params,
+    result: input.result
+  });
+  return new Response(pdf, {
+    status: 200,
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": `inline; filename="Dafna-${lead.id}.pdf"`,
+      "cache-control": "private, max-age=3600"
+    }
+  });
+}
+
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";
 var TabConflict = class extends Error {
@@ -85522,7 +85573,7 @@ function checkVersion(tab, current3, expected) {
 }
 
 // server/staffAuth.ts
-import { createHash as createHash3, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHash as createHash3, createHmac as createHmac3, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual3 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;
 var RESET_MS = 30 * 6e4;
 var SCRYPT = { N: 16384, r: 8, p: 1 };
@@ -85628,15 +85679,6 @@ function readPrice(cell) {
   if (!/^\d[\d\s,.]*$/.test(s)) return null;
   const n3 = Number(s.replace(/\D/g, ""));
   return Number.isSafeInteger(n3) ? n3 : null;
-}
-
-// server/ids.ts
-var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
-function parseTashkentTimestamp(s) {
-  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s);
-  if (!m) return /* @__PURE__ */ new Date(NaN);
-  const [, y, mo, d, h, mi, se] = m.map(Number);
-  return new Date(Date.UTC(y, mo - 1, d, h, mi, se) - TASHKENT_OFFSET_MS);
 }
 
 // server/sheetFormat.ts
@@ -85990,16 +86032,6 @@ function tabFormatRequests(sheetId, columnCount, existing, look = {}) {
     }
   ];
 }
-
-// server/types.ts
-var LEAD_STATUSES = [
-  "Yangi",
-  "Qo'ng'iroq qilindi",
-  "Tasdiqlandi",
-  "Ishlab chiqarishga berildi",
-  "Bekor qilindi"
-];
-var MAX_TELEGRAM_ATTEMPTS = 5;
 
 // server/sheets.ts
 var SHEET_TITLE = "Arizalar";
