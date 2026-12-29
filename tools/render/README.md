@@ -46,7 +46,7 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 Studiya sahnalarida yana: `turn` mebel necha gradus burilgani (-180…180, odatda -30), `height` kamera necha
 gradus yuqoridan qaragani (0…60, odatda 13.5), `doors` eshiklar: `closed`, `open`, `hidden`.
 
-Studiya rasmi yonida o'sha rasmning fonsiz PNG'si ham chiqadi (`…-fonsiz.png`): sahifada «Fonsiz PNG» tugmasi.
+Studiya rasmi yonida o'sha rasmning fonsiz va soyasiz PNG'si ham chiqadi (`…-fonsiz.png`): sahifada «Fonsiz PNG» tugmasi.
 Xona sahnalarida yo'q: u yerda mebelni jihozlar to'sib turadi.
 
 B2B mebeli (`b2b-…`) tannarx hisobidagi (`/b2b`) mebelning o'zi: detallari `buildB2b`dan keladi. Ichi `build`da

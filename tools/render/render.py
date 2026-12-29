@@ -173,8 +173,8 @@ def clear_name(file):
 
 def cut_out(scene, target, white):
     """
-    The studio picture once more as a PNG without a background, from the same render: two short passes
-    tell the furniture from what is behind it, the backdrop's darkening is the shadow.
+    The studio picture once more as a PNG of the furniture alone, without a background or a shadow, from
+    the same render: a short pass gives its outline, another the backdrop that shows at its soft edge.
     """
     import bpy
     import numpy as np
@@ -213,17 +213,13 @@ def cut_out(scene, target, white):
     own = pixels(file)[..., 3]
     file.unlink()
     if white:
-        colour, alpha = whole[..., :3], whole[..., 3]
-        shadow = np.clip((alpha - own) / np.maximum(1 - own, 1e-3), 0, 1)
-        colour = colour * alpha[..., None]
+        # the shadow is black: it adds nothing to the colour
+        colour = whole[..., :3] * whole[..., 3:]
         on_white(target)
     else:
-        shadow = np.clip(1 - whole[..., :3].mean(2) / np.maximum(plate.mean(2), 1e-3), 0, 1)
-        # under the furniture's soft edge the backdrop shows: taken out of its colour
-        behind = plate * (1 - np.where(own > 0, 0, shadow))[..., None]
-        colour = np.where(own[..., None] > 0, whole[..., :3] - behind * (1 - own)[..., None], 0)
-    result = own + (1 - own) * shadow * fade(own.shape)
-    out = np.dstack([np.clip(colour / np.maximum(result, 1e-3)[..., None], 0, 1), np.clip(result, 0, 1)])
+        colour = whole[..., :3] - plate * (1 - own)[..., None]
+    out = np.dstack([np.clip(colour / np.maximum(own, 1e-3)[..., None], 0, 1), own])
+    out[own == 0] = 0
     Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(clear_name(target))
 
 
@@ -234,16 +230,6 @@ def on_white(file):
     page = Image.new("RGBA", picture.size, "white")
     page.alpha_composite(picture)
     page.convert("RGB").save(file)
-
-
-def fade(shape):
-    """The shadow is gone before the picture's edge, or it would end in a straight line on the page."""
-    import numpy as np
-
-    height, width = shape
-    x, y = np.arange(width) / width, np.arange(height) / height
-    near = np.clip(np.minimum(np.minimum(x, 1 - x)[None, :], (1 - y)[:, None]) / 0.12, 0, 1)
-    return near * near * (3 - 2 * near)
 
 
 def check(folder):

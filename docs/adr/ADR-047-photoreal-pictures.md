@@ -149,3 +149,9 @@ without a background: two short passes after the render give the furniture's out
 backdrop, and what the backdrop lost in light is the shadow. The desk at 800 x 600 took 19 s on 4
 cores, about 6 to 9 s of it for these passes. Rooms have none: their furniture stands behind lamps, chairs and laptops. Old
 `shaffof` pictures stay in the staff page's list.
+
+## Update 2026-12-30: the PNG without a background has no shadow
+
+Founder, on an offer where the pale shadow ended in a straight line: "the shadow can go when it is rendered". The PNG is the
+furniture's outline alone; the picture with the studio behind it keeps its shadow. The program is part of a picture's
+fingerprint, so the same furniture ordered again is drawn anew.

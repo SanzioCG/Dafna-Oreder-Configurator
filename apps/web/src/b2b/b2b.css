@@ -1643,11 +1643,8 @@
 .b2b-sheet td img {
   /* every picture in the same square, furniture and goods alike (founder 2026-12-30) */
   display: block;
-  box-sizing: border-box;
   width: 112px;
   height: 112px;
-  padding: 5px;
-  border: 1px solid #e3e5e8;
   object-fit: contain;
 }
 .b2b-sheet small {
@@ -1728,7 +1725,6 @@
   .b2b-sheet td img {
     width: 56px;
     height: 56px;
-    padding: 2px;
   }
 }
 @media (max-width: 760px) {

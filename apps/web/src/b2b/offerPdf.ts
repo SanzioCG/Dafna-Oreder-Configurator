@@ -17,8 +17,6 @@ const PRICE = RIGHT - 85;
 const LOWEST = Writer.M + 24;
 /** every picture stands in the same square, furniture and goods alike (founder 2026-12-30) */
 const PICTURE = 88;
-/** white between the square's line and the picture */
-const AIR = 4;
 
 export async function offerPdf(
   to: { name: string; who: string },
@@ -81,15 +79,7 @@ export async function offerPdf(
     }
     const middle = w.y - high / 2;
     if (image) {
-      w.page.drawRectangle({
-        x: Writer.M,
-        y: middle - PICTURE / 2,
-        width: PICTURE,
-        height: PICTURE,
-        borderColor: LINE,
-        borderWidth: 0.5,
-      });
-      const fit = image.scaleToFit(PICTURE - 2 * AIR, PICTURE - 2 * AIR);
+      const fit = image.scaleToFit(PICTURE, PICTURE);
       w.page.drawImage(image, {
         x: Writer.M + (PICTURE - fit.width) / 2,
         y: middle - fit.height / 2,
