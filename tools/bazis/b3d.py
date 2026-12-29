@@ -254,6 +254,8 @@ def walk(ids, n, parent=((0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0))):
                 'type': t, 'name': name(ids, n), 'position': wp, 'rotation': wq}
         if t == FRAME:
             node['dims'] = [c[2] for c in kids(n) if c[1] == 'dbl']
+        if t == HARDWARE:  # the numbers of the item's definition (its 3D model, fittings.py)
+            node['definitions'] = [c[2] for c in kids(n) if c[1] == 'int' and c[0] != ids.tt]
     listed, owned = _child_nodes(ids, n)
     node['children'] = [walk(ids, c, (wp, wq)) for c in listed]
     # a part stored directly in its owner (e.g. a bottom inside the feet block) is placed in the

@@ -252,6 +252,7 @@ function Products({
             <Wardrobe3D
               panels={item.view.result.panels}
               rails={item.view.result.rails}
+              fittings={item.view.fittings}
               doorsOpen={doorsOpen}
             />
           </group>
