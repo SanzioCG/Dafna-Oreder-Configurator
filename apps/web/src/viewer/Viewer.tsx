@@ -60,6 +60,8 @@ interface ViewerProps {
   summaryColors?: string;
   /** the line under "Ajoyib tanlov!" for this product (the wardrobe's when absent) */
   presentSubtitle?: string;
+  /** ADR-051: the shared model page: two buttons (doors, dimensions), no lines until asked */
+  simple?: boolean;
   /** hidden behind the comparison: draws nothing */
   paused?: boolean;
   /** D-10: chosen mechanism brands and the closing demo to play ("Ko'rish") */
@@ -160,12 +162,14 @@ export function Viewer({
   presentSubtitle,
   mechanism,
   paused = false,
+  simple = false,
 }: ViewerProps) {
   const { t } = useI18n();
   const { theme, logoUrl } = useTheme();
   const presenting = presentation !== null;
   const [resetToken, setResetToken] = useState(0);
   const [doorsOpen, setDoorsOpen] = useState(false);
+  const [sizesShown, setSizesShown] = useState(!simple);
   // Interior and mechanisms steps: doors open automatically; leaving restores the previous state.
   const savedDoors = useRef<boolean | null>(null);
   const hardwareStep = activeStep === 'hardware' && !presenting;
@@ -263,12 +267,13 @@ export function Viewer({
 
   const sections = view.result.sections;
   // Dimension values come from the engine output only (result.dimensions / sections).
-  const units = unitSystemFor(mode);
+  // the shared model page writes millimetres, as the drawing it is opened from
+  const units = simple ? 'mm' : unitSystemFor(mode);
   const unitLabel = t(units === 'cm' ? 'unit.cm' : 'unit.mm');
   const engineSize = view.result.dimensions ?? { widthMm: W, heightMm: H, depthMm: D };
   const visibility = dimensionVisibility({
     step: activeStep,
-    presentation: presenting,
+    presentation: presenting || !sizesShown,
     hasDoors,
     doorsOpen,
   });
@@ -540,15 +545,26 @@ export function Viewer({
             {doorsOpen ? t('viewer.doorsClose') : t('viewer.doorsOpen')}
           </button>
         )}
-        <button type="button" className="btn btn-floating" onClick={reframe}>
-          <ReframeIcon />
-          {t('viewer.reframe')}
-        </button>
+        {simple ? (
+          <button
+            type="button"
+            className="btn btn-floating"
+            aria-pressed={sizesShown}
+            onClick={() => setSizesShown((s) => !s)}
+          >
+            {t('viewer.sizes')}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-floating" onClick={reframe}>
+            <ReframeIcon />
+            {t('viewer.reframe')}
+          </button>
+        )}
       </div>
       {!presenting && (
         <p className="viewer-hint" hidden={touched}>
           <span className="viewer-hint-full">
-            {t(FINE_POINTER ? 'viewer.hint.mouse' : 'viewer.hint')}
+            {t(FINE_POINTER ? 'viewer.hint.mouse' : simple ? 'viewer.hint.touch' : 'viewer.hint')}
           </span>
           <span className="viewer-hint-touch">{t('viewer.hint.touch')}</span>
         </p>

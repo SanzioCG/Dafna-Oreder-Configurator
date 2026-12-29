@@ -6681,11 +6681,11 @@ var require_PDFName = __commonJS({
     };
     var ENFORCER = {};
     var pool = /* @__PURE__ */ new Map();
-    var PDFName = (
+    var PDFName2 = (
       /** @class */
       (function(_super) {
-        tslib_1.__extends(PDFName2, _super);
-        function PDFName2(enforcer, name) {
+        tslib_1.__extends(PDFName3, _super);
+        function PDFName3(enforcer, name) {
           var _this = this;
           if (enforcer !== ENFORCER)
             throw new errors_1.PrivateConstructorError("PDFName");
@@ -6699,7 +6699,7 @@ var require_PDFName = __commonJS({
           _this.encodedName = encodedName;
           return _this;
         }
-        PDFName2.prototype.asBytes = function() {
+        PDFName3.prototype.asBytes = function() {
           var bytes = [];
           var hex2 = "";
           var escaped = false;
@@ -6731,67 +6731,67 @@ var require_PDFName = __commonJS({
           }
           return new Uint8Array(bytes);
         };
-        PDFName2.prototype.decodeText = function() {
+        PDFName3.prototype.decodeText = function() {
           var bytes = this.asBytes();
           return String.fromCharCode.apply(String, Array.from(bytes));
         };
-        PDFName2.prototype.asString = function() {
+        PDFName3.prototype.asString = function() {
           return this.encodedName;
         };
-        PDFName2.prototype.value = function() {
+        PDFName3.prototype.value = function() {
           return this.encodedName;
         };
-        PDFName2.prototype.clone = function() {
+        PDFName3.prototype.clone = function() {
           return this;
         };
-        PDFName2.prototype.toString = function() {
+        PDFName3.prototype.toString = function() {
           return this.encodedName;
         };
-        PDFName2.prototype.sizeInBytes = function() {
+        PDFName3.prototype.sizeInBytes = function() {
           return this.encodedName.length;
         };
-        PDFName2.prototype.copyBytesInto = function(buffer, offset) {
+        PDFName3.prototype.copyBytesInto = function(buffer, offset) {
           offset += utils_1.copyStringIntoBuffer(this.encodedName, buffer, offset);
           return this.encodedName.length;
         };
-        PDFName2.of = function(name) {
+        PDFName3.of = function(name) {
           var decodedValue = decodeName(name);
           var instance = pool.get(decodedValue);
           if (!instance) {
-            instance = new PDFName2(ENFORCER, decodedValue);
+            instance = new PDFName3(ENFORCER, decodedValue);
             pool.set(decodedValue, instance);
           }
           return instance;
         };
-        PDFName2.Length = PDFName2.of("Length");
-        PDFName2.FlateDecode = PDFName2.of("FlateDecode");
-        PDFName2.Resources = PDFName2.of("Resources");
-        PDFName2.Font = PDFName2.of("Font");
-        PDFName2.XObject = PDFName2.of("XObject");
-        PDFName2.ExtGState = PDFName2.of("ExtGState");
-        PDFName2.Contents = PDFName2.of("Contents");
-        PDFName2.Type = PDFName2.of("Type");
-        PDFName2.Parent = PDFName2.of("Parent");
-        PDFName2.MediaBox = PDFName2.of("MediaBox");
-        PDFName2.Page = PDFName2.of("Page");
-        PDFName2.Annots = PDFName2.of("Annots");
-        PDFName2.TrimBox = PDFName2.of("TrimBox");
-        PDFName2.ArtBox = PDFName2.of("ArtBox");
-        PDFName2.BleedBox = PDFName2.of("BleedBox");
-        PDFName2.CropBox = PDFName2.of("CropBox");
-        PDFName2.Rotate = PDFName2.of("Rotate");
-        PDFName2.Title = PDFName2.of("Title");
-        PDFName2.Author = PDFName2.of("Author");
-        PDFName2.Subject = PDFName2.of("Subject");
-        PDFName2.Creator = PDFName2.of("Creator");
-        PDFName2.Keywords = PDFName2.of("Keywords");
-        PDFName2.Producer = PDFName2.of("Producer");
-        PDFName2.CreationDate = PDFName2.of("CreationDate");
-        PDFName2.ModDate = PDFName2.of("ModDate");
-        return PDFName2;
+        PDFName3.Length = PDFName3.of("Length");
+        PDFName3.FlateDecode = PDFName3.of("FlateDecode");
+        PDFName3.Resources = PDFName3.of("Resources");
+        PDFName3.Font = PDFName3.of("Font");
+        PDFName3.XObject = PDFName3.of("XObject");
+        PDFName3.ExtGState = PDFName3.of("ExtGState");
+        PDFName3.Contents = PDFName3.of("Contents");
+        PDFName3.Type = PDFName3.of("Type");
+        PDFName3.Parent = PDFName3.of("Parent");
+        PDFName3.MediaBox = PDFName3.of("MediaBox");
+        PDFName3.Page = PDFName3.of("Page");
+        PDFName3.Annots = PDFName3.of("Annots");
+        PDFName3.TrimBox = PDFName3.of("TrimBox");
+        PDFName3.ArtBox = PDFName3.of("ArtBox");
+        PDFName3.BleedBox = PDFName3.of("BleedBox");
+        PDFName3.CropBox = PDFName3.of("CropBox");
+        PDFName3.Rotate = PDFName3.of("Rotate");
+        PDFName3.Title = PDFName3.of("Title");
+        PDFName3.Author = PDFName3.of("Author");
+        PDFName3.Subject = PDFName3.of("Subject");
+        PDFName3.Creator = PDFName3.of("Creator");
+        PDFName3.Keywords = PDFName3.of("Keywords");
+        PDFName3.Producer = PDFName3.of("Producer");
+        PDFName3.CreationDate = PDFName3.of("CreationDate");
+        PDFName3.ModDate = PDFName3.of("ModDate");
+        return PDFName3;
       })(PDFObject_1.default)
     );
-    exports.default = PDFName;
+    exports.default = PDFName2;
   }
 });
 
@@ -9060,16 +9060,16 @@ var require_PDFString = __commonJS({
     var CharCodes_1 = tslib_1.__importDefault(require_CharCodes());
     var utils_1 = require_utils2();
     var errors_1 = require_errors2();
-    var PDFString = (
+    var PDFString2 = (
       /** @class */
       (function(_super) {
-        tslib_1.__extends(PDFString2, _super);
-        function PDFString2(value) {
+        tslib_1.__extends(PDFString3, _super);
+        function PDFString3(value) {
           var _this = _super.call(this) || this;
           _this.value = value;
           return _this;
         }
-        PDFString2.prototype.asBytes = function() {
+        PDFString3.prototype.asBytes = function() {
           var bytes = [];
           var octal = "";
           var escaped = false;
@@ -9121,53 +9121,53 @@ var require_PDFString = __commonJS({
           }
           return new Uint8Array(bytes);
         };
-        PDFString2.prototype.decodeText = function() {
+        PDFString3.prototype.decodeText = function() {
           var bytes = this.asBytes();
           if (utils_1.hasUtf16BOM(bytes))
             return utils_1.utf16Decode(bytes);
           return utils_1.pdfDocEncodingDecode(bytes);
         };
-        PDFString2.prototype.decodeDate = function() {
+        PDFString3.prototype.decodeDate = function() {
           var text = this.decodeText();
           var date = utils_1.parseDate(text);
           if (!date)
             throw new errors_1.InvalidPDFDateStringError(text);
           return date;
         };
-        PDFString2.prototype.asString = function() {
+        PDFString3.prototype.asString = function() {
           return this.value;
         };
-        PDFString2.prototype.clone = function() {
-          return PDFString2.of(this.value);
+        PDFString3.prototype.clone = function() {
+          return PDFString3.of(this.value);
         };
-        PDFString2.prototype.toString = function() {
+        PDFString3.prototype.toString = function() {
           return "(" + this.value + ")";
         };
-        PDFString2.prototype.sizeInBytes = function() {
+        PDFString3.prototype.sizeInBytes = function() {
           return this.value.length + 2;
         };
-        PDFString2.prototype.copyBytesInto = function(buffer, offset) {
+        PDFString3.prototype.copyBytesInto = function(buffer, offset) {
           buffer[offset++] = CharCodes_1.default.LeftParen;
           offset += utils_1.copyStringIntoBuffer(this.value, buffer, offset);
           buffer[offset++] = CharCodes_1.default.RightParen;
           return this.value.length + 2;
         };
-        PDFString2.of = function(value) {
-          return new PDFString2(value);
+        PDFString3.of = function(value) {
+          return new PDFString3(value);
         };
-        PDFString2.fromDate = function(date) {
+        PDFString3.fromDate = function(date) {
           var year = utils_1.padStart(String(date.getUTCFullYear()), 4, "0");
           var month = utils_1.padStart(String(date.getUTCMonth() + 1), 2, "0");
           var day = utils_1.padStart(String(date.getUTCDate()), 2, "0");
           var hours = utils_1.padStart(String(date.getUTCHours()), 2, "0");
           var mins = utils_1.padStart(String(date.getUTCMinutes()), 2, "0");
           var secs = utils_1.padStart(String(date.getUTCSeconds()), 2, "0");
-          return new PDFString2("D:" + year + month + day + hours + mins + secs + "Z");
+          return new PDFString3("D:" + year + month + day + hours + mins + secs + "Z");
         };
-        return PDFString2;
+        return PDFString3;
       })(PDFObject_1.default)
     );
-    exports.default = PDFString;
+    exports.default = PDFString2;
   }
 });
 
@@ -10009,9 +10009,9 @@ var require_UPNG = __commonJS({
               b.Q[c + 1] = 0;
             }
             for (var c = 0; c < Q; c++) {
-              var K = A(N, d + c * 3, 3);
-              b.Q[(b.X[c] << 1) + 1] = K;
-              if (K > j) j = K;
+              var K2 = A(N, d + c * 3, 3);
+              b.Q[(b.X[c] << 1) + 1] = K2;
+              if (K2 > j) j = K2;
             }
             d += 3 * Q;
             M(b.Q, j);
@@ -42656,7 +42656,7 @@ var require_fontkit_umd = __commonJS({
         INDEX_1_OFFSET = UTF8_2B_INDEX_2_OFFSET + UTF8_2B_INDEX_2_LENGTH;
         DATA_GRANULARITY = 1 << INDEX_SHIFT;
         function UnicodeTrie2(data2) {
-          var isBuffer2, uncompressedLength, view;
+          var isBuffer2, uncompressedLength, view2;
           isBuffer2 = typeof data2.readUInt32BE === "function" && typeof data2.slice === "function";
           if (isBuffer2 || data2 instanceof Uint8Array) {
             if (isBuffer2) {
@@ -42665,10 +42665,10 @@ var require_fontkit_umd = __commonJS({
               uncompressedLength = data2.readUInt32BE(8);
               data2 = data2.slice(12);
             } else {
-              view = new DataView(data2.buffer);
-              this.highStart = view.getUint32(0);
-              this.errorValue = view.getUint32(4);
-              uncompressedLength = view.getUint32(8);
+              view2 = new DataView(data2.buffer);
+              this.highStart = view2.getUint32(0);
+              this.errorValue = view2.getUint32(4);
+              uncompressedLength = view2.getUint32(8);
               data2 = data2.subarray(12);
             }
             data2 = inflate(data2, new Uint8Array(uncompressedLength));
@@ -52744,7 +52744,7 @@ var require_fontkit_umd = __commonJS({
             nStems += stack.length >> 1;
             return stack.length = 0;
           }
-          function moveTo(x2, y2) {
+          function moveTo2(x2, y2) {
             if (open) {
               path.closePath();
             }
@@ -52770,7 +52770,7 @@ var require_fontkit_umd = __commonJS({
                       checkWidth();
                     }
                     y += stack.shift();
-                    moveTo(x, y);
+                    moveTo2(x, y);
                     break;
                   case 5:
                     while (stack.length >= 2) {
@@ -52878,14 +52878,14 @@ var require_fontkit_umd = __commonJS({
                     }
                     x += stack.shift();
                     y += stack.shift();
-                    moveTo(x, y);
+                    moveTo2(x, y);
                     break;
                   case 22:
                     if (stack.length > 1) {
                       checkWidth();
                     }
                     x += stack.shift();
-                    moveTo(x, y);
+                    moveTo2(x, y);
                     break;
                   case 24:
                     while (stack.length >= 8) {
@@ -58593,6 +58593,1693 @@ var require_fontkit_umd = __commonJS({
       fontkit2.registerFormat(DFont);
       return fontkit2;
     }));
+  }
+});
+
+// ../../node_modules/.pnpm/qrcode-generator@1.4.4/node_modules/qrcode-generator/qrcode.js
+var require_qrcode = __commonJS({
+  "../../node_modules/.pnpm/qrcode-generator@1.4.4/node_modules/qrcode-generator/qrcode.js"(exports, module) {
+    var qrcode2 = (function() {
+      var qrcode3 = function(typeNumber, errorCorrectionLevel) {
+        var PAD0 = 236;
+        var PAD1 = 17;
+        var _typeNumber = typeNumber;
+        var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+        var _modules = null;
+        var _moduleCount = 0;
+        var _dataCache = null;
+        var _dataList = [];
+        var _this = {};
+        var makeImpl = function(test, maskPattern) {
+          _moduleCount = _typeNumber * 4 + 17;
+          _modules = (function(moduleCount) {
+            var modules = new Array(moduleCount);
+            for (var row = 0; row < moduleCount; row += 1) {
+              modules[row] = new Array(moduleCount);
+              for (var col2 = 0; col2 < moduleCount; col2 += 1) {
+                modules[row][col2] = null;
+              }
+            }
+            return modules;
+          })(_moduleCount);
+          setupPositionProbePattern(0, 0);
+          setupPositionProbePattern(_moduleCount - 7, 0);
+          setupPositionProbePattern(0, _moduleCount - 7);
+          setupPositionAdjustPattern();
+          setupTimingPattern();
+          setupTypeInfo(test, maskPattern);
+          if (_typeNumber >= 7) {
+            setupTypeNumber(test);
+          }
+          if (_dataCache == null) {
+            _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+          }
+          mapData(_dataCache, maskPattern);
+        };
+        var setupPositionProbePattern = function(row, col2) {
+          for (var r = -1; r <= 7; r += 1) {
+            if (row + r <= -1 || _moduleCount <= row + r) continue;
+            for (var c = -1; c <= 7; c += 1) {
+              if (col2 + c <= -1 || _moduleCount <= col2 + c) continue;
+              if (0 <= r && r <= 6 && (c == 0 || c == 6) || 0 <= c && c <= 6 && (r == 0 || r == 6) || 2 <= r && r <= 4 && 2 <= c && c <= 4) {
+                _modules[row + r][col2 + c] = true;
+              } else {
+                _modules[row + r][col2 + c] = false;
+              }
+            }
+          }
+        };
+        var getBestMaskPattern = function() {
+          var minLostPoint = 0;
+          var pattern = 0;
+          for (var i = 0; i < 8; i += 1) {
+            makeImpl(true, i);
+            var lostPoint = QRUtil.getLostPoint(_this);
+            if (i == 0 || minLostPoint > lostPoint) {
+              minLostPoint = lostPoint;
+              pattern = i;
+            }
+          }
+          return pattern;
+        };
+        var setupTimingPattern = function() {
+          for (var r = 8; r < _moduleCount - 8; r += 1) {
+            if (_modules[r][6] != null) {
+              continue;
+            }
+            _modules[r][6] = r % 2 == 0;
+          }
+          for (var c = 8; c < _moduleCount - 8; c += 1) {
+            if (_modules[6][c] != null) {
+              continue;
+            }
+            _modules[6][c] = c % 2 == 0;
+          }
+        };
+        var setupPositionAdjustPattern = function() {
+          var pos = QRUtil.getPatternPosition(_typeNumber);
+          for (var i = 0; i < pos.length; i += 1) {
+            for (var j = 0; j < pos.length; j += 1) {
+              var row = pos[i];
+              var col2 = pos[j];
+              if (_modules[row][col2] != null) {
+                continue;
+              }
+              for (var r = -2; r <= 2; r += 1) {
+                for (var c = -2; c <= 2; c += 1) {
+                  if (r == -2 || r == 2 || c == -2 || c == 2 || r == 0 && c == 0) {
+                    _modules[row + r][col2 + c] = true;
+                  } else {
+                    _modules[row + r][col2 + c] = false;
+                  }
+                }
+              }
+            }
+          }
+        };
+        var setupTypeNumber = function(test) {
+          var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+          for (var i = 0; i < 18; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+          }
+          for (var i = 0; i < 18; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+          }
+        };
+        var setupTypeInfo = function(test, maskPattern) {
+          var data = _errorCorrectionLevel << 3 | maskPattern;
+          var bits = QRUtil.getBCHTypeInfo(data);
+          for (var i = 0; i < 15; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            if (i < 6) {
+              _modules[i][8] = mod;
+            } else if (i < 8) {
+              _modules[i + 1][8] = mod;
+            } else {
+              _modules[_moduleCount - 15 + i][8] = mod;
+            }
+          }
+          for (var i = 0; i < 15; i += 1) {
+            var mod = !test && (bits >> i & 1) == 1;
+            if (i < 8) {
+              _modules[8][_moduleCount - i - 1] = mod;
+            } else if (i < 9) {
+              _modules[8][15 - i - 1 + 1] = mod;
+            } else {
+              _modules[8][15 - i - 1] = mod;
+            }
+          }
+          _modules[_moduleCount - 8][8] = !test;
+        };
+        var mapData = function(data, maskPattern) {
+          var inc = -1;
+          var row = _moduleCount - 1;
+          var bitIndex = 7;
+          var byteIndex = 0;
+          var maskFunc = QRUtil.getMaskFunction(maskPattern);
+          for (var col2 = _moduleCount - 1; col2 > 0; col2 -= 2) {
+            if (col2 == 6) col2 -= 1;
+            while (true) {
+              for (var c = 0; c < 2; c += 1) {
+                if (_modules[row][col2 - c] == null) {
+                  var dark = false;
+                  if (byteIndex < data.length) {
+                    dark = (data[byteIndex] >>> bitIndex & 1) == 1;
+                  }
+                  var mask = maskFunc(row, col2 - c);
+                  if (mask) {
+                    dark = !dark;
+                  }
+                  _modules[row][col2 - c] = dark;
+                  bitIndex -= 1;
+                  if (bitIndex == -1) {
+                    byteIndex += 1;
+                    bitIndex = 7;
+                  }
+                }
+              }
+              row += inc;
+              if (row < 0 || _moduleCount <= row) {
+                row -= inc;
+                inc = -inc;
+                break;
+              }
+            }
+          }
+        };
+        var createBytes = function(buffer, rsBlocks) {
+          var offset = 0;
+          var maxDcCount = 0;
+          var maxEcCount = 0;
+          var dcdata = new Array(rsBlocks.length);
+          var ecdata = new Array(rsBlocks.length);
+          for (var r = 0; r < rsBlocks.length; r += 1) {
+            var dcCount = rsBlocks[r].dataCount;
+            var ecCount = rsBlocks[r].totalCount - dcCount;
+            maxDcCount = Math.max(maxDcCount, dcCount);
+            maxEcCount = Math.max(maxEcCount, ecCount);
+            dcdata[r] = new Array(dcCount);
+            for (var i = 0; i < dcdata[r].length; i += 1) {
+              dcdata[r][i] = 255 & buffer.getBuffer()[i + offset];
+            }
+            offset += dcCount;
+            var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+            var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+            var modPoly = rawPoly.mod(rsPoly);
+            ecdata[r] = new Array(rsPoly.getLength() - 1);
+            for (var i = 0; i < ecdata[r].length; i += 1) {
+              var modIndex = i + modPoly.getLength() - ecdata[r].length;
+              ecdata[r][i] = modIndex >= 0 ? modPoly.getAt(modIndex) : 0;
+            }
+          }
+          var totalCodeCount = 0;
+          for (var i = 0; i < rsBlocks.length; i += 1) {
+            totalCodeCount += rsBlocks[i].totalCount;
+          }
+          var data = new Array(totalCodeCount);
+          var index = 0;
+          for (var i = 0; i < maxDcCount; i += 1) {
+            for (var r = 0; r < rsBlocks.length; r += 1) {
+              if (i < dcdata[r].length) {
+                data[index] = dcdata[r][i];
+                index += 1;
+              }
+            }
+          }
+          for (var i = 0; i < maxEcCount; i += 1) {
+            for (var r = 0; r < rsBlocks.length; r += 1) {
+              if (i < ecdata[r].length) {
+                data[index] = ecdata[r][i];
+                index += 1;
+              }
+            }
+          }
+          return data;
+        };
+        var createData = function(typeNumber2, errorCorrectionLevel2, dataList) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, errorCorrectionLevel2);
+          var buffer = qrBitBuffer();
+          for (var i = 0; i < dataList.length; i += 1) {
+            var data = dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+            data.write(buffer);
+          }
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i += 1) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+          if (buffer.getLengthInBits() > totalDataCount * 8) {
+            throw "code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")";
+          }
+          if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+            buffer.put(0, 4);
+          }
+          while (buffer.getLengthInBits() % 8 != 0) {
+            buffer.putBit(false);
+          }
+          while (true) {
+            if (buffer.getLengthInBits() >= totalDataCount * 8) {
+              break;
+            }
+            buffer.put(PAD0, 8);
+            if (buffer.getLengthInBits() >= totalDataCount * 8) {
+              break;
+            }
+            buffer.put(PAD1, 8);
+          }
+          return createBytes(buffer, rsBlocks);
+        };
+        _this.addData = function(data, mode) {
+          mode = mode || "Byte";
+          var newData = null;
+          switch (mode) {
+            case "Numeric":
+              newData = qrNumber(data);
+              break;
+            case "Alphanumeric":
+              newData = qrAlphaNum(data);
+              break;
+            case "Byte":
+              newData = qr8BitByte(data);
+              break;
+            case "Kanji":
+              newData = qrKanji(data);
+              break;
+            default:
+              throw "mode:" + mode;
+          }
+          _dataList.push(newData);
+          _dataCache = null;
+        };
+        _this.isDark = function(row, col2) {
+          if (row < 0 || _moduleCount <= row || col2 < 0 || _moduleCount <= col2) {
+            throw row + "," + col2;
+          }
+          return _modules[row][col2];
+        };
+        _this.getModuleCount = function() {
+          return _moduleCount;
+        };
+        _this.make = function() {
+          if (_typeNumber < 1) {
+            var typeNumber2 = 1;
+            for (; typeNumber2 < 40; typeNumber2++) {
+              var rsBlocks = QRRSBlock.getRSBlocks(typeNumber2, _errorCorrectionLevel);
+              var buffer = qrBitBuffer();
+              for (var i = 0; i < _dataList.length; i++) {
+                var data = _dataList[i];
+                buffer.put(data.getMode(), 4);
+                buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber2));
+                data.write(buffer);
+              }
+              var totalDataCount = 0;
+              for (var i = 0; i < rsBlocks.length; i++) {
+                totalDataCount += rsBlocks[i].dataCount;
+              }
+              if (buffer.getLengthInBits() <= totalDataCount * 8) {
+                break;
+              }
+            }
+            _typeNumber = typeNumber2;
+          }
+          makeImpl(false, getBestMaskPattern());
+        };
+        _this.createTableTag = function(cellSize, margin) {
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          var qrHtml = "";
+          qrHtml += '<table style="';
+          qrHtml += " border-width: 0px; border-style: none;";
+          qrHtml += " border-collapse: collapse;";
+          qrHtml += " padding: 0px; margin: " + margin + "px;";
+          qrHtml += '">';
+          qrHtml += "<tbody>";
+          for (var r = 0; r < _this.getModuleCount(); r += 1) {
+            qrHtml += "<tr>";
+            for (var c = 0; c < _this.getModuleCount(); c += 1) {
+              qrHtml += '<td style="';
+              qrHtml += " border-width: 0px; border-style: none;";
+              qrHtml += " border-collapse: collapse;";
+              qrHtml += " padding: 0px; margin: 0px;";
+              qrHtml += " width: " + cellSize + "px;";
+              qrHtml += " height: " + cellSize + "px;";
+              qrHtml += " background-color: ";
+              qrHtml += _this.isDark(r, c) ? "#000000" : "#ffffff";
+              qrHtml += ";";
+              qrHtml += '"/>';
+            }
+            qrHtml += "</tr>";
+          }
+          qrHtml += "</tbody>";
+          qrHtml += "</table>";
+          return qrHtml;
+        };
+        _this.createSvgTag = function(cellSize, margin, alt, title) {
+          var opts = {};
+          if (typeof arguments[0] == "object") {
+            opts = arguments[0];
+            cellSize = opts.cellSize;
+            margin = opts.margin;
+            alt = opts.alt;
+            title = opts.title;
+          }
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          alt = typeof alt === "string" ? { text: alt } : alt || {};
+          alt.text = alt.text || null;
+          alt.id = alt.text ? alt.id || "qrcode-description" : null;
+          title = typeof title === "string" ? { text: title } : title || {};
+          title.text = title.text || null;
+          title.id = title.text ? title.id || "qrcode-title" : null;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var c, mc, r, mr, qrSvg = "", rect;
+          rect = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
+          qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+          qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : "";
+          qrSvg += ' viewBox="0 0 ' + size + " " + size + '" ';
+          qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+          qrSvg += title.text || alt.text ? ' role="img" aria-labelledby="' + escapeXml([title.id, alt.id].join(" ").trim()) + '"' : "";
+          qrSvg += ">";
+          qrSvg += title.text ? '<title id="' + escapeXml(title.id) + '">' + escapeXml(title.text) + "</title>" : "";
+          qrSvg += alt.text ? '<description id="' + escapeXml(alt.id) + '">' + escapeXml(alt.text) + "</description>" : "";
+          qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+          qrSvg += '<path d="';
+          for (r = 0; r < _this.getModuleCount(); r += 1) {
+            mr = r * cellSize + margin;
+            for (c = 0; c < _this.getModuleCount(); c += 1) {
+              if (_this.isDark(r, c)) {
+                mc = c * cellSize + margin;
+                qrSvg += "M" + mc + "," + mr + rect;
+              }
+            }
+          }
+          qrSvg += '" stroke="transparent" fill="black"/>';
+          qrSvg += "</svg>";
+          return qrSvg;
+        };
+        _this.createDataURL = function(cellSize, margin) {
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var min = margin;
+          var max = size - margin;
+          return createDataURL(size, size, function(x, y) {
+            if (min <= x && x < max && min <= y && y < max) {
+              var c = Math.floor((x - min) / cellSize);
+              var r = Math.floor((y - min) / cellSize);
+              return _this.isDark(r, c) ? 0 : 1;
+            } else {
+              return 1;
+            }
+          });
+        };
+        _this.createImgTag = function(cellSize, margin, alt) {
+          cellSize = cellSize || 2;
+          margin = typeof margin == "undefined" ? cellSize * 4 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var img = "";
+          img += "<img";
+          img += ' src="';
+          img += _this.createDataURL(cellSize, margin);
+          img += '"';
+          img += ' width="';
+          img += size;
+          img += '"';
+          img += ' height="';
+          img += size;
+          img += '"';
+          if (alt) {
+            img += ' alt="';
+            img += escapeXml(alt);
+            img += '"';
+          }
+          img += "/>";
+          return img;
+        };
+        var escapeXml = function(s) {
+          var escaped = "";
+          for (var i = 0; i < s.length; i += 1) {
+            var c = s.charAt(i);
+            switch (c) {
+              case "<":
+                escaped += "&lt;";
+                break;
+              case ">":
+                escaped += "&gt;";
+                break;
+              case "&":
+                escaped += "&amp;";
+                break;
+              case '"':
+                escaped += "&quot;";
+                break;
+              default:
+                escaped += c;
+                break;
+            }
+          }
+          return escaped;
+        };
+        var _createHalfASCII = function(margin) {
+          var cellSize = 1;
+          margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var min = margin;
+          var max = size - margin;
+          var y, x, r13, r2, p;
+          var blocks = {
+            "\u2588\u2588": "\u2588",
+            "\u2588 ": "\u2580",
+            " \u2588": "\u2584",
+            "  ": " "
+          };
+          var blocksLastLineNoMargin = {
+            "\u2588\u2588": "\u2580",
+            "\u2588 ": "\u2580",
+            " \u2588": " ",
+            "  ": " "
+          };
+          var ascii = "";
+          for (y = 0; y < size; y += 2) {
+            r13 = Math.floor((y - min) / cellSize);
+            r2 = Math.floor((y + 1 - min) / cellSize);
+            for (x = 0; x < size; x += 1) {
+              p = "\u2588";
+              if (min <= x && x < max && min <= y && y < max && _this.isDark(r13, Math.floor((x - min) / cellSize))) {
+                p = " ";
+              }
+              if (min <= x && x < max && min <= y + 1 && y + 1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+                p += " ";
+              } else {
+                p += "\u2588";
+              }
+              ascii += margin < 1 && y + 1 >= max ? blocksLastLineNoMargin[p] : blocks[p];
+            }
+            ascii += "\n";
+          }
+          if (size % 2 && margin > 0) {
+            return ascii.substring(0, ascii.length - size - 1) + Array(size + 1).join("\u2580");
+          }
+          return ascii.substring(0, ascii.length - 1);
+        };
+        _this.createASCII = function(cellSize, margin) {
+          cellSize = cellSize || 1;
+          if (cellSize < 2) {
+            return _createHalfASCII(margin);
+          }
+          cellSize -= 1;
+          margin = typeof margin == "undefined" ? cellSize * 2 : margin;
+          var size = _this.getModuleCount() * cellSize + margin * 2;
+          var min = margin;
+          var max = size - margin;
+          var y, x, r, p;
+          var white = Array(cellSize + 1).join("\u2588\u2588");
+          var black = Array(cellSize + 1).join("  ");
+          var ascii = "";
+          var line = "";
+          for (y = 0; y < size; y += 1) {
+            r = Math.floor((y - min) / cellSize);
+            line = "";
+            for (x = 0; x < size; x += 1) {
+              p = 1;
+              if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+                p = 0;
+              }
+              line += p ? white : black;
+            }
+            for (r = 0; r < cellSize; r += 1) {
+              ascii += line + "\n";
+            }
+          }
+          return ascii.substring(0, ascii.length - 1);
+        };
+        _this.renderTo2dContext = function(context, cellSize) {
+          cellSize = cellSize || 2;
+          var length = _this.getModuleCount();
+          for (var row = 0; row < length; row++) {
+            for (var col2 = 0; col2 < length; col2++) {
+              context.fillStyle = _this.isDark(row, col2) ? "black" : "white";
+              context.fillRect(row * cellSize, col2 * cellSize, cellSize, cellSize);
+            }
+          }
+        };
+        return _this;
+      };
+      qrcode3.stringToBytesFuncs = {
+        "default": function(s) {
+          var bytes = [];
+          for (var i = 0; i < s.length; i += 1) {
+            var c = s.charCodeAt(i);
+            bytes.push(c & 255);
+          }
+          return bytes;
+        }
+      };
+      qrcode3.stringToBytes = qrcode3.stringToBytesFuncs["default"];
+      qrcode3.createStringToBytes = function(unicodeData, numChars) {
+        var unicodeMap = (function() {
+          var bin = base64DecodeInputStream(unicodeData);
+          var read = function() {
+            var b = bin.read();
+            if (b == -1) throw "eof";
+            return b;
+          };
+          var count = 0;
+          var unicodeMap2 = {};
+          while (true) {
+            var b0 = bin.read();
+            if (b0 == -1) break;
+            var b1 = read();
+            var b2 = read();
+            var b3 = read();
+            var k = String.fromCharCode(b0 << 8 | b1);
+            var v = b2 << 8 | b3;
+            unicodeMap2[k] = v;
+            count += 1;
+          }
+          if (count != numChars) {
+            throw count + " != " + numChars;
+          }
+          return unicodeMap2;
+        })();
+        var unknownChar = "?".charCodeAt(0);
+        return function(s) {
+          var bytes = [];
+          for (var i = 0; i < s.length; i += 1) {
+            var c = s.charCodeAt(i);
+            if (c < 128) {
+              bytes.push(c);
+            } else {
+              var b = unicodeMap[s.charAt(i)];
+              if (typeof b == "number") {
+                if ((b & 255) == b) {
+                  bytes.push(b);
+                } else {
+                  bytes.push(b >>> 8);
+                  bytes.push(b & 255);
+                }
+              } else {
+                bytes.push(unknownChar);
+              }
+            }
+          }
+          return bytes;
+        };
+      };
+      var QRMode = {
+        MODE_NUMBER: 1 << 0,
+        MODE_ALPHA_NUM: 1 << 1,
+        MODE_8BIT_BYTE: 1 << 2,
+        MODE_KANJI: 1 << 3
+      };
+      var QRErrorCorrectionLevel = {
+        L: 1,
+        M: 0,
+        Q: 3,
+        H: 2
+      };
+      var QRMaskPattern = {
+        PATTERN000: 0,
+        PATTERN001: 1,
+        PATTERN010: 2,
+        PATTERN011: 3,
+        PATTERN100: 4,
+        PATTERN101: 5,
+        PATTERN110: 6,
+        PATTERN111: 7
+      };
+      var QRUtil = (function() {
+        var PATTERN_POSITION_TABLE = [
+          [],
+          [6, 18],
+          [6, 22],
+          [6, 26],
+          [6, 30],
+          [6, 34],
+          [6, 22, 38],
+          [6, 24, 42],
+          [6, 26, 46],
+          [6, 28, 50],
+          [6, 30, 54],
+          [6, 32, 58],
+          [6, 34, 62],
+          [6, 26, 46, 66],
+          [6, 26, 48, 70],
+          [6, 26, 50, 74],
+          [6, 30, 54, 78],
+          [6, 30, 56, 82],
+          [6, 30, 58, 86],
+          [6, 34, 62, 90],
+          [6, 28, 50, 72, 94],
+          [6, 26, 50, 74, 98],
+          [6, 30, 54, 78, 102],
+          [6, 28, 54, 80, 106],
+          [6, 32, 58, 84, 110],
+          [6, 30, 58, 86, 114],
+          [6, 34, 62, 90, 118],
+          [6, 26, 50, 74, 98, 122],
+          [6, 30, 54, 78, 102, 126],
+          [6, 26, 52, 78, 104, 130],
+          [6, 30, 56, 82, 108, 134],
+          [6, 34, 60, 86, 112, 138],
+          [6, 30, 58, 86, 114, 142],
+          [6, 34, 62, 90, 118, 146],
+          [6, 30, 54, 78, 102, 126, 150],
+          [6, 24, 50, 76, 102, 128, 154],
+          [6, 28, 54, 80, 106, 132, 158],
+          [6, 32, 58, 84, 110, 136, 162],
+          [6, 26, 54, 82, 110, 138, 166],
+          [6, 30, 58, 86, 114, 142, 170]
+        ];
+        var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
+        var G18 = 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0;
+        var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
+        var _this = {};
+        var getBCHDigit = function(data) {
+          var digit = 0;
+          while (data != 0) {
+            digit += 1;
+            data >>>= 1;
+          }
+          return digit;
+        };
+        _this.getBCHTypeInfo = function(data) {
+          var d = data << 10;
+          while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+            d ^= G15 << getBCHDigit(d) - getBCHDigit(G15);
+          }
+          return (data << 10 | d) ^ G15_MASK;
+        };
+        _this.getBCHTypeNumber = function(data) {
+          var d = data << 12;
+          while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+            d ^= G18 << getBCHDigit(d) - getBCHDigit(G18);
+          }
+          return data << 12 | d;
+        };
+        _this.getPatternPosition = function(typeNumber) {
+          return PATTERN_POSITION_TABLE[typeNumber - 1];
+        };
+        _this.getMaskFunction = function(maskPattern) {
+          switch (maskPattern) {
+            case QRMaskPattern.PATTERN000:
+              return function(i, j) {
+                return (i + j) % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN001:
+              return function(i, j) {
+                return i % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN010:
+              return function(i, j) {
+                return j % 3 == 0;
+              };
+            case QRMaskPattern.PATTERN011:
+              return function(i, j) {
+                return (i + j) % 3 == 0;
+              };
+            case QRMaskPattern.PATTERN100:
+              return function(i, j) {
+                return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN101:
+              return function(i, j) {
+                return i * j % 2 + i * j % 3 == 0;
+              };
+            case QRMaskPattern.PATTERN110:
+              return function(i, j) {
+                return (i * j % 2 + i * j % 3) % 2 == 0;
+              };
+            case QRMaskPattern.PATTERN111:
+              return function(i, j) {
+                return (i * j % 3 + (i + j) % 2) % 2 == 0;
+              };
+            default:
+              throw "bad maskPattern:" + maskPattern;
+          }
+        };
+        _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+          var a = qrPolynomial([1], 0);
+          for (var i = 0; i < errorCorrectLength; i += 1) {
+            a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0));
+          }
+          return a;
+        };
+        _this.getLengthInBits = function(mode, type) {
+          if (1 <= type && type < 10) {
+            switch (mode) {
+              case QRMode.MODE_NUMBER:
+                return 10;
+              case QRMode.MODE_ALPHA_NUM:
+                return 9;
+              case QRMode.MODE_8BIT_BYTE:
+                return 8;
+              case QRMode.MODE_KANJI:
+                return 8;
+              default:
+                throw "mode:" + mode;
+            }
+          } else if (type < 27) {
+            switch (mode) {
+              case QRMode.MODE_NUMBER:
+                return 12;
+              case QRMode.MODE_ALPHA_NUM:
+                return 11;
+              case QRMode.MODE_8BIT_BYTE:
+                return 16;
+              case QRMode.MODE_KANJI:
+                return 10;
+              default:
+                throw "mode:" + mode;
+            }
+          } else if (type < 41) {
+            switch (mode) {
+              case QRMode.MODE_NUMBER:
+                return 14;
+              case QRMode.MODE_ALPHA_NUM:
+                return 13;
+              case QRMode.MODE_8BIT_BYTE:
+                return 16;
+              case QRMode.MODE_KANJI:
+                return 12;
+              default:
+                throw "mode:" + mode;
+            }
+          } else {
+            throw "type:" + type;
+          }
+        };
+        _this.getLostPoint = function(qrcode4) {
+          var moduleCount = qrcode4.getModuleCount();
+          var lostPoint = 0;
+          for (var row = 0; row < moduleCount; row += 1) {
+            for (var col2 = 0; col2 < moduleCount; col2 += 1) {
+              var sameCount = 0;
+              var dark = qrcode4.isDark(row, col2);
+              for (var r = -1; r <= 1; r += 1) {
+                if (row + r < 0 || moduleCount <= row + r) {
+                  continue;
+                }
+                for (var c = -1; c <= 1; c += 1) {
+                  if (col2 + c < 0 || moduleCount <= col2 + c) {
+                    continue;
+                  }
+                  if (r == 0 && c == 0) {
+                    continue;
+                  }
+                  if (dark == qrcode4.isDark(row + r, col2 + c)) {
+                    sameCount += 1;
+                  }
+                }
+              }
+              if (sameCount > 5) {
+                lostPoint += 3 + sameCount - 5;
+              }
+            }
+          }
+          ;
+          for (var row = 0; row < moduleCount - 1; row += 1) {
+            for (var col2 = 0; col2 < moduleCount - 1; col2 += 1) {
+              var count = 0;
+              if (qrcode4.isDark(row, col2)) count += 1;
+              if (qrcode4.isDark(row + 1, col2)) count += 1;
+              if (qrcode4.isDark(row, col2 + 1)) count += 1;
+              if (qrcode4.isDark(row + 1, col2 + 1)) count += 1;
+              if (count == 0 || count == 4) {
+                lostPoint += 3;
+              }
+            }
+          }
+          for (var row = 0; row < moduleCount; row += 1) {
+            for (var col2 = 0; col2 < moduleCount - 6; col2 += 1) {
+              if (qrcode4.isDark(row, col2) && !qrcode4.isDark(row, col2 + 1) && qrcode4.isDark(row, col2 + 2) && qrcode4.isDark(row, col2 + 3) && qrcode4.isDark(row, col2 + 4) && !qrcode4.isDark(row, col2 + 5) && qrcode4.isDark(row, col2 + 6)) {
+                lostPoint += 40;
+              }
+            }
+          }
+          for (var col2 = 0; col2 < moduleCount; col2 += 1) {
+            for (var row = 0; row < moduleCount - 6; row += 1) {
+              if (qrcode4.isDark(row, col2) && !qrcode4.isDark(row + 1, col2) && qrcode4.isDark(row + 2, col2) && qrcode4.isDark(row + 3, col2) && qrcode4.isDark(row + 4, col2) && !qrcode4.isDark(row + 5, col2) && qrcode4.isDark(row + 6, col2)) {
+                lostPoint += 40;
+              }
+            }
+          }
+          var darkCount = 0;
+          for (var col2 = 0; col2 < moduleCount; col2 += 1) {
+            for (var row = 0; row < moduleCount; row += 1) {
+              if (qrcode4.isDark(row, col2)) {
+                darkCount += 1;
+              }
+            }
+          }
+          var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+          lostPoint += ratio * 10;
+          return lostPoint;
+        };
+        return _this;
+      })();
+      var QRMath = (function() {
+        var EXP_TABLE = new Array(256);
+        var LOG_TABLE = new Array(256);
+        for (var i = 0; i < 8; i += 1) {
+          EXP_TABLE[i] = 1 << i;
+        }
+        for (var i = 8; i < 256; i += 1) {
+          EXP_TABLE[i] = EXP_TABLE[i - 4] ^ EXP_TABLE[i - 5] ^ EXP_TABLE[i - 6] ^ EXP_TABLE[i - 8];
+        }
+        for (var i = 0; i < 255; i += 1) {
+          LOG_TABLE[EXP_TABLE[i]] = i;
+        }
+        var _this = {};
+        _this.glog = function(n3) {
+          if (n3 < 1) {
+            throw "glog(" + n3 + ")";
+          }
+          return LOG_TABLE[n3];
+        };
+        _this.gexp = function(n3) {
+          while (n3 < 0) {
+            n3 += 255;
+          }
+          while (n3 >= 256) {
+            n3 -= 255;
+          }
+          return EXP_TABLE[n3];
+        };
+        return _this;
+      })();
+      function qrPolynomial(num3, shift) {
+        if (typeof num3.length == "undefined") {
+          throw num3.length + "/" + shift;
+        }
+        var _num = (function() {
+          var offset = 0;
+          while (offset < num3.length && num3[offset] == 0) {
+            offset += 1;
+          }
+          var _num2 = new Array(num3.length - offset + shift);
+          for (var i = 0; i < num3.length - offset; i += 1) {
+            _num2[i] = num3[i + offset];
+          }
+          return _num2;
+        })();
+        var _this = {};
+        _this.getAt = function(index) {
+          return _num[index];
+        };
+        _this.getLength = function() {
+          return _num.length;
+        };
+        _this.multiply = function(e) {
+          var num4 = new Array(_this.getLength() + e.getLength() - 1);
+          for (var i = 0; i < _this.getLength(); i += 1) {
+            for (var j = 0; j < e.getLength(); j += 1) {
+              num4[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i)) + QRMath.glog(e.getAt(j)));
+            }
+          }
+          return qrPolynomial(num4, 0);
+        };
+        _this.mod = function(e) {
+          if (_this.getLength() - e.getLength() < 0) {
+            return _this;
+          }
+          var ratio = QRMath.glog(_this.getAt(0)) - QRMath.glog(e.getAt(0));
+          var num4 = new Array(_this.getLength());
+          for (var i = 0; i < _this.getLength(); i += 1) {
+            num4[i] = _this.getAt(i);
+          }
+          for (var i = 0; i < e.getLength(); i += 1) {
+            num4[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i)) + ratio);
+          }
+          return qrPolynomial(num4, 0).mod(e);
+        };
+        return _this;
+      }
+      ;
+      var QRRSBlock = (function() {
+        var RS_BLOCK_TABLE = [
+          // L
+          // M
+          // Q
+          // H
+          // 1
+          [1, 26, 19],
+          [1, 26, 16],
+          [1, 26, 13],
+          [1, 26, 9],
+          // 2
+          [1, 44, 34],
+          [1, 44, 28],
+          [1, 44, 22],
+          [1, 44, 16],
+          // 3
+          [1, 70, 55],
+          [1, 70, 44],
+          [2, 35, 17],
+          [2, 35, 13],
+          // 4
+          [1, 100, 80],
+          [2, 50, 32],
+          [2, 50, 24],
+          [4, 25, 9],
+          // 5
+          [1, 134, 108],
+          [2, 67, 43],
+          [2, 33, 15, 2, 34, 16],
+          [2, 33, 11, 2, 34, 12],
+          // 6
+          [2, 86, 68],
+          [4, 43, 27],
+          [4, 43, 19],
+          [4, 43, 15],
+          // 7
+          [2, 98, 78],
+          [4, 49, 31],
+          [2, 32, 14, 4, 33, 15],
+          [4, 39, 13, 1, 40, 14],
+          // 8
+          [2, 121, 97],
+          [2, 60, 38, 2, 61, 39],
+          [4, 40, 18, 2, 41, 19],
+          [4, 40, 14, 2, 41, 15],
+          // 9
+          [2, 146, 116],
+          [3, 58, 36, 2, 59, 37],
+          [4, 36, 16, 4, 37, 17],
+          [4, 36, 12, 4, 37, 13],
+          // 10
+          [2, 86, 68, 2, 87, 69],
+          [4, 69, 43, 1, 70, 44],
+          [6, 43, 19, 2, 44, 20],
+          [6, 43, 15, 2, 44, 16],
+          // 11
+          [4, 101, 81],
+          [1, 80, 50, 4, 81, 51],
+          [4, 50, 22, 4, 51, 23],
+          [3, 36, 12, 8, 37, 13],
+          // 12
+          [2, 116, 92, 2, 117, 93],
+          [6, 58, 36, 2, 59, 37],
+          [4, 46, 20, 6, 47, 21],
+          [7, 42, 14, 4, 43, 15],
+          // 13
+          [4, 133, 107],
+          [8, 59, 37, 1, 60, 38],
+          [8, 44, 20, 4, 45, 21],
+          [12, 33, 11, 4, 34, 12],
+          // 14
+          [3, 145, 115, 1, 146, 116],
+          [4, 64, 40, 5, 65, 41],
+          [11, 36, 16, 5, 37, 17],
+          [11, 36, 12, 5, 37, 13],
+          // 15
+          [5, 109, 87, 1, 110, 88],
+          [5, 65, 41, 5, 66, 42],
+          [5, 54, 24, 7, 55, 25],
+          [11, 36, 12, 7, 37, 13],
+          // 16
+          [5, 122, 98, 1, 123, 99],
+          [7, 73, 45, 3, 74, 46],
+          [15, 43, 19, 2, 44, 20],
+          [3, 45, 15, 13, 46, 16],
+          // 17
+          [1, 135, 107, 5, 136, 108],
+          [10, 74, 46, 1, 75, 47],
+          [1, 50, 22, 15, 51, 23],
+          [2, 42, 14, 17, 43, 15],
+          // 18
+          [5, 150, 120, 1, 151, 121],
+          [9, 69, 43, 4, 70, 44],
+          [17, 50, 22, 1, 51, 23],
+          [2, 42, 14, 19, 43, 15],
+          // 19
+          [3, 141, 113, 4, 142, 114],
+          [3, 70, 44, 11, 71, 45],
+          [17, 47, 21, 4, 48, 22],
+          [9, 39, 13, 16, 40, 14],
+          // 20
+          [3, 135, 107, 5, 136, 108],
+          [3, 67, 41, 13, 68, 42],
+          [15, 54, 24, 5, 55, 25],
+          [15, 43, 15, 10, 44, 16],
+          // 21
+          [4, 144, 116, 4, 145, 117],
+          [17, 68, 42],
+          [17, 50, 22, 6, 51, 23],
+          [19, 46, 16, 6, 47, 17],
+          // 22
+          [2, 139, 111, 7, 140, 112],
+          [17, 74, 46],
+          [7, 54, 24, 16, 55, 25],
+          [34, 37, 13],
+          // 23
+          [4, 151, 121, 5, 152, 122],
+          [4, 75, 47, 14, 76, 48],
+          [11, 54, 24, 14, 55, 25],
+          [16, 45, 15, 14, 46, 16],
+          // 24
+          [6, 147, 117, 4, 148, 118],
+          [6, 73, 45, 14, 74, 46],
+          [11, 54, 24, 16, 55, 25],
+          [30, 46, 16, 2, 47, 17],
+          // 25
+          [8, 132, 106, 4, 133, 107],
+          [8, 75, 47, 13, 76, 48],
+          [7, 54, 24, 22, 55, 25],
+          [22, 45, 15, 13, 46, 16],
+          // 26
+          [10, 142, 114, 2, 143, 115],
+          [19, 74, 46, 4, 75, 47],
+          [28, 50, 22, 6, 51, 23],
+          [33, 46, 16, 4, 47, 17],
+          // 27
+          [8, 152, 122, 4, 153, 123],
+          [22, 73, 45, 3, 74, 46],
+          [8, 53, 23, 26, 54, 24],
+          [12, 45, 15, 28, 46, 16],
+          // 28
+          [3, 147, 117, 10, 148, 118],
+          [3, 73, 45, 23, 74, 46],
+          [4, 54, 24, 31, 55, 25],
+          [11, 45, 15, 31, 46, 16],
+          // 29
+          [7, 146, 116, 7, 147, 117],
+          [21, 73, 45, 7, 74, 46],
+          [1, 53, 23, 37, 54, 24],
+          [19, 45, 15, 26, 46, 16],
+          // 30
+          [5, 145, 115, 10, 146, 116],
+          [19, 75, 47, 10, 76, 48],
+          [15, 54, 24, 25, 55, 25],
+          [23, 45, 15, 25, 46, 16],
+          // 31
+          [13, 145, 115, 3, 146, 116],
+          [2, 74, 46, 29, 75, 47],
+          [42, 54, 24, 1, 55, 25],
+          [23, 45, 15, 28, 46, 16],
+          // 32
+          [17, 145, 115],
+          [10, 74, 46, 23, 75, 47],
+          [10, 54, 24, 35, 55, 25],
+          [19, 45, 15, 35, 46, 16],
+          // 33
+          [17, 145, 115, 1, 146, 116],
+          [14, 74, 46, 21, 75, 47],
+          [29, 54, 24, 19, 55, 25],
+          [11, 45, 15, 46, 46, 16],
+          // 34
+          [13, 145, 115, 6, 146, 116],
+          [14, 74, 46, 23, 75, 47],
+          [44, 54, 24, 7, 55, 25],
+          [59, 46, 16, 1, 47, 17],
+          // 35
+          [12, 151, 121, 7, 152, 122],
+          [12, 75, 47, 26, 76, 48],
+          [39, 54, 24, 14, 55, 25],
+          [22, 45, 15, 41, 46, 16],
+          // 36
+          [6, 151, 121, 14, 152, 122],
+          [6, 75, 47, 34, 76, 48],
+          [46, 54, 24, 10, 55, 25],
+          [2, 45, 15, 64, 46, 16],
+          // 37
+          [17, 152, 122, 4, 153, 123],
+          [29, 74, 46, 14, 75, 47],
+          [49, 54, 24, 10, 55, 25],
+          [24, 45, 15, 46, 46, 16],
+          // 38
+          [4, 152, 122, 18, 153, 123],
+          [13, 74, 46, 32, 75, 47],
+          [48, 54, 24, 14, 55, 25],
+          [42, 45, 15, 32, 46, 16],
+          // 39
+          [20, 147, 117, 4, 148, 118],
+          [40, 75, 47, 7, 76, 48],
+          [43, 54, 24, 22, 55, 25],
+          [10, 45, 15, 67, 46, 16],
+          // 40
+          [19, 148, 118, 6, 149, 119],
+          [18, 75, 47, 31, 76, 48],
+          [34, 54, 24, 34, 55, 25],
+          [20, 45, 15, 61, 46, 16]
+        ];
+        var qrRSBlock = function(totalCount, dataCount) {
+          var _this2 = {};
+          _this2.totalCount = totalCount;
+          _this2.dataCount = dataCount;
+          return _this2;
+        };
+        var _this = {};
+        var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+          switch (errorCorrectionLevel) {
+            case QRErrorCorrectionLevel.L:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+            case QRErrorCorrectionLevel.M:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+            case QRErrorCorrectionLevel.Q:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+            case QRErrorCorrectionLevel.H:
+              return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+            default:
+              return void 0;
+          }
+        };
+        _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+          var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+          if (typeof rsBlock == "undefined") {
+            throw "bad rs block @ typeNumber:" + typeNumber + "/errorCorrectionLevel:" + errorCorrectionLevel;
+          }
+          var length = rsBlock.length / 3;
+          var list = [];
+          for (var i = 0; i < length; i += 1) {
+            var count = rsBlock[i * 3 + 0];
+            var totalCount = rsBlock[i * 3 + 1];
+            var dataCount = rsBlock[i * 3 + 2];
+            for (var j = 0; j < count; j += 1) {
+              list.push(qrRSBlock(totalCount, dataCount));
+            }
+          }
+          return list;
+        };
+        return _this;
+      })();
+      var qrBitBuffer = function() {
+        var _buffer = [];
+        var _length = 0;
+        var _this = {};
+        _this.getBuffer = function() {
+          return _buffer;
+        };
+        _this.getAt = function(index) {
+          var bufIndex = Math.floor(index / 8);
+          return (_buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+        };
+        _this.put = function(num3, length) {
+          for (var i = 0; i < length; i += 1) {
+            _this.putBit((num3 >>> length - i - 1 & 1) == 1);
+          }
+        };
+        _this.getLengthInBits = function() {
+          return _length;
+        };
+        _this.putBit = function(bit) {
+          var bufIndex = Math.floor(_length / 8);
+          if (_buffer.length <= bufIndex) {
+            _buffer.push(0);
+          }
+          if (bit) {
+            _buffer[bufIndex] |= 128 >>> _length % 8;
+          }
+          _length += 1;
+        };
+        return _this;
+      };
+      var qrNumber = function(data) {
+        var _mode = QRMode.MODE_NUMBER;
+        var _data = data;
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return _data.length;
+        };
+        _this.write = function(buffer) {
+          var data2 = _data;
+          var i = 0;
+          while (i + 2 < data2.length) {
+            buffer.put(strToNum(data2.substring(i, i + 3)), 10);
+            i += 3;
+          }
+          if (i < data2.length) {
+            if (data2.length - i == 1) {
+              buffer.put(strToNum(data2.substring(i, i + 1)), 4);
+            } else if (data2.length - i == 2) {
+              buffer.put(strToNum(data2.substring(i, i + 2)), 7);
+            }
+          }
+        };
+        var strToNum = function(s) {
+          var num3 = 0;
+          for (var i = 0; i < s.length; i += 1) {
+            num3 = num3 * 10 + chatToNum(s.charAt(i));
+          }
+          return num3;
+        };
+        var chatToNum = function(c) {
+          if ("0" <= c && c <= "9") {
+            return c.charCodeAt(0) - "0".charCodeAt(0);
+          }
+          throw "illegal char :" + c;
+        };
+        return _this;
+      };
+      var qrAlphaNum = function(data) {
+        var _mode = QRMode.MODE_ALPHA_NUM;
+        var _data = data;
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return _data.length;
+        };
+        _this.write = function(buffer) {
+          var s = _data;
+          var i = 0;
+          while (i + 1 < s.length) {
+            buffer.put(
+              getCode(s.charAt(i)) * 45 + getCode(s.charAt(i + 1)),
+              11
+            );
+            i += 2;
+          }
+          if (i < s.length) {
+            buffer.put(getCode(s.charAt(i)), 6);
+          }
+        };
+        var getCode = function(c) {
+          if ("0" <= c && c <= "9") {
+            return c.charCodeAt(0) - "0".charCodeAt(0);
+          } else if ("A" <= c && c <= "Z") {
+            return c.charCodeAt(0) - "A".charCodeAt(0) + 10;
+          } else {
+            switch (c) {
+              case " ":
+                return 36;
+              case "$":
+                return 37;
+              case "%":
+                return 38;
+              case "*":
+                return 39;
+              case "+":
+                return 40;
+              case "-":
+                return 41;
+              case ".":
+                return 42;
+              case "/":
+                return 43;
+              case ":":
+                return 44;
+              default:
+                throw "illegal char :" + c;
+            }
+          }
+        };
+        return _this;
+      };
+      var qr8BitByte = function(data) {
+        var _mode = QRMode.MODE_8BIT_BYTE;
+        var _data = data;
+        var _bytes = qrcode3.stringToBytes(data);
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return _bytes.length;
+        };
+        _this.write = function(buffer) {
+          for (var i = 0; i < _bytes.length; i += 1) {
+            buffer.put(_bytes[i], 8);
+          }
+        };
+        return _this;
+      };
+      var qrKanji = function(data) {
+        var _mode = QRMode.MODE_KANJI;
+        var _data = data;
+        var stringToBytes = qrcode3.stringToBytesFuncs["SJIS"];
+        if (!stringToBytes) {
+          throw "sjis not supported.";
+        }
+        !(function(c, code) {
+          var test = stringToBytes(c);
+          if (test.length != 2 || (test[0] << 8 | test[1]) != code) {
+            throw "sjis not supported.";
+          }
+        })("\u53CB", 38726);
+        var _bytes = stringToBytes(data);
+        var _this = {};
+        _this.getMode = function() {
+          return _mode;
+        };
+        _this.getLength = function(buffer) {
+          return ~~(_bytes.length / 2);
+        };
+        _this.write = function(buffer) {
+          var data2 = _bytes;
+          var i = 0;
+          while (i + 1 < data2.length) {
+            var c = (255 & data2[i]) << 8 | 255 & data2[i + 1];
+            if (33088 <= c && c <= 40956) {
+              c -= 33088;
+            } else if (57408 <= c && c <= 60351) {
+              c -= 49472;
+            } else {
+              throw "illegal char at " + (i + 1) + "/" + c;
+            }
+            c = (c >>> 8 & 255) * 192 + (c & 255);
+            buffer.put(c, 13);
+            i += 2;
+          }
+          if (i < data2.length) {
+            throw "illegal char at " + (i + 1);
+          }
+        };
+        return _this;
+      };
+      var byteArrayOutputStream = function() {
+        var _bytes = [];
+        var _this = {};
+        _this.writeByte = function(b) {
+          _bytes.push(b & 255);
+        };
+        _this.writeShort = function(i) {
+          _this.writeByte(i);
+          _this.writeByte(i >>> 8);
+        };
+        _this.writeBytes = function(b, off, len) {
+          off = off || 0;
+          len = len || b.length;
+          for (var i = 0; i < len; i += 1) {
+            _this.writeByte(b[i + off]);
+          }
+        };
+        _this.writeString = function(s) {
+          for (var i = 0; i < s.length; i += 1) {
+            _this.writeByte(s.charCodeAt(i));
+          }
+        };
+        _this.toByteArray = function() {
+          return _bytes;
+        };
+        _this.toString = function() {
+          var s = "";
+          s += "[";
+          for (var i = 0; i < _bytes.length; i += 1) {
+            if (i > 0) {
+              s += ",";
+            }
+            s += _bytes[i];
+          }
+          s += "]";
+          return s;
+        };
+        return _this;
+      };
+      var base64EncodeOutputStream = function() {
+        var _buffer = 0;
+        var _buflen = 0;
+        var _length = 0;
+        var _base64 = "";
+        var _this = {};
+        var writeEncoded = function(b) {
+          _base64 += String.fromCharCode(encode(b & 63));
+        };
+        var encode = function(n3) {
+          if (n3 < 0) {
+          } else if (n3 < 26) {
+            return 65 + n3;
+          } else if (n3 < 52) {
+            return 97 + (n3 - 26);
+          } else if (n3 < 62) {
+            return 48 + (n3 - 52);
+          } else if (n3 == 62) {
+            return 43;
+          } else if (n3 == 63) {
+            return 47;
+          }
+          throw "n:" + n3;
+        };
+        _this.writeByte = function(n3) {
+          _buffer = _buffer << 8 | n3 & 255;
+          _buflen += 8;
+          _length += 1;
+          while (_buflen >= 6) {
+            writeEncoded(_buffer >>> _buflen - 6);
+            _buflen -= 6;
+          }
+        };
+        _this.flush = function() {
+          if (_buflen > 0) {
+            writeEncoded(_buffer << 6 - _buflen);
+            _buffer = 0;
+            _buflen = 0;
+          }
+          if (_length % 3 != 0) {
+            var padlen = 3 - _length % 3;
+            for (var i = 0; i < padlen; i += 1) {
+              _base64 += "=";
+            }
+          }
+        };
+        _this.toString = function() {
+          return _base64;
+        };
+        return _this;
+      };
+      var base64DecodeInputStream = function(str) {
+        var _str = str;
+        var _pos = 0;
+        var _buffer = 0;
+        var _buflen = 0;
+        var _this = {};
+        _this.read = function() {
+          while (_buflen < 8) {
+            if (_pos >= _str.length) {
+              if (_buflen == 0) {
+                return -1;
+              }
+              throw "unexpected end of file./" + _buflen;
+            }
+            var c = _str.charAt(_pos);
+            _pos += 1;
+            if (c == "=") {
+              _buflen = 0;
+              return -1;
+            } else if (c.match(/^\s$/)) {
+              continue;
+            }
+            _buffer = _buffer << 6 | decode(c.charCodeAt(0));
+            _buflen += 6;
+          }
+          var n3 = _buffer >>> _buflen - 8 & 255;
+          _buflen -= 8;
+          return n3;
+        };
+        var decode = function(c) {
+          if (65 <= c && c <= 90) {
+            return c - 65;
+          } else if (97 <= c && c <= 122) {
+            return c - 97 + 26;
+          } else if (48 <= c && c <= 57) {
+            return c - 48 + 52;
+          } else if (c == 43) {
+            return 62;
+          } else if (c == 47) {
+            return 63;
+          } else {
+            throw "c:" + c;
+          }
+        };
+        return _this;
+      };
+      var gifImage = function(width, height) {
+        var _width = width;
+        var _height = height;
+        var _data = new Array(width * height);
+        var _this = {};
+        _this.setPixel = function(x, y, pixel) {
+          _data[y * _width + x] = pixel;
+        };
+        _this.write = function(out) {
+          out.writeString("GIF87a");
+          out.writeShort(_width);
+          out.writeShort(_height);
+          out.writeByte(128);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(0);
+          out.writeByte(255);
+          out.writeByte(255);
+          out.writeByte(255);
+          out.writeString(",");
+          out.writeShort(0);
+          out.writeShort(0);
+          out.writeShort(_width);
+          out.writeShort(_height);
+          out.writeByte(0);
+          var lzwMinCodeSize = 2;
+          var raster = getLZWRaster(lzwMinCodeSize);
+          out.writeByte(lzwMinCodeSize);
+          var offset = 0;
+          while (raster.length - offset > 255) {
+            out.writeByte(255);
+            out.writeBytes(raster, offset, 255);
+            offset += 255;
+          }
+          out.writeByte(raster.length - offset);
+          out.writeBytes(raster, offset, raster.length - offset);
+          out.writeByte(0);
+          out.writeString(";");
+        };
+        var bitOutputStream = function(out) {
+          var _out = out;
+          var _bitLength = 0;
+          var _bitBuffer = 0;
+          var _this2 = {};
+          _this2.write = function(data, length) {
+            if (data >>> length != 0) {
+              throw "length over";
+            }
+            while (_bitLength + length >= 8) {
+              _out.writeByte(255 & (data << _bitLength | _bitBuffer));
+              length -= 8 - _bitLength;
+              data >>>= 8 - _bitLength;
+              _bitBuffer = 0;
+              _bitLength = 0;
+            }
+            _bitBuffer = data << _bitLength | _bitBuffer;
+            _bitLength = _bitLength + length;
+          };
+          _this2.flush = function() {
+            if (_bitLength > 0) {
+              _out.writeByte(_bitBuffer);
+            }
+          };
+          return _this2;
+        };
+        var getLZWRaster = function(lzwMinCodeSize) {
+          var clearCode = 1 << lzwMinCodeSize;
+          var endCode = (1 << lzwMinCodeSize) + 1;
+          var bitLength = lzwMinCodeSize + 1;
+          var table = lzwTable();
+          for (var i = 0; i < clearCode; i += 1) {
+            table.add(String.fromCharCode(i));
+          }
+          table.add(String.fromCharCode(clearCode));
+          table.add(String.fromCharCode(endCode));
+          var byteOut = byteArrayOutputStream();
+          var bitOut = bitOutputStream(byteOut);
+          bitOut.write(clearCode, bitLength);
+          var dataIndex = 0;
+          var s = String.fromCharCode(_data[dataIndex]);
+          dataIndex += 1;
+          while (dataIndex < _data.length) {
+            var c = String.fromCharCode(_data[dataIndex]);
+            dataIndex += 1;
+            if (table.contains(s + c)) {
+              s = s + c;
+            } else {
+              bitOut.write(table.indexOf(s), bitLength);
+              if (table.size() < 4095) {
+                if (table.size() == 1 << bitLength) {
+                  bitLength += 1;
+                }
+                table.add(s + c);
+              }
+              s = c;
+            }
+          }
+          bitOut.write(table.indexOf(s), bitLength);
+          bitOut.write(endCode, bitLength);
+          bitOut.flush();
+          return byteOut.toByteArray();
+        };
+        var lzwTable = function() {
+          var _map = {};
+          var _size = 0;
+          var _this2 = {};
+          _this2.add = function(key) {
+            if (_this2.contains(key)) {
+              throw "dup key:" + key;
+            }
+            _map[key] = _size;
+            _size += 1;
+          };
+          _this2.size = function() {
+            return _size;
+          };
+          _this2.indexOf = function(key) {
+            return _map[key];
+          };
+          _this2.contains = function(key) {
+            return typeof _map[key] != "undefined";
+          };
+          return _this2;
+        };
+        return _this;
+      };
+      var createDataURL = function(width, height, getPixel) {
+        var gif = gifImage(width, height);
+        for (var y = 0; y < height; y += 1) {
+          for (var x = 0; x < width; x += 1) {
+            gif.setPixel(x, y, getPixel(x, y));
+          }
+        }
+        var b = byteArrayOutputStream();
+        gif.write(b);
+        var base64 = base64EncodeOutputStream();
+        var bytes = b.toByteArray();
+        for (var i = 0; i < bytes.length; i += 1) {
+          base64.writeByte(bytes[i]);
+        }
+        base64.flush();
+        return "data:image/gif;base64," + base64;
+      };
+      return qrcode3;
+    })();
+    !(function() {
+      qrcode2.stringToBytesFuncs["UTF-8"] = function(s) {
+        function toUTF8Array(str) {
+          var utf8 = [];
+          for (var i = 0; i < str.length; i++) {
+            var charcode = str.charCodeAt(i);
+            if (charcode < 128) utf8.push(charcode);
+            else if (charcode < 2048) {
+              utf8.push(
+                192 | charcode >> 6,
+                128 | charcode & 63
+              );
+            } else if (charcode < 55296 || charcode >= 57344) {
+              utf8.push(
+                224 | charcode >> 12,
+                128 | charcode >> 6 & 63,
+                128 | charcode & 63
+              );
+            } else {
+              i++;
+              charcode = 65536 + ((charcode & 1023) << 10 | str.charCodeAt(i) & 1023);
+              utf8.push(
+                240 | charcode >> 18,
+                128 | charcode >> 12 & 63,
+                128 | charcode >> 6 & 63,
+                128 | charcode & 63
+              );
+            }
+          }
+          return utf8;
+        }
+        return toUTF8Array(s);
+      };
+    })();
+    (function(factory) {
+      if (typeof define === "function" && define.amd) {
+        define([], factory);
+      } else if (typeof exports === "object") {
+        module.exports = factory();
+      }
+    })(function() {
+      return qrcode2;
+    });
   }
 });
 
@@ -78921,6 +80608,67 @@ var FAMILY_BOARDS = /* @__PURE__ */ new Set([
   )
 ]);
 
+// ../../packages/engine/src/contour.ts
+function contourCorners(panel) {
+  const { lengthMm: L, widthMm: W, contour } = panel;
+  const r = contour?.cornerRadiusMm ?? 0;
+  const cut = contour?.cornerCutMm ?? 0;
+  const corner = (x, y, a, b) => cut > 0 ? [
+    { x: x + a[0] * cut, y: y + a[1] * cut, r: 0 },
+    { x: x + b[0] * cut, y: y + b[1] * cut, r: 0 }
+  ] : [{ x, y, r }];
+  const mid = L / 2;
+  const { front, back } = contour ?? {};
+  return [
+    ...corner(0, 0, [0, 1], [1, 0]),
+    ...front ? [
+      { x: mid - front.openMm / 2, y: 0, r: front.radiusMm },
+      { x: mid - front.innerMm / 2, y: front.depthMm, r: front.radiusMm },
+      { x: mid + front.innerMm / 2, y: front.depthMm, r: front.radiusMm },
+      { x: mid + front.openMm / 2, y: 0, r: front.radiusMm }
+    ] : [],
+    ...corner(L, 0, [-1, 0], [0, 1]),
+    ...corner(L, W, [0, -1], [-1, 0]),
+    ...back ? [
+      { x: mid + back.openMm / 2, y: W, r: back.radiusMm },
+      { x: mid + back.innerMm / 2, y: W - back.depthMm, r: back.radiusMm },
+      { x: mid - back.innerMm / 2, y: W - back.depthMm, r: back.radiusMm },
+      { x: mid - back.openMm / 2, y: W, r: back.radiusMm }
+    ] : [],
+    ...corner(0, W, [1, 0], [0, -1])
+  ];
+}
+function contourPoints(panel, insetMm = 0, steps = 12) {
+  const c = contourCorners(panel);
+  const n3 = c.length;
+  const dir = c.map((p, i) => {
+    const q = c[(i + 1) % n3];
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    return { x: (q.x - p.x) / d, y: (q.y - p.y) / d };
+  });
+  return c.flatMap((p, i) => {
+    const a = dir[(i + n3 - 1) % n3];
+    const b = dir[i];
+    const cross = a.x * b.y - a.y * b.x;
+    const dot2 = a.x * b.x + a.y * b.y;
+    const side = Math.sign(cross) || 1;
+    const r = Math.max(0, p.r - side * insetMm);
+    const k = insetMm / (1 + dot2);
+    const x = p.x - (a.y + b.y) * k;
+    const y = p.y + (a.x + b.x) * k;
+    const m = side * r / (1 + dot2);
+    const cx = x - (a.y + b.y) * m;
+    const cy = y + (a.x + b.x) * m;
+    const from = Math.atan2(-a.x, a.y);
+    const turn = Math.atan2(cross, dot2);
+    return Array.from({ length: steps + 1 }, (_, j) => {
+      const t3 = from + turn * j / steps;
+      const [nx, ny] = [Math.cos(t3), Math.sin(t3)];
+      return { x: cx + side * r * nx, y: cy + side * r * ny, nx, ny };
+    });
+  });
+}
+
 // ../../packages/engine/src/orderPrice.ts
 var DEMO_BOARD_TOTALS = true;
 function priceOrder(items, list = priceListDemo) {
@@ -79033,10 +80781,10 @@ function applyCatalogExtension(ext) {
       if (def.key === "decor" && def.options) {
         if (!baseOptions.has(def)) baseOptions.set(def, def.options.slice());
         const own = baseOptions.get(def);
-        const mm = decorThickness(model);
+        const mm2 = decorThickness(model);
         const extra = [
-          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m), mm)).map((m) => m.id),
-          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id), mm))
+          ...ext.materials.filter((m) => isDecorBoard(toMaterial(m), mm2)).map((m) => m.id),
+          ...(mine?.decors ?? []).filter((id) => isDecorBoard(getMaterial(allMaterials, id), mm2))
         ];
         def.options = [
           ...own,
@@ -80904,6 +82652,10 @@ var ru = {
   "viewer.noWebgl": "\u0412 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435 \u0432\u044B\u043A\u043B\u044E\u0447\u0435\u043D\u043E \u0433\u0440\u0430\u0444\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u0443\u0441\u043A\u043E\u0440\u0435\u043D\u0438\u0435 (WebGL). Chrome: \u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438 \u2192 \u0421\u0438\u0441\u0442\u0435\u043C\u0430 \u2192 \u0432\u043A\u043B\u044E\u0447\u0438\u0442\u0435 \xAB\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0433\u0440\u0430\u0444\u0438\u0447\u0435\u0441\u043A\u043E\u0435 \u0443\u0441\u043A\u043E\u0440\u0435\u043D\u0438\u0435\xBB \u0438 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u0431\u0440\u0430\u0443\u0437\u0435\u0440, \u0438\u043B\u0438 \u043E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0441\u0430\u0439\u0442 \u0432 \u0434\u0440\u0443\u0433\u043E\u043C \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.",
   "viewer.reframe": "\u0426\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
   "viewer.invalid": "\u041C\u043E\u0434\u0435\u043B\u044C \u0443\u0441\u0442\u0430\u0440\u0435\u043B\u0430 \u2014 \u0438\u0441\u043F\u0440\u0430\u0432\u044C\u0442\u0435 \u043F\u0430\u0440\u0430\u043C\u0435\u0442\u0440\u044B",
+  "viewer.sizes": "\u0420\u0430\u0437\u043C\u0435\u0440\u044B",
+  "model.loading": "\u041C\u043E\u0434\u0435\u043B\u044C \u043E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442\u0441\u044F\u2026",
+  "model.link": "\u041D\u0435\u0432\u0435\u0440\u043D\u0430\u044F \u0441\u0441\u044B\u043B\u043A\u0430. \u041E\u0442\u0441\u043A\u0430\u043D\u0438\u0440\u0443\u0439\u0442\u0435 QR-\u043A\u043E\u0434 \u0435\u0449\u0451 \u0440\u0430\u0437.",
+  "model.offline": "\u041C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u043E\u0442\u043A\u0440\u044B\u043B\u0430\u0441\u044C. \u041F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0438\u043D\u0442\u0435\u0440\u043D\u0435\u0442 \u0438 \u043E\u0431\u043D\u043E\u0432\u0438\u0442\u0435 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0443.",
   "viewer.doorsOpen": "\u041E\u0442\u043A\u0440\u044B\u0442\u044C \u0434\u0432\u0435\u0440\u0438",
   "viewer.doorsClose": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C \u0434\u0432\u0435\u0440\u0438",
   "idle.title": "\u0412\u044B \u0435\u0449\u0451 \u0437\u0434\u0435\u0441\u044C?",
@@ -81489,6 +83241,10 @@ var uz = {
   "viewer.noWebgl": "Brauzeringizda grafik tezlashtirish (WebGL) o'chirilgan. Chrome: Sozlamalar \u2192 Tizim \u2192 \xABGrafik tezlashtirishdan foydalanish\xBBni yoqing va brauzerni qayta oching yoki boshqa brauzerda oching.",
   "viewer.reframe": "Markazlash",
   "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
+  "viewer.sizes": "O'lchamlar",
+  "model.loading": "Model ochilmoqda\u2026",
+  "model.link": "Havola noto'g'ri. QR'ni qayta skanerlang.",
+  "model.offline": "Model ochilmadi. Internetni tekshirib, sahifani yangilang.",
   "viewer.doorsOpen": "Eshiklarni ochish",
   "viewer.doorsClose": "Eshiklarni yopish",
   "idle.title": "Hali shu yerdamisiz?",
@@ -82152,7 +83908,7 @@ async function loadFonts(doc) {
   const embed = (list) => Promise.all(list.map((b642) => doc.embedFont(Buffer.from(b642, "base64"), { subset: true })));
   return { regular: await embed(INTER_400), bold: await embed(INTER_700) };
 }
-function drawLogo(w, x, yTop, width, white = false) {
+function drawLogo(w, x, yTop, width, white = false, only) {
   const k = width / LOGO_VIEWBOX.width;
   for (const p of LOGO_PATHS) {
     const c = white && p.fill !== "#009FE2" ? "#FFFFFF" : p.fill;
@@ -82161,7 +83917,7 @@ function drawLogo(w, x, yTop, width, white = false) {
       x: x + p.tx * k,
       y: yTop - p.ty * k,
       scale: k,
-      color: (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
+      color: only ?? (0, import_pdf_lib.rgb)((n3 >> 16 & 255) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255)
     });
   }
 }
@@ -82527,10 +84283,84 @@ function drawIso(w, items, frame, arrows = true, fit = []) {
 }
 
 // server/orderPdf.ts
-var import_pdf_lib4 = __toESM(require_cjs(), 1);
+var t = (key, values) => translate("uz", key, values);
+var ROLE_NAMES = {
+  side: "Yon devor",
+  top: "Yuqori qopqoq",
+  bottom: "Pastki taglik",
+  partition: "Oraliq devor",
+  back: "Orqa devor",
+  plinth: "Tsokol",
+  door: "Eshik",
+  shelf: "Polka",
+  drawer_front: "Tortma old paneli",
+  drawer_side: "Tortma yon devori",
+  drawer_back: "Tortma orqa devori",
+  drawer_bottom: "Tortma tagi",
+  worktop: "Stoleshnitsa",
+  leg: "Oyoq paneli",
+  modesty: "Old to'siq paneli"
+};
+var decorName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  return m.code ? `${t(m.decorName)} (${m.code})` : t(m.decorName);
+};
+function cutList(result) {
+  const rows = /* @__PURE__ */ new Map();
+  for (const p of result.panels) {
+    if (p.role === "frame") continue;
+    const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
+    const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
+    const key = [
+      p.role,
+      p.label ?? "",
+      p.lengthMm,
+      p.widthMm,
+      p.thicknessMm,
+      p.material,
+      edgeLength,
+      edgeWidth
+    ].map(String).join("|");
+    const row = rows.get(key);
+    if (row) {
+      row.count += 1;
+      row.panelIds.push(p.id);
+    } else
+      rows.set(key, {
+        role: p.role,
+        name: p.label ? `${ROLE_NAMES[p.role] ?? p.role} \u2014 ${p.label}` : ROLE_NAMES[p.role] ?? p.role,
+        lengthMm: p.lengthMm,
+        widthMm: p.widthMm,
+        thicknessMm: p.thicknessMm,
+        count: 1,
+        material: decorName(p.material),
+        edgeLength,
+        edgeWidth,
+        panelIds: [p.id]
+      });
+  }
+  return [...rows.values()].sort(
+    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.name.localeCompare(b.name)
+  );
+}
+function orderPdfInput(lead) {
+  const template = currentTemplate(lead.templateId || "wardrobe");
+  if (!template) return null;
+  let raw;
+  try {
+    raw = JSON.parse(lead.paramsJson);
+  } catch {
+    return null;
+  }
+  const params = resolveParams(template, raw).params;
+  const result = generate(template, params);
+  if (!result.dimensions) return null;
+  return { lead, template, params, result };
+}
 
 // src/lead/summary.ts
-var cm = (mm) => Math.abs(mm % 10) === 5 ? String(mm / 10).replace(".", ",") : String(Math.round(mm / 10));
+var cm = (mm2) => Math.abs(mm2 % 10) === 5 ? String(mm2 / 10).replace(".", ",") : String(Math.round(mm2 / 10));
 function summarizeResult(params, result, lang, template = wardrobeTemplate) {
   const t3 = (key, values) => translate(lang, key, values);
   const label = (key, value) => {
@@ -82648,432 +84478,6 @@ function mainBoard(result) {
   return [...area].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-// server/orderPdf.ts
-var t = (key, values) => translate("uz", key, values);
-var ROLE_NAMES = {
-  side: "Yon devor",
-  top: "Yuqori qopqoq",
-  bottom: "Pastki taglik",
-  partition: "Oraliq devor",
-  back: "Orqa devor",
-  plinth: "Tsokol",
-  door: "Eshik",
-  shelf: "Polka",
-  drawer_front: "Tortma old paneli",
-  drawer_side: "Tortma yon devori",
-  drawer_back: "Tortma orqa devori",
-  drawer_bottom: "Tortma tagi",
-  worktop: "Stoleshnitsa",
-  leg: "Oyoq paneli",
-  modesty: "Old to'siq paneli"
-};
-var HARDWARE_NAMES = {
-  hinge_strax: "Petlya Strax, standart (35 mm chashka)",
-  hinge_hettich_sensys: "Petlya Hettich Sensys, yumshoq yopiladi",
-  slide_strax_ball: "Yo'naltiruvchi Strax, sharikli",
-  slide_hettich_quadro: "Yo'naltiruvchi Hettich Quadro, yashirin, yumshoq",
-  rail_oval_25: "Kiyim ilgich trubasi, oval 25",
-  rail_holder: "Truba ushlagichi",
-  castor_standard: "G'ildirakcha",
-  lift_frame_2leg: "Ko'tariluvchi metall rama, 2 oyoqli"
-};
-function hardwareName(ref) {
-  const item = hardwareV1.items.find((i) => i.id === ref);
-  return HARDWARE_NAMES[ref] ?? (item?.model ? `${item.brand} ${item.model}`.trim() : void 0) ?? ref;
-}
-var UNIT_NAMES = { pcs: "dona", pair: "juft", m: "m", m2: "m\xB2" };
-function edgeName(result, bandId) {
-  for (const p of result.panels)
-    for (const e of Object.values(p.edges))
-      if (e.bandId === bandId && e.thicknessMm) return `Kromka ${e.thicknessMm} mm`;
-  return `Kromka ${bandId}`;
-}
-var decorName = (id) => {
-  const m = getMaterial(allMaterials, id);
-  if (!m) return id;
-  return m.code ? `${t(m.decorName)} (${m.code})` : t(m.decorName);
-};
-function cutList(result) {
-  const rows = /* @__PURE__ */ new Map();
-  for (const p of result.panels) {
-    if (p.role === "frame") continue;
-    const edgeLength = Number(!!p.edges.front.bandId) + Number(!!p.edges.back.bandId);
-    const edgeWidth = Number(!!p.edges.left.bandId) + Number(!!p.edges.right.bandId);
-    const key = [
-      p.role,
-      p.label ?? "",
-      p.lengthMm,
-      p.widthMm,
-      p.thicknessMm,
-      p.material,
-      edgeLength,
-      edgeWidth
-    ].map(String).join("|");
-    const row = rows.get(key);
-    if (row) {
-      row.count += 1;
-      row.panelIds.push(p.id);
-    } else
-      rows.set(key, {
-        role: p.role,
-        name: p.label ? `${ROLE_NAMES[p.role] ?? p.role} \u2014 ${p.label}` : ROLE_NAMES[p.role] ?? p.role,
-        lengthMm: p.lengthMm,
-        widthMm: p.widthMm,
-        thicknessMm: p.thicknessMm,
-        count: 1,
-        material: decorName(p.material),
-        edgeLength,
-        edgeWidth,
-        panelIds: [p.id]
-      });
-  }
-  return [...rows.values()].sort(
-    (a, b) => a.material.localeCompare(b.material) || b.lengthMm * b.widthMm - a.lengthMm * a.widthMm || a.name.localeCompare(b.name)
-  );
-}
-function orderPdfInput(lead) {
-  const template = currentTemplate(lead.templateId || "wardrobe");
-  if (!template) return null;
-  let raw;
-  try {
-    raw = JSON.parse(lead.paramsJson);
-  } catch {
-    return null;
-  }
-  const params = resolveParams(template, raw).params;
-  const result = generate(template, params);
-  if (!result.dimensions) return null;
-  return { lead, template, params, result };
-}
-async function buildOrderPdf({
-  lead,
-  template,
-  params,
-  result
-}) {
-  const doc = await import_pdf_lib4.PDFDocument.create();
-  doc.setTitle(`Dafna \u2014 ariza ${lead.id}`);
-  doc.setProducer("Dafna configurator");
-  const fonts = await loadFonts(doc);
-  const w = new Writer(doc, fonts);
-  const M = Writer.M;
-  const right = Writer.W - M;
-  const summary = summarizeResult(params, result, "uz", template);
-  w.newPage();
-  w.rect(0, Writer.H - 64, Writer.W, 64, { fill: INK });
-  w.text("DAFNA", M, Writer.H - 40, { size: 20, bold: true, color: (0, import_pdf_lib4.rgb)(1, 1, 1) });
-  w.text(`Ariza ${lead.id}`, right, Writer.H - 34, {
-    size: 14,
-    bold: true,
-    color: (0, import_pdf_lib4.rgb)(1, 1, 1),
-    align: "right"
-  });
-  w.text(`${summary.productName} \xB7 ${lead.createdAt}`, right, Writer.H - 50, {
-    size: 9,
-    color: (0, import_pdf_lib4.rgb)(0.8, 0.82, 0.85),
-    align: "right"
-  });
-  w.y = Writer.H - 64 - 22;
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
-  const bom = computeBom(template, params, result);
-  const hwLine = (kind) => {
-    const lines = bom.filter(
-      (b) => b.kind === "hardware" && hardwareV1.items.find((i) => i.id === b.ref)?.kind === kind
-    );
-    return lines.length > 0 ? lines.map((l) => `${hardwareName(l.ref)} \u2014 ${l.qty} ${UNIT_NAMES[l.unit] ?? l.unit}`).join("; ") : null;
-  };
-  const [mainLabel, secondLabel] = template.bazis ? (
-    // ADR-042: only the electric desk has a second colour, its steel frame's
-    ["Plita (rang)", "Karkas rangi"]
-  ) : template.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : template.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
-  const lift = template.bazis?.param?.lift;
-  const info = [
-    ["Mijoz", name || "\u2014"],
-    ["Telefon", lead.phone],
-    [lift ? "Stoleshnitsa (uzunligi \xD7 eni)" : "O'lcham (E \xD7 Ch \xD7 B)", `${summary.sizeMm} mm`],
-    [mainLabel, summary.corpus + (summary.corpusCode ? ` (${summary.corpusCode})` : "")],
-    ...summary.door ? [[secondLabel, summary.door + (summary.doorCode ? ` (${summary.doorCode})` : "")]] : [],
-    ...summary.sections ? [[template.templateId === "wardrobe" ? "Bo'limlar" : "Tuzilishi", summary.sections]] : [],
-    ...summary.doors ? [[template.templateId === "pedestal" ? "Asos" : "Eshiklar", summary.doors]] : [],
-    ...hwLine("hinge") ? [["Petlyalar", hwLine("hinge")]] : [],
-    ...hwLine("slide") ? [["Yo'naltiruvchilar", hwLine("slide")]] : [],
-    ["Kiosk", lead.kiosk || "\u2014"]
-  ];
-  for (const [k, v] of info) {
-    w.text(k, M, w.y, { size: 9, color: MUTED });
-    const lines = [];
-    for (const word of v.split(" ")) {
-      const last = lines.at(-1);
-      if (last !== void 0 && w.width(`${last} ${word}`, 9.5, true) <= right - M - 120)
-        lines[lines.length - 1] = `${last} ${word}`;
-      else lines.push(word);
-    }
-    for (const line of lines) {
-      w.text(line, M + 120, w.y, { size: 9.5, bold: true, maxWidth: right - M - 120 });
-      w.y -= 13;
-    }
-    w.y -= 2;
-  }
-  w.y -= 8;
-  const hasDoors = result.panels.some((p) => p.role === "door");
-  w.text(hasDoors ? "Old ko\u2018rinish (eshiklar punktir bilan)" : "Old ko\u2018rinish", M, w.y, {
-    size: 10,
-    bold: true
-  });
-  const sideX = drawViews(
-    w,
-    result,
-    {
-      x: M + 26,
-      top: w.y - 30,
-      w: right - M - 26,
-      h: w.y - 30 - (M + 40)
-    },
-    lift && `${lift.minMm}\u2013${lift.maxMm}`,
-    modelFittings(template, result)
-  );
-  w.text("Yon ko\u2018rinish", sideX, w.y, { size: 10, bold: true });
-  w.newPage();
-  w.text("Detallar ro\u2018yxati", M, w.y, { size: 14, bold: true });
-  w.y -= 8;
-  const cols = [
-    { title: "\u2116", x: M, align: "left" },
-    { title: "Detal", x: M + 18, align: "left" },
-    { title: "Uzunlik", x: M + 160, align: "right" },
-    { title: "Eni", x: M + 205, align: "right" },
-    { title: "Qal.", x: M + 232, align: "right" },
-    { title: "Soni", x: M + 262, align: "right" },
-    { title: "Kromka U/E", x: M + 318, align: "right" },
-    { title: "Material", x: M + 330, align: "left" }
-  ];
-  const head = () => {
-    w.y -= 18;
-    w.rect(M - 4, w.y - 5, right - M + 8, 17, { fill: FILL });
-    for (const c of cols)
-      w.text(c.title, c.x, w.y, { size: 8, bold: true, color: MUTED, align: c.align });
-    w.y -= 16;
-  };
-  head();
-  const rows = cutList(result);
-  rows.forEach((r, i) => {
-    if (w.y < M + 40) {
-      w.newPage();
-      head();
-    }
-    const cells = [
-      String(i + 1),
-      r.name,
-      String(r.lengthMm),
-      String(r.widthMm),
-      String(r.thicknessMm),
-      String(r.count),
-      `${r.edgeLength} / ${r.edgeWidth}`,
-      r.material
-    ];
-    cols.forEach(
-      (c, j) => w.text(cells[j], c.x, w.y, {
-        size: 8.5,
-        bold: j === 5,
-        align: c.align,
-        maxWidth: j === 1 ? 135 : j === 7 ? right - c.x : void 0
-      })
-    );
-    w.line(M - 4, w.y - 5, right + 4, w.y - 5, LINE, 0.4);
-    w.y -= 15;
-  });
-  w.y -= 4;
-  w.text(
-    "Kromka U/E: uzunlik bo\u2018yicha / eni bo\u2018yicha kromkalanadigan qirralar soni. O\u2018lchamlar mm.",
-    M,
-    w.y,
-    {
-      size: 7.5,
-      color: MUTED
-    }
-  );
-  for (const p of result.panels) {
-    const c = p.contour;
-    if (!c) continue;
-    const opening = (name2, o) => o ? [
-      `${name2} ${Math.round(o.openMm)}/${Math.round(o.innerMm)} \xD7 ${Math.round(o.depthMm)}${o.radiusMm ? `, R${Math.round(o.radiusMm)}` : ""}`
-    ] : [];
-    w.y -= 16;
-    w.text(
-      `${ROLE_NAMES[p.role] ?? p.role} CNC'da frezalanadi: ${[
-        c.cornerCutMm ? `burchaklar ${Math.round(c.cornerCutMm)} \xD7 45\xB0 kesik` : `burchaklar R${Math.round(c.cornerRadiusMm ?? 0)}`,
-        ...opening("old o'yiq", c.front),
-        ...opening("orqa o'yiq", c.back)
-      ].join("; ")} mm.`,
-      M,
-      w.y,
-      { size: 9, bold: true, maxWidth: right - M }
-    );
-    w.y -= 12;
-    w.text(
-      "O'yiqlar uzunlikning o'rtasida. Ro'yxatdagi o'lcham frezalashdan oldingi zagotovkaniki.",
-      M,
-      w.y,
-      { size: 7.5, color: MUTED }
-    );
-  }
-  const section = (title, lines) => {
-    if (w.y < M + 60 + lines.length * 15) w.newPage();
-    else w.y -= 26;
-    w.text(title, M, w.y, { size: 12, bold: true });
-    w.y -= 18;
-    for (const [k, v] of lines) {
-      w.text(k, M, w.y, { size: 9, maxWidth: 330 });
-      w.text(v, right, w.y, { size: 9, bold: true, align: "right" });
-      w.line(M - 4, w.y - 5, right + 4, w.y - 5, LINE, 0.4);
-      w.y -= 15;
-    }
-  };
-  const hardware = bom.filter((b) => b.kind === "hardware");
-  if (hardware.length > 0)
-    section(
-      "Furnitura",
-      hardware.map((b) => [
-        hardwareName(b.ref),
-        `${b.unit === "m" ? b.qty.toFixed(2) : b.qty} ${UNIT_NAMES[b.unit] ?? b.unit}`
-      ])
-    );
-  const sheetsOf = new Map(
-    nestBoards(result).map((n3) => [n3.material, n3.nest.sheets.length])
-  );
-  section("Jami material", [
-    ...bom.filter((b) => b.kind === "board").map((b) => [
-      `Plita: ${decorName(b.ref)}`,
-      `${b.qty.toFixed(2)} m\xB2` + (sheetsOf.has(b.ref) ? ` \xB7 ${sheetsOf.get(b.ref)} list` : "")
-    ]),
-    ...bom.filter((b) => b.kind === "edge").map((b) => [edgeName(result, b.ref), `${b.qty.toFixed(1)} m`])
-  ]);
-  w.y -= 10;
-  w.text(
-    "m\xB2 \u2014 kesilgan detallar, chiqindisiz; list \u2014 taxminiy raskroy (2800 \xD7 2070, arra 4 mm).",
-    M,
-    w.y,
-    { size: 7.5, color: MUTED }
-  );
-  if (hardware.length > 0) {
-    w.y -= 11;
-    w.text("Furnitura ro\u2018yxati Dafna tomonidan hali tasdiqlanmagan.", M, w.y, {
-      size: 7.5,
-      color: MUTED
-    });
-  }
-  w.pages.forEach((p, i) => {
-    w.page = p;
-    w.line(M, M - 6, right, M - 6, LINE, 0.5);
-    w.text(`Dafna \xB7 ariza ${lead.id} \xB7 ${summary.productName} ${summary.sizeMm} mm`, M, M - 18, {
-      size: 7.5,
-      color: MUTED
-    });
-    w.text(`${i + 1} / ${w.pages.length}`, right, M - 18, {
-      size: 7.5,
-      color: MUTED,
-      align: "right"
-    });
-  });
-  return doc.save();
-}
-function drawViews(w, result, area, heightText, fittings = []) {
-  const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
-  for (const { b } of boxes)
-    for (let i = 0; i < 3; i++) {
-      lo[i] = Math.min(lo[i], b.min[i]);
-      hi[i] = Math.max(hi[i], b.max[i]);
-    }
-  if (fittings.some((f) => f.kind === "foot")) lo[1] = Math.min(lo[1], 0);
-  const W = hi[0] - lo[0];
-  const H = hi[1] - lo[1];
-  const D = hi[2] - lo[2];
-  const GAP = 60;
-  const k = Math.min((area.w - GAP - 10) / (W + D), (area.h - 40) / H);
-  const fx = (x) => area.x + (x - lo[0]) * k;
-  const fy = (y) => area.top - 16 - (hi[1] - y) * k;
-  const sideX = area.x + W * k + GAP;
-  const sx = (z) => sideX + (hi[2] - z) * k;
-  const fronts = /* @__PURE__ */ new Set(["door", "drawer_front"]);
-  const order = [...boxes].sort((a, b) => a.b.max[2] - b.b.max[2]);
-  for (const { p, b } of order) {
-    if (fronts.has(p.role) || p.role === "back") continue;
-    w.rect(fx(b.min[0]), fy(b.min[1]), (b.max[0] - b.min[0]) * k, (b.max[1] - b.min[1]) * k, {
-      fill: p.role === "frame" ? (0, import_pdf_lib4.rgb)(0.55, 0.58, 0.62) : FILL,
-      stroke: INK,
-      width: 0.5
-    });
-  }
-  for (const r of result.rails) {
-    const y = fy(r.position[1]);
-    w.line(fx(r.position[0] - r.lengthMm / 2), y, fx(r.position[0] + r.lengthMm / 2), y, INK, 1.6);
-  }
-  for (const { p, b } of boxes) {
-    if (p.role !== "drawer_front") continue;
-    const x0 = fx(b.min[0]);
-    const y0 = fy(b.min[1]);
-    const ww = (b.max[0] - b.min[0]) * k;
-    const hh = (b.max[1] - b.min[1]) * k;
-    w.rect(x0, y0, ww, hh, { fill: (0, import_pdf_lib4.rgb)(1, 1, 1), stroke: INK, width: 0.8 });
-  }
-  for (const { p, b } of boxes) {
-    if (p.role !== "door") continue;
-    const x0 = fx(b.min[0]);
-    const x1 = fx(b.max[0]);
-    const y0 = fy(b.min[1]);
-    const y1 = fy(b.max[1]);
-    w.rect(x0, y0, x1 - x0, y1 - y0, { stroke: INK, width: 0.9, dash: [4, 2.5] });
-    const hingeX = p.hingeSide === "right" ? x1 : x0;
-    const handleX = p.hingeSide === "right" ? x0 : x1;
-    w.line(hingeX, y0, handleX, (y0 + y1) / 2, MUTED, 0.5, [2, 2]);
-    w.line(hingeX, y1, handleX, (y0 + y1) / 2, MUTED, 0.5, [2, 2]);
-    const n3 = hingesForDoor(p);
-    const span = y1 - y0 - 200 * k;
-    for (let i = 0; i < n3; i++) {
-      const yy = y0 + 100 * k + (n3 > 1 ? span * i / (n3 - 1) : span / 2);
-      w.rect(hingeX - 2, yy - 2, 4, 4, { fill: ACCENT });
-    }
-  }
-  const bought = fittings.filter((f) => f.kind !== "slide");
-  for (const f of bought)
-    drawFitting(w, f, (p) => [fx(p[0]), fy(p[1])], [0, 0, 1], { fill: itemColour, width: 0.3 });
-  w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
-  w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
-  for (const s of result.sections) {
-    if (result.sections.length < 2) break;
-    w.dim(
-      fx(s.xStartMm),
-      fy(lo[1]) - 12,
-      fx(s.xStartMm + s.innerWidthMm),
-      fy(lo[1]) - 12,
-      `${s.innerWidthMm}`,
-      -1
-    );
-  }
-  for (const { p, b } of order) {
-    if (p.role === "door" || p.role === "drawer_front") continue;
-    w.rect(sx(b.max[2]), fy(b.min[1]), (b.max[2] - b.min[2]) * k, (b.max[1] - b.min[1]) * k, {
-      fill: FILL,
-      stroke: INK,
-      width: 0.4
-    });
-  }
-  for (const f of fittings) {
-    if (f.kind !== "slide" || f.outward !== 1) continue;
-    for (const b of Object.values(slideBoxes(f)))
-      w.rect(sx(b.max[2]), fy(b.min[1]), (b.max[2] - b.min[2]) * k, (b.max[1] - b.min[1]) * k, {
-        stroke: MUTED,
-        width: 0.4,
-        dash: [2, 1.5]
-      });
-  }
-  for (const f of bought)
-    drawFitting(w, f, (p) => [sx(p[2]), fy(p[1])], [1, 0, 0], { fill: itemColour, width: 0.3 });
-  w.dim(sx(hi[2]), fy(hi[1]) + 14, sx(lo[2]), fy(hi[1]) + 14, `${Math.round(D)}`);
-  return sideX;
-}
-
 // server/assemblyLink.ts
 var ASSEMBLY_PATH = "/api/assembly";
 function linkSecretFrom(material) {
@@ -83084,6 +84488,10 @@ function assemblyToken(id, secret) {
 }
 function assemblyPath(id, secret) {
   return `${ASSEMBLY_PATH}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
+}
+var MODEL_PAGE = "/3d";
+function modelUrl(id, secret, origin) {
+  return `${origin.replace(/\/+$/, "")}${MODEL_PAGE}?id=${encodeURIComponent(id)}&t=${assemblyToken(id, secret)}`;
 }
 
 // server/giblab.ts
@@ -83240,7 +84648,7 @@ function giblabParts(result) {
       });
   }
   for (const part2 of parts.values())
-    for (const [key, mm] of part2.bandMm) bands.get(key).metres += mm * part2.count / 1e3;
+    for (const [key, mm2] of part2.bandMm) bands.get(key).metres += mm2 * part2.count / 1e3;
   return { parts: [...parts.values()], bands: [...bands.values()] };
 }
 function millis(createdAt) {
@@ -83409,8 +84817,12 @@ function giblabForLead(lead) {
   );
 }
 
-// server/workshopAssemblyPdf.ts
+// server/orderSheet.ts
 var import_pdf_lib5 = __toESM(require_cjs(), 1);
+var import_qrcode_generator = __toESM(require_qrcode(), 1);
+
+// server/workshopAssemblyPdf.ts
+var import_pdf_lib4 = __toESM(require_cjs(), 1);
 function workshopAssemblyInput(lead) {
   const input = orderPdfInput(lead);
   if (!input) return null;
@@ -83447,7 +84859,7 @@ function edgeCode(p) {
   const W = [p.edges.left, p.edges.right].filter((e) => e.bandId).length;
   return "L1".repeat(L) + "W1".repeat(W);
 }
-function hardwareName2(ref) {
+function hardwareName(ref) {
   const erp = hardwareV1.items.find((i) => i.id === ref)?.erpName ?? "";
   const ru2 = erp.split("/")[0].trim();
   return ru2 || hardwareLabel(ref, "ru");
@@ -83508,8 +84920,8 @@ function shelfGaps(result) {
   return out;
 }
 var fromSide = (p) => p.role === "back" || p.role.startsWith("drawer_") && p.role !== "drawer_front";
-var THIN = (0, import_pdf_lib5.rgb)(0.25, 0.27, 0.3);
-var LIGHT = (0, import_pdf_lib5.rgb)(0.6, 0.62, 0.66);
+var THIN = (0, import_pdf_lib4.rgb)(0.25, 0.27, 0.3);
+var LIGHT = (0, import_pdf_lib4.rgb)(0.6, 0.62, 0.66);
 var BIG_DIM = { color: INK, size: 10, bold: true, width: 0.35 };
 var SMALL_DIM = { color: INK, size: 7.5, width: 0.25 };
 var PART_DIM = { color: INK, size: 8.5, bold: true, width: 0.3 };
@@ -83517,7 +84929,7 @@ var fmt = (n3) => String(Math.round(n3 * 10) / 10).replace(".", ",");
 async function buildWorkshopAssemblyPdf(input) {
   const { id, template, params, result } = input;
   const quantity = Math.max(1, input.quantity);
-  const doc = await import_pdf_lib5.PDFDocument.create();
+  const doc = await import_pdf_lib4.PDFDocument.create();
   doc.setTitle(`Dafna \u2014 \u0447\u0435\u0440\u0442\u0435\u0436 ${id}`);
   doc.setProducer("Dafna configurator");
   const w = new Writer(doc, await loadFonts(doc));
@@ -83602,14 +85014,14 @@ async function buildWorkshopAssemblyPdf(input) {
     (b.max[0] - b.min[0]) * k,
     (b.max[2] - b.min[2]) * k
   ];
-  const draw = (view) => {
+  const draw = (view2) => {
     for (const p of result.panels) {
-      const [x, y2, bw, bh] = view(boardBox(p));
+      const [x, y2, bw, bh] = view2(boardBox(p));
       const strong = p.role === "door" || p.role === "drawer_front";
       w.rect(x, y2, bw, bh, { stroke: strong ? INK : THIN, width: strong ? 0.6 : 0.25 });
     }
     for (const r of result.rails) {
-      const [x, y2, bw, bh] = view(railBox(r));
+      const [x, y2, bw, bh] = view2(railBox(r));
       w.rect(x, y2, bw, bh, { stroke: LIGHT, width: 0.25 });
     }
   };
@@ -83785,7 +85197,7 @@ async function buildWorkshopAssemblyPdf(input) {
       y = PH - M - 40;
     }
     const rail = result.rails.find((r) => `rail:${r.id}` === ref);
-    const name = rail ? `\u0428\u0442\u0430\u043D\u0433\u0430 ${Math.round(rail.lengthMm)} \u043C\u043C` : hardwareName2(ref);
+    const name = rail ? `\u0428\u0442\u0430\u043D\u0433\u0430 ${Math.round(rail.lengthMm)} \u043C\u043C` : hardwareName(ref);
     row([name, `${qty(n3)}${unit(ref)}`, `${qty(n3 * quantity)}${unit(ref)}`], false, HC);
   }
   const notes = [
@@ -83853,12 +85265,12 @@ async function buildWorkshopAssemblyPdf(input) {
     w.text(`\u041A\u0440\u043E\u043C\u043A\u0430: ${r.edges || "\u043D\u0435\u0442"}`, x + 6, y2 + thumb + 10, { size: 7, bold: true });
     w.line(x + 6, y2 + thumb + 1, x + 16, y2 + thumb + 1, DIM, 2.4);
     w.text("\u2014 \u043A\u0440\u043E\u043C\u043A\u0430", x + 19, y2 + thumb - 1.5, { size: 6.5, color: MUTED });
-    const view = fromSide(p) ? "side" : "front";
-    const tw0 = view === "side" ? D : W;
+    const view2 = fromSide(p) ? "side" : "front";
+    const tw0 = view2 === "side" ? D : W;
     const tk = Math.min(cw2 * 0.45 / tw0, (thumb - 8) / H);
     const tx0 = x + cw2 - 6 - tw0 * tk;
     const ty0 = y2 + 6;
-    const at = (b) => view === "side" ? [
+    const at = (b) => view2 === "side" ? [
       tx0 + (b.min[2] - lo[2]) * tk,
       ty0 + (b.min[1] - lo[1]) * tk,
       (b.max[2] - b.min[2]) * tk,
@@ -83878,7 +85290,7 @@ async function buildWorkshopAssemblyPdf(input) {
       const [bx, by, bw, bh] = at(boardBox(q));
       w.rect(bx, by, Math.max(bw, 1.2), Math.max(bh, 1.2), { stroke: DIM, width: 0.8, fill: DIM });
     }
-    w.text(view === "side" ? "\u0433\u0434\u0435: \u0432\u0438\u0434 \u0441\u0431\u043E\u043A\u0443" : "\u0433\u0434\u0435: \u0432\u0438\u0434 \u0441\u043F\u0435\u0440\u0435\u0434\u0438", x + 6, y2 + 8, {
+    w.text(view2 === "side" ? "\u0433\u0434\u0435: \u0432\u0438\u0434 \u0441\u0431\u043E\u043A\u0443" : "\u0433\u0434\u0435: \u0432\u0438\u0434 \u0441\u043F\u0435\u0440\u0435\u0434\u0438", x + 6, y2 + 8, {
       size: 6.5,
       color: MUTED
     });
@@ -83892,6 +85304,603 @@ async function buildWorkshopAssemblyPdf(input) {
     });
   });
   return doc.save();
+}
+
+// server/orderSheet.ts
+var grey = (hex2) => {
+  const n3 = parseInt(hex2, 16);
+  return (0, import_pdf_lib5.rgb)((n3 >> 16) / 255, (n3 >> 8 & 255) / 255, (n3 & 255) / 255);
+};
+var INK2 = grey("191D24");
+var MUTED2 = grey("6B7280");
+var LINE2 = grey("D5D9E0");
+var WHITE2 = (0, import_pdf_lib5.rgb)(1, 1, 1);
+var INSIDE = grey("F7F8F9");
+var METAL = grey("AAB0B8");
+var PAGE = { w: 842, h: 1190, m: 32 };
+var K = Writer.W / PAGE.w;
+var FRONTS = /* @__PURE__ */ new Set(["door", "drawer_front"]);
+var mm = (v) => String(Math.round(v * 10) / 10).replace(".", ",");
+var Sheet = class {
+  constructor(w) {
+    this.w = w;
+  }
+  w;
+  newPage() {
+    this.w.page = this.w.doc.addPage([Writer.W, Writer.H]);
+    this.w.pages.push(this.w.page);
+  }
+  pt = (x, y) => [x * K, Writer.H - y * K];
+  text(s, x, y, o = {}) {
+    this.w.text(s, ...this.pt(x, y), {
+      ...o,
+      size: (o.size ?? 12.5) * K,
+      color: o.color ?? INK2,
+      maxWidth: o.maxWidth && o.maxWidth * K
+    });
+  }
+  width = (s, size, bold = false) => this.w.width(s, size * K, bold) / K;
+  line(x1, y1, x2, y2, color = INK2, width = 1, dash) {
+    this.w.line(
+      ...this.pt(x1, y1),
+      ...this.pt(x2, y2),
+      color,
+      width * K,
+      dash?.map((d) => d * K)
+    );
+  }
+  rect(x, y, w, h, fill, stroke, width = 1.1) {
+    this.w.rect(...this.pt(x, y + h), w * K, h * K, { fill, stroke, width: width * K });
+  }
+  /** a dimension: its line with ticks and the value on it (beside it when it has no room) */
+  dimH(x1, x2, y, label, size = 13, from) {
+    this.dim(true, x1, x2, y, label, size, from);
+  }
+  dimV(x, y1, y2, label, size = 13, from) {
+    this.dim(false, y1, y2, x, label, size, from);
+  }
+  dim(across, a, b, at, label, size, from) {
+    const p = (along, off = 0) => across ? [along, at + off] : [at + off, along];
+    if (from !== void 0)
+      for (const v of [a, b])
+        this.line(...across ? [v, from] : [from, v], ...p(v), LINE2, 0.8);
+    this.line(...p(a), ...p(b), INK2, 1);
+    for (const v of [a, b]) {
+      const [x, y] = p(v);
+      this.line(x - 4, y + 4, x + 4, y - 4, INK2, 1.4);
+    }
+    const w = this.width(label, size, true);
+    const room = Math.abs(b - a);
+    const [cx, cy] = p((a + b) / 2);
+    if (room >= (across ? w + 14 : size + 8)) {
+      this.rect(cx - w / 2 - 4, cy - size * 0.62, w + 8, size * 1.24, WHITE2);
+      this.text(label, cx, cy + size * 0.36, { size, bold: true, align: "center" });
+    } else if (across) this.text(label, cx, cy + size + 8, { size, bold: true, align: "center" });
+    else this.text(label, cx + 9, cy + size * 0.36, { size, bold: true });
+  }
+  /** the floor under a view */
+  floor(x1, x2, y) {
+    this.line(x1, y, x2, y, INK2, 1.6);
+    for (let x = x1 + 6; x < x2; x += 9) this.line(x, y, x - 6, y + 7, MUTED2, 0.7);
+  }
+  /** draws inside a circle only, then its outline */
+  circle(cx, cy, r, inside) {
+    const [x, y] = this.pt(cx, cy);
+    const R = r * K;
+    const c = R * 0.5523;
+    const { page } = this.w;
+    page.pushOperators(
+      (0, import_pdf_lib5.pushGraphicsState)(),
+      (0, import_pdf_lib5.moveTo)(x + R, y),
+      (0, import_pdf_lib5.appendBezierCurve)(x + R, y + c, x + c, y + R, x, y + R),
+      (0, import_pdf_lib5.appendBezierCurve)(x - c, y + R, x - R, y + c, x - R, y),
+      (0, import_pdf_lib5.appendBezierCurve)(x - R, y - c, x - c, y - R, x, y - R),
+      (0, import_pdf_lib5.appendBezierCurve)(x + c, y - R, x + R, y - c, x + R, y),
+      (0, import_pdf_lib5.clip)(),
+      (0, import_pdf_lib5.endPath)()
+    );
+    inside();
+    page.pushOperators((0, import_pdf_lib5.popGraphicsState)());
+    page.drawCircle({ x, y, size: R, borderColor: INK2, borderWidth: 1.6 * K });
+  }
+  /** the QR code with a white quiet zone; returns nothing, `size` includes the zone */
+  qr(value, x, y, size) {
+    const qr = (0, import_qrcode_generator.default)(0, "M");
+    qr.addData(value);
+    qr.make();
+    const n3 = qr.getModuleCount();
+    const m = size / (n3 + 8);
+    this.rect(x, y, size, size, WHITE2, INK2, 1.3);
+    let d = "";
+    for (let r = 0; r < n3; r++)
+      for (let c = 0; c < n3; c++) {
+        if (!qr.isDark(r, c)) continue;
+        let e = c;
+        while (e + 1 < n3 && qr.isDark(r, e + 1)) e += 1;
+        d += `M${((c + 4) * m * K).toFixed(3)} ${((r + 4) * m * K).toFixed(3)}h${((e - c + 1) * m * K).toFixed(3)}v${(m * K).toFixed(3)}h${((c - e - 1) * m * K).toFixed(3)}z`;
+        c = e;
+      }
+    const [px, py] = this.pt(x, y);
+    this.w.page.drawSvgPath(d, { x: px, y: py, color: INK2 });
+  }
+  dot(x, y, r, fill, stroke = INK2) {
+    const [px, py] = this.pt(x, y);
+    this.w.page.drawCircle({
+      x: px,
+      y: py,
+      size: r * K,
+      color: fill,
+      borderColor: stroke,
+      borderWidth: 1.2 * K
+    });
+  }
+  /** a button that opens the address when tapped in the PDF */
+  button(label, url, x, y, w, h) {
+    const { doc, page } = this.w;
+    const [px, py] = this.pt(x, y);
+    const [W, H, r] = [w * K, h * K, h * K / 2];
+    page.drawSvgPath(
+      `M${r} 0H${W - r}A${r} ${r} 0 0 1 ${W - r} ${H}H${r}A${r} ${r} 0 0 1 ${r} 0Z`,
+      { x: px, y: py, color: INK2 }
+    );
+    this.text(label, x + w / 2, y + h / 2 + 6, {
+      size: 17,
+      bold: true,
+      color: WHITE2,
+      align: "center"
+    });
+    page.node.addAnnot(
+      doc.context.register(
+        doc.context.obj({
+          Type: "Annot",
+          Subtype: "Link",
+          Rect: [...this.pt(x, y + h), ...this.pt(x + w, y)],
+          Border: [0, 0, 0],
+          A: { Type: "Action", S: import_pdf_lib5.PDFName.of("URI"), URI: import_pdf_lib5.PDFString.of(url) }
+        })
+      )
+    );
+  }
+};
+function decorOf(p, soft = false) {
+  const n3 = parseInt((getMaterial(allMaterials, p.material)?.colorHex ?? "#e2e4e7").slice(1), 16);
+  const k = FRONTS.has(p.role) || p.role === "back" ? 1 : 0.94;
+  const [r, g, b] = [n3 >> 16, n3 >> 8 & 255, n3 & 255].map((v) => v / 255 * k);
+  if (soft) {
+    const pale = (v) => 1 - (1 - v) * 0.4;
+    return { fill: (0, import_pdf_lib5.rgb)(pale(r), pale(g), pale(b)), line: METAL };
+  }
+  const dark = 0.3 * r + 0.59 * g + 0.11 * b < 0.3;
+  return { fill: (0, import_pdf_lib5.rgb)(r, g, b), line: dark ? METAL : INK2 };
+}
+var TOWARDS = {
+  front: [0, 0, 1],
+  side: [1, 0, 0],
+  top: [0, 1, 0]
+};
+function view(s, pr, from, at, items = pr.items, soft = false) {
+  const axis = { front: 2, side: 0, top: 1 }[from];
+  for (const { p, b } of [...items].sort((x, y) => x.b.max[axis] - y.b.max[axis])) {
+    const { fill, line } = decorOf(p, soft);
+    if (from === "top" && p.contour) {
+      const outline = contourPoints(p).map(
+        (c) => s.pt(...at([b.min[0] + c.x, b.max[1], b.max[2] - c.y]))
+      );
+      polygon(s.w, outline, { fill, stroke: line, width: 1.1 * K });
+      continue;
+    }
+    const [x1, y1] = at(b.min);
+    const [x2, y2] = at(b.max);
+    s.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1), fill, line);
+  }
+  const shown = new Set(items.map((i) => i.p.id));
+  for (const f of pr.fittings) {
+    if (soft || f.kind === "slide" || from === "top" && f.kind === "foot") continue;
+    if (f.panelId && !shown.has(f.panelId)) continue;
+    drawFitting(s.w, f, (p) => s.pt(...at(p)), TOWARDS[from], {
+      fill: (m) => /хром/i.test(m) ? METAL : /бел/i.test(m) ? WHITE2 : grey("26282D"),
+      stroke: INK2,
+      width: 0.3
+    });
+  }
+}
+function productOf({ template, result }) {
+  const items = result.panels.map((p) => ({ p, b: boardBox(p) }));
+  const fittings = modelFittings(template, result);
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const { b } of items)
+    for (let i = 0; i < 3; i++) {
+      lo[i] = Math.min(lo[i], b.min[i]);
+      hi[i] = Math.max(hi[i], b.max[i]);
+    }
+  const footMm = fittings.some((f) => f.kind === "foot") ? Math.max(0, lo[1]) : 0;
+  if (footMm > 0) lo[1] = 0;
+  return { items, fittings, result, lo, hi, footMm };
+}
+function hardwareRows(input, title, kind) {
+  return computeBom(input.template, input.params, input.result).filter(
+    (b) => b.kind === "hardware" && hardwareV1.items.find((i) => i.id === b.ref)?.kind === kind
+  ).map((l, i) => {
+    const name = hardwareLabel(l.ref, "uz").replace(/^(Dastak|Petlya|Yo'naltiruvchi|Tayanch oyoqcha) /, "").replace(/^(\S+) (.*\1)/, "$2");
+    return [i === 0 ? title : "", `${name} \xB7 ${l.qty} ${l.unit === "pair" ? "juft" : "ta"}`];
+  });
+}
+async function buildOrderPdf(input) {
+  const { lead, template, params, result, modelUrl: modelUrl2 } = input;
+  const doc = await import_pdf_lib5.PDFDocument.create();
+  doc.setTitle(`Dafna \u2014 ariza ${lead.id}`);
+  doc.setProducer("Dafna configurator");
+  const s = new Sheet(new Writer(doc, await loadFonts(doc)));
+  const summary = summarizeResult(params, result, "uz", template);
+  const pr = productOf(input);
+  const right = PAGE.w - PAGE.m;
+  const header = (title, sub2) => {
+    s.newPage();
+    drawLogo(s.w, ...s.pt(PAGE.m, 24), 124 * K, false, INK2);
+    s.text(title, 190, 44, { size: 22, bold: true, maxWidth: 450 });
+    const room = 440;
+    const lines = s.width(sub2, 12) > room ? sub2.split(" \xB7 ") : [sub2];
+    const widest = Math.max(...lines.map((l) => s.width(l, 12)));
+    const size = Math.max(8, Math.min(lines.length > 1 ? 10.5 : 12, 12 * room / widest));
+    lines.forEach(
+      (l, i) => s.text(l, 190, (lines.length > 1 ? 60 : 64) + i * 13, {
+        size,
+        color: MUTED2,
+        maxWidth: room + 1
+      })
+    );
+    s.text(lead.id, right, 44, { size: 15, bold: true, align: "right" });
+    const date = lead.createdAt.slice(0, 10).split("-").reverse().join(".");
+    s.text(`${date} \xB7 ${Math.max(1, Number(lead.quantity) || 1)} dona`, right, 64, {
+      size: 12,
+      color: MUTED2,
+      align: "right"
+    });
+    s.line(PAGE.m, 82, right, 82, INK2, 1.5);
+  };
+  const decor = (name, code) => name ? name + (code ? ` (${code})` : "") : null;
+  const colours = [
+    decor(summary.corpus, summary.corpusCode),
+    decor(summary.door, summary.doorCode),
+    // a CYBER cabinet's fronts have a decor of their own
+    ...cutList(result).filter((r) => FRONTS.has(r.role)).map((r) => r.material)
+  ].filter((c, i, all) => c && all.indexOf(c) === i);
+  header(summary.productName, colours.join(" \xB7 "));
+  standardDrawing(s, pr, input, summary.sizeMm);
+  const gaps = clearOpenings(pr);
+  header(
+    gaps.length > 0 ? "Ichki o\u2018lchamlar" : "Tepadan ko\u2018rinish",
+    gaps.length > 0 && result.panels.some((p) => FRONTS.has(p.role)) ? "Hamma o\u2018lchamlar mm \xB7 old ko\u2018rinish eshik va panellarsiz" : "Hamma o\u2018lchamlar mm"
+  );
+  if (gaps.length > 0) innerDrawing(s, pr, gaps);
+  else topDrawing(s, pr);
+  feetPlan(s, pr);
+  if (modelUrl2) {
+    const [x, w] = [500, PAGE.w - PAGE.m - 500];
+    s.text("Modelni 3D\u2019da ko\u2018ring", x + w / 2, LOWER, { size: 17, bold: true, align: "center" });
+    s.text("QR\u2019ni skanerlang yoki tugmani bosing", x + w / 2, LOWER + 21, {
+      color: MUTED2,
+      align: "center"
+    });
+    s.qr(modelUrl2, x + (w - 178) / 2, LOWER + 34, 178);
+    s.button("3D modelni ochish", modelUrl2, x, LOWER + 224, w, 46);
+  }
+  s.w.pages.forEach((p, i) => {
+    s.w.page = p;
+    s.line(PAGE.m, 1152, right, 1152, LINE2, 1);
+    s.text(`Dafna \xB7 ${lead.id} \xB7 ${summary.productName} \xB7 ${summary.sizeMm} mm`, PAGE.m, 1171, {
+      size: 11,
+      color: MUTED2
+    });
+    s.text(`${i + 1} / ${s.w.pages.length}`, right, 1171, { size: 11, bold: true, align: "right" });
+  });
+  return doc.save();
+}
+var TOP = 150;
+var LOWER = 872;
+function standardDrawing(s, pr, input, sizeMm) {
+  const { lo, hi, items, fittings, footMm } = pr;
+  const [W, H, D] = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+  const lift = input.template.bazis?.param?.lift;
+  const doorHandles = fittings.filter(
+    (f) => f.kind === "handle" && items.some((i) => i.p.id === f.panelId && i.p.role === "door")
+  );
+  const handle2 = doorHandles.sort((a, b) => b.position[0] - a.position[0])[0];
+  const k = Math.min(550 / (W + D), 600 / H);
+  const x0 = 110 + (550 - (W + D) * k) / 2;
+  const top = TOP;
+  const yf = top + H * k;
+  const front = (p) => [x0 + (p[0] - lo[0]) * k, yf - (p[1] - lo[1]) * k];
+  view(s, pr, "front", front);
+  for (const { p, b } of items) {
+    if (p.role !== "door" || !p.hingeSide) continue;
+    const [xa, ya] = front(b.min);
+    const [xb, yb] = front(b.max);
+    const [hinge, free] = p.hingeSide === "right" ? [xb, xa] : [xa, xb];
+    const { line } = decorOf(p);
+    s.line(hinge, ya, free, (ya + yb) / 2, line, 0.8, [7, 5]);
+    s.line(hinge, yb, free, (ya + yb) / 2, line, 0.8, [7, 5]);
+  }
+  s.floor(x0 - 30, x0 + W * k + 44, yf);
+  s.dimH(x0, x0 + W * k, top - 20, mm(W), 17, top);
+  s.dimV(x0 - 62, top, yf, lift ? `${lift.minMm}\u2013${lift.maxMm}` : mm(H), lift ? 13 : 18, x0);
+  if (handle2) {
+    const [hx, hy] = front(handle2.position);
+    const x = x0 + W * k + 30;
+    s.line(hx, hy, x, hy, MUTED2, 0.8, [4, 3]);
+    s.dimV(x, hy, yf, mm(handle2.position[1] - lo[1]), 12.5);
+  }
+  s.text("Old ko\u2018rinish", x0 + W * k / 2, yf + 34, { bold: true, color: MUTED2, align: "center" });
+  const x1 = x0 + W * k + 100;
+  view(s, pr, "side", (p) => [x1 + (p[2] - lo[2]) * k, yf - (p[1] - lo[1]) * k]);
+  s.floor(x1 - 14, x1 + D * k + 34, yf);
+  s.dimH(x1, x1 + D * k, top - 20, mm(D), 17, top);
+  if (footMm > 0) {
+    const x = x1 + D * k + 24;
+    s.dimV(x, yf - footMm * k, yf, "", 12, x1 + D * k);
+    s.text(mm(footMm), x, yf - footMm * k - 12, { bold: true, align: "center" });
+  }
+  s.text("Yon ko\u2018rinish", x1 + D * k / 2, yf + 34, {
+    bold: true,
+    color: MUTED2,
+    align: "center"
+  });
+  const y1 = yf + 88;
+  s.line(PAGE.m, y1 - 30, PAGE.w - PAGE.m, y1 - 30, LINE2, 1);
+  s.text("Tepadan ko\u2018rinish", PAGE.m, y1, { size: 15, bold: true });
+  s.text("old tomon pastda", 400, y1, { size: 11.5, color: MUTED2, align: "right" });
+  const kt = Math.min(290 / W, 122 / D);
+  const tx = 44;
+  const ty = y1 + 48;
+  view(s, pr, "top", (p) => [tx + (p[0] - lo[0]) * kt, ty + (p[2] - lo[2]) * kt]);
+  s.dimH(tx, tx + W * kt, ty - 18, mm(W), 13, ty);
+  s.dimV(tx + W * kt + 26, ty, ty + D * kt, mm(D), 13, tx + W * kt);
+  const feet2 = fittings.filter((f) => f.kind === "foot");
+  if (footMm > 0) {
+    const foot = [...feet2].sort(
+      (a, b) => a.position[0] - a.position[2] - (b.position[0] - b.position[2])
+    )[0];
+    s.text("Nojka yaqindan", 460, y1, { size: 15, bold: true });
+    const [cx, cy, r] = [540, y1 + 98, 78];
+    const kf = Math.min(2.4, 27 / footMm);
+    const floor = cy + r * 0.42;
+    const at = (p) => [cx - 14 + (p[0] - foot.position[0]) * kf, floor - p[1] * kf];
+    s.circle(cx, cy, r, () => {
+      view(s, pr, "front", at);
+      s.floor(cx - r, cx + r, floor);
+      s.dimV(cx + 42, floor - footMm * kf, floor, "", 12);
+      s.text(`${mm(footMm)} mm`, cx + 26, floor + 22, { bold: true, align: "center" });
+    });
+    const half4 = (fittingBox(foot).max[0] - fittingBox(foot).min[0]) / 2;
+    s.text(`Nojka ${mm(footMm)} mm \xB7 ${feet2.length} ta`, 644, floor - 32, { bold: true });
+    s.line(638, floor - 36, cx - 14 + half4 * kf, floor - footMm * kf / 2, INK2, 0.8);
+    s.text("Pol", 644, floor + 12, { bold: true });
+    s.line(638, floor + 8, cx + r * 0.86, floor, INK2, 0.8);
+  }
+  const doors = items.filter((i) => i.p.role === "door");
+  const drawers = items.filter((i) => i.p.role === "drawer_front").length;
+  const only = doors.length === 1 ? doors[0].p.hingeSide : void 0;
+  const pushed = !fittings.some((f) => f.kind === "handle");
+  const rows = [
+    [lift ? "Stoleshnitsa" : "O\u2018lchami", `${sizeMm} mm`],
+    [
+      "Balandligi",
+      lift ? `${lift.minMm}\u2013${lift.maxMm} mm, ko\u2018tariladi` : footMm > 0 ? `${mm(footMm)} nojka + ${mm(H - footMm)} korpus = ${mm(H)}` : null
+    ],
+    [
+      "Eshik",
+      doors.length > 0 ? `${doors.length} ta${only ? `, ${only === "right" ? "o\u2018ngga" : "chapga"} ochiladi` : ""}` : null
+    ],
+    ["Tortma", drawers > 0 ? `${drawers} ta` : null],
+    ...hardwareRows(input, pushed ? "Ochilishi" : "Dastak", "handle"),
+    ...hardwareRows(input, "Petlya", "hinge"),
+    ...hardwareRows(input, "Slayd", "slide"),
+    ...hardwareRows(input, "Nojka", "foot"),
+    ...hardwareRows(input, "Karkas", "lift_frame"),
+    ...milled(pr)
+  ];
+  const shown = rows.filter((r) => r[1] !== null);
+  const y2 = Math.max(ty + D * kt + 44, footMm > 0 ? y1 + 214 : 0);
+  const half3 = Math.ceil(shown.length / 2);
+  const step = Math.min(29, (1144 - y2) / half3);
+  const width = (PAGE.w - 2 * PAGE.m - 28) / 2;
+  shown.forEach(([name, value], i) => {
+    const x = PAGE.m + (i < half3 ? 0 : width + 28);
+    const y = y2 + i % half3 * step;
+    s.text(name, x, y, { color: MUTED2 });
+    const room = width - 88;
+    const size = Math.max(9.5, Math.min(13, 13 * room / s.width(value, 13, true)));
+    s.text(value, x + 88, y, { size, bold: true, maxWidth: room + 1 });
+    s.line(x, y + step * 0.38, x + width, y + step * 0.38, LINE2, 0.8);
+  });
+}
+function milled({ items }) {
+  return items.flatMap(({ p }) => {
+    const c = p.contour;
+    if (!c) return [];
+    const opening = (o) => `${mm(o.openMm)}/${mm(o.innerMm)} \xD7 ${mm(o.depthMm)}${o.radiusMm ? `, R${mm(o.radiusMm)}` : ""}`;
+    return [
+      [
+        "CNC burchak",
+        c.cornerCutMm ? `${mm(c.cornerCutMm)} \xD7 45\xB0 kesik` : `R${mm(c.cornerRadiusMm ?? 0)}`
+      ],
+      ...c.front ? [["Old o\u2018yiq", opening(c.front)]] : [],
+      ...c.back ? [["Orqa o\u2018yiq", opening(c.back)]] : []
+    ];
+  });
+}
+var UPRIGHT2 = /* @__PURE__ */ new Set(["side", "partition", "leg"]);
+function clearOpenings(pr) {
+  const gaps = shelfGaps(pr.result);
+  const uprights = pr.items.filter((i) => UPRIGHT2.has(i.p.role)).map((i) => i.b).sort((a, b) => a.min[0] - b.min[0]);
+  for (let i = 0; i + 1 < uprights.length; i++) {
+    const x0 = uprights[i].max[0];
+    const x1 = uprights[i + 1].min[0];
+    const mid = (x0 + x1) / 2;
+    if (x1 - x0 < 60 || gaps.some((g) => g.x0 < mid && g.x1 > mid)) continue;
+    const over = pr.items.filter(
+      ({ p, b }) => ["worktop", "top", "shelf", "bottom"].includes(p.role) && b.min[0] <= mid && b.max[0] >= mid
+    );
+    if (over.length > 0)
+      gaps.push({ x0, x1, y0: pr.lo[1], y1: Math.min(...over.map((o) => o.b.min[1])) });
+  }
+  return gaps.sort((a, b) => a.x0 - b.x0 || a.y0 - b.y0);
+}
+function innerDrawing(s, pr, gaps) {
+  const { lo, hi } = pr;
+  const [W, H, D] = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+  const inside = pr.items.filter((i) => !FRONTS.has(i.p.role));
+  const columns = [...new Set(gaps.map((g) => `${g.x0}|${g.x1}`))].map(
+    (key) => gaps.filter((g) => `${g.x0}|${g.x1}` === key)
+  );
+  const cutAt = (c) => c[0].x0 + (c[0].x1 - c[0].x0) * 0.72;
+  const through = (items, x) => items.filter(({ b }) => b.min[0] <= x && b.max[0] >= x);
+  const within = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
+  const railsIn = (c) => pr.result.rails.filter((r) => r.position[0] > c[0].x0 && r.position[0] < c[0].x1);
+  const deep = (c) => [
+    ...through(inside, cutAt(c)).filter((i) => i.p.role === "shelf"),
+    ...within(inside, c).filter((i) => i.p.role === "drawer_side")
+  ];
+  const cuts = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const column of columns) {
+    const key = [
+      ...deep(column).map(({ b }) => `${b.min[1]}:${b.min[2]}:${b.max[2]}`),
+      ...railsIn(column).map((r) => `rail${r.position[1]}`)
+    ].join();
+    if (!key || seen.has(key) || cuts.length === 2) continue;
+    seen.add(key);
+    cuts.push(column);
+  }
+  const n3 = cuts.length;
+  const k = Math.min((690 - 50 * n3) / (W + D * n3), 606 / H, 0.72);
+  const used = (W + D * n3) * k + 50 * n3;
+  const x0 = 104 + Math.max(0, (690 - used) / 2);
+  const top = TOP;
+  const yf = top + H * k;
+  const at = (p) => [x0 + (p[0] - lo[0]) * k, yf - (p[1] - lo[1]) * k];
+  view(s, pr, "front", at, inside);
+  for (const r of pr.result.rails) {
+    const [x, y] = at(r.position);
+    if (r.axis === "z") s.dot(x, y, 3.5, METAL);
+    else s.line(x - r.lengthMm / 2 * k, y, x + r.lengthMm / 2 * k, y, INK2, 2.4);
+  }
+  s.floor(x0 - 30, x0 + W * k + 26, yf);
+  cuts.forEach((column, i) => {
+    const x = at([cutAt(column), 0, 0])[0];
+    s.line(x, top - 6, x, yf + 14, INK2, 1.1, [9, 3, 2, 3]);
+    s.dot(x, yf + 24, 9, WHITE2);
+    s.text(String(i + 1), x, yf + 28, { size: 11.5, bold: true, align: "center" });
+  });
+  columns.forEach((column) => {
+    const { x0: a, x1: b } = column[0];
+    s.dimH(at([a, 0, 0])[0], at([b, 0, 0])[0], top - 20, mm(b - a), 14, top);
+    const x = at([a + (b - a) * 0.32, 0, 0])[0];
+    for (const g of column) {
+      const y = [at([0, g.y1, 0])[1], at([0, g.y0, 0])[1]];
+      s.dimV(x, ...y, mm(g.y1 - g.y0), Math.max(8.5, Math.min(13, (y[1] - y[0]) / 1.8)));
+    }
+  });
+  const y0 = Math.min(...gaps.map((g) => g.y0));
+  const y1 = Math.max(...gaps.map((g) => g.y1));
+  if (columns.some((c) => c.length > 1))
+    s.dimV(x0 - 56, at([0, y1, 0])[1], at([0, y0, 0])[1], mm(y1 - y0), 16, x0);
+  const caption = { bold: true, color: MUTED2, align: "center" };
+  s.text("Old tomondan, ichi", x0 + W * k / 2, yf + 52, caption);
+  cuts.forEach((column, i) => {
+    const x = x0 + W * k + 50 + i * (D * k + 50);
+    const cutX = cutAt(column);
+    const side = (p) => [x + (p[2] - lo[2]) * k, yf - (p[1] - lo[1]) * k];
+    const behind = pr.items.filter(
+      ({ p, b }) => b.max[0] < cutX && b.max[0] >= column[0].x0 - 1 && (UPRIGHT2.has(p.role) || p.role === "drawer_side")
+    );
+    view(s, pr, "side", side, behind, true);
+    const cut = through(pr.items, cutX);
+    view(s, pr, "side", side, cut);
+    for (const { b } of cut) {
+      const [xa, ya] = side([0, b.max[1], b.min[2]]);
+      const [xb, yb] = side([0, b.min[1], b.max[2]]);
+      s.rect(xa, ya, xb - xa, yb - ya, void 0, INK2, 1.8);
+    }
+    for (const r of railsIn(column)) {
+      const [cx, cy] = side(r.position);
+      if (r.axis === "z") {
+        s.line(cx - r.lengthMm / 2 * k, cy, cx + r.lengthMm / 2 * k, cy, INK2, 3);
+      } else s.dot(cx, cy, Math.max(3.5, r.diameterMm / 2 * k), METAL);
+    }
+    s.floor(x - 12, x + D * k + 14, yf);
+    s.dimH(x, x + D * k, top - 20, mm(D), 14, top);
+    const depths = /* @__PURE__ */ new Set();
+    for (const { b } of deep(column).sort((a, c) => c.b.max[1] - a.b.max[1])) {
+      const depth = mm(b.max[2] - b.min[2]);
+      if (depths.has(depth)) continue;
+      depths.add(depth);
+      const y = side([0, b.min[1], 0])[1];
+      s.dimH(side(b.min)[0], side(b.max)[0], y + 24, depth, 12.5, y);
+    }
+    s.text(`${i + 1}\u2013${i + 1} kesim`, x + D * k / 2, yf + 52, caption);
+  });
+}
+function topDrawing(s, pr) {
+  const { lo, hi } = pr;
+  const [W, D] = [hi[0] - lo[0], hi[2] - lo[2]];
+  const k = Math.min(660 / W, 600 / D);
+  const x = 104 + (660 - W * k) / 2;
+  const y = TOP;
+  view(s, pr, "top", (p) => [x + (p[0] - lo[0]) * k, y + (p[2] - lo[2]) * k]);
+  s.dimH(x, x + W * k, y - 24, mm(W), 17, y);
+  s.dimV(x - 40, y, y + D * k, mm(D), 17, x);
+  s.text("Old tomon pastda", x + W * k / 2, y + D * k + 34, {
+    bold: true,
+    color: MUTED2,
+    align: "center"
+  });
+}
+function feetPlan(s, pr) {
+  s.line(PAGE.m, LOWER - 34, PAGE.w - PAGE.m, LOWER - 34, LINE2, 1);
+  const feet2 = pr.fittings.filter((f) => f.kind === "foot");
+  if (feet2.length === 0) return;
+  const { lo, hi } = pr;
+  const [W, D] = [hi[0] - lo[0], hi[2] - lo[2]];
+  s.text("Nojkalar joyi", PAGE.m, LOWER, { size: 15, bold: true });
+  s.text("old tomon pastda", 430, LOWER, { size: 11.5, color: MUTED2, align: "right" });
+  const k = Math.min(330 / W, 200 / D);
+  const [x, y] = [44, LOWER + 24];
+  s.rect(x, y, W * k, D * k, INSIDE, INK2);
+  for (const f of feet2) {
+    const b = fittingBox(f);
+    const r = Math.max(3.5, (b.max[0] - b.min[0]) / 2 * k);
+    s.rect(
+      x + (f.position[0] - lo[0]) * k - r,
+      y + (f.position[2] - lo[2]) * k - r,
+      2 * r,
+      2 * r,
+      INK2
+    );
+  }
+  const places = (axis) => {
+    const out = [];
+    for (const v of feet2.map((f) => f.position[axis] - lo[axis]).sort((a, b) => a - b))
+      if (out.length === 0 || v - out.at(-1) > 8) out.push(v);
+    return out;
+  };
+  const chain = (exact2, draw) => {
+    const stops = exact2.map(Math.round);
+    stops.slice(1).forEach((b, i) => {
+      if (b > stops[i]) draw(stops[i], b);
+    });
+  };
+  const bottom = y + D * k;
+  chain(
+    [0, ...places(0), W],
+    (a, b) => s.dimH(x + a * k, x + b * k, bottom + 20, mm(b - a), 11.5, bottom)
+  );
+  const side = x + W * k;
+  chain(
+    [0, ...places(2), D],
+    (a, b) => s.dimV(side + 22, y + a * k, y + b * k, mm(b - a), 11.5, side)
+  );
 }
 
 // server/conflict.ts
@@ -85568,7 +87577,8 @@ var orderLines = (lead) => [
   ...lead.orderItem ? [`\u{1F9FE} Buyurtma <b>${escapeHtml(lead.orderId)}</b> \xB7 ${escapeHtml(lead.orderItem)} mahsulot`] : [],
   ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
 ];
-function telegramText(lead) {
+var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
+function telegramText(lead, modelUrl2) {
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const price = priceLine(lead);
   return [
@@ -85578,11 +87588,12 @@ function telegramText(lead) {
     `\u{1F4DE} ${escapeHtml(lead.phone)}`,
     ...productLines(lead),
     ...price ? [price] : [],
+    ...modelLine(modelUrl2),
     `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`
   ].join("\n");
 }
-function workshopText(lead, by, missing) {
+function workshopText(lead, by, missing, modelUrl2) {
   const gone = [
     missing.pdf ? "PDF" : "",
     missing.giblab ? "GibLab" : "",
@@ -85592,6 +87603,7 @@ function workshopText(lead, by, missing) {
     `\u{1F3ED} <b>Ishlab chiqarishga: ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
     ...orderLines(lead),
     ...productLines(lead),
+    ...modelLine(modelUrl2),
     ...lead.managerNote.trim() ? [`\u{1F4DD} Menejer izohi: ${escapeHtml(lead.managerNote.trim())}`] : [],
     // ADR-026 update: the product was changed on the phone; the files below are the changed one
     ...lead.edited ? [`\u270F\uFE0F Telefonda o'zgartirilgan (${escapeHtml(lead.edited)}): fayllar yangi holatda`] : [],
@@ -85646,11 +87658,16 @@ var TelegramNotifier = class {
     const pdf = await build3(this.config.orderPdf, lead);
     const giblab = await build3(this.config.giblab, lead);
     const assembly = await build3(this.config.assemblyPdf, lead);
-    const text = workshopText(lead, by, {
-      pdf: Boolean(this.config.orderPdf) && !pdf,
-      giblab: Boolean(this.config.giblab) && !giblab,
-      assembly: Boolean(this.config.assemblyPdf) && !assembly
-    });
+    const text = workshopText(
+      lead,
+      by,
+      {
+        pdf: Boolean(this.config.orderPdf) && !pdf,
+        giblab: Boolean(this.config.giblab) && !giblab,
+        assembly: Boolean(this.config.assemblyPdf) && !assembly
+      },
+      this.config.modelUrl?.(lead)
+    );
     await this.call("sendMessage", JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }), {
       "content-type": "application/json"
     });
@@ -85664,7 +87681,7 @@ var TelegramNotifier = class {
     form.append("chat_id", chatId);
     form.append(
       "caption",
-      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, detallar va furnitura` : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, ichki o'lchamlar va 3D model` : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
     );
     form.append(
       "document",
@@ -85690,7 +87707,7 @@ var TelegramNotifier = class {
     }
   }
   async sendSummary(lead, renderPng) {
-    const text = telegramText(lead);
+    const text = telegramText(lead, this.config.modelUrl?.(lead));
     if (renderPng && text.length <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append("chat_id", this.config.chatId);
@@ -85747,15 +87764,22 @@ function storeFromEnv(env) {
   if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
   return new GoogleSheetsStore({ sheetId: env.GOOGLE_SHEET_ID, account });
 }
+function siteOriginFromEnv(env) {
+  if (env.SITE_URL) return env.SITE_URL;
+  return env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : void 0;
+}
 function notifierFromEnv(env) {
+  const origin = siteOriginFromEnv(env);
+  const linkOf = (id) => origin ? modelUrl(id, linkSecretFromEnv(env), origin) : void 0;
   return new TelegramNotifier({
     token: env.TELEGRAM_BOT_TOKEN ?? "",
     chatId: env.TELEGRAM_CHAT_ID ?? "",
     forceFail: env.TELEGRAM_FORCE_FAIL === "1" && env.VERCEL_ENV !== "production",
     orderPdf: async (lead) => {
       const input = orderPdfInput(lead);
-      return input ? buildOrderPdf(input) : null;
+      return input ? buildOrderPdf({ ...input, modelUrl: linkOf(lead.id) }) : null;
     },
+    modelUrl: (lead) => linkOf(lead.id),
     giblab: async (lead) => giblabForLead(lead),
     // ADR-035: the assemblers' card goes with the order PDF and the GibLab file
     assemblyPdf: async (lead) => {
@@ -85911,9 +87935,9 @@ function storedParams(lead) {
 }
 
 // server/orders.ts
-var defaultOrderPdf = async (lead) => {
+var defaultOrderPdf = async (lead, modelUrl2) => {
   const input = orderPdfInput(lead);
-  return input ? buildOrderPdf(input) : null;
+  return input ? buildOrderPdf({ ...input, modelUrl: modelUrl2 }) : null;
 };
 var defaultAssemblyPdf = async (lead) => {
   const input = workshopAssemblyInput(lead);
@@ -86019,9 +88043,10 @@ async function handleOrders(req, deps2) {
   if (req.method === "GET") {
     const query = new URL(req.url).searchParams;
     const pdfId = query.get("pdf");
-    if (pdfId !== null) return orderPdfResponse(pdfId, "order", deps2);
+    if (pdfId !== null) return orderPdfResponse(pdfId, "order", deps2, new URL(req.url).origin);
     const assemblyId = query.get("assembly");
-    if (assemblyId !== null) return orderPdfResponse(assemblyId, "assembly", deps2);
+    if (assemblyId !== null)
+      return orderPdfResponse(assemblyId, "assembly", deps2, new URL(req.url).origin);
     const rows = (await deps2.store.listAll()).filter((r) => r.id);
     const orders = rows.map(rowOf(user, deps2.linkSecret)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const sheetUrl = user.role === "admin" ? deps2.sheetUrl : null;
@@ -86201,12 +88226,13 @@ async function revertProduct(ref, id, user, operator, deps2) {
   await deps2.store.updateApplication(ref, patch);
   return json(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch }) });
 }
-async function orderPdfResponse(id, which, deps2) {
+async function orderPdfResponse(id, which, deps2, origin) {
   const row = id ? await deps2.store.findById(id) : null;
   if (!row) return json(404, { error: { code: "not_found" } });
+  const link = deps2.linkSecret ? modelUrl(row.id, deps2.linkSecret, deps2.siteOrigin ?? origin) : void 0;
   let pdf = null;
   try {
-    pdf = which === "order" ? await (deps2.orderPdf ?? defaultOrderPdf)(row) : await (deps2.assemblyPdf ?? defaultAssemblyPdf)(row);
+    pdf = which === "order" ? await (deps2.orderPdf ?? defaultOrderPdf)(row, link) : await (deps2.assemblyPdf ?? defaultAssemblyPdf)(row);
   } catch (e) {
     deps2.log?.(`${which}_pdf_failed`, { id: row.id, message: e.message });
   }
@@ -86236,6 +88262,7 @@ function handle(request) {
     store: storeFromEnv(process.env),
     auth: authOfEnv(process.env),
     linkSecret: linkSecretFromEnv(process.env),
+    siteOrigin: siteOriginFromEnv(process.env),
     people: peopleOfEnv(process.env),
     sheetUrl: `https://docs.google.com/spreadsheets/d/${process.env.GOOGLE_SHEET_ID}/edit`,
     // founder 2026-12-03: "Ishlab chiqarishga berildi" sends the files to the workshop's chat

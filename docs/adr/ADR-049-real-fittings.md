@@ -1,6 +1,6 @@
 # ADR-049: handles, slides and feet as they are in the Bazis files
 
-- Status: proposed (2026-12-29): waits for the founder's yes, it changes the order PDF
+- Status: accepted (founder, 2026-12-29; PR #38)
 - Builds on: ADR-025 (families from Bazis), ADR-035 (assembly card), ADR-038 (CYBER)
 
 ## Context
