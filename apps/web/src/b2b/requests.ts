@@ -40,6 +40,11 @@ interface Saved {
 }
 
 const STORE = 'dafna-b2b-requests';
+/**
+ * Which request is on screen is every tab's own, so it is kept apart from the requests: together,
+ * two tabs with two customers open would write over each other without end. '' = the list.
+ */
+const OPEN_STORE = 'dafna-b2b-open';
 /** before there were several: the lines of the only one */
 const OLD_STORE = 'dafna-b2b-request';
 
@@ -79,7 +84,9 @@ function load(): Saved {
     const saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Partial<Saved> | null;
     if (Array.isArray(saved?.requests)) {
       const requests = saved.requests.map(checked).filter((r) => r !== null);
-      return { requests, open: requests.find((r) => r.id === saved.open)?.id ?? null };
+      // before OPEN_STORE it was kept with them
+      const open = localStorage.getItem(OPEN_STORE) ?? saved.open;
+      return { requests, open: requests.find((r) => r.id === open)?.id ?? null };
     }
     const lines: unknown = JSON.parse(localStorage.getItem(OLD_STORE) ?? '[]');
     const only = Array.isArray(lines) && lines.length > 0 && checked({ id: newId(), lines });
@@ -98,13 +105,21 @@ export function useRequests() {
     stageOf(state.requests.find((r) => r.id === state.open)),
   );
   const [undo, setUndo] = useState<{ text: string; was: Saved } | null>(null);
+  const { requests, open } = state;
   useEffect(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify(state));
+      localStorage.setItem(STORE, JSON.stringify({ requests }));
     } catch {
       // private mode: the requests live as long as the page
     }
-  }, [state]);
+  }, [requests]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(OPEN_STORE, open ?? '');
+    } catch {
+      // as above
+    }
+  }, [open]);
   useEffect(() => {
     // another tab changed them: what it wrote must not be written over from here
     const other = (e: StorageEvent) => {
@@ -198,6 +213,13 @@ export function useRequests() {
       setState((s) => ({
         ...s,
         requests: s.requests.map((r) => (r.id === s.open ? { ...r, ...patch } : r)),
+      }));
+    },
+    /** a paper given out; it takes a while to make, and another customer may be open by then */
+    give(id: string, offer: Offer) {
+      setState((s) => ({
+        ...s,
+        requests: s.requests.map((r) => (r.id === id ? { ...r, offers: [...r.offers, offer] } : r)),
       }));
     },
     add(l: B2bLine) {

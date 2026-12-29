@@ -14,7 +14,7 @@ import { MAX_B2B_LINES } from './limits';
 import { PieceDrawing } from './PieceDrawing';
 import { Quantity } from './Quantity';
 import type { B2bLine, ErpFound } from './request';
-import { countOf } from './Requests';
+import { countOf } from './AllRequests';
 import type { RequestsState } from './requests';
 import {
   countIn,

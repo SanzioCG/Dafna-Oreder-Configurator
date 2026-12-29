@@ -533,6 +533,12 @@
     font-size: 0;
     gap: 0;
   }
+  /* an icon alone: large enough for a finger */
+  .b2b-head > .b2b-head-link {
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+  }
 }
 
 /* ---------- the request ---------- */
@@ -844,10 +850,10 @@
 }
 @media (max-width: 1100px) {
   .b2b-strip {
-    flex-direction: column;
+    flex-wrap: wrap;
   }
   .b2b-sum {
-    width: auto;
+    width: 100%;
     border-top: 1px solid var(--adm-border);
     border-left: 0;
   }
@@ -1314,6 +1320,18 @@
   }
 }
 @media (max-width: 600px) {
+  /* the way back and "Qo'shish" on one row, the furniture under them */
+  .b2b-strip > .btn:first-child {
+    margin-right: auto;
+  }
+  .b2b-strip ol {
+    order: 1;
+    flex: 1 1 100%;
+    padding-top: 0;
+  }
+  .b2b-strip .b2b-sum {
+    order: 2;
+  }
   /* above the 3D's own buttons */
   .b2b-picture {
     bottom: 58px;
