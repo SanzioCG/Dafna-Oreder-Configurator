@@ -6,8 +6,10 @@ import {
   getMaterial,
   hardwareV1,
   hingesForDoor,
+  modelFittings,
   nestBoards,
   resolveParams,
+  type Fitting,
   type GenerateResult,
   type Params,
   type Template,
@@ -17,6 +19,7 @@ import { translate } from '../src/i18n/translate';
 import { summarizeResult } from '../src/lead/summary';
 import { ACCENT, FILL, INK, LINE, MUTED, Writer, boardBox, loadFonts, type V3 } from './pdfKit';
 export { boardBox } from './pdfKit';
+import { drawFitting, itemColour, slideBoxes } from './pdfFittings';
 import type { LeadRecord } from './types';
 
 /**
@@ -291,6 +294,7 @@ export async function buildOrderPdf({
       h: w.y - 30 - (M + 40),
     },
     lift && `${lift.minMm}–${lift.maxMm}`,
+    modelFittings(template, result),
   );
   w.text('Yon ko‘rinish', sideX, w.y, { size: 10, bold: true });
 
@@ -463,6 +467,8 @@ function drawViews(
   area: { x: number; top: number; w: number; h: number },
   /** the height to write instead of the drawn one */
   heightText?: string,
+  /** ADR-049: handles, slides and feet */
+  fittings: Fitting[] = [],
 ): number {
   const boxes = result.panels.map((p) => ({ p, b: boardBox(p) }));
   const lo: V3 = [Infinity, Infinity, Infinity];
@@ -472,6 +478,8 @@ function drawViews(
       lo[i] = Math.min(lo[i]!, b.min[i]!);
       hi[i] = Math.max(hi[i]!, b.max[i]!);
     }
+  // a product on feet stands on the floor: its height is measured from there
+  if (fittings.some((f) => f.kind === 'foot')) lo[1] = Math.min(lo[1], 0);
   const W = hi[0] - lo[0];
   const H = hi[1] - lo[1];
   const D = hi[2] - lo[2];
@@ -526,6 +534,10 @@ function drawViews(
     }
   }
 
+  const bought = fittings.filter((f) => f.kind !== 'slide');
+  for (const f of bought)
+    drawFitting(w, f, (p) => [fx(p[0]), fy(p[1])], [0, 0, 1], { fill: itemColour, width: 0.3 });
+
   // overall dimensions
   w.dim(fx(lo[0]), fy(hi[1]) + 14, fx(hi[0]), fy(hi[1]) + 14, `${Math.round(W)}`);
   w.dim(fx(lo[0]) - 14, fy(lo[1]), fx(lo[0]) - 14, fy(hi[1]), heightText ?? `${Math.round(H)}`);
@@ -551,6 +563,18 @@ function drawViews(
       width: 0.4,
     });
   }
+  // the slides are behind the side: dashed, both rails of each
+  for (const f of fittings) {
+    if (f.kind !== 'slide' || f.outward !== 1) continue;
+    for (const b of Object.values(slideBoxes(f)))
+      w.rect(sx(b.max[2]), fy(b.min[1]), (b.max[2] - b.min[2]) * k, (b.max[1] - b.min[1]) * k, {
+        stroke: MUTED,
+        width: 0.4,
+        dash: [2, 1.5],
+      });
+  }
+  for (const f of bought)
+    drawFitting(w, f, (p) => [sx(p[2]), fy(p[1])], [1, 0, 0], { fill: itemColour, width: 0.3 });
   w.dim(sx(hi[2]), fy(hi[1]) + 14, sx(lo[2]), fy(hi[1]) + 14, `${Math.round(D)}`);
   return sideX;
 }

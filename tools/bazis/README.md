@@ -16,6 +16,9 @@ python -I tools/bazis/import_family.py tools/bazis/families/modest.json
   left out), each board as an engine panel (size, centre, rotation, the edge band of each edge, the Bazis
   name as `label`), the role from the name and the place, doors' hinge side and mounting from the hinges,
   drawer parts grouped by their front; hardware mapped to catalogue items (each place counted once).
+- `fittings.py` — the shapes of handles, feet and slides (ADR-049), written to
+  `packages/engine/catalog/fittings.v1.json`; `python -I tools/bazis/fittings.py modest cyber`
+  (`--source CYBER=<folder>` when a family's files lie elsewhere).
 - `families/<family>.json` — the family's config: its files and models (a model = one construction; its
   sizes = the files that differ only in size), boards and edge bands by Bazis name / article, hardware
   rules, the founder's changes on top of the files (`additions`).
