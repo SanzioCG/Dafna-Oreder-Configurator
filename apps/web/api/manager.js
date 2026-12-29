@@ -77221,6 +77221,8 @@ var uz = {
   "decor.oakCasellaNatural": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
   "decor.oakShermanCognac": "\u0414\u0443\u0431 \u0428\u0435\u0440\u043C\u0430\u043D \u043A\u043E\u043D\u044C\u044F\u043A",
   "decor.oakGladstoneTobacco": "\u0414\u0443\u0431 \u0413\u043B\u0430\u0434\u0441\u0442\u043E\u0443\u043D \u0442\u0430\u0431\u0430\u043A",
+  "color.find": "Rang nomi: \u0414\u0443\u0431 yoki dub",
+  "color.none": "Bunday nomli rang yo'q. Boshqa so'z yozing",
   "color.group.plain": "Bir xil ranglar",
   "color.group.wood": "Yog'och",
   "color.doorOnly": "faqat eshik",

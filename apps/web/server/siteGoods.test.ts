@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { finds } from '../src/b2b/find';
+import { finds } from '../src/ui/find';
 import { parseCategory, readSiteGoods, siteGoodsSource } from './siteGoods';
 
 const product = (n: number, more: object = {}) => ({
