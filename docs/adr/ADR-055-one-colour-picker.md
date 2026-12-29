@@ -1,6 +1,6 @@
 # ADR-055: One colour picker everywhere
 
-- Status: proposed
+- Status: accepted (live 2026-12-29)
 - Date: 2026-12-29
 - Changes: builds on ADR-048 (B2B), ADR-047 (picture studio)
 

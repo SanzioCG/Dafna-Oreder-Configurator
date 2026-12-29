@@ -1,6 +1,6 @@
 # ADR-054: Real prices in one place
 
-- Status: proposed
+- Status: accepted (live 2026-12-29)
 - Date: 2026-12-29
 - Changes: builds on ADR-045 (1C keys), ADR-048 (B2B cost)
 
@@ -35,3 +35,10 @@ on `/manager` lists only a few parts, so handles, hinges, slides and feet had no
 - Not known, and not guessed: the 1C item of the 22 mm Дуб сонома светлый, the edge band, the
   profile, the lock and the grommet, and the workshop's rates for cutting, edging and assembly.
 - The freeze rule is not touched: saved applications keep their own price.
+
+## Update 2026-12-29: the hangers of deeper wardrobes
+
+The list read only the hardware of the drawings, so the 400 and 450 mm pull-out hangers, which the
+fills put in place of the drawn 350 mm one in deeper wardrobes, were not in it and kept their trial
+prices unseen. The fills' hangers, rail and holders are now listed too, and a test goes through the
+sizes, depths and fills of every model sold: whatever a cost counts has to be in the list.
