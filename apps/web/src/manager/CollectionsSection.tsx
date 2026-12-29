@@ -1,5 +1,8 @@
 import {
   FAMILY_MODELS,
+  FITTING_KINDS,
+  canReplace,
+  isReplaceable,
   MAX_SIZE_VALUES,
   allMaterials,
   getMaterial,
@@ -22,7 +25,8 @@ import { BoardFromErp } from './BoardFromErp';
 import { ErpContext } from './erp';
 import { linkErp } from './erpApply';
 import { offeredModels, sameBoard } from './sameBoard';
-import { erpDecor, isErpDecor, money, type CatalogDraft } from './model';
+import { itemName } from './outside';
+import { draftRef, erpDecor, isErpDecor, money, type CatalogDraft } from './model';
 import { PRODUCTS, kindOf, type ProductId } from '../state/models';
 import { TypedSizeContext } from './typedSize';
 
@@ -60,8 +64,8 @@ function refusal(text: string, min: number, max: number, unit: string): string |
   const cm = unit === 'mm' && v * 10 >= min && v * 10 <= max;
   return `${min}–${max} ${unit} orasida bo'lsin.${cm ? ` ${v} sm = ${v * 10} mm.` : ''}`;
 }
-/** the hardware a collection may replace (the site's "Mexanizmlar" step) */
-const SWAPPABLE = ['hinge', 'slide'];
+/** what a collection may replace, in this order */
+const KIND_ORDER: readonly string[] = FITTING_KINDS;
 const KIND_LABEL: Record<string, string> = {
   hinge: 'Petlya',
   hinge_plate: 'Petlya plankasi',
@@ -78,11 +82,6 @@ const PART_NAME: Record<Part, string> = {
 };
 
 const itemOf = (id: string) => hardwareV1.items.find((i) => i.id === id);
-const itemName = (id: string) => {
-  const i = itemOf(id);
-  if (!i) return id;
-  return i.model ? `${i.brand} ${i.model}`.trim() : translate('uz', i.nameKey);
-};
 
 /** a folder to enter: its icon, name, what it holds and whether the manager changed it */
 function FolderTile({
@@ -144,11 +143,11 @@ function useCollection(family: string, draft: CatalogDraft, setDraft: (d: Catalo
     ...new Set(models.flatMap((m) => m.bazis!.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))),
   ]
     .filter((ref) => itemOf(ref)?.use !== 'production')
-    // what may be replaced first (hinges, slides), then the rest by kind
+    // what may be replaced first, then the rest by kind
     .sort((a, b) => {
       const rank = (ref: string) => {
-        const k = itemOf(ref)!.kind;
-        return SWAPPABLE.includes(k) ? SWAPPABLE.indexOf(k) : 2;
+        const i = itemOf(ref)!;
+        return isReplaceable(i) ? KIND_ORDER.indexOf(i.kind) : KIND_ORDER.length;
       };
       return rank(a) - rank(b) || itemOf(a)!.kind.localeCompare(itemOf(b)!.kind);
     });
@@ -384,7 +383,7 @@ function CollectionView({
     );
 
   if (part === 'decors') return <DecorsView c={c} list={list} edit={edit} draft={draft} />;
-  if (part === 'hardware') return <HardwareView c={c} list={list} />;
+  if (part === 'hardware') return <HardwareView c={c} list={list} draft={draft} />;
 
   const kind = typeOf(modelId);
   if (kind) return <TypeSizes c={c} kind={kind} />;
@@ -456,7 +455,7 @@ function DecorsView({
   // the boards taken from 1C / added on this page (saved ones have their id)
   // a board just taken from 1C has no id until "Saqlash": it goes by its 1C key
   const added: Material[] = draft.materials.flatMap((m) => {
-    const id = m.id ?? (m.erpKey ? erpDecor(m.erpKey) : undefined);
+    const id = draftRef(m);
     return id && m.visible !== false ? [toMaterial({ ...m, id })] : [];
   });
   const [note, setNote] = useState<string | null>(null);
@@ -468,7 +467,7 @@ function DecorsView({
     );
     c.setDecors(
       c.decors.filter((x) => x !== id),
-      used ? undefined : draft.materials.filter((m) => m.id || erpDecor(m.erpKey ?? '') !== id),
+      used ? undefined : draft.materials.filter((m) => m.id || draftRef(m) !== id),
     );
   };
   const material = (id: string): Material | undefined =>
@@ -527,7 +526,9 @@ function DecorsView({
                       ? `1C: ${list.erpCodes[id]}`
                       : isErpDecor(id)
                         ? '1C dan, hali saqlanmagan'
-                        : "1C bilan bog'lanmagan",
+                        : id.startsWith('new:')
+                          ? 'hali saqlanmagan'
+                          : "1C bilan bog'lanmagan",
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -638,15 +639,20 @@ function DecorsView({
   );
 }
 
-function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
+function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draft: CatalogDraft }) {
+  // ADR-056: an added fitting not saved yet stands under its own key
+  const fresh = draft.hardware.flatMap((h) => {
+    const id = h.id === undefined ? draftRef(h) : undefined;
+    return id ? [{ id, kind: h.kind, name: `${h.brand} ${h.model}`, price: h.erpPrice }] : [];
+  });
   const swap = c.settings.hardware ?? {};
-  const price = (id: string) => list.hardware[id];
+  const price = (id: string) => fresh.find((h) => h.id === id)?.price ?? list.hardware[id];
   return (
     <div data-testid="mgr-col-hardware" className="mgr-col-view">
       <p className="mgr-sub">
-        Modellar Bazis faylidagi furnitura bilan chiqadi. Petlya va yo&apos;naltiruvchini boshqasiga
-        almashtirsangiz, narx va saytdagi &quot;Mexanizmlar&quot; qadami shunga o&apos;tadi (soni
-        o&apos;zgarmaydi).
+        Modellar Bazis faylidagi furnitura bilan chiqadi. Petlya, yo&apos;naltiruvchi, tutqich,
+        oyoqcha yoki mexanizmni boshqasiga almashtirsangiz, narx va saytdagi &quot;Mexanizmlar&quot;
+        qadami shunga o&apos;tadi (soni o&apos;zgarmaydi).
       </p>
       <div className="mgr-table-wrap mgr-col-table">
         <table className="mgr-table">
@@ -662,15 +668,18 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
             {c.used.map((ref) => {
               const item = itemOf(ref)!;
               const now = swap[ref] ?? ref;
-              const options = hardwareV1.items.filter(
-                (i) => i.kind === item.kind && i.use !== 'production',
-              );
+              const options = [
+                ...hardwareV1.items
+                  .filter((i) => canReplace(item, i))
+                  .map((i) => ({ id: i.id, name: itemName(i.id) })),
+                ...fresh.filter((h) => h.kind === item.kind),
+              ];
               return (
                 <tr key={ref} data-testid={`mgr-col-hw-${ref}`}>
                   <td>{KIND_LABEL[item.kind] ?? item.kind}</td>
                   <td>{itemName(ref)}</td>
                   <td>
-                    {SWAPPABLE.includes(item.kind) ? (
+                    {isReplaceable(item) && options.length > 1 ? (
                       <select
                         value={now}
                         onChange={(e) => {
@@ -684,7 +693,7 @@ function HardwareView({ c, list }: { c: Collection; list: PriceList }) {
                       >
                         {options.map((o) => (
                           <option key={o.id} value={o.id}>
-                            {itemName(o.id)}
+                            {o.name}
                           </option>
                         ))}
                       </select>

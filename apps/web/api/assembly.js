@@ -80447,6 +80447,8 @@ function contourPoints(panel, insetMm = 0, steps = 12) {
 }
 
 // ../../packages/engine/src/extension.ts
+var FITTING_KINDS = ["hinge", "slide", "handle", "foot", "castor", "lift_frame"];
+var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
   corpusMaterial: "corpus",
@@ -80543,11 +80545,12 @@ function applyCatalogExtension(ext) {
       kind: h.kind,
       brand: h.brand,
       nameKey: `${h.brand} ${h.model}`,
+      model: h.model,
       softClose: h.softClose,
       unit: h.kind === "slide" ? "pair" : "pcs",
       unconfirmed: false
     });
-    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+    if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
 }
 
@@ -82548,6 +82551,10 @@ var ru = {
   "summary.lift": "\u0412\u044B\u0441\u043E\u0442\u0430 \u0440\u0435\u0433\u0443\u043B\u0438\u0440\u0443\u0435\u0442\u0441\u044F",
   "hw.bazis.hinge": "\u041F\u0435\u0442\u043B\u0438 \u0434\u0432\u0435\u0440\u0435\u0439",
   "hw.bazis.slide": "\u041D\u0430\u043F\u0440\u0430\u0432\u043B\u044F\u044E\u0449\u0438\u0435 \u044F\u0449\u0438\u043A\u043E\u0432",
+  "hw.bazis.handle": "\u0420\u0443\u0447\u043A\u0438",
+  "hw.bazis.foot": "\u041E\u043F\u043E\u0440\u044B",
+  "hw.bazis.castor": "\u041A\u043E\u043B\u0451\u0441\u0430",
+  "hw.hint.added": "\u0424\u0443\u0440\u043D\u0438\u0442\u0443\u0440\u0430, \u043A\u043E\u0442\u043E\u0440\u0430\u044F \u0441\u0442\u0430\u0432\u0438\u0442\u0441\u044F \u043D\u0430 \u044D\u0442\u0443 \u043C\u0435\u0431\u0435\u043B\u044C.",
   "hw.bazis.count.hinge": "{count} \u0448\u0442.",
   "hw.bazis.count.slide": "{count} \u043F\u0430\u0440",
   "hw.bazis.count.slide.one": "{count} \u043F\u0430\u0440\u0430",
@@ -82668,6 +82675,10 @@ var ru = {
   "start.widthRange": "\u0448\u0438\u0440\u0438\u043D\u0430 {range}",
   "start.products": "\u0418\u0437\u0434\u0435\u043B\u0438\u044F",
   // D-25: cart (several products in one order)
+  // ADR-056: finished goods next to the furniture
+  "goods.title": "\u041F\u043E\u0434\u0445\u043E\u0434\u0438\u0442 \u043A \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438 {name}",
+  "goods.chosen": "\u0414\u043E\u043F\u043E\u043B\u043D\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0435 \u0442\u043E\u0432\u0430\u0440\u044B",
+  "goods.add": "\u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C",
   "cart.button": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
   "cart.title": "\u041A\u043E\u0440\u0437\u0438\u043D\u0430",
   "cart.close": "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
@@ -83165,6 +83176,10 @@ var uz = {
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.handle": "Tutqichlar",
+  "hw.bazis.foot": "Oyoqchalar",
+  "hw.bazis.castor": "G'ildiraklar",
+  "hw.hint.added": "Bu mebelga qo'yiladigan furnitura.",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
   "hw.bazis.count.slide.one": "{count} juft",
@@ -83234,6 +83249,10 @@ var uz = {
   "product.pedestal": "Ofis tumbasi",
   "product.desk": "Stol",
   // D-25: cart (several products in one order)
+  // ADR-056: finished goods next to the furniture
+  "goods.title": "{name} kolleksiyasiga mos tovarlar",
+  "goods.chosen": "Qo'shimcha tovarlar",
+  "goods.add": "Qo'shish",
   "cart.button": "Savat",
   "cart.title": "Savat",
   "cart.close": "Yopish",
@@ -86333,7 +86352,9 @@ var COLUMNS = [
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
-  { key: "request", header: "So'rov" }
+  { key: "request", header: "So'rov" },
+  // ADR-056: finished goods ordered with the furniture, one per line ('' = none; appended)
+  { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -86381,7 +86402,7 @@ function readPrice(cell) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "9";
+var SHEET_FORMAT_VERSION = "10";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -86425,7 +86446,8 @@ var COLUMN_WIDTHS = {
   assignee: 120,
   price: 120,
   edited: 200,
-  request: 190
+  request: 190,
+  goods: 300
 };
 var HIDDEN_KEYS = [
   "paramsJson",
@@ -86439,7 +86461,14 @@ var HIDDEN_KEYS = [
   // ADR-026 update: the application as the customer sent it (JSON)
   "original"
 ];
-var WRAPPED_KEYS = ["corpus", "door", "sections", "doors", "managerNote"];
+var WRAPPED_KEYS = [
+  "corpus",
+  "door",
+  "sections",
+  "doors",
+  "managerNote",
+  "goods"
+];
 var EDITABLE_KEYS = ["status", "managerNote"];
 var col = (key) => COLUMNS.findIndex((c) => c.key === key);
 function formatRequests(sheetId, existing) {
@@ -87327,6 +87356,25 @@ function catalogToRows(ext) {
         `furnitura:${from}`,
         to
       ])
+    ]),
+    // ADR-056: the finished goods; their collections in the code column
+    ...(ext.goods ?? []).map((g) => [
+      "tovar",
+      g.id,
+      g.name,
+      g.collections.join(","),
+      "",
+      "",
+      "",
+      "",
+      "",
+      g.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      "",
+      g.info ?? "",
+      g.photoUrl ?? ""
     ])
   ];
 }
@@ -87335,6 +87383,7 @@ function rowsToCatalog(rows) {
   const hardware = [];
   const textures = {};
   const collections = {};
+  const goods = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -87374,13 +87423,22 @@ function rowsToCatalog(rows) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
       } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tovar" && id && name) {
+      goods.push({
+        id,
+        name,
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0,
+        collections: code.split(",").map((x) => x.trim()).filter(Boolean),
+        visible: visible !== "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
         widthMm: Number(thick) || 1e3,
         heightMm: Number(color) || 1e3
       };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+    } else if (type === "furnitura" && id && isFittingKind(kind) && usage) {
       hardware.push({
         id,
         kind,
@@ -87400,7 +87458,8 @@ function rowsToCatalog(rows) {
     materials,
     hardware,
     textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
+    ...Object.keys(collections).length > 0 ? { collections } : {},
+    ...goods.length > 0 ? { goods } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {

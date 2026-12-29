@@ -129169,6 +129169,8 @@ function costGoods(name, price, from) {
 }
 
 // ../../packages/engine/src/extension.ts
+var FITTING_KINDS = ["hinge", "slide", "handle", "foot", "castor", "lift_frame"];
+var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
   corpusMaterial: "corpus",
@@ -129265,11 +129267,12 @@ function applyCatalogExtension(ext) {
       kind: h.kind,
       brand: h.brand,
       nameKey: `${h.brand} ${h.model}`,
+      model: h.model,
       softClose: h.softClose,
       unit: h.kind === "slide" ? "pair" : "pcs",
       unconfirmed: false
     });
-    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+    if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
 }
 
@@ -129774,6 +129777,10 @@ var uz = {
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.handle": "Tutqichlar",
+  "hw.bazis.foot": "Oyoqchalar",
+  "hw.bazis.castor": "G'ildiraklar",
+  "hw.hint.added": "Bu mebelga qo'yiladigan furnitura.",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
   "hw.bazis.count.slide.one": "{count} juft",
@@ -129843,6 +129850,10 @@ var uz = {
   "product.pedestal": "Ofis tumbasi",
   "product.desk": "Stol",
   // D-25: cart (several products in one order)
+  // ADR-056: finished goods next to the furniture
+  "goods.title": "{name} kolleksiyasiga mos tovarlar",
+  "goods.chosen": "Qo'shimcha tovarlar",
+  "goods.add": "Qo'shish",
   "cart.button": "Savat",
   "cart.title": "Savat",
   "cart.close": "Yopish",
@@ -130132,6 +130143,25 @@ function catalogToRows(ext) {
         `furnitura:${from}`,
         to
       ])
+    ]),
+    // ADR-056: the finished goods; their collections in the code column
+    ...(ext.goods ?? []).map((g) => [
+      "tovar",
+      g.id,
+      g.name,
+      g.collections.join(","),
+      "",
+      "",
+      "",
+      "",
+      "",
+      g.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      "",
+      g.info ?? "",
+      g.photoUrl ?? ""
     ])
   ];
 }
@@ -130140,6 +130170,7 @@ function rowsToCatalog(rows) {
   const hardware = [];
   const textures = {};
   const collections = {};
+  const goods = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -130179,13 +130210,22 @@ function rowsToCatalog(rows) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
       } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tovar" && id && name) {
+      goods.push({
+        id,
+        name,
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0,
+        collections: code.split(",").map((x) => x.trim()).filter(Boolean),
+        visible: visible !== "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
         widthMm: Number(thick) || 1e3,
         heightMm: Number(color) || 1e3
       };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+    } else if (type === "furnitura" && id && isFittingKind(kind) && usage) {
       hardware.push({
         id,
         kind,
@@ -130205,7 +130245,8 @@ function rowsToCatalog(rows) {
     materials,
     hardware,
     textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
+    ...Object.keys(collections).length > 0 ? { collections } : {},
+    ...goods.length > 0 ? { goods } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {
@@ -130366,7 +130407,9 @@ var COLUMNS = [
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
-  { key: "request", header: "So'rov" }
+  { key: "request", header: "So'rov" },
+  // ADR-056: finished goods ordered with the furniture, one per line ('' = none; appended)
+  { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");

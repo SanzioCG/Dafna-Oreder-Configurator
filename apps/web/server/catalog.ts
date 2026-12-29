@@ -4,6 +4,9 @@ import {
   MAX_SIZE_VALUES,
   allMaterials,
   applyCatalogExtension,
+  canReplace,
+  isFittingKind,
+  type ReplaceItem,
   getMaterial,
   hardwareV1,
   decorThickness,
@@ -13,7 +16,10 @@ import {
   type CollectionSettings,
   type Template,
   type MaterialTexture,
+  goodsPrice,
   type CatalogExtension,
+  type CustomGoods,
+  type PriceList,
   type CustomHardware,
   type CustomMaterial,
   type MaterialUsage,
@@ -86,8 +92,9 @@ const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
  */
 export interface ErpLink {
   id: string;
-  kind: 'material' | 'hardware';
-  article: string;
+  kind: 'material' | 'hardware' | 'goods';
+  /** ADR-056: absent = not in 1C, the price was typed on the page */
+  article?: string;
   /** ADR-045: the exact 1C item (1C repeats articles) */
   key?: string;
   /** so'm: per sheet (material) or per unit (hardware) */
@@ -123,6 +130,25 @@ function erpLinkOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
   return { article, key, price, sheet };
 }
 
+/**
+ * ADR-056: what a new entry brings for the price list: its 1C item, or - for one bought outside
+ * 1C - the price typed next to it. null = nothing
+ */
+function priceOf(x: unknown): Omit<ErpLink, 'id' | 'kind'> | null {
+  const link = erpLinkOf(x);
+  if (link) return link;
+  const v = x as { erpPrice?: unknown; erpSheet?: unknown } | null;
+  // the same checks: read as if it had an article, then the article is left out
+  const typed = erpLinkOf({ erpArticle: '-', erpPrice: v?.erpPrice, erpSheet: v?.erpSheet });
+  return typed?.price ? { price: typed.price, sheet: typed.sheet } : null;
+}
+
+/** ADR-056: the page's own name for an entry that has no id yet */
+const newKeyOf = (x: unknown) => {
+  const k = (x as { newKey?: unknown } | null)?.newKey;
+  return typeof k === 'string' && /^[a-z0-9]{1,20}$/.test(k) ? `new:${k}` : null;
+};
+
 const slug = (s: string) =>
   s
     .toLowerCase()
@@ -157,6 +183,7 @@ export function mergeCatalog(
     hardware?: unknown;
     textures?: unknown;
     collections?: unknown;
+    goods?: unknown;
   };
   if (!Array.isArray(inc.materials ?? []) || !Array.isArray(inc.hardware ?? []))
     return { ok: false, field: 'catalog' };
@@ -199,9 +226,11 @@ export function mergeCatalog(
     if (!kind || !THICKNESS.includes(Number(x?.thicknessMm)) || usage.length === 0)
       return { ok: false, field: `materials.${i}` };
     while (materials.some((m) => m.id === `x_m${next}`)) next++;
-    const link = erpLinkOf(x);
+    const link = priceOf(x);
     if (link) links.push({ ...link, id: `x_m${next}`, kind: 'material' });
     if (link?.key) newIds.set(`erp:${link.key}`, `x_m${next}`);
+    const newM = newKeyOf(x);
+    if (newM) newIds.set(newM, `x_m${next}`);
     // D-34: a picture taken from eman.uz becomes its decor photo (the manager sets the scale)
     const pic = (x as { erpPicture?: unknown } | null)?.erpPicture;
     if (typeof pic === 'string' && textureUrlAllowed(pic, options.allowDataUrls))
@@ -243,14 +272,16 @@ export function mergeCatalog(
       Object.assign(old, { brand, model, softClose, visible, note, info, photoUrl });
       continue;
     }
-    const kind = x?.kind === 'hinge' || x?.kind === 'slide' ? x.kind : null;
+    const kind = isFittingKind(x?.kind) ? x.kind : null;
     if (!kind) return { ok: false, field: `hardware.${i}` };
     // a brand option value unique within its kind, never one of the built-in brands
     let brandKey = `x_${slug(`${brand}_${model}`)}`;
     for (let n = 2; hardware.some((h) => h.kind === kind && h.brandKey === brandKey); n++)
       brandKey = `x_${slug(`${brand}_${model}`)}_${n}`;
     while (hardware.some((h) => h.id === `x_h${nextH}`)) nextH++;
-    const linkH = erpLinkOf(x);
+    const newH = newKeyOf(x);
+    if (newH) newIds.set(newH, `x_h${nextH}`);
+    const linkH = priceOf(x);
     if (linkH)
       links.push({
         id: `x_h${nextH}`,
@@ -302,10 +333,12 @@ export function mergeCatalog(
   // founder 2026-12-01: a collection's assortment is visual only: the incoming one replaces it
   let collections = saved.collections ?? {};
   if (inc.collections !== undefined) {
-    const c = collectionsOf(withNewIds(inc.collections, newIds), materials);
+    const c = collectionsOf(withNewIds(inc.collections, newIds), materials, hardware);
     if (!c.ok) return { ok: false, field: c.field };
     collections = c.collections;
   }
+  const goods = mergeGoods(saved.goods ?? [], inc.goods, options, links);
+  if (!goods.ok) return { ok: false, field: goods.field };
   return {
     ok: true,
     ext: {
@@ -313,26 +346,87 @@ export function mergeCatalog(
       hardware,
       textures: { ...textures, ...newTextures },
       ...(Object.keys(collections).length > 0 ? { collections } : {}),
+      ...(goods.goods.length > 0 ? { goods: goods.goods } : {}),
     },
     links,
   };
 }
 
-/** ADR-045: the decors a collection names by a 1C key (`erp:<key>`) under the ids just given */
+/**
+ * ADR-056: the finished goods. Everything about one may change at any time (an application keeps
+ * its name and sum as text); one missing from the request is kept, a new one gets its id.
+ */
+function mergeGoods(
+  saved: CustomGoods[],
+  raw: unknown,
+  options: { allowDataUrls?: boolean },
+  links: ErpLink[],
+): { ok: true; goods: CustomGoods[] } | { ok: false; field: string } {
+  const goods = saved.map((g) => ({ ...g }));
+  if (raw === undefined) return { ok: true, goods };
+  if (!Array.isArray(raw) || raw.length > 300) return { ok: false, field: 'goods' };
+  const families = new Set(FAMILY_MODELS.map((m) => m.bazis!.family));
+  for (const [i, x] of (raw as Partial<CustomGoods>[]).entries()) {
+    const field = `goods.${i}`;
+    // one line: the application's cell holds one good per line
+    const name = text(x?.name, 80).replace(/\s+/g, ' ');
+    const photoUrl = typeof x?.photoUrl === 'string' && x.photoUrl ? x.photoUrl : undefined;
+    const collections = Array.isArray(x?.collections)
+      ? [...new Set(x.collections)].filter((f) => families.has(f))
+      : [];
+    if (!name || collections.length === 0) return { ok: false, field };
+    if (photoUrl && !textureUrlAllowed(photoUrl, options.allowDataUrls))
+      return { ok: false, field };
+    const entry = {
+      name,
+      info: text(x?.info, 400) || undefined,
+      photoUrl,
+      collections,
+      visible: x?.visible !== false,
+    };
+    const old = typeof x?.id === 'string' ? goods.find((g) => g.id === x.id) : undefined;
+    if (old) {
+      Object.assign(old, entry);
+      continue;
+    }
+    let n = goods.length + 1;
+    while (goods.some((g) => g.id === `x_g${n}`)) n++;
+    const id = `x_g${n}`;
+    const price = priceOf(x)?.price;
+    if (price) links.push({ id, kind: 'goods', price });
+    goods.push({ id, ...entry });
+  }
+  return { ok: true, goods };
+}
+
+/**
+ * ADR-045: the decors a collection names by a 1C key (`erp:<key>`) under the ids just given;
+ * ADR-056: and what was typed by hand (`new:<key>`), its hinges and slides too
+ */
 function withNewIds(raw: unknown, ids: Map<string, string>): unknown {
   if (ids.size === 0 || typeof raw !== 'object' || raw === null) return raw;
   return Object.fromEntries(
     Object.entries(raw).map(([family, c]) => {
-      const decors = (c as { decors?: unknown } | null)?.decors;
-      return Array.isArray(decors)
-        ? [family, { ...c, decors: decors.map((d) => ids.get(String(d)) ?? d) }]
-        : [family, c];
+      if (typeof c !== 'object' || c === null) return [family, c];
+      const { decors, hardware } = c as { decors?: unknown; hardware?: unknown };
+      const now = (v: unknown) => ids.get(String(v)) ?? v;
+      return [
+        family,
+        {
+          ...c,
+          ...(Array.isArray(decors) ? { decors: decors.map(now) } : {}),
+          ...(typeof hardware === 'object' && hardware !== null
+            ? {
+                hardware: Object.fromEntries(
+                  Object.entries(hardware).map(([from, to]) => [from, now(to)]),
+                ),
+              }
+            : {}),
+        },
+      ];
     }),
   );
 }
-
-/** the hardware kinds a collection may replace (the "Mexanizmlar" step shows them) */
-const SWAPPABLE = ['hinge', 'slide'];
 
 /**
  * Founder 2026-12-01: checks the manager's collection lists - a known collection; its decors are
@@ -343,6 +437,8 @@ const SWAPPABLE = ['hinge', 'slide'];
 export function collectionsOf(
   raw: unknown,
   materials: CustomMaterial[],
+  /** the added fittings, the ones of this very save too */
+  added: CustomHardware[] = [],
 ): { ok: true; collections: Record<string, CollectionSettings> } | { ok: false; field: string } {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
     return { ok: false, field: 'collections' };
@@ -354,7 +450,8 @@ export function collectionsOf(
     const material = added ? toMaterial(added) : getMaterial(allMaterials, id);
     return models.some((m) => isDecorBoard(material, decorThickness(m)));
   };
-  const item = (id: string) => hardwareV1.items.find((i) => i.id === id);
+  const item = (id: string): ReplaceItem | undefined =>
+    added.find((h) => h.id === id) ?? hardwareV1.items.find((i) => i.id === id);
   for (const [family, value] of Object.entries(raw)) {
     const models = FAMILY_MODELS.filter((m) => m.bazis!.family === family);
     const x = value as Partial<Record<keyof CollectionSettings, unknown>> | null;
@@ -403,14 +500,7 @@ export function collectionsOf(
       for (const [from, to] of Object.entries(x.hardware as Record<string, unknown>)) {
         const a = item(from);
         const b = typeof to === 'string' ? item(to) : undefined;
-        if (
-          !used.has(from) ||
-          !a ||
-          !b ||
-          a.kind !== b.kind ||
-          !SWAPPABLE.includes(a.kind) ||
-          b.use === 'production'
-        )
+        if (!used.has(from) || !a || !b || !canReplace(a, b))
           return { ok: false, field: `${field}.hardware.${from}` };
         if (from !== to) c.hardware[from] = to as string;
       }
@@ -508,6 +598,25 @@ export function catalogToRows(ext: CatalogExtension): (string | number)[][] {
         to,
       ]),
     ]),
+    // ADR-056: the finished goods; their collections in the code column
+    ...(ext.goods ?? []).map((g) => [
+      'tovar',
+      g.id,
+      g.name,
+      g.collections.join(','),
+      '',
+      '',
+      '',
+      '',
+      '',
+      g.visible ? 'ha' : "yo'q",
+      '',
+      '',
+      '',
+      '',
+      g.info ?? '',
+      g.photoUrl ?? '',
+    ]),
   ];
 }
 
@@ -516,6 +625,7 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
   const hardware: CustomHardware[] = [];
   const textures: Record<string, MaterialTexture> = {};
   const collections: Record<string, CollectionSettings> = {};
+  const goods: CustomGoods[] = [];
   const s = (v: unknown) => String(v ?? '').trim();
   for (const r of rows.slice(1)) {
     const c = (i: number) => s(r[i]);
@@ -558,13 +668,25 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
         const [, model, key] = name.split(':');
         if (model && key) ((c.sizes ??= {})[model] ??= {})[key] = list.map(Number);
       } else if (name.startsWith('furnitura:')) (c.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === 'tovar' && id && name) {
+      goods.push({
+        id,
+        name,
+        info: c(14) || undefined,
+        photoUrl: c(15) || undefined,
+        collections: code
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+        visible: visible !== "yo'q",
+      });
     } else if (type === 'tekstura' && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
         widthMm: Number(thick) || 1000,
         heightMm: Number(color) || 1000,
       };
-    } else if (type === 'furnitura' && id && (kind === 'hinge' || kind === 'slide') && usage) {
+    } else if (type === 'furnitura' && id && isFittingKind(kind) && usage) {
       hardware.push({
         id,
         kind,
@@ -585,6 +707,7 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
     hardware,
     textures,
     ...(Object.keys(collections).length > 0 ? { collections } : {}),
+    ...(goods.length > 0 ? { goods } : {}),
   };
 }
 
@@ -616,8 +739,24 @@ const json = (status: number, body: unknown, maxAge = 0) =>
     },
   });
 
-/** GET /api/catalog: the extension for the kiosk (no prices in it). */
-export async function handleCatalog(req: Request, catalog: CachedCatalog): Promise<Response> {
+/**
+ * GET /api/catalog: the extension for the kiosk (no costs in it). ADR-056: with finished goods, also
+ * what the customer pays for each (final numbers, ADR-016); without the price list they go
+ * unpriced ("the manager will tell"), never missing.
+ */
+export async function handleCatalog(
+  req: Request,
+  catalog: CachedCatalog,
+  prices?: { get(): Promise<{ list: PriceList }> },
+): Promise<Response> {
   if (req.method !== 'GET') return json(405, { error: { code: 'method_not_allowed' } });
-  return json(200, await catalog.get(), 30);
+  const ext = await catalog.get();
+  const goods = (ext.goods ?? []).filter((g) => g.visible);
+  if (goods.length === 0 || !prices) return json(200, ext, 30);
+  const list = await prices.get().then(
+    (r) => r.list,
+    () => null,
+  );
+  const goodsPrices = Object.fromEntries(goods.map((g) => [g.id, list && goodsPrice(list, g.id)]));
+  return json(200, { ...ext, goodsPrices }, 30);
 }

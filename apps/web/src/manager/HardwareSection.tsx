@@ -1,4 +1,4 @@
-import { hardwareV1, type PriceList } from '@dafna/engine';
+import { FITTING_KINDS, hardwareV1, type FittingKind, type PriceList } from '@dafna/engine';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
 import { ErpCodeInput, useErpLink } from './erp';
@@ -7,6 +7,7 @@ import { shrinkImage } from './image';
 import { useMoney } from './money';
 import {
   ERRORS,
+  FITTING_LABEL,
   HW_KIND,
   HW_USE,
   NEW_HARDWARE,
@@ -90,8 +91,8 @@ export function HardwareSection({
           <p className="mgr-note">
             Petlya, yo&apos;naltiruvchi, g&apos;ildirak, shtanga, rama. Yangi petlya yoki
             yo&apos;naltiruvchi kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi.
-            Boshqa turlar (ruchka, oyoq) keyingi bosqichda qo&apos;shiladi. Furnitura
-            o&apos;chirilmaydi — faqat mijozdan yashiriladi.
+            Tutqich, oyoqcha va mexanizmni qaysi kolleksiya ishlatishi «Kolleksiyalar» yoki «Tashqi
+            tovarlar»da belgilanadi. Furnitura o&apos;chirilmaydi, faqat mijozdan yashiriladi.
           </p>
         </div>
         <Button variant="primary" onClick={() => setFromErp(true)} data-testid="mgr-hw-add">
@@ -108,10 +109,13 @@ export function HardwareSection({
                 <span>Turi</span>
                 <select
                   value={h.kind}
-                  onChange={(e) => setH(i, { kind: e.target.value as 'hinge' | 'slide' })}
+                  onChange={(e) => setH(i, { kind: e.target.value as FittingKind })}
                 >
-                  <option value="hinge">Petlya</option>
-                  <option value="slide">Yo&apos;naltiruvchi (juft)</option>
+                  {FITTING_KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {FITTING_LABEL[k]}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="mgr-field">

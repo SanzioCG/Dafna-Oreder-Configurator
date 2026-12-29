@@ -1,6 +1,6 @@
 import type { CatalogExtension, PriceList } from '@dafna/engine';
 import { linkErp } from './erpApply';
-import { erpDecor, type CatalogDraft } from './model';
+import { erpDecor, newRef, type CatalogDraft } from './model';
 
 /**
  * ADR-030 update (founder 2026-12-23: "bir kishi saqlagan narsa hammaga ketadi"): several people
@@ -94,8 +94,8 @@ function dropAlreadyAdded(base: Work, work: Work): Work {
           boardSheets: { ...list.boardSheets, [id]: { price: m.erpPrice, ...m.erpSheet } },
         };
     }
-    if (m.erpKey && collections) {
-      const temp = erpDecor(m.erpKey);
+    const temp = m.erpKey ? erpDecor(m.erpKey) : m.newKey ? newRef(m.newKey) : undefined;
+    if (temp && collections) {
       collections = Object.fromEntries(
         Object.entries(collections).map(([family, s]) => [
           family,
@@ -120,4 +120,5 @@ export const draftOf = (c: CatalogExtension): CatalogDraft => ({
   hardware: c.hardware,
   textures: c.textures ?? {},
   collections: c.collections ?? {},
+  goods: c.goods ?? [],
 });

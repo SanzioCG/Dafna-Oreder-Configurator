@@ -1,5 +1,6 @@
 import type { GenerateResult, Template } from '@dafna/engine';
 import { isLiftDesk } from './viewer/liftMotion';
+import { addedFittings } from './viewer/mechanisms';
 
 /**
  * Wizard steps (D-4, ADR-010): one colored card each. Step 0 ("start", ready-made models) is
@@ -92,7 +93,9 @@ export function stepsFor(template: Template, result: GenerateResult): StepDef[] 
     // ADR-042: the electric desk shows its lifting frame there
     const steps =
       result.panels.some((p) => p.role === 'door' || p.role === 'drawer_front') ||
-      isLiftDesk(result.panels)
+      isLiftDesk(result.panels) ||
+      // ADR-056: a plain desk has it only for a foot the staff added
+      addedFittings(result, template).length > 0
         ? BAZIS_STEPS_WITH_HARDWARE
         : BAZIS_STEPS;
     return hasBazisInterior(template) ? [SIZE, BAZIS_INTERIOR, ...steps.slice(1)] : steps;

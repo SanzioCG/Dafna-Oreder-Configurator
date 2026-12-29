@@ -36,6 +36,7 @@ const show = (o: OrderQuote | null, mode: 'customer' | 'staff' = 'customer') =>
       <CartSheet
         mode={mode}
         cart={cart}
+        goods={{ lines: [], onQuantity: vi.fn() }}
         order={o}
         onQuantity={vi.fn()}
         onRemove={vi.fn()}

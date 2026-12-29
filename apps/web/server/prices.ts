@@ -739,9 +739,10 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   }
   // D-31: an item just taken from 1C keeps its 1C article and price under its new id
   for (const l of links) {
-    parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
+    if (l.article) parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
     if (l.price === undefined) continue;
-    if (l.kind === 'hardware') parsed.list.hardware[l.id] = l.price;
+    // ADR-056: a finished good's cost stands with the hardware's, under its own id
+    if (l.kind !== 'material') parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
       parsed.list.boardSheets = {
         ...parsed.list.boardSheets,

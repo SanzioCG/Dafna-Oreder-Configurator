@@ -3,7 +3,7 @@ import { summarizeResult } from '../lead/summary';
 import { translate, type Lang } from '../i18n/translate';
 import { isBazis } from '../state/models';
 import { liftFrameOf } from '../viewer/liftMotion';
-import { modelHangers, modelMechanisms } from '../viewer/mechanisms';
+import { addedFittings, modelHangers, modelMechanisms } from '../viewer/mechanisms';
 
 /**
  * A configuration as the customer reads it: [label, value] rows (model, size, decors, what is
@@ -38,6 +38,7 @@ export function specRows(
         : t('summary.sectionsRow');
   // ADR-025: a collection model - the model, its size, its decor (founder 2026-12-01: and its
   // own mechanisms, "Samet Master 18 mm — 4 ta · Camet SO Class — 1 juft")
+  const added = bazis ? addedFittings(result, template) : [];
   const mechs = bazis
     ? modelMechanisms(result, template)
         .map((m) => `${m.name} — ${t(`hw.bazis.count.${m.kind}`, { count: m.qty })}`)
@@ -47,6 +48,12 @@ export function specRows(
             (h) =>
               `${t(`hw.hanger.${h.kind}`, { length: h.lengthMm })} — ${t('hw.bazis.count.hinge', { count: h.count })}`,
           ),
+        )
+        // ADR-056: and what the staff added for the collection (the frame has its own row)
+        .concat(
+          added
+            .filter((a) => a.kind !== 'lift_frame')
+            .map((a) => `${a.name} — ${t('hw.bazis.count.hinge', { count: a.qty })}`),
         )
         .join(' · ')
     : '';
@@ -63,7 +70,12 @@ export function specRows(
           .filter(Boolean)
           .map((s) => s.split(': ') as [string, string]),
         ...(liftFrameOf(result)
-          ? ([[t('hw.lift.title'), t('hw.lift.name')]] as [string, string][])
+          ? ([
+              [
+                t('hw.lift.title'),
+                added.find((a) => a.kind === 'lift_frame')?.name ?? t('hw.lift.name'),
+              ],
+            ] as [string, string][])
           : []),
         ...(mechs ? ([[t('summary.mechanisms'), mechs]] as [string, string][]) : []),
       ]

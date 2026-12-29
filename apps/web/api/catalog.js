@@ -450,11 +450,11 @@ var require_strings = __commonJS({
     exports.toCodePoint = function(character) {
       return character.codePointAt(0);
     };
-    exports.toHexStringOfMinLength = function(num, minLength) {
-      return exports.padStart(num.toString(16), minLength, "0").toUpperCase();
+    exports.toHexStringOfMinLength = function(num2, minLength) {
+      return exports.padStart(num2.toString(16), minLength, "0").toUpperCase();
     };
-    exports.toHexString = function(num) {
-      return exports.toHexStringOfMinLength(num, 2);
+    exports.toHexString = function(num2) {
+      return exports.toHexStringOfMinLength(num2, 2);
     };
     exports.charFromCode = function(code) {
       return String.fromCharCode(code);
@@ -884,25 +884,25 @@ var require_numbers = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.bytesFor = exports.sizeInBytes = exports.numberToString = void 0;
-    exports.numberToString = function(num) {
-      var numStr = String(num);
-      if (Math.abs(num) < 1) {
-        var e = parseInt(num.toString().split("e-")[1]);
+    exports.numberToString = function(num2) {
+      var numStr = String(num2);
+      if (Math.abs(num2) < 1) {
+        var e = parseInt(num2.toString().split("e-")[1]);
         if (e) {
-          var negative = num < 0;
+          var negative = num2 < 0;
           if (negative)
-            num *= -1;
-          num *= Math.pow(10, e - 1);
-          numStr = "0." + new Array(e).join("0") + num.toString().substring(2);
+            num2 *= -1;
+          num2 *= Math.pow(10, e - 1);
+          numStr = "0." + new Array(e).join("0") + num2.toString().substring(2);
           if (negative)
             numStr = "-" + numStr;
         }
       } else {
-        var e = parseInt(num.toString().split("+")[1]);
+        var e = parseInt(num2.toString().split("+")[1]);
         if (e > 20) {
           e -= 20;
-          num /= Math.pow(10, e);
-          numStr = num.toString() + new Array(e + 1).join("0");
+          num2 /= Math.pow(10, e);
+          numStr = num2.toString() + new Array(e + 1).join("0");
         }
       }
       return numStr;
@@ -16257,11 +16257,11 @@ var require_objects2 = __commonJS({
     exports.asPDFName = function(name) {
       return name instanceof core_1.PDFName ? name : core_1.PDFName.of(name);
     };
-    exports.asPDFNumber = function(num) {
-      return num instanceof core_1.PDFNumber ? num : core_1.PDFNumber.of(num);
+    exports.asPDFNumber = function(num2) {
+      return num2 instanceof core_1.PDFNumber ? num2 : core_1.PDFNumber.of(num2);
     };
-    exports.asNumber = function(num) {
-      return num instanceof core_1.PDFNumber ? num.asNumber() : num;
+    exports.asNumber = function(num2) {
+      return num2 instanceof core_1.PDFNumber ? num2.asNumber() : num2;
     };
   }
 });
@@ -22094,8 +22094,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64(num) {
-        return lookup[num >> 18 & 63] + lookup[num >> 12 & 63] + lookup[num >> 6 & 63] + lookup[num & 63];
+      function tripletToBase64(num2) {
+        return lookup[num2 >> 18 & 63] + lookup[num2 >> 12 & 63] + lookup[num2 >> 6 & 63] + lookup[num2 & 63];
       }
       function encodeChunk(uint8, start, end) {
         var tmp;
@@ -42465,12 +42465,12 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs = new Uint16Array(16);
-      function tinf_build_tree(t2, lengths2, off2, num) {
+      function tinf_build_tree(t2, lengths2, off2, num2) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
           t2.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           t2.table[lengths2[off2 + i2]]++;
         }
         t2.table[0] = 0;
@@ -42478,7 +42478,7 @@ var require_fontkit_umd = __commonJS({
           offs[i2] = sum;
           sum += t2.table[i2];
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           if (lengths2[off2 + i2]) t2.trans[offs[lengths2[off2 + i2]]++] = i2;
         }
       }
@@ -42491,15 +42491,15 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits(d, num, base3) {
-        if (!num) return base3;
+      function tinf_read_bits(d, num2, base3) {
+        if (!num2) return base3;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num;
-        d.tag >>>= num;
-        d.bitcount -= num;
+        var val = d.tag & 65535 >>> 16 - num2;
+        d.tag >>>= num2;
+        d.bitcount -= num2;
         return val + base3;
       }
       function tinf_decode_symbol(d, t2) {
@@ -42522,7 +42522,7 @@ var require_fontkit_umd = __commonJS({
       }
       function tinf_decode_trees(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num, length;
+        var i2, num2, length;
         hlit = tinf_read_bits(d, 5, 257);
         hdist = tinf_read_bits(d, 5, 1);
         hclen = tinf_read_bits(d, 4, 4);
@@ -42534,27 +42534,27 @@ var require_fontkit_umd = __commonJS({
           lengths[clcidx[i2]] = clen;
         }
         tinf_build_tree(code_tree, lengths, 0, 19);
-        for (num = 0; num < hlit + hdist; ) {
+        for (num2 = 0; num2 < hlit + hdist; ) {
           var sym = tinf_decode_symbol(d, code_tree);
           switch (sym) {
             case 16:
-              var prev = lengths[num - 1];
+              var prev = lengths[num2 - 1];
               for (length = tinf_read_bits(d, 2, 3); length; --length) {
-                lengths[num++] = prev;
+                lengths[num2++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits(d, 3, 3); length; --length) {
-                lengths[num++] = 0;
+                lengths[num2++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits(d, 7, 11); length; --length) {
-                lengths[num++] = 0;
+                lengths[num2++] = 0;
               }
               break;
             default:
-              lengths[num++] = sym;
+              lengths[num2++] = sym;
               break;
           }
         }
@@ -46935,26 +46935,26 @@ var require_fontkit_umd = __commonJS({
       };
       var getNumericValue = function getNumericValue2(codePoint) {
         var val = trie.get(codePoint);
-        var num = val & NUMBER_MASK;
-        if (num === 0) {
+        var num2 = val & NUMBER_MASK;
+        if (num2 === 0) {
           return null;
-        } else if (num <= 50) {
-          return num - 1;
-        } else if (num < 480) {
-          var numerator = (num >> 4) - 12;
-          var denominator = (num & 15) + 1;
+        } else if (num2 <= 50) {
+          return num2 - 1;
+        } else if (num2 < 480) {
+          var numerator = (num2 >> 4) - 12;
+          var denominator = (num2 & 15) + 1;
           return numerator / denominator;
-        } else if (num < 768) {
-          val = (num >> 5) - 14;
-          var exp = (num & 31) + 2;
+        } else if (num2 < 768) {
+          val = (num2 >> 5) - 14;
+          var exp = (num2 & 31) + 2;
           while (exp > 0) {
             val *= 10;
             exp--;
           }
           return val;
         } else {
-          val = (num >> 2) - 191;
-          var _exp = (num & 3) + 1;
+          val = (num2 >> 2) - 191;
+          var _exp = (num2 & 3) + 1;
           while (_exp > 0) {
             val *= 60;
             _exp--;
@@ -54904,12 +54904,12 @@ var require_fontkit_umd = __commonJS({
         }
       }
       var offs$1 = new Uint16Array(16);
-      function tinf_build_tree$1(t2, lengths2, off2, num) {
+      function tinf_build_tree$1(t2, lengths2, off2, num2) {
         var i2, sum;
         for (i2 = 0; i2 < 16; ++i2) {
           t2.table[i2] = 0;
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           t2.table[lengths2[off2 + i2]]++;
         }
         t2.table[0] = 0;
@@ -54917,7 +54917,7 @@ var require_fontkit_umd = __commonJS({
           offs$1[i2] = sum;
           sum += t2.table[i2];
         }
-        for (i2 = 0; i2 < num; ++i2) {
+        for (i2 = 0; i2 < num2; ++i2) {
           if (lengths2[off2 + i2]) t2.trans[offs$1[lengths2[off2 + i2]]++] = i2;
         }
       }
@@ -54930,15 +54930,15 @@ var require_fontkit_umd = __commonJS({
         d.tag >>>= 1;
         return bit;
       }
-      function tinf_read_bits$1(d, num, base3) {
-        if (!num) return base3;
+      function tinf_read_bits$1(d, num2, base3) {
+        if (!num2) return base3;
         while (d.bitcount < 24) {
           d.tag |= d.source[d.sourceIndex++] << d.bitcount;
           d.bitcount += 8;
         }
-        var val = d.tag & 65535 >>> 16 - num;
-        d.tag >>>= num;
-        d.bitcount -= num;
+        var val = d.tag & 65535 >>> 16 - num2;
+        d.tag >>>= num2;
+        d.bitcount -= num2;
         return val + base3;
       }
       function tinf_decode_symbol$1(d, t2) {
@@ -54961,7 +54961,7 @@ var require_fontkit_umd = __commonJS({
       }
       function tinf_decode_trees$1(d, lt, dt) {
         var hlit, hdist, hclen;
-        var i2, num, length;
+        var i2, num2, length;
         hlit = tinf_read_bits$1(d, 5, 257);
         hdist = tinf_read_bits$1(d, 5, 1);
         hclen = tinf_read_bits$1(d, 4, 4);
@@ -54973,27 +54973,27 @@ var require_fontkit_umd = __commonJS({
           lengths$1[clcidx$1[i2]] = clen;
         }
         tinf_build_tree$1(code_tree$1, lengths$1, 0, 19);
-        for (num = 0; num < hlit + hdist; ) {
+        for (num2 = 0; num2 < hlit + hdist; ) {
           var sym = tinf_decode_symbol$1(d, code_tree$1);
           switch (sym) {
             case 16:
-              var prev = lengths$1[num - 1];
+              var prev = lengths$1[num2 - 1];
               for (length = tinf_read_bits$1(d, 2, 3); length; --length) {
-                lengths$1[num++] = prev;
+                lengths$1[num2++] = prev;
               }
               break;
             case 17:
               for (length = tinf_read_bits$1(d, 3, 3); length; --length) {
-                lengths$1[num++] = 0;
+                lengths$1[num2++] = 0;
               }
               break;
             case 18:
               for (length = tinf_read_bits$1(d, 7, 11); length; --length) {
-                lengths$1[num++] = 0;
+                lengths$1[num2++] = 0;
               }
               break;
             default:
-              lengths$1[num++] = sym;
+              lengths$1[num2++] = sym;
               break;
           }
         }
@@ -55268,8 +55268,8 @@ var require_fontkit_umd = __commonJS({
         }
         return arr;
       }
-      function tripletToBase64$1(num) {
-        return lookup$1[num >> 18 & 63] + lookup$1[num >> 12 & 63] + lookup$1[num >> 6 & 63] + lookup$1[num & 63];
+      function tripletToBase64$1(num2) {
+        return lookup$1[num2 >> 18 & 63] + lookup$1[num2 >> 12 & 63] + lookup$1[num2 >> 6 & 63] + lookup$1[num2 & 63];
       }
       function encodeChunk$1(uint8, start, end) {
         var tmp;
@@ -59471,18 +59471,18 @@ var require_qrcode = __commonJS({
         };
         return _this;
       })();
-      function qrPolynomial(num, shift) {
-        if (typeof num.length == "undefined") {
-          throw num.length + "/" + shift;
+      function qrPolynomial(num2, shift) {
+        if (typeof num2.length == "undefined") {
+          throw num2.length + "/" + shift;
         }
         var _num = (function() {
           var offset = 0;
-          while (offset < num.length && num[offset] == 0) {
+          while (offset < num2.length && num2[offset] == 0) {
             offset += 1;
           }
-          var _num2 = new Array(num.length - offset + shift);
-          for (var i = 0; i < num.length - offset; i += 1) {
-            _num2[i] = num[i + offset];
+          var _num2 = new Array(num2.length - offset + shift);
+          for (var i = 0; i < num2.length - offset; i += 1) {
+            _num2[i] = num2[i + offset];
           }
           return _num2;
         })();
@@ -59494,27 +59494,27 @@ var require_qrcode = __commonJS({
           return _num.length;
         };
         _this.multiply = function(e) {
-          var num2 = new Array(_this.getLength() + e.getLength() - 1);
+          var num3 = new Array(_this.getLength() + e.getLength() - 1);
           for (var i = 0; i < _this.getLength(); i += 1) {
             for (var j = 0; j < e.getLength(); j += 1) {
-              num2[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i)) + QRMath.glog(e.getAt(j)));
+              num3[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i)) + QRMath.glog(e.getAt(j)));
             }
           }
-          return qrPolynomial(num2, 0);
+          return qrPolynomial(num3, 0);
         };
         _this.mod = function(e) {
           if (_this.getLength() - e.getLength() < 0) {
             return _this;
           }
           var ratio = QRMath.glog(_this.getAt(0)) - QRMath.glog(e.getAt(0));
-          var num2 = new Array(_this.getLength());
+          var num3 = new Array(_this.getLength());
           for (var i = 0; i < _this.getLength(); i += 1) {
-            num2[i] = _this.getAt(i);
+            num3[i] = _this.getAt(i);
           }
           for (var i = 0; i < e.getLength(); i += 1) {
-            num2[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i)) + ratio);
+            num3[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i)) + ratio);
           }
-          return qrPolynomial(num2, 0).mod(e);
+          return qrPolynomial(num3, 0).mod(e);
         };
         return _this;
       }
@@ -59777,9 +59777,9 @@ var require_qrcode = __commonJS({
           var bufIndex = Math.floor(index / 8);
           return (_buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
         };
-        _this.put = function(num, length) {
+        _this.put = function(num2, length) {
           for (var i = 0; i < length; i += 1) {
-            _this.putBit((num >>> length - i - 1 & 1) == 1);
+            _this.putBit((num2 >>> length - i - 1 & 1) == 1);
           }
         };
         _this.getLengthInBits = function() {
@@ -59823,11 +59823,11 @@ var require_qrcode = __commonJS({
           }
         };
         var strToNum = function(s) {
-          var num = 0;
+          var num2 = 0;
           for (var i = 0; i < s.length; i += 1) {
-            num = num * 10 + chatToNum(s.charAt(i));
+            num2 = num2 * 10 + chatToNum(s.charAt(i));
           }
-          return num;
+          return num2;
         };
         var chatToNum = function(c) {
           if ("0" <= c && c <= "9") {
@@ -61751,6 +61751,79 @@ var hardware_v1_default = {
   hardwareNote: `D-28: real items from Dafna's stock report (Furniture.docx, founder 2026-11-23), sorted by brand (Samet, Mesan, screws). costUsd = cost of one unit in USD as in the report (stock counts are not kept: they change daily). Strax / Hettich (use = legacy) stay for applications made before; the kiosk offers Samet. Connectors, screws and sliding-door parts are listed for the office only (no product rule counts them yet). D-29: slides and their locks are Camet (founder 2026-11-24); their ids and option keys keep "samet_" so stored applications regenerate.`
 };
 
+// ../../packages/engine/catalog/pricelist.demo.json
+var pricelist_demo_default = {
+  priceListVersion: "demo-2026-11",
+  currency: "UZS",
+  demo: true,
+  note: "DEMO prices for testing the calculation only (D-9). Never show to customers; Dafna will send the real price list and calculation rules. D-28: Samet / Mesan items = cost in USD from Dafna's stock report x usdRate 12900 (assumed rate, demo), rounded to 100 so'm. lift_frame_2leg = the founder's figure (2026-12-23, ADR-042).",
+  boardPerM2: {
+    ldsp: 95e3,
+    mdf: 21e4,
+    hdf: 3e4
+  },
+  boardPerM2ByThickness: {
+    "22": 14e4,
+    "25": 155e3
+  },
+  boardPerM2ById: {},
+  edgePerM: 3500,
+  hardware: {
+    slide_strax_ball: 45e3,
+    slide_hettich_quadro: 18e4,
+    hinge_strax: 12e3,
+    hinge_hettich_sensys: 55e3,
+    castor_standard: 2e4,
+    lift_frame_2leg: 13e5,
+    rail_oval_25: 3e4,
+    rail_holder: 8e3,
+    hinge_samet_master_0: 12200,
+    hinge_samet_master_18: 12200,
+    hinge_samet_master_8: 12200,
+    plate_samet_5: 2100,
+    plate_samet_7: 2300,
+    plate_samet_euro_5: 2900,
+    plate_samet_euro_7: 3100,
+    slide_samet_so_ball: 57400,
+    slide_samet_so_soft: 84600,
+    slide_samet_smart: 145600,
+    slide_samet_slidea: 60200,
+    slide_samet_slidea_pin: 61500,
+    smartlock_left: 6100,
+    smartlock_right: 6100,
+    slidea_lock_left: 4600,
+    slidea_lock_right: 4600,
+    sliding_samet_smt75_roller: 49100,
+    sliding_samet_rail_3m: 27100,
+    conn_samet_jetfix_34: 500,
+    conn_samet_samfix_bolt_zinc: 400,
+    conn_samet_samfix_bolt: 300,
+    conn_samet_samfix_sleeve_10: 200,
+    conn_samet_samfix_sleeve_8: 100,
+    conn_samet_samfix_cam: 700,
+    conn_samet_samfix_cam_zinc: 800,
+    conn_mesan_dowel_m6: 300,
+    screw_confirmat_6_2x50: 35500,
+    screw_4x16: 49e3,
+    screw_3_5x30: 30700,
+    foot_bingo_20: 3e3,
+    glide_white_5: 1e3,
+    handle_rim_160: 15e3,
+    push_tipon_fz003: 25e3,
+    push_tipon_hettich: 45e3,
+    hanger_pullout_350: 6e4,
+    hanger_pullout_400: 65e3,
+    hanger_pullout_450: 7e4,
+    shelf_pin_kp003: 300,
+    dowel_wood_8x40: 200
+  },
+  laborPerM2: 35e3,
+  wasteFactor: 1.15,
+  markupPct: 25,
+  roundTo: 1e3,
+  usdRate: 12900
+};
+
 // ../../packages/engine/src/collections.ts
 var current = {};
 function setCollections(c) {
@@ -61759,6 +61832,7 @@ function setCollections(c) {
 
 // ../../packages/engine/src/bom.ts
 var hardwareV1 = hardware_v1_default;
+var priceListDemo = pricelist_demo_default;
 function hingeCount(heightMm, hw = hardwareV1) {
   const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
   return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
@@ -61826,11 +61900,11 @@ var DRAWER_ID = /^(.+-drawer-)(\d+)(-.+)$/;
 var drawerNo = (p) => Number(DRAWER_ID.exec(p.id)?.[2] ?? 0);
 function wanted(template, params) {
   const sizes = template.bazis.sizes;
-  const num = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
+  const num2 = (k, fallback) => params[k] === void 0 ? fallback : Number(params[k]);
   const first = sizes[0];
-  const w = num("width", first.widthMm);
-  const h = num("height", first.heightMm);
-  const d = num("depth", first.depthMm);
+  const w = num2("width", first.widthMm);
+  const h = num2("height", first.heightMm);
+  const d = num2("depth", first.depthMm);
   const proto = prototypeFor(sizes, w, h, d);
   const group = new Set(template.bazis.param?.shelfGroup ?? []);
   const protoShelves = proto.panels.filter((p) => group.has(p.id)).length;
@@ -61840,8 +61914,8 @@ function wanted(template, params) {
     w,
     h,
     d,
-    shelves: num("shelves", protoShelves),
-    drawers: num("drawers", protoDrawers),
+    shelves: num2("shelves", protoShelves),
+    drawers: num2("drawers", protoDrawers),
     decor: String(params.decor ?? KASHEMIR_BOARD)
   };
 }
@@ -76787,6 +76861,8 @@ var b2bHardware = {
 };
 
 // ../../packages/engine/src/extension.ts
+var FITTING_KINDS = ["hinge", "slide", "handle", "foot", "castor", "lift_frame"];
+var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
   corpusMaterial: "corpus",
@@ -76883,12 +76959,20 @@ function applyCatalogExtension(ext) {
       kind: h.kind,
       brand: h.brand,
       nameKey: `${h.brand} ${h.model}`,
+      model: h.model,
       softClose: h.softClose,
       unit: h.kind === "slide" ? "pair" : "pcs",
       unconfirmed: false
     });
-    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+    if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
+}
+
+// ../../packages/engine/src/goods.ts
+function goodsPrice(list, id) {
+  const cost = list.hardware[id] ?? 0;
+  if (!(cost > 0)) return null;
+  return Math.round(cost * (1 + list.markupPct / 100) / list.roundTo) * list.roundTo;
 }
 
 // server/conflict.ts
@@ -76905,6 +76989,635 @@ var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
+
+// src/i18n/uz.ts
+var uz = {
+  "app.brand": "Dafna",
+  "app.title": "Shkaf konfiguratori",
+  "lang.label": "Til",
+  "lang.uz": "O'zbekcha",
+  "lang.ru": "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+  "theme.dark": "Tungi rejim",
+  "mode.staff": "Xodim rejimi",
+  "step.size": "O'lcham",
+  "step.color": "Rang",
+  "step.interior": "Ichki",
+  "step.doors": "Eshiklar",
+  "step.hardware": "Mexanizm",
+  "step.review": "Ko'rib chiqish",
+  "step.comingSoon": "Tez orada",
+  "start.title": "Shkafingizni tanlang",
+  "start.hint": "Tayyor modeldan boshlang \u2014 keyin o'lcham, rang va ichini o'zgartirasiz.",
+  "start.choose": "Tanlash",
+  "start.scratch": "Noldan boshlash",
+  "model.compact": "Ixcham",
+  "model.classic": "Klassik",
+  "model.wide": "Keng",
+  "model.large": "Katta",
+  "step.size.title": "Shkaf qayerga turadi?",
+  "step.size.hint": "Devor kengligini o'lchang",
+  "step.color.title": "Rangni tanlang",
+  "step.color.hint": "Shkaf va eshiklar uchun rang tanlang.",
+  "step.interior.title": "Ichida nima saqlaysiz?",
+  "step.interior.hint": "Qismni tanlang (yoki modelda bosing), so'ng nima saqlashingizni tanlang.",
+  "step.doors.title": "Eshiklarni tanlang",
+  "step.doors.hint": "Eshik turi barcha bo'limlar uchun. Ichini ko'rish uchun eshiklarni oching.",
+  "present.title": "Ajoyib tanlov!",
+  "present.subtitle": "Siz o'z shkafingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.subtitle.pedestal": "Siz o'z tumbangiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.subtitle.desk": "Siz o'z stolingiz dizaynini muvaffaqiyatli yaratdingiz.",
+  "present.skip": "O'tkazib yuborish",
+  "present.corpus": "Korpus",
+  "present.door": "Eshik",
+  "present.edit": "O'zgartirish",
+  "present.confirm": "Buyurtma berish",
+  "summary.title": "Sizning shkafingiz",
+  "summary.size": "O'lcham",
+  "summary.sectionsRow": "Bo'limlar",
+  "summary.sectionsValue": "{count} ta: {list}",
+  "summary.change": "o'zgartirish",
+  "contact.title": "Aloqa ma'lumotlari",
+  "contact.subtitle": "Menejerimiz siz bilan bog'lanib, buyurtmani tasdiqlaydi.",
+  "contact.firstName": "Ism",
+  "contact.lastName": "Familiya",
+  "contact.optional": "ixtiyoriy",
+  "contact.phone": "Telefon raqami",
+  "contact.consent": "Shaxsiy ma'lumotlarimni qayta ishlashga roziman",
+  "contact.consentMore": "Batafsil",
+  "contact.consentTitle": "Shaxsiy ma'lumotlarni qayta ishlash",
+  "contact.consentText": "Ismingiz va telefon raqamingiz faqat shu arizani ko'rib chiqish va siz bilan bog'lanish uchun Dafna tomonidan ishlatiladi.",
+  "contact.close": "Yopish",
+  "contact.submit": "Arizani yuborish",
+  "contact.submitting": "Yuborilmoqda\u2026",
+  "contact.back": "Orqaga",
+  "contact.retry": "Qayta urinish",
+  "contact.err.firstName.required": "Ismingizni kiriting",
+  "contact.err.firstName.invalid": "Ismda faqat harflar bo'lsin",
+  "contact.err.lastName.invalid": "Familiyada faqat harflar bo'lsin",
+  "contact.err.phone.required": "Telefon raqamini kiriting",
+  "contact.err.phone.invalid": "Raqam 9 ta raqamdan iborat bo'lsin: 90 123 45 67",
+  "contact.err.consent.required": "Rozilikni belgilang",
+  "contact.fail.network": "Internet bilan aloqa yo'q. Qayta urinib ko'ring.",
+  "contact.fail.timeout": "Server javob bermadi. Qayta urinib ko'ring.",
+  "contact.fail.rate_limited": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring yoki bizga qo'ng'iroq qiling.",
+  "contact.fail.invalid_configuration": "Konfiguratsiyada muammo bor. Konfiguratsiyaga qaytib, tekshirib ko'ring.",
+  "contact.fail.generic": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring yoki konsultantni chaqiring.",
+  "kb.next": "Keyingi",
+  "kb.backspace": "O'chirish",
+  "kb.space": "Bo'sh joy",
+  "kb.toCyrillic": "\u0410\u0411\u0412",
+  "kb.toLatin": "ABC",
+  "kb.label": "Ekran klaviaturasi",
+  "submitted.title": "Arizangiz yuborildi!",
+  "submitted.id": "Ariza raqami",
+  "submitted.text": "Menejerimiz siz bilan bog'lanadi va buyurtmani tasdiqlaydi.",
+  "submitted.finish": "Yakunlash",
+  "submitted.qr": "Mebelingiz PDF'da",
+  "submitted.qrHint": "Telefon kamerasi bilan skanerlang \u2014 PDF ochiladi.",
+  "submitted.countdown": "{s} soniyadan so'ng bosh ekranga qaytamiz",
+  // ADR-050: the short form, the help sheet
+  "step.ready.wardrobe": "Shkafingiz tayyor",
+  "step.ready.pedestal": "Tumbangiz tayyor",
+  "step.ready.desk": "Stolingiz tayyor",
+  "review.title.wardrobe": "Shkafingizni muhokama qilamizmi?",
+  "review.title.pedestal": "Tumbangizni muhokama qilamizmi?",
+  "review.title.desk": "Stolingizni muhokama qilamizmi?",
+  "review.subtitle": "Menejer tafsilotlarni aniqlab, buyurtmani rasmiylashtirishga yordam beradi.",
+  "review.more": "Batafsil",
+  "review.leaveNumber": "Raqamingizni qoldiring, o'zimiz qo'ng'iroq qilamiz",
+  "review.submit": "Menejer bilan gaplashish",
+  "lead.consent": "Shu ariza bo'yicha bog'lanish uchun raqamimdan foydalanishga roziman",
+  "lead.noPayment": "Hozir hech narsa to'lash kerak emas.",
+  "help.box.title": "Ikkilanyapsizmi? Tanlashga yordam beramiz",
+  "help.box.button": "Yordam olish",
+  "help.help.title": "Tanlashda yordam beramiz",
+  "help.help.text": "Raqamingizni qoldiring. Menejer shu yergacha nimani tanlaganingizni ko'rib, qo'ng'iroq qiladi va davomini birga tanlaydi.",
+  "help.callback.title": "Sizga qo'ng'iroq qilamiz",
+  "help.callback.text": "Raqamingizni qoldiring, menejer savollaringizga javob beradi.",
+  "help.submit": "Menga qo'ng'iroq qiling",
+  "help.sent.title": "Raqamingiz qabul qilindi",
+  "help.sent.text": "Menejerimiz tez orada qo'ng'iroq qiladi. Xohlasangiz, tanlashda davom eting.",
+  "help.sent.continue": "Davom etish",
+  "site.callback": "Qayta qo'ng'iroq",
+  "site.callbackAsk": "Menga qo'ng'iroq qiling",
+  "site.contact": "Bog'lanish",
+  "site.contactTitle": "Biz bilan bog'laning",
+  "site.contactText": "Savolingiz bo'lsa, menejerimiz yordam beradi. Konfiguratsiyangiz saqlanib qoladi.",
+  "site.call": "Qo'ng'iroq qilish",
+  "site.telegram": "Telegram'da yozish",
+  "nav.nextLabel": "Keyingi: {label}",
+  "submitted.openPdf": "Mebelim PDF'ini ochish",
+  "submitted.openGuide": "Yig'ish ko'rsatmasi (PDF)",
+  "submitted.newProject": "Yangi loyiha boshlash",
+  "nav.back": "Orqaga",
+  "nav.readyReview": "Tayyor \u2014 ko'rib chiqish",
+  "consultant.call": "Konsultant chaqirish",
+  "consultant.message": "Yaqin atrofdagi Dafna xodimiga murojaat qiling yoki qo'ng'iroq qiling: {phone}",
+  "consultant.close": "Yopish",
+  "nav.next": "Keyingi",
+  "nav.nextSoon": "Keyingi bosqichlar tez orada",
+  "param.width": "Kenglik",
+  "param.height": "Balandlik",
+  "param.depth": "Chuqurlik",
+  "param.shelfCount": "Polkalar soni",
+  // CYBER (2026-12-21): the shelf count of a zone
+  "param.shelvesClosed": "Eshik ortidagi polkalar",
+  "param.shelvesOpen": "Ochiq qismdagi polkalar",
+  "param.drawerCount": "Tortmalar soni",
+  "param.sections": "Bo'limlar soni",
+  "param.corpusMaterial": "Korpus rangi",
+  "param.doorMaterial": "Eshik rangi",
+  "param.backPanel": "Orqa devor",
+  "param.base": "Asos",
+  "param.plinthHeight": "Tsokol balandligi",
+  "param.plinthRecess": "Tsokol chuqurlashuvi",
+  "param.doors": "Eshiklar",
+  "param.doorSection": "{n}-bo'lim eshigi",
+  "param.interior": "{n}-bo'lim ichki to'ldirishi",
+  "option.sections.auto": "Avto",
+  "option.backPanel.none": "Yo'q",
+  "option.backPanel.hdf_overlay": "HDF (ustidan)",
+  "option.base.plinth": "Tsokol bilan",
+  "option.base.feet": "Oyoqchada",
+  "option.base.none": "Tsokolsiz",
+  "param.carcasses": "Korpuslar soni",
+  "option.carcasses.auto": "Avto (160 sm dan 2 ta)",
+  "option.carcasses.1": "1 ta korpus",
+  "option.carcasses.2": "2 ta korpus",
+  "option.doorMount.overlay": "Ustiga (nakladnoy)",
+  "option.doorMount.inset": "Ichiga (vkladnoy)",
+  "option.doors.none": "Eshiksiz",
+  "option.doors.all_single": "Bir tabaqali",
+  "option.doors.auto": "Avto",
+  "option.doorSection.preset": "Umumiy",
+  "option.doorSection.none": "Yo'q",
+  "option.doorSection.single_left": "Chap ilmoq",
+  "option.doorSection.single_right": "O'ng ilmoq",
+  "option.doorSection.double": "Ikki tabaqali",
+  "option.interior.auto": "Avto",
+  "option.interior.empty": "Bo'sh",
+  "option.interior.shelves": "Javonlar",
+  "option.interior.rail": "Shtanga",
+  "option.interior.rail_shelf": "Shtanga + javon",
+  "option.interior.drawers_shelves": "Tortmalar + javonlar",
+  "option.interior.rail_drawers": "Shtanga + tortmalar",
+  "option.interior.long_hang": "Uzun kiyimlar",
+  "option.interior.short_hang": "Kalta kiyimlar + javonlar",
+  "option.interior.short_hang_drawers": "Kalta kiyimlar + tortmalar",
+  "option.interior.books_lower": "Pastda eshik + kitob/hujjat javonlari",
+  "creason.DRAWER_TOO_HIGH": "Tortma juda baland bo'lib qoladi",
+  "c.depthHang": "kiyim ilish uchun",
+  "c.depthShallow": "tor joy: javon va tortmalar",
+  "interior.sections": "Bo'lim",
+  "interior.section": "{n}-bo'lim",
+  "interior.applyAll": "Barcha bo'limlarga qo'llash",
+  "interior.skipped": "{sections}-bo'limga qo'llanmadi: {reason}",
+  "interior.details": "{n}-bo'lim tafsilotlari",
+  "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
+  "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
+  "interior.details.drawer": "Tortma {y} mm: old {fw} \xD7 {fh}, quti {bw} \xD7 {bh} \xD7 {bd} mm",
+  // user 2026-12-23: a material's name is never translated - the maker's / 1C's own, in both languages
+  "decor.white": "\u0411\u0435\u043B\u044B\u0439",
+  "decor.lightGrey": "\u0421\u0432\u0435\u0442\u043B\u043E-\u0441\u0435\u0440\u044B\u0439",
+  "decor.beige": "\u0411\u0435\u0436\u0435\u0432\u044B\u0439",
+  "decor.oakLight": "\u0421\u0432\u0435\u0442\u043B\u044B\u0439 \u0434\u0443\u0431",
+  "decor.anthracite": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442",
+  // decor names are Dafna catalog names: NOT translated (same as ru)
+  "decor.whiteShagreen": "\u0411\u0435\u043B\u044B\u0439 \u0448\u0430\u0433\u0440\u0435\u043D\u044C",
+  "decor.whiteMoisture": "\u0411\u0435\u043B\u044B\u0439 \u0432\u043B\u0430\u0433\u043E\u0441\u0442\u043E\u0439\u043A\u0438\u0439",
+  "decor.whitePremium": "\u0411\u0435\u043B\u044B\u0439 \u043F\u0440\u0435\u043C\u0438\u0443\u043C",
+  "decor.alabasterWhite": "\u0410\u043B\u0435\u0431\u0430\u0441\u0442\u0440 \u0431\u0435\u043B\u044B\u0439",
+  "decor.cashmereGrey": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silkGrey": "\u0428\u0451\u043B\u043A \u0441\u0435\u0440\u044B\u0439",
+  "decor.stoneGrey": "\u0421\u0435\u0440\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.stoneConcreteGrey": "\u0411\u0435\u0442\u043E\u043D \u0441\u0435\u0440\u044B\u0439",
+  "decor.arcticGrey": "\u0410\u0440\u043A\u0442\u0438\u043A\u0430 \u0441\u0435\u0440\u044B\u0439",
+  "decor.silverMatt": "\u0421\u0435\u0440\u0435\u0431\u0440\u0438\u0441\u0442\u044B\u0439 \u043C\u0430\u0442\u043E\u0432\u044B\u0439",
+  "decor.aluminium": "\u0410\u043B\u044E\u043C\u0438\u043D\u0438\u0439",
+  "decor.anthraciteGrey": "\u0410\u043D\u0442\u0440\u0430\u0446\u0438\u0442 \u0441\u0435\u0440\u044B\u0439",
+  "decor.smokyBlue": "\u0421\u0438\u043D\u0438\u0439 \u0434\u044B\u043C\u0447\u0430\u0442\u044B\u0439",
+  "decor.stoneGreen": "\u0417\u0435\u043B\u0451\u043D\u044B\u0439 \u043A\u0430\u043C\u0435\u043D\u044C",
+  "decor.redBrown": "\u041A\u0440\u0430\u0441\u043D\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439",
+  "decor.red": "\u041A\u0440\u0430\u0441\u043D\u044B\u0439",
+  "decor.mapleChampagne": "\u041A\u043B\u0451\u043D \u0441\u0430\u0445\u0430\u0440\u043D\u044B\u0439 \u0448\u0430\u043C\u043F\u0430\u043D\u044C",
+  "decor.hickoryNatural": "\u0413\u0438\u043A\u043E\u0440\u0438 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakWotan": "\u0414\u0443\u0431 \u0412\u043E\u0442\u0430\u043D",
+  "decor.walnutCarini": "\u041E\u0440\u0435\u0445 \u041A\u0430\u0440\u0438\u043D\u0438",
+  "decor.oakDavosTruffle": "\u0414\u0443\u0431 \u0414\u0430\u0432\u043E\u0441 \u0442\u0440\u044E\u0444\u0435\u043B\u044C",
+  "decor.oakHantonDark": "\u0414\u0443\u0431 \u0425\u0430\u043D\u0442\u043E\u043D \u0442\u0451\u043C\u043D\u044B\u0439",
+  "decor.oakThermo": "\u0414\u0443\u0431 \u0422\u0435\u0440\u043C\u043E",
+  "decor.oakCasellaLight": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakCasellaNatural": "\u0414\u0443\u0431 \u041A\u0430\u0441\u0435\u043B\u043B\u0430 \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.oakShermanCognac": "\u0414\u0443\u0431 \u0428\u0435\u0440\u043C\u0430\u043D \u043A\u043E\u043D\u044C\u044F\u043A",
+  "decor.oakGladstoneTobacco": "\u0414\u0443\u0431 \u0413\u043B\u0430\u0434\u0441\u0442\u043E\u0443\u043D \u0442\u0430\u0431\u0430\u043A",
+  "color.find": "Rang nomi: \u0414\u0443\u0431 yoki dub",
+  "color.none": "Bunday nomli rang yo'q. Boshqa so'z yozing",
+  "color.group.plain": "Bir xil ranglar",
+  "color.group.wood": "Yog'och",
+  "color.doorOnly": "faqat eshik",
+  "color.sameAsCorpus": "Korpus bilan bir xil",
+  "reason.DOOR_TOO_WIDE": "Eshik tabaqasi juda keng",
+  "reason.RAIL_DEPTH_SHORT": "Shtanga uchun chuqurlik yetarli emas",
+  "reason.RAIL_HEIGHT_SHORT": "Kiyim osish uchun balandlik yetarli emas",
+  "reason.DRAWER_SECTION_TOO_WIDE": "Tortma uchun bo'lim juda keng",
+  "reason.SHELF_SPAN": "Javon uchun juda keng",
+  "reason.default": "Bu o'lchamda mumkin emas",
+  "toast.autoReset": "{param}: \xAB{from}\xBB \u2192 \xAB{to}\xBB. Sabab: {reason}.",
+  "toast.dismiss": "Yopish",
+  "control.decrease": "Kamaytirish",
+  "control.outOfRange": "{label} {min}\u2013{max} {unit} oralig'ida bo'lishi kerak. {typed} qabul qilinmadi, {applied} {unit} qo'yildi.",
+  "control.increase": "Oshirish",
+  "unit.mm": "mm",
+  "unit.cm": "sm",
+  "summary.overall": "Umumiy o'lcham",
+  "summary.sections": "{count} ta bo'lim",
+  "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  // the website on a computer (2026-12-05): a mouse, not fingers
+  "viewer.hint.mouse": "Sichqoncha \u2014 aylantirish \xB7 G'ildirak \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
+  // a phone, until the first touch (ADR-044)
+  "viewer.hint.touch": "Barmoq bilan aylantiring",
+  "viewer.failed": "3D ko'rinishni bu qurilmada ochib bo'lmadi. Tanlashni davom ettiring \u2014 ariza odatdagidek yuboriladi.",
+  "viewer.noWebgl": "Brauzeringizda grafik tezlashtirish (WebGL) o'chirilgan. Chrome: Sozlamalar \u2192 Tizim \u2192 \xABGrafik tezlashtirishdan foydalanish\xBBni yoqing va brauzerni qayta oching yoki boshqa brauzerda oching.",
+  "viewer.reframe": "Markazlash",
+  "viewer.invalid": "Model eskirgan \u2014 parametrlarni to'g'rilang",
+  "viewer.sizes": "O'lchamlar",
+  "model.loading": "Model ochilmoqda\u2026",
+  "model.link": "Havola noto'g'ri. QR'ni qayta skanerlang.",
+  "model.offline": "Model ochilmadi. Internetni tekshirib, sahifani yangilang.",
+  "viewer.doorsOpen": "Eshiklarni ochish",
+  "viewer.doorsClose": "Eshiklarni yopish",
+  "idle.title": "Hali shu yerdamisiz?",
+  "idle.text": "{s} soniyadan so'ng konfiguratsiya o'chiriladi va bosh ekranga qaytamiz.",
+  "idle.stay": "Davom etish",
+  "pin.title": "Xodim kirishi",
+  "pin.ok": "Kirish",
+  "pin.cancel": "Bekor qilish",
+  "pin.login": "Login",
+  "pin.password": "Parol",
+  "pin.error.wrong_login": "Login yoki parol noto'g'ri",
+  "pin.error.must_change": "Avval /manager sahifasida o'z parolingizni qo'ying",
+  "pin.error.rate_limited": "Ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
+  "pin.error.network": "Server bilan aloqa yo'q. Qayta urinib ko'ring.",
+  "staff.exit": "Xodim rejimidan chiqish",
+  "staff.exitShort": "Chiqish",
+  "staff.badge": "Tasdiqlanmagan",
+  "staff.issues": "Xatolar va ogohlantirishlar",
+  "staff.noIssues": "Muammo yo'q",
+  "staff.download": "Buyurtma qoralamasini yuklab olish (JSON)",
+  "staff.settings": "Xodim sozlamalari",
+  "staff.assumptions": "Tasdiqlanmagan konstruktiv qiymatlar",
+  "staff.kind.param": "parametr",
+  "staff.kind.constant": "konstanta",
+  "staff.kind.rule": "qoida",
+  "staff.kind.material": "material",
+  "staff.depth": "Orqa {back} + korpus {carcass} + tirqish {gap} + eshik {door} = {depth} mm",
+  "staff.panels": "Detallar ({count})",
+  "staff.panel.size": "U \xD7 E \xD7 Q, mm",
+  "staff.panel.id": "ID",
+  "staff.panel.material": "Material",
+  "staff.onlyStaff": "faqat xodim",
+  "nav.steps": "Bosqichlar",
+  "severity.error": "Xato",
+  "severity.warning": "Ogohlantirish",
+  "issue.INVALID_TYPE": `{param}: noto'g'ri qiymat "{value}"`,
+  "issue.OUT_OF_RANGE": "{param}: {min}\u2013{max} oralig'ida bo'lishi kerak (kiritildi: {value})",
+  "issue.INVALID_OPTION": '{param}: "{value}" mumkin emas ({options})',
+  "issue.GEOMETRY_INVALID": "Ichki o'lcham noldan kichik \u2014 konstruksiya mumkin emas",
+  "issue.UNSUPPORTED_TEMPLATE": "Shablon qo'llab-quvvatlanmaydi: {generator}",
+  "issue.UNKNOWN_PARAM": "Noma'lum parametr: {key}",
+  "issue.SHELF_SPAN": "{sectionNumber}-bo'lim ichki kengligi {innerWidthMm} mm \u2014 {maxMm} mm dan katta (javon egilishi mumkin)",
+  "issue.DOOR_TOO_WIDE": "{sectionNumber}-bo'lim: eshik tabaqasi {leafWidthMm} mm \u2014 {maxMm} mm dan keng",
+  "issue.DOOR_TOO_HEIGHT": "Eshik balandligi {doorHeightMm} mm \u2014 {maxMm} mm dan baland (qiyshayish xavfi)",
+  "issue.MATERIAL_UNKNOWN": "Noma'lum material: {material}",
+  "issue.RAIL_DEPTH_SHORT": "{sectionNumber}-bo'lim: ichki chuqurlik {innerDepthMm} mm \u2014 shtanga uchun kamida {minMm} mm kerak",
+  "issue.RAIL_HEIGHT_SHORT": "{sectionNumber}-bo'lim: osish balandligi {clearHangingHeightMm} mm \u2014 kamida {minMm} mm kerak",
+  "issue.DRAWER_SECTION_TOO_WIDE": "{sectionNumber}-bo'lim: tortma oldi {frontWidthMm} mm \u2014 {maxMm} mm dan keng",
+  "issue.MIGRATION_DOORS_CHANGED": "{sectionNumber}-bo'lim eshigi yangi qoida bo'yicha o'zgardi: {from} \u2192 {to}",
+  "issue.MIGRATION_CONSTRUCTION_CHANGED": "Tsokol konstruksiyasi yangilandi (shablon {from} \u2192 {to}): yon devorlar polgacha, tsokol taxtalari yon devorlar orasida.",
+  "issue.MIGRATION_SIZE_LOWERED": "{from} mm o'lcham endi ishlab chiqarilmaydi: {to} mm ga o'zgartirildi",
+  "issue.MIGRATION_THICKNESS_UNAVAILABLE": "Katalogda {panelThickness} mm plita yo'q",
+  "issue.UNSUPPORTED_SCHEMA": "Qo'llab-quvvatlanmaydigan buyurtma sxemasi: {schemaVersion}",
+  "c.widthChips": "Tez tanlash",
+  "c.details": "Batafsil",
+  "c.base": "Pastki yopiq taglik",
+  "c.doorsOther": "Eshiklar boshqa rangda",
+  "c.noMaterials": "Ranglar hali qo'shilmagan \u2014 konsultantga murojaat qiling",
+  "c.withDoors": "Eshikli shkaf",
+  "c.part": "Qism",
+  "c.partN": "{n}-qism",
+  "c.parts": "{count} ta qism",
+  "c.partFill": "{n}-qismning ichi",
+  "c.applyAll": "Barcha qismlarga qo'llash",
+  "c.skipped": "{sections}-qismga qo'llanmadi: {reason}",
+  "c.recommended": "Tavsiya",
+  "c.now": "Hozir: {name}",
+  "c.opt.auto": "Tavsiya etilgan",
+  "c.opt.rail": "Ilib qo'yiladigan kiyim",
+  "c.opt.shelves": "Buklangan kiyim",
+  "c.opt.rail_shelf": "Ilish + javon",
+  "c.opt.drawers_shelves": "Mayda narsalar",
+  "c.opt.rail_drawers": "Ilish + tortmalar",
+  "c.opt.empty": "Bo'sh",
+  "c.hint.rail": "Ko'ylak, kostyum, palto",
+  "c.hint.shelves": "Buklangan kiyim, sumka, quti",
+  "c.hint.rail_shelf": "Ilingan kiyim va ustida javon",
+  "c.hint.drawers_shelves": "Ichki kiyim, aksessuarlar",
+  "c.hint.rail_drawers": "Ilingan kiyim va pastda tortmalar",
+  "c.opt.long_hang": "Uzun kiyimlar",
+  "c.opt.short_hang": "Kalta kiyimlar",
+  "c.opt.short_hang_drawers": "Kalta kiyim + tortma",
+  "c.opt.books_lower": "Kitob va hujjatlar",
+  "c.hint.books_lower": "Pastda eshikli yopiq joy, tepada ochiq javonlar (A4 papka sig'adi)",
+  "param.lowerDoorHeight": "Pastki eshik balandligi",
+  "param.doorMount": "Eshik turi",
+  "c.opt.doorMount.overlay": "Ustiga",
+  "c.opt.doorMount.inset": "Ichiga",
+  "c.hint.doorMount.overlay": "Eshik shkafning old tomonini to'liq yopadi, chetlari ko'rinmaydi",
+  "c.hint.doorMount.inset": "Eshik shkaf ichiga kiradi, atrofida ingichka ramka ko'rinadi",
+  "c.mount.side": "Yon devor",
+  "c.mount.door": "Eshik",
+  "c.mount.topView": "Tepadan ko'rinish",
+  "c.hint.long_hang": "Palto, ko'ylak, kostyum",
+  "c.hint.short_hang": "Ko'ylak, shim va buklangan kiyim",
+  "c.hint.short_hang_drawers": "Ilinadigan kiyim, pastda tortmalar",
+  "c.hint.empty": "O'zingiz to'ldirasiz",
+  "c.param.doors": "Eshiklar",
+  "c.param.sections": "Qismlar soni",
+  "creason.SHELF_SPAN": "Bu kenglikda javon egilib qoladi",
+  "creason.RAIL_DEPTH_SHORT": "Bu chuqurlikda kiyim ilgichi sig'maydi",
+  "creason.RAIL_HEIGHT_SHORT": "Bu balandlikda uzun kiyim sig'maydi",
+  "creason.DRAWER_SECTION_TOO_WIDE": "Bu kenglikda tortmalar juda keng bo'lib qoladi",
+  "creason.DOOR_TOO_WIDE": "Bu kenglikda eshik juda keng bo'lib qoladi",
+  "creason.default": "Bu o'lchamda mumkin emas",
+  // D-9: hardware + price
+  "hw.softClose": "yumshoq yopiladi",
+  "hw.title": "Mexanizmlar",
+  "hw.change": "Boshqasini tanlash",
+  "hw.close": "Yopish",
+  "hw.brands": "Brendlar",
+  "hw.all": "Hammasi",
+  "hw.selected": "Tanlangan",
+  "hw.softCloseTag": "Yumshoq yopiladi",
+  "hw.pick.hingeBrand": "Eshik petlyasini tanlang",
+  "hw.pick.slideBrand": "Tortma yo'naltiruvchisini tanlang",
+  "hw.hint3d": "Sariq rangda \u2014 tanlangan mexanizmlar. Brendni bosing yoki \xABYopilishini ko'rish\xBB \u2014 3D'da qanday yopilishini ko'rasiz.",
+  // founder 2026-12-01: a collection model's own mechanisms (Samet, as drawn), nothing to choose
+  "hw.hint.bazis": "Bularni tanlash shart emas: ular modelga mos va narxga kirgan. 3D'da sariq rangda ko'rinadi.",
+  // ADR-042: the electric height-adjustable desk
+  "hw.hint.lift": "3D'da stol usti va ustunlar shaffof: ichidagi yuritma sariq rangda.",
+  "hw.lift.title": "Ko'tarish mexanizmi",
+  "hw.lift.name": "Elektr karkas, 2 oyoqli",
+  "hw.lift.range": "Balandligi {min}\u2013{max} sm",
+  "hw.legend.lift": "Motor, vint va boshqaruv bloki",
+  "summary.lift": "Balandligi sozlanadi",
+  "hw.bazis.hinge": "Eshik petlyalari",
+  "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.handle": "Tutqichlar",
+  "hw.bazis.foot": "Oyoqchalar",
+  "hw.bazis.castor": "G'ildiraklar",
+  "hw.hint.added": "Bu mebelga qo'yiladigan furnitura.",
+  "hw.bazis.count.hinge": "{count} ta",
+  "hw.bazis.count.slide": "{count} juft",
+  "hw.bazis.count.slide.one": "{count} juft",
+  "hw.bazis.count.slide.few": "{count} juft",
+  "hw.bazis.count.slide.many": "{count} juft",
+  // founder 2026-12-05 (Figma B4): the hanger follows the depth
+  "hw.bazis.hanger": "Kiyim ilgichi",
+  "hw.hanger.pullout": "Chiqib-kiruvchi ilgich {length}\xA0mm",
+  "hw.hanger.pullout.hint": "Chuqurligi {depth} sm shkaf uchun",
+  "hw.hanger.rail": "Truba, flanetsli",
+  "hw.hanger.rail.hint": "Ikki uchida flanets bilan",
+  "hw.hanger.length": "{length} sm",
+  "summary.mechanisms": "Mexanizmlar",
+  "hw.demo.hinge": "Yopilishini ko'rish",
+  "hw.demo.slide": "Yopilishini ko'rish",
+  "hw.legend.hinge": "Petlyalar: {brand} \u2014 {count} ta",
+  "hw.legend.slide": "Yo'naltiruvchilar: {brand} \u2014 {count} juft",
+  "hw.model.hinge.strax": "Strax",
+  "hw.model.hinge.hettich": "Hettich Sensys",
+  "hw.model.slide.strax": "Strax",
+  "hw.model.slide.hettich": "Hettich Quadro",
+  "hw.hint": "Petlya va tortma mexanizmlarining brendini tanlang.",
+  "hw.brand.strax": "Strax",
+  "hw.brand.hettich": "Hettich",
+  "hw.hint.hingeBrand.strax": "Standart petlyalar",
+  "hw.hint.hingeBrand.hettich": "Yumshoq yopiladi (Sensys)",
+  "hw.hint.slideBrand.strax": "Sharikli yo'naltiruvchilar, standart",
+  "hw.hint.slideBrand.hettich": "Yashirin, yumshoq yopiladi (Quadro)",
+  "hw.model.hinge.samet": "Samet Master",
+  "hw.model.slide.samet_ball": "Camet SO Class",
+  "hw.model.slide.samet_soft": "Camet SO Class Soft Close",
+  "hw.model.slide.samet_smart": "Camet Smart Slide",
+  "hw.model.slide.samet_slidea": "Camet Slidea",
+  "hw.brand.samet": "Samet",
+  "hw.brand.samet_ball": "Camet",
+  "hw.brand.samet_soft": "Camet",
+  "hw.brand.samet_smart": "Camet",
+  "hw.brand.samet_slidea": "Camet",
+  "hw.hint.hingeBrand.samet": "Master, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_ball": "SO Class, sharikli, yon tomonda",
+  "hw.hint.slideBrand.samet_soft": "SO Class, sharikli, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_smart": "Smart Slide: yashirin, to'liq chiqadi, yumshoq yopiladi",
+  "hw.hint.slideBrand.samet_slidea": "Slidea: yashirin, yumshoq yopiladi",
+  "issue.MIGRATION_HARDWARE_CHANGED": "Mexanizm endi sotilmaydi: {from} o'rniga {to} qo'yildi",
+  "param.hingeBrand": "Eshik petlyalari",
+  "param.slideBrand": "Tortma yo'naltiruvchilari",
+  "price.total": "Narx",
+  "price.currency": "so'm",
+  "price.demo": "sinov narxi",
+  "price.breakdown": "Narx hisobi",
+  "price.labor": "Ish haqi",
+  "price.markup": "Foyda",
+  "price.assembly": "Yig'ish",
+  "price.missing": "Narxi yo'q",
+  // ADR-045: a part has no price yet
+  "price.ask": "Narxni menejer aytadi",
+  // D-8: office pedestal + desk
+  "c.heightSit": "o'tirib ishlash",
+  "c.heightStand": "turib ishlash",
+  "step.size.title.wardrobe": "Shkaf qayerga turadi?",
+  "step.size.hint.wardrobe": "Devor kengligini o'lchang",
+  "step.size.title.pedestal": "Tumba o'lchami",
+  "step.size.hint.pedestal": "Stol ostiga sig'adigan standart o'lchamlar",
+  "step.size.title.desk": "Stol o'lchami",
+  "step.size.hint.desk": "Balandligi 75 sm: standart ish stoli (EN 527-1)",
+  "product.wardrobe": "Shkaf",
+  "product.pedestal": "Ofis tumbasi",
+  "product.desk": "Stol",
+  // D-25: cart (several products in one order)
+  // ADR-056: finished goods next to the furniture
+  "goods.title": "{name} kolleksiyasiga mos tovarlar",
+  "goods.chosen": "Qo'shimcha tovarlar",
+  "goods.add": "Qo'shish",
+  "cart.button": "Savat",
+  "cart.title": "Savat",
+  "cart.close": "Yopish",
+  "cart.edit": "O'zgartirish",
+  "cart.remove": "O'chirish",
+  "cart.qty": "Soni",
+  "cart.less": "Kamaytirish",
+  "cart.more": "Ko'paytirish",
+  "cart.total": "Jami",
+  "cart.saving": "Birga kesilgani uchun arzonroq",
+  "cart.orderTotal": "Butun buyurtma",
+  "cart.boards": "Raskroy (butun buyurtma)",
+  "cart.staff": "Xodim",
+  "cart.boardLine": "{name}: {sheets} list (alohida {apart}) \xB7 {pct}%",
+  "cart.order": "Buyurtma berish",
+  "cart.orderAll": "Hammasini buyurtma qilish",
+  // ADR-046: the cart's products next to each other, in 3D
+  "compare.open": "Yonma-yon solishtirish",
+  "compare.title": "Yonma-yon solishtirish",
+  "compare.titleShort": "Solishtirish",
+  "compare.hint": "{count} ta variant. Yoqqanini tanlang yoki hammasini buyurtma qiling.",
+  "compare.add": "Yana variant qo'shish",
+  "compare.addShort": "Yana qo'shish",
+  "compare.back": "Savatga qaytish",
+  "compare.only": "Faqat shuni olish",
+  "compare.together": "Hammasi birga",
+  "compare.pieces": "{count} ta",
+  "compare.tip": "Mebelni surib joyini almashtiring \xB7 Bo'sh joydan surib aylantiring",
+  "compare.left": "{name}: chapga surish",
+  "compare.right": "{name}: o'ngga surish",
+  "compare.view3d": "Mebellar yonma-yon, haqiqiy o'lcham nisbatida: 3D ko'rinish",
+  "site.admin": "Admin",
+  "cart.addMore": "Savatga qo'shish va yana tanlash",
+  "cart.note": "Savatda yana {count} ta mahsulot bor \u2014 hammasi bitta buyurtmada yuboriladi.",
+  "submitted.orderId": "Buyurtma raqami",
+  "submitted.qrEach": "Har bir mahsulotning PDF'i \u2014 o'z QR kodida.",
+  "start.product": "Mahsulot",
+  "start.whatTitle": "Nima buyurtma qilmoqchisiz?",
+  "start.whatHint": "Mahsulotni tanlang \u2014 keyin tayyor modellar chiqadi.",
+  // D-55: the website's link to the staff panel (/manager); just "Staff" (quiet for customers)
+  "start.staffLogin": "Staff",
+  "start.productHint.wardrobe": "Kiyim va ofis uchun",
+  // ADR-025 M-2: the collections' pedestals stand on feet (MODEST), no castors
+  "start.productHint.pedestal": "Stol ostiga",
+  "start.productHint.desk": "Yozuv va ish stoli",
+  "start.models": "{count} ta tayyor model",
+  // ADR-025 M-2: a product's screen lists its models collection by collection
+  "start.hint.collections": "Kolleksiyadan modelni tanlang \u2014 keyin o'lchami va rangini tanlaysiz.",
+  "start.collection": "{name} kolleksiyasi",
+  // founder 2026-12-21: a collection row's count, short
+  "start.modelCount": "{count} ta model",
+  "start.sizes": "{count} xil o'lcham",
+  // Figma B7: the plural forms (Russian needs them; Uzbek has one)
+  "start.sizes.one": "{count} xil o'lcham",
+  "start.sizes.few": "{count} xil o'lcham",
+  "start.sizes.many": "{count} xil o'lcham",
+  // ADR-042: the electric desk - the customer sizes its top
+  "step.size.title.top": "Stoleshnitsa o'lchamini tanlang",
+  "step.size.hint.top": "Uzunligi va eni. Balandligi pultdan {min}\u2013{max} sm oralig'ida o'zgaradi.",
+  "param.top.width": "Uzunligi",
+  "param.top.depth": "Eni",
+  // ADR-044: one size only - nothing to choose, so it does not ask to choose
+  "step.size.title.fixed": "Stoleshnitsa o'lchami",
+  "step.size.hint.fixed": "Bu model bitta standart o'lchamda tayyorlanadi. Balandligi pultdan {min}\u2013{max} sm oralig'ida o'zgaradi.",
+  "step.size.title.bazis": "O'lchamni tanlang",
+  "step.size.hint.bazis": "Tashqi o'lchamlar: eni, chuqurligi, balandligi. 3D darhol o'zgaradi.",
+  "c.hint.post": "O'rtada ajratuvchi ustun bo'ladi",
+  "c.hint.twoLeaves": "Eshik ikki tavaqali bo'ladi",
+  "c.hint.pullOut": "Kiyim chiqib-kiruvchi ilgichda osiladi",
+  "c.hint.flangeRail": "Kiyim flanetsli trubada osiladi",
+  "c.partFillNamed": "{part}: ichida nima?",
+  "c.partFillOne": "Shkaf ichida nima?",
+  // CYBER (2026-12-21): the office's shelves (a zone each)
+  "step.interior.title.zones": "Nechta polka kerak?",
+  "step.interior.hint.zones": "Polkalar bir xil oraliqda joylashadi.",
+  "step.interior.title.drawers": "Nechta tortma kerak?",
+  "c.drawers": "{count} tortma",
+  "c.drawers.one": "{count} tortma",
+  "c.drawers.few": "{count} tortma",
+  "c.drawers.many": "{count} tortma",
+  "c.drawers.hint.2": "Katta narsalar uchun",
+  "c.drawers.hint.3": "Eng ko'p tanlanadi",
+  "c.drawers.hint.4": "Mayda narsalar uchun",
+  "step.interior.hint.bazis": "Qismni sxemada yoki 3D'da bosing.",
+  "step.interior.hint.bazisDrawers": "Tortmalar bir xil balandlikda bo'ladi.",
+  "c.partLeft": "Chap qism",
+  "c.partRight": "O'ng qism",
+  "step.color.hint.bazis": "{name} kolleksiyasining ranglaridan birini tanlang",
+  "summary.model": "Model",
+  "param.decor": "Rang",
+  "start.widthRange": "eni {range}",
+  "start.products": "Mahsulotlar",
+  "start.title.wardrobe": "Shkafingizni tanlang",
+  "start.title.pedestal": "Tumbani tanlang",
+  "start.title.desk": "Stolni tanlang",
+  "model.pedDrawers": "3 tortmali",
+  "model.pedFile": "Papka bilan",
+  "model.pedDoor": "Eshikli",
+  "model.deskLdsp": "Klassik",
+  "model.deskLift": "Ko'tarma mexanizmli",
+  "step.interior.pedestal": "Tortmalar",
+  "step.interior.desk": "Oyoqlar",
+  "step.interior.title.pedestal": "Ichida nima bo'ladi?",
+  "step.interior.hint.pedestal": "Tortmalar yoki eshik + javon. A4 papka uchun 45 sm kenglik kerak.",
+  "step.interior.title.desk": "Qanday oyoqlar?",
+  "step.interior.hint.desk": "LDSP karkasli stol yoki ko'tarma mexanizmli stol.",
+  "step.color.title.wardrobe": "Rangni tanlang",
+  "step.color.hint.wardrobe": "Shkaf va eshiklar uchun rang tanlang.",
+  "step.color.title.pedestal": "Rangni tanlang",
+  "step.color.hint.pedestal": "Tumba va old panellar uchun rang tanlang.",
+  "step.color.title.desk": "Rangni tanlang",
+  "step.color.hint.desk": "Stoleshnitsa va oyoqlar uchun rang tanlang.",
+  "c.opt.layout.drawers3": "3 ta tortma",
+  "c.hint.layout.drawers3": "Kanselyariya, mayda narsalar",
+  "c.opt.layout.drawers2_file": "2 tortma + papka",
+  "c.hint.layout.drawers2_file": "Pastda A4 osma papkalar",
+  "c.opt.layout.door_shelf": "Eshik + javon",
+  "c.hint.layout.door_shelf": "Kitob, papka, sumka",
+  "c.opt.legs.ldsp": "LDSP karkasli",
+  "c.hint.legs.ldsp": "Yon devorlar va orqa panel, metall yo'q",
+  "c.opt.legs.metal_lift": "Ko'tarma mexanizmli",
+  "c.hint.legs.metal_lift": "Elektr karkas: 75 sm o'tirib \u2194 110 sm turib",
+  "option.layout.drawers3": "3 ta tortma",
+  "option.layout.drawers2_file": "2 tortma + A4 papka",
+  "option.layout.door_shelf": "Eshik + javon",
+  "option.pedestalBase.castors": "G'ildirakli",
+  "option.pedestalBase.plinth": "Plintusda",
+  "option.legs.ldsp": "LDSP karkas",
+  "option.legs.metal_lift": "Ko'tarma mexanizmli karkas",
+  "param.layout": "Ichki tuzilish",
+  "param.pedestalBase": "Asos",
+  "param.frontMaterial": "Old panellar",
+  "param.legs": "Oyoqlar",
+  "param.topMaterial": "Stoleshnitsa",
+  "param.legMaterial": "Oyoq rangi",
+  "param.frameColor": "Karkas rangi",
+  "c.castors": "G'ildirakli (joyidan suriladi)",
+  "c.baseLabel": "Asos",
+  "c.baseCastors": "G'ildirakli",
+  "c.basePlinth": "Plintusda",
+  "c.frontsOther": "Old panellar boshqa rangda",
+  "present.front": "Old panel",
+  "present.top": "Stoleshnitsa",
+  "present.legs": "Oyoq",
+  "creason.FILE_DRAWER_TOO_SMALL": "Bu kenglikda A4 papka sig'maydi: 45 sm tanlang",
+  "creason.PEDESTAL_TOO_HIGH": "Stol ostiga sig'maydi",
+  "creason.DESK_HEIGHT_NOT_ERGONOMIC": "Faqat ko'tariladigan karkasda",
+  "creason.DESK_TOO_SMALL": "Stol juda kichik",
+  "issue.FILE_DRAWER_TOO_SMALL": "A4 papka tortmasi kichik: quti {boxWidthMm} \xD7 {boxHeightMm} mm, kerak \u2265 {minWidthMm} \xD7 {minHeightMm} mm.",
+  "issue.PEDESTAL_TOO_HIGH": "Tumba balandligi {heightMm} mm stol ostiga sig'maydi (\u2264 {maxMm} mm).",
+  "issue.DESK_HEIGHT_NOT_ERGONOMIC": "Stol balandligi {heightMm} mm: EN 527-1 bo'yicha {minMm}\u2013{maxMm} mm (yoki ko'tariladigan karkas).",
+  "issue.DESK_TOO_SMALL": "Ish yuzasi {widthMm} \xD7 {depthMm} mm: GOST 13025.3-85 bo'yicha kamida 800 \xD7 500 mm.",
+  "decor.white22": "\u0411\u0435\u043B\u044B\u0439 22 \u043C\u043C",
+  "decor.oakSonomaLight": "\u0414\u0443\u0431 \u0441\u043E\u043D\u043E\u043C\u0430 \u0441\u0432\u0435\u0442\u043B\u044B\u0439",
+  "decor.oakSonoma": "\u0414\u0443\u0431 \u0421\u043E\u043D\u043E\u043C\u0430",
+  // ADR-025: the MODEST boards (Kronospan #5981, UFA #01901)
+  "decor.kashemir": "\u041A\u0430\u0448\u0435\u043C\u0438\u0440",
+  // CYBER (2026-12-21): the white body (UFA #0100) and the smoky green fronts (#C521)
+  "decor.whiteUfa": "\u0411\u0435\u043B\u044B\u0439 \u0433\u043B\u0430\u0434\u043A\u0438\u0439",
+  "decor.smokyGreen": "\u0414\u044B\u043C\u0447\u0430\u0442\u044B\u0439 \u0437\u0435\u043B\u0451\u043D\u044B\u0439",
+  "decor.walnutPacific": "\u041E\u0440\u0435\u0445 \u041F\u0430\u0446\u0438\u0444\u0438\u043A \u043D\u0430\u0442\u0443\u0440\u0430\u043B\u044C\u043D\u044B\u0439",
+  "decor.metalBlack": "\u041C\u0435\u0442\u0430\u043B\u043B \u0447\u0451\u0440\u043D\u044B\u0439",
+  "decor.metalWhite": "\u041C\u0435\u0442\u0430\u043B\u043B \u0431\u0435\u043B\u044B\u0439",
+  "decor.metalGrey": "\u041C\u0435\u0442\u0430\u043B\u043B \u0441\u0435\u0440\u044B\u0439",
+  "decor.whiteCraftOak": "\u0414\u0443\u0431 \u0431\u0435\u043B\u044B\u0439",
+  "decor.greyCraftOak": "\u0414\u0443\u0431 \u0441\u0435\u0440\u044B\u0439",
+  "decor.tobaccoCraftOak": "\u0414\u0443\u0431 \u0442\u0430\u0431\u0430\u0447\u043D\u044B\u0439",
+  "decor.vintageMarineWood": "\u041C\u043E\u0440\u0441\u043A\u043E\u0435 \u0434\u0435\u0440\u0435\u0432\u043E \u0432\u0438\u043D\u0442\u0430\u0436"
+};
 
 // src/manager/model.ts
 var EDGE_BAND_KEY = "edge_band";
@@ -76935,7 +77648,55 @@ function hashPassword(password) {
 var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
 
 // server/prices.ts
+var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
+var CachedPrices = class {
+  constructor(store, ttlMs = 6e4, now = Date.now) {
+    this.store = store;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  store;
+  ttlMs;
+  now;
+  cached = null;
+  async get() {
+    const t = this.now();
+    if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
+    const saved = await this.store.load();
+    this.cached = {
+      list: bySheets(saved?.list ?? priceListDemo),
+      updatedAt: saved?.updatedAt ?? null,
+      at: t
+    };
+    return this.cached;
+  }
+  /** after a save: this instance uses the new list at once (others within ttlMs) */
+  set(list, updatedAt) {
+    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+  }
+};
+var savedPricesOnly = (prices2) => ({
+  async get() {
+    const r = await prices2.get();
+    if (r.updatedAt === null) throw new Error("no saved price list (Narxlar)");
+    return r;
+  }
+});
 var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
+function parseHeld(raw) {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { id, from, to, sheet } = raw;
+  const ok = (n3, max) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < max;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_]{1,60}$/.test(id)) return null;
+  if (!ok(from, 1e10) || !ok(to, 1e10) || to <= 0) return null;
+  if (sheet !== void 0 && (!ok(sheet?.lengthMm, 6001) || !ok(sheet?.widthMm, 6001))) return null;
+  return {
+    id,
+    from: Math.round(from),
+    to: Math.round(to),
+    ...sheet ? { sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm } } : {}
+  };
+}
 var TEXTURE_MAX_BYTES = 3 * 1024 * 1024;
 
 // server/sheets.ts
@@ -76983,7 +77744,9 @@ var COLUMNS = [
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
-  { key: "request", header: "So'rov" }
+  { key: "request", header: "So'rov" },
+  // ADR-056: finished goods ordered with the furniture, one per line ('' = none; appended)
+  { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -77125,6 +77888,199 @@ function serviceAccountJwt(sa, nowSec) {
 }
 
 // server/priceSheet.ts
+var PRICE_TAB = "Narxlar";
+var PRICE_HEADER = [
+  "Turi",
+  "Kod",
+  "Nomi",
+  "Narx (so'm)",
+  "Varaq uzunligi (mm) / hisob turi",
+  "Varaq eni (mm) / mahsulotlar",
+  "ERP kodi",
+  // ADR-045: the exact 1C item (articles repeat in 1C)
+  "1C kaliti"
+];
+var boardName = (id) => {
+  const m = getMaterial(allMaterials, id);
+  if (!m) return id;
+  const decor = uz[m.decorName] ?? m.decorName;
+  return [m.code, decor, `${m.thicknessMm} mm`].filter(Boolean).join(" \xB7 ");
+};
+function priceListToRows(list, updatedAt) {
+  const rows = [PRICE_HEADER];
+  rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
+  rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  if (list.b2bMarkupPct !== void 0)
+    rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
+  rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
+  rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
+  rows.push([
+    "chiqindi_foiz",
+    "",
+    "Chiqindi % (ishlatilmaydi: plita butun list bo'yicha)",
+    Math.round((list.wasteFactor - 1) * 100),
+    "",
+    "",
+    ""
+  ]);
+  rows.push([
+    "plita_hisobi",
+    "",
+    "Plita narxi: butun listlar (raskroydan keyin ketgan listlar soni)",
+    list.boardBilling ?? "area",
+    "",
+    "",
+    ""
+  ]);
+  const erp = (id) => [list.erpCodes?.[id] ?? "", list.erpKeys?.[id] ?? ""];
+  for (const [type, v] of Object.entries(list.assembly ?? {}))
+    rows.push(["yigish", type, "Yig'ish, 1 dona mahsulot", v, "", "", ""]);
+  for (const [id, s] of Object.entries(list.boardSheets ?? {}))
+    rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
+  for (const [id, v] of Object.entries(list.hardware))
+    rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  for (const id of Object.keys(list.erpCodes ?? {}))
+    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+      rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
+  for (const sv of list.services ?? [])
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+  for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
+    rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
+  if (list.erpSync) {
+    const s = list.erpSync;
+    rows.push([
+      "1c_avto",
+      s.failed ? "xato" : "",
+      "1C dan avtomatik yangilanish (Toshkent): vaqt, olingan narxlar, topilmagan / narxsiz / so'm emas",
+      s.at,
+      s.updated,
+      [
+        s.notFound.join(","),
+        s.noPrice.join(","),
+        s.currency.join(","),
+        (s.ambiguous ?? []).join(",")
+      ].join(";"),
+      ""
+    ]);
+    for (const h of s.held ?? [])
+      rows.push([
+        "1c_kutmoqda",
+        h.id,
+        "1C narxi keskin o'zgargan, menejer tasdig'ini kutmoqda: yangi narx, hozirgi narx, list",
+        h.to,
+        h.from,
+        h.sheet ? `${h.sheet.lengthMm}x${h.sheet.widthMm}` : "",
+        ""
+      ]);
+  }
+  return rows;
+}
+var num = (x) => {
+  const n3 = typeof x === "number" ? x : Number(String(x ?? "").replace(/\s/g, ""));
+  return Number.isFinite(n3) ? n3 : NaN;
+};
+function rowsToPriceList(rows) {
+  let updatedAt = "";
+  const list = {
+    ...priceListDemo,
+    demo: false,
+    boardSheets: {},
+    assembly: {},
+    hardware: { ...priceListDemo.hardware },
+    services: [],
+    erpCodes: {},
+    erpKeys: {},
+    erpKindGroups: {}
+  };
+  const BASES = ["m2", "edge_m", "product", "pct", "manual_m"];
+  for (const r of rows.slice(1)) {
+    const [type, code, name, value, len, wid, erpCode, erpKey] = r;
+    if (code && erpCode) list.erpCodes[String(code)] = String(erpCode);
+    if (code && erpCode && erpKey) list.erpKeys[String(code)] = String(erpKey);
+    const v = num(value);
+    const id = String(code ?? "");
+    switch (type) {
+      case "yangilangan":
+        updatedAt = String(value ?? "");
+        break;
+      case "foyda_foiz":
+        if (v >= 0) list.markupPct = v;
+        break;
+      case "b2b_foiz":
+        if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
+        break;
+      case "ish_haqi_m2":
+        if (v >= 0) list.laborPerM2 = v;
+        break;
+      case "kromka_m":
+        if (v >= 0) list.edgePerM = v;
+        break;
+      case "chiqindi_foiz":
+        if (v >= 0 && v <= 100) list.wasteFactor = 1 + v / 100;
+        break;
+      case "plita_hisobi":
+        if (value === "area" || value === "sheets") list.boardBilling = value;
+        break;
+      case "yigish":
+        if (id && v >= 0) list.assembly[id] = v;
+        break;
+      case "list":
+        if (id && v >= 0 && num(len) > 0 && num(wid) > 0)
+          list.boardSheets[id] = { price: v, lengthMm: num(len), widthMm: num(wid) };
+        break;
+      case "furnitura":
+        if (id && v >= 0) list.hardware[id] = v;
+        break;
+      case "erp_tur": {
+        const g = String(value ?? "").trim();
+        if (id && (g === "material" || g === "hardware" || g === "other"))
+          list.erpKindGroups[id] = g;
+        break;
+      }
+      case "xizmat": {
+        const basis = BASES.find((b) => b === len);
+        if (id && v >= 0 && basis)
+          list.services.push({
+            id,
+            name: String(name ?? id),
+            basis,
+            products: String(wid ?? "").split(",").map((x) => x.trim()).filter(Boolean),
+            price: v
+          });
+        break;
+      }
+      case "1c_kutmoqda": {
+        const size = /^(\d+)x(\d+)$/.exec(String(wid ?? ""));
+        const h = parseHeld({
+          id,
+          to: num(value),
+          from: num(len),
+          ...size ? { sheet: { lengthMm: Number(size[1]), widthMm: Number(size[2]) } } : {}
+        });
+        if (h && list.erpSync) (list.erpSync.held ??= []).push(h);
+        break;
+      }
+      case "1c_avto": {
+        const ids = (s) => s ? s.split(",").filter(Boolean) : [];
+        const [notFound, noPrice, currency, ambiguous] = String(wid ?? "").split(";");
+        if (value)
+          list.erpSync = {
+            at: String(value),
+            updated: num(len) >= 0 ? num(len) : 0,
+            notFound: ids(notFound),
+            noPrice: ids(noPrice),
+            currency: ids(currency),
+            ...ids(ambiguous).length > 0 ? { ambiguous: ids(ambiguous) } : {},
+            ...id === "xato" ? { failed: true } : {}
+          };
+        break;
+      }
+    }
+  }
+  if (!updatedAt) return null;
+  list.priceListVersion = `live-${updatedAt}`;
+  return { list, updatedAt };
+}
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API = "https://sheets.googleapis.com/v4/spreadsheets";
 var SheetTab = class {
@@ -77272,6 +78228,24 @@ var SheetTab = class {
     }
   }
 };
+var GoogleSheetsPriceStore = class {
+  tab;
+  constructor(config) {
+    this.tab = new SheetTab(config, PRICE_TAB, {
+      widths: [110, 170, 280, 120, 100, 160, 140, 260]
+    });
+  }
+  async load() {
+    return rowsToPriceList(await this.tab.read());
+  }
+  async loadVersioned() {
+    const { value, version } = await this.tab.readVersioned();
+    return { value: rowsToPriceList(value), version };
+  }
+  async save(list, updatedAt, expectVersion) {
+    await this.tab.write(priceListToRows(list, updatedAt), expectVersion);
+  }
+};
 
 // server/catalog.ts
 var CachedCatalog = class {
@@ -77392,6 +78366,25 @@ function catalogToRows(ext) {
         `furnitura:${from}`,
         to
       ])
+    ]),
+    // ADR-056: the finished goods; their collections in the code column
+    ...(ext.goods ?? []).map((g) => [
+      "tovar",
+      g.id,
+      g.name,
+      g.collections.join(","),
+      "",
+      "",
+      "",
+      "",
+      "",
+      g.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      "",
+      g.info ?? "",
+      g.photoUrl ?? ""
     ])
   ];
 }
@@ -77400,6 +78393,7 @@ function rowsToCatalog(rows) {
   const hardware = [];
   const textures = {};
   const collections = {};
+  const goods = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -77439,13 +78433,22 @@ function rowsToCatalog(rows) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
       } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tovar" && id && name) {
+      goods.push({
+        id,
+        name,
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0,
+        collections: code.split(",").map((x) => x.trim()).filter(Boolean),
+        visible: visible !== "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
         widthMm: Number(thick) || 1e3,
         heightMm: Number(color) || 1e3
       };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+    } else if (type === "furnitura" && id && isFittingKind(kind) && usage) {
       hardware.push({
         id,
         kind,
@@ -77465,7 +78468,8 @@ function rowsToCatalog(rows) {
     materials,
     hardware,
     textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
+    ...Object.keys(collections).length > 0 ? { collections } : {},
+    ...goods.length > 0 ? { goods } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {
@@ -77493,9 +78497,17 @@ var json = (status, body, maxAge = 0) => new Response(JSON.stringify(body), {
     "cache-control": maxAge ? `public, max-age=${maxAge}` : "no-store"
   }
 });
-async function handleCatalog(req, catalog) {
+async function handleCatalog(req, catalog, prices2) {
   if (req.method !== "GET") return json(405, { error: { code: "method_not_allowed" } });
-  return json(200, await catalog.get(), 30);
+  const ext = await catalog.get();
+  const goods = (ext.goods ?? []).filter((g) => g.visible);
+  if (goods.length === 0 || !prices2) return json(200, ext, 30);
+  const list = await prices2.get().then(
+    (r) => r.list,
+    () => null
+  );
+  const goodsPrices = Object.fromEntries(goods.map((g) => [g.id, list && goodsPrice(list, g.id)]));
+  return json(200, { ...ext, goodsPrices }, 30);
 }
 
 // server/assemblyPdf.ts
@@ -77676,6 +78688,19 @@ var PANEL = (0, import_pdf_lib6.rgb)(0.965, 0.968, 0.973);
 // server/config.ts
 var IP_LIMIT = { limit: 20, windowMs: 10 * 60 * 1e3 };
 var KIOSK_LIMIT = { limit: 10, windowMs: 10 * 60 * 1e3 };
+function priceStoreFromEnv(env) {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  if (!account || !env.GOOGLE_SHEET_ID) throw new Error("google sheets env missing");
+  return new GoogleSheetsPriceStore({ sheetId: env.GOOGLE_SHEET_ID, account });
+}
+function pricesFromEnv(env) {
+  const store = priceStoreFromEnv(env);
+  return { store, prices: new CachedPrices(store) };
+}
+function customerPricesFromEnv(env) {
+  const { prices: prices2 } = pricesFromEnv(env);
+  return env.VERCEL_ENV === "production" ? savedPricesOnly(prices2) : prices2;
+}
 var catalogSingleton = null;
 function catalogFromEnv(env) {
   if (catalogSingleton) return catalogSingleton;
@@ -77687,6 +78712,7 @@ function catalogFromEnv(env) {
 }
 
 // server/entries/catalog.ts
+var prices = null;
 async function GET(request) {
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !process.env.GOOGLE_SHEET_ID) {
     return new Response(JSON.stringify({ materials: [], hardware: [] }), {
@@ -77694,7 +78720,11 @@ async function GET(request) {
     });
   }
   try {
-    return await handleCatalog(request, catalogFromEnv(process.env).catalog);
+    return await handleCatalog(
+      request,
+      catalogFromEnv(process.env).catalog,
+      prices ??= customerPricesFromEnv(process.env)
+    );
   } catch (e) {
     console.error(JSON.stringify({ event: "catalog_failed", message: e.message }));
     return new Response(JSON.stringify({ error: { code: "unavailable" } }), { status: 503 });

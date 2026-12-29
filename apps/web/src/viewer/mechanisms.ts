@@ -2,7 +2,9 @@ import type { LiftShow } from './liftMotion';
 import {
   brandItem,
   collectionHardware,
+  extensionHardware,
   hardwareV1,
+  type FittingKind,
   type GenerateResult,
   type HardwareCatalog,
   type Panel,
@@ -119,6 +121,29 @@ export function modelHangers(
     }
   }
   return out;
+}
+
+/**
+ * ADR-056: the handles, feet, castors and desk frame the staff added for the collection, shown
+ * with their photo. The drawn ones are not listed: there is nothing to tell apart (no photo).
+ */
+export interface AddedFitting {
+  kind: Exclude<FittingKind, MechanismKind>;
+  ref: string;
+  qty: number;
+  name: string;
+  info?: string;
+  photoUrl?: string;
+}
+
+export function addedFittings(result: GenerateResult, template: Template): AddedFitting[] {
+  return collectionHardware(template, result.hardware ?? []).flatMap(({ ref, qty }) => {
+    const h = extensionHardware(ref);
+    if (!h || h.kind === 'hinge' || h.kind === 'slide' || qty <= 0) return [];
+    return [
+      { kind: h.kind, ref, qty, name: `${h.brand} ${h.model}`, info: h.info, photoUrl: h.photoUrl },
+    ];
+  });
 }
 
 /** Highlight colour of the mechanism glyphs (the legend dot uses the same). */

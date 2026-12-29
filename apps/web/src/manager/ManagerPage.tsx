@@ -30,6 +30,7 @@ import {
   Lock,
   LogOut,
   Moon,
+  PackagePlus,
   Percent,
   RefreshCw,
   Scissors,
@@ -47,6 +48,7 @@ import { HardwareSection } from './HardwareSection';
 import { HomeSection } from './HomeSection';
 import { OrdersSection } from './OrdersSection';
 import { MaterialsSection } from './MaterialsSection';
+import { OutsideSection } from './OutsideSection';
 import { ProfitSection } from './ProfitSection';
 import { RealPricesSection } from './RealPricesSection';
 import { ServicesSection } from './ServicesSection';
@@ -95,6 +97,7 @@ type Section =
   | 'erp'
   | 'materials'
   | 'hardware'
+  | 'outside'
   | 'real'
   | 'services'
   | 'profit'
@@ -132,6 +135,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
+      // ADR-056: what Dafna buys outside 1C: imported, or from local shops
+      { id: 'outside', label: 'Tashqi tovarlar', icon: PackagePlus, roles: OFFICE },
       // ADR-054: every price a cost is made of, the trial ones first
       { id: 'real', label: 'Real narxlar', icon: BadgeCheck, roles: OFFICE },
       { id: 'services', label: 'Xizmatlar', icon: Scissors, roles: MONEY },
@@ -173,6 +178,7 @@ function clashText(paths: string[]): string {
     collections: 'kolleksiya',
     materials: 'material',
     textures: 'rasm',
+    goods: 'tashqi tovar',
   };
   const names = paths.map((p) => {
     const [part = '', id] = p.replace(/^(list|draft)\./, '').split('.');
@@ -748,6 +754,15 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               )}
               {section === 'hardware' && list && (
                 <HardwareSection
+                  list={list}
+                  edit={edit}
+                  draft={draft}
+                  setDraft={setDraft}
+                  uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
+                />
+              )}
+              {section === 'outside' && list && (
+                <OutsideSection
                   list={list}
                   edit={edit}
                   draft={draft}

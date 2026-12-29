@@ -408,6 +408,10 @@ export const ru: Messages = {
   'summary.lift': 'Высота регулируется',
   'hw.bazis.hinge': 'Петли дверей',
   'hw.bazis.slide': 'Направляющие ящиков',
+  'hw.bazis.handle': 'Ручки',
+  'hw.bazis.foot': 'Опоры',
+  'hw.bazis.castor': 'Колёса',
+  'hw.hint.added': 'Фурнитура, которая ставится на эту мебель.',
   'hw.bazis.count.hinge': '{count} шт.',
   'hw.bazis.count.slide': '{count} пар',
   'hw.bazis.count.slide.one': '{count} пара',
@@ -529,6 +533,10 @@ export const ru: Messages = {
   'start.widthRange': 'ширина {range}',
   'start.products': 'Изделия',
   // D-25: cart (several products in one order)
+  // ADR-056: finished goods next to the furniture
+  'goods.title': 'Подходит к коллекции {name}',
+  'goods.chosen': 'Дополнительные товары',
+  'goods.add': 'Добавить',
   'cart.button': 'Корзина',
   'cart.title': 'Корзина',
   'cart.close': 'Закрыть',

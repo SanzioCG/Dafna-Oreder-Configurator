@@ -85,6 +85,11 @@ export interface LeadRecord {
    * (requestText: what, the step they stopped on, what is not chosen yet); '' = an ordinary application
    */
   request: string;
+  /**
+   * ADR-056: the finished goods ordered with the furniture, one per line (src/lead/goods.ts), on the
+   * order's first application; `price` does not hold them. '' = none
+   */
+  goods: string;
 }
 
 /** ADR-026 update: what the customer sent, kept when the office first changes the product */

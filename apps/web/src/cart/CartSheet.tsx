@@ -10,6 +10,8 @@ import { CloseIcon } from '../ui/icons';
 import { priceVisible } from '../ui/PriceTag';
 import { translate } from '../i18n/translate';
 import type { OrderQuote } from '../state/priceSource';
+import { GoodsRows, type GoodsChoice } from '../ui/GoodsPicker';
+import { goodsSum } from '../state/goods';
 import { MAX_QUANTITY, type CartItem } from './cart';
 
 /** "3 139 000" (plain spaces) */
@@ -26,6 +28,7 @@ const money = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))
 export function CartSheet({
   mode,
   cart,
+  goods,
   order,
   onQuantity,
   onRemove,
@@ -36,6 +39,8 @@ export function CartSheet({
 }: {
   mode: Mode;
   cart: CartItem[];
+  /** ADR-056: the finished goods chosen with the furniture */
+  goods: Pick<GoodsChoice, 'lines' | 'onQuantity'>;
   /** D-60: the order's price for exactly this cart (null: not known yet) */
   order: OrderQuote | null;
   onQuantity: (uid: string, quantity: number) => void;
@@ -74,6 +79,9 @@ export function CartSheet({
     // a 1C name already says its thickness ("… 16мм")
     return /\d\s*(мм|mm)(?![a-zа-я])/i.test(name) ? name : `${name} ${m.thicknessMm}`;
   };
+  /** ADR-056: the goods' sum joins the order's ('null' = one of them has no price) */
+  const sum = goodsSum(goods.lines);
+  const total = !orderShown || order.total === null || sum === null ? null : order.total + sum;
   const pieces = cart.reduce((n, c) => n + c.quantity, 0);
 
   return (
@@ -169,6 +177,12 @@ export function CartSheet({
             );
           })}
         </ul>
+        {goods.lines.length > 0 && (
+          <div className="cart-goods" data-testid="cart-goods">
+            <h3>{t('goods.chosen')}</h3>
+            <GoodsRows offers={goods.lines} onQuantity={goods.onQuantity} />
+          </div>
+        )}
         <footer className="cart-foot">
           {orderShown && saving > 0 && (
             <p className="cart-saving" data-testid="cart-saving">
@@ -182,9 +196,7 @@ export function CartSheet({
             <p className="cart-total" data-testid="cart-total">
               <span>{t('cart.total')}</span>
               <strong>
-                {order.total === null
-                  ? t('price.ask')
-                  : `${money(order.total)} ${t('price.currency')}`}
+                {total === null ? t('price.ask') : `${money(total)} ${t('price.currency')}`}
               </strong>
             </p>
           )}

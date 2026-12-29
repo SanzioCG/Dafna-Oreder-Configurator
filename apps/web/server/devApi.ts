@@ -135,7 +135,7 @@ const devCatalog = (() => {
 })();
 
 export function createDevCatalogHandler() {
-  return adapt((r) => handleCatalog(r, devCatalog.catalog), '/api/catalog');
+  return adapt((r) => handleCatalog(r, devCatalog.catalog, devPrices.prices), '/api/catalog');
 }
 
 function adapt(handler: (request: Request) => Promise<Response>, path: string) {
