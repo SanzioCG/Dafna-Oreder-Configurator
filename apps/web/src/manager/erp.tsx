@@ -177,7 +177,8 @@ export const pictureWarning = (code: string) =>
 export const NOT_TAKEN: Record<Exclude<PickedPrice, 'taken'>, string> = {
   notFound: '1C bu tovarni bermadi, narx olinmadi',
   noPrice: "1C da narxi yo'q, narx olinmadi",
-  currency: "1C dagi narxi so'mda emas, narx olinmadi",
+  currency:
+    "1C dagi narxi so'mda emas, narx olinmadi. Dollarda bo'lsa, «Foyda va narx»da dollar kursini kiriting",
   ambiguous: 'Bu tovar plita emas, narx olinmadi',
   unit: "1C da narx boshqa o'lchov birligi uchun, narx olinmadi. Narxini qo'lda yozing",
   held: "1C da narx qadoq uchun ko'rsatilgan, narx olinmadi",

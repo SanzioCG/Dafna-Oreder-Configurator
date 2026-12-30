@@ -26,6 +26,8 @@ import { offeredModels, usedBoards } from './sameBoard';
 export interface Part {
   id: string;
   kind: 'board' | 'edge' | 'hardware';
+  /** no model of the site takes it */
+  b2bOnly?: boolean;
 }
 
 /** B2B's own furniture in the forms that use every part it can have */
@@ -72,6 +74,8 @@ export const b2bFixedBoards = (): Set<string> =>
 
 export function pricedParts(): Part[] {
   const own = b2bParts();
+  const site = new Set([...usedBoards(), ...offeredModels().flatMap(modelHardware)]);
+  const only = (id: string) => (site.has(id) ? {} : { b2bOnly: true });
   const boards = new Set([
     ...usedBoards(),
     ...b2bBoards().map((m) => m.id),
@@ -82,12 +86,12 @@ export function pricedParts(): Part[] {
     ...own.flatMap((b) => (b.hardware ?? []).map((h) => h.ref)),
   ]);
   return [
-    ...[...boards].map((id) => ({ id, kind: 'board' as const })),
+    ...[...boards].map((id) => ({ id, kind: 'board' as const, ...only(id) })),
     { id: EDGE_BAND_KEY, kind: 'edge' },
     ...b2bHardware.items
       // connectors and screws are in no price (ADR-048)
       .filter((h) => hardware.has(h.id) && h.use !== 'production')
-      .map((h) => ({ id: h.id, kind: 'hardware' as const })),
+      .map((h) => ({ id: h.id, kind: 'hardware' as const, ...only(h.id) })),
   ];
 }
 
@@ -104,6 +108,12 @@ export const sourceOfPart = (p: Part, list: PriceList): CostSource =>
   p.kind === 'board' && priceOf(p, list) <= 0
     ? 'demo'
     : priceSourceOf({ kind: p.kind, ref: p.id }, priceOf(p, list), list);
+
+/** ADR-060: a person says the price is right, though it equals the trial figure */
+export const confirmPrice = (list: PriceList, id: string, price: number): PriceList => ({
+  ...list,
+  confirmed: { ...list.confirmed, [id]: price },
+});
 
 export const isReal = (s: CostSource) => s === 'erp' || s === 'entered';
 

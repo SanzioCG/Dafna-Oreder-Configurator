@@ -52,6 +52,27 @@ describe('ADR-048 the offer as a file', () => {
     drawn.mockRestore();
   });
 
+  it('ADR-060: the phone and the terms stand under the total, a long one in several lines', async () => {
+    const said = vi.spyOn(PDFPage.prototype, 'drawText');
+    await offerPdf(
+      { name: '', who: '' },
+      {
+        no: 1,
+        at: '2026-12-29T10:00:00Z',
+        rows: [row('a')],
+        total: 1,
+        info: { phone: '+998 00 000 00 00', payment: "Oldindan to'lov ".repeat(15).trim() },
+      },
+      () => null,
+    );
+    const texts = said.mock.calls.map(([t]) => t);
+    expect(texts).toContain('+998 00 000 00 00');
+    expect(texts.filter((t) => t.startsWith('Oldindan'))).not.toHaveLength(1);
+    expect(texts).toContain("To'lov");
+    expect(texts).not.toContain('Manzil');
+    said.mockRestore();
+  });
+
   it('one page for a few things, more for many, a long name does not break it', async () => {
     const pages = async (rows: OfferRow[]) =>
       (await PDFDocument.load(await make(rows))).getPageCount();

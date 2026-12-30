@@ -12,12 +12,13 @@ import {
   kioskParams,
   nestBoards,
   sheetSizeOf,
+  type OfferInfo,
   type Params,
   type PriceList,
   type Template,
 } from '@dafna/engine';
 import { useMemo, useState } from 'react';
-import { MAX_B2B_MARKUP } from '../b2b/limits';
+import { MAX_B2B_MARKUP, MAX_OFFER_INFO } from '../b2b/limits';
 import { translate } from '../i18n/I18n';
 import { startParams } from '../state/models';
 import { B2bCostSection } from './B2bCostSection';
@@ -95,6 +96,33 @@ export function ProfitSection({
           narxi chiqmaydi. Saytdagi narxga ta&apos;sir qilmaydi.
         </p>
       </div>
+      <OfferInfoCard list={list} edit={edit} />
+      <div className="mgr-card mgr-profit">
+        <label className="mgr-field">
+          <span>1 AQSH dollari</span>
+          <span className="mgr-input mgr-input-big">
+            <input
+              type="number"
+              min={1}
+              step="any"
+              value={list.usdRate ?? ''}
+              placeholder="—"
+              onChange={(e) =>
+                edit({
+                  ...list,
+                  usdRate: e.target.value === '' ? undefined : Number(e.target.value),
+                })
+              }
+              data-testid="mgr-usd-rate"
+            />
+            <em>so&apos;m</em>
+          </span>
+        </label>
+        <p className="mgr-note">
+          1C da narxi dollarda turgan tovarlar shu kursda so&apos;mga aylantiriladi. Bo&apos;sh
+          tursa, ularning narxi olinmaydi. Narxi so&apos;mda turganlarga ta&apos;sir qilmaydi.
+        </p>
+      </div>
       <B2bCostSection fetchImpl={fetchImpl} />
       <div className="mgr-card mgr-profit" data-testid="mgr-billing">
         <div className="mgr-field">
@@ -110,6 +138,45 @@ export function ProfitSection({
       <Preview list={list} />
       <LesterCompare list={list} />
     </section>
+  );
+}
+
+const OFFER_FIELDS: { key: keyof OfferInfo; label: string; example: string }[] = [
+  { key: 'phone', label: 'Telefon', example: '+998 …' },
+  { key: 'address', label: 'Manzil', example: "Shahar, ko'cha, uy" },
+  { key: 'payment', label: "To'lov sharti", example: "Masalan: oldindan to'lov foizi" },
+  { key: 'delivery', label: 'Yetkazish', example: "Masalan: narxga kiradimi, yo'qmi" },
+  { key: 'note', label: "Qo'shimcha", example: 'Masalan: narxda QQS bormi' },
+];
+
+/** ADR-060: what the B2B offer says of Dafna under its prices */
+function OfferInfoCard({ list, edit }: { list: PriceList; edit: (l: PriceList) => void }) {
+  return (
+    <div className="mgr-card mgr-offer-info" data-testid="mgr-offer-info">
+      <div>
+        <h3>B2B taklifining pastidagi yozuvlar</h3>
+        <p className="mgr-note">
+          Har bir yangi taklifga va uning PDF fayliga tushadi. Bo&apos;sh qolgani yozilmaydi.
+        </p>
+      </div>
+      {OFFER_FIELDS.map(({ key, label, example }) => (
+        <label className="mgr-field" key={key}>
+          <span>{label}</span>
+          <input
+            type="text"
+            maxLength={MAX_OFFER_INFO}
+            value={list.offerInfo?.[key] ?? ''}
+            placeholder={example}
+            onChange={(e) => {
+              const offerInfo = { ...list.offerInfo, [key]: e.target.value };
+              if (!e.target.value) delete offerInfo[key];
+              edit({ ...list, offerInfo });
+            }}
+            data-testid={`mgr-offer-${key}`}
+          />
+        </label>
+      ))}
+    </div>
   );
 }
 

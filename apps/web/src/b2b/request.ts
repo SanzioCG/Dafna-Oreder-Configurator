@@ -1,4 +1,4 @@
-import type { B2bNote, B2bPiece, Params, PieceCost } from '@dafna/engine';
+import type { B2bNote, B2bPiece, OfferInfo, Params, PieceCost } from '@dafna/engine';
 import { sheetFromName } from '../manager/model';
 
 /**
@@ -93,6 +93,8 @@ export interface RequestCost {
   boards: { material: string; sheets: number }[];
   /** the % the office set on /manager, used where the request has none of its own; null = not set */
   officeMarkup: number | null;
+  /** ADR-060: the lines under the offer, typed on /manager */
+  offerInfo: OfferInfo;
   /** 1C did not answer: the picked items stand at 0 */
   erpFailed: boolean;
   /** when the office last saved the prices (Tashkent) */

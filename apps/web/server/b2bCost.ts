@@ -483,7 +483,11 @@ async function report(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
   const { list, updatedAt } = await deps.prices.get();
   const office = list.b2bMarkupPct ?? null;
   const cost = await costRequest(lines as B2bLine[], settings, office, list, updatedAt, deps);
-  return json(200, { ...cost, officeMarkup: office } satisfies RequestCost);
+  return json(200, {
+    ...cost,
+    officeMarkup: office,
+    offerInfo: list.offerInfo ?? {},
+  } satisfies RequestCost);
 }
 
 /** the customer's prices are whole thousands of so'm */
@@ -496,7 +500,7 @@ async function costRequest(
   list: PriceList,
   pricesAt: string | null,
   deps: B2bDeps,
-): Promise<Omit<RequestCost, 'officeMarkup'>> {
+): Promise<Omit<RequestCost, 'officeMarkup' | 'offerInfo'>> {
   const picked = lines.flatMap((l) =>
     l.kind === 'goods'
       ? l.pick

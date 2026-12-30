@@ -262,9 +262,10 @@ export function toServiceModel(list: PriceList): PriceList {
       services.push({ id: 's_edge', name: 'Kromkalash', basis: 'edge_m', products: [], price: 0 });
     if (!has('s_assembly'))
       services.push({ id: 's_assembly', name: "Yig'ish", basis: 'm2', products: [], price: 0 });
+    // D-29: the services the founder listed (2026-11-24); prices are the manager's to fill in. One
+    // taken off a saved list stays off (ADR-060): back at 0 it would keep B2B's offers from a price
+    for (const sv of D29_SERVICES) if (!has(sv.id)) services.push({ ...sv });
   }
-  // D-29: the services the founder listed (2026-11-24); prices are the manager's to fill in
-  for (const sv of D29_SERVICES) if (!has(sv.id)) services.push({ ...sv });
   return { ...list, laborPerM2: 0, assembly: {}, services };
 }
 

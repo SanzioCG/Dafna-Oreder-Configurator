@@ -61862,6 +61862,7 @@ var pricelist_demo_default = {
 };
 
 // ../../packages/engine/src/bom.ts
+var OFFER_INFO_KEYS = ["phone", "address", "payment", "delivery", "note"];
 var hardwareV1 = hardware_v1_default;
 var priceListDemo = pricelist_demo_default;
 function hingeCount(heightMm, hw = hardwareV1) {
@@ -64569,6 +64570,7 @@ var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 var MAX_B2B_MARKUP = 500;
 var isMarkup = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= MAX_B2B_MARKUP;
+var MAX_OFFER_INFO = 300;
 
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";
@@ -65086,6 +65088,22 @@ function parsePriceList(raw, version) {
       goodsMarkupPct[id] = pct;
     }
   }
+  const { usdRate } = v;
+  if (usdRate !== void 0 && !(typeof usdRate === "number" && usdRate >= 1 && usdRate <= 1e6))
+    return { ok: false, field: "usdRate" };
+  const confirmed = record(v.confirmed, "confirmed");
+  if (typeof confirmed === "string") return { ok: false, field: confirmed };
+  const offerInfo = {};
+  if (v.offerInfo !== void 0) {
+    if (typeof v.offerInfo !== "object" || v.offerInfo === null)
+      return { ok: false, field: "offerInfo" };
+    for (const k of OFFER_INFO_KEYS) {
+      const text = v.offerInfo[k] ?? "";
+      if (typeof text !== "string" || text.length > MAX_OFFER_INFO)
+        return { ok: false, field: `offerInfo.${k}` };
+      if (text.trim()) offerInfo[k] = text.trim();
+    }
+  }
   if (v.boardBilling !== void 0 && v.boardBilling !== "area" && v.boardBilling !== "sheets")
     return { ok: false, field: "boardBilling" };
   const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
@@ -65110,6 +65128,9 @@ function parsePriceList(raw, version) {
       markupPct: markup,
       ...b2bMarkup !== void 0 ? { b2bMarkupPct: b2bMarkup } : {},
       ...Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {},
+      usdRate,
+      ...Object.keys(confirmed).length > 0 ? { confirmed } : {},
+      ...Object.keys(offerInfo).length > 0 ? { offerInfo } : {},
       wasteFactor: Math.round(waste * 1e3) / 1e3,
       // D-56: always the whole sheets of the raskroy
       boardBilling: "sheets",
@@ -65352,6 +65373,13 @@ var PRICE_HEADER = [
   // ADR-045: the exact 1C item (articles repeat in 1C)
   "1C kaliti"
 ];
+var OFFER_INFO_LABEL = {
+  phone: "B2B taklifida: telefon",
+  address: "B2B taklifida: manzil",
+  payment: "B2B taklifida: to'lov sharti",
+  delivery: "B2B taklifida: yetkazish",
+  note: "B2B taklifida: qo'shimcha"
+};
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
   if (!m) return id;
@@ -65366,6 +65394,17 @@ function priceListToRows(list, updatedAt) {
     rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
   for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
     rows.push(["tovar_foiz", id, "Tashqi tovarning o'z foizi, %", pct, "", "", ""]);
+  if (list.usdRate !== void 0)
+    rows.push([
+      "usd_kurs",
+      "",
+      "1 AQSH dollari, so'm (1C dagi dollar narxlari uchun)",
+      list.usdRate
+    ]);
+  for (const k of OFFER_INFO_KEYS)
+    if (list.offerInfo?.[k]) rows.push(["taklif", k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
+  for (const [id, v] of Object.entries(list.confirmed ?? {}))
+    rows.push(["tasdiqlangan", id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -65443,6 +65482,8 @@ function rowsToPriceList(rows) {
     assembly: {},
     hardware: { ...priceListDemo.hardware },
     services: [],
+    // the demo list's rate is a guess: a dollar price waits for the office's own (ADR-060)
+    usdRate: void 0,
     erpCodes: {},
     erpKeys: {},
     erpKindGroups: {}
@@ -65466,6 +65507,18 @@ function rowsToPriceList(rows) {
         break;
       case "tovar_foiz":
         if (id && String(value ?? "").trim() !== "" && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
+        break;
+      case "usd_kurs":
+        if (v > 0) list.usdRate = v;
+        break;
+      case "taklif": {
+        const key = OFFER_INFO_KEYS.find((k) => k === id);
+        const text = String(value ?? "").trim();
+        if (key && text) (list.offerInfo ??= {})[key] = text;
+        break;
+      }
+      case "tasdiqlangan":
+        if (id && v > 0) (list.confirmed ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;

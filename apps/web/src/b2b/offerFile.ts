@@ -28,7 +28,7 @@ async function shopPictures(rows: OfferRow[], fetchImpl: typeof fetch) {
 /** The PDF, and how many of the shop's pictures could not be put on it. */
 export async function offerFile(
   request: CustomerRequest,
-  offer: Pick<Offer, 'no' | 'at' | 'rows' | 'total'>,
+  offer: Pick<Offer, 'no' | 'at' | 'rows' | 'total' | 'info'>,
   pictures: Pictures,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ file: File; missing: number }> {
