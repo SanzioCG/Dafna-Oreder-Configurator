@@ -19,8 +19,9 @@ import { EDGE_BAND_KEY } from './model';
 import { offeredModels, usedBoards } from './sameBoard';
 
 /**
- * ADR-054: every price a cost is made of, in one list: the boards, the edge band and the hardware
- * of the models the site sells and of B2B's own furniture, in every board B2B offers.
+ * ADR-054: every price a cost is made of: the boards, the edge band and the hardware of the models
+ * the site sells and of B2B's own furniture, in every board B2B offers. "Materiallar" and
+ * "Furnitura" list them all.
  */
 export interface Part {
   id: string;

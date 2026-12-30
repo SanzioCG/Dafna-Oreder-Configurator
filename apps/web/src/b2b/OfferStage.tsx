@@ -183,7 +183,7 @@ export function OfferStage({
                 Tannarxning {share}% sinov narxida. Haqiqiy narxlar kiritilmaguncha bu taklifni
                 mijozga bermang.{' '}
                 <a href="/manager#narxlar" target="_blank" rel="noreferrer">
-                  Real narxlarni kiritish
+                  Narxlarni kiritish
                 </a>
               </span>{' '}
             </p>

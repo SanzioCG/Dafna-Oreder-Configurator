@@ -333,7 +333,9 @@ describe('D-19 manager price page', () => {
     await openCatalog();
     expect(screen.getByTestId('mgr-updated').textContent).toContain('hali saqlanmagan');
     // D-35: the demo decors are gone; the built-in back panel (HDF) stays; a row opens its card
-    expect(screen.queryByTestId('mgr-material-row-egger_u727_st9_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-material-row-egger_h3860_st9_16')).toBeNull();
+    // 2026-12-30: a board only B2B's own furniture offers is priced here too, and says so
+    expect(screen.getByTestId('mgr-material-row-egger_u727_st9_16').textContent).toContain('B2B');
     // founder 2026-12-01: a collection's decors are its boards (to link to 1C)
     expect(screen.getByTestId('mgr-material-row-ldsp_white_16').textContent).toContain(
       'Белый шагрень',

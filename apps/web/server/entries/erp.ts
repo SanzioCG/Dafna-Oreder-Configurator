@@ -12,8 +12,8 @@ import { erpFromEnv, handleErp } from '../erp1c';
 import { refreshErpPrices } from '../erpRefresh';
 import { RateLimiter } from '../rateLimit';
 
-/** 60 requests per IP per 10 minutes */
-const limiter = new RateLimiter(60, 10 * 60 * 1000);
+/** 200 requests per IP per 10 minutes: linking one item takes three (search, prices, its price) */
+const limiter = new RateLimiter(200, 10 * 60 * 1000);
 
 export async function POST(request: Request): Promise<Response> {
   return handleErp(request, {

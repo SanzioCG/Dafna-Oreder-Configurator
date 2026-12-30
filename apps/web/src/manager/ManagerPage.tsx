@@ -19,7 +19,6 @@ import {
 } from '../auth/staffSession';
 import {
   ArrowRight,
-  BadgeCheck,
   Calculator,
   ChartColumn,
   ClipboardList,
@@ -48,7 +47,6 @@ import { HomeSection } from './HomeSection';
 import { OrdersSection } from './OrdersSection';
 import { MaterialsSection } from './MaterialsSection';
 import { ProfitSection } from './ProfitSection';
-import { RealPricesSection } from './RealPricesSection';
 import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
 import { StatsSection } from './StatsSection';
@@ -95,7 +93,6 @@ type Section =
   | 'erp'
   | 'materials'
   | 'hardware'
-  | 'real'
   | 'services'
   | 'profit'
   | 'staff'
@@ -132,8 +129,6 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
-      // ADR-054: every price a cost is made of, the trial ones first
-      { id: 'real', label: 'Real narxlar', icon: BadgeCheck, roles: OFFICE },
       { id: 'services', label: 'Xizmatlar', icon: Scissors, roles: MONEY },
     ],
   },
@@ -145,8 +140,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
 ];
-/** /manager#narxlar: the B2B page's way to the prices */
-const FIRST = (): Section => (window.location.hash === '#narxlar' ? 'real' : 'home');
+/** /manager#narxlar: the B2B page's way to the prices, the boards first */
+const FIRST = (): Section => (window.location.hash === '#narxlar' ? 'materials' : 'home');
 const LABEL: Record<Section, string> = Object.fromEntries(
   NAV.flatMap((g) => g.items.map((i) => [i.id, i.label])),
 ) as Record<Section, string>;
@@ -711,7 +706,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 <PriceAlerts
                   list={list}
                   held={pulledHeld ?? list.erpSync?.held ?? []}
-                  heldOnly={section === 'real'}
+                  heldOnly={section === 'materials' || section === 'hardware'}
                   onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
               )}
@@ -755,7 +750,6 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
                 />
               )}
-              {section === 'real' && list && <RealPricesSection list={list} edit={edit} />}
               {section === 'collections' && list && (
                 <TypedSizeContext.Provider value={reportTyped}>
                   <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />

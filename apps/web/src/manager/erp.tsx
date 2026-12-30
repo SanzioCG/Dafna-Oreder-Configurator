@@ -1,7 +1,7 @@
 import type { BoardType } from './boardType';
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
-import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
+import { inSom, linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
 import type { ErpWant } from './erpText';
 import { money } from './model';
 import type { PriceList } from '@dafna/engine';
@@ -234,7 +234,8 @@ export function ErpCodeInput({
   testId,
   label,
   scope,
-  suggest,
+  suggest = [],
+  exact,
 }: {
   value: string;
   /** ADR-045: `key` = the exact 1C item picked; none when the article was typed */
@@ -245,17 +246,27 @@ export function ErpCodeInput({
   scope?: SearchScope;
   /** ADR-045: searched by itself on opening, one after another until 1C has something */
   suggest?: string[];
+  /** the exact 1C item is known; an article alone may name several (5981 BS: seven boards) */
+  exact?: boolean;
 }) {
   const api = useContext(ErpContext);
   const [open, setOpen] = useState(false);
+  // user 2026-12-30: "1C artikuli orqali o'zim to'ldiraman": the article typed is searched, its
+  // item is picked by name and price
+  const typed = !exact && value.trim().length >= 2;
   return (
     <span className="mgr-erp-wrap">
       <input
         type="text"
         className="mgr-erp"
         value={value}
-        placeholder="—"
+        placeholder="Artikul"
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || !api || !typed) return;
+          e.preventDefault();
+          setOpen(true);
+        }}
         aria-label={label}
         data-testid={testId}
       />
@@ -266,14 +277,14 @@ export function ErpCodeInput({
           onClick={() => setOpen(true)}
           data-testid={testId ? `${testId}-find` : undefined}
         >
-          1C
+          {typed ? 'Topish' : '1C'}
         </button>
       )}
       {open && api && (
         <ErpPicker
           api={api}
           scope={scope}
-          suggest={suggest}
+          suggest={typed ? [value.trim(), ...suggest] : suggest}
           onPick={(a, key) => {
             onChange(a, key);
             setOpen(false);
@@ -302,12 +313,16 @@ export function ErpPicker({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<ErpItem[] | null>(null);
+  /** the prices of the items shown: one article may be on several (null = not known yet) */
+  const [prices, setPrices] = useState<Record<string, ErpPrice> | null>(null);
   /** a search started later wins over the answer of an earlier one */
   const run = useRef(0);
   const search = async (queries: string[]) => {
     const mine = ++run.current;
     setBusy(true);
     setError(null);
+    setPrices(null);
+    let shown: ErpItem[] = [];
     for (const [i, query] of queries.entries()) {
       if (i > 0) setQ(query);
       const r = await api.search(query, scope);
@@ -316,10 +331,21 @@ export function ErpPicker({
         setBusy(false);
         return setError(errText(r.code));
       }
-      setItems(r.value);
-      if (r.value.length > 0) break;
+      shown = r.value;
+      setItems(shown);
+      if (shown.length > 0) break;
     }
     setBusy(false);
+    if (shown.length === 0) return;
+    const p = await api.prices(shown.map((x) => x.key));
+    if (mine === run.current && p.ok) setPrices(p.value);
+  };
+  const priceText = (key: string) => {
+    const p = prices?.[key];
+    if (!p) return null;
+    const som = inSom(p);
+    if (som !== null) return `${money(som)} so'm`;
+    return p.price ? `${money(p.price)} ${p.currency ?? ''}`.trim() : "narxi yo'q";
   };
   const find = (e: FormEvent) => {
     e.preventDefault();
@@ -383,6 +409,7 @@ export function ErpPicker({
                     {it.unit && ` · ${it.unit}`}
                     {it.kind && ` · ${it.kind}`}
                   </small>
+                  {prices && <b data-testid={`erp-price-${it.key}`}>{priceText(it.key)}</b>}
                 </button>
               </li>
             ))}

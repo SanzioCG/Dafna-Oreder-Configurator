@@ -1,4 +1,6 @@
 import { allMaterials, type Material } from '@dafna/engine';
+import { translate } from '../i18n/translate';
+import { sameBoard, usedBoards } from '../manager/sameBoard';
 
 /**
  * ADR-048, update 2026-12-30 (founder: no trial prices any more): boards of the catalogue for
@@ -26,6 +28,24 @@ const NOT_TO_BUY: ReadonlySet<string> = new Set([
   'top_stone_grey_19',
 ]);
 
-/** the boards B2B's own furniture is offered in, all of them on "Real narxlar" */
-export const b2bBoards = (): Material[] =>
-  allMaterials.materials.filter((m) => m.kind === 'ldsp' && !NOT_TO_BUY.has(m.id));
+const named = (m: Material) => ({
+  name: translate('uz', m.decorName),
+  thicknessMm: m.thicknessMm,
+});
+
+/**
+ * The boards B2B's own furniture is offered in, all of them on "Materiallar". One added on
+ * /manager is left out when it is hidden there or repeats the name of another (a name only once,
+ * founder 2026-12-23), unless a collection is sold in it.
+ */
+export const b2bBoards = (): Material[] => {
+  const all = allMaterials.materials.filter((m) => m.kind === 'ldsp' && !NOT_TO_BUY.has(m.id));
+  const added = (m: Material) => m.id.startsWith('x_');
+  const sold = usedBoards();
+  return all.filter(
+    (m) =>
+      !added(m) ||
+      sold.has(m.id) ||
+      (m.customerVisible && !all.some((x) => !added(x) && sameBoard(named(x), named(m)))),
+  );
+};
