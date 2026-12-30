@@ -18,7 +18,17 @@ import {
   type PriceList,
   type Template,
 } from '@dafna/engine';
-import { ArrowLeft, Box, ChevronRight, Folder, Layers, Palette, Ruler, Wrench } from 'lucide-react';
+import {
+  Armchair,
+  ArrowLeft,
+  Box,
+  ChevronRight,
+  Folder,
+  Layers,
+  Palette,
+  Ruler,
+  Wrench,
+} from 'lucide-react';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
@@ -27,7 +37,7 @@ import { ErpContext } from './erp';
 import { linkErp } from './erpApply';
 import { offeredModels, sameBoard } from './sameBoard';
 import { itemName } from './outside';
-import { draftRef, erpDecor, isErpDecor, money, type CatalogDraft } from './model';
+import { draftRef, erpDecor, isErpDecor, money, type CatalogDraft, type GoodsDraft } from './model';
 import { PRODUCTS, kindOf, type ProductId } from '../state/models';
 import { TypedSizeContext } from './typedSize';
 
@@ -73,13 +83,25 @@ const KIND_LABEL: Record<string, string> = {
   slide: "Yo'naltiruvchi",
   handle: 'Tutqich',
   foot: 'Oyoqcha',
-  hanger: 'Shtanga',
+  hanger: 'Ilgich',
+  rail: 'Shtanga',
+  rail_holder: 'Shtanga tutqichi',
 };
-type Part = 'decors' | 'hardware' | 'sizes';
+type Part = 'decors' | 'hardware' | 'goods' | 'sizes';
 const PART_NAME: Record<Part, string> = {
   decors: 'Materiallar (ranglar)',
   hardware: 'Furnitura',
+  goods: 'Tayyor tovarlar',
   sizes: "O'lchamlar",
+};
+
+/** ADR-058: what to keep in mind when an added fitting takes a drawn one's place */
+const FIT_HINT: Partial<Record<string, string>> = {
+  hinge: "o'rniga qo'yiladigani bilan bir xil turda bo'lsin (0 mm yoki 18 mm)",
+  slide: "uzunligi modeldagi tortmaga mos bo'lsin",
+  hanger: "uzunligi eskisinikidek bo'lsin, aks holda shkafga sig'masligi mumkin",
+  handle: "teshiklari orasi eskisinikidek bo'lsin, aks holda teshik mos kelmaydi",
+  foot: "balandligi eskisinikidek bo'lsin, aks holda mebel balandligi o'zgaradi",
 };
 
 const itemOf = (id: string) => hardwareV1.items.find((i) => i.id === id);
@@ -371,6 +393,13 @@ function CollectionView({
           onOpen={() => go(['hardware'])}
         />
         <FolderTile
+          id={`${family}-goods`}
+          icon={<Armchair className="mgr-icon" aria-hidden />}
+          name={PART_NAME.goods}
+          meta={`${goodsIn(draft, family).length} ta tovar`}
+          onOpen={() => go(['goods'])}
+        />
+        <FolderTile
           id={`${family}-sizes`}
           icon={<Ruler className="mgr-icon" aria-hidden />}
           name={PART_NAME.sizes}
@@ -383,6 +412,8 @@ function CollectionView({
 
   if (part === 'decors') return <DecorsView c={c} list={list} edit={edit} draft={draft} />;
   if (part === 'hardware') return <HardwareView c={c} list={list} draft={draft} />;
+  if (part === 'goods')
+    return <GoodsView family={family} list={list} draft={draft} setDraft={setDraft} />;
 
   const kind = typeOf(modelId);
   if (kind) return <TypeSizes c={c} kind={kind} />;
@@ -466,7 +497,8 @@ function DecorsView({
     );
     c.setDecors(
       c.decors.filter((x) => x !== id),
-      used ? undefined : draft.materials.filter((m) => m.id || draftRef(m) !== id),
+      // one typed by hand was gathered on "Materiallar": it stays there
+      used ? undefined : draft.materials.filter((m) => m.id || m.newKey || draftRef(m) !== id),
     );
   };
   const material = (id: string): Material | undefined =>
@@ -651,7 +683,9 @@ function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draf
       <p className="mgr-sub">
         Modellar Bazis faylidagi furnitura bilan chiqadi. Petlya, yo&apos;naltiruvchi, tutqich,
         oyoqcha yoki mexanizmni boshqasiga almashtirsangiz, narx va saytdagi &quot;Mexanizmlar&quot;
-        qadami shunga o&apos;tadi (soni o&apos;zgarmaydi).
+        qadami shunga o&apos;tadi (soni o&apos;zgarmaydi). 3D&apos;da avvalgisi chizilgan holda
+        qoladi. 1C&apos;da yo&apos;q furnitura avval «Furnitura» sahifasida qo&apos;shiladi, keyin
+        shu yerda tanlanadi.
       </p>
       <div className="mgr-table-wrap mgr-col-table">
         <table className="mgr-table">
@@ -699,6 +733,14 @@ function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draf
                     ) : (
                       <span className="mgr-sub">faylidagidek</span>
                     )}
+                    {now !== ref && FIT_HINT[item.kind] && (
+                      <small
+                        className="mgr-sub mgr-col-hint"
+                        data-testid={`mgr-col-hw-hint-${ref}`}
+                      >
+                        Tekshiring: {FIT_HINT[item.kind]}.
+                      </small>
+                    )}
                   </td>
                   <td className="mgr-col-price">
                     {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
@@ -709,6 +751,108 @@ function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draf
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+const goodsIn = (draft: CatalogDraft, family: string) =>
+  (draft.goods ?? []).filter((g) => g.collections.includes(family));
+
+/**
+ * ADR-058 (user 2026-12-30): the finished goods are gathered on "Tashqi tovarlar"; here they are
+ * put next to the collection's furniture, or taken away from it. The list keeps them either way.
+ */
+function GoodsView({
+  family,
+  list,
+  draft,
+  setDraft,
+}: {
+  family: string;
+  list: PriceList;
+  draft: CatalogDraft;
+  setDraft: (d: CatalogDraft) => void;
+}) {
+  const goods = draft.goods ?? [];
+  const here = goodsIn(draft, family);
+  const others = goods.filter((g) => !here.includes(g));
+  const put = (g: GoodsDraft, inside: boolean) =>
+    setDraft({
+      ...draft,
+      goods: goods.map((x) =>
+        x === g
+          ? {
+              ...g,
+              collections: inside
+                ? [...g.collections, family]
+                : g.collections.filter((f) => f !== family),
+            }
+          : x,
+      ),
+    });
+  const row = (g: GoodsDraft, inside: boolean) => {
+    const cost = g.id === undefined ? g.erpPrice : list.hardware[g.id];
+    return (
+      <li key={g.id ?? g.newKey} data-testid={`mgr-col-goods-${g.id ?? 'new'}`}>
+        {g.photoUrl ? (
+          <img src={g.photoUrl} alt="" className="mgr-out-photo" />
+        ) : (
+          <span className="mgr-out-photo" />
+        )}
+        <span className="mgr-col-name">
+          <strong>{g.name}</strong>
+          <small>
+            {[
+              cost ? `tannarxi ${money(cost)} so'm` : 'narxi yozilmagan',
+              g.visible ? null : 'sotuvda emas, mijozga chiqmaydi',
+              g.id === undefined ? 'hali saqlanmagan' : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </small>
+        </span>
+        {inside ? (
+          <button
+            type="button"
+            className="mgr-del"
+            onClick={() => put(g, false)}
+            aria-label={`${g.name}: ${family}dan olib tashlash`}
+          >
+            Olib tashlash
+          </button>
+        ) : (
+          <Button
+            variant="secondary"
+            onClick={() => put(g, true)}
+            data-testid={`mgr-col-goods-add-${g.id ?? 'new'}`}
+          >
+            + Qo&apos;shish
+          </Button>
+        )}
+      </li>
+    );
+  };
+  return (
+    <div data-testid="mgr-col-goods" className="mgr-col-view">
+      <p className="mgr-sub">
+        Mijoz {family} mebelini tanlaganda yonida taklif qilinadigan tovarlar. Olib tashlansa ham
+        «Tashqi tovarlar» ro&apos;yxatida qoladi.
+      </p>
+      {here.length > 0 ? (
+        <ul className="mgr-col-list">{here.map((g) => row(g, true))}</ul>
+      ) : (
+        <p className="mgr-note">Bu kolleksiyada hali tovar yo&apos;q.</p>
+      )}
+      <h3>Ro&apos;yxatdan qo&apos;shish</h3>
+      {others.length > 0 ? (
+        <ul className="mgr-col-list">{others.map((g) => row(g, false))}</ul>
+      ) : (
+        <p className="mgr-note" data-testid="mgr-col-goods-none">
+          {goods.length === 0
+            ? "Ro'yxat bo'sh. Avval «Tashqi tovarlar» sahifasida tovar qo'shing."
+            : "Ro'yxatdagi hamma tovar shu kolleksiyada bor."}
+        </p>
+      )}
     </div>
   );
 }

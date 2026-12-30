@@ -139,15 +139,14 @@ describe('ADR-058 a board and finished goods', () => {
     expect(collectionDecors(modest(), allMaterials)).toEqual([...own, 'x_m1']);
   });
 
-  it('goods are kept in the sheet, hidden and never deleted, refused without a collection', () => {
+  it('goods are kept in the sheet, hidden and never deleted; a collection may come later', () => {
     const r = merged({ goods: [{ ...chair, erpPrice: 600_000 }] });
     expect(r.links).toEqual([{ id: 'x_g1', kind: 'goods', price: 600_000 }]);
     expect(rowsToCatalog(catalogToRows(r.ext)).goods).toEqual(r.ext.goods);
     expect(merged({ goods: [] }, r.ext).ext.goods).toHaveLength(1);
-    expect(mergeCatalog(EMPTY_EXTENSION, { goods: [{ ...chair, collections: [] }] })).toEqual({
-      ok: false,
-      field: 'goods.0',
-    });
+    const loose = merged({ goods: [{ ...chair, collections: [], markupPct: 40 }] });
+    expect(loose.links).toEqual([{ id: 'x_g1', kind: 'goods', markupPct: 40 }]);
+    expect(rowsToCatalog(catalogToRows(loose.ext)).goods![0]!.collections).toEqual([]);
   });
 
   const priceList = {
@@ -169,6 +168,15 @@ describe('ADR-058 a board and finished goods', () => {
     const text = await res.text();
     expect(JSON.parse(text).goodsPrices).toEqual({ x_g1: 750_000 });
     expect(text).not.toContain('600000');
+    // its own % counts, and is not told
+    const own = await handleCatalog(
+      new Request('https://x.test/api/catalog'),
+      new CachedCatalog(store),
+      { get: async () => ({ list: { ...priceList, goodsMarkupPct: { x_g1: 37 } } }) },
+    );
+    const told = await own.text();
+    expect(JSON.parse(told).goodsPrices).toEqual({ x_g1: 822_000 });
+    expect(told).not.toContain('arkupPct');
   });
 
   it('an application keeps the goods with their sum, apart from the furniture price', async () => {

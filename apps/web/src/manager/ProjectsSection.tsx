@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { shrinkImage } from './image';
 import { ERRORS, type CatalogDraft, type ProjectDraft, type UploadTexture } from './model';
 import { itemName } from './outside';
+import { UploadButton } from './Upload';
 import { boardChoice, boardName, fittingChoice, kindName, needsOf } from './projects';
 
 interface Props {
@@ -230,17 +231,14 @@ function ProjectCard({
                 </li>
               ))}
             </ul>
-            <input
-              type="file"
+            <UploadButton
+              label="+ Fayl yuklash"
+              name="Model fayllari"
               multiple
               disabled={busy !== null}
               accept=".b3d,.bmf,.frw,.pdf,.dwg,.dxf,.step,.stp,.obj,.glb,.fbx,.zip"
-              onChange={(e) => {
-                void upload([...(e.target.files ?? [])], addFile);
-                e.target.value = '';
-              }}
-              aria-label="Model fayllari"
-              data-testid="project-files"
+              onFiles={(files) => void upload(files, addFile)}
+              testId="project-files"
             />
           </div>
           <div className="mgr-field">
@@ -260,17 +258,14 @@ function ProjectCard({
                 </span>
               ))}
             </div>
-            <input
-              type="file"
+            <UploadButton
+              label="+ Rasm yuklash"
+              name="Kolleksiya rasmlari"
               multiple
               accept="image/jpeg,image/png,image/webp"
               disabled={busy !== null}
-              onChange={(e) => {
-                void upload([...(e.target.files ?? [])], addPhoto);
-                e.target.value = '';
-              }}
-              aria-label="Kolleksiya rasmlari"
-              data-testid="project-photos"
+              onFiles={(files) => void upload(files, addPhoto)}
+              testId="project-photos"
             />
           </div>
           {busy && (

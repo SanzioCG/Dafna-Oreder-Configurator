@@ -224,7 +224,7 @@ export {
   type MaterialTexture,
   type MaterialUsage,
 } from './extension.js';
-export { goodsPrice, type CustomGoods } from './goods.js';
+export { goodsMarkup, goodsPrice, type CustomGoods } from './goods.js';
 export {
   FITTING_SHAPES,
   SLIDE_SECTION,

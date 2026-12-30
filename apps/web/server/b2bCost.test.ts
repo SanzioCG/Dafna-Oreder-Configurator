@@ -156,6 +156,10 @@ describe('ADR-048 /api/b2b', () => {
       return r.status === 200 ? ((await r.json()) as RequestCost) : r.status;
     };
     expect(await ask('x_g1')).toMatchObject({ total: 1_200_000, sell: 1_500_000 });
+    // its own % takes the place of B2B's
+    const { list } = (await store.load())!;
+    await store.save({ ...list, goodsMarkupPct: { x_g1: 50 } }, '2026-12-30 10:01');
+    expect(await ask('x_g1')).toMatchObject({ total: 1_200_000, sell: 1_800_000 });
     // not priced yet: nothing is offered
     expect(await ask('x_g2')).toMatchObject({ total: 0, sell: null });
     expect(await ask('../x')).toBe(400);

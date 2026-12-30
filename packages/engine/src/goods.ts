@@ -13,18 +13,26 @@ export interface CustomGoods {
   /** what the customer reads under the name */
   info?: string;
   photoUrl?: string;
-  /** the collections it is offered with ("MODEST"), at least one */
+  /** the collections it is offered with ("MODEST"); none = only in the office's list and on B2B */
   collections: string[];
   /** false = no longer offered */
   visible: boolean;
 }
 
+/** the % on a finished good's cost: its own, or the general one of where it is sold */
+export const goodsMarkup = <T extends number | null>(
+  list: PriceList,
+  id: string,
+  general: T,
+): number | T => list.goodsMarkupPct?.[id] ?? general;
+
 /**
- * What the customer pays for one: the cost with the site's profit %, rounded like a product's
+ * What the customer pays for one: the cost with its own % or the site's profit %, rounded like a product's
  * price. null = no cost typed yet (the page says the manager will tell it, ADR-045).
  */
 export function goodsPrice(list: PriceList, id: string): number | null {
   const cost = list.hardware[id] ?? 0;
   if (!(cost > 0)) return null;
-  return Math.round((cost * (1 + list.markupPct / 100)) / list.roundTo) * list.roundTo;
+  const pct = goodsMarkup(list, id, list.markupPct);
+  return Math.round((cost * (1 + pct / 100)) / list.roundTo) * list.roundTo;
 }

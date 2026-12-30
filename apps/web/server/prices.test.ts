@@ -558,8 +558,18 @@ describe('ADR-045: no price is better than a wrong one', () => {
   it('an assistant sees the held 1C prices, not the profit %', () => {
     const held = [{ id: 'hinge_strax', from: 15000, to: 1500 }];
     const erpSync = { at: 'x', updated: 1, notFound: [], noPrice: [], currency: [], held };
-    const list = { ...priceListDemo, markupPct: 25, b2bMarkupPct: 30, erpSync };
+    const list = {
+      ...priceListDemo,
+      markupPct: 25,
+      b2bMarkupPct: 30,
+      goodsMarkupPct: { x_g1: 40 },
+      erpSync,
+    };
     const seen = listForAssistant(list);
+    expect(seen.goodsMarkupPct).toBeUndefined();
+    expect(assistantSave(list, { ...seen, goodsMarkupPct: { x_g1: 1 } }).goodsMarkupPct).toEqual({
+      x_g1: 40,
+    });
     expect(seen.erpSync?.held).toEqual(held);
     expect(seen.markupPct).toBe(0);
     expect(seen.b2bMarkupPct).toBeUndefined();
@@ -574,6 +584,17 @@ describe('ADR-045: no price is better than a wrong one', () => {
     };
     expect([again(), again(0), again(32.5)]).toEqual([undefined, 0, 32.5]);
     for (const bad of [-1, 501, '30', null]) expect(again(bad)).toBe('b2bMarkupPct');
+  });
+
+  it("a finished good's own %: kept in the sheet, 0 too", () => {
+    const again = (goodsMarkupPct?: unknown) => {
+      const r = parsePriceList({ ...live, goodsMarkupPct }, 'v');
+      return r.ok ? rowsToPriceList(priceListToRows(r.list, 'x'))!.list.goodsMarkupPct : r.field;
+    };
+    expect(again()).toBeUndefined();
+    expect(again({ x_g1: 0, x_g2: 32.5 })).toEqual({ x_g1: 0, x_g2: 32.5 });
+    expect(again({ x_g1: 501 })).toBe('goodsMarkupPct.x_g1');
+    expect(again({ hinge_strax: 5 })).toBe('goodsMarkupPct.hinge_strax');
   });
 
   describe('ADR-031 update: what an assistant links is priced by the server from 1C', () => {

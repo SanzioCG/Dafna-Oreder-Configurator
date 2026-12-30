@@ -63229,6 +63229,11 @@ var RateLimiter = class {
 // server/ids.ts
 var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+
 // server/conflict.ts
 import { createHash } from "node:crypto";
 var TabConflict = class extends Error {
@@ -63256,11 +63261,6 @@ var BY_METRE = /* @__PURE__ */ new Set([
   EDGE_BAND_KEY,
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
-
-// src/b2b/limits.ts
-var MAX_B2B_QUANTITY = 200;
-var MAX_B2B_EACH = 10;
-var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 
 // server/files.ts
 var FILE_MAX_BYTES = 4 * 1024 * 1024;

@@ -129290,6 +129290,9 @@ function catalogExtension() {
   return current2;
 }
 
+// ../../packages/engine/src/goods.ts
+var goodsMarkup = (list, id, general) => list.goodsMarkupPct?.[id] ?? general;
+
 // src/b2b/demo.ts
 var DEMO = "namoyish";
 var DEMO_URL = `/b2b?${DEMO}=1`;
@@ -130692,6 +130695,8 @@ function priceListToRows(list, updatedAt) {
   rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
   if (list.b2bMarkupPct !== void 0)
     rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
+  for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
+    rows.push(["tovar_foiz", id, "Tashqi tovarning o'z foizi, %", pct, "", "", ""]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -130788,6 +130793,9 @@ function rowsToPriceList(rows) {
         break;
       case "b2b_foiz":
         if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
+        break;
+      case "tovar_foiz":
+        if (id && String(value ?? "").trim() !== "" && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
@@ -131934,8 +131942,9 @@ async function costRequest(lines, settings, markup, list, pricesAt, deps2) {
   const sum = (of) => out.reduce((s, l, i) => s + of(l.cost) * lines[i].quantity, 0);
   const priceOf = (l, { cost: cost2, problems }) => {
     if (l.kind === "goods" && l.site) return l.site.price;
-    if (markup === null || problems.length > 0 || cost2.unpriced > 0 || cost2.total <= 0) return null;
-    return Math.ceil(cost2.total * (1 + markup / 100) / SELL_STEP) * SELL_STEP;
+    const pct = l.kind === "goods" && l.outside ? goodsMarkup(list, l.outside, markup) : markup;
+    if (pct === null || problems.length > 0 || cost2.unpriced > 0 || cost2.total <= 0) return null;
+    return Math.ceil(cost2.total * (1 + pct / 100) / SELL_STEP) * SELL_STEP;
   };
   const sells = out.map((l, i) => priceOf(lines[i], l));
   return {

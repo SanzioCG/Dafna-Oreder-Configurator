@@ -46,6 +46,8 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
   rows.push(['foyda_foiz', '', 'Foyda, umumiy qiymatdan %', list.markupPct, '', '', '']);
   if (list.b2bMarkupPct !== undefined)
     rows.push(['b2b_foiz', '', 'B2B: tannarxga ustama, %', list.b2bMarkupPct, '', '', '']);
+  for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
+    rows.push(['tovar_foiz', id, "Tashqi tovarning o'z foizi, %", pct, '', '', '']);
   rows.push(['ish_haqi_m2', '', 'Ish haqi, 1 m² plita uchun', list.laborPerM2, '', '', '']);
   rows.push(['kromka_m', '', 'Kromka, 1 metr', list.edgePerM, '', '', '']);
   // D-48: boards by area (x the waste) or by the whole sheets of the raskroy
@@ -152,6 +154,9 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
       case 'b2b_foiz':
         // an emptied cell is no answer, not 0 %
         if (String(value ?? '').trim() !== '' && v >= 0) list.b2bMarkupPct = v;
+        break;
+      case 'tovar_foiz':
+        if (id && String(value ?? '').trim() !== '' && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
         break;
       case 'ish_haqi_m2':
         if (v >= 0) list.laborPerM2 = v;

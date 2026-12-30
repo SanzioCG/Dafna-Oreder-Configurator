@@ -171,7 +171,10 @@ export type HardwareDraft = Omit<CustomHardware, 'id' | 'brandKey'> & {
 export type GoodsDraft = Omit<CustomGoods, 'id'> & { id?: string } & Pick<
     ErpFields,
     'erpPrice' | 'newKey'
-  >;
+  > & {
+    /** its own %, until "Saqlash"; then in PriceList.goodsMarkupPct */
+    markupPct?: number;
+  };
 export type ProjectDraft = Omit<CollectionProject, 'id'> & { id?: string };
 export interface CatalogDraft {
   materials: MaterialDraft[];
@@ -294,6 +297,7 @@ export function fieldText(field: string | undefined): string {
     hardwareprice: 'Furnitura',
     markupPct: 'Foyda %',
     b2bMarkupPct: 'B2B ustamasi %',
+    goodsMarkupPct: 'Tashqi tovar foizi',
   };
   return ` — ${where[part ?? ''] ?? part}${row ? `: ${row}` : ''}`;
 }
