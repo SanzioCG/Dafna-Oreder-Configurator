@@ -1630,7 +1630,7 @@
   padding-left: 0;
 }
 .b2b-sheet[data-pictured] td:first-child {
-  width: 190px;
+  width: 120px;
   padding-right: 8px;
 }
 .b2b-sheet:not([data-pictured]) td:nth-child(2) {
@@ -1641,15 +1641,11 @@
   white-space: normal;
 }
 .b2b-sheet td img {
+  /* every picture in the same square, furniture and goods alike (founder 2026-12-30) */
   display: block;
-  width: 88px;
-  height: 68px;
-  margin: 0 auto;
+  width: 112px;
+  height: 112px;
   object-fit: contain;
-}
-.b2b-sheet [data-large] td img {
-  width: 180px;
-  height: 132px;
 }
 .b2b-sheet small {
   display: block;
@@ -1726,11 +1722,9 @@
   .b2b-sheet td:first-child {
     width: 64px;
   }
-  .b2b-sheet td img,
-  .b2b-sheet [data-large] td img {
+  .b2b-sheet td img {
     width: 56px;
-    height: 44px;
-    margin: 0;
+    height: 56px;
   }
 }
 @media (max-width: 760px) {

@@ -20,6 +20,17 @@ function filled(g: CanvasRenderingContext2D, width: number, height: number) {
     : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
 }
 
+/**
+ * What `filled` leaves out ends in nothing, not in a line: the shadow fades before it gets there.
+ * The furniture and the dark of the shadow stay as they are.
+ */
+export function fadeOut(data: Uint8ClampedArray) {
+  for (let i = 3; i < data.length; i += 4) {
+    const part = Math.max(0, Math.min(1, (data[i]! - FAINT) / (2 * FAINT)));
+    if (part < 1) data[i] = data[i]! * part * part * (3 - 2 * part);
+  }
+}
+
 /** The picture made small, without empty edges, on white: that is how it stands on the offer. */
 export async function readPicture(file: Blob): Promise<string> {
   const image = await createImageBitmap(file);
@@ -31,6 +42,9 @@ export async function readPicture(file: Blob): Promise<string> {
   w.drawImage(image, 0, 0, width, height);
   image.close();
   const part = filled(w, width, height);
+  const seen = w.getImageData(0, 0, width, height);
+  fadeOut(seen.data);
+  w.putImageData(seen, 0, 0);
   const paper = document.createElement('canvas');
   Object.assign(paper, { width: part.width, height: part.height });
   const g = paper.getContext('2d')!;

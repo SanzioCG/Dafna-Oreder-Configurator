@@ -145,3 +145,12 @@ the fee per m² and the percent".
   not everything Dafna uses is in 1C (founder, 2026-12-29). A board linked to 1C still takes its price from there, and
   one 1C does not confirm is still a trial price.
 - The assistant (ADR-031) sees no markup and cannot change it.
+
+## Update 2026-12-30: every picture of an offer is the same size
+
+- Founder, on an offer with a large wardrobe and small chairs: "the pictures should be about the same size". Furniture and
+  goods stand in the same square, on the page and in the PDF; the picture is fitted into it whole.
+- Founder, on the first try: "no lines at the edges of the pictures", then "the shadow can go when it is rendered". The square
+  has no line of its own, and the studio's PNG without a background has no shadow any more (ADR-047). In a PNG that still has
+  one (drawn before), the shadow fades to white before the edge (`fadeOut`) instead of being cut off there. A picture already
+  on a request stays as it is until it is drawn again.

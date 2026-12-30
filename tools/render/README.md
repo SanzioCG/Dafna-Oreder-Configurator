@@ -31,6 +31,10 @@ Rasmni `textures/` papkasiga soling. Nomi: `<nomi> <eni>x<bo'yi> [yuzasi].jpg`, 
 Yog'och tolasi rasmda tik tursin, chetlari choksiz ulansin, yorug'lik tekis bo'lsin, 1 mm ga
 kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
+Papkada shu nomli rasm bo'lmasa, rangning /manager'da yuklangan surati olinadi, konfiguratordagi 3D bilan bir xil
+(`studio/site.py`, nusxasi `site/` papkasida). /manager'da qo'shilgan yangi plitalar ham shunday, qayta joylash shart emas.
+Surati hech qayerda yo'q rang o'z tekis rangi bilan chiqadi.
+
 ## Buyurtma fayli
 
 | So'z                | Ma'nosi                                                                                              |
@@ -46,7 +50,7 @@ kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 Studiya sahnalarida yana: `turn` mebel necha gradus burilgani (-180…180, odatda -30), `height` kamera necha
 gradus yuqoridan qaragani (0…60, odatda 13.5), `doors` eshiklar: `closed`, `open`, `hidden`.
 
-Studiya rasmi yonida o'sha rasmning fonsiz PNG'si ham chiqadi (`…-fonsiz.png`): sahifada «Fonsiz PNG» tugmasi.
+Studiya rasmi yonida o'sha rasmning fonsiz va soyasiz PNG'si ham chiqadi (`…-fonsiz.png`): sahifada «Fonsiz PNG» tugmasi.
 Xona sahnalarida yo'q: u yerda mebelni jihozlar to'sib turadi.
 
 B2B mebeli (`b2b-…`) tannarx hisobidagi (`/b2b`) mebelning o'zi: detallari `buildB2b`dan keladi. Ichi `build`da
@@ -78,5 +82,6 @@ Videokarta sinovi (sahifaga tegmaydi): `modal run cloud/gpu_sinov.py`, har bir k
 `geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·
 `apps/web/src/b2b/picture.ts` B2B mebeli (tannarx detallaridan) ·
 `studio/materials.py` material · `studio/rooms.py` sahnalar · `studio/props.py` jihozlar (o'zimizniki) ·
-`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi. `assets/floor.jpg` faqat polga, `assets/studio.exr`
+`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi ·
+`studio/site.py` saytdagi katalog va rang suratlari. `assets/floor.jpg` faqat polga, `assets/studio.exr`
 (CC0, npm `@pmndrs/assets`) `dafna` studiyasining yorug'ligiga ishlatiladi.
