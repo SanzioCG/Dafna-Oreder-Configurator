@@ -4,11 +4,12 @@
  * calling this URL with the CRON_SECRET bearer). Bundled by
  * scripts/build-api.mjs into api/retry-telegram.js — edit this source, never the bundle.
  */
+import { serverLog, watched } from '../alerts';
 import { bearerMatches } from '../bearer';
 import { applyCatalogFromEnv, missingEnv, notifierFromEnv, storeFromEnv } from '../config';
 import { retryNotifications } from '../retry';
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = watched(async (request) => {
   if (!bearerMatches(request.headers.get('authorization'), process.env.CRON_SECRET)) {
     return new Response('unauthorized', { status: 401 });
   }
@@ -21,7 +22,7 @@ export async function GET(request: Request): Promise<Response> {
     );
     return Response.json(report);
   } catch (e) {
-    console.error(JSON.stringify({ event: 'retry_failed', message: (e as Error).message }));
+    serverLog('retry_failed', { message: (e as Error).message });
     return new Response('retry failed', { status: 500 });
   }
-}
+});

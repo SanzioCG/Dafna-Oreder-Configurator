@@ -2,6 +2,7 @@
  * Vercel Function entry: GET / POST /api/orders (D-47: the applications of the Google Sheet for
  * the manager page's "Buyurtmalar"). Bundled by scripts/build-api.mjs into api/orders.js.
  */
+import { serverLog, watched } from '../alerts';
 import {
   applyCatalogFromEnv,
   authOfEnv,
@@ -36,7 +37,7 @@ function handle(request: Request): Promise<Response> {
     ...(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
       ? { workshop: notifierFromEnv(process.env) }
       : {}),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    log: serverLog,
     // ADR-026 update: a product changed on the phone is priced again, like /api/quote
     prices: customerPricesFromEnv(process.env),
     engineVersion: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
@@ -44,14 +45,14 @@ function handle(request: Request): Promise<Response> {
   return handleOrders(request, deps);
 }
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = watched(async (request) => {
   // ADR-026 update: the workshop's order PDF may use a material added on the manager page
   if (new URL(request.url).searchParams.has('pdf')) await applyCatalogFromEnv(process.env);
   return handle(request);
-}
+});
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = watched(async (request) => {
   // the workshop's PDF / GibLab may use a material or hardware added on the manager page
   await applyCatalogFromEnv(process.env);
   return handle(request);
-}
+});

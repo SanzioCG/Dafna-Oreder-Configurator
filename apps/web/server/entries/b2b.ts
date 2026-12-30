@@ -2,6 +2,7 @@
  * Vercel Function entry: GET / PUT / POST /api/b2b (ADR-048: the B2B cost calculator, for staff
  * who see money). Bundled by scripts/build-api.mjs into api/b2b.js.
  */
+import { serverLog, watched } from '../alerts';
 import {
   B2B_LIMIT,
   asksSiteGoods,
@@ -18,7 +19,7 @@ import { siteGoodsSource } from '../siteGoods';
 import { parseServiceAccount } from '../sheets';
 
 const siteGoods = siteGoodsSource();
-const log: B2bDeps['log'] = (event, detail) => console.error(JSON.stringify({ event, ...detail }));
+const log: B2bDeps['log'] = serverLog;
 let deps: B2bDeps | null = null;
 
 function handle(request: Request): Promise<Response> {
@@ -49,6 +50,6 @@ function handle(request: Request): Promise<Response> {
   return handleB2b(request, deps);
 }
 
-export const GET = handle;
-export const PUT = handle;
-export const POST = handle;
+export const GET = watched(handle);
+export const PUT = watched(handle);
+export const POST = watched(handle);

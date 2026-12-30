@@ -60283,6 +60283,10 @@ var require_qrcode = __commonJS({
   }
 });
 
+// server/alerts.ts
+var WINDOW_MS = 10 * 6e4;
+var QUIET_MS = 60 * 6e4;
+
 // ../../packages/engine/src/catalog.ts
 var materialFallback = null;
 function getMaterial(catalog, id) {

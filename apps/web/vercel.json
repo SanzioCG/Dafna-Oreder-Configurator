@@ -33,6 +33,9 @@
     },
     "api/b2b.js": {
       "maxDuration": 60
+    },
+    "api/health.js": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -61,6 +64,10 @@
     {
       "path": "/api/erp",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/health",
+      "schedule": "0 20 * * *"
     }
   ],
   "headers": [

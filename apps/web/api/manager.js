@@ -60315,6 +60315,10 @@ function blobPutter(token, fetchImpl = fetch) {
   };
 }
 
+// server/alerts.ts
+var WINDOW_MS = 10 * 6e4;
+var QUIET_MS = 60 * 6e4;
+
 // server/assemblyLink.ts
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 

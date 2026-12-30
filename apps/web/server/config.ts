@@ -1,3 +1,4 @@
+import { serverLog } from './alerts';
 import { linkSecretFrom, modelUrl } from './assemblyLink';
 import { giblabForLead } from './giblab';
 import { orderPdfInput } from './orderPdf';
@@ -27,6 +28,8 @@ import { TelegramNotifier } from './telegram';
  * Optional, non-production only: TELEGRAM_FORCE_FAIL=1 (simulates a Telegram outage).
  * Optional: TELEGRAM_WORKSHOP_CHAT_ID (founder 2026-12-03: the workshop's group; an application
  * given to production sends its PDF + GibLab there; without it they go to TELEGRAM_CHAT_ID).
+ * ADR-062, optional: TELEGRAM_ALERT_CHAT_ID (faults of the site; default TELEGRAM_CHAT_ID) and
+ *   BACKUP_SHEET_ID (the spreadsheet of the nightly copies; without it none are made).
  * D-38: ADMIN_PASSWORD (the built-in "admin" staff account; other staff are added by the admin
  * on /manager, tab "Xodimlar"). The price list lives in the same Google Sheet (tab "Narxlar").
  * ADR-029, optional but recommended (each at least 32 characters, see MIN_SECRET_LENGTH):
@@ -157,7 +160,7 @@ export function submitDepsFromEnv(env: Env): SubmitDeps {
     kioskLimiter: new RateLimiter(KIOSK_LIMIT.limit, KIOSK_LIMIT.windowMs),
     engineVersion: env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
     linkSecret: linkSecretFromEnv(env),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    log: serverLog,
     // founder 2026-12-03: the application keeps the price the customer saw
     prices: customerPricesFromEnv(env),
   };
