@@ -300,8 +300,8 @@ function ProjectCard({
             testId="project-hw"
           />
           <p className="mgr-note">
-            Ro&apos;yxatda yo&apos;q plita yoki furniturani avval «Tashqi tovarlar» yoki «1C
-            katalogi»da qo&apos;shib saqlang.
+            Ro&apos;yxatda yo&apos;q plitani avval «Materiallar»da, furniturani «Furnitura»da
+            qo&apos;shib saqlang.
           </p>
           <label className="mgr-field">
             <span>Izoh</span>

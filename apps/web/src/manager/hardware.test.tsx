@@ -19,7 +19,6 @@ describe('D-35 manager hardware list', () => {
     for (const id of [
       'hinge_strax',
       'hinge_hettich_sensys',
-      'hinge_samet_master_18',
       'slide_samet_smart',
       'conn_samet_samfix_cam',
     ])

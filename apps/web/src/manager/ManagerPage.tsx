@@ -19,7 +19,6 @@ import {
 } from '../auth/staffSession';
 import {
   ArrowRight,
-  BadgeCheck,
   Calculator,
   ChartColumn,
   ClipboardList,
@@ -52,7 +51,6 @@ import { OutsideSection } from './OutsideSection';
 import { ProjectsSection } from './ProjectsSection';
 import { projectsToFill } from './projects';
 import { ProfitSection } from './ProfitSection';
-import { RealPricesSection } from './RealPricesSection';
 import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
 import { StatsSection } from './StatsSection';
@@ -102,7 +100,6 @@ type Section =
   | 'materials'
   | 'hardware'
   | 'outside'
-  | 'real'
   | 'services'
   | 'profit'
   | 'staff'
@@ -141,8 +138,6 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
       // ADR-058: what Dafna buys outside 1C: imported, or from local shops
       { id: 'outside', label: 'Tashqi tovarlar', icon: PackagePlus, roles: OFFICE },
-      // ADR-054: every price a cost is made of, the trial ones first
-      { id: 'real', label: 'Real narxlar', icon: BadgeCheck, roles: OFFICE },
       { id: 'services', label: 'Xizmatlar', icon: Scissors, roles: MONEY },
     ],
   },
@@ -156,7 +151,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
 ];
 /** the sections /b2b leads to, by the address after # */
 const LINKED: Record<string, Section> = {
-  '#narxlar': 'real',
+  '#narxlar': 'materials',
   '#tovarlar': 'outside',
   '#foyda': 'profit',
 };
@@ -733,7 +728,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 <PriceAlerts
                   list={list}
                   held={pulledHeld ?? list.erpSync?.held ?? []}
-                  heldOnly={section === 'real'}
+                  heldOnly={section === 'materials' || section === 'hardware'}
                   onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
               )}
@@ -802,7 +797,6 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
                 />
               )}
-              {section === 'real' && list && <RealPricesSection list={list} edit={edit} />}
               {section === 'collections' && list && (
                 <ProjectsSection
                   list={list}

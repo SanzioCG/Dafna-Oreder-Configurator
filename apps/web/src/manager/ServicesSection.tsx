@@ -94,6 +94,9 @@ export function ServicesSection({ list, edit }: { list: PriceList; edit: (l: Pri
                       />
                       <em>{BASIS.find((b) => b.value === s.basis)?.unit}</em>
                     </span>
+                    {s.price <= 0 && s.basis !== 'manual_m' && (
+                      <span className="mgr-badge warn">0, narxga qo&apos;shilmaydi</span>
+                    )}
                   </td>
                   <td>
                     <span className="mgr-checks">

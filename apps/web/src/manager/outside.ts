@@ -10,7 +10,7 @@ import {
   type Template,
 } from '@dafna/engine';
 import { translate } from '../i18n/I18n';
-import { HW_KIND, newRef, type CatalogDraft } from './model';
+import { HW_KIND, type CatalogDraft } from './model';
 import { offeredModels } from './sameBoard';
 
 /** ADR-058 "Tashqi tovarlar": how a thing bought outside 1C gets into the collections' lists. */
@@ -114,8 +114,7 @@ export function addDecor(
 }
 
 /** an entry not saved yet leaves the collections with it */
-export function forget(collections: Collections | undefined, key: string): Collections {
-  const ref = newRef(key);
+export function forget(collections: Collections | undefined, ref: string): Collections {
   return Object.fromEntries(
     Object.entries(collections ?? {}).map(([f, c]) => {
       const next = { ...c };

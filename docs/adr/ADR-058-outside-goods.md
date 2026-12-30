@@ -52,3 +52,16 @@ panel".
 - "Nomi va narxini qo'lda yozish" is gone, and so is typing a purchase price over a product of dafna.uz: it is sold
   at the shop's price anyway. The window leads to `/manager#tovarlar` instead. The 1C search stays.
 - Requests kept from before with a thing typed by hand still open and count at the price they had.
+
+## Update 2026-12-30 (2): each thing is added on the page where its price stands
+
+Founder, on prices standing in two places: "we add it on the materials with its price, and attach those to the
+collections" (ADR-054, its second update of the day). So the first point of the decision changes:
+
+- "Tashqi tovarlar" keeps the finished goods only.
+- A fitting 1C does not have is added on "Furnitura" and a board on "Materiallar", both with "Qo'lda qo'shish"
+  (`manager/OutsideForms.tsx`). The form asks the price of a new thing only; a saved one's is changed in its row or card.
+- The fitting's form also opens for any added fitting ("O'zgartirish"), one taken from 1C too: name, photo, text and
+  the collections it stands in. The row says where it stands.
+- A board may be MDF or of another thickness, as before; only 16 mm LDSP is offered as a collection's colour. The
+  collection can be left for later, on "Kolleksiyalar".

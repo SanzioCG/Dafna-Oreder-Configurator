@@ -66272,7 +66272,7 @@ async function save(deps, list, updatedAt, version) {
 }
 
 // server/entries/erp.ts
-var limiter = new RateLimiter(60, 10 * 60 * 1e3);
+var limiter = new RateLimiter(200, 10 * 60 * 1e3);
 async function POST(request) {
   return handleErp(request, {
     erp: erpFromEnv(process.env),

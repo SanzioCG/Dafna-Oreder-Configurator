@@ -52,12 +52,15 @@ export const KIND_LABEL: Record<string, string> = {
 
 export const HW_KIND: Record<string, string> = {
   hinge: 'Petlya',
-  hanger: 'Ilgich',
-  lock: 'Qulf',
   other: 'Boshqa',
   slide: "Yo'naltiruvchi",
   handle: 'Tutqich',
   foot: 'Oyoqcha',
+  push: 'Bosib ochish mexanizmi',
+  hanger: 'Ilgich',
+  tube: 'Metall profil',
+  lock: 'Qulf',
+  grommet: "Kabel teshigi qopqog'i",
   castor: "G'ildirak",
   lift_frame: "Stol ko'tarish mexanizmi",
   rail: 'Shtanga',
