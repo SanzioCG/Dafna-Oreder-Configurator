@@ -14,7 +14,7 @@ import type { LeadRecord } from './types';
  * - the two columns the manager edits ("Holat", "Menejer izohi") are tinted and noted; every
  *   other cell warns before an accidental edit (warning only, nobody is locked out).
  */
-export const SHEET_FORMAT_VERSION = '10';
+export const SHEET_FORMAT_VERSION = '11';
 /** D-46: the header colour (Figma "Google Sheet": Dafna ink #191D24) */
 export const HEADER_BG = '#191d24';
 export const FORMAT_METADATA_KEY = 'dafna.sheetFormat';
@@ -112,6 +112,79 @@ export interface ExistingFormat {
   metadataIds: number[];
 }
 
+/**
+ * The cells of the data rows: all of them, or one row (its sheet row number). A row the API inserts
+ * right under the header takes over the header's look, white letters included: that row is
+ * formatted again after it is written (ADR-011 update).
+ */
+export function dataCellRequests(sheetId: number, row?: number): object[] {
+  const rows = (startColumnIndex: number, endColumnIndex: number) => ({
+    sheetId,
+    startRowIndex: row === undefined ? 1 : row - 1,
+    ...(row === undefined ? {} : { endRowIndex: row }),
+    startColumnIndex,
+    endColumnIndex,
+  });
+  const one = (i: number) => rows(i, i + 1);
+  return [
+    // data: middle-aligned, clipped by default; long texts wrap; D-46: plain 10 pt text (a
+    // bold set by hand is reset - only the ID stays bold, Figma "Google Sheet")
+    {
+      repeatCell: {
+        range: rows(0, COLUMNS.length),
+        cell: {
+          userEnteredFormat: {
+            verticalAlignment: 'MIDDLE',
+            wrapStrategy: 'CLIP',
+            textFormat: { foregroundColor: hex(HEADER_BG), bold: false, fontSize: 10 },
+          },
+        },
+        // named without a value = cleared: the header's background and padding
+        fields:
+          'userEnteredFormat(backgroundColor,padding,verticalAlignment,wrapStrategy,textFormat.foregroundColor,textFormat.bold,textFormat.fontSize)',
+      },
+    },
+    ...WRAPPED_KEYS.map((k) => ({
+      repeatCell: {
+        range: one(col(k)),
+        cell: { userEnteredFormat: { wrapStrategy: 'WRAP' } },
+        fields: 'userEnteredFormat.wrapStrategy',
+      },
+    })),
+    // founder 2026-12-03: the price with thousands separated ("1 438 000")
+    {
+      repeatCell: {
+        range: one(col('price')),
+        cell: { userEnteredFormat: { numberFormat: { type: 'NUMBER', pattern: '#,##0' } } },
+        fields: 'userEnteredFormat.numberFormat',
+      },
+    },
+    // the ID stands out
+    {
+      repeatCell: {
+        range: one(col('id')),
+        cell: { userEnteredFormat: { textFormat: { bold: true } } },
+        fields: 'userEnteredFormat.textFormat.bold',
+      },
+    },
+    // editable columns: the status on the left (Figma), tinted note column
+    {
+      repeatCell: {
+        range: one(STATUS_COLUMN_INDEX),
+        cell: { userEnteredFormat: { horizontalAlignment: 'LEFT' } },
+        fields: 'userEnteredFormat.horizontalAlignment',
+      },
+    },
+    {
+      repeatCell: {
+        range: one(col('managerNote')),
+        cell: { userEnteredFormat: { backgroundColor: hex('#fffbea') } },
+        fields: 'userEnteredFormat.backgroundColor',
+      },
+    },
+  ];
+}
+
 export function formatRequests(sheetId: number, existing: ExistingFormat): object[] {
   const n = COLUMNS.length;
   const all = { sheetId, startColumnIndex: 0, endColumnIndex: n };
@@ -186,60 +259,7 @@ export function formatRequests(sheetId: number, existing: ExistingFormat): objec
         fields: 'pixelSize',
       },
     },
-    // data: middle-aligned, clipped by default; long texts wrap; D-46: plain 10 pt text (a
-    // bold set by hand is reset - only the ID stays bold, Figma "Google Sheet")
-    {
-      repeatCell: {
-        range: data,
-        cell: {
-          userEnteredFormat: {
-            verticalAlignment: 'MIDDLE',
-            wrapStrategy: 'CLIP',
-            textFormat: { bold: false, fontSize: 10 },
-          },
-        },
-        fields:
-          'userEnteredFormat(verticalAlignment,wrapStrategy,textFormat.bold,textFormat.fontSize)',
-      },
-    },
-    ...WRAPPED_KEYS.map((k) => ({
-      repeatCell: {
-        range: column(col(k)),
-        cell: { userEnteredFormat: { wrapStrategy: 'WRAP' } },
-        fields: 'userEnteredFormat.wrapStrategy',
-      },
-    })),
-    // founder 2026-12-03: the price with thousands separated ("1 438 000")
-    {
-      repeatCell: {
-        range: column(col('price')),
-        cell: { userEnteredFormat: { numberFormat: { type: 'NUMBER', pattern: '#,##0' } } },
-        fields: 'userEnteredFormat.numberFormat',
-      },
-    },
-    // the ID stands out
-    {
-      repeatCell: {
-        range: column(col('id')),
-        cell: { userEnteredFormat: { textFormat: { bold: true } } },
-        fields: 'userEnteredFormat.textFormat.bold',
-      },
-    },
-    // editable columns: the status on the left (Figma), tinted note column
-    {
-      repeatCell: {
-        range: column(STATUS_COLUMN_INDEX),
-        cell: { userEnteredFormat: { horizontalAlignment: 'LEFT' } },
-        fields: 'userEnteredFormat.horizontalAlignment',
-      },
-    },
-    {
-      repeatCell: {
-        range: column(col('managerNote')),
-        cell: { userEnteredFormat: { backgroundColor: hex('#fffbea') } },
-        fields: 'userEnteredFormat.backgroundColor',
-      },
-    },
+    ...dataCellRequests(sheetId),
     // header cells of the editable columns: amber, with a note
     ...EDITABLE_KEYS.map((k) => ({
       repeatCell: {

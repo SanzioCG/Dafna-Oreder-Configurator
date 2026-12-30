@@ -407,6 +407,45 @@ describe('Google Sheets store', () => {
     expect(f.calls.some((c) => c.method === 'PUT')).toBe(false);
   });
 
+  it("the first application under the header gets dark letters, not the header's white ones", async () => {
+    type Req = {
+      repeatCell: {
+        range: { startRowIndex: number; endRowIndex: number };
+        cell: { userEnteredFormat: { textFormat?: { foregroundColor?: { red: number } } } };
+        fields: string;
+      };
+    };
+    const formats = (f: ReturnType<typeof sheet>) =>
+      f.calls
+        .filter((c) => c.url.endsWith(':batchUpdate') && !c.url.includes('/values'))
+        .map((c) => (c.body as { requests: Req[] }).requests)
+        .filter((r) => r[0]?.repeatCell?.range.endRowIndex === 2);
+    const first = sheet();
+    await new GoogleSheetsStore({ sheetId: 'S1', account, fetch: first.impl }).append(LEAD);
+    expect(formats(first)).toHaveLength(1);
+    const { range, cell, fields } = formats(first)[0]![0]!.repeatCell;
+    expect(range).toMatchObject({ startRowIndex: 1, endRowIndex: 2 });
+    expect(cell.userEnteredFormat.textFormat!.foregroundColor!.red).toBeLessThan(0.2);
+    expect(fields).toContain('textFormat.foregroundColor');
+    expect(fields).toContain('backgroundColor');
+
+    const second = sheet([leadToRow(LEAD)]);
+    await new GoogleSheetsStore({ sheetId: 'S1', account, fetch: second.impl }).append(LEAD);
+    expect(formats(second)).toHaveLength(0);
+  });
+
+  it('a failed look never fails the application', async () => {
+    const f = sheet();
+    const impl = (async (url: RequestInfo | URL, init?: RequestInit) =>
+      String(init?.body).includes('"endRowIndex":2')
+        ? new Response('{}', { status: 500 })
+        : f.impl(url, init)) as typeof fetch;
+    const stored = await new GoogleSheetsStore({ sheetId: 'S1', account, fetch: impl }).append(
+      LEAD,
+    );
+    expect(stored.ref).toBe(2);
+  });
+
   it('ADR-037: deleting an application removes its whole row of the "Arizalar" tab', async () => {
     const rowOf = (id: string) => leadToRow({ ...LEAD, id });
     const f = sheet(['DFN-A', 'DFN-B', 'DFN-C', 'DFN-D'].map(rowOf));
