@@ -63359,6 +63359,14 @@ var SheetBackup = class {
     const days = (await this.tabs(this.config.to)).filter((t) => t.title.startsWith(`${SHEET_TITLE} `)).map((t) => DATED.exec(t.title)?.[1] ?? "");
     return days.sort().at(-1) || null;
   }
+  /**
+   * No copy for two nights = false. A spreadsheet without any copy waits for its first night: that is
+   * no fault (a failed night tells itself, `backup_failed`). One that cannot be opened throws.
+   */
+  async fresh() {
+    const day = await this.newest();
+    return day === null || this.now().getTime() - Date.parse(day) < 2.5 * 864e5;
+  }
   /** the working spreadsheet answers and has its tabs */
   async sourceOk() {
     const titles = (await this.tabs(this.config.from)).map((t) => t.title);
@@ -63593,7 +63601,6 @@ function healthHandler({ checks, log, now = Date.now }) {
 }
 
 // server/entries/health.ts
-var DAY_MS = 864e5;
 function backup() {
   const { GOOGLE_SHEET_ID: from, BACKUP_SHEET_ID: to } = process.env;
   const account = parseServiceAccount(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
@@ -63615,8 +63622,7 @@ var health = healthHandler({
     },
     backup: async () => {
       if (!process.env.BACKUP_SHEET_ID) return true;
-      const day = await backup().newest();
-      return day !== null && Date.now() - Date.parse(day) < 2.5 * DAY_MS;
+      return backup().fresh();
     }
   }
 });

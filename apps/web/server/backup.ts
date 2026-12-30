@@ -142,6 +142,15 @@ export class SheetBackup {
     return days.sort().at(-1) || null;
   }
 
+  /**
+   * No copy for two nights = false. A spreadsheet without any copy waits for its first night: that is
+   * no fault (a failed night tells itself, `backup_failed`). One that cannot be opened throws.
+   */
+  async fresh(): Promise<boolean> {
+    const day = await this.newest();
+    return day === null || this.now().getTime() - Date.parse(day) < 2.5 * 86_400_000;
+  }
+
   /** the working spreadsheet answers and has its tabs */
   async sourceOk(): Promise<boolean> {
     const titles = (await this.tabs(this.config.from)).map((t) => t.title);

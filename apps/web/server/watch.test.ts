@@ -190,6 +190,14 @@ describe('ADR-062 nightly backup', () => {
     expect(g.writes.filter((w) => w.startsWith('MAIN') && !w.endsWith(':copyTo'))).toEqual([]);
   });
 
+  it('old copies are a fault; no copy yet is not', async () => {
+    const g = google(TABS);
+    expect(await make(g, '2026-12-30T12:00:00Z').fresh()).toBe(true);
+    await make(g, '2026-12-30T20:00:00Z').run();
+    expect(await make(g, '2027-01-01T18:00:00Z').fresh()).toBe(true);
+    expect(await make(g, '2027-01-02T18:00:00Z').fresh()).toBe(false);
+  });
+
   it('the copy holds the rows of its day after the original is emptied', async () => {
     const g = google(TABS);
     await make(g, '2026-12-30T20:00:00Z').run();
