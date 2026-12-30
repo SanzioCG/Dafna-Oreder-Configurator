@@ -155,3 +155,17 @@ cores, about 6 to 9 s of it for these passes. Rooms have none: their furniture s
 Founder, on an offer where the pale shadow ended in a straight line: "the shadow can go when it is rendered". The PNG is the
 furniture's outline alone; the picture with the studio behind it keeps its shadow. The program is part of a picture's
 fingerprint, so the same furniture ordered again is drawn anew.
+
+## Second update 2026-12-30: a board looks as on the site
+
+Founder: a wardrobe in Дуб Сонома ordered from `/b2b` came out in one flat colour, while the configurator shows its
+grain. Two causes: `/b2b` asks for a board by its catalogue id, and the staff's photos were looked up by their name
+only; and the photos the office gives to boards on `/manager` live in the site's catalogue, which the tool never saw.
+
+- The tool reads the site's public catalogue (`GET /api/catalog`, no prices) when a picture is ordered, at most once a
+  minute (`studio/site.py`), and applies it as the site does. New boards and photos need no deploy of the tool any more.
+- A board's look, in this order: the staff's photo of its name, the photo from `/manager`, the photo built into the
+  site, its colour. A photo from the site is pressed in like wood for the group "wood", matt otherwise.
+- When the site does not answer, the last known catalogue is used. A photo that cannot be fetched is told as a warning
+  and leaves the colour; the picture is drawn anew once the photo is there.
+- A picture depends on the looks of its own boards only: a new photo of another board leaves it as it is.

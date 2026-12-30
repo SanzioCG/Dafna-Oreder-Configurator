@@ -61,14 +61,14 @@ def read_job(path):
     return job
 
 
-def pieces_of(job, models):
+def pieces_of(job, models, catalog=None):
     """Every piece of the job: the site's 3D model, a B2B one, or a file the staff added (`own`)."""
     wanted = [{**item, "doors": job.get("doors")} for item in job.get("items", [])]
     for item in wanted:
         for key in ("material", "front", "top"):
             if job.get(key):
                 item.setdefault(key, job[key])
-    model = geometry({"items": [i for i in wanted if "own" not in i]})
+    model = geometry({"items": [i for i in wanted if "own" not in i], "catalog": catalog})
     drawn = iter(model["pieces"])
     model["pieces"] = [own_piece(i["own"], Path(models)) if "own" in i else next(drawn) for i in wanted]
     return model
@@ -123,14 +123,37 @@ def fingerprint(job, model, photos, size, samples):
     return digest.hexdigest()[:16]
 
 
-def used_photos(job, photos):
-    from studio.photos import key_of
+def used_photos(job, model, photos, site):
+    """
+    The photos of the decors in the picture, the only ones it depends on. One kept on the site is
+    fetched into the folder `site`; without it the board is drawn in its colour.
+    """
+    from studio.photos import key_of, photo_of
+    from studio.site import live_photo
 
-    wanted = [job.get("material"), job.get("front"), job.get("top"), *job.get("reception", {}).values()]
-    for item in job.get("items", []):
-        wanted += [item.get("material"), item.get("front"), item.get("top")]
-    keys = {key_of(name) for name in wanted if isinstance(name, str)}
-    return {key: photos[key] for key in keys if key in photos}
+    palette = model["palette"]
+    wanted = {job.get("material"), job.get("front"), job.get("top"), *job.get("reception", {}).values()}
+    for item, piece in zip(job.get("items", []), model["pieces"]):
+        wanted |= {item.get("material"), item.get("front"), item.get("top"), piece.get("decor")}
+        wanted |= {b.get("material") for b in piece["boxes"]} | set((piece.get("decors") or {}).values())
+    used, missing = {}, []
+    for name in sorted(w for w in wanted if isinstance(w, str)):
+        photo = photo_of(name, palette, photos)
+        if photo:
+            used[key_of(photo["name"])] = photo
+            continue
+        shown = palette.get(name, {}).get("photo")
+        if not shown or not shown["url"].startswith("https:"):
+            continue
+        file = live_photo(site, shown["url"])
+        if file:
+            shown["file"] = str(file)
+        else:
+            palette[name]["photo"] = None
+            missing.append(palette[name]["name"])
+    # what the other boards of the catalogue look like changes nothing here
+    model["palette"] = {name: palette[name] for name in wanted if name in palette}
+    return used, missing
 
 
 def draw(job, model, photos, size, samples, target):
@@ -253,6 +276,7 @@ def main():
     parser.add_argument("job", nargs="?", help="buyurtma fayli (.json)")
     parser.add_argument("--textures", default=HERE / "textures", help="plita rasmlari papkasi")
     parser.add_argument("--models", default=HERE / "models", help="o'z 3D modellar papkasi")
+    parser.add_argument("--site", default=HERE / "site", help="saytdagi rang suratlari saqlanadigan papka")
     parser.add_argument("--out", default=HERE / "out", help="tayyor rasmlar papkasi")
     parser.add_argument("--draft", action="store_true", help="kichik va tez")
     parser.add_argument("--check", action="store_true", help="teksturalarni tekshirish")
@@ -265,6 +289,7 @@ def main():
 
     from studio.check import look_at
     from studio.photos import photos_in
+    from studio.site import live_catalog
 
     job = read_job(args.job)
     size, samples = job.get("size") or SIZES[job["scene"]], SAMPLES
@@ -273,8 +298,10 @@ def main():
     photos, bad = photos_in(args.textures)
     for name in bad:
         print(f"! {name} ishlatilmadi: nomida o'lcham yo'q")
-    model = pieces_of(job, args.models)
-    used = used_photos(job, photos)
+    model = pieces_of(job, args.models, live_catalog(args.site))
+    used, missing = used_photos(job, model, photos, args.site)
+    for name in missing:
+        print(f"! {name}: saytdagi surati ochilmadi, rangning o'zi bilan chiqdi")
     for photo in used.values():
         for fault in look_at(photo):
             print(f"! {photo['name']}: {fault}")
@@ -289,7 +316,7 @@ def main():
     started = time.time()
     # under another name until it is whole: a stopped render never passes for a finished one
     partial = target.with_name(f"_{target.name}")
-    draw(job, model, photos, size, samples, partial)
+    draw(job, model, used, size, samples, partial)
     if clear_name(partial).exists():
         clear_name(partial).replace(clear_name(target))
         print(f"Fonsiz: {clear_name(target)}")

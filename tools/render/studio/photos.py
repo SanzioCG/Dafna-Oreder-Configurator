@@ -17,6 +17,11 @@ def key_of(name):
     return re.sub(r"[\s_-]+", " ", name).strip().lower()
 
 
+def photo_of(name, palette, photos):
+    """The folder's photo of a decor: asked for by the photo's name or by the id of a catalogue board."""
+    return photos.get(key_of(name)) or photos.get(key_of(palette.get(name, {}).get("name", "")))
+
+
 def photos_in(folder):
     """{key: photo} of a textures folder; a picture with a name we cannot read is an error."""
     found, bad = {}, []

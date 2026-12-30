@@ -1,14 +1,14 @@
 """
-Materials. A board's decor is, in this order: a photo of that name in the textures folder, the
-photo the site has for it, its catalogue colour. How a photo's name is
-read: photos.py.
+Materials. A board's decor is, in this order: a photo of its name in the textures folder, the
+photo the site has for it (from /manager or built in), its catalogue colour. How a photo's name is
+read: photos.py. A board of the catalogue is asked for by its id, a photo by its own name.
 """
 
 from pathlib import Path
 
 import bpy
 
-from .photos import key_of
+from .photos import key_of, photo_of
 
 # roughness, how deep the photo's pattern is pressed into the board
 SURFACES = {"mat": (0.62, 0.0), "relyef": (0.46, 0.4), "yaltiroq": (0.08, 0.0)}
@@ -34,7 +34,7 @@ class Library:
 
     def decor(self, name):
         """What a decor looks like: {file, size, surface} or {color}."""
-        photo = self.photos.get(key_of(name))
+        photo = photo_of(name, self.palette, self.photos)
         if photo:
             return photo
         known = self.palette.get(name)
@@ -47,9 +47,9 @@ class Library:
         if known["photo"]:
             shown = known["photo"]
             return {
-                "file": self.site_public / shown["url"].lstrip("/"),
+                "file": shown.get("file") or self.site_public / shown["url"].lstrip("/"),
                 "size": (shown["widthMm"], shown["heightMm"]),
-                "surface": "relyef",
+                "surface": "relyef" if known["wood"] else "mat",
             }
         return {"color": known["color"]}
 

@@ -31,6 +31,10 @@ Rasmni `textures/` papkasiga soling. Nomi: `<nomi> <eni>x<bo'yi> [yuzasi].jpg`, 
 Yog'och tolasi rasmda tik tursin, chetlari choksiz ulansin, yorug'lik tekis bo'lsin, 1 mm ga
 kamida 1,2 piksel to'g'ri kelsin. `--check` shularni tekshiradi.
 
+Papkada shu nomli rasm bo'lmasa, rangning /manager'da yuklangan surati olinadi, konfiguratordagi 3D bilan bir xil
+(`studio/site.py`, nusxasi `site/` papkasida). /manager'da qo'shilgan yangi plitalar ham shunday, qayta joylash shart emas.
+Surati hech qayerda yo'q rang o'z tekis rangi bilan chiqadi.
+
 ## Buyurtma fayli
 
 | So'z                | Ma'nosi                                                                                              |
@@ -78,5 +82,6 @@ Videokarta sinovi (sahifaga tegmaydi): `modal run cloud/gpu_sinov.py`, har bir k
 `geometry.tsx` saytning 3D'sidan geometriyani oladi · `studio/furniture.py` mebel ·
 `apps/web/src/b2b/picture.ts` B2B mebeli (tannarx detallaridan) ·
 `studio/materials.py` material · `studio/rooms.py` sahnalar · `studio/props.py` jihozlar (o'zimizniki) ·
-`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi. `assets/floor.jpg` faqat polga, `assets/studio.exr`
+`studio/photos.py` va `studio/check.py` tekstura nomi va tekshiruvi ·
+`studio/site.py` saytdagi katalog va rang suratlari. `assets/floor.jpg` faqat polga, `assets/studio.exr`
 (CC0, npm `@pmndrs/assets`) `dafna` studiyasining yorug'ligiga ishlatiladi.
