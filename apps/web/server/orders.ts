@@ -22,6 +22,7 @@ import {
   LEAD_STATUSES,
   CANCELLED_STATUS,
   PRODUCTION_STATUS,
+  RowGoneError,
   type ApplicationPatch,
   type LeadStore,
   type OriginalApplication,
@@ -285,6 +286,16 @@ const json = (status: number, body: unknown) =>
   });
 
 export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Response> {
+  try {
+    return await answer(req, deps);
+  } catch (e) {
+    // ADR-061: the application was deleted while this was being done: no other row was touched
+    if (e instanceof RowGoneError) return json(409, { error: { code: 'row_moved' } });
+    throw e;
+  }
+}
+
+async function answer(req: Request, deps: OrdersDeps): Promise<Response> {
   const user = await deps.auth(req);
   if (!user) return json(401, { error: { code: 'unauthorized' } });
   // D-54: an operator never gives applications out; ADR-031: but works on every one of them
@@ -382,9 +393,17 @@ export async function handleOrders(req: Request, deps: OrdersDeps): Promise<Resp
       }
     } else workshop = 'off';
   }
-  await deps.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
+  // ADR-061: the send above takes seconds; the store finds the row again before it writes
+  const at = await deps.store
+    .updateByManager(row, { status, managerNote, assignee, manager: user.name })
+    .catch((e: Error) => {
+      // the workshop has the files of an application whose status could not be saved
+      if (workshop === 'sent')
+        deps.log?.('workshop_sent_unsaved', { id: row.id, message: e.message });
+      throw e;
+    });
   return json(200, {
-    order: rowOf(user, deps.linkSecret)(updated),
+    order: rowOf(user, deps.linkSecret)({ ...updated, ref: at }),
     ...(workshop ? { workshop } : {}),
   });
 }
@@ -497,8 +516,8 @@ async function editProduct(
     // kept once: a second change keeps what the customer sent, not the first change
     ...(row.original ? {} : { original: JSON.stringify(original) }),
   };
-  await deps.store.updateApplication(ref, patch);
-  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
+  const at = await deps.store.updateApplication(row, patch);
+  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch, ref: at }) });
 }
 
 /** ADR-037: the admin deletes an application (its sheet row); nobody else may */
@@ -512,7 +531,7 @@ async function deleteOrder(
   // the row must still be this application: a wrong row is never deleted
   const row = await deps.store.findByRef(ref);
   if (!row || row.id !== id) return json(409, { error: { code: 'row_moved' } });
-  await deps.store.deleteRow(ref);
+  await deps.store.deleteRow(row);
   // the ID and who deleted it, never contact data
   deps.log?.('order_deleted', { id, by: user.login });
   return json(200, { deleted: id });
@@ -553,8 +572,8 @@ async function revertProduct(
     edited: `${tashkentTimestamp(now)} · ${user.name} · asl holatga qaytarildi`,
     manager: user.name,
   };
-  await deps.store.updateApplication(ref, patch);
-  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch }) });
+  const at = await deps.store.updateApplication(row, patch);
+  return json(200, { order: rowOf(user, deps.linkSecret)({ ...row, ...patch, ref: at }) });
 }
 
 /**

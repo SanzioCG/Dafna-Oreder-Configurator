@@ -20,9 +20,11 @@ import {
 import {
   LEAD_STATUSES,
   MAX_TELEGRAM_ATTEMPTS,
+  RowGoneError,
   type ApplicationPatch,
   type LeadRecord,
   type LeadStore,
+  type RowRef,
   type StoredLead,
   type TelegramState,
 } from './types';
@@ -202,8 +204,29 @@ export class GoogleSheetsStore implements LeadStore {
     return this.findBy('id', id);
   }
 
-  async hasId(id: string): Promise<boolean> {
-    return (await this.column('id')).includes(id);
+  /**
+   * ADR-061: where the application is now. A row number read a few seconds ago may belong to
+   * another application by now (the admin deleted a row above), so every write looks first.
+   */
+  private async locate({ ref, id }: RowRef): Promise<number> {
+    const ids = await this.column('id');
+    if (id && ids[ref - 2] === id) return ref;
+    const i = id ? ids.indexOf(id) : -1;
+    if (i < 0) throw new RowGoneError(id);
+    return i + 2;
+  }
+
+  /** ADR-061: see LeadStore. Only the exact row just appended is ever removed, never a guess. */
+  async settleRepeat(row: StoredLead): Promise<StoredLead | null> {
+    const key = row.idempotencyKey;
+    const keys = await this.column('idempotencyKey');
+    const first = keys.indexOf(key) + 2;
+    // one row (perhaps moved up meanwhile) or the first of several: this one stays
+    if (keys.filter((k) => k === key).length < 2 || first >= row.ref) return null;
+    const stays = await this.findByRef(first);
+    if (stays?.idempotencyKey !== key) return null;
+    if (keys[row.ref - 2] === key) await this.removeRow(row.ref);
+    return stays;
   }
 
   async append(lead: LeadRecord): Promise<StoredLead> {
@@ -217,7 +240,8 @@ export class GoogleSheetsStore implements LeadStore {
     return { ...lead, ref: Number(m[1]) };
   }
 
-  async updateTelegram(ref: number, state: TelegramState, attempts: number): Promise<void> {
+  async updateTelegram(row: RowRef, state: TelegramState, attempts: number): Promise<void> {
+    const ref = await this.locate(row);
     const status = columnLetter(TELEGRAM_COLUMN_INDEX);
     const attemptsCol = columnLetter(COLUMNS.findIndex((c) => c.key === 'telegramAttempts'));
     await this.api(`/values:batchUpdate`, {
@@ -239,9 +263,10 @@ export class GoogleSheetsStore implements LeadStore {
 
   /** D-47: the manager page writes the status / note and who changed them */
   async updateByManager(
-    ref: number,
+    row: RowRef,
     patch: { status?: string; managerNote?: string; assignee?: string; manager: string },
-  ): Promise<void> {
+  ): Promise<number> {
+    const ref = await this.locate(row);
     const at = (key: keyof LeadRecord) =>
       `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`;
     const data = [{ range: at('manager'), values: [[patch.manager]] }];
@@ -254,11 +279,12 @@ export class GoogleSheetsStore implements LeadStore {
       method: 'POST',
       body: { valueInputOption: 'RAW', data },
     });
+    return ref;
   }
 
   /** ADR-026 update: the product's columns after the office changed it on the phone */
-  async updateApplication(ref: number, patch: ApplicationPatch): Promise<void> {
-    await this.ready();
+  async updateApplication(row: RowRef, patch: ApplicationPatch): Promise<number> {
+    const ref = await this.locate(row);
     const data = (Object.keys(patch) as (keyof ApplicationPatch)[]).map((key) => {
       const v = patch[key];
       const cell = typeof v === 'number' ? v : String(v ?? '');
@@ -273,13 +299,18 @@ export class GoogleSheetsStore implements LeadStore {
       method: 'POST',
       body: { valueInputOption: 'RAW', data },
     });
+    return ref;
   }
 
   /**
    * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
    * Google Sheets' version history still holds it.
    */
-  async deleteRow(ref: number): Promise<void> {
+  async deleteRow(row: RowRef): Promise<void> {
+    await this.removeRow(await this.locate(row));
+  }
+
+  private async removeRow(ref: number): Promise<void> {
     if (!Number.isInteger(ref) || ref < 2) throw new Error('sheets delete: bad row');
     await this.ready();
     if (this.tabId === undefined) throw new Error('sheets: tab not available');

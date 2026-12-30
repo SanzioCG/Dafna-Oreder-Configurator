@@ -85643,11 +85643,11 @@ function innerDrawing(s, pr, gaps) {
   );
   const cutAt = (c) => c[0].x0 + (c[0].x1 - c[0].x0) * 0.72;
   const through = (items, x) => items.filter(({ b }) => b.min[0] <= x && b.max[0] >= x);
-  const within = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
+  const within2 = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
   const railsIn = (c) => pr.result.rails.filter((r) => r.position[0] > c[0].x0 && r.position[0] < c[0].x1);
   const deep = (c) => [
     ...through(inside, cutAt(c)).filter((i) => i.p.role === "shelf"),
-    ...within(inside, c).filter((i) => i.p.role === "drawer_side")
+    ...within2(inside, c).filter((i) => i.p.role === "drawer_side")
   ];
   const cuts = [];
   const seen = /* @__PURE__ */ new Set();
@@ -85804,6 +85804,12 @@ var LEAD_STATUSES = [
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
 var isDemoPriceList = (priceList) => priceList.startsWith("demo");
+var RowGoneError = class extends Error {
+  constructor(id) {
+    super(`application ${id}: its row is gone`);
+    this.name = "RowGoneError";
+  }
+};
 
 // server/rateLimit.ts
 function clientIp(req) {
@@ -86028,6 +86034,17 @@ function makeApplicationId(idempotencyKey, now, salt = 0) {
   return `DFN-${date}-${suffix}`;
 }
 
+// server/within.ts
+function within(work, ms, what = "work") {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${what}: no answer in time`)),
+      Math.max(0, ms)
+    );
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 // server/submit.ts
 var MAX_BODY_CHARS = 3e6;
 var MAX_RENDER_BYTES = 2e6;
@@ -86036,6 +86053,11 @@ var KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 var KIOSK_RE = /^[A-Za-z0-9_-]{1,40}$/;
 var PNG_PREFIX = "data:image/png;base64,";
 var PNG_SIGNATURE = [137, 80, 78, 71];
+var WAIT = { lookupMs: 5e3, storeMs: 6e3, retryMs: 400 };
+var countdown = (ms) => {
+  const end = Date.now() + ms;
+  return () => end - Date.now();
+};
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -86159,8 +86181,8 @@ async function handleSubmit(req, deps2) {
   }
   const key = b.idempotencyKey;
   const itemKey = (i) => i === 0 ? key : `${key}~${i + 1}`;
-  const ok = (ids2) => {
-    const secret = deps2.linkSecret;
+  const ok = (ids2, links = true) => {
+    const secret = links ? deps2.linkSecret : void 0;
     const paths = secret ? ids2.map((id) => assemblyPath(id, secret)) : [];
     return json(200, {
       id: ids2[0],
@@ -86169,101 +86191,160 @@ async function handleSubmit(req, deps2) {
       ...ids2.length > 1 ? { ids: ids2, ...paths.length > 0 ? { assemblyPaths: paths } : {} } : {}
     });
   };
-  const known = [];
+  const wait = { ...WAIT, ...deps2.wait };
+  const multi = items.length > 1;
+  const unread = (e) => {
+    log("price_failed", { message: e.message });
+    return null;
+  };
+  const pricing = within(
+    priceOfOrder(
+      items.map((it, i) => ({
+        template: it.template,
+        params: checked[i].params,
+        quantity: it.quantity
+      })),
+      deps2.prices,
+      log
+    ),
+    wait.lookupMs,
+    "prices"
+  ).catch(unread);
+  const goodsPricing = within(priceGoods(goods, deps2.prices), wait.lookupMs, "prices").catch(
+    unread
+  );
+  const known = items.map(() => null);
+  let storeFailed = false;
+  const lookupLeft = countdown(wait.lookupMs);
   try {
     for (let i = 0; i < items.length; i++) {
-      known.push((await deps2.store.findByKey(itemKey(i)))?.id ?? null);
+      const row = await within(deps2.store.findByKey(itemKey(i)), lookupLeft(), "sheet lookup");
+      known[i] = row?.id ?? null;
     }
   } catch (e) {
     log("store_lookup_failed", { message: e.message });
-    return fail(503, "storage_failed");
+    storeFailed = true;
   }
   if (known.every((id) => id !== null)) return ok(known);
   const now = deps2.now();
-  const multi = items.length > 1;
-  const priced = await priceOfOrder(
-    items.map((it, i) => ({
-      template: it.template,
-      params: checked[i].params,
-      quantity: it.quantity
-    })),
-    deps2.prices,
-    log
+  const priced = await pricing;
+  const goodsLines = await goodsPricing;
+  const goodsCell = goodsText(
+    goodsLines ?? goods.map((g) => ({ name: g.name, quantity: g.qty, sum: null }))
   );
-  const goodsCell = goodsText(await priceGoods(goods, deps2.prices));
+  const leadOf = (i, id, orderId2) => {
+    const { template: tpl, quantity } = items[i];
+    const { params, result } = checked[i];
+    const summary = summaryColumns(tpl, params, result);
+    return {
+      id,
+      createdAt: tashkentTimestamp(now),
+      status: "Yangi",
+      firstName: contact.firstName,
+      lastName: contact.lastName ?? "",
+      phone: phoneE164(contact.phone),
+      sizeMm: summary.sizeMm,
+      corpus: summary.corpus,
+      door: summary.door,
+      sections: summary.sections,
+      doors: summary.doors,
+      kiosk: kioskId,
+      lang: b.lang,
+      telegram: "pending",
+      managerNote: "",
+      manager: "",
+      assignee: "",
+      paramsJson: JSON.stringify(params),
+      schemaVersion: ORDER_SCHEMA_VERSION,
+      templateVersion: tpl.templateVersion,
+      engineVersion: deps2.engineVersion,
+      idempotencyKey: itemKey(i),
+      telegramAttempts: 0,
+      product: summary.product,
+      templateId: tpl.templateId,
+      orderId: multi ? orderId2 : "",
+      orderItem: multi ? `${i + 1}/${items.length}` : "",
+      quantity,
+      price: priced?.lines[i] ?? null,
+      priceList: priced?.priceList ?? "",
+      edited: "",
+      original: "",
+      request: b.request ? requestText(b.request) : "",
+      // the order's goods once, on its first product
+      goods: i === 0 ? goodsCell : ""
+    };
+  };
   const ids = [...known];
   const saved = [];
-  let storeFailed = false;
-  try {
-    let orderId = known[0] ?? "";
-    for (let i = 0; i < items.length; i++) {
-      if (known[i] !== null) continue;
-      const { template: tpl, quantity, render } = items[i];
-      const { params, result } = checked[i];
-      const summary = summaryColumns(tpl, params, result);
-      let id = makeApplicationId(itemKey(i), now);
-      for (let salt = 1; await deps2.store.hasId(id) && salt <= 5; salt++) {
-        id = makeApplicationId(itemKey(i), now, salt);
-      }
-      if (i === 0) orderId = id;
-      const lead = {
-        id,
-        createdAt: tashkentTimestamp(now),
-        status: "Yangi",
-        firstName: contact.firstName,
-        lastName: contact.lastName ?? "",
-        phone: phoneE164(contact.phone),
-        sizeMm: summary.sizeMm,
-        corpus: summary.corpus,
-        door: summary.door,
-        sections: summary.sections,
-        doors: summary.doors,
-        kiosk: kioskId,
-        lang: b.lang,
-        telegram: "pending",
-        managerNote: "",
-        manager: "",
-        assignee: "",
-        paramsJson: JSON.stringify(params),
-        schemaVersion: ORDER_SCHEMA_VERSION,
-        templateVersion: tpl.templateVersion,
-        engineVersion: deps2.engineVersion,
-        idempotencyKey: itemKey(i),
-        telegramAttempts: 0,
-        product: summary.product,
-        templateId: tpl.templateId,
-        orderId: multi ? orderId : "",
-        orderItem: multi ? `${i + 1}/${items.length}` : "",
-        quantity,
-        price: priced?.lines[i] ?? null,
-        priceList: priced?.priceList ?? "",
-        edited: "",
-        original: "",
-        request: b.request ? requestText(b.request) : "",
-        // the order's goods once, on its first product
-        goods: i === 0 ? goodsCell : ""
-      };
-      const stored = await deps2.store.append(lead);
-      ids[i] = id;
-      saved.push({ lead, ref: stored.ref, ...render ? { render } : {} });
+  const storeLeft = countdown(wait.storeMs);
+  const timed = (work) => within(work, storeLeft(), "sheet");
+  const freeId = async (i) => {
+    for (let salt = 0; ; salt++) {
+      const id = makeApplicationId(itemKey(i), now, salt);
+      const row = await timed(deps2.store.findById(id));
+      if (row?.idempotencyKey === itemKey(i)) return { id, row };
+      if (!row || salt >= 5) return { id };
     }
-  } catch (e) {
-    log("store_append_failed", { message: e.message });
-    storeFailed = true;
+  };
+  const append = async (lead) => {
+    try {
+      return await timed(deps2.store.append(lead));
+    } catch (e) {
+      log("store_append_retry", { id: lead.id, message: e.message });
+      await new Promise((r) => setTimeout(r, wait.retryMs));
+      return await timed(deps2.store.findByKey(lead.idempotencyKey)) ?? await timed(deps2.store.append(lead));
+    }
+  };
+  if (!storeFailed) {
+    try {
+      for (let i = 0; i < items.length; i++) {
+        if (known[i] !== null) continue;
+        const { id, row } = await freeId(i);
+        ids[i] = id;
+        if (row) {
+          known[i] = id;
+          continue;
+        }
+        const stored = await append(leadOf(i, id, ids[0] ?? id));
+        const first = await timed(deps2.store.settleRepeat(stored)).catch((e) => {
+          log("store_settle_failed", { id, message: e.message });
+          return null;
+        });
+        if (first) ids[i] = first.id;
+        else saved.push(stored);
+        known[i] = ids[i];
+      }
+    } catch (e) {
+      log("store_append_failed", { message: e.message });
+      storeFailed = true;
+    }
   }
-  if (saved.length === 0) return fail(503, "storage_failed");
-  for (const { lead, ref, render } of saved) {
+  const renderOf = (lead) => items.find((_, i) => itemKey(i) === lead.idempotencyKey)?.render;
+  for (const lead of saved) {
     let delivered = false;
     try {
-      await deps2.notifier.notify(lead, render);
+      await deps2.notifier.notify(lead, renderOf(lead));
       delivered = true;
     } catch (e) {
       log("telegram_failed", { id: lead.id, message: e.message });
     }
-    await deps2.store.updateTelegram(ref, delivered ? "sent" : "failed", 1).catch((err) => log("store_update_failed", { id: lead.id, message: err.message }));
+    await deps2.store.updateTelegram(lead, delivered ? "sent" : "failed", 1).catch((err) => log("store_update_failed", { id: lead.id, message: err.message }));
   }
-  if (storeFailed) return fail(503, "storage_failed");
-  return ok(ids);
+  if (!storeFailed) return ok(ids);
+  const orderId = ids[0] ?? makeApplicationId(itemKey(0), now);
+  try {
+    for (let i = 0; i < items.length; i++) {
+      if (known[i] !== null) continue;
+      const id = ids[i] ?? (i === 0 ? orderId : makeApplicationId(itemKey(i), now));
+      ids[i] = id;
+      await deps2.notifier.notify(leadOf(i, id, orderId), items[i].render, { unsaved: true });
+      log("application_unsaved", { id });
+    }
+  } catch (e) {
+    log("telegram_failed", { message: e.message });
+    return fail(503, "storage_failed");
+  }
+  return ok(ids, false);
 }
 
 // server/telegram.ts
@@ -86297,11 +86378,15 @@ var orderLines = (lead) => [
   ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
 ];
 var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
-function telegramText(lead, modelUrl2) {
+function telegramText(lead, modelUrl2, { unsaved = false } = {}) {
   const request = lead.request ? readRequest(lead.request) : null;
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const price = priceLine(lead);
   return [
+    // ADR-061: this message is the application's only copy: the office works from it
+    ...unsaved ? [
+      "\u26A0\uFE0F <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling."
+    ] : [],
     `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
     // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
     ...(request?.parts ?? []).map(
@@ -86372,8 +86457,8 @@ var TelegramNotifier = class {
    * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
    * goes to the workshop only when the office gives the application to production.
    */
-  async notify(lead, renderPng) {
-    await this.sendSummary(lead, renderPng);
+  async notify(lead, renderPng, options = {}) {
+    await this.sendSummary(lead, renderPng, options);
     await this.sendOrderPdf(lead);
   }
   /**
@@ -86435,8 +86520,9 @@ var TelegramNotifier = class {
     } catch {
     }
   }
-  async sendSummary(lead, renderPng) {
-    const text = telegramText(lead, this.config.modelUrl?.(lead));
+  async sendSummary(lead, renderPng, options) {
+    const url = options.unsaved ? void 0 : this.config.modelUrl?.(lead);
+    const text = telegramText(lead, url, options);
     if (renderPng && text.length <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append("chat_id", this.config.chatId);
@@ -87536,8 +87622,27 @@ var GoogleSheetsStore = class {
   async findById(id) {
     return this.findBy("id", id);
   }
-  async hasId(id) {
-    return (await this.column("id")).includes(id);
+  /**
+   * ADR-061: where the application is now. A row number read a few seconds ago may belong to
+   * another application by now (the admin deleted a row above), so every write looks first.
+   */
+  async locate({ ref, id }) {
+    const ids = await this.column("id");
+    if (id && ids[ref - 2] === id) return ref;
+    const i = id ? ids.indexOf(id) : -1;
+    if (i < 0) throw new RowGoneError(id);
+    return i + 2;
+  }
+  /** ADR-061: see LeadStore. Only the exact row just appended is ever removed, never a guess. */
+  async settleRepeat(row) {
+    const key = row.idempotencyKey;
+    const keys = await this.column("idempotencyKey");
+    const first = keys.indexOf(key) + 2;
+    if (keys.filter((k) => k === key).length < 2 || first >= row.ref) return null;
+    const stays = await this.findByRef(first);
+    if (stays?.idempotencyKey !== key) return null;
+    if (keys[row.ref - 2] === key) await this.removeRow(row.ref);
+    return stays;
   }
   async append(lead) {
     await this.ready();
@@ -87549,7 +87654,8 @@ var GoogleSheetsStore = class {
     if (!m) throw new Error("sheets append: no row reference");
     return { ...lead, ref: Number(m[1]) };
   }
-  async updateTelegram(ref, state, attempts) {
+  async updateTelegram(row, state, attempts) {
+    const ref = await this.locate(row);
     const status = columnLetter(TELEGRAM_COLUMN_INDEX);
     const attemptsCol = columnLetter(COLUMNS.findIndex((c) => c.key === "telegramAttempts"));
     await this.api(`/values:batchUpdate`, {
@@ -87568,7 +87674,8 @@ var GoogleSheetsStore = class {
     return this.rows();
   }
   /** D-47: the manager page writes the status / note and who changed them */
-  async updateByManager(ref, patch) {
+  async updateByManager(row, patch) {
+    const ref = await this.locate(row);
     const at = (key) => `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`;
     const data = [{ range: at("manager"), values: [[patch.manager]] }];
     if (patch.status !== void 0) data.push({ range: at("status"), values: [[patch.status]] });
@@ -87580,10 +87687,11 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /** ADR-026 update: the product's columns after the office changed it on the phone */
-  async updateApplication(ref, patch) {
-    await this.ready();
+  async updateApplication(row, patch) {
+    const ref = await this.locate(row);
     const data = Object.keys(patch).map((key) => {
       const v = patch[key];
       const cell = typeof v === "number" ? v : String(v ?? "");
@@ -87598,12 +87706,16 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /**
    * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
    * Google Sheets' version history still holds it.
    */
-  async deleteRow(ref) {
+  async deleteRow(row) {
+    await this.removeRow(await this.locate(row));
+  }
+  async removeRow(ref) {
     if (!Number.isInteger(ref) || ref < 2) throw new Error("sheets delete: bad row");
     await this.ready();
     if (this.tabId === void 0) throw new Error("sheets: tab not available");
@@ -88502,6 +88614,7 @@ async function applyCatalogFromEnv(env) {
 }
 
 // server/entries/submit.ts
+var CATALOG_WAIT_MS = 4e3;
 var deps = null;
 var misconfigured = () => new Response(JSON.stringify({ error: { code: "server_misconfigured" } }), {
   status: 503,
@@ -88514,7 +88627,9 @@ async function POST(request) {
     return misconfigured();
   }
   deps ??= submitDepsFromEnv(process.env);
-  await applyCatalogFromEnv(process.env);
+  await within(applyCatalogFromEnv(process.env), CATALOG_WAIT_MS, "catalog").catch(
+    (e) => console.error(JSON.stringify({ event: "catalog_load_failed", message: e.message }))
+  );
   return handleSubmit(request, deps);
 }
 async function GET() {

@@ -21,12 +21,14 @@ export async function retryNotifications(
     const attempts = lead.telegramAttempts + 1;
     try {
       await notifier.notify(lead);
-      await store.updateTelegram(lead.ref, 'sent', attempts);
-      report.sent += 1;
     } catch {
-      await store.updateTelegram(lead.ref, 'failed', attempts).catch(() => {});
+      await store.updateTelegram(lead, 'failed', attempts).catch(() => {});
       report.failed += 1;
+      continue;
     }
+    // ADR-061: delivered is delivered: a failed note of it never marks the message as failed
+    await store.updateTelegram(lead, 'sent', attempts).catch(() => {});
+    report.sent += 1;
   }
   return report;
 }
