@@ -213,7 +213,6 @@ export {
   FITTING_KINDS,
   isFittingKind,
   type FittingKind,
-  extensionMaterial,
   kioskOptions,
   kioskParams,
   textureFor,

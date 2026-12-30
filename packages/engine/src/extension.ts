@@ -313,11 +313,6 @@ export function textureFor(id: string): MaterialTexture | undefined {
   );
 }
 
-/** D-20: getMaterial() fallback for materials added on the admin page. */
-export function extensionMaterial(id: string): Material | undefined {
-  return materialById.get(id);
-}
-
 /** ADR-058: a fitting added on the manager page, by its item id (its photo and text) */
 export const extensionHardware = (id: string): CustomHardware | undefined =>
   current.hardware.find((h) => h.id === id);

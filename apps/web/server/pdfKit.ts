@@ -50,7 +50,6 @@ export const INK = rgb(0.1, 0.11, 0.13);
 export const MUTED = rgb(0.42, 0.45, 0.5);
 export const LINE = rgb(0.75, 0.77, 0.8);
 export const FILL = rgb(0.94, 0.95, 0.96);
-export const ACCENT = rgb(1, 0.68, 0.12);
 export const DIM = rgb(0.05, 0.45, 0.85);
 
 export interface Fonts {

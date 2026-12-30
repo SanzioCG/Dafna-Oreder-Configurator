@@ -2,6 +2,7 @@ import {
   PRODUCT_ARCHIVE,
   priceListDemo,
   priceOrder,
+  type CatalogExtension,
   type ErpSync,
   type HeldPrice,
   type OrderItemInput,
@@ -17,6 +18,7 @@ import { EDGE_BAND_KEY } from '../src/manager/model';
 import { MAX_B2B_MARKUP } from '../src/b2b/limits';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import {
+  catalogToRows,
   mergeCatalog,
   textureUrlAllowed,
   type CachedCatalog,
@@ -26,6 +28,7 @@ import {
 import { TabConflict, checkVersion, versionOf, type Versioned } from './conflict';
 import type { ErpPrice } from './erp1c';
 import { FILE_MAX_BYTES, FILE_TYPES, type FileStore } from './files';
+import { LastGood } from './lastGood';
 import { clientIp, type RateLimiter } from './rateLimit';
 import { seesMoney, worksCatalogue, type StaffUser } from './staffAuth';
 
@@ -79,28 +82,28 @@ export class MemoryPriceStore implements PriceStore {
 export const bySheets = (list: PriceList): PriceList => ({ ...list, boardBilling: 'sheets' });
 
 export class CachedPrices {
-  private cached: { list: PriceList; updatedAt: string | null; at: number } | null = null;
-  constructor(
-    private readonly store: PriceStore,
-    private readonly ttlMs = 60_000,
-    private readonly now: () => number = Date.now,
-  ) {}
+  private readonly cache: LastGood<{ list: PriceList; updatedAt: string | null }>;
+  constructor(store: PriceStore, ttlMs = 60_000, now: () => number = Date.now) {
+    this.cache = new LastGood(
+      async () => {
+        const saved = await store.load();
+        return {
+          list: bySheets(saved?.list ?? priceListDemo),
+          updatedAt: saved?.updatedAt ?? null,
+        };
+      },
+      ttlMs,
+      now,
+    );
+  }
 
-  async get(): Promise<{ list: PriceList; updatedAt: string | null }> {
-    const t = this.now();
-    if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
-    const saved = await this.store.load();
-    this.cached = {
-      list: bySheets(saved?.list ?? priceListDemo),
-      updatedAt: saved?.updatedAt ?? null,
-      at: t,
-    };
-    return this.cached;
+  get(): Promise<{ list: PriceList; updatedAt: string | null }> {
+    return this.cache.get();
   }
 
   /** after a save: this instance uses the new list at once (others within ttlMs) */
   set(list: PriceList, updatedAt: string) {
-    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+    this.cache.set({ list: bySheets(list), updatedAt });
   }
 }
 
@@ -712,6 +715,23 @@ async function currentState(deps: ManagerDeps, user: StaffUser) {
 const moneyFor = (user: StaffUser, list: PriceList) =>
   seesMoney(user) ? list : listForAssistant(list);
 
+/**
+ * ADR-030 update: the prices could not be written after the catalogue was: the catalogue goes back
+ * to what it was, or a board just added would stand there without its 1C link and price, and be
+ * added again by the next "Saqlash". A colleague's save made meanwhile is left alone.
+ */
+async function putBack(deps: ManagerDeps, written: CatalogExtension, before: CatalogExtension) {
+  const text = (ext: CatalogExtension) => JSON.stringify(catalogToRows(ext));
+  try {
+    const now = await deps.catalogStore!.loadVersioned();
+    if (text(now.value) !== text(written)) return;
+    await deps.catalogStore!.save(before, now.version);
+    deps.catalog?.set(before);
+  } catch {
+    // Google is still silent: the page puts the two halves together at the next save (mergeWork)
+  }
+}
+
 async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Promise<Response> {
   let body: { list?: unknown; catalog?: unknown; version?: unknown };
   try {
@@ -735,6 +755,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   if (parsed && !parsed.ok)
     return json(400, { error: { code: 'invalid_price', field: parsed.field } });
   let links: ErpLink[] = [];
+  let undoCatalog = async () => {};
   if (body.catalog !== undefined) {
     if (!deps.catalogStore || !deps.catalog)
       return json(503, { error: { code: 'not_configured' } });
@@ -748,6 +769,8 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
       if (!merged.ok) break;
       try {
         await deps.catalogStore.save(merged.ext, stored.version);
+        const { ext } = merged;
+        undoCatalog = () => putBack(deps, ext, stored.value);
         break;
       } catch (e) {
         if (!(e instanceof TabConflict) || attempt >= 1) throw e;
@@ -791,7 +814,12 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   }
   if (before && deps.erpPrices)
     parsed.list = await pricesFromErp(parsed.list, before, sent, deps.erpPrices, updatedAt);
-  await deps.store.save(parsed.list, updatedAt, base);
+  try {
+    await deps.store.save(parsed.list, updatedAt, base);
+  } catch (e) {
+    await undoCatalog();
+    throw e;
+  }
   deps.prices.set(parsed.list, updatedAt);
   return json(200, { ok: true, ...(await currentState(deps, user)) });
 }

@@ -82252,11 +82252,8 @@ var ru = {
   "present.door": "\u0414\u0432\u0435\u0440\u044C",
   "present.edit": "\u0418\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
   "present.confirm": "\u041E\u0444\u043E\u0440\u043C\u0438\u0442\u044C \u0437\u0430\u043A\u0430\u0437",
-  "summary.title": "\u0412\u0430\u0448 \u0448\u043A\u0430\u0444",
   "summary.size": "\u0420\u0430\u0437\u043C\u0435\u0440",
   "summary.sectionsRow": "\u0421\u0435\u043A\u0446\u0438\u0438",
-  "summary.sectionsValue": "{count}: {list}",
-  "summary.change": "\u0438\u0437\u043C\u0435\u043D\u0438\u0442\u044C",
   "nav.readyReview": "\u0413\u043E\u0442\u043E\u0432\u043E \u2014 \u043F\u0440\u043E\u0441\u043C\u043E\u0442\u0440",
   "consultant.call": "\u041F\u043E\u0437\u0432\u0430\u0442\u044C \u043A\u043E\u043D\u0441\u0443\u043B\u044C\u0442\u0430\u043D\u0442\u0430",
   "consultant.message": "\u041E\u0431\u0440\u0430\u0442\u0438\u0442\u0435\u0441\u044C \u043A \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0435\u043C\u0443 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0443 Dafna \u0438\u043B\u0438 \u043F\u043E\u0437\u0432\u043E\u043D\u0438\u0442\u0435: {phone}",
@@ -82336,7 +82333,6 @@ var ru = {
   "submitted.newProject": "\u041D\u0430\u0447\u0430\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043F\u0440\u043E\u0435\u043A\u0442",
   "nav.back": "\u041D\u0430\u0437\u0430\u0434",
   "nav.next": "\u0414\u0430\u043B\u0435\u0435",
-  "nav.nextSoon": "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0435 \u0448\u0430\u0433\u0438 \u0441\u043A\u043E\u0440\u043E",
   "param.width": "\u0428\u0438\u0440\u0438\u043D\u0430",
   "param.height": "\u0412\u044B\u0441\u043E\u0442\u0430",
   "param.depth": "\u0413\u043B\u0443\u0431\u0438\u043D\u0430",
@@ -82389,10 +82385,6 @@ var ru = {
   "creason.DRAWER_TOO_HIGH": "\u042F\u0449\u0438\u043A \u043E\u043A\u0430\u0436\u0435\u0442\u0441\u044F \u0441\u043B\u0438\u0448\u043A\u043E\u043C \u0432\u044B\u0441\u043E\u043A\u043E",
   "c.depthHang": "\u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B \u043D\u0430 \u0432\u0435\u0448\u0430\u043B\u043A\u0430\u0445",
   "c.depthShallow": "\u0443\u0437\u043A\u043E\u0435 \u043C\u0435\u0441\u0442\u043E: \u043F\u043E\u043B\u043A\u0438 \u0438 \u044F\u0449\u0438\u043A\u0438",
-  "interior.sections": "\u0421\u0435\u043A\u0446\u0438\u044F",
-  "interior.section": "\u0421\u0435\u043A\u0446\u0438\u044F {n}",
-  "interior.applyAll": "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043A\u043E \u0432\u0441\u0435\u043C \u0441\u0435\u043A\u0446\u0438\u044F\u043C",
-  "interior.skipped": "\u041D\u0435 \u043F\u0440\u0438\u043C\u0435\u043D\u0435\u043D\u043E \u043A \u0441\u0435\u043A\u0446\u0438\u044F\u043C {sections}: {reason}",
   "interior.details": "\u0421\u0435\u043A\u0446\u0438\u044F {n}: \u0434\u0435\u0442\u0430\u043B\u0438",
   "interior.details.shelves": "\u041F\u043E\u043B\u043A\u0438 ({count}), \u043D\u0438\u0436\u043D\u044F\u044F \u0433\u0440\u0430\u043D\u044C: {positions} \u043C\u043C",
   "interior.details.rail": "\u041E\u0441\u044C \u0448\u0442\u0430\u043D\u0433\u0438: {y} \u043C\u043C, \u0432\u044B\u0441\u043E\u0442\u0430 \u0434\u043B\u044F \u043E\u0434\u0435\u0436\u0434\u044B: {h} \u043C\u043C",
@@ -82433,7 +82425,6 @@ var ru = {
   "color.none": "\u0426\u0432\u0435\u0442\u0430 \u0441 \u0442\u0430\u043A\u0438\u043C \u043D\u0430\u0437\u0432\u0430\u043D\u0438\u0435\u043C \u043D\u0435\u0442. \u0412\u0432\u0435\u0434\u0438\u0442\u0435 \u0434\u0440\u0443\u0433\u043E\u0435 \u0441\u043B\u043E\u0432\u043E",
   "color.group.plain": "\u041E\u0434\u043D\u043E\u0442\u043E\u043D\u043D\u044B\u0435",
   "color.group.wood": "\u0414\u0435\u0440\u0435\u0432\u043E",
-  "color.doorOnly": "\u0442\u043E\u043B\u044C\u043A\u043E \u0444\u0430\u0441\u0430\u0434",
   "color.sameAsCorpus": "\u041A\u0430\u043A \u043A\u043E\u0440\u043F\u0443\u0441",
   "reason.DOOR_TOO_WIDE": "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u0448\u0438\u0440\u043E\u043A\u0430\u044F \u0441\u0442\u0432\u043E\u0440\u043A\u0430",
   "reason.RAIL_DEPTH_SHORT": "\u041C\u0430\u043B\u0430 \u0433\u043B\u0443\u0431\u0438\u043D\u0430 \u0434\u043B\u044F \u0448\u0442\u0430\u043D\u0433\u0438",
@@ -82448,7 +82439,6 @@ var ru = {
   "control.increase": "\u0423\u0432\u0435\u043B\u0438\u0447\u0438\u0442\u044C",
   "unit.mm": "\u043C\u043C",
   "unit.cm": "\u0441\u043C",
-  "summary.overall": "\u0413\u0430\u0431\u0430\u0440\u0438\u0442\u044B",
   "summary.sections": "\u0421\u0435\u043A\u0446\u0438\u0439: {count}",
   "viewer.hint": "\u041E\u0434\u0438\u043D \u043F\u0430\u043B\u0435\u0446 \u2014 \u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \xB7 \u0414\u0432\u0430 \u043F\u0430\u043B\u044C\u0446\u0430 \u2014 \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \xB7 \u0414\u0432\u043E\u0439\u043D\u043E\u0435 \u043A\u0430\u0441\u0430\u043D\u0438\u0435 \u2014 \u0446\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
   "viewer.hint.mouse": "\u041C\u044B\u0448\u044C \u2014 \u0432\u0440\u0430\u0449\u0435\u043D\u0438\u0435 \xB7 \u041A\u043E\u043B\u0435\u0441\u043E \u2014 \u043C\u0430\u0441\u0448\u0442\u0430\u0431 \xB7 \u0414\u0432\u043E\u0439\u043D\u043E\u0439 \u0449\u0435\u043B\u0447\u043E\u043A \u2014 \u0446\u0435\u043D\u0442\u0440\u0438\u0440\u043E\u0432\u0430\u0442\u044C",
@@ -82798,7 +82788,6 @@ var ru = {
   "param.topMaterial": "\u0421\u0442\u043E\u043B\u0435\u0448\u043D\u0438\u0446\u0430",
   "param.legMaterial": "\u0426\u0432\u0435\u0442 \u043E\u043F\u043E\u0440",
   "param.frameColor": "\u0426\u0432\u0435\u0442 \u043A\u0430\u0440\u043A\u0430\u0441\u0430",
-  "c.castors": "\u041D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445 (\u043F\u0435\u0440\u0435\u0434\u0432\u0438\u0433\u0430\u0435\u0442\u0441\u044F)",
   "c.baseLabel": "\u041E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u0435",
   "c.baseCastors": "\u041D\u0430 \u043A\u043E\u043B\u0451\u0441\u0430\u0445",
   "c.basePlinth": "\u041D\u0430 \u0446\u043E\u043A\u043E\u043B\u0435",
@@ -82873,11 +82862,8 @@ var uz = {
   "present.door": "Eshik",
   "present.edit": "O'zgartirish",
   "present.confirm": "Buyurtma berish",
-  "summary.title": "Sizning shkafingiz",
   "summary.size": "O'lcham",
   "summary.sectionsRow": "Bo'limlar",
-  "summary.sectionsValue": "{count} ta: {list}",
-  "summary.change": "o'zgartirish",
   "contact.title": "Aloqa ma'lumotlari",
   "contact.subtitle": "Menejerimiz siz bilan bog'lanib, buyurtmani tasdiqlaydi.",
   "contact.firstName": "Ism",
@@ -82957,7 +82943,6 @@ var uz = {
   "consultant.message": "Yaqin atrofdagi Dafna xodimiga murojaat qiling yoki qo'ng'iroq qiling: {phone}",
   "consultant.close": "Yopish",
   "nav.next": "Keyingi",
-  "nav.nextSoon": "Keyingi bosqichlar tez orada",
   "param.width": "Kenglik",
   "param.height": "Balandlik",
   "param.depth": "Chuqurlik",
@@ -83010,10 +82995,6 @@ var uz = {
   "creason.DRAWER_TOO_HIGH": "Tortma juda baland bo'lib qoladi",
   "c.depthHang": "kiyim ilish uchun",
   "c.depthShallow": "tor joy: javon va tortmalar",
-  "interior.sections": "Bo'lim",
-  "interior.section": "{n}-bo'lim",
-  "interior.applyAll": "Barcha bo'limlarga qo'llash",
-  "interior.skipped": "{sections}-bo'limga qo'llanmadi: {reason}",
   "interior.details": "{n}-bo'lim tafsilotlari",
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
@@ -83056,7 +83037,6 @@ var uz = {
   "color.none": "Bunday nomli rang yo'q. Boshqa so'z yozing",
   "color.group.plain": "Bir xil ranglar",
   "color.group.wood": "Yog'och",
-  "color.doorOnly": "faqat eshik",
   "color.sameAsCorpus": "Korpus bilan bir xil",
   "reason.DOOR_TOO_WIDE": "Eshik tabaqasi juda keng",
   "reason.RAIL_DEPTH_SHORT": "Shtanga uchun chuqurlik yetarli emas",
@@ -83071,7 +83051,6 @@ var uz = {
   "control.increase": "Oshirish",
   "unit.mm": "mm",
   "unit.cm": "sm",
-  "summary.overall": "Umumiy o'lcham",
   "summary.sections": "{count} ta bo'lim",
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
   // the website on a computer (2026-12-05): a mouse, not fingers
@@ -83427,7 +83406,6 @@ var uz = {
   "param.topMaterial": "Stoleshnitsa",
   "param.legMaterial": "Oyoq rangi",
   "param.frameColor": "Karkas rangi",
-  "c.castors": "G'ildirakli (joyidan suriladi)",
   "c.baseLabel": "Asos",
   "c.baseCastors": "G'ildirakli",
   "c.basePlinth": "Plintusda",
@@ -83645,7 +83623,6 @@ var INK = (0, import_pdf_lib.rgb)(0.1, 0.11, 0.13);
 var MUTED = (0, import_pdf_lib.rgb)(0.42, 0.45, 0.5);
 var LINE = (0, import_pdf_lib.rgb)(0.75, 0.77, 0.8);
 var FILL = (0, import_pdf_lib.rgb)(0.94, 0.95, 0.96);
-var ACCENT = (0, import_pdf_lib.rgb)(1, 0.68, 0.12);
 var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
 function runs(text, fonts) {
   const sets = fonts.map((f) => new Set(f.getCharacterSet()));
@@ -86042,6 +86019,56 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// server/lastGood.ts
+var STALE_MS = 60 * 6e4;
+var RETRY_MS = 1e4;
+var LastGood = class {
+  constructor(read, ttlMs, now) {
+    this.read = read;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  read;
+  ttlMs;
+  now;
+  kept = null;
+  reading = null;
+  failedAt = -Infinity;
+  async get() {
+    const t3 = this.now();
+    if (this.kept) {
+      const age = t3 - this.kept.at;
+      if (age < this.ttlMs || age < STALE_MS && t3 - this.failedAt < RETRY_MS)
+        return this.kept.value;
+    }
+    this.reading ??= this.refresh().finally(() => {
+      this.reading = null;
+    });
+    return this.reading;
+  }
+  /** after a save: this instance uses the new value at once */
+  set(value) {
+    this.kept = { value, at: this.now() };
+  }
+  async refresh() {
+    const before2 = this.kept;
+    try {
+      const value = await this.read();
+      if (this.kept && this.kept !== before2) return this.kept.value;
+      this.set(value);
+      return value;
+    } catch (e) {
+      const kept = this.kept;
+      if (!kept || this.now() - kept.at >= STALE_MS) throw e;
+      this.failedAt = this.now();
+      console.error(
+        JSON.stringify({ event: "sheet_stale", message: e instanceof Error ? e.message : "" })
+      );
+      return kept.value;
+    }
+  }
+};
+
 // src/manager/model.ts
 var EDGE_BAND_KEY = "edge_band";
 
@@ -86861,6 +86888,7 @@ var GoogleSheetsStore = class {
 // server/priceSheet.ts
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API2 = "https://sheets.googleapis.com/v4/spreadsheets";
+var RETRY_AFTER_MS = 300;
 var SheetTab = class {
   constructor(config, title, look) {
     this.config = config;
@@ -86895,7 +86923,7 @@ var SheetTab = class {
     return data.access_token;
   }
   async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API2}/${this.config.sheetId}${path}`, {
+    const ask = async () => this.fetchImpl(`${API2}/${this.config.sheetId}${path}`, {
       method: init.method ?? "GET",
       headers: {
         authorization: `Bearer ${await this.accessToken()}`,
@@ -86904,6 +86932,11 @@ var SheetTab = class {
       body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
       signal: AbortSignal.timeout(8e3)
     });
+    let res = await ask();
+    if (res.status >= 500 && !init.method) {
+      await new Promise((r) => setTimeout(r, RETRY_AFTER_MS));
+      res = await ask();
+    }
     if (!res.ok)
       throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
     return await res.json();
@@ -87009,25 +87042,17 @@ var SheetTab = class {
 
 // server/catalog.ts
 var CachedCatalog = class {
+  cache;
   constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
+    this.cache = new LastGood(() => store.load(), ttlMs, now);
   }
-  store;
-  ttlMs;
-  now;
-  cached = null;
   async get() {
-    const t3 = this.now();
-    if (!this.cached || t3 - this.cached.at >= this.ttlMs) {
-      this.cached = { ext: await this.store.load(), at: t3 };
-    }
-    applyCatalogExtension(this.cached.ext);
-    return this.cached.ext;
+    const ext = await this.cache.get();
+    applyCatalogExtension(ext);
+    return ext;
   }
   set(ext) {
-    this.cached = { ext, at: this.now() };
+    this.cache.set(ext);
     applyCatalogExtension(ext);
   }
 };

@@ -41,11 +41,8 @@ export const uz = {
   'present.door': 'Eshik',
   'present.edit': "O'zgartirish",
   'present.confirm': 'Buyurtma berish',
-  'summary.title': 'Sizning shkafingiz',
   'summary.size': "O'lcham",
   'summary.sectionsRow': "Bo'limlar",
-  'summary.sectionsValue': '{count} ta: {list}',
-  'summary.change': "o'zgartirish",
 
   'contact.title': "Aloqa ma'lumotlari",
   'contact.subtitle': "Menejerimiz siz bilan bog'lanib, buyurtmani tasdiqlaydi.",
@@ -134,7 +131,6 @@ export const uz = {
     "Yaqin atrofdagi Dafna xodimiga murojaat qiling yoki qo'ng'iroq qiling: {phone}",
   'consultant.close': 'Yopish',
   'nav.next': 'Keyingi',
-  'nav.nextSoon': 'Keyingi bosqichlar tez orada',
 
   'param.width': 'Kenglik',
   'param.height': 'Balandlik',
@@ -189,10 +185,6 @@ export const uz = {
   'creason.DRAWER_TOO_HIGH': "Tortma juda baland bo'lib qoladi",
   'c.depthHang': 'kiyim ilish uchun',
   'c.depthShallow': 'tor joy: javon va tortmalar',
-  'interior.sections': "Bo'lim",
-  'interior.section': "{n}-bo'lim",
-  'interior.applyAll': "Barcha bo'limlarga qo'llash",
-  'interior.skipped': "{sections}-bo'limga qo'llanmadi: {reason}",
   'interior.details': "{n}-bo'lim tafsilotlari",
   'interior.details.shelves': 'Javonlar ({count}), pastki yuzi: {positions} mm',
   'interior.details.rail': "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
@@ -236,7 +228,6 @@ export const uz = {
   'color.none': "Bunday nomli rang yo'q. Boshqa so'z yozing",
   'color.group.plain': 'Bir xil ranglar',
   'color.group.wood': "Yog'och",
-  'color.doorOnly': 'faqat eshik',
   'color.sameAsCorpus': 'Korpus bilan bir xil',
 
   'reason.DOOR_TOO_WIDE': 'Eshik tabaqasi juda keng',
@@ -256,7 +247,6 @@ export const uz = {
   'unit.mm': 'mm',
   'unit.cm': 'sm',
 
-  'summary.overall': "Umumiy o'lcham",
   'summary.sections': "{count} ta bo'lim",
 
   'viewer.hint':
@@ -633,7 +623,6 @@ export const uz = {
   'param.topMaterial': 'Stoleshnitsa',
   'param.legMaterial': 'Oyoq rangi',
   'param.frameColor': 'Karkas rangi',
-  'c.castors': "G'ildirakli (joyidan suriladi)",
   'c.baseLabel': 'Asos',
   'c.baseCastors': "G'ildirakli",
   'c.basePlinth': 'Plintusda',

@@ -42,11 +42,8 @@ export const ru: Messages = {
   'present.door': 'Дверь',
   'present.edit': 'Изменить',
   'present.confirm': 'Оформить заказ',
-  'summary.title': 'Ваш шкаф',
   'summary.size': 'Размер',
   'summary.sectionsRow': 'Секции',
-  'summary.sectionsValue': '{count}: {list}',
-  'summary.change': 'изменить',
 
   'nav.readyReview': 'Готово — просмотр',
   'consultant.call': 'Позвать консультанта',
@@ -132,7 +129,6 @@ export const ru: Messages = {
   'submitted.newProject': 'Начать новый проект',
   'nav.back': 'Назад',
   'nav.next': 'Далее',
-  'nav.nextSoon': 'Следующие шаги скоро',
 
   'param.width': 'Ширина',
   'param.height': 'Высота',
@@ -187,10 +183,6 @@ export const ru: Messages = {
   'creason.DRAWER_TOO_HIGH': 'Ящик окажется слишком высоко',
   'c.depthHang': 'для одежды на вешалках',
   'c.depthShallow': 'узкое место: полки и ящики',
-  'interior.sections': 'Секция',
-  'interior.section': 'Секция {n}',
-  'interior.applyAll': 'Применить ко всем секциям',
-  'interior.skipped': 'Не применено к секциям {sections}: {reason}',
   'interior.details': 'Секция {n}: детали',
   'interior.details.shelves': 'Полки ({count}), нижняя грань: {positions} мм',
   'interior.details.rail': 'Ось штанги: {y} мм, высота для одежды: {h} мм',
@@ -232,7 +224,6 @@ export const ru: Messages = {
   'color.none': 'Цвета с таким названием нет. Введите другое слово',
   'color.group.plain': 'Однотонные',
   'color.group.wood': 'Дерево',
-  'color.doorOnly': 'только фасад',
   'color.sameAsCorpus': 'Как корпус',
 
   'reason.DOOR_TOO_WIDE': 'Слишком широкая створка',
@@ -252,7 +243,6 @@ export const ru: Messages = {
   'unit.mm': 'мм',
   'unit.cm': 'см',
 
-  'summary.overall': 'Габариты',
   'summary.sections': 'Секций: {count}',
 
   'viewer.hint': 'Один палец — вращение · Два пальца — масштаб · Двойное касание — центрировать',
@@ -618,7 +608,6 @@ export const ru: Messages = {
   'param.topMaterial': 'Столешница',
   'param.legMaterial': 'Цвет опор',
   'param.frameColor': 'Цвет каркаса',
-  'c.castors': 'На колёсах (передвигается)',
   'c.baseLabel': 'Основание',
   'c.baseCastors': 'На колёсах',
   'c.basePlinth': 'На цоколе',
