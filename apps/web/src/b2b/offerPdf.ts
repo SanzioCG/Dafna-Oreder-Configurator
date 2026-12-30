@@ -2,7 +2,7 @@ import { PDFDocument, type PDFImage } from 'pdf-lib';
 import { INK, LINE, MUTED, Writer, drawLogo, loadFonts, logoHeight } from '../../server/pdfKit';
 import { money } from '../manager/model';
 import { day } from './day';
-import type { Offer, OfferRow } from './offer';
+import { infoLines, type Offer, type OfferRow } from './offer';
 
 /**
  * ADR-048, update 2026-12-29: the offer as a PDF file, made in the browser: who the customer is
@@ -17,10 +17,12 @@ const PRICE = RIGHT - 85;
 const LOWEST = Writer.M + 24;
 /** every picture stands in the same square, furniture and goods alike (founder 2026-12-30) */
 const PICTURE = 88;
+/** where the text of a line under the total starts */
+const INFO = 84;
 
 export async function offerPdf(
   to: { name: string; who: string },
-  offer: Pick<Offer, 'no' | 'at' | 'rows' | 'total'>,
+  offer: Pick<Offer, 'no' | 'at' | 'rows' | 'total' | 'info'>,
   /** a JPEG as a data URL; null = none */
   pictureOf: (r: OfferRow) => string | null,
   /** said on every page */
@@ -104,6 +106,25 @@ export async function offerPdf(
   w.y -= 28;
   w.text('Jami', Writer.M, w.y, { size: 14 });
   w.text(`${money(offer.total)} so'm`, RIGHT, w.y, { size: 16, bold: true, align: 'right' });
+
+  // ADR-060: the phone, the terms: as the office typed them on /manager
+  const info = infoLines(offer.info).map(({ label, text }) => ({
+    label,
+    lines: split(w, text, 10, false, RIGHT - Writer.M - INFO),
+  }));
+  // read as one piece: they go to the next page together
+  const tall = info.reduce((s, i) => s + i.lines.length * 14 + 4, 0);
+  if (w.y - 28 - tall < LOWEST - 14) w.newPage();
+  else w.y -= 28 - 10;
+  w.y -= 10;
+  for (const { label, lines } of info) {
+    w.text(label, Writer.M, w.y, { size: 10, color: MUTED });
+    for (const l of lines) {
+      w.text(l, Writer.M + INFO, w.y, { size: 10 });
+      w.y -= 14;
+    }
+    w.y -= 4;
+  }
 
   if (mark)
     for (const page of w.pages) {

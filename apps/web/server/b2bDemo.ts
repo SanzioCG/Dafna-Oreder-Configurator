@@ -14,6 +14,7 @@ const WORK: Record<PriceService['basis'], number> = {
 const PART = { m: 30_000, pcs: 20_000 };
 const GOODS = 500_000;
 const MARKUP_PCT = 25;
+const USD_RATE = 12_900;
 
 /** The office's list with its gaps filled. All of it is a trial (`demo`), the real prices too. */
 export function demoPrices(list: PriceList): PriceList {
@@ -26,6 +27,7 @@ export function demoPrices(list: PriceList): PriceList {
     ...list,
     demo: true,
     b2bMarkupPct: list.b2bMarkupPct ?? MARKUP_PCT,
+    usdRate: list.usdRate ?? USD_RATE,
     hardware,
     services: list.services?.map((s) => (s.price > 0 ? s : { ...s, price: WORK[s.basis] })),
   };

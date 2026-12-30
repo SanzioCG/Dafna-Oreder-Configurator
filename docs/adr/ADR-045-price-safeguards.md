@@ -146,3 +146,8 @@ a jump, no sheet size): nothing crashes and a doubtful 1C price does not reach t
 
 Known, unchanged: a 1C price in USD is turned into so'm at the assumed 12 900 (`usdRate`, no field on `/manager`). Every price
 linked so far is in so'm.
+
+## Update 2026-12-30 (5): demo totals end by themselves
+
+`DEMO_BOARD_TOTALS` is gone, see ADR-060: a board is counted at the demo price only while nobody has ever
+priced it.

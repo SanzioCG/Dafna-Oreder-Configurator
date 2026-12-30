@@ -64264,6 +64264,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
 }
 
 // ../../packages/engine/src/bom.ts
+var OFFER_INFO_KEYS = ["phone", "address", "payment", "delivery", "note"];
 var hardwareV1 = hardware_v1_default;
 var priceListDemo = pricelist_demo_default;
 var r32 = (v) => Math.round(v * 1e3) / 1e3;
@@ -80792,7 +80793,7 @@ function contourPoints(panel, insetMm = 0, steps = 12) {
 }
 
 // ../../packages/engine/src/orderPrice.ts
-var DEMO_BOARD_TOTALS = true;
+var countedAtDemo = (id, list) => !id.startsWith("x_") && list.boardSheets?.[id] === void 0;
 function priceOrder(items, list = priceListDemo) {
   const made = items.map((it) => {
     const catalog = catalogForTemplate(it.template);
@@ -80806,7 +80807,9 @@ function priceOrder(items, list = priceListDemo) {
   const priced = made.map((m, i) => {
     const price = (counts) => computePrice(m.bom, m.catalog, list, m.template.productType, counts);
     const breakdown = price(sheets.shares[i]);
-    const demoBoards = DEMO_BOARD_TOTALS ? breakdown.unpriced.filter((id) => !breakdown.missing.includes(id)) : [];
+    const demoBoards = breakdown.unpriced.filter(
+      (id) => !breakdown.missing.includes(id) && countedAtDemo(id, list)
+    );
     const problems = [
       ...m.result.dimensions ? [] : ["configuration"],
       ...breakdown.unpriced.filter((id) => !demoBoards.includes(id)),
@@ -87742,6 +87745,13 @@ var PRICE_HEADER = [
   // ADR-045: the exact 1C item (articles repeat in 1C)
   "1C kaliti"
 ];
+var OFFER_INFO_LABEL = {
+  phone: "B2B taklifida: telefon",
+  address: "B2B taklifida: manzil",
+  payment: "B2B taklifida: to'lov sharti",
+  delivery: "B2B taklifida: yetkazish",
+  note: "B2B taklifida: qo'shimcha"
+};
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
   if (!m) return id;
@@ -87756,6 +87766,17 @@ function priceListToRows(list, updatedAt) {
     rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
   for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
     rows.push(["tovar_foiz", id, "Tashqi tovarning o'z foizi, %", pct, "", "", ""]);
+  if (list.usdRate !== void 0)
+    rows.push([
+      "usd_kurs",
+      "",
+      "1 AQSH dollari, so'm (1C dagi dollar narxlari uchun)",
+      list.usdRate
+    ]);
+  for (const k of OFFER_INFO_KEYS)
+    if (list.offerInfo?.[k]) rows.push(["taklif", k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
+  for (const [id, v] of Object.entries(list.confirmed ?? {}))
+    rows.push(["tasdiqlangan", id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -87833,6 +87854,8 @@ function rowsToPriceList(rows) {
     assembly: {},
     hardware: { ...priceListDemo.hardware },
     services: [],
+    // the demo list's rate is a guess: a dollar price waits for the office's own (ADR-060)
+    usdRate: void 0,
     erpCodes: {},
     erpKeys: {},
     erpKindGroups: {}
@@ -87856,6 +87879,18 @@ function rowsToPriceList(rows) {
         break;
       case "tovar_foiz":
         if (id && String(value ?? "").trim() !== "" && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
+        break;
+      case "usd_kurs":
+        if (v > 0) list.usdRate = v;
+        break;
+      case "taklif": {
+        const key = OFFER_INFO_KEYS.find((k) => k === id);
+        const text = String(value ?? "").trim();
+        if (key && text) (list.offerInfo ??= {})[key] = text;
+        break;
+      }
+      case "tasdiqlangan":
+        if (id && v > 0) (list.confirmed ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;

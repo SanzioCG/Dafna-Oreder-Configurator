@@ -64261,6 +64261,7 @@ function nestOrder(pieces, sheetOf = () => DEFAULT_SHEET) {
 }
 
 // ../../packages/engine/src/bom.ts
+var OFFER_INFO_KEYS = ["phone", "address", "payment", "delivery", "note"];
 var hardwareV1 = hardware_v1_default;
 var priceListDemo = pricelist_demo_default;
 var r32 = (v) => Math.round(v * 1e3) / 1e3;
@@ -128378,6 +128379,7 @@ function priceSourceOf(line, price, list) {
   if (line.ref.startsWith("x1c_")) return "erp";
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? "erp" : "entered";
   if (list.demo) return "demo";
+  if (list.confirmed?.[line.kind === "edge" ? EDGE_BAND : line.ref] === price) return "entered";
   if (line.kind === "board") {
     if (fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list)) return "erp";
     const typed = (list.boardSheets?.[line.ref]?.price ?? 0) > 0;
@@ -128388,6 +128390,7 @@ function priceSourceOf(line, price, list) {
   const demo = line.kind === "edge" ? priceListDemo.edgePerM : priceListDemo.hardware[id];
   return price === demo ? "demo" : "entered";
 }
+var isTrialWork = (s, list) => s.basis === "m2" && s.price === priceListDemo.laborPerM2 && !fromErp(s.id, list) && list.confirmed?.[s.id] !== s.price;
 function workItems(list, productType) {
   const every = [
     // a list saved since D-20 has these two as services; an older one has the plain numbers
@@ -128452,7 +128455,7 @@ function costOf(price, list, productType, settings = NO_COST_SETTINGS, hw = hard
     unit,
     unitPrice: s.price,
     cost: Math.round(cost),
-    source: s.price <= 0 ? "none" : !own2.has(s.id) && (list.demo || s.basis === "m2" && s.price === priceListDemo.laborPerM2) ? "demo" : "entered",
+    source: s.price <= 0 ? "none" : !own2.has(s.id) && (list.demo || isTrialWork(s, list)) ? "demo" : "entered",
     on: !off.has(s.id)
   });
   for (const s of work) {
@@ -129308,6 +129311,7 @@ var WORK = {
 var PART = { m: 3e4, pcs: 2e4 };
 var GOODS = 5e5;
 var MARKUP_PCT = 25;
+var USD_RATE = 12900;
 function demoPrices(list) {
   const hardware = { ...list.hardware };
   for (const h of b2bHardware.items)
@@ -129318,6 +129322,7 @@ function demoPrices(list) {
     ...list,
     demo: true,
     b2bMarkupPct: list.b2bMarkupPct ?? MARKUP_PCT,
+    usdRate: list.usdRate ?? USD_RATE,
     hardware,
     services: list.services?.map((s) => s.price > 0 ? s : { ...s, price: WORK[s.basis] })
   };
@@ -130694,6 +130699,13 @@ var PRICE_HEADER = [
   // ADR-045: the exact 1C item (articles repeat in 1C)
   "1C kaliti"
 ];
+var OFFER_INFO_LABEL = {
+  phone: "B2B taklifida: telefon",
+  address: "B2B taklifida: manzil",
+  payment: "B2B taklifida: to'lov sharti",
+  delivery: "B2B taklifida: yetkazish",
+  note: "B2B taklifida: qo'shimcha"
+};
 var boardName = (id) => {
   const m = getMaterial(allMaterials, id);
   if (!m) return id;
@@ -130708,6 +130720,17 @@ function priceListToRows(list, updatedAt) {
     rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
   for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
     rows.push(["tovar_foiz", id, "Tashqi tovarning o'z foizi, %", pct, "", "", ""]);
+  if (list.usdRate !== void 0)
+    rows.push([
+      "usd_kurs",
+      "",
+      "1 AQSH dollari, so'm (1C dagi dollar narxlari uchun)",
+      list.usdRate
+    ]);
+  for (const k of OFFER_INFO_KEYS)
+    if (list.offerInfo?.[k]) rows.push(["taklif", k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
+  for (const [id, v] of Object.entries(list.confirmed ?? {}))
+    rows.push(["tasdiqlangan", id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -130785,6 +130808,8 @@ function rowsToPriceList(rows) {
     assembly: {},
     hardware: { ...priceListDemo.hardware },
     services: [],
+    // the demo list's rate is a guess: a dollar price waits for the office's own (ADR-060)
+    usdRate: void 0,
     erpCodes: {},
     erpKeys: {},
     erpKindGroups: {}
@@ -130808,6 +130833,18 @@ function rowsToPriceList(rows) {
         break;
       case "tovar_foiz":
         if (id && String(value ?? "").trim() !== "" && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
+        break;
+      case "usd_kurs":
+        if (v > 0) list.usdRate = v;
+        break;
+      case "taklif": {
+        const key = OFFER_INFO_KEYS.find((k) => k === id);
+        const text2 = String(value ?? "").trim();
+        if (key && text2) (list.offerInfo ??= {})[key] = text2;
+        break;
+      }
+      case "tasdiqlangan":
+        if (id && v > 0) (list.confirmed ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
@@ -131877,7 +131914,11 @@ async function report(body, deps2) {
   const { list, updatedAt } = await deps2.prices.get();
   const office = list.b2bMarkupPct ?? null;
   const cost = await costRequest(lines, settings, office, list, updatedAt, deps2);
-  return json(200, { ...cost, officeMarkup: office });
+  return json(200, {
+    ...cost,
+    officeMarkup: office,
+    offerInfo: list.offerInfo ?? {}
+  });
 }
 var SELL_STEP = 1e3;
 async function costRequest(lines, settings, markup, list, pricesAt, deps2) {

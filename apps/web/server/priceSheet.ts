@@ -1,4 +1,11 @@
-import { allMaterials, getMaterial, priceListDemo, type PriceList } from '@dafna/engine';
+import {
+  OFFER_INFO_KEYS,
+  allMaterials,
+  getMaterial,
+  priceListDemo,
+  type OfferInfo,
+  type PriceList,
+} from '@dafna/engine';
 import { uz } from '../src/i18n/uz';
 import { checkVersion, versionOf, type Versioned } from './conflict';
 import { parseHeld, type PriceStore } from './prices';
@@ -32,6 +39,14 @@ export const PRICE_HEADER = [
 
 type Row = (string | number)[];
 
+const OFFER_INFO_LABEL: Record<keyof OfferInfo, string> = {
+  phone: 'B2B taklifida: telefon',
+  address: 'B2B taklifida: manzil',
+  payment: "B2B taklifida: to'lov sharti",
+  delivery: 'B2B taklifida: yetkazish',
+  note: "B2B taklifida: qo'shimcha",
+};
+
 const boardName = (id: string) => {
   const m = getMaterial(allMaterials, id);
   if (!m) return id;
@@ -48,6 +63,17 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
     rows.push(['b2b_foiz', '', 'B2B: tannarxga ustama, %', list.b2bMarkupPct, '', '', '']);
   for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
     rows.push(['tovar_foiz', id, "Tashqi tovarning o'z foizi, %", pct, '', '', '']);
+  if (list.usdRate !== undefined)
+    rows.push([
+      'usd_kurs',
+      '',
+      "1 AQSH dollari, so'm (1C dagi dollar narxlari uchun)",
+      list.usdRate,
+    ]);
+  for (const k of OFFER_INFO_KEYS)
+    if (list.offerInfo?.[k]) rows.push(['taklif', k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
+  for (const [id, v] of Object.entries(list.confirmed ?? {}))
+    rows.push(['tasdiqlangan', id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
   rows.push(['ish_haqi_m2', '', 'Ish haqi, 1 m² plita uchun', list.laborPerM2, '', '', '']);
   rows.push(['kromka_m', '', 'Kromka, 1 metr', list.edgePerM, '', '', '']);
   // D-48: boards by area (x the waste) or by the whole sheets of the raskroy
@@ -134,6 +160,8 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
     assembly: {},
     hardware: { ...priceListDemo.hardware },
     services: [],
+    // the demo list's rate is a guess: a dollar price waits for the office's own (ADR-060)
+    usdRate: undefined,
     erpCodes: {},
     erpKeys: {},
     erpKindGroups: {},
@@ -158,6 +186,18 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
         break;
       case 'tovar_foiz':
         if (id && String(value ?? '').trim() !== '' && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
+        break;
+      case 'usd_kurs':
+        if (v > 0) list.usdRate = v;
+        break;
+      case 'taklif': {
+        const key = OFFER_INFO_KEYS.find((k) => k === id);
+        const text = String(value ?? '').trim();
+        if (key && text) (list.offerInfo ??= {})[key] = text;
+        break;
+      }
+      case 'tasdiqlangan':
+        if (id && v > 0) (list.confirmed ??= {})[id] = v;
         break;
       case 'ish_haqi_m2':
         if (v >= 0) list.laborPerM2 = v;

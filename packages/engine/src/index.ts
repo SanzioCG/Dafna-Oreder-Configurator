@@ -124,7 +124,9 @@ export {
   sheetSizeOf,
   type BomLine,
   type ErpSync,
+  OFFER_INFO_KEYS,
   type HeldPrice,
+  type OfferInfo,
   type HardwareCatalog,
   type HardwareItem,
   type PriceList,
@@ -136,6 +138,7 @@ export {
 export {
   NO_COST_SETTINGS,
   costOf,
+  isTrialWork,
   priceSourceOf,
   workItems,
   type CostGroup,
@@ -193,7 +196,7 @@ export {
   type SheetSize,
 } from './nesting.js';
 export {
-  DEMO_BOARD_TOTALS,
+  countedAtDemo,
   priceOrder,
   type OrderItemInput,
   type OrderItemPrice,

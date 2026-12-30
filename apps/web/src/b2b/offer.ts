@@ -1,3 +1,4 @@
+import { OFFER_INFO_KEYS, type OfferInfo } from '@dafna/engine';
 import type { Translate } from '../i18n/I18n';
 import { money } from '../manager/model';
 import { coloursOf } from './colours';
@@ -30,6 +31,8 @@ export interface Offer {
   state: OfferState;
   rows: OfferRow[];
   total: number;
+  /** the lines under the prices as they were then; none on the papers of before 2026-12-31 */
+  info?: OfferInfo;
   /** what the customer wants changed, in their words */
   feedback?: string;
 }
@@ -75,6 +78,21 @@ export function offersOf(raw: unknown): Offer[] {
       o.rows.every((r) => typeof r?.title === 'string' && Array.isArray(r.about)),
   );
 }
+
+const INFO_LABEL: Record<keyof OfferInfo, string> = {
+  phone: 'Telefon',
+  address: 'Manzil',
+  payment: "To'lov",
+  delivery: 'Yetkazish',
+  note: "Qo'shimcha",
+};
+/** the lines under the prices, in their order */
+export const infoLines = (info: OfferInfo | undefined): { label: string; text: string }[] =>
+  OFFER_INFO_KEYS.flatMap((k) =>
+    typeof info?.[k] === 'string' && info[k] ? [{ label: INFO_LABEL[k], text: info[k] }] : [],
+  );
+export const sameInfo = (a: OfferInfo | undefined, b: OfferInfo | undefined) =>
+  JSON.stringify(infoLines(a)) === JSON.stringify(infoLines(b));
 
 /** the same things at the same prices; the pictures are compared apart (`photoOf`) */
 export const sameRows = (a: OfferRow[], b: OfferRow[]) => {

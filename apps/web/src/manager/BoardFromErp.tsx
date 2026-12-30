@@ -1,4 +1,4 @@
-import { DEMO_BOARD_TOTALS, type PriceList } from '@dafna/engine';
+import { type PriceList } from '@dafna/engine';
 import { useContext, useState } from 'react';
 import { Button } from '../ui/Button';
 import { boardType } from './boardType';
@@ -93,9 +93,7 @@ export function BoardFromErp({
       }
     }
     if (row.price === null)
-      warning = DEMO_BOARD_TOTALS
-        ? "1C da narxi yo'q: mijoz sinov narxidagi summani ko'radi"
-        : "1C da narxi yo'q: mijoz «Narxni menejer aytadi» yozuvini ko'radi";
+      warning = "1C da narxi yo'q: mijoz «Narxni menejer aytadi» yozuvini ko'radi";
     onAdd(
       {
         ...board,

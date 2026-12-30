@@ -49,6 +49,8 @@ import { OutsideSection } from './OutsideSection';
 import { ProjectsSection } from './ProjectsSection';
 import { projectsToFill } from './projects';
 import { ProfitSection } from './ProfitSection';
+import { Readiness } from './Readiness';
+import { needsBySection, readiness } from './needs';
 import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
 import { StatsSection } from './StatsSection';
@@ -173,6 +175,9 @@ function clashText(paths: string[]): string {
     services: 'xizmatlar',
     markupPct: 'foyda foizi',
     b2bMarkupPct: 'B2B ustamasi',
+    usdRate: 'dollar kursi',
+    offerInfo: 'B2B taklifidagi matn',
+    confirmed: 'tasdiqlangan narx',
     goodsMarkupPct: 'tashqi tovar foizi',
     edgePerM: 'kromka narxi',
     collections: 'kolleksiya',
@@ -551,6 +556,13 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
       ? "Narxlar hali saqlanmagan: saytda sinov narxlari ko'rinmoqda"
       : `Oxirgi saqlash: ${updatedAt}`;
   const toFill = list ? projectsToFill(list, draft) : [];
+  // ADR-060: what is left to enter; an operator sees no catalogue, an assistant no work and no %
+  const needs =
+    list && OFFICE.includes(user.role) ? readiness(list, draft, seesMoney(user.role)) : [];
+  const waiting: Partial<Record<Section, number>> = {
+    ...needsBySection(needs),
+    collections: toFill.length,
+  };
 
   return (
     <ErpContext.Provider value={erp}>
@@ -595,9 +607,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                       >
                         <Icon className="mgr-icon" aria-hidden />
                         <span>{label}</span>
-                        {id === 'collections' && toFill.length > 0 && (
-                          <b className="mgr-nav-count" data-testid="mgr-nav-count">
-                            {toFill.length}
+                        {!!waiting[id] && (
+                          <b className="mgr-nav-count" data-testid={`mgr-nav-count-${id}`}>
+                            {waiting[id]}
                           </b>
                         )}
                       </button>
@@ -718,7 +730,6 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                     // one taken off the list is asked about no more
                     (h) => !draft.offList?.includes(h.id),
                   )}
-                  heldOnly={section === 'materials' || section === 'hardware'}
                   onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
               )}
@@ -737,6 +748,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                     To&apos;ldirish
                   </Button>
                 </div>
+              )}
+              {section === 'home' && list && OFFICE.includes(user.role) && (
+                <Readiness needs={needs} open={setSection} />
               )}
               {section === 'home' && (
                 <HomeSection
