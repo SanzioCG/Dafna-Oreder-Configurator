@@ -40,6 +40,7 @@ const lead = (templateId: string, over: Record<string, unknown> = {}): LeadRecor
     edited: '',
     original: '',
     request: '',
+    goods: '',
   };
 };
 

@@ -2,6 +2,8 @@ import { hardwareV1 } from './bom.js';
 import { allMaterials, getMaterial, setMaterialFallback } from './catalog.js';
 import { setCollections, type CollectionSettings } from './collections.js';
 import { FAMILY_MODELS } from './families.js';
+import type { CustomGoods } from './goods.js';
+import type { CollectionProject } from './project.js';
 import { PRODUCT_TEMPLATES } from './template.js';
 import type {
   Material,
@@ -51,11 +53,31 @@ export interface CustomMaterial {
   note?: string;
 }
 
+/**
+ * ADR-058: what a fitting is, chosen from this list when it is added: it says where the fitting
+ * belongs in the configurator (which drawn item a collection may use it instead of)
+ */
+export const FITTING_KINDS = [
+  'hinge',
+  'slide',
+  'handle',
+  'foot',
+  'castor',
+  'rail',
+  'hanger',
+  'lock',
+  'lift_frame',
+  'other',
+] as const;
+export type FittingKind = (typeof FITTING_KINDS)[number];
+export const isFittingKind = (x: unknown): x is FittingKind =>
+  (FITTING_KINDS as readonly unknown[]).includes(x);
+
 export interface CustomHardware {
   /** hardware item id, "x_…" */
   id: string;
-  kind: 'hinge' | 'slide';
-  /** brand option value of hingeBrand / slideBrand */
+  kind: FittingKind;
+  /** brand option value of hingeBrand / slideBrand (any other kind: only a unique key) */
   brandKey: string;
   /** brand as written, e.g. "Blum" */
   brand: string;
@@ -92,6 +114,10 @@ export interface CatalogExtension {
   textures?: Record<string, MaterialTexture>;
   /** founder 2026-12-01: collection name ("MODEST") -> its assortment (collections.ts) */
   collections?: Record<string, CollectionSettings>;
+  /** ADR-058: finished things sold next to the furniture */
+  goods?: CustomGoods[];
+  /** ADR-057: collections being prepared (the office only: GET /api/catalog leaves them out) */
+  projects?: CollectionProject[];
 }
 
 export const EMPTY_EXTENSION: CatalogExtension = { materials: [], hardware: [], textures: {} };
@@ -108,7 +134,8 @@ const PARAM_USAGE: Record<string, MaterialUsage> = {
  */
 const fitsUsage = (m: CustomMaterial, usage: MaterialUsage) =>
   m.usage.includes(usage) || (usage === 'top' && m.usage.includes('corpus'));
-const BRAND_PARAM: Record<CustomHardware['kind'], string> = {
+type BrandKind = Extract<FittingKind, 'hinge' | 'slide'>;
+const BRAND_PARAM: Record<BrandKind, string> = {
   hinge: 'hingeBrand',
   slide: 'slideBrand',
 };
@@ -205,7 +232,7 @@ export function applyCatalogExtension(ext: CatalogExtension): void {
     for (const def of template.parameters) {
       if (def.type !== 'enum' || !def.options) continue;
       const usage = PARAM_USAGE[def.key];
-      const kind = (Object.keys(BRAND_PARAM) as CustomHardware['kind'][]).find(
+      const kind = (Object.keys(BRAND_PARAM) as BrandKind[]).find(
         (k) => BRAND_PARAM[k] === def.key,
       );
       if (!usage && !kind) continue;
@@ -261,11 +288,13 @@ export function applyCatalogExtension(ext: CatalogExtension): void {
       kind: h.kind,
       brand: h.brand,
       nameKey: `${h.brand} ${h.model}`,
+      model: h.model,
       softClose: h.softClose,
-      unit: h.kind === 'slide' ? 'pair' : 'pcs',
+      unit: h.kind === 'slide' ? 'pair' : h.kind === 'rail' ? 'm' : 'pcs',
       unconfirmed: false,
     });
-    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+    // a handle or a foot is no brand to choose: the collection says which one it uses
+    if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
 }
 
@@ -284,11 +313,12 @@ export function textureFor(id: string): MaterialTexture | undefined {
   );
 }
 
+/** ADR-058: a fitting added on the manager page, by its item id (its photo and text) */
+export const extensionHardware = (id: string): CustomHardware | undefined =>
+  current.hardware.find((h) => h.id === id);
+
 /** the extension's hardware behind a brand option value (labels in the hardware step) */
-export function extensionBrand(
-  kind: CustomHardware['kind'],
-  brandKey: string,
-): CustomHardware | undefined {
+export function extensionBrand(kind: BrandKind, brandKey: string): CustomHardware | undefined {
   return current.hardware.find((h) => h.kind === kind && h.brandKey === brandKey);
 }
 
@@ -302,9 +332,7 @@ export function extensionBrand(
 export function kioskOptions(def: ParamDef): readonly ParamValue[] {
   const opts = def.options ?? [];
   const usage = PARAM_USAGE[def.key];
-  const kind = (Object.keys(BRAND_PARAM) as CustomHardware['kind'][]).find(
-    (k) => BRAND_PARAM[k] === def.key,
-  );
+  const kind = (Object.keys(BRAND_PARAM) as BrandKind[]).find((k) => BRAND_PARAM[k] === def.key);
   if (!usage && !kind) return opts;
   const added = new Set<ParamValue>(
     usage

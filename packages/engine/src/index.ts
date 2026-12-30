@@ -98,7 +98,11 @@ export { BAZIS_GENERATOR, bazisSize } from './bazisModel.js';
 export { BAZIS_PARAM_GENERATOR, KASHEMIR_BOARD } from './bazisParam.js';
 export {
   MAX_SIZE_VALUES,
+  canReplace,
   collectionHardware,
+  isReplaceable,
+  type ReplaceItem,
+  modelHardwareRefs,
   collectionOf,
   type CollectionSettings,
 } from './collections.js';
@@ -205,6 +209,10 @@ export {
   ownValues,
   sizesWithin,
   extensionBrand,
+  extensionHardware,
+  FITTING_KINDS,
+  isFittingKind,
+  type FittingKind,
   kioskOptions,
   kioskParams,
   textureFor,
@@ -216,6 +224,7 @@ export {
   type MaterialTexture,
   type MaterialUsage,
 } from './extension.js';
+export { goodsPrice, type CustomGoods } from './goods.js';
 export {
   FITTING_SHAPES,
   SLIDE_SECTION,
@@ -228,3 +237,4 @@ export {
   type FittingMesh,
   type SlideSection,
 } from './fittings.js';
+export type { CollectionProject, ProjectFile } from './project.js';

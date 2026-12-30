@@ -402,60 +402,12 @@
   color: var(--adm-danger);
 }
 
-/* ---------- what the cost counts ---------- */
-.b2b-items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.b2b-switch {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-}
-.b2b-switch small {
-  display: block;
-  color: var(--adm-text-2);
-  font-size: 12px;
-  line-height: 16px;
-}
 .b2b input[type='checkbox'] {
   flex: none;
   width: 18px;
   height: 18px;
   margin: 1px 0 0;
   accent-color: var(--adm-accent);
-}
-.b2b-own {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--adm-border);
-  border-radius: var(--adm-radius);
-}
-.b2b-own-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mgr-shell.b2b .b2b-own-row > input[type='text'],
-.mgr-shell.b2b .b2b-own-row > select {
-  flex: 1;
-  min-width: 0 !important;
-  width: 0 !important;
-  max-width: none !important;
-}
-.b2b-actions {
-  position: sticky;
-  bottom: -20px;
-  display: flex;
-  gap: 8px;
-  margin: 0 -20px -20px;
-  padding: 12px 20px;
-  border-top: 1px solid var(--adm-border);
-  background: var(--adm-surface);
 }
 
 /* a tablet or a phone: 3D first, then the furniture, then the cost, one scroll */
@@ -481,9 +433,6 @@
   }
   .b2b-user {
     display: none;
-  }
-  .b2b-actions {
-    bottom: 0;
   }
 }
 @media (max-width: 600px) {

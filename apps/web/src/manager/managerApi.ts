@@ -94,3 +94,55 @@ export async function managerUploadTexture(
     return { ok: false, code: 'network' };
   }
 }
+
+/**
+ * ADR-057: a collection's file, compressed here (a request holds 4.5 MB) and encrypted on the
+ * server; the returned URL is saved with the project afterwards
+ */
+export async function managerUploadFile(
+  file: File,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; url: string } | { ok: false; code: string }> {
+  try {
+    const packed = await new Response(
+      file.stream().pipeThrough(new CompressionStream('gzip')),
+    ).arrayBuffer();
+    if (packed.byteLength > 4 * 1024 * 1024) return { ok: false, code: 'file_too_large' };
+    const res = await fetchImpl(MANAGER_URL, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/octet-stream',
+        'x-file-name': encodeURIComponent(file.name),
+      },
+      credentials: 'same-origin',
+      body: packed,
+      signal: AbortSignal.timeout(60_000),
+    });
+    const data = (await res.json().catch(() => null)) as {
+      url?: string;
+      error?: { code?: string };
+    } | null;
+    if (res.ok && data?.url) return { ok: true, url: data.url };
+    return { ok: false, code: data?.error?.code ?? 'network' };
+  } catch {
+    return { ok: false, code: 'network' };
+  }
+}
+
+/** ADR-057: a saved project's file as it was sent; null = it could not be read */
+export async function managerDownloadFile(
+  projectId: string,
+  place: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<Blob | null> {
+  try {
+    const res = await fetchImpl(`${MANAGER_URL}?file=${projectId}.${place}`, {
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!res.ok || !res.body) return null;
+    return await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).blob();
+  } catch {
+    return null;
+  }
+}

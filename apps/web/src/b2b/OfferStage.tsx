@@ -10,7 +10,6 @@ import { day } from './day';
 import { DEMO_MARK, isDemo } from './demo';
 import { Foot } from './Foot';
 import { amount } from './labels';
-import { MAX_B2B_MARKUP } from './limits';
 import { offerFile } from './offerFile';
 import {
   STATES,
@@ -25,7 +24,7 @@ import {
 import type { Pictures } from './pictures';
 import type { CustomerRequest, RequestsState } from './requests';
 import { saveFile } from './saveFile';
-import { sitePicture } from './siteGoods';
+import { pictureUrl } from './outsideGoods';
 
 /**
  * The customer's price and the paper they get. Every paper given out is kept as it was; the
@@ -134,7 +133,7 @@ export function OfferStage({
         ? "Yetishmayapti: mebel qo'shilmagan"
         : cost.error
           ? 'Narx hisoblanmadi. Internetni tekshiring'
-          : report && !cost.stale && request.markup === null && office === null
+          : report && !cost.stale && office === null
             ? "Yetishmayapti: ustama foizi. Bosh menejer uni «Foyda va narx» bo'limida kiritadi"
             : !cost.stale && total === null
               ? `Narxi to'liq emas: ${priceless}. «Mebel» qadamida ochib ko'ring`
@@ -145,31 +144,24 @@ export function OfferStage({
       <Asked request={request} answered={shown === last} />
       <div className="b2b-offer">
         <aside className="b2b-offer-side" aria-label="Taklif sozlamalari">
-          <label className="mgr-field">
-            <span>Tannarxga ustama, %</span>
-            {/* the office's own ("Foyda va narx") until the staff write another for this customer */}
-            <Markup
-              key={request.id}
-              value={request.markup}
-              office={office}
-              onChange={(markup) => state.note({ markup })}
-            />
-            {office !== null && (
-              <small className="mgr-sub" data-testid="b2b-office-markup">
-                {request.markup === null
-                  ? "Boshqaruv sahifasidan olindi. Shu mijozga boshqacha bo'lsa, yozing."
-                  : `Boshqaruv sahifasida ${amount(office)}%. Unga qaytish uchun katakni bo'shating.`}
-              </small>
-            )}
-          </label>
           <p className="mgr-sub">
-            Mebel narxi 1 000 so&apos;mgacha yaxlitlanadi. dafna.uz mahsulotlari saytdagi narxida
-            qoladi.
+            Narx va ustama foizi{' '}
+            <a className="mgr-link" href="/manager#foyda" target="_blank" rel="noreferrer">
+              boshqaruv sahifasida
+            </a>{' '}
+            kiritiladi. Mebel narxi 1 000 so&apos;mgacha yaxlitlanadi. dafna.uz mahsulotlari
+            saytdagi narxida qoladi.
           </p>
           <dl>
             <div>
               <dt>Tannarx, faqat sizga ko&apos;rinadi</dt>
               <dd>{report ? `${money(report.total)} so'm` : '—'}</dd>
+            </div>
+            <div>
+              <dt>Ustama</dt>
+              <dd data-testid="b2b-office-markup">
+                {!report ? '—' : office === null ? 'kiritilmagan' : `${amount(office)}%`}
+              </dd>
             </div>
             <div>
               <dt>Mijozga</dt>
@@ -319,35 +311,6 @@ export function OfferStage({
   );
 }
 
-/** this customer's own percent; empty = the office's, which stands in the field in grey */
-function Markup({
-  value,
-  office,
-  onChange,
-}: {
-  value: number | null;
-  office: number | null;
-  onChange: (n: number | null) => void;
-}) {
-  const [text, setText] = useState(value === null ? '' : amount(value));
-  return (
-    <input
-      type="text"
-      inputMode="decimal"
-      value={text}
-      placeholder={office === null ? 'Foizni yozing' : amount(office)}
-      onChange={(e) => {
-        const typed = e.target.value.replace(/[^\d.,]/g, '');
-        const n = Number(typed.replace(',', '.'));
-        if (typed !== '' && !Number.isFinite(n)) return;
-        setText(n > MAX_B2B_MARKUP ? amount(MAX_B2B_MARKUP) : typed);
-        onChange(typed === '' ? null : Math.min(MAX_B2B_MARKUP, n));
-      }}
-      data-testid="b2b-markup"
-    />
-  );
-}
-
 /** What the customer gets, as the PDF will say it (offerPdf.ts). */
 function Sheet({
   request,
@@ -364,7 +327,7 @@ function Sheet({
   onEdit: (id: string) => void;
 }) {
   const so = (n: number | null) => (n === null ? '—' : money(n));
-  const pictureOf = (r: OfferRow) => (r.image ? sitePicture(r.image, 256) : photoOf(r, pictures));
+  const pictureOf = (r: OfferRow) => (r.image ? pictureUrl(r.image, 256) : photoOf(r, pictures));
   // as in the PDF: with no pictures at all there is no column for them
   const pictured = offer.rows.some((r) => pictureOf(r));
   return (

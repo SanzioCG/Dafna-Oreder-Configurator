@@ -408,6 +408,10 @@ export const uz = {
   'summary.lift': 'Balandligi sozlanadi',
   'hw.bazis.hinge': 'Eshik petlyalari',
   'hw.bazis.slide': "Tortma yo'naltiruvchilari",
+  'hw.bazis.handle': 'Tutqichlar',
+  'hw.bazis.foot': 'Oyoqchalar',
+  'hw.bazis.castor': "G'ildiraklar",
+  'hw.hint.added': "Bu mebelga qo'yiladigan furnitura.",
   'hw.bazis.count.hinge': '{count} ta',
   'hw.bazis.count.slide': '{count} juft',
   'hw.bazis.count.slide.one': '{count} juft',
@@ -477,6 +481,10 @@ export const uz = {
   'product.pedestal': 'Ofis tumbasi',
   'product.desk': 'Stol',
   // D-25: cart (several products in one order)
+  // ADR-058: finished goods next to the furniture
+  'goods.title': '{name} kolleksiyasiga mos tovarlar',
+  'goods.chosen': "Qo'shimcha tovarlar",
+  'goods.add': "Qo'shish",
   'cart.button': 'Savat',
   'cart.title': 'Savat',
   'cart.close': 'Yopish',

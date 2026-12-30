@@ -11,12 +11,14 @@ import {
   newB2bPiece,
   type GenerateResult,
 } from '@dafna/engine';
+import type { CustomGoods } from '@dafna/engine';
 import { useMemo } from 'react';
 import { priceName } from '../manager/PriceAlerts';
 import { modelName, startParams } from '../state/models';
 import { toView, type ViewGeometry } from '../state/useConfigurator';
 import { ownName } from './labels';
 import { MAX_B2B_EACH, MAX_B2B_QUANTITY } from './limits';
+import { outsideOf } from './outsideGoods';
 import type { B2bLine, Changes, ErpFound, ErpPickRef, GoodsLine, SiteGoods } from './request';
 
 let last = 0;
@@ -59,6 +61,11 @@ export const newSiteGoods = ({ article, url, image, price, name }: SiteGoods): G
   name,
   price,
   site: { article, url, image, price },
+});
+export const newOutside = ({ id, name }: CustomGoods): GoodsLine => ({
+  ...newGoods(null),
+  name,
+  outside: id,
 });
 /** the goods as they go with one line of furniture */
 export const goingWith = (g: GoodsLine, to: B2bLine | null): GoodsLine =>
@@ -118,6 +125,7 @@ export function sameThing(a: B2bLine, b: B2bLine): boolean {
   if (a.kind === 'goods' || b.kind === 'goods') {
     if (a.kind !== b.kind || a.kind !== 'goods' || b.kind !== 'goods') return false;
     if (a.to?.line !== b.to?.line) return false;
+    if (a.outside || b.outside) return a.outside === b.outside;
     if (a.site || b.site) return a.site?.url === b.site?.url;
     return a.pick !== null && a.pick.key === b.pick?.key;
   }
@@ -151,7 +159,7 @@ export function useLineView(l: B2bLine | null): ViewGeometry | null {
 
 export const lineTitle = (l: B2bLine): string =>
   l.kind === 'goods'
-    ? l.name || 'Nomsiz mahsulot'
+    ? (outsideOf(l)?.name ?? l.name) || 'Nomsiz mahsulot'
     : l.kind === 'own'
       ? ownName(l.piece.model)
       : modelName(currentTemplate(l.templateId)!, 'uz');

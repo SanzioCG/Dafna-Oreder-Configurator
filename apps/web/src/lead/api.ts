@@ -18,6 +18,15 @@ export interface SubmitItem {
 export const MAX_ORDER_ITEMS = 5;
 export const MAX_QUANTITY = 10;
 
+/** ADR-058: a finished good (a chair…) ordered with the furniture, by its catalogue id */
+export interface SubmitGoods {
+  id: string;
+  /** 1..MAX_GOODS_QUANTITY */
+  quantity: number;
+}
+export const MAX_GOODS_LINES = 20;
+export const MAX_GOODS_QUANTITY = 50;
+
 /** ADR-050: what a visitor of the website asks for besides an order: help, or a call back */
 export const REQUEST_LABELS = {
   help: "Yordam so'radi",
@@ -93,6 +102,8 @@ export interface SubmitRequest {
   /** D-8: 'wardrobe' (default, older kiosks send nothing) | 'pedestal' | 'desk' */
   product?: string;
   params?: Params;
+  /** ADR-058: goes with the furniture above, never alone */
+  goods?: SubmitGoods[];
   contact: ContactInput;
   lang: Lang;
   kioskId?: string;

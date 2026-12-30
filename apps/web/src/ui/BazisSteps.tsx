@@ -1,9 +1,14 @@
-import { allMaterials, collectionDecors, KASHEMIR_BOARD } from '@dafna/engine';
+import { allMaterials, collectionDecors, extensionHardware, KASHEMIR_BOARD } from '@dafna/engine';
 import { useI18n } from '../i18n/I18n';
 import { kindOf } from '../state/models';
 import type { Configurator } from '../state/useConfigurator';
 import { liftFrameOf, liftRangeOf } from '../viewer/liftMotion';
-import { modelHangers, modelMechanisms, type MechanismKind } from '../viewer/mechanisms';
+import {
+  addedFittings,
+  modelHangers,
+  modelMechanisms,
+  type MechanismKind,
+} from '../viewer/mechanisms';
 import { HangerPicture } from './HangerPicture';
 import { MaterialSwatch } from './MaterialSwatch';
 import { LiftCard } from './LiftCard';
@@ -28,6 +33,10 @@ export function BazisMechanismStep({
   const hangers = modelHangers(config.view.result, config.template);
   // ADR-042: the electric desk's lifting frame
   const lift = liftFrameOf(config.view.result) && liftRangeOf(config.template);
+  // ADR-058: what the staff added for the collection, with its photo
+  const added = addedFittings(config.view.result, config.template);
+  const others = added.filter((a) => a.kind !== 'lift_frame');
+  const moving = lift || mechs.length > 0;
   const depthCm = Math.round(Number(config.params.depth ?? 400) / 10);
   return (
     <section
@@ -38,9 +47,11 @@ export function BazisMechanismStep({
     >
       <div className="card-head">
         <h2>{t('hw.title')}</h2>
-        <p className="muted">{t(lift ? 'hw.hint.lift' : 'hw.hint.bazis')}</p>
+        <p className="muted">
+          {t(lift ? 'hw.hint.lift' : moving ? 'hw.hint.bazis' : 'hw.hint.added')}
+        </p>
       </div>
-      {lift && <LiftCard range={lift} />}
+      {lift && <LiftCard range={lift} added={added.find((a) => a.kind === 'lift_frame')} />}
       {mechs.map((m) => (
         <div className="param" key={m.ref} data-testid={`mech-${m.kind}`}>
           <div className="hw-head">
@@ -62,7 +73,29 @@ export function BazisMechanismStep({
             <span className="option-text">
               <span className="option-title">{m.name}</span>
               {m.softClose && <span className="option-hint">{t('hw.softClose')}</span>}
+              {extensionHardware(m.ref)?.info && (
+                <span className="option-hint">{extensionHardware(m.ref)!.info}</span>
+              )}
               <span className="mech-pill">{t(`hw.bazis.count.${m.kind}`, { count: m.qty })}</span>
+            </span>
+          </div>
+        </div>
+      ))}
+      {others.map((a) => (
+        <div className="param" key={a.ref} data-testid={`mech-${a.kind}`}>
+          <div className="hw-head">
+            <span className="param-label">{t(`hw.bazis.${a.kind}`)}</span>
+          </div>
+          <div className="mech-card">
+            {a.photoUrl && (
+              <span className="mech-photo">
+                <img src={a.photoUrl} alt={a.name} loading="lazy" />
+              </span>
+            )}
+            <span className="option-text">
+              <span className="option-title">{a.name}</span>
+              {a.info && <span className="option-hint">{a.info}</span>}
+              <span className="mech-pill">{t('hw.bazis.count.hinge', { count: a.qty })}</span>
             </span>
           </div>
         </div>
@@ -73,13 +106,19 @@ export function BazisMechanismStep({
             <span className="param-label">{t('hw.bazis.hanger')}</span>
           </div>
           <div className="mech-card">
-            <HangerPicture kind={h.kind} />
+            {h.added?.photoUrl ? (
+              <span className="mech-photo">
+                <img src={h.added.photoUrl} alt={h.added.name} loading="lazy" />
+              </span>
+            ) : (
+              <HangerPicture kind={h.kind} />
+            )}
             <span className="option-text">
               <span className="option-title">
-                {t(`hw.hanger.${h.kind}`, { length: h.lengthMm })}
+                {h.added?.name ?? t(`hw.hanger.${h.kind}`, { length: h.lengthMm })}
               </span>
               <span className="option-hint">
-                {t(`hw.hanger.${h.kind}.hint`, { depth: depthCm })}
+                {h.added?.info ?? t(`hw.hanger.${h.kind}.hint`, { depth: depthCm })}
               </span>
               {/* a pull-out hanger: how many; a rail: its length (cut to the compartment) */}
               <span className="mech-pill">

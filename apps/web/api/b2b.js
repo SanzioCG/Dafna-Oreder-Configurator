@@ -129169,6 +129169,19 @@ function costGoods(name, price, from) {
 }
 
 // ../../packages/engine/src/extension.ts
+var FITTING_KINDS = [
+  "hinge",
+  "slide",
+  "handle",
+  "foot",
+  "castor",
+  "rail",
+  "hanger",
+  "lock",
+  "lift_frame",
+  "other"
+];
+var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
   corpusMaterial: "corpus",
@@ -129265,12 +129278,16 @@ function applyCatalogExtension(ext) {
       kind: h.kind,
       brand: h.brand,
       nameKey: `${h.brand} ${h.model}`,
+      model: h.model,
       softClose: h.softClose,
-      unit: h.kind === "slide" ? "pair" : "pcs",
+      unit: h.kind === "slide" ? "pair" : h.kind === "rail" ? "m" : "pcs",
       unconfirmed: false
     });
-    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+    if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
+}
+function catalogExtension() {
+  return current2;
 }
 
 // src/b2b/demo.ts
@@ -129286,13 +129303,18 @@ var WORK = {
   manual_m: 0
 };
 var PART = { m: 3e4, pcs: 2e4 };
+var GOODS = 5e5;
+var MARKUP_PCT = 25;
 function demoPrices(list) {
   const hardware = { ...list.hardware };
   for (const h of b2bHardware.items)
     if (!(hardware[h.id] > 0)) hardware[h.id] = h.unit === "m" ? PART.m : PART.pcs;
+  for (const g of catalogExtension().goods ?? [])
+    if (!(hardware[g.id] > 0)) hardware[g.id] = GOODS;
   return {
     ...list,
     demo: true,
+    b2bMarkupPct: list.b2bMarkupPct ?? MARKUP_PCT,
     hardware,
     services: list.services?.map((s) => s.price > 0 ? s : { ...s, price: WORK[s.basis] })
   };
@@ -129302,7 +129324,6 @@ function demoPrices(list) {
 var MAX_B2B_QUANTITY = 200;
 var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
-var MAX_B2B_MARKUP = 500;
 var MAX_B2B_LINES = 40;
 var MAX_B2B_ADDED = 30;
 
@@ -129789,6 +129810,10 @@ var uz = {
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.handle": "Tutqichlar",
+  "hw.bazis.foot": "Oyoqchalar",
+  "hw.bazis.castor": "G'ildiraklar",
+  "hw.hint.added": "Bu mebelga qo'yiladigan furnitura.",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
   "hw.bazis.count.slide.one": "{count} juft",
@@ -129858,6 +129883,10 @@ var uz = {
   "product.pedestal": "Ofis tumbasi",
   "product.desk": "Stol",
   // D-25: cart (several products in one order)
+  // ADR-058: finished goods next to the furniture
+  "goods.title": "{name} kolleksiyasiga mos tovarlar",
+  "goods.chosen": "Qo'shimcha tovarlar",
+  "goods.add": "Qo'shish",
   "cart.button": "Savat",
   "cart.title": "Savat",
   "cart.close": "Yopish",
@@ -130188,14 +130217,62 @@ function catalogToRows(ext) {
         `furnitura:${from}`,
         to
       ])
+    ]),
+    // ADR-058: the finished goods; their collections in the code column
+    ...(ext.goods ?? []).map((g) => [
+      "tovar",
+      g.id,
+      g.name,
+      g.collections.join(","),
+      "",
+      "",
+      "",
+      "",
+      "",
+      g.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      "",
+      g.info ?? "",
+      g.photoUrl ?? ""
+    ]),
+    // ADR-057: collections being prepared: boards, fittings, then files and photos
+    ...(ext.projects ?? []).map((p) => [
+      "loyiha",
+      p.id,
+      p.name,
+      p.decors.join(","),
+      "",
+      "",
+      "",
+      "",
+      p.hardware.join(","),
+      p.closed ? "yo'q" : "ha",
+      "",
+      "",
+      "",
+      p.note ?? "",
+      JSON.stringify(p.files),
+      JSON.stringify(p.photos)
     ])
   ];
+}
+function cellList(cell) {
+  try {
+    const v = JSON.parse(cell || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
 }
 function rowsToCatalog(rows) {
   const materials = [];
   const hardware = [];
   const textures = {};
   const collections = {};
+  const goods = [];
+  const projects = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -130235,13 +130312,36 @@ function rowsToCatalog(rows) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
       } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tovar" && id && name) {
+      goods.push({
+        id,
+        name,
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0,
+        collections: code.split(",").map((x) => x.trim()).filter(Boolean),
+        visible: visible !== "yo'q"
+      });
+    } else if (type === "loyiha" && id && name) {
+      const ids = (cell) => cell.split(",").map((x) => x.trim()).filter(Boolean);
+      projects.push({
+        id,
+        name,
+        note: c(13) || void 0,
+        photos: cellList(c(15)).filter((u) => typeof u === "string"),
+        files: cellList(c(14)).filter(
+          (f) => typeof f?.url === "string"
+        ),
+        decors: ids(code),
+        hardware: ids(usage),
+        closed: visible === "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
         widthMm: Number(thick) || 1e3,
         heightMm: Number(color) || 1e3
       };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+    } else if (type === "furnitura" && id && isFittingKind(kind) && usage) {
       hardware.push({
         id,
         kind,
@@ -130261,7 +130361,9 @@ function rowsToCatalog(rows) {
     materials,
     hardware,
     textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
+    ...Object.keys(collections).length > 0 ? { collections } : {},
+    ...goods.length > 0 ? { goods } : {},
+    ...projects.length > 0 ? { projects } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {
@@ -130282,6 +130384,9 @@ var GoogleSheetsCatalogStore = class {
     await this.tab.write(catalogToRows(ext), expectVersion);
   }
 };
+
+// server/files.ts
+var FILE_MAX_BYTES = 4 * 1024 * 1024;
 
 // server/rateLimit.ts
 function clientIp(req) {
@@ -130419,7 +130524,9 @@ var COLUMNS = [
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
-  { key: "request", header: "So'rov" }
+  { key: "request", header: "So'rov" },
+  // ADR-058: finished goods ordered with the furniture, one per line ('' = none; appended)
+  { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -131648,6 +131755,7 @@ async function search(body, deps2) {
 }
 var GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var REF = /^[a-z][a-z0-9_]{0,79}$/;
+var OUTSIDE_ID = /^x_g\d{1,6}$/;
 var isRecord = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function parsePick(raw) {
   if (!isRecord(raw)) return null;
@@ -131697,6 +131805,9 @@ function parseLine(raw) {
     const site = raw.site == null ? null : parseSite(raw.site);
     if (raw.site != null && !site) return null;
     if (typeof name !== "string" || !isPrice(price)) return null;
+    const { outside } = raw;
+    if (outside !== void 0 && (typeof outside !== "string" || !OUTSIDE_ID.test(outside)))
+      return null;
     return {
       id,
       quantity,
@@ -131704,7 +131815,8 @@ function parseLine(raw) {
       name: name.slice(0, 200),
       price: Math.round(price),
       pick,
-      site
+      site,
+      ...outside !== void 0 && { outside }
     };
   }
   const changes = parseChanges(raw);
@@ -131732,24 +131844,14 @@ async function report(body, deps2) {
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, "invalid_request");
   if (body.lines.length > MAX_B2B_LINES) return fail(400, "too_many_lines");
-  const markup = body.markup ?? null;
-  if (markup !== null && !isMarkup(markup)) return fail(400, "invalid_request");
   await deps2.catalog?.get();
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, "invalid_request");
   const { list, updatedAt } = await deps2.prices.get();
   const office = list.b2bMarkupPct ?? null;
-  const cost = await costRequest(
-    lines,
-    settings,
-    markup ?? office,
-    list,
-    updatedAt,
-    deps2
-  );
+  const cost = await costRequest(lines, settings, office, list, updatedAt, deps2);
   return json(200, { ...cost, officeMarkup: office });
 }
-var isMarkup = (x) => typeof x === "number" && x >= 0 && x <= MAX_B2B_MARKUP;
 var SELL_STEP = 1e3;
 async function costRequest(lines, settings, markup, list, pricesAt, deps2) {
   const picked = lines.flatMap(
@@ -131804,6 +131906,11 @@ async function costRequest(lines, settings, markup, list, pricesAt, deps2) {
     settings
   );
   const out = lines.map((l) => {
+    if (l.kind === "goods" && l.outside) {
+      const name = catalogExtension().goods?.find((g) => g.id === l.outside)?.name ?? l.name;
+      const goods = costGoods(name, list.hardware[l.outside] ?? 0, "entered");
+      return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
+    }
     if (l.kind === "goods") {
       const price = l.pick ? priced(l.pick).price : l.price;
       const goods = costGoods(

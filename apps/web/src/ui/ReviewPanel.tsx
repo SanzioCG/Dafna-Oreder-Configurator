@@ -6,6 +6,7 @@ import { PhoneForm, type Submitted } from '../contact/PhoneForm';
 import type { OrderSource } from '../cart/orderBody';
 import { Button } from './Button';
 import { specRows } from './specRows';
+import { GoodsPicker, type GoodsChoice } from './GoodsPicker';
 import { StepNavigation } from './StepNavigation';
 
 /** the review's line under "Ajoyib tanlov!": the wardrobe's, the pedestal's, the desk's */
@@ -30,6 +31,7 @@ export function ReviewPanel({
   config,
   price,
   cartCount,
+  goods,
   orderTotal,
   canAddMore,
   source,
@@ -45,6 +47,8 @@ export function ReviewPanel({
   price: number | 'ask' | null;
   /** other products already in the cart */
   cartCount: number;
+  /** ADR-058: the finished goods offered with this collection, and what is chosen */
+  goods: GoodsChoice;
   /** D-60: the whole order with this product (its pieces nested together; null: not known) */
   orderTotal: number | 'ask' | null;
   canAddMore: boolean;
@@ -115,10 +119,11 @@ export function ReviewPanel({
             {specs(rows.slice(3), 'review-specs-more')}
           </details>
         )}
+        <GoodsPicker {...goods} />
         {cartCount > 0 && (
           <p className="present-cart-note">{t('cart.note', { count: cartCount })}</p>
         )}
-        {cartCount > 0 && orderTotal !== null && (
+        {(cartCount > 0 || goods.lines.length > 0) && orderTotal !== null && (
           <div className="review-order" data-testid="review-order-total">
             <span>{t('cart.orderTotal')}</span>
             <strong>

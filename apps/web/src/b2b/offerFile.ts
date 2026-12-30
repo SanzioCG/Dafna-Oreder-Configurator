@@ -1,16 +1,22 @@
 import { B2B_URL } from './b2bApi';
 import { DEMO_MARK, isDemo } from './demo';
 import { photoOf, type Offer, type OfferRow } from './offer';
+import { isAddress } from './outsideGoods';
 import { readPicture } from './pictureFile';
 import type { Pictures } from './pictures';
 import { NO_NAME, type CustomerRequest } from './requests';
 
-/** the shop's pictures as they stand in the PDF; the shop lets only its own page read them */
+/**
+ * The products' pictures as they stand in the PDF. The shop lets only its own page read its own, so
+ * they come through our server; the office's photos are open to any page.
+ */
 async function shopPictures(rows: OfferRow[], fetchImpl: typeof fetch) {
   const names = [...new Set(rows.map((r) => r.image).filter(Boolean))];
   const read = async (name: string) => {
     try {
-      const res = await fetchImpl(`${B2B_URL}?picture=${encodeURIComponent(name)}`);
+      const res = await fetchImpl(
+        isAddress(name) ? name : `${B2B_URL}?picture=${encodeURIComponent(name)}`,
+      );
       return res.ok ? ([name, await readPicture(await res.blob())] as const) : null;
     } catch {
       return null;

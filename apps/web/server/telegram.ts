@@ -1,3 +1,4 @@
+import { readGoods } from '../src/lead/goods';
 import { STEP_LABELS, readRequest } from '../src/lead/api';
 import { isDemoPriceList, type LeadRecord, type Notifier, type WorkshopSender } from './types';
 
@@ -83,6 +84,11 @@ export function telegramText(lead: LeadRecord, modelUrl?: string): string {
     ...(request ? ['<b>Shu paytgacha tanlagani:</b>'] : []),
     ...productLines(lead, request?.notChosen),
     ...(price ? [price] : []),
+    // ADR-058: finished goods, each with its sum (not in the price above)
+    ...readGoods(lead.goods).map(
+      (g) =>
+        `🪑 ${escapeHtml(g.name)} × ${g.quantity}: <b>${g.sum === null ? "narxi yo'q" : `${som(g.sum)} so'm`}</b>`,
+    ),
     ...modelLine(modelUrl),
     `📍 Kiosk: ${escapeHtml(lead.kiosk || '—')} · Til: ${escapeHtml(lead.lang)}`,
     `Holat: <b>${escapeHtml(lead.status)}</b>`,

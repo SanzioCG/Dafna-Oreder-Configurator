@@ -1,4 +1,4 @@
-import { b2bHardware, type PriceList, type PriceService } from '@dafna/engine';
+import { b2bHardware, catalogExtension, type PriceList, type PriceService } from '@dafna/engine';
 
 /**
  * ADR-056: made-up figures, so'm, for what has no price yet. They stand in the answers of
@@ -12,15 +12,20 @@ const WORK: Record<PriceService['basis'], number> = {
   manual_m: 0,
 };
 const PART = { m: 30_000, pcs: 20_000 };
+const GOODS = 500_000;
+const MARKUP_PCT = 25;
 
 /** The office's list with its gaps filled. All of it is a trial (`demo`), the real prices too. */
 export function demoPrices(list: PriceList): PriceList {
   const hardware = { ...list.hardware };
   for (const h of b2bHardware.items)
     if (!(hardware[h.id]! > 0)) hardware[h.id] = h.unit === 'm' ? PART.m : PART.pcs;
+  for (const g of catalogExtension().goods ?? [])
+    if (!(hardware[g.id]! > 0)) hardware[g.id] = GOODS;
   return {
     ...list,
     demo: true,
+    b2bMarkupPct: list.b2bMarkupPct ?? MARKUP_PCT,
     hardware,
     services: list.services?.map((s) => (s.price > 0 ? s : { ...s, price: WORK[s.basis] })),
   };

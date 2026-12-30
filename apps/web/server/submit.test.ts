@@ -142,6 +142,8 @@ describe('sheet row mapping', () => {
       'Asl ariza',
       // ADR-050
       "So'rov",
+      // ADR-058
+      "Qo'shimcha tovarlar",
     ]);
   });
 

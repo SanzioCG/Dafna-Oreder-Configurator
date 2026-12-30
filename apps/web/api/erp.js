@@ -64112,6 +64112,10 @@ var uz = {
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.handle": "Tutqichlar",
+  "hw.bazis.foot": "Oyoqchalar",
+  "hw.bazis.castor": "G'ildiraklar",
+  "hw.hint.added": "Bu mebelga qo'yiladigan furnitura.",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
   "hw.bazis.count.slide.one": "{count} juft",
@@ -64181,6 +64185,10 @@ var uz = {
   "product.pedestal": "Ofis tumbasi",
   "product.desk": "Stol",
   // D-25: cart (several products in one order)
+  // ADR-058: finished goods next to the furniture
+  "goods.title": "{name} kolleksiyasiga mos tovarlar",
+  "goods.chosen": "Qo'shimcha tovarlar",
+  "goods.add": "Qo'shish",
   "cart.button": "Savat",
   "cart.title": "Savat",
   "cart.close": "Yopish",
@@ -64753,6 +64761,9 @@ var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 var MAX_B2B_MARKUP = 500;
 
+// server/files.ts
+var FILE_MAX_BYTES = 4 * 1024 * 1024;
+
 // server/staffAuth.ts
 import { createHash as createHash3, createHmac, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "assistant", "operator"];
@@ -65158,7 +65169,9 @@ var COLUMNS = [
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
-  { key: "request", header: "So'rov" }
+  { key: "request", header: "So'rov" },
+  // ADR-058: finished goods ordered with the furniture, one per line ('' = none; appended)
+  { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");

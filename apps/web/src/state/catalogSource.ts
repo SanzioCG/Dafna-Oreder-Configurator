@@ -1,5 +1,6 @@
 import { applyCatalogExtension, type CatalogExtension } from '@dafna/engine';
 import { useEffect, useState } from 'react';
+import { setGoodsPrices, type GoodsPrices } from './goods';
 
 /**
  * D-20: materials and hardware the manager added (GET /api/catalog, no prices) become options of
@@ -10,18 +11,25 @@ export const CATALOG_URL = '/api/catalog';
 
 export async function loadCatalog(
   fetchImpl: typeof fetch = fetch,
-): Promise<CatalogExtension | null> {
+): Promise<(CatalogExtension & { goodsPrices?: GoodsPrices }) | null> {
   try {
     const res = await fetchImpl(CATALOG_URL, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
-    const ext = (await res.json()) as Partial<CatalogExtension>;
+    const ext = (await res.json()) as Partial<CatalogExtension & { goodsPrices: GoodsPrices }>;
     if (!Array.isArray(ext.materials) || !Array.isArray(ext.hardware)) return null;
     // D-21: decor photos come with it
     const textures = ext.textures && typeof ext.textures === 'object' ? ext.textures : {};
     // founder 2026-12-01: and each collection's decors, hardware and sizes ("Kolleksiyalar")
     const collections =
       ext.collections && typeof ext.collections === 'object' ? ext.collections : {};
-    return { materials: ext.materials, hardware: ext.hardware, textures, collections };
+    return {
+      materials: ext.materials,
+      hardware: ext.hardware,
+      textures,
+      collections,
+      // ADR-058: the finished goods and what the customer pays for each
+      ...(Array.isArray(ext.goods) ? { goods: ext.goods, goodsPrices: ext.goodsPrices ?? {} } : {}),
+    };
   } catch {
     return null;
   }
@@ -43,6 +51,7 @@ export async function refreshCatalog(
   const key = JSON.stringify(ext);
   if (key === applied) return false;
   applied = key;
+  setGoodsPrices(ext.goodsPrices);
   applyCatalogExtension(ext);
   return true;
 }

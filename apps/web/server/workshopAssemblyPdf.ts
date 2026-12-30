@@ -1,5 +1,6 @@
 import {
   allMaterials,
+  collectionHardware,
   computeBom,
   getMaterial,
   hardwareV1,
@@ -512,9 +513,12 @@ export async function buildWorkshopAssemblyPdf(input: WorkshopAssemblyInput): Pr
   const hw = new Map<string, number>();
   for (const b of computeBom(template, params, result))
     if (b.kind === 'hardware') hw.set(b.ref, b.qty);
-  for (const h of result.hardware ?? []) if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
-  if (!hw.has('rail_oval_25') && ![...hw.keys()].some((r) => r.startsWith('hanger')))
-    for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
+  // with the collection's own fittings, as the bill of materials: never the replaced one beside them
+  for (const h of collectionHardware(template, result.hardware ?? []))
+    if (!hw.has(h.ref)) hw.set(h.ref, h.qty);
+  const hangs = (ref: string) =>
+    ['rail', 'hanger'].includes(hardwareV1.items.find((i) => i.id === ref)?.kind ?? '');
+  if (![...hw.keys()].some(hangs)) for (const r of result.rails) hw.set(`rail:${r.id}`, 1);
   y -= 22;
   w.text('Спецификация на фурнитуру и покупные изделия', tx, y, { size: 9.5, bold: true });
   y -= 8;

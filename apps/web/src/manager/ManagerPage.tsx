@@ -29,6 +29,7 @@ import {
   Lock,
   LogOut,
   Moon,
+  PackagePlus,
   Percent,
   RefreshCw,
   Scissors,
@@ -46,6 +47,9 @@ import { HardwareSection } from './HardwareSection';
 import { HomeSection } from './HomeSection';
 import { OrdersSection } from './OrdersSection';
 import { MaterialsSection } from './MaterialsSection';
+import { OutsideSection } from './OutsideSection';
+import { ProjectsSection } from './ProjectsSection';
+import { projectsToFill } from './projects';
 import { ProfitSection } from './ProfitSection';
 import { ServicesSection } from './ServicesSection';
 import { StaffSection } from './StaffSection';
@@ -57,6 +61,8 @@ import { ErpCatalogSection } from './ErpCatalogSection';
 import {
   managerLoad,
   managerSave,
+  managerDownloadFile,
+  managerUploadFile,
   managerUploadTexture,
   type ManagerOutcome,
   type ManagerState,
@@ -93,6 +99,7 @@ type Section =
   | 'erp'
   | 'materials'
   | 'hardware'
+  | 'outside'
   | 'services'
   | 'profit'
   | 'staff'
@@ -129,6 +136,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
+      // ADR-058: what Dafna buys outside 1C: imported, or from local shops
+      { id: 'outside', label: 'Tashqi tovarlar', icon: PackagePlus, roles: OFFICE },
       { id: 'services', label: 'Xizmatlar', icon: Scissors, roles: MONEY },
     ],
   },
@@ -140,8 +149,13 @@ const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
 ];
-/** /manager#narxlar: the B2B page's way to the prices, the boards first */
-const FIRST = (): Section => (window.location.hash === '#narxlar' ? 'materials' : 'home');
+/** the sections /b2b leads to, by the address after # */
+const LINKED: Record<string, Section> = {
+  '#narxlar': 'materials',
+  '#tovarlar': 'outside',
+  '#foyda': 'profit',
+};
+const FIRST = (): Section => LINKED[window.location.hash] ?? 'home';
 const LABEL: Record<Section, string> = Object.fromEntries(
   NAV.flatMap((g) => g.items.map((i) => [i.id, i.label])),
 ) as Record<Section, string>;
@@ -168,6 +182,8 @@ function clashText(paths: string[]): string {
     collections: 'kolleksiya',
     materials: 'material',
     textures: 'rasm',
+    goods: 'tashqi tovar',
+    projects: 'yangi kolleksiya',
   };
   const names = paths.map((p) => {
     const [part = '', id] = p.replace(/^(list|draft)\./, '').split('.');
@@ -536,6 +552,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
     : !list || list.demo || !updatedAt
       ? "Narxlar hali saqlanmagan: saytda sinov narxlari ko'rinmoqda"
       : `Oxirgi saqlash: ${updatedAt}`;
+  const toFill = list ? projectsToFill(list, draft) : [];
 
   return (
     <ErpContext.Provider value={erp}>
@@ -603,6 +620,11 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                       >
                         <Icon className="mgr-icon" aria-hidden />
                         <span>{label}</span>
+                        {id === 'collections' && toFill.length > 0 && (
+                          <b className="mgr-nav-count" data-testid="mgr-nav-count">
+                            {toFill.length}
+                          </b>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -710,6 +732,22 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
               )}
+              {/* ADR-057: a new collection waits for the staff */}
+              {section === 'home' && toFill.length > 0 && (
+                <div className="mgr-card mgr-project-remind" data-testid="mgr-project-remind">
+                  <div>
+                    <h3>Yangi kolleksiya to&apos;ldirilishi kerak</h3>
+                    {toFill.map(({ name, missing }) => (
+                      <p className="mgr-sub" key={name}>
+                        <strong>{name}</strong>: {missing.map((m) => m.label).join(', ')}
+                      </p>
+                    ))}
+                  </div>
+                  <Button variant="primary" onClick={() => setSection('collections')}>
+                    To&apos;ldirish
+                  </Button>
+                </div>
+              )}
               {section === 'home' && (
                 <HomeSection
                   userName={user.name}
@@ -750,6 +788,25 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
                 />
               )}
+              {section === 'outside' && list && (
+                <OutsideSection
+                  list={list}
+                  edit={edit}
+                  draft={draft}
+                  setDraft={setDraft}
+                  uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
+                />
+              )}
+              {section === 'collections' && list && (
+                <ProjectsSection
+                  list={list}
+                  draft={draft}
+                  setDraft={setDraft}
+                  uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
+                  uploadFile={(file) => managerUploadFile(file, fetchImpl)}
+                  downloadFile={(id, place) => managerDownloadFile(id, place, fetchImpl)}
+                />
+              )}
               {section === 'collections' && list && (
                 <TypedSizeContext.Provider value={reportTyped}>
                   <CollectionsSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
@@ -759,7 +816,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 <ServicesSection list={list} edit={edit} />
               )}
               {section === 'profit' && list && seesMoney(user.role) && (
-                <ProfitSection list={list} edit={edit} />
+                <ProfitSection list={list} edit={edit} fetchImpl={fetchImpl} />
               )}
               {section === 'staff' && user.role === 'admin' && (
                 <StaffSection fetchImpl={fetchImpl} />

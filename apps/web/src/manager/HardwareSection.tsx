@@ -3,16 +3,17 @@ import { useMemo, useState } from 'react';
 import { Button } from '../ui/Button';
 import { ErpCodeInput, useErpLink } from './erp';
 import { HardwareFromErp } from './HardwareFromErp';
-import { shrinkImage } from './image';
 import { useMoney } from './money';
+import { FittingForm } from './OutsideForms';
+import { forget, slotsOf, slotsWith } from './outside';
 import { usePriceMatch } from './PriceMatch';
 import { priceName } from './PriceAlerts';
 import { pricedParts, type Part } from './realPrices';
 import {
-  ERRORS,
+  FITTING_LABEL,
   HW_KIND,
   HW_USE,
-  NEW_HARDWARE,
+  draftRef,
   UNIT_LABEL,
   money,
   type CatalogDraft,
@@ -54,12 +55,27 @@ export function HardwareSection({
   const [fromErp, setFromErp] = useState(false);
   /** D-53: a picture of the last item from 1C that was not saved */
   const [pictureNote, setPictureNote] = useState<string | null>(null);
-  /** D-33: the added item whose customer text / photo is being edited */
-  const [infoOf, setInfoOf] = useState<number | null>(null);
+  /** ADR-058: the form: of a new fitting, or of an added one (its place in the draft) */
+  const [form, setForm] = useState<{ index?: number } | null>(null);
   const setH = (i: number, patch: Partial<HardwareDraft>) =>
     setDraft({
       ...draft,
       hardware: draft.hardware.map((h, j) => (j === i ? { ...h, ...patch } : h)),
+    });
+  /** where the collections use an added fitting */
+  const placesOf = (h: HardwareDraft) => {
+    const chosen = slotsWith(draft.collections, slotsOf(h.kind), draftRef(h) ?? '');
+    return slotsOf(h.kind)
+      .filter((s) => chosen.includes(s.key))
+      .map((s) => `${s.family}: ${s.drawn} o'rniga`)
+      .join(' · ');
+  };
+  /** one not saved yet leaves the collections with it */
+  const drop = (i: number) =>
+    setDraft({
+      ...draft,
+      hardware: draft.hardware.filter((_, j) => j !== i),
+      collections: forget(draft.collections, draftRef(draft.hardware[i]!) ?? ''),
     });
   const unsaved = draft.hardware.map((h, i) => ({ h, i })).filter(({ h }) => h.id === undefined);
   const q = query.trim().toLowerCase();
@@ -107,14 +123,19 @@ export function HardwareSection({
           <p className="mgr-note">
             Mebelga kiradigan hamma furnitura narxi shu yerda: 1C dan olinadi, 1C da
             yo&apos;g&apos;iniki qo&apos;lda yoziladi. Yangi petlya yoki yo&apos;naltiruvchi
-            kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi. Boshqa turlar (ruchka,
-            oyoq) keyingi bosqichda qo&apos;shiladi. Furnitura o&apos;chirilmaydi — faqat mijozdan
-            yashiriladi.
+            kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi. Tutqich, oyoqcha,
+            ilgich va boshqalarini qaysi kolleksiya ishlatishi qo&apos;shganda belgilanadi.
+            Furnitura o&apos;chirilmaydi, faqat mijozdan yashiriladi.
           </p>
         </div>
-        <Button variant="primary" onClick={() => setFromErp(true)} data-testid="mgr-hw-add">
-          + Yangi furnitura
-        </Button>
+        <span className="mgr-inline">
+          <Button variant="secondary" onClick={() => setForm({})} data-testid="mgr-hw-manual">
+            Qo&apos;lda qo&apos;shish
+          </Button>
+          <Button variant="primary" onClick={() => setFromErp(true)} data-testid="mgr-hw-add">
+            + Yangi furnitura (1C dan)
+          </Button>
+        </span>
       </header>
 
       {match.bar}
@@ -122,70 +143,48 @@ export function HardwareSection({
       {unsaved.length > 0 && (
         <div className="mgr-card" data-testid="mgr-hw-new">
           <h3>Yangi (saqlanmagan)</h3>
-          {unsaved.map(({ h, i }, n) => (
-            <div className="mgr-grid mgr-new-row" key={i}>
-              <label className="mgr-field">
-                <span>Turi</span>
-                <select
-                  value={h.kind}
-                  onChange={(e) => setH(i, { kind: e.target.value as 'hinge' | 'slide' })}
+          <ul className="mgr-col-list mgr-out-list">
+            {unsaved.map(({ h, i }) => (
+              <li key={h.newKey ?? i} data-testid="mgr-hw-new-row">
+                {h.photoUrl ? (
+                  <img src={h.photoUrl} alt="" className="mgr-out-photo" />
+                ) : (
+                  <span className="mgr-out-photo" />
+                )}
+                <span className="mgr-col-name">
+                  <strong>
+                    {h.brand} {h.model}
+                  </strong>
+                  <small>
+                    {[
+                      FITTING_LABEL[h.kind],
+                      h.erpArticle && `1C: ${h.erpArticle}`,
+                      h.erpPrice ? `${money(h.erpPrice)} so'm` : "narxi yo'q",
+                      placesOf(h),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className="mgr-erp-find"
+                  onClick={() => setForm({ index: i })}
+                  data-testid="mgr-hw-new-edit"
                 >
-                  <option value="hinge">Petlya</option>
-                  <option value="slide">Yo&apos;naltiruvchi (juft)</option>
-                </select>
-              </label>
-              <label className="mgr-field">
-                <span>Brend *</span>
-                <input
-                  type="text"
-                  value={h.brand}
-                  placeholder="Blum, Hettich, GTV…"
-                  onChange={(e) => setH(i, { brand: e.target.value })}
-                  data-testid={`mgr-hw-brand-${n}`}
-                />
-              </label>
-              <label className="mgr-field">
-                <span>Model *</span>
-                <input
-                  type="text"
-                  value={h.model}
-                  onChange={(e) => setH(i, { model: e.target.value })}
-                  data-testid={`mgr-hw-model-${n}`}
-                />
-              </label>
-              <label className="mgr-field">
-                <span>Yumshoq yopiladi</span>
-                <input
-                  type="checkbox"
-                  checked={h.softClose}
-                  onChange={(e) => setH(i, { softClose: e.target.checked })}
-                />
-              </label>
-              <label className="mgr-field">
-                <span>Izoh</span>
-                <input
-                  type="text"
-                  value={h.note ?? ''}
-                  onChange={(e) => setH(i, { note: e.target.value })}
-                />
-              </label>
-              <label className="mgr-field">
-                <span>Mijoz uchun ma&apos;lumot</span>
-                <input
-                  type="text"
-                  maxLength={400}
-                  value={h.info ?? ''}
-                  onChange={(e) => setH(i, { info: e.target.value })}
-                />
-              </label>
-              {h.erpArticle && (
-                <p className="mgr-note">
-                  1C: artikul {h.erpArticle}
-                  {h.erpPrice !== undefined && ` · ${money(h.erpPrice)} so'm`}
-                </p>
-              )}
-            </div>
-          ))}
+                  O&apos;zgartirish
+                </button>
+                <button
+                  type="button"
+                  className="mgr-del"
+                  onClick={() => drop(i)}
+                  aria-label={`${h.brand} ${h.model}: olib tashlash`}
+                >
+                  Olib tashlash
+                </button>
+              </li>
+            ))}
+          </ul>
           <p className="mgr-note">
             «Saqlash»dan keyin saytda chiqadi (1C dan olinganlari narxi bilan).
           </p>
@@ -250,6 +249,7 @@ export function HardwareSection({
                             {h.erpName || h.id}
                             {added && <b className="mgr-badge">qo&apos;shilgan</b>}
                           </small>
+                          {added && placesOf(added) && <small>{placesOf(added)}</small>}
                           {match.line(h.id)}
                         </span>
                       </td>
@@ -309,10 +309,10 @@ export function HardwareSection({
                             <button
                               type="button"
                               className="mgr-erp-find"
-                              onClick={() => setInfoOf(di)}
+                              onClick={() => setForm({ index: di })}
                               data-testid={`mgr-hw-info-${h.id}`}
                             >
-                              Ma&apos;lumot / rasm
+                              O&apos;zgartirish
                             </button>
                           </span>
                         ) : (
@@ -338,100 +338,21 @@ export function HardwareSection({
             setPictureNote(warning ?? null);
           }}
           onManual={() => {
-            setDraft({ ...draft, hardware: [...draft.hardware, { ...NEW_HARDWARE }] });
             setFromErp(false);
+            setForm({});
           }}
           onClose={() => setFromErp(false)}
         />
       )}
-      {infoOf !== null && draft.hardware[infoOf] && (
-        <HardwareInfo
-          item={draft.hardware[infoOf]!}
-          put={(patch) => setH(infoOf, patch)}
+      {form && (
+        <FittingForm
+          draft={draft}
+          setDraft={setDraft}
           uploadTexture={uploadTexture}
-          onClose={() => setInfoOf(null)}
+          index={form.index}
+          onClose={() => setForm(null)}
         />
       )}
     </section>
-  );
-}
-
-/** D-33: what the customer reads about an added mechanism, and its photo, on the kiosk card */
-function HardwareInfo({
-  item,
-  put,
-  uploadTexture,
-  onClose,
-}: {
-  item: HardwareDraft;
-  put: (patch: Partial<HardwareDraft>) => void;
-  uploadTexture?: UploadTexture;
-  onClose: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const pick = async (file: File | undefined) => {
-    if (!file || !uploadTexture || !item.id) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await uploadTexture(`hw_${item.id}`, await shrinkImage(file, 1200));
-      if (!r.ok) setError(ERRORS[r.code] ?? ERRORS.network!);
-      else put({ photoUrl: r.url });
-    } catch {
-      setError("Rasmni o'qib bo'lmadi");
-    }
-    setBusy(false);
-  };
-  return (
-    <div className="mgr-modal" role="dialog" aria-label="Ma'lumot va rasm" data-testid="hw-info">
-      <div className="mgr-card mgr-modal-card">
-        <header className="mgr-modal-head">
-          <h3>
-            {item.brand} {item.model}
-          </h3>
-          <Button variant="secondary" onClick={onClose}>
-            Tayyor
-          </Button>
-        </header>
-        <label className="mgr-field">
-          <span>Mijoz uchun ma&apos;lumot (saytda kartochkada chiqadi)</span>
-          <textarea
-            rows={4}
-            maxLength={400}
-            value={item.info ?? ''}
-            placeholder="Masalan: Germaniya, 110° ochiladi, yumshoq yopiladi, 20 yil kafolat"
-            onChange={(e) => put({ info: e.target.value })}
-            data-testid="hw-info-text"
-          />
-        </label>
-        <div className="mgr-field">
-          <span>Rasm</span>
-          {item.photoUrl && <img src={item.photoUrl} alt="" className="mgr-hw-photo" />}
-          {uploadTexture ? (
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy}
-              onChange={(e) => void pick(e.target.files?.[0])}
-              data-testid="hw-info-photo"
-            />
-          ) : (
-            <p className="mgr-note">Rasm yuklash sozlanmagan.</p>
-          )}
-          {item.photoUrl && (
-            <Button variant="secondary" onClick={() => put({ photoUrl: undefined })}>
-              Rasmni olib tashlash
-            </Button>
-          )}
-          {error && (
-            <p className="mgr-error" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-        <p className="mgr-note">O&apos;zgarishlar «Saqlash»dan keyin saytda ko&apos;rinadi.</p>
-      </div>
-    </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Params } from '@dafna/engine';
 import { orderItems, type CartItem } from './cart';
-import type { SubmitRequest } from '../lead/api';
+import type { SubmitGoods, SubmitRequest } from '../lead/api';
 
 /** what an application is about: the product on screen, or the cart (with it or alone) */
 export interface OrderSource {
@@ -10,6 +10,8 @@ export interface OrderSource {
   /** D-25: empty = the product on screen alone */
   cart?: CartItem[];
   includeCurrent?: boolean;
+  /** ADR-058: the finished goods chosen with it */
+  goods?: SubmitGoods[];
   /** PNG data URL of the 3D view (~1280 px wide), or null when unavailable */
   captureRender?: () => string | null;
 }
@@ -23,9 +25,10 @@ export function orderBody({
   params,
   cart = [],
   includeCurrent = true,
+  goods = [],
   captureRender,
 }: OrderSource): {
-  order: Pick<SubmitRequest, 'items' | 'product' | 'params' | 'renderPng'>;
+  order: Pick<SubmitRequest, 'items' | 'product' | 'params' | 'renderPng' | 'goods'>;
   /** the picture for the "sent" screen */
   renderPng?: string;
 } {
@@ -35,9 +38,10 @@ export function orderBody({
   } catch {
     renderPng = undefined;
   }
-  const order =
+  const order: Pick<SubmitRequest, 'items' | 'product' | 'params' | 'renderPng' | 'goods'> =
     cart.length > 0
       ? { items: orderItems(cart, includeCurrent ? { product, params, renderPng } : null) }
       : { product, params, ...(renderPng ? { renderPng } : {}) };
+  if (goods.length > 0) order.goods = goods;
   return { order, renderPng: renderPng ?? cart[0]?.renderPng };
 }

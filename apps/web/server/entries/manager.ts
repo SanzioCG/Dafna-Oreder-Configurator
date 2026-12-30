@@ -3,7 +3,14 @@
  * signed in). Bundled by scripts/build-api.mjs into api/manager.js.
  */
 import { blobPutter, blobTokenFrom } from '../blob';
-import { authOfEnv, catalogFromEnv, pricesFromEnv } from '../config';
+import {
+  authOfEnv,
+  catalogFromEnv,
+  linkSecretFromEnv,
+  olderLinkSecretsFromEnv,
+  pricesFromEnv,
+} from '../config';
+import { sealedFiles } from '../files';
 import { erpFromEnv, erpPrices } from '../erp1c';
 import { handleManager, type ManagerDeps } from '../prices';
 import { RateLimiter } from '../rateLimit';
@@ -33,6 +40,10 @@ function handle(request: Request): Promise<Response> {
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,
       putTexture: blobPutter(blobTokenFrom(process.env)),
+      files: sealedFiles(blobPutter(blobTokenFrom(process.env)), [
+        linkSecretFromEnv(process.env),
+        ...olderLinkSecretsFromEnv(process.env),
+      ]),
       ...(erp ? { erpPrices: (refs: string[]) => erpPrices(erp, refs) } : {}),
     };
   }

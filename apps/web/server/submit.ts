@@ -1,10 +1,14 @@
 import {
   ORDER_SCHEMA_VERSION,
+  catalogExtension,
   currentTemplate,
+  goodsPrice,
   type PriceList,
   type Template,
 } from '@dafna/engine';
 import {
+  MAX_GOODS_LINES,
+  MAX_GOODS_QUANTITY,
   MAX_ORDER_ITEMS,
   MAX_QUANTITY,
   isHelpRequest,
@@ -13,6 +17,7 @@ import {
   type SubmitRequest,
 } from '../src/lead/api';
 import { cleanContact, validateContact, type ContactInput } from '../src/lead/contact';
+import { goodsText, type GoodsLine } from '../src/lead/goods';
 import { phoneE164 } from '../src/lead/phone';
 import { checkConfiguration, priceOfOrder, summaryColumns } from './application';
 import { assemblyPath } from './assemblyLink';
@@ -128,6 +133,47 @@ function readItems(b: Record<string, unknown>, bad: string[]): OrderItem[] {
 }
 
 /**
+ * ADR-058: the finished goods of the request, by their catalogue ids. One hidden a minute ago is still
+ * taken (the customer chose it, the manager talks it over); an unknown one is refused.
+ */
+function readGoodsOf(raw: unknown, bad: string[]): { id: string; name: string; qty: number }[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw) || raw.length > MAX_GOODS_LINES) {
+    bad.push('goods');
+    return [];
+  }
+  const known = catalogExtension().goods ?? [];
+  return raw.flatMap((r, i) => {
+    const { id, quantity } = isObject(r) ? r : {};
+    const good = known.find((g) => g.id === id);
+    const ok =
+      typeof quantity === 'number' &&
+      Number.isInteger(quantity) &&
+      quantity >= 1 &&
+      quantity <= MAX_GOODS_QUANTITY;
+    if (good && ok) return [{ id: good.id, name: good.name, qty: quantity }];
+    bad.push(`goods.${i}`);
+    return [];
+  });
+}
+
+/** their sums as the customer saw them; an unreadable price list = no sums, never a lost order */
+async function priceGoods(
+  goods: { id: string; name: string; qty: number }[],
+  prices: SubmitDeps['prices'],
+): Promise<GoodsLine[]> {
+  if (goods.length === 0) return [];
+  const list = await prices?.get().then(
+    (r) => r.list,
+    () => null,
+  );
+  return goods.map(({ id, name, qty }) => {
+    const one = list ? goodsPrice(list, id) : null;
+    return { name, quantity: qty, sum: one === null ? null : one * qty };
+  });
+}
+
+/**
  * POST /api/submit. Order of work: cheap checks -> engine re-validation -> idempotency lookup ->
  * persist the leads (the source of truth) -> notify Telegram. A notification failure never fails
  * the request: the row is marked "failed" and the cron retries it.
@@ -168,6 +214,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   if (b.request !== undefined && !isHelpRequest(b.request)) bad.push('request');
   if (!isObject(b.contact)) bad.push('contact');
   const items = readItems(b, bad);
+  const goods = readGoodsOf(b.goods, bad);
   if (bad.length > 0) return fail(400, 'invalid_request', { fields: bad });
 
   const kioskId = b.kioskId ?? '';
@@ -232,6 +279,7 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
     deps.prices,
     log,
   );
+  const goodsCell = goodsText(await priceGoods(goods, deps.prices));
   const ids: (string | null)[] = [...known];
   const saved: { lead: LeadRecord; ref: number; render?: Uint8Array }[] = [];
   let storeFailed = false;
@@ -281,6 +329,8 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
         edited: '',
         original: '',
         request: b.request ? requestText(b.request) : '',
+        // the order's goods once, on its first product
+        goods: i === 0 ? goodsCell : '',
       };
       const stored = await deps.store.append(lead);
       ids[i] = id;

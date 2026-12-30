@@ -60315,6 +60315,9 @@ function blobPutter(token, fetchImpl = fetch) {
   };
 }
 
+// server/assemblyLink.ts
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+
 // ../../packages/engine/catalog/materials.v1_5.json
 var materials_v1_5_default = {
   catalogVersion: "1.5.0",
@@ -61857,6 +61860,18 @@ var pricelist_demo_default = {
 };
 
 // ../../packages/engine/src/collections.ts
+var isReplaceable = (i) => ["hinge", "slide", "handle", "foot", "castor", "rail", "hanger", "lift_frame"].includes(i.kind) && !i.id.startsWith("push_");
+var canReplace = (from, to) => isReplaceable(from) && from.kind === to.kind && to.use !== "production" && (from.id === to.id || from.kind === "hinge" || from.kind === "slide" || to.id.startsWith("x_"));
+function modelHardwareRefs(template) {
+  if (!template.bazis) return [];
+  const fill = template.bazis.param?.interior;
+  return [
+    .../* @__PURE__ */ new Set([
+      ...template.bazis.sizes.flatMap((s) => s.hardware.map((h) => h.ref)),
+      ...fill ? [...fill.pullOuts.map((h) => h.ref), fill.rail.ref, fill.rail.holder] : []
+    ])
+  ];
+}
 var MAX_SIZE_VALUES = 12;
 var current = {};
 function setCollections(c) {
@@ -76894,6 +76909,19 @@ var b2bHardware = {
 };
 
 // ../../packages/engine/src/extension.ts
+var FITTING_KINDS = [
+  "hinge",
+  "slide",
+  "handle",
+  "foot",
+  "castor",
+  "rail",
+  "hanger",
+  "lock",
+  "lift_frame",
+  "other"
+];
+var isFittingKind = (x) => FITTING_KINDS.includes(x);
 var EMPTY_EXTENSION = { materials: [], hardware: [], textures: {} };
 var PARAM_USAGE = {
   corpusMaterial: "corpus",
@@ -76990,11 +77018,12 @@ function applyCatalogExtension(ext) {
       kind: h.kind,
       brand: h.brand,
       nameKey: `${h.brand} ${h.model}`,
+      model: h.model,
       softClose: h.softClose,
-      unit: h.kind === "slide" ? "pair" : "pcs",
+      unit: h.kind === "slide" ? "pair" : h.kind === "rail" ? "m" : "pcs",
       unconfirmed: false
     });
-    (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
+    if (h.kind in BRAND_PARAM) (hardwareV1.brands[h.kind] ??= {})[h.brandKey] = h.id;
   }
 }
 
@@ -77373,6 +77402,10 @@ var uz = {
   "summary.lift": "Balandligi sozlanadi",
   "hw.bazis.hinge": "Eshik petlyalari",
   "hw.bazis.slide": "Tortma yo'naltiruvchilari",
+  "hw.bazis.handle": "Tutqichlar",
+  "hw.bazis.foot": "Oyoqchalar",
+  "hw.bazis.castor": "G'ildiraklar",
+  "hw.hint.added": "Bu mebelga qo'yiladigan furnitura.",
   "hw.bazis.count.hinge": "{count} ta",
   "hw.bazis.count.slide": "{count} juft",
   "hw.bazis.count.slide.one": "{count} juft",
@@ -77442,6 +77475,10 @@ var uz = {
   "product.pedestal": "Ofis tumbasi",
   "product.desk": "Stol",
   // D-25: cart (several products in one order)
+  // ADR-058: finished goods next to the furniture
+  "goods.title": "{name} kolleksiyasiga mos tovarlar",
+  "goods.chosen": "Qo'shimcha tovarlar",
+  "goods.add": "Qo'shish",
   "cart.button": "Savat",
   "cart.title": "Savat",
   "cart.close": "Yopish",
@@ -77820,8 +77857,13 @@ var RateLimiter = class {
 // server/ids.ts
 var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
 
+// server/assemblyLink.ts
+function linkSecretFrom(material) {
+  return createHash("sha256").update(`dafna-assembly-link:${material}`).digest("base64");
+}
+
 // server/conflict.ts
-import { createHash } from "node:crypto";
+import { createHash as createHash2 } from "node:crypto";
 var TabConflict = class extends Error {
   constructor(tab) {
     super(`tab_conflict: ${tab}`);
@@ -77830,7 +77872,7 @@ var TabConflict = class extends Error {
   }
   tab;
 };
-var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
+var versionOf = (x) => createHash2("sha256").update(JSON.stringify(x) ?? "null").digest("base64url").slice(0, 22);
 function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
@@ -78017,8 +78059,48 @@ var MAX_B2B_EACH = 10;
 var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 var MAX_B2B_MARKUP = 500;
 
+// server/files.ts
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
+var FILE_MAX_BYTES = 4 * 1024 * 1024;
+var FILE_TYPES = /\.(b3d|bmf|frw|pdf|dwg|dxf|step|stp|obj|glb|fbx|zip)$/i;
+var keyOf = (secret) => Buffer.from(hkdfSync("sha256", secret, "", "dafna-collection-files", 32));
+function seal(body, secret) {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", keyOf(secret), iv);
+  const data = Buffer.concat([c.update(body), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), data]);
+}
+function unseal(sealed, secrets) {
+  if (sealed.length < 28) return null;
+  for (const secret of secrets) {
+    try {
+      const d = createDecipheriv("aes-256-gcm", keyOf(secret), sealed.subarray(0, 12));
+      d.setAuthTag(sealed.subarray(12, 28));
+      return Buffer.concat([d.update(sealed.subarray(28)), d.final()]);
+    } catch {
+    }
+  }
+  return null;
+}
+function sealedFiles(put, secrets, fetchImpl = fetch) {
+  if (!put || !secrets[0]) return void 0;
+  return {
+    put: (body) => {
+      const s = seal(new Uint8Array(body), secrets[0]);
+      return put("collections/file.bin", new Uint8Array(s).buffer, "application/octet-stream");
+    },
+    get: async (url) => {
+      const res = await fetchImpl(url, {
+        redirect: "error",
+        signal: AbortSignal.timeout(3e4)
+      });
+      return res.ok ? unseal(new Uint8Array(await res.arrayBuffer()), secrets) : null;
+    }
+  };
+}
+
 // server/staffAuth.ts
-import { createHash as createHash2, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash as createHash3, createHmac as createHmac2, randomBytes as randomBytes2, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var ROLES = ["admin", "manager", "assistant", "operator"];
 var seesMoney = (u) => u?.role === "admin" || u?.role === "manager";
 var worksCatalogue = (u) => !!u && u.role !== "operator";
@@ -78031,18 +78113,18 @@ var RESET_MS = 30 * 6e4;
 var SCRYPT = { N: 16384, r: 8, p: 1 };
 var b64 = (b) => b.toString("base64url");
 function hashPassword(password) {
-  const salt = randomBytes(16);
+  const salt = randomBytes2(16);
   const hash = scryptSync(password, salt, 32, SCRYPT);
   return `s1$${b64(salt)}$${b64(hash)}`;
 }
-var DUMMY_HASH = hashPassword(randomBytes(16).toString("hex"));
-var fingerprint = (s) => createHash2("sha256").update(s).digest("base64url").slice(0, 12);
+var DUMMY_HASH = hashPassword(randomBytes2(16).toString("hex"));
+var fingerprint = (s) => createHash3("sha256").update(s).digest("base64url").slice(0, 12);
 function readSession(token, secret, now, purpose) {
   const [body, mac] = token.split(".");
   if (!body || !mac) return null;
-  const want = createHmac("sha256", secret).update(body).digest();
+  const want = createHmac2("sha256", secret).update(body).digest();
   const got = Buffer.from(mac, "base64url");
-  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  if (got.length !== want.length || !timingSafeEqual2(got, want)) return null;
   try {
     const s = JSON.parse(Buffer.from(body, "base64url").toString());
     if (typeof s.l !== "string" || typeof s.v !== "string" || typeof s.e !== "number") return null;
@@ -78060,7 +78142,7 @@ function cookieOf(req, name) {
   return null;
 }
 function sessionSecretFrom(privateKey) {
-  return createHash2("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
+  return createHash3("sha256").update(`dafna-staff-session|${privateKey}`).digest("hex");
 }
 var STAFF_TAB = "Xodimlar";
 var HEADER = [
@@ -78460,6 +78542,19 @@ async function handleManager(req, deps2) {
   const user = await deps2.auth(req);
   if (!user) return json(401, { error: { code: "unauthorized" } });
   if (!worksCatalogue(user)) return json(403, { error: { code: "forbidden" } });
+  if (req.method === "POST" && req.headers.has("x-file-name")) {
+    if (!deps2.files) return json(503, { error: { code: "storage_not_configured" } });
+    let name = "";
+    try {
+      name = decodeURIComponent(req.headers.get("x-file-name"));
+    } catch {
+    }
+    if (!FILE_TYPES.test(name)) return json(400, { error: { code: "invalid_file" } });
+    const body = await req.arrayBuffer();
+    if (body.byteLength === 0 || body.byteLength > FILE_MAX_BYTES)
+      return json(413, { error: { code: "file_too_large" } });
+    return json(200, { ok: true, url: await deps2.files.put(body) });
+  }
   if (req.method === "POST") {
     if (!deps2.putTexture) return json(503, { error: { code: "storage_not_configured" } });
     const id = req.headers.get("x-material-id") ?? "";
@@ -78474,6 +78569,8 @@ async function handleManager(req, deps2) {
     return json(200, { ok: true, url });
   }
   if (req.method === "GET") {
+    const file = new URL(req.url).searchParams.get("file");
+    if (file !== null) return readFile(file, deps2);
     return json(200, await currentState(deps2, user));
   }
   try {
@@ -78485,6 +78582,18 @@ async function handleManager(req, deps2) {
       ...await currentState(deps2, user)
     });
   }
+}
+async function readFile(ref, deps2) {
+  const [id, place] = ref.split(".");
+  const ext = (await deps2.catalogStore?.loadVersioned())?.value;
+  const file = ext?.projects?.find((p) => p.id === id)?.files[Number(place)];
+  if (!file || !deps2.files || !textureUrlAllowed(file.url))
+    return json(404, { error: { code: "not_found" } });
+  const body = await deps2.files.get(file.url);
+  if (!body) return json(404, { error: { code: "not_found" } });
+  return new Response(new Uint8Array(body), {
+    headers: { "content-type": "application/octet-stream", "cache-control": "no-store" }
+  });
 }
 async function currentState(deps2, user) {
   const [fresh, stored] = await Promise.all([
@@ -78572,9 +78681,9 @@ async function saveManager(req, deps2, user) {
     };
   }
   for (const l of links) {
-    parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
+    if (l.article) parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
     if (l.price === void 0) continue;
-    if (l.kind === "hardware") parsed.list.hardware[l.id] = l.price;
+    if (l.kind !== "material") parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
       parsed.list.boardSheets = {
         ...parsed.list.boardSheets,
@@ -78638,7 +78747,9 @@ var COLUMNS = [
   { key: "edited", header: "O'zgartirildi" },
   { key: "original", header: "Asl ariza" },
   // ADR-050: "O'lcham tanlashda yordam" / "Qayta qo'ng'iroq" ('' = an ordinary application)
-  { key: "request", header: "So'rov" }
+  { key: "request", header: "So'rov" },
+  // ADR-058: finished goods ordered with the furniture, one per line ('' = none; appended)
+  { key: "goods", header: "Qo'shimcha tovarlar" }
 ];
 var HEADERS = COLUMNS.map((c) => c.header);
 var STATUS_COLUMN_INDEX = COLUMNS.findIndex((c) => c.key === "status");
@@ -79173,6 +79284,17 @@ function erpLinkOf(x) {
   const sheet = s && mm(s.lengthMm) && mm(s.widthMm) ? { lengthMm: Math.round(s.lengthMm), widthMm: Math.round(s.widthMm) } : void 0;
   return { article, key, price, sheet };
 }
+function priceOf(x) {
+  const link = erpLinkOf(x);
+  if (link) return link;
+  const v = x;
+  const typed = erpLinkOf({ erpArticle: "-", erpPrice: v?.erpPrice, erpSheet: v?.erpSheet });
+  return typed?.price ? { price: typed.price, sheet: typed.sheet } : null;
+}
+var newKeyOf = (x) => {
+  const k = x?.newKey;
+  return typeof k === "string" && /^[a-z0-9]{1,20}$/.test(k) ? `new:${k}` : null;
+};
 var slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || "brand";
 function textureUrlAllowed(url, allowDataUrls = false) {
   if (allowDataUrls && /^data:image\/(jpeg|png|webp);base64,/.test(url)) return true;
@@ -79222,9 +79344,11 @@ function mergeCatalog(saved, incoming, options = {}) {
     if (!kind || !THICKNESS.includes(Number(x?.thicknessMm)) || usage.length === 0)
       return { ok: false, field: `materials.${i}` };
     while (materials.some((m) => m.id === `x_m${next}`)) next++;
-    const link = erpLinkOf(x);
+    const link = priceOf(x);
     if (link) links.push({ ...link, id: `x_m${next}`, kind: "material" });
     if (link?.key) newIds.set(`erp:${link.key}`, `x_m${next}`);
+    const newM = newKeyOf(x);
+    if (newM) newIds.set(newM, `x_m${next}`);
     const pic = x?.erpPicture;
     if (typeof pic === "string" && textureUrlAllowed(pic, options.allowDataUrls))
       newTextures[`x_m${next}`] = { url: pic, widthMm: 1e3, heightMm: 1e3 };
@@ -79263,13 +79387,15 @@ function mergeCatalog(saved, incoming, options = {}) {
       Object.assign(old, { brand, model, softClose, visible, note, info, photoUrl });
       continue;
     }
-    const kind = x?.kind === "hinge" || x?.kind === "slide" ? x.kind : null;
+    const kind = isFittingKind(x?.kind) ? x.kind : null;
     if (!kind) return { ok: false, field: `hardware.${i}` };
     let brandKey = `x_${slug(`${brand}_${model}`)}`;
     for (let n3 = 2; hardware.some((h) => h.kind === kind && h.brandKey === brandKey); n3++)
       brandKey = `x_${slug(`${brand}_${model}`)}_${n3}`;
     while (hardware.some((h) => h.id === `x_h${nextH}`)) nextH++;
-    const linkH = erpLinkOf(x);
+    const newH = newKeyOf(x);
+    if (newH) newIds.set(newH, `x_h${nextH}`);
+    const linkH = priceOf(x);
     if (linkH)
       links.push({
         id: `x_h${nextH}`,
@@ -79311,42 +79437,141 @@ function mergeCatalog(saved, incoming, options = {}) {
   }
   let collections = saved.collections ?? {};
   if (inc.collections !== void 0) {
-    const c = collectionsOf(withNewIds(inc.collections, newIds), materials);
+    const c = collectionsOf(withNewIds(inc.collections, newIds), materials, hardware);
     if (!c.ok) return { ok: false, field: c.field };
     collections = c.collections;
   }
+  const goods = mergeGoods(saved.goods ?? [], inc.goods, options, links);
+  if (!goods.ok) return { ok: false, field: goods.field };
+  const projects = mergeProjects(saved.projects ?? [], inc.projects, materials, hardware, options);
+  if (!projects.ok) return { ok: false, field: projects.field };
   return {
     ok: true,
     ext: {
       materials,
       hardware,
       textures: { ...textures, ...newTextures },
-      ...Object.keys(collections).length > 0 ? { collections } : {}
+      ...Object.keys(collections).length > 0 ? { collections } : {},
+      ...goods.goods.length > 0 ? { goods: goods.goods } : {},
+      ...projects.projects.length > 0 ? { projects: projects.projects } : {}
     },
     links
   };
+}
+function mergeGoods(saved, raw, options, links) {
+  const goods = saved.map((g) => ({ ...g }));
+  if (raw === void 0) return { ok: true, goods };
+  if (!Array.isArray(raw) || raw.length > 300) return { ok: false, field: "goods" };
+  const families = new Set(FAMILY_MODELS.map((m) => m.bazis.family));
+  for (const [i, x] of raw.entries()) {
+    const field = `goods.${i}`;
+    const name = text(x?.name, 80).replace(/\s+/g, " ");
+    const photoUrl = typeof x?.photoUrl === "string" && x.photoUrl ? x.photoUrl : void 0;
+    const collections = Array.isArray(x?.collections) ? [...new Set(x.collections)].filter((f) => families.has(f)) : [];
+    if (!name || collections.length === 0) return { ok: false, field };
+    if (photoUrl && !textureUrlAllowed(photoUrl, options.allowDataUrls))
+      return { ok: false, field };
+    const entry = {
+      name,
+      info: text(x?.info, 400) || void 0,
+      photoUrl,
+      collections,
+      visible: x?.visible !== false
+    };
+    const old = typeof x?.id === "string" ? goods.find((g) => g.id === x.id) : void 0;
+    if (old) {
+      Object.assign(old, entry);
+      continue;
+    }
+    let n3 = goods.length + 1;
+    while (goods.some((g) => g.id === `x_g${n3}`)) n3++;
+    const id = `x_g${n3}`;
+    const price = priceOf(x)?.price;
+    if (price) links.push({ id, kind: "goods", price });
+    goods.push({ id, ...entry });
+  }
+  return { ok: true, goods };
+}
+function mergeProjects(saved, raw, materials, hardware, options) {
+  const projects = saved.map((p) => ({ ...p }));
+  if (raw === void 0) return { ok: true, projects };
+  if (!Array.isArray(raw) || raw.length > 100) return { ok: false, field: "projects" };
+  const listOf = (v, max, ok) => Array.isArray(v) && v.length <= max && v.every((x) => typeof x === "string" && ok(x)) ? [...new Set(v)] : null;
+  for (const [i, x] of raw.entries()) {
+    const field = `projects.${i}`;
+    const name = text(x?.name, 60).replace(/\s+/g, " ");
+    const photos = listOf(x?.photos ?? [], 20, (u) => textureUrlAllowed(u, options.allowDataUrls));
+    const decors = listOf(
+      x?.decors ?? [],
+      40,
+      (id) => materials.some((m) => m.id === id) || getMaterial(allMaterials, id) !== void 0
+    );
+    const fittings = listOf(
+      x?.hardware ?? [],
+      80,
+      (id) => hardware.some((h) => h.id === id) || hardwareV1.items.some((h) => h.id === id)
+    );
+    const files = x?.files ?? [];
+    if (!name || !photos || !decors || !fittings) return { ok: false, field };
+    if (!Array.isArray(files) || files.length > 60) return { ok: false, field };
+    if (!files.every((f) => typeof f?.url === "string" && textureUrlAllowed(f.url)))
+      return { ok: false, field };
+    const entry = {
+      name,
+      note: text(x?.note, 400) || void 0,
+      photos,
+      files: files.map((f) => ({
+        name: text(f.name, 120) || "fayl",
+        url: f.url,
+        sizeKb: Math.max(0, Math.round(Number(f.sizeKb) || 0))
+      })),
+      decors,
+      hardware: fittings,
+      closed: x?.closed === true
+    };
+    const old = typeof x?.id === "string" ? projects.find((p) => p.id === x.id) : void 0;
+    if (old) Object.assign(old, entry);
+    else {
+      let n3 = projects.length + 1;
+      while (projects.some((p) => p.id === `x_c${n3}`)) n3++;
+      projects.push({ id: `x_c${n3}`, ...entry });
+    }
+  }
+  return { ok: true, projects };
 }
 function withNewIds(raw, ids) {
   if (ids.size === 0 || typeof raw !== "object" || raw === null) return raw;
   return Object.fromEntries(
     Object.entries(raw).map(([family, c]) => {
-      const decors = c?.decors;
-      return Array.isArray(decors) ? [family, { ...c, decors: decors.map((d) => ids.get(String(d)) ?? d) }] : [family, c];
+      if (typeof c !== "object" || c === null) return [family, c];
+      const { decors, hardware } = c;
+      const now = (v) => ids.get(String(v)) ?? v;
+      return [
+        family,
+        {
+          ...c,
+          ...Array.isArray(decors) ? { decors: decors.map(now) } : {},
+          ...typeof hardware === "object" && hardware !== null ? {
+            hardware: Object.fromEntries(
+              Object.entries(hardware).map(([from, to]) => [from, now(to)])
+            )
+          } : {}
+        }
+      ];
     })
   );
 }
-var SWAPPABLE = ["hinge", "slide"];
-function collectionsOf(raw, materials) {
+function collectionsOf(raw, materials, added = []) {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw))
     return { ok: false, field: "collections" };
   const out = {};
   const board = (id, models) => {
     if (typeof id !== "string") return false;
-    const added = materials.find((m) => m.id === id);
-    const material = added ? toMaterial(added) : getMaterial(allMaterials, id);
+    const added2 = materials.find((m) => m.id === id);
+    const material = added2 ? toMaterial(added2) : getMaterial(allMaterials, id);
     return models.some((m) => isDecorBoard(material, decorThickness(m)));
   };
-  const item = (id) => hardwareV1.items.find((i) => i.id === id);
+  const item = (id) => added.find((h) => h.id === id) ?? hardwareV1.items.find((i) => i.id === id);
   for (const [family, value] of Object.entries(raw)) {
     const models = FAMILY_MODELS.filter((m) => m.bazis.family === family);
     const x = value;
@@ -79384,14 +79609,12 @@ function collectionsOf(raw, materials) {
     if (x.hardware !== void 0) {
       if (typeof x.hardware !== "object" || x.hardware === null)
         return { ok: false, field: `${field}.hardware` };
-      const used = new Set(
-        models.flatMap((m) => m.bazis.sizes.flatMap((s) => s.hardware.map((h) => h.ref)))
-      );
+      const used = new Set(models.flatMap(modelHardwareRefs));
       c.hardware = {};
       for (const [from, to] of Object.entries(x.hardware)) {
         const a = item(from);
         const b = typeof to === "string" ? item(to) : void 0;
-        if (!used.has(from) || !a || !b || a.kind !== b.kind || !SWAPPABLE.includes(a.kind) || b.use === "production")
+        if (!used.has(from) || !a || !b || !canReplace(a, b))
           return { ok: false, field: `${field}.hardware.${from}` };
         if (from !== to) c.hardware[from] = to;
       }
@@ -79484,14 +79707,62 @@ function catalogToRows(ext) {
         `furnitura:${from}`,
         to
       ])
+    ]),
+    // ADR-058: the finished goods; their collections in the code column
+    ...(ext.goods ?? []).map((g) => [
+      "tovar",
+      g.id,
+      g.name,
+      g.collections.join(","),
+      "",
+      "",
+      "",
+      "",
+      "",
+      g.visible ? "ha" : "yo'q",
+      "",
+      "",
+      "",
+      "",
+      g.info ?? "",
+      g.photoUrl ?? ""
+    ]),
+    // ADR-057: collections being prepared: boards, fittings, then files and photos
+    ...(ext.projects ?? []).map((p) => [
+      "loyiha",
+      p.id,
+      p.name,
+      p.decors.join(","),
+      "",
+      "",
+      "",
+      "",
+      p.hardware.join(","),
+      p.closed ? "yo'q" : "ha",
+      "",
+      "",
+      "",
+      p.note ?? "",
+      JSON.stringify(p.files),
+      JSON.stringify(p.photos)
     ])
   ];
+}
+function cellList(cell) {
+  try {
+    const v = JSON.parse(cell || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
 }
 function rowsToCatalog(rows) {
   const materials = [];
   const hardware = [];
   const textures = {};
   const collections = {};
+  const goods = [];
+  const projects = [];
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -79531,13 +79802,36 @@ function rowsToCatalog(rows) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
       } else if (name.startsWith("furnitura:")) (c2.hardware ??= {})[name.slice(10)] = code;
+    } else if (type === "tovar" && id && name) {
+      goods.push({
+        id,
+        name,
+        info: c(14) || void 0,
+        photoUrl: c(15) || void 0,
+        collections: code.split(",").map((x) => x.trim()).filter(Boolean),
+        visible: visible !== "yo'q"
+      });
+    } else if (type === "loyiha" && id && name) {
+      const ids = (cell) => cell.split(",").map((x) => x.trim()).filter(Boolean);
+      projects.push({
+        id,
+        name,
+        note: c(13) || void 0,
+        photos: cellList(c(15)).filter((u) => typeof u === "string"),
+        files: cellList(c(14)).filter(
+          (f) => typeof f?.url === "string"
+        ),
+        decors: ids(code),
+        hardware: ids(usage),
+        closed: visible === "yo'q"
+      });
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
         widthMm: Number(thick) || 1e3,
         heightMm: Number(color) || 1e3
       };
-    } else if (type === "furnitura" && id && (kind === "hinge" || kind === "slide") && usage) {
+    } else if (type === "furnitura" && id && isFittingKind(kind) && usage) {
       hardware.push({
         id,
         kind,
@@ -79557,7 +79851,9 @@ function rowsToCatalog(rows) {
     materials,
     hardware,
     textures,
-    ...Object.keys(collections).length > 0 ? { collections } : {}
+    ...Object.keys(collections).length > 0 ? { collections } : {},
+    ...goods.length > 0 ? { goods } : {},
+    ...projects.length > 0 ? { projects } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {
@@ -79587,6 +79883,21 @@ function ownSecret(env, key) {
   if (v.length >= MIN_SECRET_LENGTH) return v;
   console.error(JSON.stringify({ event: "secret_too_short", key, min: MIN_SECRET_LENGTH }));
   return void 0;
+}
+function legacyLinkSecret(env) {
+  const account = parseServiceAccount(env.GOOGLE_SERVICE_ACCOUNT_JSON);
+  return account ? linkSecretFrom(account.private_key) : void 0;
+}
+function linkSecretFromEnv(env) {
+  const own2 = ownSecret(env, "ASSEMBLY_LINK_SECRET");
+  if (own2) return own2;
+  const legacy = legacyLinkSecret(env);
+  if (!legacy) throw new Error("google service account missing");
+  return legacy;
+}
+function olderLinkSecretsFromEnv(env) {
+  const legacy = legacyLinkSecret(env);
+  return legacy && legacy !== linkSecretFromEnv(env) ? [legacy] : [];
 }
 function sessionSecretFromEnv(env) {
   const own2 = ownSecret(env, "SESSION_SECRET");
@@ -79793,6 +80104,10 @@ function handle(request) {
       catalogStore: catalogFromEnv(process.env).store,
       catalog: catalogFromEnv(process.env).catalog,
       putTexture: blobPutter(blobTokenFrom(process.env)),
+      files: sealedFiles(blobPutter(blobTokenFrom(process.env)), [
+        linkSecretFromEnv(process.env),
+        ...olderLinkSecretsFromEnv(process.env)
+      ]),
       ...erp ? { erpPrices: (refs) => erpPrices(erp, refs) } : {}
     };
   }

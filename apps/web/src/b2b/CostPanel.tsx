@@ -1,13 +1,5 @@
 import type { CostGroup, PieceLine } from '@dafna/engine';
-import {
-  Copy,
-  Plus,
-  ArrowLeftRight,
-  SlidersHorizontal,
-  Trash2,
-  TriangleAlert,
-  Undo2,
-} from 'lucide-react';
+import { Copy, Plus, ArrowLeftRight, Trash2, TriangleAlert, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { money } from '../manager/model';
 import { Button } from '../ui/Button';
@@ -45,7 +37,6 @@ export function CostPanel({
   cost,
   onChange,
   onWant,
-  onItems,
   onCopy,
   onRemove,
 }: {
@@ -54,7 +45,6 @@ export function CostPanel({
   cost: CostAnswer;
   onChange: (l: B2bLine) => void;
   onWant: (w: Wanted) => void;
-  onItems: () => void;
   onCopy: () => void;
   onRemove: () => void;
 }) {
@@ -183,13 +173,6 @@ export function CostPanel({
           konstruktor tekshiradi.
         </p>
       )}
-      <Button
-        icon={<SlidersHorizontal className="mgr-icon" aria-hidden />}
-        onClick={onItems}
-        data-testid="b2b-items-open"
-      >
-        Hisobga nimalar kirishini tanlash
-      </Button>
     </section>
   );
 }

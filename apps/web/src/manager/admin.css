@@ -797,9 +797,6 @@
   align-self: center;
   color: var(--adm-text-2);
 }
-.mgr-new-row {
-  align-items: end;
-}
 
 /* ---------- drawer (D-42: a material opens on the right) and modals ---------- */
 
@@ -2673,4 +2670,203 @@
 }
 .mgr-price-cell {
   white-space: nowrap;
+}
+/* ---------- outside goods (OutsideSection.tsx, ADR-058) ---------- */
+
+.mgr-order-goods {
+  color: var(--adm-text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-order-goods {
+  display: block;
+}
+.mgr-out-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mgr-out-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mgr-out-checks legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.mgr-out-checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mgr-out-checks small {
+  display: block;
+  color: var(--adm-text-3);
+}
+.mgr-out-photo {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: var(--adm-radius);
+  border: 1px solid var(--adm-border);
+  object-fit: contain;
+  background: #fff;
+}
+.mgr-out-list li {
+  flex-wrap: wrap;
+}
+.mgr-out-list input[type='number'] {
+  width: 140px;
+}
+
+/* ---------- a collection being prepared (ProjectsSection.tsx, ADR-057) ---------- */
+
+.mgr-nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--adm-accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.mgr-project-remind {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mgr-project-new input {
+  max-width: 280px;
+}
+.mgr-needs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-needs li {
+  display: flex;
+  gap: 8px;
+  color: var(--adm-text);
+}
+.mgr-needs li .mgr-icon {
+  flex: none;
+  color: var(--adm-warning);
+}
+.mgr-needs li.done .mgr-icon {
+  color: var(--adm-success);
+}
+.mgr-needs small {
+  display: block;
+  color: var(--adm-text-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-project-files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-project-files li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mgr-project-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mgr-project-photos span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* ---------- what B2B's cost counts (B2bCostSection.tsx) ---------- */
+.mgr-b2b-cost {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mgr-b2b-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.b2b-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.b2b-items h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.b2b-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.b2b-switch small {
+  display: block;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mgr-b2b-cost input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--adm-accent);
+}
+.b2b-own {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+}
+.b2b-own-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mgr-b2b-cost .b2b-own-row > input[type='text'],
+.mgr-b2b-cost .b2b-own-row > select {
+  flex: 1;
+  min-width: 0 !important;
+  width: 0 !important;
+  max-width: none !important;
+}
+.b2b-own-row > .b2b-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  cursor: pointer;
 }

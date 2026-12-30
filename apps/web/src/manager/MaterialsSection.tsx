@@ -18,7 +18,7 @@ import { ErpCodeInput, ErpContext, pictureWarning, useErpLink } from './erp';
 import {
   EDGE_BAND_KEY,
   KIND_LABEL,
-  NEW_MATERIAL,
+  draftRef,
   USAGE,
   defaultSheet,
   money,
@@ -29,6 +29,8 @@ import {
 } from './model';
 import { averageLuminance, darkPhotoWarning, shrinkImage } from './image';
 import { useMoney } from './money';
+import { BoardForm } from './OutsideForms';
+import { forget } from './outside';
 
 /**
  * D-20 "Materiallar": every board (the built-in catalog and the ones added here) with all its
@@ -186,6 +188,8 @@ export function MaterialsSection({
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  /** ADR-058: the form of a board 1C does not have */
+  const [adding, setAdding] = useState(false);
   const priced = useMemo(
     () => new Set(pricedParts().flatMap((p) => (p.kind === 'board' ? [p.id] : []))),
     [],
@@ -211,6 +215,9 @@ export function MaterialsSection({
   const sheet = (id: string) => list.boardSheets?.[id] ?? { price: 0, ...defaultSheet(id) };
   const putSheet = (id: string, patch: Partial<ReturnType<typeof sheet>>) =>
     edit({ ...list, boardSheets: { ...list.boardSheets, [id]: { ...sheet(id), ...patch } } });
+  /** a board not saved yet keeps its price and sheet in the draft */
+  const newSheet = (m: MaterialDraft | undefined) =>
+    m && { price: m.erpPrice ?? 0, ...defaultSheet(''), ...m.erpSheet };
   const { link: putErp, notes } = useErpLink(list, edit);
   const setM = (i: number, patch: Partial<MaterialDraft>) =>
     setDraft({
@@ -226,17 +233,12 @@ export function MaterialsSection({
   };
   /** an unsaved new material can be dropped (a saved one is never deleted, only hidden) */
   const dropNew = (i: number) => {
-    setDraft({ ...draft, materials: draft.materials.filter((_, j) => j !== i) });
+    setDraft({
+      ...draft,
+      materials: draft.materials.filter((_, j) => j !== i),
+      collections: forget(draft.collections, draftRef(draft.materials[i]!) ?? ''),
+    });
     setOpen(null);
-  };
-
-  const addNew = () => {
-    // one blank new material at a time: open it instead of adding another
-    const blank = draft.materials.findIndex((m) => m.id === undefined && !m.name.trim());
-    if (blank >= 0) return setOpen(`new-${blank}`);
-    setDraft({ ...draft, materials: [{ ...NEW_MATERIAL }, ...draft.materials] });
-    // the new draft takes index 0; earlier drafts move down
-    setOpen('new-0');
   };
 
   const openRow = open === null ? undefined : shown.find((r) => r.key === open);
@@ -254,10 +256,18 @@ export function MaterialsSection({
           </p>
         </div>
         <span className="mgr-inline">
-          <Button variant="secondary" onClick={addNew} data-testid="mgr-material-manual">
+          <Button
+            variant="secondary"
+            onClick={() => setAdding(true)}
+            data-testid="mgr-material-manual"
+          >
             Qo&apos;lda qo&apos;shish
           </Button>
-          <Button variant="primary" onClick={onFromErp ?? addNew} data-testid="mgr-material-add">
+          <Button
+            variant="primary"
+            onClick={onFromErp ?? (() => setAdding(true))}
+            data-testid="mgr-material-add"
+          >
             + Yangi material (1C dan)
           </Button>
         </span>
@@ -339,7 +349,10 @@ export function MaterialsSection({
           </thead>
           <tbody>
             {shown.map((r) => {
-              const s = r.id ? sheet(r.id) : null;
+              const s = r.id ? sheet(r.id) : newSheet(draft.materials[r.draftIndex!]);
+              const photo = r.id
+                ? draft.textures?.[r.id]?.url
+                : draft.materials[r.draftIndex!]?.erpPicture;
               const perM2 = s && s.price > 0 ? s.price / ((s.lengthMm * s.widthMm) / 1e6) : 0;
               const isOpen = open === r.key;
               return [
@@ -354,10 +367,7 @@ export function MaterialsSection({
                       <span
                         className="mgr-swatch"
                         style={{
-                          background:
-                            r.id && draft.textures?.[r.id]
-                              ? `center / cover url(${draft.textures[r.id]!.url})`
-                              : r.colorHex,
+                          background: photo ? `center / cover url(${photo})` : r.colorHex,
                         }}
                       />
                       <span className="mgr-name">
@@ -398,6 +408,14 @@ export function MaterialsSection({
           </tbody>
         </table>
       </div>
+      {adding && (
+        <BoardForm
+          draft={draft}
+          setDraft={setDraft}
+          uploadTexture={uploadTexture}
+          onClose={() => setAdding(false)}
+        />
+      )}
       {/* D-42: the open material on the right (Figma "Materiallar — tahrirlash (drawer)") */}
       {openRow && (
         <>
@@ -437,8 +455,19 @@ export function MaterialsSection({
                 setDraft={(patch) =>
                   openRow.draftIndex !== undefined && setM(openRow.draftIndex, patch)
                 }
-                sheet={openRow.id ? sheet(openRow.id) : null}
-                putSheet={(patch) => openRow.id && putSheet(openRow.id, patch)}
+                sheet={
+                  openRow.id
+                    ? sheet(openRow.id)
+                    : (newSheet(draft.materials[openRow.draftIndex!]) ?? null)
+                }
+                putSheet={(patch) => {
+                  if (openRow.id) return putSheet(openRow.id, patch);
+                  const { price, ...size } = {
+                    ...newSheet(draft.materials[openRow.draftIndex!])!,
+                    ...patch,
+                  };
+                  setM(openRow.draftIndex!, { erpPrice: price, erpSheet: size });
+                }}
                 erp={openRow.id ? (list.erpCodes?.[openRow.id] ?? '') : ''}
                 erpExact={!!(openRow.id && list.erpKeys?.[openRow.id])}
                 putErp={(v, key) => openRow.id && void putErp(openRow.id, v, key)}
@@ -658,17 +687,19 @@ function MaterialCard({
         <h3>Narx va 1C</h3>
         {sheet ? (
           <>
-            <Field label="1C kodi: artikulni yozib, Enter'ni bosing">
-              <ErpCodeInput
-                value={erp}
-                onChange={putErp}
-                label="1C kodi"
-                testId={`mgr-erp-${row.id}`}
-                scope={{ group: 'material', sub: boardSub(row.kind) }}
-                suggest={erpQueries(row)}
-                exact={erpExact}
-              />
-            </Field>
+            {row.id && (
+              <Field label="1C kodi: artikulni yozib, Enter'ni bosing">
+                <ErpCodeInput
+                  value={erp}
+                  onChange={putErp}
+                  label="1C kodi"
+                  testId={`mgr-erp-${row.id}`}
+                  scope={{ group: 'material', sub: boardSub(row.kind) }}
+                  suggest={erpQueries(row)}
+                  exact={erpExact}
+                />
+              </Field>
+            )}
             {erpNote && (
               <p className="mgr-note" role="status" data-testid="mgr-erp-picked">
                 {erpNote}
@@ -682,7 +713,7 @@ function MaterialCard({
                   value={sheet.price}
                   readOnly={!typesPrice}
                   onChange={(e) => putSheet({ price: Number(e.target.value) })}
-                  data-testid={`mgr-sheet-${row.id}`}
+                  data-testid={`mgr-sheet-${row.id ?? 'new'}`}
                 />
                 <em>so&apos;m</em>
               </span>
@@ -706,16 +737,16 @@ function MaterialCard({
                 />
               </span>
             </Field>
+            {!row.id && (
+              <p className="mgr-note">
+                1C kodi va boshqa rasm «Saqlash»dan keyin shu yerda qo&apos;yiladi.
+              </p>
+            )}
             <p className="mgr-big">
               1 m²: <strong>{perM2 > 0 ? `${money(perM2)} so'm` : "narxi yo'q"}</strong>
             </p>
           </>
-        ) : (
-          <p className="mgr-note">
-            Yangi material: avval «Saqlash» ni bosing, keyin narxi, 1C kodi va teksturasini
-            kiriting.
-          </p>
-        )}
+        ) : null}
         {row.id && (
           <TextureBlock
             id={row.id}

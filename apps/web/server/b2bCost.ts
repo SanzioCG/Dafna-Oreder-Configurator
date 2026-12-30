@@ -2,6 +2,7 @@ import {
   NO_COST_SETTINGS,
   allMaterials,
   b2bModel,
+  catalogExtension,
   boardThickness,
   buildB2b,
   checkB2bPiece,
@@ -21,13 +22,7 @@ import {
 } from '@dafna/engine';
 import { DEMO } from '../src/b2b/demo';
 import { demoPrices } from './b2bDemo';
-import {
-  MAX_B2B_ADDED,
-  MAX_B2B_GOODS,
-  MAX_B2B_LINES,
-  MAX_B2B_MARKUP,
-  MAX_B2B_QUANTITY,
-} from '../src/b2b/limits';
+import { MAX_B2B_ADDED, MAX_B2B_GOODS, MAX_B2B_LINES, MAX_B2B_QUANTITY } from '../src/b2b/limits';
 import {
   ERP_WHAT,
   MAX_GOODS_PRICE,
@@ -60,11 +55,10 @@ import { isTicket, signTicket } from './studioTicket';
  * here); what the cost is made of is B2B's own (tab "B2B tannarx"), so changing it never touches
  * the price a customer of the site gets.
  *
- *   POST /api/b2b  {lines, settings, markup?} -> RequestCost (src/b2b/request.ts): a whole request,
- *                  its pieces cut together, every picked 1C item at 1C's price of today; with a
- *                  markup (%), or the office's own, also what each is offered to the customer for
- *                  (the page's settings travel with the question: no Google Sheets read per change,
- *                  and a switch shows its effect before it is saved)
+ *   POST /api/b2b  {lines, settings} -> RequestCost (src/b2b/request.ts): a whole request,
+ *                  its pieces cut together, every picked 1C item at 1C's price of today; with
+ *                  the office's markup (/manager) also what each is offered to the customer for
+ *                  (the page's settings travel with the question: no Google Sheets read per change)
  *   POST /api/b2b  {action: 'search', q, what} -> {items: ErpFound[]} (any item of 1C)
  *   GET  /api/b2b?list=site -> {goods: SiteGoods[]}: what dafna.uz sells. The shop shows it to
  *                  everyone, so this one answer needs no sign-in and Vercel's CDN keeps it
@@ -382,6 +376,8 @@ async function search(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
 
 const GUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const REF = /^[a-z][a-z0-9_]{0,79}$/;
+/** an entry of "Tashqi tovarlar" (catalog.ts) */
+const OUTSIDE_ID = /^x_g\d{1,6}$/;
 const isRecord = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -438,6 +434,9 @@ export function parseLine(raw: unknown): B2bLine | null {
     const site = raw.site == null ? null : parseSite(raw.site);
     if (raw.site != null && !site) return null;
     if (typeof name !== 'string' || !isPrice(price)) return null;
+    const { outside } = raw;
+    if (outside !== undefined && (typeof outside !== 'string' || !OUTSIDE_ID.test(outside)))
+      return null;
     return {
       id,
       quantity,
@@ -446,6 +445,7 @@ export function parseLine(raw: unknown): B2bLine | null {
       price: Math.round(price),
       pick,
       site,
+      ...(outside !== undefined && { outside }),
     };
   }
   const changes = parseChanges(raw);
@@ -475,27 +475,16 @@ async function report(body: Record<string, unknown>, deps: B2bDeps): Promise<Res
   const settings = parseSettings(body.settings ?? NO_COST_SETTINGS);
   if (!settings || !Array.isArray(body.lines)) return fail(400, 'invalid_request');
   if (body.lines.length > MAX_B2B_LINES) return fail(400, 'too_many_lines');
-  const markup = body.markup ?? null;
-  if (markup !== null && !isMarkup(markup)) return fail(400, 'invalid_request');
   // the office's own materials and sizes must be known before the lines are read
   await deps.catalog?.get();
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, 'invalid_request');
   const { list, updatedAt } = await deps.prices.get();
   const office = list.b2bMarkupPct ?? null;
-  const cost = await costRequest(
-    lines as B2bLine[],
-    settings,
-    markup ?? office,
-    list,
-    updatedAt,
-    deps,
-  );
+  const cost = await costRequest(lines as B2bLine[], settings, office, list, updatedAt, deps);
   return json(200, { ...cost, officeMarkup: office } satisfies RequestCost);
 }
 
-const isMarkup = (x: unknown): x is number =>
-  typeof x === 'number' && x >= 0 && x <= MAX_B2B_MARKUP;
 /** the customer's prices are whole thousands of so'm */
 const SELL_STEP = 1000;
 
@@ -566,6 +555,12 @@ async function costRequest(
     settings,
   );
   const out = lines.map((l): Omit<LineCost, 'sell'> => {
+    if (l.kind === 'goods' && l.outside) {
+      // ADR-058: the office's name and price of today, whatever the page sent
+      const name = catalogExtension().goods?.find((g) => g.id === l.outside)?.name ?? l.name;
+      const goods = costGoods(name, list.hardware[l.outside] ?? 0, 'entered');
+      return { id: l.id, cost: goods, problems: [], uncounted: [], notes: [] };
+    }
     if (l.kind === 'goods') {
       const price = l.pick ? priced(l.pick).price : l.price;
       const goods = costGoods(

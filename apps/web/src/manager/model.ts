@@ -1,9 +1,12 @@
 import {
   allMaterials,
   getMaterial,
+  type CollectionProject,
   type CollectionSettings,
+  type CustomGoods,
   type CustomHardware,
   type CustomMaterial,
+  type FittingKind,
   type MaterialTexture,
   type PriceList,
   type PriceService,
@@ -26,6 +29,20 @@ export const BASIS: { value: PriceService['basis']; label: string; unit: string 
   { value: 'manual_m', label: "1 metr — qo'lda (avtomatik hisoblanmaydi)", unit: "so'm / m" },
 ];
 
+/** ADR-058: the types a new fitting is chosen from, with the word the workshop uses beside it */
+export const FITTING_LABEL: Record<FittingKind, string> = {
+  hinge: 'Petlya (eshik uchun)',
+  slide: "Yo'naltiruvchi (tortma uchun, juft)",
+  handle: 'Tutqich (ruchka)',
+  foot: 'Oyoqcha (nojka)',
+  castor: "G'ildirak",
+  rail: 'Shtanga (kiyim trubasi, metrda)',
+  hanger: 'Ilgich (chiqib-kiruvchi)',
+  lock: 'Qulf',
+  lift_frame: "Stol ko'tarish mexanizmi",
+  other: 'Boshqa',
+};
+
 export const KIND_LABEL: Record<string, string> = {
   ldsp: 'LDSP',
   mdf: 'MDF / LMDF',
@@ -35,6 +52,7 @@ export const KIND_LABEL: Record<string, string> = {
 
 export const HW_KIND: Record<string, string> = {
   hinge: 'Petlya',
+  other: 'Boshqa',
   slide: "Yo'naltiruvchi",
   handle: 'Tutqich',
   foot: 'Oyoqcha',
@@ -44,7 +62,7 @@ export const HW_KIND: Record<string, string> = {
   lock: 'Qulf',
   grommet: "Kabel teshigi qopqog'i",
   castor: "G'ildirak",
-  lift_frame: "Ko'tariladigan rama",
+  lift_frame: "Stol ko'tarish mexanizmi",
   rail: 'Shtanga',
   rail_holder: 'Shtanga tutqichi',
   // D-28: from Dafna's stock report
@@ -139,12 +157,22 @@ interface ErpFields {
   erpSheet?: { lengthMm: number; widthMm: number };
   /** D-34: the eman.uz picture copied into our store (a board's decor photo) */
   erpPicture?: string;
+  /**
+   * ADR-058: this entry's name until "Saqlash" gives it an id, so that a collection can take it in
+   * the same save (outsideDecor). Without `erpArticle`, `erpPrice` is a price typed by hand
+   */
+  newKey?: string;
 }
 export type MaterialDraft = Omit<CustomMaterial, 'id'> & { id?: string } & ErpFields;
 export type HardwareDraft = Omit<CustomHardware, 'id' | 'brandKey'> & {
   id?: string;
   brandKey?: string;
 } & Omit<ErpFields, 'erpSheet' | 'erpPicture'>;
+export type GoodsDraft = Omit<CustomGoods, 'id'> & { id?: string } & Pick<
+    ErpFields,
+    'erpPrice' | 'newKey'
+  >;
+export type ProjectDraft = Omit<CollectionProject, 'id'> & { id?: string };
 export interface CatalogDraft {
   materials: MaterialDraft[];
   hardware: HardwareDraft[];
@@ -152,6 +180,10 @@ export interface CatalogDraft {
   textures?: Record<string, MaterialTexture>;
   /** founder 2026-12-01: a collection's decors, hardware and sizes ("Kolleksiyalar") */
   collections?: Record<string, CollectionSettings>;
+  /** ADR-058: finished things sold next to the furniture ("Tashqi tovarlar") */
+  goods?: GoodsDraft[];
+  /** ADR-057: collections being prepared ("Kolleksiyalar") */
+  projects?: ProjectDraft[];
 }
 
 /** D-21: uploads a decor photo for a material, returns its URL or an error code */
@@ -239,6 +271,8 @@ export const ERRORS: Record<string, string> = {
     'Rasm saqlash joyi ulanmagan (Vercel: Storage → Blob, BLOB_READ_WRITE_TOKEN)',
   invalid_texture: 'Rasm JPG, PNG yoki WebP bo‘lishi kerak',
   too_large: 'Rasm juda katta',
+  file_too_large: 'Fayl juda katta: siqilganda 4 MB dan oshmasin',
+  invalid_file: 'Bu turdagi fayl qabul qilinmaydi (b3d, pdf, dwg, dxf, step, obj, glb, fbx, zip)',
   // ADR-030: others keep saving at this very moment (the page merges and tries again by itself)
   conflict: 'Hozir boshqa xodim ham saqlayapti. Bir ozdan keyin «Saqlash»ni yana bosing',
   network: "Server bilan aloqa yo'q",
@@ -254,6 +288,8 @@ export function fieldText(field: string | undefined): string {
     textures: 'Tekstura',
     materials: 'Yangi materiallar',
     hardware: 'Yangi furnitura',
+    goods: 'Tashqi tovarlar',
+    projects: 'Yangi kolleksiyalar',
     boardSheets: 'Listlar',
     hardwareprice: 'Furnitura',
     markupPct: 'Foyda %',
@@ -267,4 +303,9 @@ export function fieldText(field: string | undefined): string {
  * collection names it by its 1C key and the server puts the new id in (server/catalog.ts)
  */
 export const erpDecor = (key: string) => `erp:${key}`;
+/** ADR-058: the same for an entry typed by hand on "Tashqi tovarlar" */
+export const newRef = (key: string) => `new:${key}`;
+/** how a collection names an entry of the draft: its id, or until "Saqlash" its 1C / own key */
+export const draftRef = (x: { id?: string; erpKey?: string; newKey?: string }) =>
+  x.id ?? (x.erpKey ? erpDecor(x.erpKey) : x.newKey ? newRef(x.newKey) : undefined);
 export const isErpDecor = (id: string) => id.startsWith('erp:');

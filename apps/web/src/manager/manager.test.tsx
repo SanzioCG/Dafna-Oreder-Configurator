@@ -539,21 +539,25 @@ describe('D-20 manager adds materials, hardware and services', () => {
     );
     await login('aziz-pass-1');
     await openCatalog();
-    // a board: its card opens at once
+    // a board 1C does not have: its form
     fireEvent.click(screen.getByTestId('mgr-material-manual'));
-    fireEvent.change(screen.getByTestId('mgr-material-name'), {
+    fireEvent.change(screen.getByTestId('out-name'), {
       target: { value: 'Дуб Гладстоун табак' },
     });
-    expect(screen.getByTestId('mgr-material-card').textContent).toContain('avval «Saqlash»');
+    fireEvent.click(screen.getByTestId('out-done'));
     // a hinge
     fireEvent.click(screen.getByTestId('mgr-tab-hardware'));
     fireEvent.click(screen.getByTestId('mgr-hw-add'));
     // D-33: the new item is picked from 1C; an item 1C does not have is added by hand
-    fireEvent.click(screen.getByRole('button', { name: "Qo'lda qo'shish" }));
-    fireEvent.change(screen.getByTestId('mgr-hw-brand-0'), { target: { value: 'Blum' } });
-    fireEvent.change(screen.getByTestId('mgr-hw-model-0'), {
+    fireEvent.click(
+      within(screen.getByTestId('hw-from-erp')).getByRole('button', { name: "Qo'lda qo'shish" }),
+    );
+    fireEvent.change(screen.getByTestId('out-type'), { target: { value: 'hinge' } });
+    fireEvent.change(screen.getByTestId('out-brand'), { target: { value: 'Blum' } });
+    fireEvent.change(screen.getByTestId('out-model'), {
       target: { value: 'Clip Top Blumotion' },
     });
+    fireEvent.click(screen.getByTestId('out-done'));
     fireEvent.click(screen.getByTestId('mgr-save'));
     await waitFor(() => expect(screen.getByTestId('mgr-save').textContent).toBe('Saqlandi'));
     const put = api.calls.find((c) => c.method === 'PUT')!.body as { catalog: CatalogExtension };
@@ -583,7 +587,7 @@ describe('D-20 manager adds materials, hardware and services', () => {
 });
 
 describe('D-21 unsaved new materials', () => {
-  it('one blank new material at a time, and it can be dropped before saving', async () => {
+  it('a new board shows its price and can be dropped before saving', async () => {
     const api = fakeManagerApi();
     render(
       <ThemeProvider>
@@ -594,9 +598,15 @@ describe('D-21 unsaved new materials', () => {
     await openCatalog();
     const blanks = () => document.querySelectorAll('[data-testid^="mgr-material-row-new-"]').length;
     fireEvent.click(screen.getByTestId('mgr-material-manual'));
-    fireEvent.click(screen.getByTestId('mgr-material-manual'));
-    fireEvent.click(screen.getByTestId('mgr-material-manual'));
+    fireEvent.change(screen.getByTestId('out-name'), { target: { value: 'Xitoy' } });
+    fireEvent.change(screen.getByTestId('out-cost'), { target: { value: '300000' } });
+    fireEvent.click(screen.getByTestId('out-done'));
     expect(blanks()).toBe(1);
+    fireEvent.click(screen.getByTestId('mgr-material-row-new-0'));
+    const price = screen.getByTestId('mgr-sheet-new') as HTMLInputElement;
+    expect(price.value).toBe('300000');
+    fireEvent.change(price, { target: { value: '310000' } });
+    expect(screen.getByTestId('mgr-material-row-new-0').textContent).toContain('310 000');
     fireEvent.click(screen.getByTestId('mgr-material-drop'));
     expect(blanks()).toBe(0);
   });

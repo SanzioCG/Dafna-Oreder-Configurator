@@ -1,3 +1,4 @@
+import { readGoods } from '../lead/goods';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
@@ -446,6 +447,11 @@ export function OrdersSection({
                   <td>
                     {o.product}
                     {o.quantity > 1 && <small className="mgr-dim"> × {o.quantity}</small>}
+                    {readGoods(o.goods).map((g, i) => (
+                      <small className="mgr-order-goods" key={i}>
+                        + {g.name} × {g.quantity}
+                      </small>
+                    ))}
                   </td>
                   <td className="mgr-dim">{o.sizeMm}</td>
                   {showMoney && (
@@ -672,6 +678,8 @@ function OrderDrawer({
     ...(showMoney
       ? ([['Narx', orderPrice(order) ?? '— (narx saqlanmagan)']] as [string, string][])
       : []),
+    // ADR-058: chairs and the like: each with its own sum, not in the price above
+    ...(order.goods ? ([["Qo'shimcha tovarlar", order.goods]] as [string, string][]) : []),
     ["O'lcham, mm", order.sizeMm],
     ['Korpus', order.corpus],
     // ADR-042: the electric desk has a steel frame instead of doors

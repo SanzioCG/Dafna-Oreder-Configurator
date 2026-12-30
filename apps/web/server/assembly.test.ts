@@ -62,6 +62,7 @@ const lead = (templateId: string, over: Partial<LeadRecord> = {}): LeadRecord =>
   edited: '',
   original: '',
   request: '',
+  goods: '',
   ...over,
 });
 

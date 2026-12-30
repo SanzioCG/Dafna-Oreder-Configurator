@@ -1,3 +1,4 @@
+import { goodsWithoutMoney } from '../src/lead/goods';
 import { currentTemplate, resolveParams, type PriceList } from '@dafna/engine';
 import { MAX_QUANTITY } from '../src/lead/api';
 import {
@@ -132,6 +133,8 @@ export interface OrderRow {
   managerNote: string;
   /** ADR-050: help with the size / a call back asked for ('' = an ordinary application) */
   request: string;
+  /** ADR-058: finished goods ordered with it (src/lead/goods.ts; '' = none) */
+  goods: string;
   manager: string;
   /** D-54: the login of who has the application ('' = nobody yet) */
   assignee: string;
@@ -238,6 +241,7 @@ export const toOrderRow = (r: StoredLead, linkSecret?: string): OrderRow => ({
   telegram: r.telegram,
   managerNote: r.managerNote,
   request: r.request ?? '',
+  goods: r.goods ?? '',
   manager: r.manager ?? '',
   assignee: r.assignee ?? '',
   orderId: r.orderId,
@@ -262,6 +266,7 @@ export const withoutMoney = (o: OrderRow): OrderRow => ({
   ...o,
   price: null,
   priceList: '',
+  goods: goodsWithoutMoney(o.goods),
   ...(o.original ? { original: { ...o.original, price: null, priceList: '' } } : {}),
 });
 

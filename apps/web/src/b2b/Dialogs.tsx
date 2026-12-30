@@ -1,8 +1,9 @@
 import { B2B_MODELS, currentTemplate, type CostSettings } from '@dafna/engine';
-import { PencilLine, Plus, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Plus, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { money } from '../manager/model';
 import { offeredModels } from '../manager/sameBoard';
+import { refreshCatalog } from '../state/catalogSource';
 import { MODEL_PICTURES } from '../start/modelPictures';
 import { Button } from '../ui/Button';
 import { useCost, type CostAnswer } from './b2bApi';
@@ -11,6 +12,7 @@ import { Dialog } from './Dialog';
 import { ErpSearch } from './ErpSearch';
 import { finds } from '../ui/find';
 import { MAX_B2B_LINES } from './limits';
+import { OUTSIDE_URL, outsideGoods } from './outsideGoods';
 import { PieceDrawing } from './PieceDrawing';
 import { Quantity } from './Quantity';
 import type { B2bLine, ErpFound } from './request';
@@ -22,6 +24,7 @@ import {
   lineTitle,
   mostOf,
   newGoods,
+  newOutside,
   newOwn,
   newSite,
   newSiteGoods,
@@ -30,13 +33,15 @@ import {
 } from './requestState';
 import { SiteGoodsList } from './SiteGoodsList';
 import type { SiteGoodsState } from './siteGoods';
+import { Thumb } from './Thumb';
 
 const ALL = 'Hammasi';
 const SETS = 'Kolleksiyalar';
 const OWN = 'B2B mebeli';
 const GOODS = 'Tayyor mahsulotlar';
+const OUTSIDE = 'Tashqi tovarlar';
 const ERP = '1C dan';
-const TABS = [ALL, SETS, OWN, GOODS, ERP];
+const TABS = [ALL, SETS, OWN, GOODS, OUTSIDE, ERP];
 
 /** a thing of the request, as many as it comes from the list */
 export function PutIn({
@@ -78,7 +83,7 @@ export function PutIn({
 
 /**
  * What a request may hold: every model of the site, B2B's own furniture, the goods of dafna.uz,
- * any item of 1C. Everything goes in at once with its quantity, and the window stays open.
+ * what the office added on "Tashqi tovarlar", any item of 1C. Names and prices are never typed here. Everything goes in at once with its quantity, and the window stays open.
  */
 export function AddDialog({
   state,
@@ -114,6 +119,33 @@ export function AddDialog({
   // what one of each costs, made alone
   const each = useCost(things, settings, fetchImpl);
   const { lines } = state;
+  // a thing the office has added since the page was opened is here too
+  const [added, setAdded] = useState(outsideGoods);
+  useEffect(() => {
+    let live = true;
+    void refreshCatalog(fetchImpl).then(() => {
+      if (live) setAdded(outsideGoods());
+    });
+    return () => {
+      live = false;
+    };
+  }, [fetchImpl]);
+  const outside = useMemo(
+    () =>
+      tab === ALL || tab === OUTSIDE
+        ? added
+            .filter((g) => finds(q, `${g.name} ${g.info ?? ''} ${g.collections.join(' ')}`))
+            // as many as the server counts at once; the rest are found by name
+            .slice(0, MAX_B2B_LINES)
+            .map((g) => ({ goods: g, line: goingWith(newOutside(g), to) }))
+        : [],
+    [added, tab, q, to],
+  );
+  const outsideCost = useCost(
+    useMemo(() => outside.map((o) => o.line), [outside]),
+    settings,
+    fetchImpl,
+  );
   const inIt = (f: ErpFound) => {
     const has = lines.find((l) => sameThing(l, goingWith(newGoods(f), to)));
     return has ? countIn(has) : 0;
@@ -159,7 +191,7 @@ export function AddDialog({
     >
       {state.current && <Asked request={state.current} />}
       <div className="b2b-tabs" role="group" aria-label="Turi">
-        {(to ? [GOODS, ERP] : TABS).map((f) => (
+        {(to ? [GOODS, OUTSIDE, ERP] : TABS).map((f) => (
           <button key={f} type="button" aria-pressed={f === tab} onClick={() => setTab(f)}>
             {f}
           </button>
@@ -205,6 +237,28 @@ export function AddDialog({
               </section>
             ),
         )}
+        {outside.length > 0 && (
+          <section>
+            <h3>{OUTSIDE}</h3>
+            <div className="b2b-goods">
+              {outside.map(({ goods: g, line: l }) => {
+                const c = outsideCost.report?.lines.find((x) => x.id === l.id)?.cost;
+                return (
+                  <article key={g.id}>
+                    {g.photoUrl ? <Thumb line={l} /> : <i />}
+                    <span>{g.name}</span>
+                    <small title={g.info}>{g.info || g.collections.join(', ')}</small>
+                    <small>Tannarxi</small>
+                    <strong>
+                      {!c ? '…' : c.unpriced > 0 ? "narxi yo'q" : `${money(c.total)} so'm`}
+                    </strong>
+                    <PutIn thing={l} state={state} testId={`b2b-outside-${g.id}`} />
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
         {(tab === GOODS || tab === ALL) && (
           <section>
             <h3>{GOODS}</h3>
@@ -238,20 +292,18 @@ export function AddDialog({
             fetchImpl={fetchImpl}
           />
         )}
-        {(tab === GOODS || tab === ERP) && (
-          <Button
-            icon={<PencilLine className="mgr-icon" aria-hidden />}
-            disabled={state.full}
-            onClick={() => {
-              const l = goingWith(newGoods(null), to);
-              state.add(l);
-              state.select(l.id);
-              onClose();
-            }}
-            data-testid="b2b-goods-typed"
-          >
-            Nomi va narxini qo&apos;lda yozish
-          </Button>
+        {tab === OUTSIDE && outside.length === 0 && (
+          <p className="mgr-sub">
+            {added.length === 0 ? "Hali tashqi tovar qo'shilmagan." : "Bunday nomli tovar yo'q."}
+          </p>
+        )}
+        {(tab === GOODS || tab === OUTSIDE || tab === ERP) && (
+          <p className="mgr-sub" data-testid="b2b-outside-hint">
+            Kerakli tovar yo&apos;qmi? Nomi, rasmi va narxi boshqaruv sahifasida yoziladi:{' '}
+            <a className="mgr-link" href={OUTSIDE_URL} target="_blank" rel="noreferrer">
+              «Tashqi tovarlar»ni ochish
+            </a>
+          </p>
         )}
       </div>
     </Dialog>

@@ -103,7 +103,7 @@ describe('D-20 catalog: append-only, construction fields locked', () => {
       ok: false,
       field: 'materials.0',
     });
-    expect(mergeCatalog(EMPTY_EXTENSION, { hardware: [{ ...hinge, kind: 'handle' }] })).toEqual({
+    expect(mergeCatalog(EMPTY_EXTENSION, { hardware: [{ ...hinge, kind: 'screw' }] })).toEqual({
       ok: false,
       field: 'hardware.0',
     });

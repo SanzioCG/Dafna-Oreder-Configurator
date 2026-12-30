@@ -1,6 +1,6 @@
-import { allMaterials, currentTemplate, getMaterial, type CostSettings } from '@dafna/engine';
+import { allMaterials, currentTemplate, getMaterial } from '@dafna/engine';
 import { Camera, ExternalLink, LogOut, Presentation } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { money } from '../manager/model';
 import { usedBoards } from '../manager/sameBoard';
 import type { StaffUser } from '../auth/staffSession';
@@ -11,8 +11,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { liftRangeOf } from '../viewer/liftMotion';
 import { Viewer } from '../viewer/Viewer';
 import { Asked } from './Asked';
-import { CostItems } from './CostItems';
-import { CostPanel, NumberField, type Wanted } from './CostPanel';
+import { CostPanel, type Wanted } from './CostPanel';
 import { DEMO_URL, isDemo } from './demo';
 import { Dialog } from './Dialog';
 import { AddDialog } from './Dialogs';
@@ -27,11 +26,12 @@ import { RequestStrip } from './RequestStrip';
 import { painted, paintedSays, preferBoards } from './colours';
 import { usePictures } from './pictures';
 import { useRequests } from './requests';
-import { saveCostSettings, useCost, type CostState } from './b2bApi';
-import { MAX_GOODS_PRICE, type B2bLine, type ErpFound, type GoodsLine } from './request';
-import { pickOf, useLineView } from './requestState';
+import { useCost, type CostState } from './b2bApi';
+import { OUTSIDE_URL, imageOf, pictureUrl } from './outsideGoods';
+import type { B2bLine, ErpFound, GoodsLine } from './request';
+import { lineTitle, pickOf, useLineView } from './requestState';
 import { useStudio } from './studio';
-import { atSitePrice, sitePicture, siteUrl, useSiteGoods } from './siteGoods';
+import { atSitePrice, siteUrl, useSiteGoods } from './siteGoods';
 
 /**
  * The customers' requests; one of them as a list; one line of it - left: how it is built,
@@ -84,19 +84,10 @@ export function Calculator({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goods]);
   const [wanted, setWanted] = useState<Wanted | null>(null);
-  const [saved, setSaved] = useState(initial);
-  /** the settings being edited (null = the cost is shown); they count at once, before saving */
-  const [draft, setDraft] = useState<CostSettings | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const settings = draft ?? saved.settings;
+  // what the cost counts is set on /manager (B2bCostSection.tsx)
+  const { settings } = initial;
 
-  const cost = useCost(
-    lines,
-    useMemo(() => countable(settings), [settings]),
-    fetchImpl,
-    request.current?.markup,
-  );
+  const cost = useCost(lines, settings, fetchImpl);
   const whole = cost.stale ? null : (cost.report?.total ?? null);
   const { note: keep } = request;
   useEffect(() => {
@@ -148,33 +139,6 @@ export function Calculator({
         paintedSays(done, decorName(id)),
       );
     },
-  };
-
-  const save = async () => {
-    if (!draft) return;
-    if (draft.extra.some((e) => !e.name.trim())) return setNote('Har bir bandga nom yozing');
-    if (demo) {
-      // for this page only: what the office has saved stays as it is
-      setSaved({ ...saved, settings: draft });
-      return setDraft(null);
-    }
-    setBusy(true);
-    setNote(null);
-    const r = await saveCostSettings(draft, saved.version, fetchImpl);
-    setBusy(false);
-    if (r.ok) {
-      setSaved(r.value);
-      return setDraft(null);
-    }
-    if (r.current) {
-      // a colleague saved first: theirs is shown, mine is not written over it
-      setSaved(r.current);
-      setDraft(r.current.settings);
-      return setNote(
-        "Boshqa xodim ro'yxatni hozirgina o'zgartirgan. Endi uniki ko'rinib turibdi, o'zgarishingizni qayta kiriting",
-      );
-    }
-    setNote("Saqlanmadi. Internetni tekshirib, qayta urinib ko'ring");
   };
 
   return (
@@ -264,7 +228,7 @@ export function Calculator({
                   onChange={request.update}
                 />
               ) : (
-                <GoodsForm key={line.id} line={line} onChange={request.update} />
+                <GoodsForm line={line} />
               )}
               <Fittings line={line} cost={cost} state={request} onWant={setWanted} />
             </section>
@@ -289,11 +253,11 @@ export function Calculator({
                     }}
                   />
                 </ErrorBoundary>
-              ) : line.kind === 'goods' && line.site?.image ? (
+              ) : line.kind === 'goods' && imageOf(line) ? (
                 <img
                   className="b2b-photo"
-                  src={sitePicture(line.site.image, 828)}
-                  alt={line.name}
+                  src={pictureUrl(imageOf(line), 828)}
+                  alt={lineTitle(line)}
                   draggable={false}
                 />
               ) : (
@@ -324,41 +288,23 @@ export function Calculator({
                 </p>
               )}
             </div>
-            {draft ? (
-              <CostItems
-                settings={draft}
-                services={saved.services}
-                total={cost.report?.lines.find((l) => l.id === line.id)?.cost.total ?? null}
-                stale={cost.stale}
-                busy={busy}
-                note={note}
-                onChange={setDraft}
-                onSave={() => void save()}
-                onCancel={() => {
-                  setDraft(null);
-                  setNote(null);
-                }}
-              />
-            ) : (
-              <CostPanel
-                key={line.id}
-                line={line}
-                size={view && `${view.widthMm} × ${view.depthMm} × ${view.heightMm}`}
-                cost={cost}
-                onChange={request.update}
-                onWant={setWanted}
-                onItems={() => setDraft(saved.settings)}
-                onCopy={() => request.copy(line)}
-                onRemove={() => request.remove([line.id])}
-              />
-            )}
+            <CostPanel
+              key={line.id}
+              line={line}
+              size={view && `${view.widthMm} × ${view.depthMm} × ${view.heightMm}`}
+              cost={cost}
+              onChange={request.update}
+              onWant={setWanted}
+              onCopy={() => request.copy(line)}
+              onRemove={() => request.remove([line.id])}
+            />
           </main>
         )}
         {adding && (
           <AddDialog
             state={request}
             cost={cost}
-            settings={saved.settings}
+            settings={settings}
             siteGoods={siteGoods}
             to={adding.to}
             onClose={() => setAdding(null)}
@@ -398,43 +344,21 @@ function Undo({ text, back, close }: { text: string; back: () => void; close: ()
 const boardSwapped = (l: B2bLine) =>
   l.kind !== 'goods' && Object.keys(l.swap).some((id) => getMaterial(allMaterials, id));
 
-/** A bought-in thing: its name, and its price when it is not 1C's. */
-function GoodsForm({ line, onChange }: { line: GoodsLine; onChange: (l: GoodsLine) => void }) {
+/** A bought-in thing. Its name and price are written on /manager, in 1C or in the shop, never here. */
+function GoodsForm({ line }: { line: GoodsLine }) {
   return (
     <>
-      <label className="mgr-field">
-        <span>Nomi</span>
-        <input
-          type="text"
-          value={line.name}
-          maxLength={200}
-          placeholder="Masalan: Ofis kreslosi"
-          onChange={(e) => onChange({ ...line, name: e.target.value })}
-          data-testid="b2b-goods-name"
-        />
-      </label>
+      <h3>{lineTitle(line)}</h3>
       {line.pick ? (
         <p className="mgr-sub">
           Narxi 1C dan olinadi: {money(line.price)} so&apos;m, 1 {line.pick.unit || 'dona'}.
         </p>
-      ) : (
-        <label className="mgr-field">
-          <span>{line.site ? 'Narxi' : 'Olish narxi'}, so&apos;m</span>
-          <NumberField
-            value={line.price}
-            min={0}
-            max={MAX_GOODS_PRICE}
-            onChange={(price) => onChange({ ...line, price: Math.round(price) })}
-            testId="b2b-goods-price"
-          />
-        </label>
-      )}
-      {line.site && (
+      ) : line.site ? (
         <>
           <p className="mgr-sub" data-testid="b2b-site-note">
             {line.price === line.site.price
-              ? 'Bu saytdagi sotuv narxi, tannarx emas. Olish narxini bilsangiz, shu yerga yozing.'
-              : `Saytda ${money(line.site.price)} so'mga sotiladi.`}
+              ? 'Bu saytdagi sotuv narxi, tannarx emas.'
+              : `Olish narxi ${money(line.price)} so'm, saytda ${money(line.site.price)} so'mga sotiladi.`}
           </p>
           <a
             className="b2b-head-link"
@@ -446,13 +370,17 @@ function GoodsForm({ line, onChange }: { line: GoodsLine; onChange: (l: GoodsLin
             Saytda ochish, kodi {line.site.article}
           </a>
         </>
+      ) : line.outside ? (
+        <>
+          <p className="mgr-sub">Nomi, rasmi va narxi boshqaruv sahifasida yoziladi.</p>
+          <a className="b2b-head-link" href={OUTSIDE_URL} target="_blank" rel="noreferrer">
+            <ExternalLink className="mgr-icon" aria-hidden />
+            «Tashqi tovarlar»ni ochish
+          </a>
+        </>
+      ) : (
+        <p className="mgr-sub">Nomi va narxi avval shu yerda qo&apos;lda yozilgan.</p>
       )}
     </>
   );
 }
-
-/** an item still without a name is not refused by the server while it is being typed */
-const countable = (s: CostSettings): CostSettings => ({
-  ...s,
-  extra: s.extra.map((e) => ({ ...e, name: e.name.trim() || '—' })),
-});

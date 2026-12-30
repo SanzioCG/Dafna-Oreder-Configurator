@@ -2,7 +2,9 @@ import type { LiftShow } from './liftMotion';
 import {
   brandItem,
   collectionHardware,
+  extensionHardware,
   hardwareV1,
+  type FittingKind,
   type GenerateResult,
   type HardwareCatalog,
   type Panel,
@@ -90,6 +92,8 @@ export interface ModelHanger {
   kind: 'pullout' | 'rail';
   /** the hardware catalogue item ("hanger_pullout_400", "rail_oval_25") */
   ref: string;
+  /** ADR-058: the one the staff added for the collection: its name, photo and text */
+  added?: { name: string; info?: string; photoUrl?: string };
   /** pull-out hangers / rails (one per hanging compartment) */
   count: number;
   /** a pull-out hanger's length; a rail's (each, side to side) */
@@ -102,23 +106,61 @@ export function modelHangers(
   hw: HardwareCatalog = hardwareV1,
 ): ModelHanger[] {
   const own = result.hardware ?? [];
-  const items = template ? collectionHardware(template, own) : own;
+  // the drawn items: a replacement keeps their length and count
+  const items = own;
+  const used = template ? collectionHardware(template, own) : own;
+  const addedAt = (i: number) => {
+    const h = extensionHardware(used[i]!.ref);
+    return h && { name: `${h.brand} ${h.model}`, info: h.info, photoUrl: h.photoUrl };
+  };
   const kind = (ref: string) => hw.items.find((i) => i.id === ref)?.kind;
   const out: ModelHanger[] = [];
-  for (const { ref, qty } of items) {
+  for (const [i, { ref, qty }] of items.entries()) {
     if (qty <= 0) continue;
+    const added = addedAt(i);
     if (kind(ref) === 'hanger') {
       const lengthMm = Number(/_(\d+)$/.exec(ref)?.[1] ?? 0);
-      out.push({ kind: 'pullout', ref, count: qty, lengthMm });
+      out.push({ kind: 'pullout', ref, count: qty, lengthMm, ...(added ? { added } : {}) });
     }
     if (kind(ref) === 'rail') {
       // the rail is counted in metres, its holders in pieces (two per rail)
       const holders = items.find((h) => kind(h.ref) === 'rail_holder')?.qty ?? 2;
       const count = Math.max(1, Math.round(holders / 2));
-      out.push({ kind: 'rail', ref, count, lengthMm: Math.round((qty * 1000) / count) });
+      out.push({
+        kind: 'rail',
+        ref,
+        count,
+        lengthMm: Math.round((qty * 1000) / count),
+        ...(added ? { added } : {}),
+      });
     }
   }
   return out;
+}
+
+/**
+ * ADR-058: the handles, feet, castors and desk frame the staff added for the collection, shown
+ * with their photo. The drawn ones are not listed: there is nothing to tell apart (no photo).
+ */
+export interface AddedFitting {
+  kind: Exclude<FittingKind, MechanismKind | 'rail' | 'hanger'>;
+  ref: string;
+  qty: number;
+  name: string;
+  info?: string;
+  photoUrl?: string;
+}
+
+export function addedFittings(result: GenerateResult, template: Template): AddedFitting[] {
+  return collectionHardware(template, result.hardware ?? []).flatMap(({ ref, qty }) => {
+    const h = extensionHardware(ref);
+    if (!h || h.kind === 'hinge' || h.kind === 'slide' || qty <= 0) return [];
+    // shown with the drawn hangers (modelHangers)
+    if (h.kind === 'rail' || h.kind === 'hanger') return [];
+    return [
+      { kind: h.kind, ref, qty, name: `${h.brand} ${h.model}`, info: h.info, photoUrl: h.photoUrl },
+    ];
+  });
 }
 
 /** Highlight colour of the mechanism glyphs (the legend dot uses the same). */

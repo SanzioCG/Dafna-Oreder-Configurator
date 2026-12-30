@@ -40,6 +40,7 @@ const lead = (id: string, createdAt: string, extra: Partial<LeadRecord> = {}): L
   edited: '',
   original: '',
   request: '',
+  goods: '',
   ...extra,
 });
 

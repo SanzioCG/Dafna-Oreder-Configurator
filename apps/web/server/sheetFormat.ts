@@ -14,7 +14,7 @@ import type { LeadRecord } from './types';
  * - the two columns the manager edits ("Holat", "Menejer izohi") are tinted and noted; every
  *   other cell warns before an accidental edit (warning only, nobody is locked out).
  */
-export const SHEET_FORMAT_VERSION = '9';
+export const SHEET_FORMAT_VERSION = '10';
 /** D-46: the header colour (Figma "Google Sheet": Dafna ink #191D24) */
 export const HEADER_BG = '#191d24';
 export const FORMAT_METADATA_KEY = 'dafna.sheetFormat';
@@ -72,6 +72,7 @@ export const COLUMN_WIDTHS: Partial<Record<keyof LeadRecord, number>> = {
   price: 120,
   edited: 200,
   request: 190,
+  goods: 300,
 };
 
 /** Columns the manager never needs: hidden (still there for the API and regeneration). */
@@ -89,7 +90,14 @@ export const HIDDEN_KEYS: (keyof LeadRecord)[] = [
 ];
 
 /** Long texts wrap instead of spilling into the next cells. */
-const WRAPPED_KEYS: (keyof LeadRecord)[] = ['corpus', 'door', 'sections', 'doors', 'managerNote'];
+const WRAPPED_KEYS: (keyof LeadRecord)[] = [
+  'corpus',
+  'door',
+  'sections',
+  'doors',
+  'managerNote',
+  'goods',
+];
 
 /** What the manager edits by hand. */
 export const EDITABLE_KEYS: (keyof LeadRecord)[] = ['status', 'managerNote'];

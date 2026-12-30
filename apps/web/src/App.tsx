@@ -1,3 +1,5 @@
+import { chosenGoods, goodsSum, offeredGoods } from './state/goods';
+import { MAX_GOODS_QUANTITY } from './lead/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { I18nProvider } from './i18n/I18n';
 import { isKioskDevice } from './site';
@@ -246,7 +248,35 @@ function Configurator({
   const reviewOrder = useOrderQuote(reviewLines);
   const orderShown = reviewOrder && priceVisible(mode, reviewOrder);
   // ADR-045: 'ask' = a product has no sure price, the manager tells it
-  const orderTotal = orderShown ? (reviewOrder.total ?? ('ask' as const)) : null;
+  const furnitureTotal =
+    cart.length > 0
+      ? orderShown
+        ? (reviewOrder.total ?? ('ask' as const))
+        : null
+      : price && !price.stale && priceVisible(mode, price)
+        ? (price.total ?? ('ask' as const))
+        : null;
+  // ADR-058: the finished goods chosen so far; they stay while the customer takes another product
+  const [goodsQty, setGoodsQty] = useState<Record<string, number>>({});
+  const goodsLines = chosenGoods(goodsQty);
+  const goodsTotal = goodsSum(goodsLines);
+  const orderTotal =
+    furnitureTotal === null
+      ? null
+      : furnitureTotal === 'ask' || goodsTotal === null
+        ? ('ask' as const)
+        : furnitureTotal + goodsTotal;
+  const setGoodsQuantity = (id: string, q: number) =>
+    setGoodsQty((all) => ({ ...all, [id]: Math.max(0, Math.min(MAX_GOODS_QUANTITY, q)) }));
+  const family = config.template.bazis?.family ?? '';
+  /** ordering one of the compared products alone takes the goods of its collection only */
+  const orderedGoods = (
+    onlyUid === null
+      ? goodsLines
+      : goodsLines.filter((g) =>
+          ordered.some((c) => g.collections.includes(templateFor(c.product).bazis?.family ?? '')),
+        )
+  ).map(({ id, quantity }) => ({ id, quantity }));
 
   const changeStep = (next: string) => {
     if (next === step) return;
@@ -554,9 +584,21 @@ function Configurator({
                 : null
             }
             cartCount={cart.length}
+            goods={{
+              family,
+              offers: offeredGoods(family, goodsQty),
+              lines: goodsLines,
+              onQuantity: setGoodsQuantity,
+            }}
             orderTotal={orderTotal}
             canAddMore={canAddMore}
-            source={{ product: config.product, params: config.params, cart, captureRender }}
+            source={{
+              product: config.product,
+              params: config.params,
+              cart,
+              goods: goodsLines.map(({ id, quantity }) => ({ id, quantity })),
+              captureRender,
+            }}
             onSubmitted={(o) => showSubmitted('review', cart, o.id, o.renderPng, o.assemblyPath, o)}
             onTouched={() => setFormTouched(true)}
             onCompare={compareWithCart}
@@ -591,6 +633,7 @@ function Configurator({
           <CartSheet
             mode={mode}
             cart={cart}
+            goods={{ lines: goodsLines, onQuantity: setGoodsQuantity }}
             order={cartQuote}
             onQuantity={(uid, q) =>
               setCart((c) =>
@@ -648,6 +691,7 @@ function Configurator({
             kioskId={kioskId()}
             nativeKeyboard={!kiosk}
             cart={ordered}
+            goods={orderedGoods}
             includeCurrent={checkoutFrom === 'review'}
             onBack={() => dispatch(checkoutFrom === 'cart' ? 'cancel' : 'back')}
             captureRender={captureRender}

@@ -1,36 +1,133 @@
 import type { CostSettings, PriceService } from '@dafna/engine';
 import { Plus, Trash2 } from 'lucide-react';
-import { useMemo } from 'react';
-import { BASIS, PRODUCTS, money } from '../manager/model';
+import { useEffect, useMemo, useState } from 'react';
+import { loadCostState, saveCostSettings, type CostState } from '../b2b/b2bApi';
+import { basisUnit, hardwareItems, itemName } from '../b2b/labels';
 import { Button } from '../ui/Button';
-import { basisUnit, hardwareItems, itemName } from './labels';
+import { BASIS, PRODUCTS, money } from './model';
 
 /**
  * Founder 2026-12-25: what goes into the cost "keyin aniqlaymiz" - so the office changes the list
- * itself: every item has a switch, and B2B's own items are added and removed here. Everything
- * counts at once in the total above; "Saqlash" makes it so for everyone. The site's price is
- * never touched.
+ * itself: every item has a switch, and B2B's own items are added and removed here. It stood on /b2b
+ * until 2026-12-30: whoever makes an offer there enters no name and no price. It has a "Saqlash" of
+ * its own (the tab "B2B tannarx"); the site's price is never touched.
  */
-export function CostItems({
+export function B2bCostSection({ fetchImpl }: { fetchImpl?: typeof fetch }) {
+  const [saved, setSaved] = useState<CostState | null>(null);
+  const [draft, setDraft] = useState<CostSettings | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadCostState(fetchImpl).then((r) => {
+      if (!live) return;
+      // an answer that is not ours must not take the whole panel down
+      const ours = r.ok && r.value.settings ? r.value : null;
+      setFailed(!ours);
+      setSaved(ours);
+    });
+    return () => {
+      live = false;
+    };
+  }, [fetchImpl, attempt]);
+
+  const save = async () => {
+    if (!draft || !saved) return;
+    if (draft.extra.some((e) => !e.name.trim())) return setNote('Har bir bandga nom yozing');
+    setBusy(true);
+    setNote(null);
+    const r = await saveCostSettings(draft, saved.version, fetchImpl);
+    setBusy(false);
+    if (r.ok) {
+      setSaved(r.value);
+      setDraft(null);
+      return setDone(true);
+    }
+    if (r.current) {
+      // a colleague saved first: theirs is shown, mine is not written over it
+      setSaved(r.current);
+      setDraft(null);
+      return setNote(
+        "Boshqa xodim ro'yxatni hozirgina o'zgartirgan. Endi uniki ko'rinib turibdi, o'zgarishingizni qayta kiriting",
+      );
+    }
+    setNote("Saqlanmadi. Internetni tekshirib, qayta urinib ko'ring");
+  };
+  return (
+    <div className="mgr-card mgr-b2b-cost" data-testid="mgr-b2b-cost">
+      <div>
+        <h3>B2B tannarxiga nimalar kiradi</h3>
+        <p className="mgr-note">
+          Belgisi olingan band B2B tannarxiga qo&apos;shilmaydi. Saytdagi mijoz narxi
+          o&apos;zgarmaydi.
+        </p>
+      </div>
+      {saved ? (
+        <Items
+          settings={draft ?? saved.settings}
+          services={saved.services}
+          onChange={(s) => {
+            setDraft(s);
+            setDone(false);
+            setNote(null);
+          }}
+        />
+      ) : failed ? (
+        <div>
+          <p className="mgr-error">Ro&apos;yxat ochilmadi.</p>
+          <Button onClick={() => setAttempt((n) => n + 1)}>Qayta urinish</Button>
+        </div>
+      ) : (
+        <p className="mgr-note">Yuklanmoqda…</p>
+      )}
+      {note && (
+        <p className="mgr-error" role="alert">
+          {note}
+        </p>
+      )}
+      {saved && (
+        <div className="b2b-own-row">
+          <Button
+            variant="primary"
+            onClick={() => void save()}
+            disabled={busy || !draft}
+            data-testid="b2b-items-save"
+          >
+            {busy ? 'Saqlanmoqda…' : 'B2B hisobini saqlash'}
+          </Button>
+          {draft && (
+            <Button
+              disabled={busy}
+              onClick={() => {
+                setDraft(null);
+                setNote(null);
+              }}
+            >
+              Bekor qilish
+            </Button>
+          )}
+          {done && (
+            <span className="mgr-note" role="status">
+              Saqlandi
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Items({
   settings,
   services,
-  total,
-  stale,
-  busy,
-  note,
   onChange,
-  onSave,
-  onCancel,
 }: {
   settings: CostSettings;
   services: PriceService[];
-  total: number | null;
-  stale: boolean;
-  busy: boolean;
-  note: string | null;
   onChange: (s: CostSettings) => void;
-  onSave: () => void;
-  onCancel: () => void;
 }) {
   const hardware = useMemo(hardwareItems, []);
   const toggle = (item: string) =>
@@ -74,26 +171,13 @@ export function CostItems({
     </label>
   );
   return (
-    <section className="b2b-cost" aria-label="Hisobga nimalar kiradi" data-testid="b2b-items">
-      <div>
-        <h2>Hisobga nimalar kiradi</h2>
-        <p className="mgr-sub">
-          Belgisi olingan band tannarxga qo&apos;shilmaydi. Saytdagi mijoz narxi o&apos;zgarmaydi.
-        </p>
-      </div>
-      <div className="b2b-total" data-stale={stale || undefined}>
-        <div>
-          <span>Tannarx, 1 dona</span>
-          <strong>{total === null ? '—' : `${money(total)} so'm`}</strong>
-        </div>
-      </div>
-
+    <div className="mgr-b2b-items">
       <div className="b2b-items">
-        <h3>Material va furnitura</h3>
+        <h4>Material va furnitura</h4>
         {['board', 'edge', ...hardware].map((i) => itemSwitch(i, itemName(i)))}
       </div>
       <div className="b2b-items">
-        <h3>Ishlar</h3>
+        <h4>Ishlar</h4>
         {services.map((s) =>
           itemSwitch(
             s.id,
@@ -101,10 +185,10 @@ export function CostItems({
             s.price > 0 ? `${money(s.price)} ${basisUnit(s.basis)}` : 'narxi kiritilmagan',
           ),
         )}
-        <p className="mgr-sub">Bularning narxi boshqaruv sahifasida, «Xizmatlar» bo&apos;limida.</p>
+        <p className="mgr-sub">Bularning narxi «Xizmatlar» bo&apos;limida.</p>
       </div>
       <div className="b2b-items">
-        <h3>Faqat B2B uchun bandlar</h3>
+        <h4>Faqat B2B uchun bandlar</h4>
         {settings.extra.map((e) => (
           <div className="b2b-own" key={e.id} data-testid="b2b-own">
             <div className="b2b-own-row">
@@ -186,19 +270,6 @@ export function CostItems({
           Yangi band qo&apos;shish
         </Button>
       </div>
-      {note && (
-        <p className="mgr-error" role="alert">
-          {note}
-        </p>
-      )}
-      <div className="b2b-actions">
-        <Button variant="primary" onClick={onSave} disabled={busy} data-testid="b2b-items-save">
-          {busy ? 'Saqlanmoqda…' : 'Saqlash'}
-        </Button>
-        <Button onClick={onCancel} disabled={busy}>
-          Bekor qilish
-        </Button>
-      </div>
-    </section>
+    </div>
   );
 }

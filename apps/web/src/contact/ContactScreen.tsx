@@ -5,6 +5,7 @@ import {
   newIdempotencyKey,
   submitApplication,
   type SubmitErrorCode,
+  type SubmitGoods,
   type SubmitOutcome,
   type SubmitRequest,
 } from '../lead/api';
@@ -46,6 +47,8 @@ export interface ContactScreenProps {
    */
   cart?: CartItem[];
   includeCurrent?: boolean;
+  /** ADR-058: the finished goods chosen with it */
+  goods?: SubmitGoods[];
   onBack: () => void;
   onSubmitted: (
     id: string,
@@ -74,6 +77,7 @@ export function ContactScreen({
   kioskId,
   cart = [],
   includeCurrent = true,
+  goods,
   onBack,
   onSubmitted,
   captureRender,
@@ -173,6 +177,7 @@ export function ContactScreen({
       params,
       cart,
       includeCurrent,
+      goods,
       captureRender,
     });
     const outcome = await submit({
