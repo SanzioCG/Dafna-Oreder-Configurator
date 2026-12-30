@@ -1579,7 +1579,7 @@
   padding-left: 0;
 }
 .b2b-sheet[data-pictured] td:first-child {
-  width: 190px;
+  width: 120px;
   padding-right: 8px;
 }
 .b2b-sheet:not([data-pictured]) td:nth-child(2) {
@@ -1590,15 +1590,11 @@
   white-space: normal;
 }
 .b2b-sheet td img {
+  /* every picture in the same square, furniture and goods alike (founder 2026-12-30) */
   display: block;
-  width: 88px;
-  height: 68px;
-  margin: 0 auto;
+  width: 112px;
+  height: 112px;
   object-fit: contain;
-}
-.b2b-sheet [data-large] td img {
-  width: 180px;
-  height: 132px;
 }
 .b2b-sheet small {
   display: block;
@@ -1675,11 +1671,9 @@
   .b2b-sheet td:first-child {
     width: 64px;
   }
-  .b2b-sheet td img,
-  .b2b-sheet [data-large] td img {
+  .b2b-sheet td img {
     width: 56px;
-    height: 44px;
-    margin: 0;
+    height: 56px;
   }
 }
 @media (max-width: 760px) {
@@ -1687,4 +1681,149 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+
+/* ---------- what is inside a cabinet (ADR-059) ---------- */
+.b2b-inside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.b2b-inside-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--adm-text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.b2b-inside-front {
+  position: relative;
+  align-self: center;
+}
+.b2b-inside-drawing {
+  display: block;
+  overflow: hidden;
+}
+.b2b-inside-drawing rect {
+  fill: var(--adm-surface);
+  stroke: var(--adm-text-3);
+  stroke-width: 1;
+}
+.b2b-inside-drawing .board {
+  fill: var(--adm-text-3);
+  stroke: none;
+}
+.b2b-inside-drawing .thing {
+  fill: var(--adm-border);
+  stroke: none;
+}
+.b2b-inside-drawing path {
+  fill: none;
+  stroke: var(--adm-text-2);
+  stroke-width: 1.5;
+}
+.b2b-inside-drawing .clothes path {
+  stroke: var(--adm-accent);
+  stroke-width: 1.2;
+}
+.b2b-inside-front button {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  cursor: pointer;
+}
+.b2b-inside-front button:hover {
+  background: color-mix(in srgb, var(--adm-accent) 8%, transparent);
+}
+.b2b-inside-front button[aria-pressed='true'] {
+  outline: 2px solid var(--adm-accent);
+  background: color-mix(in srgb, var(--adm-accent) 10%, transparent);
+}
+.b2b-inside-front button i {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 10px;
+  background: var(--adm-surface);
+  box-shadow: inset 0 0 0 1px var(--adm-border-strong);
+  color: var(--adm-text);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+.b2b-inside-front button[aria-pressed='true'] i {
+  background: var(--adm-accent);
+  box-shadow: none;
+  color: var(--adm-on-accent);
+}
+.b2b-inside-part {
+  font-size: 14px;
+  font-weight: 600;
+}
+.b2b-inside small {
+  color: var(--adm-text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+.b2b-inside [role='radiogroup'] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.b2b-inside [role='radio'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--adm-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.b2b-inside [role='radio']:hover:enabled {
+  border-color: var(--adm-border-strong);
+}
+.b2b-inside [role='radio'][aria-checked='true'] {
+  border-color: var(--adm-accent);
+  box-shadow: inset 0 0 0 1px var(--adm-accent);
+  background: var(--adm-accent-soft);
+}
+.b2b-inside [role='radio']:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.b2b-inside [role='radio'] strong,
+.b2b-inside [role='radio'] small {
+  display: block;
+}
+.b2b-inside [role='radio'] strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.b2b-inside-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 72px;
+  border-radius: var(--adm-radius-sm);
+  background: var(--adm-surface-2);
+}
+.b2b-inside-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

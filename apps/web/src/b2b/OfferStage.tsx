@@ -357,11 +357,7 @@ function Sheet({
           {offer.rows.map((r) => {
             const picture = pictureOf(r);
             return (
-              <tr
-                key={r.id}
-                data-under={r.each !== null || undefined}
-                data-large={(!r.image && r.each === null) || undefined}
-              >
+              <tr key={r.id} data-under={r.each !== null || undefined}>
                 <td>{picture && <img src={picture} alt="" />}</td>
                 <td>
                   <strong>{r.title}</strong>

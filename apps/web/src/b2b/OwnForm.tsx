@@ -8,8 +8,20 @@ import {
   type B2bSection,
 } from '@dafna/engine';
 import { Minus, Plus } from 'lucide-react';
+import { useMemo } from 'react';
+import { useI18n } from '../i18n/I18n';
 import { ColourField, type ColourPart } from '../manager/ColourField';
 import { SizeField } from './FurnitureForm';
+import { InsideField } from './InsideField';
+import {
+  INSIDE_KINDS,
+  frontOf,
+  kindOf,
+  ownParts,
+  sectionFor,
+  withSection,
+  type InsideState,
+} from './inside';
 
 const SIZES = [
   ['width', 'Eni'],
@@ -28,19 +40,48 @@ export function OwnForm({
   id,
   piece,
   others,
+  inside,
   onChange,
 }: {
   id: string;
   piece: B2bPiece;
   /** a colour of it for the rest of the request */
   others: ColourPart['others'];
+  inside: InsideState;
   onChange: (p: B2bPiece) => void;
 }) {
   const model = b2bModel(piece.model)!;
-  const set = (patch: Partial<B2bPiece>) => onChange({ ...piece, ...patch });
+  const { t } = useI18n();
+  // a narrower cabinet has fewer compartments
+  const part = Math.max(0, Math.min(inside.part, piece.sections.length - 1));
+  const set = (patch: Partial<B2bPiece>) => {
+    inside.pick(patch.sections ? part : null);
+    onChange({ ...piece, ...patch });
+  };
   const setSection = (i: number, patch: Partial<B2bSection>) =>
     set({ sections: piece.sections.map((s, k) => (k === i ? { ...s, ...patch } : s)) });
   const cabinet = model.shape === 'cabinet';
+  const section = piece.sections[part];
+  const front = useMemo(
+    () => (cabinet && section ? frontOf(withSection(piece, part, section)) : null),
+    [cabinet, piece, part, section],
+  );
+  const options = useMemo(
+    () =>
+      // over the doors below there is room for shelves only
+      !cabinet || piece.doors === 'lower'
+        ? []
+        : INSIDE_KINDS.map((id) => {
+            const s = sectionFor(piece, id);
+            return {
+              id,
+              title: t(`option.interior.${id}`),
+              hint: s ? t(`c.hint.${id}`) : "Bu balandlikka sig'maydi",
+              front: s && frontOf(withSection(piece, part, s)),
+            };
+          }),
+    [cabinet, piece, part, t],
+  );
   const most = Math.min(MAX_B2B_SECTIONS, Math.floor(piece.width / 250));
   const lowerFits = piece.height >= 1200 && piece.depth >= 350;
   const { shape } = model;
@@ -95,6 +136,7 @@ export function OwnForm({
               if (cabinet) next.sections = next.sections.slice(0, Math.floor(next.width / 250));
               if (next.doors === 'lower' && (next.height < 1200 || next.depth < 350))
                 next.doors = 'none';
+              inside.pick(null);
               onChange(next);
             }}
           />
@@ -158,37 +200,40 @@ export function OwnForm({
               })
             }
           />
-          {piece.sections.map((s, i) => (
-            <fieldset className="b2b-section" key={i} data-testid={`b2b-section-${i + 1}`}>
-              <legend>{i + 1}-bo&apos;lim</legend>
-              <Stepper
-                label={piece.doors === 'lower' ? 'Tepadagi polkalar' : 'Polkalar'}
-                value={s.shelves}
-                min={0}
-                max={MAX_B2B_SHELVES}
-                onChange={(shelves) => setSection(i, { shelves })}
-              />
-              {piece.doors !== 'lower' && (
-                <>
+          {front && section && (
+            <InsideField
+              front={front}
+              parts={ownParts(piece)}
+              part={part}
+              onPart={inside.pick}
+              value={kindOf(section)}
+              options={options}
+              onChange={(id) => {
+                const s = sectionFor(piece, id as (typeof INSIDE_KINDS)[number]);
+                // the same one again: its counts, set by hand, stay
+                if (s && id !== kindOf(section)) setSection(part, s);
+              }}
+            >
+              <div className="b2b-inside-counts" data-testid={`b2b-section-${part + 1}`}>
+                <Stepper
+                  label={piece.doors === 'lower' ? 'Tepadagi polkalar' : 'Polkalar'}
+                  value={section.shelves}
+                  min={0}
+                  max={MAX_B2B_SHELVES}
+                  onChange={(shelves) => setSection(part, { shelves })}
+                />
+                {piece.doors !== 'lower' && (
                   <Stepper
                     label="Tortmalar"
-                    value={s.drawers}
+                    value={section.drawers}
                     min={0}
                     max={MAX_B2B_DRAWERS}
-                    onChange={(drawers) => setSection(i, { drawers })}
+                    onChange={(drawers) => setSection(part, { drawers })}
                   />
-                  <label className="b2b-switch">
-                    <input
-                      type="checkbox"
-                      checked={s.rail}
-                      onChange={() => setSection(i, { rail: !s.rail })}
-                    />
-                    <span>Kiyim ilgichi</span>
-                  </label>
-                </>
-              )}
-            </fieldset>
-          ))}
+                )}
+              </div>
+            </InsideField>
+          )}
         </>
       )}
 

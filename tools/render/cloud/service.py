@@ -35,6 +35,7 @@ sys.path.insert(0, str(RENDER))
 from render import DOORS, SITE_PUBLIC, JobError, pieces_of  # noqa: E402
 from studio.check import look_at  # noqa: E402
 from studio.photos import key_of, photos_in  # noqa: E402
+from studio.site import SITE, live_catalog, live_photo  # noqa: E402
 
 STUDIO = ("dafna", "oq-fon")
 SCENES = (*STUDIO, "ofis", "kabinet", "resepshn")
@@ -45,7 +46,7 @@ GIVEN_UP_AFTER = 45 * 60
 ID = re.compile(r"^[0-9a-f]{32}$")
 # the B2B page draws its pictures here without this page's password: its server gives the staff
 # signed in there a ticket, and is asked whether a ticket is its own
-B2B_SITE = os.environ.get("DAFNA_B2B_SITE", "https://konfigurator.dafna.uz")
+B2B_SITE = SITE
 TICKET = re.compile(r"^(\d{10})\.[\w-]{43}$")
 TICKET_LASTS = 2 * 3600  # the longest a ticket may say of itself
 B2B_MAY = re.compile(r"^/api/orders(/[0-9a-f]{32}(\.png)?)?$")
@@ -60,7 +61,7 @@ class Files:
         self.lock = threading.RLock()
 
     def __getattr__(self, name):
-        if name not in ("orders", "out", "textures", "models"):
+        if name not in ("orders", "out", "textures", "models", "site"):
             raise AttributeError(name)
         folder = self.folder / name
         folder.mkdir(parents=True, exist_ok=True)
@@ -94,7 +95,7 @@ def draw(files, id):
         run = subprocess.run(
             [sys.executable, str(RENDER / "render.py"), str(job)]
             + ["--textures", str(files.textures), "--out", str(files.out)]
-            + ["--models", str(files.models)]
+            + ["--models", str(files.models), "--site", str(files.site)]
             + (["--draft"] if order.get("draft") else []),
             capture_output=True,
             text=True,
@@ -245,10 +246,22 @@ def checked_job(raw, catalog, textures, own):
     return job
 
 
+def with_live(catalog, live):
+    """The catalogue the page was built with, and what the office has added on /manager since."""
+    photos = {id: t["url"] for id, t in ((live or {}).get("textures") or {}).items()}
+    decors = [{**d, "photo": photos.get(d["id"], d["photo"])} for d in catalog["decors"]]
+    for m in (live or {}).get("materials", []):
+        if m.get("visible"):
+            decors.append(
+                {"id": m["id"], "name": m["name"], "code": m.get("code", ""), "color": m["colorHex"], "photo": photos.get(m["id"])}
+            )
+    return {**catalog, "decors": decors}
+
+
 @functools.lru_cache(maxsize=200)
-def shape_of(item, models):
-    """What the page's 3D view needs of a piece; `item`: its JSON."""
-    piece = pieces_of({"items": [json.loads(item)]}, models)["pieces"][0]
+def shape_of(item, models, live):
+    """What the page's 3D view needs of a piece; `item`, `live`: their JSON."""
+    piece = pieces_of({"items": [json.loads(item)]}, models, json.loads(live))["pieces"][0]
     return {key: piece[key] for key in ("size", "boxes", "metal", "rounds", "rails", "decor", "decors", "mirrored") if key in piece}
 
 
@@ -404,11 +417,20 @@ def make_app(files, catalog, password, start, secure=True, ask=ask_b2b):
         )
         return response
 
+    # the page's own copy, not in `files`: those are touched under their lock alone, and the pictures
+    # already asked for must not wait for a slow site
+    site, asking = Path(tempfile.mkdtemp(prefix="dafna-site-")), threading.Lock()
+
+    def site_catalog():
+        with asking:
+            return live_catalog(site)
+
     @app.get("/api/catalog")
     def offer():
+        live = site_catalog()
         with files.lock:
             files.sync()
-            return {**catalog, "textures": textures_in(files), "own": models_in(files)}
+            return {**with_live(catalog, live), "textures": textures_in(files), "own": models_in(files)}
 
     def orders():
         found = []
@@ -427,9 +449,10 @@ def make_app(files, catalog, password, start, secure=True, ask=ask_b2b):
 
     @app.post("/api/orders")
     def new_order(raw: dict):
+        live = site_catalog()
         with files.lock:
             files.sync()
-            job = checked_job(raw, catalog, textures_in(files), models_in(files))
+            job = checked_job(raw, with_live(catalog, live), textures_in(files), models_in(files))
             jobs = [job]
             if raw.get("separate") is True and job["scene"] in STUDIO:
                 jobs = [{**job, "items": [item]} for item in job["items"]]
@@ -455,12 +478,13 @@ def make_app(files, catalog, password, start, secure=True, ask=ask_b2b):
 
     @app.post("/api/spin")
     def spin(raw: dict):
+        live = site_catalog()
         with files.lock:
             files.sync()
-            job = checked_job(raw, catalog, textures_in(files), models_in(files))
+            job = checked_job(raw, with_live(catalog, live), textures_in(files), models_in(files))
         try:
             return [
-                shape_of(json.dumps(item), files.models)
+                shape_of(json.dumps(item), files.models, json.dumps(live))
                 for item in job["items"]
             ]
         except JobError as e:
@@ -512,10 +536,15 @@ def make_app(files, catalog, password, start, secure=True, ask=ask_b2b):
     @app.get("/api/decors/{id}.jpg")
     def decor_photo(id: str):
         """The site's own photo of a catalogue board, for the colour picker."""
-        photo = next((d["photo"] for d in catalog["decors"] if d["id"] == id), None)
-        if not photo:
+        photo = next((d["photo"] for d in with_live(catalog, site_catalog())["decors"] if d["id"] == id), None)
+        if photo and photo.startswith("https:"):
+            with asking:
+                file = live_photo(site, photo)
+        else:
+            file = photo and SITE_PUBLIC / photo.lstrip("/")
+        if not file:
             raise HTTPException(404, "Tekstura topilmadi")
-        return small_photo(SITE_PUBLIC / photo.lstrip("/"), {"Cache-Control": "private, max-age=86400"})
+        return small_photo(file, {"Cache-Control": "private, max-age=600"})
 
     async def upload(request, most):
         data = bytearray()
