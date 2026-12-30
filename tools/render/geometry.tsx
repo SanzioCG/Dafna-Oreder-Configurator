@@ -8,12 +8,16 @@
  */
 import {
   allMaterials,
+  applyCatalogExtension,
   b2bModel,
+  catalogExtension,
   currentTemplate,
   defaultParams,
   FAMILY_MODELS,
   generate,
+  getMaterial,
   textureFor,
+  type CatalogExtension,
   type Panel,
   type Params,
 } from '@dafna/engine';
@@ -248,13 +252,25 @@ if (jobPath === '--catalog') {
   process.exit(0);
 }
 try {
-  const job = JSON.parse(readFileSync(jobPath!, 'utf8')) as { items?: JobItem[] };
+  const job = JSON.parse(readFileSync(jobPath!, 'utf8')) as {
+    items?: JobItem[];
+    catalog?: CatalogExtension | null;
+  };
+  // the office's own boards and photos, as on the site
+  if (job.catalog) applyCatalogExtension(job.catalog);
   const pieces = [];
   for (const item of job.items ?? []) pieces.push(await pieceOf(item));
+  const added = catalogExtension().materials.map((m) => getMaterial(allMaterials, m.id)!);
   const palette = Object.fromEntries(
-    allMaterials.materials.map((m) => [
+    [...allMaterials.materials, ...added].map((m) => [
       m.id,
-      { color: m.colorHex, kind: m.kind, photo: textureFor(m.id) ?? null },
+      {
+        name: translate('uz', m.decorName),
+        color: m.colorHex,
+        kind: m.kind,
+        wood: m.group === 'wood',
+        photo: textureFor(m.id) ?? null,
+      },
     ]),
   );
   writeFileSync(outPath!, JSON.stringify({ pieces, palette }));
