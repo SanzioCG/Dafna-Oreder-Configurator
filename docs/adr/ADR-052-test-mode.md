@@ -29,3 +29,8 @@ not land in the real sheet or the sales chat ("baza tushmasligi kerak").
 
 - `/api/submit` does not change.
 - The Google sheet, Telegram delivery and the retry job are not covered by a test in this mode.
+
+## Update 2026-12-30
+
+The founder took the link "Sinab ko'rish" out of the menu of `/manager`. The mode itself stays: a
+signed-in staff member opens it by its address, `/?sinov=1`.

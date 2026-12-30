@@ -1,7 +1,7 @@
 import type { SubmitSuccess } from './api';
 
 /**
- * ADR-052: the test mode, opened by staff from /manager ("Sinab ko'rish", /?sinov=1). It lasts as
+ * ADR-052: the test mode, opened by staff at /?sinov=1. It lasts as
  * long as the browser tab. While it is on, every application and help request of this tab goes to
  * the staff-only sample address, which stores and sends nothing.
  */

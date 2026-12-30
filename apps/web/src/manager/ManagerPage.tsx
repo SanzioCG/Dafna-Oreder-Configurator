@@ -18,7 +18,7 @@ import {
   type StaffUser,
 } from '../auth/staffSession';
 import {
-  ArrowRight,
+  ArrowUpRight,
   Calculator,
   ChartColumn,
   ClipboardList,
@@ -37,7 +37,6 @@ import {
   Users,
   Wrench,
   type LucideIcon,
-  FlaskConical,
 } from 'lucide-react';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
@@ -564,29 +563,6 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               <span>Admin</span>
               <ThemeSwitch />
             </div>
-            {/* ADR-046: straight to the configurator, still signed in; with unsaved changes it
-                opens beside this page, so nothing typed is lost */}
-            <a
-              className="mgr-open-site"
-              href="/"
-              target={dirty || Object.keys(typedSizes).length > 0 ? '_blank' : undefined}
-              rel="noreferrer"
-              data-testid="mgr-open-site"
-            >
-              <ArrowRight className="mgr-icon" aria-hidden />
-              <span>Konfiguratorni ochish</span>
-            </a>
-            {/* ADR-052: the whole site with nothing stored and nothing sent */}
-            <a
-              className="mgr-nav mgr-open-b2b"
-              href="/?sinov=1"
-              target="_blank"
-              rel="noreferrer"
-              data-testid="mgr-open-test"
-            >
-              <FlaskConical className="mgr-icon" aria-hidden />
-              <span>Sinab ko&apos;rish</span>
-            </a>
             {/* ADR-048: the B2B cost calculator, for those who see money */}
             {seesMoney(user.role) && (
               <a
@@ -631,6 +607,18 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 ))}
             </nav>
             <div className="mgr-user" data-testid="mgr-user">
+              {/* ADR-046: straight to the configurator, still signed in; with unsaved changes it
+                  opens beside this page, so nothing typed is lost */}
+              <a
+                className="mgr-nav mgr-open-site"
+                href="/"
+                target={dirty || Object.keys(typedSizes).length > 0 ? '_blank' : undefined}
+                rel="noreferrer"
+                data-testid="mgr-open-site"
+              >
+                <ArrowUpRight className="mgr-icon" aria-hidden />
+                <span>Konfiguratorni ochish</span>
+              </a>
               <div className="mgr-user-who">
                 <span className="mgr-avatar" aria-hidden="true">
                   {initials(user.name)}

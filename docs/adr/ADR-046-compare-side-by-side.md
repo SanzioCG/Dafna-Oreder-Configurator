@@ -41,3 +41,8 @@ the configurator without signing in again, with a button there that only signed-
 - Such a browser is not counted in the visitor statistics.
 - The sheets per board in the cart are shown in staff mode only. Before, a signed-in staff member
   showing the site to a customer showed them too.
+
+## Update 2026-12-30
+
+"Konfiguratorni ochish" is a plain line at the bottom of the menu, above the account, not a blue
+button on top (founder). It opens as before.
