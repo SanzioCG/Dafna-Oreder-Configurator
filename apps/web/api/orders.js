@@ -3873,7 +3873,7 @@ var require_inflate = __commonJS({
       state.distcode = distfix;
       state.distbits = 5;
     }
-    function updatewindow(strm, src, end, copy3) {
+    function updatewindow(strm, src, end, copy4) {
       var dist;
       var state = strm.state;
       if (state.window === null) {
@@ -3882,20 +3882,20 @@ var require_inflate = __commonJS({
         state.whave = 0;
         state.window = new utils.Buf8(state.wsize);
       }
-      if (copy3 >= state.wsize) {
+      if (copy4 >= state.wsize) {
         utils.arraySet(state.window, src, end - state.wsize, state.wsize, 0);
         state.wnext = 0;
         state.whave = state.wsize;
       } else {
         dist = state.wsize - state.wnext;
-        if (dist > copy3) {
-          dist = copy3;
+        if (dist > copy4) {
+          dist = copy4;
         }
-        utils.arraySet(state.window, src, end - copy3, dist, state.wnext);
-        copy3 -= dist;
-        if (copy3) {
-          utils.arraySet(state.window, src, end - copy3, copy3, 0);
-          state.wnext = copy3;
+        utils.arraySet(state.window, src, end - copy4, dist, state.wnext);
+        copy4 -= dist;
+        if (copy4) {
+          utils.arraySet(state.window, src, end - copy4, copy4, 0);
+          state.wnext = copy4;
           state.whave = state.wsize;
         } else {
           state.wnext += dist;
@@ -3918,7 +3918,7 @@ var require_inflate = __commonJS({
       var hold;
       var bits;
       var _in, _out;
-      var copy3;
+      var copy4;
       var from;
       var from_source;
       var here = 0;
@@ -4113,11 +4113,11 @@ var require_inflate = __commonJS({
             /* falls through */
             case EXTRA:
               if (state.flags & 1024) {
-                copy3 = state.length;
-                if (copy3 > have) {
-                  copy3 = have;
+                copy4 = state.length;
+                if (copy4 > have) {
+                  copy4 = have;
                 }
-                if (copy3) {
+                if (copy4) {
                   if (state.head) {
                     len = state.head.extra_len - state.length;
                     if (!state.head.extra) {
@@ -4129,17 +4129,17 @@ var require_inflate = __commonJS({
                       next,
                       // extra field is limited to 65536 bytes
                       // - no need for additional size check
-                      copy3,
+                      copy4,
                       /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
                       len
                     );
                   }
                   if (state.flags & 512) {
-                    state.check = crc32(state.check, input, copy3, next);
+                    state.check = crc32(state.check, input, copy4, next);
                   }
-                  have -= copy3;
-                  next += copy3;
-                  state.length -= copy3;
+                  have -= copy4;
+                  next += copy4;
+                  state.length -= copy4;
                 }
                 if (state.length) {
                   break inf_leave;
@@ -4153,18 +4153,18 @@ var require_inflate = __commonJS({
                 if (have === 0) {
                   break inf_leave;
                 }
-                copy3 = 0;
+                copy4 = 0;
                 do {
-                  len = input[next + copy3++];
+                  len = input[next + copy4++];
                   if (state.head && len && state.length < 65536) {
                     state.head.name += String.fromCharCode(len);
                   }
-                } while (len && copy3 < have);
+                } while (len && copy4 < have);
                 if (state.flags & 512) {
-                  state.check = crc32(state.check, input, copy3, next);
+                  state.check = crc32(state.check, input, copy4, next);
                 }
-                have -= copy3;
-                next += copy3;
+                have -= copy4;
+                next += copy4;
                 if (len) {
                   break inf_leave;
                 }
@@ -4179,18 +4179,18 @@ var require_inflate = __commonJS({
                 if (have === 0) {
                   break inf_leave;
                 }
-                copy3 = 0;
+                copy4 = 0;
                 do {
-                  len = input[next + copy3++];
+                  len = input[next + copy4++];
                   if (state.head && len && state.length < 65536) {
                     state.head.comment += String.fromCharCode(len);
                   }
-                } while (len && copy3 < have);
+                } while (len && copy4 < have);
                 if (state.flags & 512) {
-                  state.check = crc32(state.check, input, copy3, next);
+                  state.check = crc32(state.check, input, copy4, next);
                 }
-                have -= copy3;
-                next += copy3;
+                have -= copy4;
+                next += copy4;
                 if (len) {
                   break inf_leave;
                 }
@@ -4325,23 +4325,23 @@ var require_inflate = __commonJS({
               state.mode = COPY;
             /* falls through */
             case COPY:
-              copy3 = state.length;
-              if (copy3) {
-                if (copy3 > have) {
-                  copy3 = have;
+              copy4 = state.length;
+              if (copy4) {
+                if (copy4 > have) {
+                  copy4 = have;
                 }
-                if (copy3 > left) {
-                  copy3 = left;
+                if (copy4 > left) {
+                  copy4 = left;
                 }
-                if (copy3 === 0) {
+                if (copy4 === 0) {
                   break inf_leave;
                 }
-                utils.arraySet(output, input, next, copy3, put);
-                have -= copy3;
-                next += copy3;
-                left -= copy3;
-                put += copy3;
-                state.length -= copy3;
+                utils.arraySet(output, input, next, copy4, put);
+                have -= copy4;
+                next += copy4;
+                left -= copy4;
+                put += copy4;
+                state.length -= copy4;
                 break;
               }
               state.mode = TYPE;
@@ -4442,7 +4442,7 @@ var require_inflate = __commonJS({
                       break;
                     }
                     len = state.lens[state.have - 1];
-                    copy3 = 3 + (hold & 3);
+                    copy4 = 3 + (hold & 3);
                     hold >>>= 2;
                     bits -= 2;
                   } else if (here_val === 17) {
@@ -4458,7 +4458,7 @@ var require_inflate = __commonJS({
                     hold >>>= here_bits;
                     bits -= here_bits;
                     len = 0;
-                    copy3 = 3 + (hold & 7);
+                    copy4 = 3 + (hold & 7);
                     hold >>>= 3;
                     bits -= 3;
                   } else {
@@ -4474,16 +4474,16 @@ var require_inflate = __commonJS({
                     hold >>>= here_bits;
                     bits -= here_bits;
                     len = 0;
-                    copy3 = 11 + (hold & 127);
+                    copy4 = 11 + (hold & 127);
                     hold >>>= 7;
                     bits -= 7;
                   }
-                  if (state.have + copy3 > state.nlen + state.ndist) {
+                  if (state.have + copy4 > state.nlen + state.ndist) {
                     strm.msg = "invalid bit length repeat";
                     state.mode = BAD;
                     break;
                   }
-                  while (copy3--) {
+                  while (copy4--) {
                     state.lens[state.have++] = len;
                   }
                 }
@@ -4702,39 +4702,39 @@ var require_inflate = __commonJS({
               if (left === 0) {
                 break inf_leave;
               }
-              copy3 = _out - left;
-              if (state.offset > copy3) {
-                copy3 = state.offset - copy3;
-                if (copy3 > state.whave) {
+              copy4 = _out - left;
+              if (state.offset > copy4) {
+                copy4 = state.offset - copy4;
+                if (copy4 > state.whave) {
                   if (state.sane) {
                     strm.msg = "invalid distance too far back";
                     state.mode = BAD;
                     break;
                   }
                 }
-                if (copy3 > state.wnext) {
-                  copy3 -= state.wnext;
-                  from = state.wsize - copy3;
+                if (copy4 > state.wnext) {
+                  copy4 -= state.wnext;
+                  from = state.wsize - copy4;
                 } else {
-                  from = state.wnext - copy3;
+                  from = state.wnext - copy4;
                 }
-                if (copy3 > state.length) {
-                  copy3 = state.length;
+                if (copy4 > state.length) {
+                  copy4 = state.length;
                 }
                 from_source = state.window;
               } else {
                 from_source = output;
                 from = put - state.offset;
-                copy3 = state.length;
+                copy4 = state.length;
               }
-              if (copy3 > left) {
-                copy3 = left;
+              if (copy4 > left) {
+                copy4 = left;
               }
-              left -= copy3;
-              state.length -= copy3;
+              left -= copy4;
+              state.length -= copy4;
               do {
                 output[put++] = from_source[from++];
-              } while (--copy3);
+              } while (--copy4);
               if (state.length === 0) {
                 state.mode = LEN;
               }
@@ -23339,7 +23339,7 @@ var require_fontkit_umd = __commonJS({
         Buffer3.prototype.writeDoubleBE = function writeDoubleBE(value, offset, noAssert) {
           return writeDouble(this, value, offset, false, noAssert);
         };
-        Buffer3.prototype.copy = function copy3(target, targetStart, start, end) {
+        Buffer3.prototype.copy = function copy4(target, targetStart, start, end) {
           if (!Buffer3.isBuffer(target)) throw new TypeError("argument should be a Buffer");
           if (!start) start = 0;
           if (!end && end !== 0) end = this.length;
@@ -23863,11 +23863,11 @@ var require_fontkit_umd = __commonJS({
         list.pop();
       }
       function arrayClone(arr, i2) {
-        var copy3 = new Array(i2);
+        var copy4 = new Array(i2);
         while (i2--) {
-          copy3[i2] = arr[i2];
+          copy4[i2] = arr[i2];
         }
-        return copy3;
+        return copy4;
       }
       function unwrapListeners(arr) {
         var ret = new Array(arr.length);
@@ -45578,7 +45578,7 @@ var require_fontkit_umd = __commonJS({
         state.distcode = distfix;
         state.distbits = 5;
       }
-      function updatewindow(strm, src2, end, copy3) {
+      function updatewindow(strm, src2, end, copy4) {
         var dist;
         var state = strm.state;
         if (state.window === null) {
@@ -45587,20 +45587,20 @@ var require_fontkit_umd = __commonJS({
           state.whave = 0;
           state.window = new common.Buf8(state.wsize);
         }
-        if (copy3 >= state.wsize) {
+        if (copy4 >= state.wsize) {
           common.arraySet(state.window, src2, end - state.wsize, state.wsize, 0);
           state.wnext = 0;
           state.whave = state.wsize;
         } else {
           dist = state.wsize - state.wnext;
-          if (dist > copy3) {
-            dist = copy3;
+          if (dist > copy4) {
+            dist = copy4;
           }
-          common.arraySet(state.window, src2, end - copy3, dist, state.wnext);
-          copy3 -= dist;
-          if (copy3) {
-            common.arraySet(state.window, src2, end - copy3, copy3, 0);
-            state.wnext = copy3;
+          common.arraySet(state.window, src2, end - copy4, dist, state.wnext);
+          copy4 -= dist;
+          if (copy4) {
+            common.arraySet(state.window, src2, end - copy4, copy4, 0);
+            state.wnext = copy4;
             state.whave = state.wsize;
           } else {
             state.wnext += dist;
@@ -45623,7 +45623,7 @@ var require_fontkit_umd = __commonJS({
         var hold;
         var bits2;
         var _in, _out;
-        var copy3;
+        var copy4;
         var from;
         var from_source;
         var here = 0;
@@ -45821,11 +45821,11 @@ var require_fontkit_umd = __commonJS({
               /* falls through */
               case EXTRA:
                 if (state.flags & 1024) {
-                  copy3 = state.length;
-                  if (copy3 > have) {
-                    copy3 = have;
+                  copy4 = state.length;
+                  if (copy4 > have) {
+                    copy4 = have;
                   }
-                  if (copy3) {
+                  if (copy4) {
                     if (state.head) {
                       len2 = state.head.extra_len - state.length;
                       if (!state.head.extra) {
@@ -45837,17 +45837,17 @@ var require_fontkit_umd = __commonJS({
                         next,
                         // extra field is limited to 65536 bytes
                         // - no need for additional size check
-                        copy3,
+                        copy4,
                         /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
                         len2
                       );
                     }
                     if (state.flags & 512) {
-                      state.check = crc32_1(state.check, input, copy3, next);
+                      state.check = crc32_1(state.check, input, copy4, next);
                     }
-                    have -= copy3;
-                    next += copy3;
-                    state.length -= copy3;
+                    have -= copy4;
+                    next += copy4;
+                    state.length -= copy4;
                   }
                   if (state.length) {
                     break inf_leave;
@@ -45861,18 +45861,18 @@ var require_fontkit_umd = __commonJS({
                   if (have === 0) {
                     break inf_leave;
                   }
-                  copy3 = 0;
+                  copy4 = 0;
                   do {
-                    len2 = input[next + copy3++];
+                    len2 = input[next + copy4++];
                     if (state.head && len2 && state.length < 65536) {
                       state.head.name += String.fromCharCode(len2);
                     }
-                  } while (len2 && copy3 < have);
+                  } while (len2 && copy4 < have);
                   if (state.flags & 512) {
-                    state.check = crc32_1(state.check, input, copy3, next);
+                    state.check = crc32_1(state.check, input, copy4, next);
                   }
-                  have -= copy3;
-                  next += copy3;
+                  have -= copy4;
+                  next += copy4;
                   if (len2) {
                     break inf_leave;
                   }
@@ -45887,18 +45887,18 @@ var require_fontkit_umd = __commonJS({
                   if (have === 0) {
                     break inf_leave;
                   }
-                  copy3 = 0;
+                  copy4 = 0;
                   do {
-                    len2 = input[next + copy3++];
+                    len2 = input[next + copy4++];
                     if (state.head && len2 && state.length < 65536) {
                       state.head.comment += String.fromCharCode(len2);
                     }
-                  } while (len2 && copy3 < have);
+                  } while (len2 && copy4 < have);
                   if (state.flags & 512) {
-                    state.check = crc32_1(state.check, input, copy3, next);
+                    state.check = crc32_1(state.check, input, copy4, next);
                   }
-                  have -= copy3;
-                  next += copy3;
+                  have -= copy4;
+                  next += copy4;
                   if (len2) {
                     break inf_leave;
                   }
@@ -46034,23 +46034,23 @@ var require_fontkit_umd = __commonJS({
                 state.mode = COPY;
               /* falls through */
               case COPY:
-                copy3 = state.length;
-                if (copy3) {
-                  if (copy3 > have) {
-                    copy3 = have;
+                copy4 = state.length;
+                if (copy4) {
+                  if (copy4 > have) {
+                    copy4 = have;
                   }
-                  if (copy3 > left) {
-                    copy3 = left;
+                  if (copy4 > left) {
+                    copy4 = left;
                   }
-                  if (copy3 === 0) {
+                  if (copy4 === 0) {
                     break inf_leave;
                   }
-                  common.arraySet(output, input, next, copy3, put);
-                  have -= copy3;
-                  next += copy3;
-                  left -= copy3;
-                  put += copy3;
-                  state.length -= copy3;
+                  common.arraySet(output, input, next, copy4, put);
+                  have -= copy4;
+                  next += copy4;
+                  left -= copy4;
+                  put += copy4;
+                  state.length -= copy4;
                   break;
                 }
                 state.mode = TYPE$1;
@@ -46156,7 +46156,7 @@ var require_fontkit_umd = __commonJS({
                         break;
                       }
                       len2 = state.lens[state.have - 1];
-                      copy3 = 3 + (hold & 3);
+                      copy4 = 3 + (hold & 3);
                       hold >>>= 2;
                       bits2 -= 2;
                     } else if (here_val === 17) {
@@ -46172,7 +46172,7 @@ var require_fontkit_umd = __commonJS({
                       hold >>>= here_bits;
                       bits2 -= here_bits;
                       len2 = 0;
-                      copy3 = 3 + (hold & 7);
+                      copy4 = 3 + (hold & 7);
                       hold >>>= 3;
                       bits2 -= 3;
                     } else {
@@ -46188,16 +46188,16 @@ var require_fontkit_umd = __commonJS({
                       hold >>>= here_bits;
                       bits2 -= here_bits;
                       len2 = 0;
-                      copy3 = 11 + (hold & 127);
+                      copy4 = 11 + (hold & 127);
                       hold >>>= 7;
                       bits2 -= 7;
                     }
-                    if (state.have + copy3 > state.nlen + state.ndist) {
+                    if (state.have + copy4 > state.nlen + state.ndist) {
                       strm.msg = "invalid bit length repeat";
                       state.mode = BAD$1;
                       break;
                     }
-                    while (copy3--) {
+                    while (copy4--) {
                       state.lens[state.have++] = len2;
                     }
                   }
@@ -46422,39 +46422,39 @@ var require_fontkit_umd = __commonJS({
                 if (left === 0) {
                   break inf_leave;
                 }
-                copy3 = _out - left;
-                if (state.offset > copy3) {
-                  copy3 = state.offset - copy3;
-                  if (copy3 > state.whave) {
+                copy4 = _out - left;
+                if (state.offset > copy4) {
+                  copy4 = state.offset - copy4;
+                  if (copy4 > state.whave) {
                     if (state.sane) {
                       strm.msg = "invalid distance too far back";
                       state.mode = BAD$1;
                       break;
                     }
                   }
-                  if (copy3 > state.wnext) {
-                    copy3 -= state.wnext;
-                    from = state.wsize - copy3;
+                  if (copy4 > state.wnext) {
+                    copy4 -= state.wnext;
+                    from = state.wsize - copy4;
                   } else {
-                    from = state.wnext - copy3;
+                    from = state.wnext - copy4;
                   }
-                  if (copy3 > state.length) {
-                    copy3 = state.length;
+                  if (copy4 > state.length) {
+                    copy4 = state.length;
                   }
                   from_source = state.window;
                 } else {
                   from_source = output;
                   from = put - state.offset;
-                  copy3 = state.length;
+                  copy4 = state.length;
                 }
-                if (copy3 > left) {
-                  copy3 = left;
+                if (copy4 > left) {
+                  copy4 = left;
                 }
-                left -= copy3;
-                state.length -= copy3;
+                left -= copy4;
+                state.length -= copy4;
                 do {
                   output[put++] = from_source[from++];
-                } while (--copy3);
+                } while (--copy4);
                 if (state.length === 0) {
                   state.mode = LEN;
                 }
@@ -47266,7 +47266,7 @@ var require_fontkit_umd = __commonJS({
             }
           }
         };
-        _proto.copy = function copy3() {
+        _proto.copy = function copy4() {
           return new BBox2(this.minX, this.minY, this.maxX, this.maxY);
         };
         _createClass$1(BBox2, [{
@@ -49715,7 +49715,7 @@ var require_fontkit_umd = __commonJS({
           this.isMultiplied = false;
         }
         var _proto = GlyphInfo2.prototype;
-        _proto.copy = function copy3() {
+        _proto.copy = function copy4() {
           return new GlyphInfo2(this._font, this.id, this.codePoints, this.features);
         };
         _createClass$4(GlyphInfo2, [{
@@ -52418,7 +52418,7 @@ var require_fontkit_umd = __commonJS({
           this.y = y;
         }
         var _proto = Point2.prototype;
-        _proto.copy = function copy3() {
+        _proto.copy = function copy4() {
           return new Point2(this.onCurve, this.endContour, this.x, this.y);
         };
         return Point2;
@@ -85646,11 +85646,11 @@ function innerDrawing(s, pr, gaps) {
   );
   const cutAt = (c) => c[0].x0 + (c[0].x1 - c[0].x0) * 0.72;
   const through = (items, x) => items.filter(({ b }) => b.min[0] <= x && b.max[0] >= x);
-  const within = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
+  const within2 = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
   const railsIn = (c) => pr.result.rails.filter((r) => r.position[0] > c[0].x0 && r.position[0] < c[0].x1);
   const deep = (c) => [
     ...through(inside, cutAt(c)).filter((i) => i.p.role === "shelf"),
-    ...within(inside, c).filter((i) => i.p.role === "drawer_side")
+    ...within2(inside, c).filter((i) => i.p.role === "drawer_side")
   ];
   const cuts = [];
   const seen = /* @__PURE__ */ new Set();
@@ -85813,35 +85813,49 @@ var MAX_TELEGRAM_ATTEMPTS = 5;
 var PRODUCTION_STATUS = "Ishlab chiqarishga berildi";
 var CANCELLED_STATUS = "Bekor qilindi";
 var isDemoPriceList = (priceList) => priceList.startsWith("demo");
+var RowGoneError = class extends Error {
+  constructor(id) {
+    super(`application ${id}: its row is gone`);
+    this.name = "RowGoneError";
+  }
+};
 
 // server/memory.ts
+var copy3 = (r) => r ? { ...r } : null;
 var MemoryLeadStore = class {
   rows = [];
   failAppend = false;
   async findByKey(key) {
-    return this.rows.find((r) => r.idempotencyKey === key) ?? null;
+    return copy3(this.rows.find((r) => r.idempotencyKey === key));
   }
   async findById(id) {
-    return this.rows.find((r) => r.id === id) ?? null;
+    return copy3(this.rows.find((r) => r.id === id));
   }
   async findByRef(ref) {
-    return this.rows.find((r) => r.ref === ref) ?? null;
+    return copy3(this.rows.find((r) => r.ref === ref));
   }
-  async hasId(id) {
-    return this.rows.some((r) => r.id === id);
+  /** like the sheet: the row where it was last seen, or wherever it is now */
+  locate({ ref, id }) {
+    const row = this.rows.find((r) => r.ref === ref && r.id === id) ?? this.rows.find((r) => r.id === id);
+    if (!row) throw new RowGoneError(id);
+    return row;
   }
   async append(lead) {
     if (this.failAppend) throw new Error("memory store: append failed");
     const row = { ...lead, ref: this.rows.length + 2 };
     this.rows.push(row);
-    return row;
+    return { ...row };
   }
-  async updateTelegram(ref, state, attempts) {
-    const row = this.rows.find((r) => r.ref === ref);
-    if (row) {
-      row.telegram = state;
-      row.telegramAttempts = attempts;
-    }
+  async settleRepeat(row) {
+    const first = this.rows.find((r) => r.idempotencyKey === row.idempotencyKey);
+    if (!first || first.ref >= row.ref) return null;
+    this.remove(row.ref);
+    return first;
+  }
+  async updateTelegram(at, state, attempts) {
+    const row = this.locate(at);
+    row.telegram = state;
+    row.telegramAttempts = attempts;
   }
   async listForRetry() {
     return this.rows.filter(
@@ -85851,20 +85865,24 @@ var MemoryLeadStore = class {
   async listAll() {
     return [...this.rows];
   }
-  async updateByManager(ref, patch) {
-    const row = this.rows.find((r) => r.ref === ref);
-    if (!row) return;
+  async updateByManager(at, patch) {
+    const row = this.locate(at);
     if (patch.status !== void 0) row.status = patch.status;
     if (patch.managerNote !== void 0) row.managerNote = patch.managerNote;
     if (patch.assignee !== void 0) row.assignee = patch.assignee;
     row.manager = patch.manager;
+    return row.ref;
   }
-  async updateApplication(ref, patch) {
-    const row = this.rows.find((r) => r.ref === ref);
-    if (row) Object.assign(row, patch);
+  async updateApplication(at, patch) {
+    const row = this.locate(at);
+    Object.assign(row, patch);
+    return row.ref;
   }
   /** ADR-037: like the sheet: the row goes, the rows below move up one */
-  async deleteRow(ref) {
+  async deleteRow(at) {
+    this.remove(this.locate(at).ref);
+  }
+  remove(ref) {
     const i = this.rows.findIndex((r) => r.ref === ref);
     if (i < 0) return;
     this.rows.splice(i, 1);
@@ -86120,6 +86138,17 @@ function makeApplicationId(idempotencyKey, now, salt = 0) {
   return `DFN-${date}-${suffix}`;
 }
 
+// server/within.ts
+function within(work, ms, what = "work") {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${what}: no answer in time`)),
+      Math.max(0, ms)
+    );
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
 // server/submit.ts
 var MAX_BODY_CHARS = 3e6;
 var MAX_RENDER_BYTES = 2e6;
@@ -86128,6 +86157,11 @@ var KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 var KIOSK_RE = /^[A-Za-z0-9_-]{1,40}$/;
 var PNG_PREFIX = "data:image/png;base64,";
 var PNG_SIGNATURE = [137, 80, 78, 71];
+var WAIT = { lookupMs: 5e3, storeMs: 6e3, retryMs: 400 };
+var countdown = (ms) => {
+  const end = Date.now() + ms;
+  return () => end - Date.now();
+};
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -86251,8 +86285,8 @@ async function handleSubmit(req, deps2) {
   }
   const key = b.idempotencyKey;
   const itemKey = (i) => i === 0 ? key : `${key}~${i + 1}`;
-  const ok = (ids2) => {
-    const secret = deps2.linkSecret;
+  const ok = (ids2, links = true) => {
+    const secret = links ? deps2.linkSecret : void 0;
     const paths = secret ? ids2.map((id) => assemblyPath(id, secret)) : [];
     return json(200, {
       id: ids2[0],
@@ -86261,101 +86295,160 @@ async function handleSubmit(req, deps2) {
       ...ids2.length > 1 ? { ids: ids2, ...paths.length > 0 ? { assemblyPaths: paths } : {} } : {}
     });
   };
-  const known = [];
+  const wait = { ...WAIT, ...deps2.wait };
+  const multi = items.length > 1;
+  const unread = (e) => {
+    log("price_failed", { message: e.message });
+    return null;
+  };
+  const pricing = within(
+    priceOfOrder(
+      items.map((it, i) => ({
+        template: it.template,
+        params: checked[i].params,
+        quantity: it.quantity
+      })),
+      deps2.prices,
+      log
+    ),
+    wait.lookupMs,
+    "prices"
+  ).catch(unread);
+  const goodsPricing = within(priceGoods(goods, deps2.prices), wait.lookupMs, "prices").catch(
+    unread
+  );
+  const known = items.map(() => null);
+  let storeFailed = false;
+  const lookupLeft = countdown(wait.lookupMs);
   try {
     for (let i = 0; i < items.length; i++) {
-      known.push((await deps2.store.findByKey(itemKey(i)))?.id ?? null);
+      const row = await within(deps2.store.findByKey(itemKey(i)), lookupLeft(), "sheet lookup");
+      known[i] = row?.id ?? null;
     }
   } catch (e) {
     log("store_lookup_failed", { message: e.message });
-    return fail(503, "storage_failed");
+    storeFailed = true;
   }
   if (known.every((id) => id !== null)) return ok(known);
   const now = deps2.now();
-  const multi = items.length > 1;
-  const priced = await priceOfOrder(
-    items.map((it, i) => ({
-      template: it.template,
-      params: checked[i].params,
-      quantity: it.quantity
-    })),
-    deps2.prices,
-    log
+  const priced = await pricing;
+  const goodsLines = await goodsPricing;
+  const goodsCell = goodsText(
+    goodsLines ?? goods.map((g) => ({ name: g.name, quantity: g.qty, sum: null }))
   );
-  const goodsCell = goodsText(await priceGoods(goods, deps2.prices));
+  const leadOf = (i, id, orderId2) => {
+    const { template: tpl, quantity } = items[i];
+    const { params, result } = checked[i];
+    const summary = summaryColumns(tpl, params, result);
+    return {
+      id,
+      createdAt: tashkentTimestamp(now),
+      status: "Yangi",
+      firstName: contact.firstName,
+      lastName: contact.lastName ?? "",
+      phone: phoneE164(contact.phone),
+      sizeMm: summary.sizeMm,
+      corpus: summary.corpus,
+      door: summary.door,
+      sections: summary.sections,
+      doors: summary.doors,
+      kiosk: kioskId,
+      lang: b.lang,
+      telegram: "pending",
+      managerNote: "",
+      manager: "",
+      assignee: "",
+      paramsJson: JSON.stringify(params),
+      schemaVersion: ORDER_SCHEMA_VERSION,
+      templateVersion: tpl.templateVersion,
+      engineVersion: deps2.engineVersion,
+      idempotencyKey: itemKey(i),
+      telegramAttempts: 0,
+      product: summary.product,
+      templateId: tpl.templateId,
+      orderId: multi ? orderId2 : "",
+      orderItem: multi ? `${i + 1}/${items.length}` : "",
+      quantity,
+      price: priced?.lines[i] ?? null,
+      priceList: priced?.priceList ?? "",
+      edited: "",
+      original: "",
+      request: b.request ? requestText(b.request) : "",
+      // the order's goods once, on its first product
+      goods: i === 0 ? goodsCell : ""
+    };
+  };
   const ids = [...known];
   const saved = [];
-  let storeFailed = false;
-  try {
-    let orderId = known[0] ?? "";
-    for (let i = 0; i < items.length; i++) {
-      if (known[i] !== null) continue;
-      const { template: tpl, quantity, render } = items[i];
-      const { params, result } = checked[i];
-      const summary = summaryColumns(tpl, params, result);
-      let id = makeApplicationId(itemKey(i), now);
-      for (let salt = 1; await deps2.store.hasId(id) && salt <= 5; salt++) {
-        id = makeApplicationId(itemKey(i), now, salt);
-      }
-      if (i === 0) orderId = id;
-      const lead = {
-        id,
-        createdAt: tashkentTimestamp(now),
-        status: "Yangi",
-        firstName: contact.firstName,
-        lastName: contact.lastName ?? "",
-        phone: phoneE164(contact.phone),
-        sizeMm: summary.sizeMm,
-        corpus: summary.corpus,
-        door: summary.door,
-        sections: summary.sections,
-        doors: summary.doors,
-        kiosk: kioskId,
-        lang: b.lang,
-        telegram: "pending",
-        managerNote: "",
-        manager: "",
-        assignee: "",
-        paramsJson: JSON.stringify(params),
-        schemaVersion: ORDER_SCHEMA_VERSION,
-        templateVersion: tpl.templateVersion,
-        engineVersion: deps2.engineVersion,
-        idempotencyKey: itemKey(i),
-        telegramAttempts: 0,
-        product: summary.product,
-        templateId: tpl.templateId,
-        orderId: multi ? orderId : "",
-        orderItem: multi ? `${i + 1}/${items.length}` : "",
-        quantity,
-        price: priced?.lines[i] ?? null,
-        priceList: priced?.priceList ?? "",
-        edited: "",
-        original: "",
-        request: b.request ? requestText(b.request) : "",
-        // the order's goods once, on its first product
-        goods: i === 0 ? goodsCell : ""
-      };
-      const stored = await deps2.store.append(lead);
-      ids[i] = id;
-      saved.push({ lead, ref: stored.ref, ...render ? { render } : {} });
+  const storeLeft = countdown(wait.storeMs);
+  const timed = (work) => within(work, storeLeft(), "sheet");
+  const freeId = async (i) => {
+    for (let salt = 0; ; salt++) {
+      const id = makeApplicationId(itemKey(i), now, salt);
+      const row = await timed(deps2.store.findById(id));
+      if (row?.idempotencyKey === itemKey(i)) return { id, row };
+      if (!row || salt >= 5) return { id };
     }
-  } catch (e) {
-    log("store_append_failed", { message: e.message });
-    storeFailed = true;
+  };
+  const append = async (lead) => {
+    try {
+      return await timed(deps2.store.append(lead));
+    } catch (e) {
+      log("store_append_retry", { id: lead.id, message: e.message });
+      await new Promise((r) => setTimeout(r, wait.retryMs));
+      return await timed(deps2.store.findByKey(lead.idempotencyKey)) ?? await timed(deps2.store.append(lead));
+    }
+  };
+  if (!storeFailed) {
+    try {
+      for (let i = 0; i < items.length; i++) {
+        if (known[i] !== null) continue;
+        const { id, row } = await freeId(i);
+        ids[i] = id;
+        if (row) {
+          known[i] = id;
+          continue;
+        }
+        const stored = await append(leadOf(i, id, ids[0] ?? id));
+        const first = await timed(deps2.store.settleRepeat(stored)).catch((e) => {
+          log("store_settle_failed", { id, message: e.message });
+          return null;
+        });
+        if (first) ids[i] = first.id;
+        else saved.push(stored);
+        known[i] = ids[i];
+      }
+    } catch (e) {
+      log("store_append_failed", { message: e.message });
+      storeFailed = true;
+    }
   }
-  if (saved.length === 0) return fail(503, "storage_failed");
-  for (const { lead, ref, render } of saved) {
+  const renderOf = (lead) => items.find((_, i) => itemKey(i) === lead.idempotencyKey)?.render;
+  for (const lead of saved) {
     let delivered = false;
     try {
-      await deps2.notifier.notify(lead, render);
+      await deps2.notifier.notify(lead, renderOf(lead));
       delivered = true;
     } catch (e) {
       log("telegram_failed", { id: lead.id, message: e.message });
     }
-    await deps2.store.updateTelegram(ref, delivered ? "sent" : "failed", 1).catch((err) => log("store_update_failed", { id: lead.id, message: err.message }));
+    await deps2.store.updateTelegram(lead, delivered ? "sent" : "failed", 1).catch((err) => log("store_update_failed", { id: lead.id, message: err.message }));
   }
-  if (storeFailed) return fail(503, "storage_failed");
-  return ok(ids);
+  if (!storeFailed) return ok(ids);
+  const orderId = ids[0] ?? makeApplicationId(itemKey(0), now);
+  try {
+    for (let i = 0; i < items.length; i++) {
+      if (known[i] !== null) continue;
+      const id = ids[i] ?? (i === 0 ? orderId : makeApplicationId(itemKey(i), now));
+      ids[i] = id;
+      await deps2.notifier.notify(leadOf(i, id, orderId), items[i].render, { unsaved: true });
+      log("application_unsaved", { id });
+    }
+  } catch (e) {
+    log("telegram_failed", { message: e.message });
+    return fail(503, "storage_failed");
+  }
+  return ok(ids, false);
 }
 
 // server/telegram.ts
@@ -86389,11 +86482,15 @@ var orderLines = (lead) => [
   ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
 ];
 var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
-function telegramText(lead, modelUrl2) {
+function telegramText(lead, modelUrl2, { unsaved = false } = {}) {
   const request = lead.request ? readRequest(lead.request) : null;
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const price = priceLine(lead);
   return [
+    // ADR-061: this message is the application's only copy: the office works from it
+    ...unsaved ? [
+      "\u26A0\uFE0F <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling."
+    ] : [],
     `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
     // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
     ...(request?.parts ?? []).map(
@@ -86464,8 +86561,8 @@ var TelegramNotifier = class {
    * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
    * goes to the workshop only when the office gives the application to production.
    */
-  async notify(lead, renderPng) {
-    await this.sendSummary(lead, renderPng);
+  async notify(lead, renderPng, options = {}) {
+    await this.sendSummary(lead, renderPng, options);
     await this.sendOrderPdf(lead);
   }
   /**
@@ -86527,8 +86624,9 @@ var TelegramNotifier = class {
     } catch {
     }
   }
-  async sendSummary(lead, renderPng) {
-    const text = telegramText(lead, this.config.modelUrl?.(lead));
+  async sendSummary(lead, renderPng, options) {
+    const url = options.unsaved ? void 0 : this.config.modelUrl?.(lead);
+    const text = telegramText(lead, url, options);
     if (renderPng && text.length <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append("chat_id", this.config.chatId);
@@ -86559,7 +86657,7 @@ async function handleSample(req, deps2) {
   const messages = [];
   const now = deps2.now ?? (() => /* @__PURE__ */ new Date());
   const linkOf = (lead) => deps2.linkSecret && deps2.siteOrigin ? sampleModelUrl(lead, deps2.linkSecret, deps2.siteOrigin, now()) : void 0;
-  const answer = await handleSubmit(req, {
+  const answer2 = await handleSubmit(req, {
     store: new MemoryLeadStore(),
     notifier: {
       async notify(lead, render) {
@@ -86594,8 +86692,8 @@ async function handleSample(req, deps2) {
     prices: deps2.prices,
     log: deps2.log
   });
-  if (!answer.ok) return answer;
-  const { id, ids } = await answer.json();
+  if (!answer2.ok) return answer2;
+  const { id, ids } = await answer2.json();
   const paths = messages.flatMap(
     (m) => m.modelUrl ? [ASSEMBLY_PATH + new URL(m.modelUrl).search] : []
   );
@@ -87872,8 +87970,27 @@ var GoogleSheetsStore = class {
   async findById(id) {
     return this.findBy("id", id);
   }
-  async hasId(id) {
-    return (await this.column("id")).includes(id);
+  /**
+   * ADR-061: where the application is now. A row number read a few seconds ago may belong to
+   * another application by now (the admin deleted a row above), so every write looks first.
+   */
+  async locate({ ref, id }) {
+    const ids = await this.column("id");
+    if (id && ids[ref - 2] === id) return ref;
+    const i = id ? ids.indexOf(id) : -1;
+    if (i < 0) throw new RowGoneError(id);
+    return i + 2;
+  }
+  /** ADR-061: see LeadStore. Only the exact row just appended is ever removed, never a guess. */
+  async settleRepeat(row) {
+    const key = row.idempotencyKey;
+    const keys = await this.column("idempotencyKey");
+    const first = keys.indexOf(key) + 2;
+    if (keys.filter((k) => k === key).length < 2 || first >= row.ref) return null;
+    const stays = await this.findByRef(first);
+    if (stays?.idempotencyKey !== key) return null;
+    if (keys[row.ref - 2] === key) await this.removeRow(row.ref);
+    return stays;
   }
   async append(lead) {
     await this.ready();
@@ -87885,7 +88002,8 @@ var GoogleSheetsStore = class {
     if (!m) throw new Error("sheets append: no row reference");
     return { ...lead, ref: Number(m[1]) };
   }
-  async updateTelegram(ref, state, attempts) {
+  async updateTelegram(row, state, attempts) {
+    const ref = await this.locate(row);
     const status = columnLetter(TELEGRAM_COLUMN_INDEX);
     const attemptsCol = columnLetter(COLUMNS.findIndex((c) => c.key === "telegramAttempts"));
     await this.api(`/values:batchUpdate`, {
@@ -87904,7 +88022,8 @@ var GoogleSheetsStore = class {
     return this.rows();
   }
   /** D-47: the manager page writes the status / note and who changed them */
-  async updateByManager(ref, patch) {
+  async updateByManager(row, patch) {
+    const ref = await this.locate(row);
     const at = (key) => `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`;
     const data = [{ range: at("manager"), values: [[patch.manager]] }];
     if (patch.status !== void 0) data.push({ range: at("status"), values: [[patch.status]] });
@@ -87916,10 +88035,11 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /** ADR-026 update: the product's columns after the office changed it on the phone */
-  async updateApplication(ref, patch) {
-    await this.ready();
+  async updateApplication(row, patch) {
+    const ref = await this.locate(row);
     const data = Object.keys(patch).map((key) => {
       const v = patch[key];
       const cell = typeof v === "number" ? v : String(v ?? "");
@@ -87934,12 +88054,16 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /**
    * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
    * Google Sheets' version history still holds it.
    */
-  async deleteRow(ref) {
+  async deleteRow(row) {
+    await this.removeRow(await this.locate(row));
+  }
+  async removeRow(ref) {
     if (!Number.isInteger(ref) || ref < 2) throw new Error("sheets delete: bad row");
     await this.ready();
     if (this.tabId === void 0) throw new Error("sheets: tab not available");
@@ -88978,6 +89102,14 @@ var json2 = (status, body) => new Response(JSON.stringify(body), {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 async function handleOrders(req, deps2) {
+  try {
+    return await answer(req, deps2);
+  } catch (e) {
+    if (e instanceof RowGoneError) return json2(409, { error: { code: "row_moved" } });
+    throw e;
+  }
+}
+async function answer(req, deps2) {
   const user = await deps2.auth(req);
   if (!user) return json2(401, { error: { code: "unauthorized" } });
   const operator = isOperator(user);
@@ -89049,9 +89181,13 @@ async function handleOrders(req, deps2) {
       }
     } else workshop = "off";
   }
-  await deps2.store.updateByManager(ref, { status, managerNote, assignee, manager: user.name });
+  const at = await deps2.store.updateByManager(row, { status, managerNote, assignee, manager: user.name }).catch((e) => {
+    if (workshop === "sent")
+      deps2.log?.("workshop_sent_unsaved", { id: row.id, message: e.message });
+    throw e;
+  });
   return json2(200, {
-    order: rowOf(user, deps2.linkSecret)(updated),
+    order: rowOf(user, deps2.linkSecret)({ ...updated, ref: at }),
     ...workshop ? { workshop } : {}
   });
 }
@@ -89138,14 +89274,14 @@ async function editProduct(ref, id, edit, user, operator, deps2) {
     // kept once: a second change keeps what the customer sent, not the first change
     ...row.original ? {} : { original: JSON.stringify(original) }
   };
-  await deps2.store.updateApplication(ref, patch);
-  return json2(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch }) });
+  const at = await deps2.store.updateApplication(row, patch);
+  return json2(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch, ref: at }) });
 }
 async function deleteOrder(ref, id, user, deps2) {
   if (user.role !== "admin") return json2(403, { error: { code: "forbidden_delete" } });
   const row = await deps2.store.findByRef(ref);
   if (!row || row.id !== id) return json2(409, { error: { code: "row_moved" } });
-  await deps2.store.deleteRow(ref);
+  await deps2.store.deleteRow(row);
   deps2.log?.("order_deleted", { id, by: user.login });
   return json2(200, { deleted: id });
 }
@@ -89173,8 +89309,8 @@ async function revertProduct(ref, id, user, operator, deps2) {
     edited: `${tashkentTimestamp(now)} \xB7 ${user.name} \xB7 asl holatga qaytarildi`,
     manager: user.name
   };
-  await deps2.store.updateApplication(ref, patch);
-  return json2(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch }) });
+  const at = await deps2.store.updateApplication(row, patch);
+  return json2(200, { order: rowOf(user, deps2.linkSecret)({ ...row, ...patch, ref: at }) });
 }
 async function orderPdfResponse(id, which, deps2, origin) {
   const row = id ? await deps2.store.findById(id) : null;

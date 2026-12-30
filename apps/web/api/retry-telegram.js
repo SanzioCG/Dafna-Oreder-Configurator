@@ -85272,11 +85272,11 @@ function innerDrawing(s, pr, gaps) {
   );
   const cutAt = (c) => c[0].x0 + (c[0].x1 - c[0].x0) * 0.72;
   const through = (items, x) => items.filter(({ b }) => b.min[0] <= x && b.max[0] >= x);
-  const within = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
+  const within2 = (items, c) => items.filter(({ b }) => b.min[0] >= c[0].x0 - 1 && b.max[0] <= c[0].x1 + 1);
   const railsIn = (c) => pr.result.rails.filter((r) => r.position[0] > c[0].x0 && r.position[0] < c[0].x1);
   const deep = (c) => [
     ...through(inside, cutAt(c)).filter((i) => i.p.role === "shelf"),
-    ...within(inside, c).filter((i) => i.p.role === "drawer_side")
+    ...within2(inside, c).filter((i) => i.p.role === "drawer_side")
   ];
   const cuts = [];
   const seen = /* @__PURE__ */ new Set();
@@ -85433,6 +85433,12 @@ var LEAD_STATUSES = [
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
 var isDemoPriceList = (priceList) => priceList.startsWith("demo");
+var RowGoneError = class extends Error {
+  constructor(id) {
+    super(`application ${id}: its row is gone`);
+    this.name = "RowGoneError";
+  }
+};
 
 // src/lead/api.ts
 var STEP_LABELS = {
@@ -85502,11 +85508,15 @@ var orderLines = (lead) => [
   ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
 ];
 var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
-function telegramText(lead, modelUrl2) {
+function telegramText(lead, modelUrl2, { unsaved = false } = {}) {
   const request = lead.request ? readRequest(lead.request) : null;
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const price = priceLine(lead);
   return [
+    // ADR-061: this message is the application's only copy: the office works from it
+    ...unsaved ? [
+      "\u26A0\uFE0F <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling."
+    ] : [],
     `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
     // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
     ...(request?.parts ?? []).map(
@@ -85577,8 +85587,8 @@ var TelegramNotifier = class {
    * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
    * goes to the workshop only when the office gives the application to production.
    */
-  async notify(lead, renderPng) {
-    await this.sendSummary(lead, renderPng);
+  async notify(lead, renderPng, options = {}) {
+    await this.sendSummary(lead, renderPng, options);
     await this.sendOrderPdf(lead);
   }
   /**
@@ -85640,8 +85650,9 @@ var TelegramNotifier = class {
     } catch {
     }
   }
-  async sendSummary(lead, renderPng) {
-    const text = telegramText(lead, this.config.modelUrl?.(lead));
+  async sendSummary(lead, renderPng, options) {
+    const url = options.unsaved ? void 0 : this.config.modelUrl?.(lead);
+    const text = telegramText(lead, url, options);
     if (renderPng && text.length <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append("chat_id", this.config.chatId);
@@ -86692,8 +86703,27 @@ var GoogleSheetsStore = class {
   async findById(id) {
     return this.findBy("id", id);
   }
-  async hasId(id) {
-    return (await this.column("id")).includes(id);
+  /**
+   * ADR-061: where the application is now. A row number read a few seconds ago may belong to
+   * another application by now (the admin deleted a row above), so every write looks first.
+   */
+  async locate({ ref, id }) {
+    const ids = await this.column("id");
+    if (id && ids[ref - 2] === id) return ref;
+    const i = id ? ids.indexOf(id) : -1;
+    if (i < 0) throw new RowGoneError(id);
+    return i + 2;
+  }
+  /** ADR-061: see LeadStore. Only the exact row just appended is ever removed, never a guess. */
+  async settleRepeat(row) {
+    const key = row.idempotencyKey;
+    const keys = await this.column("idempotencyKey");
+    const first = keys.indexOf(key) + 2;
+    if (keys.filter((k) => k === key).length < 2 || first >= row.ref) return null;
+    const stays = await this.findByRef(first);
+    if (stays?.idempotencyKey !== key) return null;
+    if (keys[row.ref - 2] === key) await this.removeRow(row.ref);
+    return stays;
   }
   async append(lead) {
     await this.ready();
@@ -86705,7 +86735,8 @@ var GoogleSheetsStore = class {
     if (!m) throw new Error("sheets append: no row reference");
     return { ...lead, ref: Number(m[1]) };
   }
-  async updateTelegram(ref, state, attempts) {
+  async updateTelegram(row, state, attempts) {
+    const ref = await this.locate(row);
     const status = columnLetter(TELEGRAM_COLUMN_INDEX);
     const attemptsCol = columnLetter(COLUMNS.findIndex((c) => c.key === "telegramAttempts"));
     await this.api(`/values:batchUpdate`, {
@@ -86724,7 +86755,8 @@ var GoogleSheetsStore = class {
     return this.rows();
   }
   /** D-47: the manager page writes the status / note and who changed them */
-  async updateByManager(ref, patch) {
+  async updateByManager(row, patch) {
+    const ref = await this.locate(row);
     const at = (key) => `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`;
     const data = [{ range: at("manager"), values: [[patch.manager]] }];
     if (patch.status !== void 0) data.push({ range: at("status"), values: [[patch.status]] });
@@ -86736,10 +86768,11 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /** ADR-026 update: the product's columns after the office changed it on the phone */
-  async updateApplication(ref, patch) {
-    await this.ready();
+  async updateApplication(row, patch) {
+    const ref = await this.locate(row);
     const data = Object.keys(patch).map((key) => {
       const v = patch[key];
       const cell = typeof v === "number" ? v : String(v ?? "");
@@ -86754,12 +86787,16 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /**
    * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
    * Google Sheets' version history still holds it.
    */
-  async deleteRow(ref) {
+  async deleteRow(row) {
+    await this.removeRow(await this.locate(row));
+  }
+  async removeRow(ref) {
     if (!Number.isInteger(ref) || ref < 2) throw new Error("sheets delete: bad row");
     await this.ready();
     if (this.tabId === void 0) throw new Error("sheets: tab not available");
@@ -87422,13 +87459,15 @@ async function retryNotifications(store, notifier) {
     const attempts = lead.telegramAttempts + 1;
     try {
       await notifier.notify(lead);
-      await store.updateTelegram(lead.ref, "sent", attempts);
-      report.sent += 1;
     } catch {
-      await store.updateTelegram(lead.ref, "failed", attempts).catch(() => {
+      await store.updateTelegram(lead, "failed", attempts).catch(() => {
       });
       report.failed += 1;
+      continue;
     }
+    await store.updateTelegram(lead, "sent", attempts).catch(() => {
+    });
+    report.sent += 1;
   }
   return report;
 }

@@ -250,12 +250,104 @@ describe('POST /api/submit', () => {
     expect(store.rows[0]!.telegramAttempts).toBe(1);
   });
 
-  it('storage failure -> 503 storage_failed, nothing notified', async () => {
-    store.failAppend = true;
-    const { status, json } = await send(body());
-    expect(status).toBe(503);
-    expect(json.error.code).toBe('storage_failed');
-    expect(notifier.calls).toBe(0);
+  describe('ADR-061: a silent or refusing sheet never loses an application', () => {
+    const quick = { lookupMs: 30, storeMs: 60, retryMs: 0 };
+    const never = () => new Promise<never>(() => {});
+
+    it('the sheet refuses: the sales chat gets it, marked; the customer gets the ID, no links', async () => {
+      store.failAppend = true;
+      const { status, json } = await send(body(), { ...deps, wait: quick, linkSecret: 's' });
+      expect(status).toBe(200);
+      expect(json.id).toBe(makeApplicationId(body().idempotencyKey, NOW));
+      expect(json).not.toHaveProperty('assemblyPath');
+      expect(notifier.sent).toHaveLength(1);
+      expect(notifier.sent[0]).toMatchObject({ unsaved: true, lead: { phone: '+998901234567' } });
+    });
+
+    it('Google silent at the lookup, at the write or in the price list: the same, in time', async () => {
+      for (const method of ['findByKey', 'findById', 'append'] as const) {
+        const s = new MemoryLeadStore();
+        s[method] = never;
+        const n = new FakeNotifier();
+        const r = await send(body(), {
+          ...deps,
+          store: s,
+          notifier: n,
+          wait: quick,
+          prices: { get: never },
+        });
+        expect([method, r.status, n.sent.map((x) => x.unsaved)]).toEqual([method, 200, [true]]);
+      }
+    });
+
+    it('both silent: 503, and the same key works later', async () => {
+      store.failAppend = true;
+      notifier.failing = true;
+      const down = await send(body(), { ...deps, wait: quick });
+      expect([down.status, down.json.error.code]).toEqual([503, 'storage_failed']);
+      store.failAppend = false;
+      notifier.failing = false;
+      expect((await send(body())).status).toBe(200);
+      expect(store.rows).toHaveLength(1);
+    });
+
+    it('one refusal is tried again; an answer lost after the write stores nothing twice', async () => {
+      for (const written of [false, true]) {
+        const s = new MemoryLeadStore();
+        const append = s.append.bind(s);
+        let calls = 0;
+        s.append = async (l) => {
+          calls += 1;
+          if (calls > 1) return append(l);
+          if (written) await append(l);
+          throw new Error('503');
+        };
+        const n = new FakeNotifier();
+        const r = await send(body(), { ...deps, store: s, notifier: n, wait: quick });
+        expect(r.status).toBe(200);
+        expect(s.rows).toHaveLength(1);
+        expect(s.rows[0]!.telegram).toBe('sent');
+        expect(n.sent.map((x) => x.unsaved)).toEqual([undefined]);
+      }
+    });
+
+    it('an order of two, the second refused: one row, one marked message, the same order ID', async () => {
+      const append = store.append.bind(store);
+      store.append = (l) =>
+        l.orderItem === '1/2' ? append(l) : Promise.reject(new Error('refused'));
+      const item = { product: 'wardrobe', params: defaultParams(wardrobeTemplate) };
+      const r = await send(body({ items: [item, item] }), { ...deps, wait: quick });
+      expect(r.status).toBe(200);
+      expect(store.rows).toHaveLength(1);
+      expect(notifier.sent.map((x) => [x.lead.orderItem, x.unsaved, x.lead.orderId])).toEqual([
+        ['1/2', undefined, r.json.id],
+        ['2/2', true, r.json.id],
+      ]);
+    });
+  });
+
+  it('ADR-061: the same request twice at once: one application, one message, one ID', async () => {
+    const item = { product: 'wardrobe', params: defaultParams(wardrobeTemplate) };
+    for (const b of [body(), body({ items: [item, item] })]) {
+      // every call of the store takes a turn of the clock, so the two really run side by side
+      const s = new MemoryLeadStore();
+      for (const m of ['findByKey', 'findById', 'append', 'settleRepeat'] as const) {
+        const real = (s[m] as (x: never) => Promise<unknown>).bind(s);
+        (s as unknown as Record<string, unknown>)[m] = async (x: never) => {
+          await new Promise((r) => setTimeout(r, 2));
+          return real(x);
+        };
+      }
+      const n = new FakeNotifier();
+      const d = { ...deps, store: s, notifier: n };
+      const [x, y] = await Promise.all([send(b, d), send(b, d)]);
+      expect([x.status, y.status]).toEqual([200, 200]);
+      expect(y.json).toEqual(x.json);
+      const count = b.items?.length ?? 1;
+      expect(s.rows).toHaveLength(count);
+      expect(n.sent).toHaveLength(count);
+      expect(s.rows.every((r) => r.telegram === 'sent')).toBe(true);
+    }
   });
 
   it('D-8: pedestal and desk applications: product, templateId, decors, layout', async () => {
@@ -568,6 +660,19 @@ describe('cron retry of failed Telegram notifications', () => {
     expect(store.rows[0]!.telegram).toBe('sent');
     expect(store.rows[0]!.telegramAttempts).toBe(2);
     expect(await retryNotifications(store, notifier)).toEqual({ checked: 0, sent: 0, failed: 0 });
+  });
+
+  it('ADR-061: delivered but the note of it failed: not marked failed', async () => {
+    notifier.failing = true;
+    await send(body());
+    notifier.failing = false;
+    const states: string[] = [];
+    store.updateTelegram = async (_, state) => {
+      states.push(state);
+      throw new Error('sheet');
+    };
+    expect(await retryNotifications(store, notifier)).toEqual({ checked: 1, sent: 1, failed: 0 });
+    expect(states).toEqual(['sent']);
   });
 
   it(`gives up after ${MAX_TELEGRAM_ATTEMPTS} attempts in total`, async () => {

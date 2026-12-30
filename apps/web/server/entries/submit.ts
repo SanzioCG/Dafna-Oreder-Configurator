@@ -4,6 +4,10 @@
  */
 import { applyCatalogFromEnv, missingEnv, submitDepsFromEnv } from '../config';
 import { handleSubmit, type SubmitDeps } from '../submit';
+import { within } from '../within';
+
+/** ADR-061: a silent Google must leave time to take the application (the customer waits 15 s) */
+const CATALOG_WAIT_MS = 4000;
 
 let deps: SubmitDeps | null = null;
 
@@ -21,7 +25,9 @@ export async function POST(request: Request): Promise<Response> {
   }
   // module scope survives between invocations of a warm instance (token cache, rate limits)
   deps ??= submitDepsFromEnv(process.env);
-  await applyCatalogFromEnv(process.env);
+  await within(applyCatalogFromEnv(process.env), CATALOG_WAIT_MS, 'catalog').catch((e: Error) =>
+    console.error(JSON.stringify({ event: 'catalog_load_failed', message: e.message })),
+  );
   return handleSubmit(request, deps);
 }
 

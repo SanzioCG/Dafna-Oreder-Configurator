@@ -142,33 +142,59 @@ export interface StoredLead extends LeadRecord {
   ref: number;
 }
 
+/**
+ * ADR-061: an application's row for a write. `ref` is only where it was last seen: a row deleted
+ * above moves it, so the store finds the row by `id` right before it writes.
+ */
+export type RowRef = Pick<StoredLead, 'ref' | 'id'>;
+
+/** ADR-061: the application is not in the store any more; nothing was written */
+export class RowGoneError extends Error {
+  constructor(id: string) {
+    super(`application ${id}: its row is gone`);
+    this.name = 'RowGoneError';
+  }
+}
+
 export interface LeadStore {
   findByKey(idempotencyKey: string): Promise<StoredLead | null>;
   /** D-12: the assembly-instructions link looks the application up by its ID */
   findById(id: string): Promise<StoredLead | null>;
   /** ADR-029: one row by its sheet row number (the manager page's changes) */
   findByRef(ref: number): Promise<StoredLead | null>;
-  hasId(id: string): Promise<boolean>;
   append(lead: LeadRecord): Promise<StoredLead>;
-  updateTelegram(ref: number, state: TelegramState, attempts: number): Promise<void>;
+  /**
+   * ADR-061: the same request arrived twice at once and both were appended: the first row stays, this
+   * one goes. Returns the row that stays, null when this one is the first (or the only one).
+   */
+  settleRepeat(row: StoredLead): Promise<StoredLead | null>;
+  updateTelegram(row: RowRef, state: TelegramState, attempts: number): Promise<void>;
   /** leads whose notification failed (or got stuck pending) and still have attempts left */
   listForRetry(): Promise<StoredLead[]>;
   /** D-47: every application (the manager page's "Buyurtmalar") */
   listAll(): Promise<StoredLead[]>;
-  /** D-47: the manager's status / note on a row, and who made the change (D-54: the assignee) */
+  /**
+   * D-47: the manager's status / note on a row, and who made the change (D-54: the assignee);
+   * returns the row's number now
+   */
   updateByManager(
-    ref: number,
+    row: RowRef,
     patch: { status?: string; managerNote?: string; assignee?: string; manager: string },
-  ): Promise<void>;
+  ): Promise<number>;
   /** ADR-026 update: the office changed the product (size, decor, count) agreed on the phone */
-  updateApplication(ref: number, patch: ApplicationPatch): Promise<void>;
+  updateApplication(row: RowRef, patch: ApplicationPatch): Promise<number>;
   /** ADR-037: the admin deletes an application (test orders): the row goes, the ones below move up */
-  deleteRow(ref: number): Promise<void>;
+  deleteRow(row: RowRef): Promise<void>;
+}
+
+export interface NotifyOptions {
+  /** ADR-061: the sheet did not take the application, so this message is its only copy */
+  unsaved?: boolean;
 }
 
 export interface Notifier {
   /** resolves when delivered; throws on any failure */
-  notify(lead: LeadRecord, renderPng?: Uint8Array): Promise<void>;
+  notify(lead: LeadRecord, renderPng?: Uint8Array, options?: NotifyOptions): Promise<void>;
 }
 
 /**

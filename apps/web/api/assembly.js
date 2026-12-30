@@ -86101,6 +86101,12 @@ var LEAD_STATUSES = [
   "Bekor qilindi"
 ];
 var MAX_TELEGRAM_ATTEMPTS = 5;
+var RowGoneError = class extends Error {
+  constructor(id) {
+    super(`application ${id}: its row is gone`);
+    this.name = "RowGoneError";
+  }
+};
 
 // server/ids.ts
 var TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1e3;
@@ -86936,8 +86942,27 @@ var GoogleSheetsStore = class {
   async findById(id) {
     return this.findBy("id", id);
   }
-  async hasId(id) {
-    return (await this.column("id")).includes(id);
+  /**
+   * ADR-061: where the application is now. A row number read a few seconds ago may belong to
+   * another application by now (the admin deleted a row above), so every write looks first.
+   */
+  async locate({ ref, id }) {
+    const ids = await this.column("id");
+    if (id && ids[ref - 2] === id) return ref;
+    const i = id ? ids.indexOf(id) : -1;
+    if (i < 0) throw new RowGoneError(id);
+    return i + 2;
+  }
+  /** ADR-061: see LeadStore. Only the exact row just appended is ever removed, never a guess. */
+  async settleRepeat(row) {
+    const key = row.idempotencyKey;
+    const keys = await this.column("idempotencyKey");
+    const first = keys.indexOf(key) + 2;
+    if (keys.filter((k) => k === key).length < 2 || first >= row.ref) return null;
+    const stays = await this.findByRef(first);
+    if (stays?.idempotencyKey !== key) return null;
+    if (keys[row.ref - 2] === key) await this.removeRow(row.ref);
+    return stays;
   }
   async append(lead) {
     await this.ready();
@@ -86949,7 +86974,8 @@ var GoogleSheetsStore = class {
     if (!m) throw new Error("sheets append: no row reference");
     return { ...lead, ref: Number(m[1]) };
   }
-  async updateTelegram(ref, state, attempts) {
+  async updateTelegram(row, state, attempts) {
+    const ref = await this.locate(row);
     const status = columnLetter(TELEGRAM_COLUMN_INDEX);
     const attemptsCol = columnLetter(COLUMNS.findIndex((c) => c.key === "telegramAttempts"));
     await this.api(`/values:batchUpdate`, {
@@ -86968,7 +86994,8 @@ var GoogleSheetsStore = class {
     return this.rows();
   }
   /** D-47: the manager page writes the status / note and who changed them */
-  async updateByManager(ref, patch) {
+  async updateByManager(row, patch) {
+    const ref = await this.locate(row);
     const at = (key) => `${SHEET_TITLE}!${columnLetter(COLUMNS.findIndex((c) => c.key === key))}${ref}`;
     const data = [{ range: at("manager"), values: [[patch.manager]] }];
     if (patch.status !== void 0) data.push({ range: at("status"), values: [[patch.status]] });
@@ -86980,10 +87007,11 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /** ADR-026 update: the product's columns after the office changed it on the phone */
-  async updateApplication(ref, patch) {
-    await this.ready();
+  async updateApplication(row, patch) {
+    const ref = await this.locate(row);
     const data = Object.keys(patch).map((key) => {
       const v = patch[key];
       const cell = typeof v === "number" ? v : String(v ?? "");
@@ -86998,12 +87026,16 @@ var GoogleSheetsStore = class {
       method: "POST",
       body: { valueInputOption: "RAW", data }
     });
+    return ref;
   }
   /**
    * ADR-037: the admin deletes an application: its whole row goes (the rows below move up one).
    * Google Sheets' version history still holds it.
    */
-  async deleteRow(ref) {
+  async deleteRow(row) {
+    await this.removeRow(await this.locate(row));
+  }
+  async removeRow(ref) {
     if (!Number.isInteger(ref) || ref < 2) throw new Error("sheets delete: bad row");
     await this.ready();
     if (this.tabId === void 0) throw new Error("sheets: tab not available");

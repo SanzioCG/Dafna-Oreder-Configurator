@@ -5,7 +5,7 @@ import { HEADERS, LAST_COLUMN, columnLetter, leadToRow, rowToLead } from './colu
 import { SHEET_FORMAT_VERSION } from './sheetFormat';
 import { GoogleSheetsStore, parseServiceAccount, SHEET_TITLE } from './sheets';
 import { TelegramNotifier, telegramText, workshopText } from './telegram';
-import { LEAD_STATUSES, type LeadRecord } from './types';
+import { LEAD_STATUSES, RowGoneError, type LeadRecord } from './types';
 
 const LEAD: LeadRecord = {
   id: 'DFN-261105-K7QM',
@@ -108,6 +108,24 @@ describe('Telegram notifier', () => {
     expect(text).toContain('Shtanga + javon');
     expect(text).toContain('chilonzor-1');
     expect(text).toContain('Holat: <b>Yangi</b>');
+  });
+
+  it('ADR-061: an application the sheet did not take says so, without the 3D link', async () => {
+    const f = fakeFetch(() => ({ json: { ok: true } }));
+    const n = new TelegramNotifier({
+      token: 'T',
+      chatId: '1',
+      fetch: f.impl,
+      modelUrl: () => 'https://example.test/3d',
+    });
+    await n.notify(LEAD, undefined, { unsaved: true });
+    await n.notify(LEAD);
+    const [unsaved, saved] = f.calls.map((c) => (c.body as { text: string }).text);
+    expect(unsaved).toContain('Jadvalga yozilmadi');
+    expect(unsaved).toContain('+998901234567');
+    expect(unsaved).not.toContain('example.test');
+    expect(saved).not.toContain('Jadvalga yozilmadi');
+    expect(saved).toContain('example.test');
   });
 
   it('with a render: sendPhoto with caption; without: sendMessage', async () => {
@@ -390,9 +408,11 @@ describe('Google Sheets store', () => {
   });
 
   it('ADR-037: deleting an application removes its whole row of the "Arizalar" tab', async () => {
-    const f = sheet();
+    const rowOf = (id: string) => leadToRow({ ...LEAD, id });
+    const f = sheet(['DFN-A', 'DFN-B', 'DFN-C', 'DFN-D'].map(rowOf));
     const store = new GoogleSheetsStore({ sheetId: 'S1', account, fetch: f.impl });
-    await store.deleteRow(5);
+    // ADR-061: last seen in row 6, since moved up to row 5: found by its ID
+    await store.deleteRow({ ref: 6, id: 'DFN-D' });
     const del = f.calls
       .filter((c) => c.url.endsWith(':batchUpdate'))
       .flatMap((c) => (c.body as { requests: SheetRequest[] }).requests)
@@ -400,7 +420,30 @@ describe('Google Sheets store', () => {
     expect(del).toEqual({
       deleteDimension: { range: { sheetId: 7, dimension: 'ROWS', startIndex: 4, endIndex: 5 } },
     });
-    await expect(store.deleteRow(1)).rejects.toThrow();
+    const before = f.calls.filter((c) => c.method === 'POST').length;
+    await expect(store.deleteRow({ ref: 2, id: 'DFN-GONE' })).rejects.toThrow(RowGoneError);
+    expect(f.calls.filter((c) => c.method === 'POST')).toHaveLength(before);
+  });
+
+  it('ADR-061: of the same request stored twice the first row stays, only the exact repeat goes', async () => {
+    const other = leadToRow({ ...LEAD, id: 'DFN-X', idempotencyKey: 'other' });
+    const deleted = (f: ReturnType<typeof sheet>) =>
+      f.calls
+        .filter((c) => JSON.stringify(c.body ?? '').includes('deleteDimension'))
+        .map((c) => JSON.stringify(c.body));
+    const twice = sheet([other, leadToRow(LEAD), leadToRow(LEAD)]);
+    const store = new GoogleSheetsStore({ sheetId: 'S1', account, fetch: twice.impl });
+    expect(await store.settleRepeat({ ...LEAD, ref: 3 })).toBeNull();
+    expect(deleted(twice)).toHaveLength(0);
+    expect((await store.settleRepeat({ ...LEAD, ref: 4 }))?.ref).toBe(3);
+    expect(deleted(twice)).toHaveLength(1);
+    expect(deleted(twice)[0]).toContain('"startIndex":3,"endIndex":4');
+
+    // one row that moved up since it was written is no repeat
+    const once = sheet([other, leadToRow(LEAD)]);
+    const moved = new GoogleSheetsStore({ sheetId: 'S1', account, fetch: once.impl });
+    expect(await moved.settleRepeat({ ...LEAD, ref: 4 })).toBeNull();
+    expect(deleted(once)).toHaveLength(0);
   });
 
   it('setup: header, frozen row, "Holat" dropdown with the 5 statuses, hidden technical columns', async () => {
@@ -550,8 +593,6 @@ describe('Google Sheets store', () => {
     });
     expect((await store.findByKey('k2-0123456789abcd'))?.ref).toBe(3);
     expect(await store.findByKey('nope-0123456789ab')).toBeNull();
-    expect(await store.hasId('DFN-261105-AAAA')).toBe(true);
-    expect(await store.hasId('DFN-261105-ZZZZ')).toBe(false);
     expect((await store.findById('DFN-261105-DDDD'))?.ref).toBe(5);
     expect((await store.findByRef(4))?.id).toBe('DFN-261105-CCCC');
     expect(await store.findByRef(1)).toBeNull();
@@ -564,14 +605,19 @@ describe('Google Sheets store', () => {
       'DFN-261105-BBBB',
       'DFN-261105-DDDD',
     ]);
-    await store.updateTelegram(3, 'sent', 3);
+    await store.updateTelegram({ ref: 3, id: 'DFN-261105-BBBB' }, 'sent', 3);
     const upd = f.calls.find((c) => c.url.endsWith('/values:batchUpdate'))!;
     expect((upd.body as { data: { range: string; values: unknown[][] }[] }).data).toEqual([
       { range: `${SHEET_TITLE}!N3`, values: [['sent']] },
       { range: `${SHEET_TITLE}!U3`, values: [[3]] },
     ]);
     // D-54: the manager page writes who changed it (AA) and who has it now (AB, "Mas'ul")
-    await store.updateByManager(3, { status: 'Tasdiqlandi', assignee: 'aziz', manager: 'Malika' });
+    // ADR-061: from a stale row number too: the ID decides
+    const at = await store.updateByManager(
+      { ref: 4, id: 'DFN-261105-BBBB' },
+      { status: 'Tasdiqlandi', assignee: 'aziz', manager: 'Malika' },
+    );
+    expect(at).toBe(3);
     const byManager = f.calls.filter((c) => c.url.endsWith('/values:batchUpdate')).at(-1)!;
     expect((byManager.body as { data: unknown[] }).data).toEqual([
       { range: `${SHEET_TITLE}!AA3`, values: [['Malika']] },

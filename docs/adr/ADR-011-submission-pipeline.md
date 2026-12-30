@@ -114,3 +114,8 @@ production / Bazis / GibLab export.
   form while submitting, which makes this rare.
 - **Public repository.** The repository is public. No secret is in it, and the bundle test
   checks the bundles for key-shaped strings.
+
+## Update 2026-12-30 (ADR-061)
+
+When the sheet does not take an application, the sales chat gets it, marked as not stored; rows are
+written by the application's ID, not by a remembered row number.

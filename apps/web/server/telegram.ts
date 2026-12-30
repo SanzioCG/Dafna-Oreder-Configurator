@@ -1,6 +1,12 @@
 import { readGoods } from '../src/lead/goods';
 import { STEP_LABELS, readRequest } from '../src/lead/api';
-import { isDemoPriceList, type LeadRecord, type Notifier, type WorkshopSender } from './types';
+import {
+  isDemoPriceList,
+  type LeadRecord,
+  type Notifier,
+  type NotifyOptions,
+  type WorkshopSender,
+} from './types';
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -68,11 +74,21 @@ const modelLine = (url?: string) =>
  * Telegram message for a new application (HTML parse mode). The phone is written as
  * +998XXXXXXXXX so Telegram turns it into a tappable number. Customer input is escaped.
  */
-export function telegramText(lead: LeadRecord, modelUrl?: string): string {
+export function telegramText(
+  lead: LeadRecord,
+  modelUrl?: string,
+  { unsaved = false }: NotifyOptions = {},
+): string {
   const request = lead.request ? readRequest(lead.request) : null;
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
   const price = priceLine(lead);
   return [
+    // ADR-061: this message is the application's only copy: the office works from it
+    ...(unsaved
+      ? [
+          "⚠️ <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling.",
+        ]
+      : []),
     `🆕 <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
     // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
     ...(request?.parts ?? []).map((p, i) =>
@@ -195,8 +211,12 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
    * the customer through it). founder 2026-12-03: no GibLab file here any more - the cutting file
    * goes to the workshop only when the office gives the application to production.
    */
-  async notify(lead: LeadRecord, renderPng?: Uint8Array): Promise<void> {
-    await this.sendSummary(lead, renderPng);
+  async notify(
+    lead: LeadRecord,
+    renderPng?: Uint8Array,
+    options: NotifyOptions = {},
+  ): Promise<void> {
+    await this.sendSummary(lead, renderPng, options);
     await this.sendOrderPdf(lead);
   }
 
@@ -276,8 +296,14 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     }
   }
 
-  private async sendSummary(lead: LeadRecord, renderPng?: Uint8Array): Promise<void> {
-    const text = telegramText(lead, this.config.modelUrl?.(lead));
+  private async sendSummary(
+    lead: LeadRecord,
+    renderPng: Uint8Array | undefined,
+    options: NotifyOptions,
+  ): Promise<void> {
+    // the 3D page reads the sheet: an application that is not there has none
+    const url = options.unsaved ? undefined : this.config.modelUrl?.(lead);
+    const text = telegramText(lead, url, options);
     if (renderPng && text.length <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append('chat_id', this.config.chatId);

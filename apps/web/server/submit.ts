@@ -23,7 +23,8 @@ import { checkConfiguration, priceOfOrder, summaryColumns } from './application'
 import { assemblyPath } from './assemblyLink';
 import { makeApplicationId, tashkentTimestamp } from './ids';
 import { clientIp, type RateLimiter } from './rateLimit';
-import type { LeadRecord, LeadStore, Notifier } from './types';
+import type { LeadRecord, LeadStore, Notifier, StoredLead } from './types';
+import { within } from './within';
 
 /** Whole request body (JSON incl. the base64 renders). Vercel's own limit is 4.5 MB. */
 export const MAX_BODY_CHARS = 3_000_000;
@@ -36,6 +37,18 @@ const KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 const KIOSK_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const PNG_PREFIX = 'data:image/png;base64,';
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
+
+/**
+ * ADR-061: how long Google is waited for. The customer's page gives up after 15 s and the function
+ * ends at 20 s, so a silent sheet must leave time to give the application to Telegram.
+ */
+export const WAIT = { lookupMs: 5000, storeMs: 6000, retryMs: 400 };
+
+/** the milliseconds left of `ms`, counted from now */
+const countdown = (ms: number) => {
+  const end = Date.now() + ms;
+  return () => end - Date.now();
+};
 
 export interface SubmitDeps {
   store: LeadStore;
@@ -54,6 +67,8 @@ export interface SubmitDeps {
    * price the customer saw; absent or failing = the application is saved without a price
    */
   prices?: { get(): Promise<{ list: PriceList }> };
+  /** other waits than WAIT (tests) */
+  wait?: Partial<typeof WAIT>;
 }
 
 const json = (status: number, body: unknown) =>
@@ -176,7 +191,8 @@ async function priceGoods(
 /**
  * POST /api/submit. Order of work: cheap checks -> engine re-validation -> idempotency lookup ->
  * persist the leads (the source of truth) -> notify Telegram. A notification failure never fails
- * the request: the row is marked "failed" and the cron retries it.
+ * the request: the row is marked "failed" and the cron retries it. ADR-061: a silent sheet does not
+ * fail it either: the sales chat then gets the application, marked as not in the sheet.
  * D-25: an order may hold several products (one contact). Each product is its own application
  * (sheet row, ID, order sheet, GibLab file, assembly link), linked by the order ID = the first
  * product's ID and "2/3" in the row and the Telegram message.
@@ -245,8 +261,9 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   // one idempotency key per product: the request's key, then key~2, key~3, …
   const key = b.idempotencyKey as string;
   const itemKey = (i: number) => (i === 0 ? key : `${key}~${i + 1}`);
-  const ok = (ids: string[]) => {
-    const secret = deps.linkSecret;
+  // ADR-061: no document links for an application the sheet did not take (they read the sheet)
+  const ok = (ids: string[], links = true) => {
+    const secret = links ? deps.linkSecret : undefined;
     const paths = secret ? ids.map((id) => assemblyPath(id, secret)) : [];
     return json(200, {
       id: ids[0],
@@ -255,107 +272,181 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
       ...(ids.length > 1 ? { ids, ...(paths.length > 0 ? { assemblyPaths: paths } : {}) } : {}),
     });
   };
+  const wait = { ...WAIT, ...deps.wait };
+  const multi = items.length > 1;
+  // read beside the lookup, not after it; a silent price list = no price, never a lost order.
+  // The whole order, also when a resend stores only its missing products (same numbers)
+  const unread = (e: Error) => {
+    log('price_failed', { message: e.message });
+    return null;
+  };
+  const pricing = within(
+    priceOfOrder(
+      items.map((it, i) => ({
+        template: it.template,
+        params: checked[i]!.params,
+        quantity: it.quantity,
+      })),
+      deps.prices,
+      log,
+    ),
+    wait.lookupMs,
+    'prices',
+  ).catch(unread);
+  const goodsPricing = within(priceGoods(goods, deps.prices), wait.lookupMs, 'prices').catch(
+    unread,
+  );
+
   // a resend (same key) finds the products stored before and only stores the missing ones
-  const known: (string | null)[] = [];
+  const known: (string | null)[] = items.map(() => null);
+  let storeFailed = false;
+  const lookupLeft = countdown(wait.lookupMs);
   try {
     for (let i = 0; i < items.length; i++) {
-      known.push((await deps.store.findByKey(itemKey(i)))?.id ?? null);
+      const row = await within(deps.store.findByKey(itemKey(i)), lookupLeft(), 'sheet lookup');
+      known[i] = row?.id ?? null;
     }
   } catch (e) {
     log('store_lookup_failed', { message: (e as Error).message });
-    return fail(503, 'storage_failed');
+    storeFailed = true;
   }
   if (known.every((id) => id !== null)) return ok(known as string[]);
 
   const now = deps.now();
-  const multi = items.length > 1;
-  // the whole order, also when a resend stores only its missing products (same numbers)
-  const priced = await priceOfOrder(
-    items.map((it, i) => ({
-      template: it.template,
-      params: checked[i]!.params,
-      quantity: it.quantity,
-    })),
-    deps.prices,
-    log,
+  const priced = await pricing;
+  const goodsLines = await goodsPricing;
+  const goodsCell = goodsText(
+    goodsLines ?? goods.map((g) => ({ name: g.name, quantity: g.qty, sum: null })),
   );
-  const goodsCell = goodsText(await priceGoods(goods, deps.prices));
-  const ids: (string | null)[] = [...known];
-  const saved: { lead: LeadRecord; ref: number; render?: Uint8Array }[] = [];
-  let storeFailed = false;
-  try {
-    let orderId = known[0] ?? '';
-    for (let i = 0; i < items.length; i++) {
-      if (known[i] !== null) continue;
-      const { template: tpl, quantity, render } = items[i]!;
-      const { params, result } = checked[i]!;
-      const summary = summaryColumns(tpl, params, result);
-      let id = makeApplicationId(itemKey(i), now);
-      for (let salt = 1; (await deps.store.hasId(id)) && salt <= 5; salt++) {
-        id = makeApplicationId(itemKey(i), now, salt);
-      }
-      if (i === 0) orderId = id;
-      const lead: LeadRecord = {
-        id,
-        createdAt: tashkentTimestamp(now),
-        status: 'Yangi',
-        firstName: contact.firstName,
-        lastName: contact.lastName ?? '',
-        phone: phoneE164(contact.phone),
-        sizeMm: summary.sizeMm,
-        corpus: summary.corpus,
-        door: summary.door,
-        sections: summary.sections,
-        doors: summary.doors,
-        kiosk: kioskId,
-        lang: b.lang as string,
-        telegram: 'pending',
-        managerNote: '',
-        manager: '',
-        assignee: '',
-        paramsJson: JSON.stringify(params),
-        schemaVersion: ORDER_SCHEMA_VERSION,
-        templateVersion: tpl.templateVersion,
-        engineVersion: deps.engineVersion,
-        idempotencyKey: itemKey(i),
-        telegramAttempts: 0,
-        product: summary.product,
-        templateId: tpl.templateId,
-        orderId: multi ? orderId : '',
-        orderItem: multi ? `${i + 1}/${items.length}` : '',
-        quantity,
-        price: priced?.lines[i] ?? null,
-        priceList: priced?.priceList ?? '',
-        edited: '',
-        original: '',
-        request: b.request ? requestText(b.request) : '',
-        // the order's goods once, on its first product
-        goods: i === 0 ? goodsCell : '',
-      };
-      const stored = await deps.store.append(lead);
-      ids[i] = id;
-      saved.push({ lead, ref: stored.ref, ...(render ? { render } : {}) });
-    }
-  } catch (e) {
-    log('store_append_failed', { message: (e as Error).message });
-    storeFailed = true;
-  }
-  if (saved.length === 0) return fail(503, 'storage_failed');
+  const leadOf = (i: number, id: string, orderId: string): LeadRecord => {
+    const { template: tpl, quantity } = items[i]!;
+    const { params, result } = checked[i]!;
+    const summary = summaryColumns(tpl, params, result);
+    return {
+      id,
+      createdAt: tashkentTimestamp(now),
+      status: 'Yangi',
+      firstName: contact.firstName,
+      lastName: contact.lastName ?? '',
+      phone: phoneE164(contact.phone),
+      sizeMm: summary.sizeMm,
+      corpus: summary.corpus,
+      door: summary.door,
+      sections: summary.sections,
+      doors: summary.doors,
+      kiosk: kioskId,
+      lang: b.lang as string,
+      telegram: 'pending',
+      managerNote: '',
+      manager: '',
+      assignee: '',
+      paramsJson: JSON.stringify(params),
+      schemaVersion: ORDER_SCHEMA_VERSION,
+      templateVersion: tpl.templateVersion,
+      engineVersion: deps.engineVersion,
+      idempotencyKey: itemKey(i),
+      telegramAttempts: 0,
+      product: summary.product,
+      templateId: tpl.templateId,
+      orderId: multi ? orderId : '',
+      orderItem: multi ? `${i + 1}/${items.length}` : '',
+      quantity,
+      price: priced?.lines[i] ?? null,
+      priceList: priced?.priceList ?? '',
+      edited: '',
+      original: '',
+      request: b.request ? requestText(b.request) : '',
+      // the order's goods once, on its first product
+      goods: i === 0 ? goodsCell : '',
+    };
+  };
 
-  for (const { lead, ref, render } of saved) {
+  const ids: (string | null)[] = [...known];
+  const saved: StoredLead[] = [];
+  const storeLeft = countdown(wait.storeMs);
+  const timed = <T>(work: Promise<T>) => within(work, storeLeft(), 'sheet');
+
+  /** the ID for product i; or the row of the same product, stored by the same request meanwhile */
+  const freeId = async (i: number): Promise<{ id: string; row?: StoredLead }> => {
+    for (let salt = 0; ; salt++) {
+      const id = makeApplicationId(itemKey(i), now, salt);
+      const row = await timed(deps.store.findById(id));
+      if (row?.idempotencyKey === itemKey(i)) return { id, row };
+      if (!row || salt >= 5) return { id };
+    }
+  };
+  /** ADR-061: a short refusal of Google is tried once more; a silent one has used the time up */
+  const append = async (lead: LeadRecord): Promise<StoredLead> => {
+    try {
+      return await timed(deps.store.append(lead));
+    } catch (e) {
+      log('store_append_retry', { id: lead.id, message: (e as Error).message });
+      await new Promise((r) => setTimeout(r, wait.retryMs));
+      // an answer may be lost after the row was written: look before writing it again
+      return (
+        (await timed(deps.store.findByKey(lead.idempotencyKey))) ??
+        (await timed(deps.store.append(lead)))
+      );
+    }
+  };
+
+  if (!storeFailed) {
+    try {
+      for (let i = 0; i < items.length; i++) {
+        if (known[i] !== null) continue;
+        const { id, row } = await freeId(i);
+        ids[i] = id;
+        if (row) {
+          known[i] = id;
+          continue;
+        }
+        const stored = await append(leadOf(i, id, ids[0] ?? id));
+        // ADR-061: the same request twice at once: one application, one message
+        const first = await timed(deps.store.settleRepeat(stored)).catch((e: Error) => {
+          log('store_settle_failed', { id, message: e.message });
+          return null;
+        });
+        if (first) ids[i] = first.id;
+        else saved.push(stored);
+        known[i] = ids[i]!;
+      }
+    } catch (e) {
+      log('store_append_failed', { message: (e as Error).message });
+      storeFailed = true;
+    }
+  }
+
+  const renderOf = (lead: LeadRecord) =>
+    items.find((_, i) => itemKey(i) === lead.idempotencyKey)?.render;
+  for (const lead of saved) {
     let delivered = false;
     try {
-      await deps.notifier.notify(lead, render);
+      await deps.notifier.notify(lead, renderOf(lead));
       delivered = true;
     } catch (e) {
       log('telegram_failed', { id: lead.id, message: (e as Error).message });
     }
     // a failed bookkeeping write leaves the row "pending": the cron then retries it later
     await deps.store
-      .updateTelegram(ref, delivered ? 'sent' : 'failed', 1)
+      .updateTelegram(lead, delivered ? 'sent' : 'failed', 1)
       .catch((err: Error) => log('store_update_failed', { id: lead.id, message: err.message }));
   }
-  // some products stored, some not: the kiosk's retry (same key) stores only the missing ones
-  if (storeFailed) return fail(503, 'storage_failed');
-  return ok(ids as string[]);
+  if (!storeFailed) return ok(ids as string[]);
+
+  // ADR-061: what the sheet did not take goes to the sales chat, marked so: the office calls from
+  // there. Only when Telegram is silent too is the customer asked to send again (same key).
+  const orderId = ids[0] ?? makeApplicationId(itemKey(0), now);
+  try {
+    for (let i = 0; i < items.length; i++) {
+      if (known[i] !== null) continue;
+      const id = ids[i] ?? (i === 0 ? orderId : makeApplicationId(itemKey(i), now));
+      ids[i] = id;
+      await deps.notifier.notify(leadOf(i, id, orderId), items[i]!.render, { unsaved: true });
+      log('application_unsaved', { id });
+    }
+  } catch (e) {
+    log('telegram_failed', { message: (e as Error).message });
+    return fail(503, 'storage_failed');
+  }
+  return ok(ids as string[], false);
 }

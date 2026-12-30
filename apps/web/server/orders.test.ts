@@ -178,6 +178,34 @@ describe('founder 2026-12-03: the workshop gets the files only when given to pro
     expect(workshop.workshop).toHaveLength(1);
   });
 
+  it('ADR-061: a row deleted above during the send: the status still lands on its own application', async () => {
+    const { store, workshop, deps } = await production();
+    await store.append(lead('DFN-3', '2026-11-26 09:30:00'));
+    const send = workshop.sendToWorkshop.bind(workshop);
+    workshop.sendToWorkshop = async (l, by) => {
+      await send(l, by);
+      await store.deleteRow({ ref: 2, id: 'DFN-1' });
+    };
+    const status = 'Ishlab chiqarishga berildi';
+    const r = await handleOrders(req('POST', { ref: 3, id: 'DFN-2', status }), deps);
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { order: OrderRow }).order).toMatchObject({ id: 'DFN-2', ref: 2 });
+    expect(store.rows.map((x) => [x.id, x.status])).toEqual([
+      ['DFN-2', status],
+      ['DFN-3', 'Yangi'],
+    ]);
+  });
+
+  it('ADR-061: the application itself deleted during the send: 409, no other row touched', async () => {
+    const { store, workshop, deps } = await production();
+    const events: string[] = [];
+    workshop.sendToWorkshop = () => store.deleteRow({ ref: 2, id: 'DFN-1' });
+    const r = await handleOrders(toProduction(), { ...deps, log: (e) => events.push(e) });
+    expect(r.status).toBe(409);
+    expect(events).toEqual(['workshop_sent_unsaved']);
+    expect(store.rows.map((x) => [x.id, x.status])).toEqual([['DFN-2', 'Yangi']]);
+  });
+
   it('no Telegram (dev): the status changes and the answer says nothing was sent', async () => {
     const { store, deps } = await setup();
     const r = await handleOrders(toProduction(), deps);
