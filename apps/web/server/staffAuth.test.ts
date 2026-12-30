@@ -306,7 +306,10 @@ describe('D-39 own passwords: temporary ones, changing, e-mail reset', () => {
     // a reset link is never a session
     expect(await sessionUser(get(`dafna_staff=${token}`), deps)).toBeNull();
     expect((await reset('short')).status).toBe(400);
-    expect((await reset('reset-pass-1', token.slice(0, -2) + 'xx')).status).toBe(400);
+    // another signature: its first sign, as the last two may decode to the very same bytes
+    const [body, mac] = token.split('.') as [string, string];
+    const forged = `${body}.${mac[0] === 'A' ? 'B' : 'A'}${mac.slice(1)}`;
+    expect((await reset('reset-pass-1', forged)).status).toBe(400);
     expect((await reset('reset-pass-1')).status).toBe(200);
     expect((await reset('reset-pass-2')).status).toBe(400); // used up
     const c = (await signIn(deps, 'aziz', 'reset-pass-1'))!;

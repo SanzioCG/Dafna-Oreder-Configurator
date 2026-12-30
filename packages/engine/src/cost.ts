@@ -93,6 +93,7 @@ export function priceSourceOf(
   if (line.ref.startsWith('x1c_')) return 'erp';
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? 'erp' : 'entered';
   if (list.demo) return 'demo';
+  if (list.confirmed?.[line.kind === 'edge' ? EDGE_BAND : line.ref] === price) return 'entered';
   if (line.kind === 'board') {
     if (fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list)) return 'erp';
     const typed = (list.boardSheets?.[line.ref]?.price ?? 0) > 0;
@@ -103,6 +104,13 @@ export function priceSourceOf(
   const demo = line.kind === 'edge' ? priceListDemo.edgePerM : priceListDemo.hardware[id];
   return price === demo ? 'demo' : 'entered';
 }
+
+/** ADR-060: a job still at the demo list's labour figure that nobody confirmed */
+export const isTrialWork = (s: PriceService, list: PriceList): boolean =>
+  s.basis === 'm2' &&
+  s.price === priceListDemo.laborPerM2 &&
+  !fromErp(s.id, list) &&
+  list.confirmed?.[s.id] !== s.price;
 
 /** the work of the price list as items: labour, assembly and the services of "Xizmatlar" */
 export function workItems(list: PriceList, productType: string): PriceService[] {
@@ -189,8 +197,7 @@ export function costOf(
       source:
         s.price <= 0
           ? 'none'
-          : !own.has(s.id) &&
-              (list.demo || (s.basis === 'm2' && s.price === priceListDemo.laborPerM2))
+          : !own.has(s.id) && (list.demo || isTrialWork(s, list))
             ? 'demo'
             : 'entered',
       on: !off.has(s.id),

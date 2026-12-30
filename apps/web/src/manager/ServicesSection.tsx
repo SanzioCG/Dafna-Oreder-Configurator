@@ -1,4 +1,4 @@
-import type { PriceList, PriceService } from '@dafna/engine';
+import { isTrialWork, type PriceList, type PriceService } from '@dafna/engine';
 import { useContext, useState } from 'react';
 import { Button } from '../ui/Button';
 import { ErpCodeInput, ErpContext, NOT_TAKEN, useErpLink } from './erp';
@@ -7,6 +7,8 @@ import type { ErpRow } from './erpGuess';
 import { ErpShelf } from './ErpShelf';
 import { ListSearch } from './ListSearch';
 import { BASIS, PRODUCTS, type CatalogDraft } from './model';
+import { ConfirmPrice } from './PriceMatch';
+import { confirmPrice } from './realPrices';
 
 /**
  * D-20 "Xizmatlar": the work and services added to the price, each by its unit — per m² of
@@ -188,6 +190,15 @@ export function ServicesSection({
                       </span>
                       {s.price <= 0 && s.basis !== 'manual_m' && (
                         <span className="mgr-badge warn">0, narxga qo&apos;shilmaydi</span>
+                      )}
+                      {isTrialWork(s, list) && (
+                        <>
+                          <span className="mgr-badge warn">sinov</span>
+                          <ConfirmPrice
+                            id={s.id}
+                            onConfirm={() => edit(confirmPrice(list, s.id, s.price))}
+                          />
+                        </>
                       )}
                     </td>
                     <td>

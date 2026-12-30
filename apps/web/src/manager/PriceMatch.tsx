@@ -6,7 +6,17 @@ import { Button } from '../ui/Button';
 import { ERP_ERRORS, ErpContext, NOT_TAKEN } from './erp';
 import { inSom } from './erpApply';
 import { money } from './model';
-import { isReal, linkFound, sourceOfPart, wantOf, type Found, type Part } from './realPrices';
+import { useMoney } from './money';
+import {
+  confirmPrice,
+  isReal,
+  linkFound,
+  priceOf,
+  sourceOfPart,
+  wantOf,
+  type Found,
+  type Part,
+} from './realPrices';
 
 /**
  * ADR-054, update 2026-12-30 (founder: a price is entered in one place, with the item itself):
@@ -15,6 +25,7 @@ import { isReal, linkFound, sourceOfPart, wantOf, type Found, type Part } from '
  */
 export function usePriceMatch(list: PriceList, edit: (l: PriceList) => void, parts: Part[]) {
   const api = useContext(ErpContext);
+  const typesPrice = useMoney();
   const [found, setFound] = useState<Record<string, Found>>({});
   const [said, setSaid] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -158,16 +169,41 @@ export function usePriceMatch(list: PriceList, edit: (l: PriceList) => void, par
     const part = parts.find((p) => p.id === id);
     if (!part) return null;
     const source = sourceOfPart(part, list);
+    const price = priceOf(part, list);
     return (
-      <span
-        className={isReal(source) ? 'mgr-source' : 'mgr-badge warn'}
-        title={SOURCE[source].title}
-        data-testid={`mgr-source-${id}`}
-      >
-        {SOURCE[source].label}
-      </span>
+      <>
+        <span
+          className={isReal(source) ? 'mgr-source' : 'mgr-badge warn'}
+          title={SOURCE[source].title}
+          data-testid={`mgr-source-${id}`}
+        >
+          {SOURCE[source].label}
+        </span>
+        {source === 'demo' && price > 0 && typesPrice && (
+          <ConfirmPrice id={id} onConfirm={() => edit(confirmPrice(list, id, price))} />
+        )}
+      </>
     );
   };
 
   return { bar, line, badge, shows: (id: string | undefined) => !only || (!!id && only.has(id)) };
+}
+
+/** ADR-060: the price shown is the real one, though it equals the trial figure */
+export function ConfirmPrice({ id, onConfirm }: { id: string; onConfirm: () => void }) {
+  return (
+    <button
+      type="button"
+      className="mgr-link"
+      title="Bu haqiqiy narx, sinov raqami bilan bir xil chiqqan"
+      onClick={(e) => {
+        // the row under it opens its card
+        e.stopPropagation();
+        onConfirm();
+      }}
+      data-testid={`mgr-confirm-${id}`}
+    >
+      Narx to&apos;g&apos;ri
+    </button>
+  );
 }

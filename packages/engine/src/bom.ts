@@ -85,6 +85,10 @@ export interface PriceService {
   price: number;
 }
 
+/** ADR-060: the lines under the B2B offer */
+export const OFFER_INFO_KEYS = ['phone', 'address', 'payment', 'delivery', 'note'] as const;
+export type OfferInfo = Partial<Record<(typeof OFFER_INFO_KEYS)[number], string>>;
+
 export interface PriceList {
   priceListVersion: string;
   currency: string;
@@ -113,8 +117,18 @@ export interface PriceList {
    * a kind not listed takes the default group of its name (apps/web/server/erp1c.ts)
    */
   erpKindGroups?: Record<string, 'material' | 'hardware' | 'other'>;
-  /** D-28: USD -> so'm rate the demo hardware prices were made with */
+  /**
+   * so'm for one US dollar, typed by the office: 1C's dollar prices are turned with it. Absent = not
+   * said, and no dollar price is taken (ADR-060). The demo list's own rate made its hardware prices (D-28)
+   */
   usdRate?: number;
+  /**
+   * ADR-060: prices a person confirmed, by id: a real price may equal the trial figure of the demo
+   * list. It holds for that price only
+   */
+  confirmed?: Record<string, number>;
+  /** ADR-060: what the B2B offer says of Dafna, as the office typed it; empty lines are left out */
+  offerInfo?: OfferInfo;
   /** boards by area: m² x wasteFactor (the offcuts the product leaves) */
   wasteFactor: number;
   /**

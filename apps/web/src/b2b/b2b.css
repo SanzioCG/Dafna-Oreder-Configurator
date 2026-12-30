@@ -1632,6 +1632,22 @@
   padding: 16px 8px 0 0;
   font-size: 18px;
 }
+.b2b-sheet-info {
+  display: grid;
+  gap: 6px;
+  margin: 24px 0 0;
+}
+.b2b-sheet-info div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+}
+.b2b-sheet-info dt {
+  opacity: 0.65;
+}
+.b2b-sheet-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .b2b-sheet-mark {
   padding-top: 24px;
   font-weight: 600;

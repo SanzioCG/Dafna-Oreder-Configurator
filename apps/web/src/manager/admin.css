@@ -2778,6 +2778,31 @@
   justify-content: space-between;
   gap: 16px;
 }
+.mgr-offer-info {
+  display: grid;
+  gap: 12px;
+}
+.mgr-offer-info .mgr-field,
+.mgr-offer-info .mgr-field input[type='text'] {
+  width: 100% !important;
+  max-width: 560px !important;
+}
+.mgr-ready ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-ready li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--adm-border);
+}
+.mgr-ready li p {
+  margin: 2px 0 0;
+}
 .mgr-project-new input {
   max-width: 280px;
 }

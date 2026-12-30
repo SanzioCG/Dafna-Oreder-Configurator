@@ -14,8 +14,10 @@ import { offerFile } from './offerFile';
 import {
   STATES,
   goodsText,
+  infoLines,
   photoOf,
   rowsOf,
+  sameInfo,
   sameRows,
   type Offer,
   type OfferRow,
@@ -55,16 +57,19 @@ export function OfferStage({
   const [note, setNote] = useState<string | null>(null);
   const total = report?.sell ?? null;
   const office = report?.officeMarkup ?? null;
+  const info = report?.offerInfo;
   const ready = !cost.stale && !cost.error && total !== null && lines.length > 0;
   /** a picture drawn since the last paper, of the same furniture too */
   const redrawn = !!last?.rows.some((r) => photoOf(r, pictures) !== pictures.byId(r.id));
-  const fresh = !last || (ready && (redrawn || !sameRows(rows, last.rows)));
+  const fresh =
+    !last || (ready && (redrawn || !sameRows(rows, last.rows) || !sameInfo(info, last.info)));
   const draft: Omit<Offer, 'total' | 'state'> & { total: number | null; state: null } = {
     no: (last?.no ?? 0) + 1,
     at: new Date().toISOString(),
     state: null,
     rows,
     total,
+    info,
   };
   // a paper waiting for its answer stays in sight: 1C's prices may move while it waits
   const shown =
@@ -80,7 +85,10 @@ export function OfferStage({
   const share = report && report.total > 0 ? Math.round((report.demo / report.total) * 100) : 0;
 
   /** the file goes to the downloads; a paper counts as given out once there is one */
-  const pdf = async (o: Pick<Offer, 'no' | 'at' | 'rows' | 'total'>, then?: () => void) => {
+  const pdf = async (
+    o: Pick<Offer, 'no' | 'at' | 'rows' | 'total' | 'info'>,
+    then?: () => void,
+  ) => {
     setMaking(true);
     setNote(null);
     try {
@@ -320,7 +328,7 @@ function Sheet({
   onEdit,
 }: {
   request: CustomerRequest;
-  offer: { no: number; at: string; rows: Offer['rows']; total: number | null };
+  offer: Pick<Offer, 'no' | 'at' | 'rows' | 'info'> & { total: number | null };
   pictures: Pictures;
   editable: (id: string) => boolean;
   /** opens its size, colour and fittings with the 3D beside them */
@@ -388,6 +396,16 @@ function Sheet({
         <span>Jami</span>
         <strong>{offer.total === null ? '—' : `${money(offer.total)} so'm`}</strong>
       </p>
+      {infoLines(offer.info).length > 0 && (
+        <dl className="b2b-sheet-info" data-testid="b2b-sheet-info">
+          {infoLines(offer.info).map(({ label, text }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {isDemo() && <p className="b2b-sheet-mark">{DEMO_MARK}</p>}
     </article>
   );

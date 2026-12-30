@@ -1,10 +1,12 @@
 import {
+  OFFER_INFO_KEYS,
   PRODUCT_ARCHIVE,
   priceListDemo,
   priceOrder,
   type CatalogExtension,
   type ErpSync,
   type HeldPrice,
+  type OfferInfo,
   type OrderItemInput,
   type OrderItemPrice,
   type Params,
@@ -15,7 +17,7 @@ import {
 } from '@dafna/engine';
 import { applyErpPrices, erpRef, erpRefs, isServiceId, linkErp } from '../src/manager/erpApply';
 import { EDGE_BAND_KEY } from '../src/manager/model';
-import { isMarkup } from '../src/b2b/limits';
+import { MAX_OFFER_INFO, isMarkup } from '../src/b2b/limits';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import {
   catalogToRows,
@@ -424,6 +426,23 @@ export function parsePriceList(
       goodsMarkupPct[id] = pct;
     }
   }
+  // ADR-060: the dollar's rate, the prices a person confirmed, the lines under the B2B offer
+  const { usdRate } = v;
+  if (usdRate !== undefined && !(typeof usdRate === 'number' && usdRate >= 1 && usdRate <= 1e6))
+    return { ok: false, field: 'usdRate' };
+  const confirmed = record(v.confirmed, 'confirmed');
+  if (typeof confirmed === 'string') return { ok: false, field: confirmed };
+  const offerInfo: OfferInfo = {};
+  if (v.offerInfo !== undefined) {
+    if (typeof v.offerInfo !== 'object' || v.offerInfo === null)
+      return { ok: false, field: 'offerInfo' };
+    for (const k of OFFER_INFO_KEYS) {
+      const text = (v.offerInfo as Record<string, unknown>)[k] ?? '';
+      if (typeof text !== 'string' || text.length > MAX_OFFER_INFO)
+        return { ok: false, field: `offerInfo.${k}` };
+      if (text.trim()) offerInfo[k] = text.trim();
+    }
+  }
   // D-48: how a board is charged; the waste of the area billing (absent = the demo's)
   if (v.boardBilling !== undefined && v.boardBilling !== 'area' && v.boardBilling !== 'sheets')
     return { ok: false, field: 'boardBilling' };
@@ -450,6 +469,9 @@ export function parsePriceList(
       markupPct: markup,
       ...(b2bMarkup !== undefined ? { b2bMarkupPct: b2bMarkup } : {}),
       ...(Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {}),
+      usdRate,
+      ...(Object.keys(confirmed).length > 0 ? { confirmed } : {}),
+      ...(Object.keys(offerInfo).length > 0 ? { offerInfo } : {}),
       wasteFactor: Math.round(waste * 1000) / 1000,
       // D-56: always the whole sheets of the raskroy
       boardBilling: 'sheets',
@@ -545,6 +567,7 @@ export function listForAssistant(list: PriceList): PriceList {
     x && Object.fromEntries(Object.entries(x).filter(([id]) => !isServiceId(id)));
   if (rest.erpCodes) rest.erpCodes = parts(rest.erpCodes);
   if (rest.erpKeys) rest.erpKeys = parts(rest.erpKeys);
+  if (rest.confirmed) rest.confirmed = parts(rest.confirmed);
   if (rest.erpSync?.held)
     rest.erpSync = { ...rest.erpSync, held: rest.erpSync.held.filter((h) => !isServiceId(h.id)) };
   return {
