@@ -205,7 +205,6 @@ export {
   ownValues,
   sizesWithin,
   extensionBrand,
-  extensionMaterial,
   kioskOptions,
   kioskParams,
   textureFor,

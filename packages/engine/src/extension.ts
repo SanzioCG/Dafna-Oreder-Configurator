@@ -284,11 +284,6 @@ export function textureFor(id: string): MaterialTexture | undefined {
   );
 }
 
-/** D-20: getMaterial() fallback for materials added on the admin page. */
-export function extensionMaterial(id: string): Material | undefined {
-  return materialById.get(id);
-}
-
 /** the extension's hardware behind a brand option value (labels in the hardware step) */
 export function extensionBrand(
   kind: CustomHardware['kind'],

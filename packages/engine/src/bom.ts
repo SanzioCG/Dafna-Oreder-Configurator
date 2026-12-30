@@ -411,7 +411,8 @@ export function computePrice(
         : l.kind === 'edge'
           ? list.edgePerM
           : list.hardware[l.ref];
-    if (unitPrice === undefined) missing.push(l.ref);
+    // ADR-045 update 4: an emptied field is 0, which is no price of a hinge or of the edge band
+    if (unitPrice === undefined || (l.kind !== 'board' && unitPrice <= 0)) missing.push(l.ref);
     const qty = l.kind === 'board' ? l.qty * list.wasteFactor : l.qty;
     return {
       ...l,

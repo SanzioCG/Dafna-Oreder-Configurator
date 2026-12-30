@@ -129,3 +129,20 @@ every decor, hinges and slides replaced), the customer's price, `/b2b` and a sep
   the collections, no longer sold (two of them at almost 0 so'm when no board is added on "Materiallar").
 
 Left as it is: a work priced 0 keeps a `/b2b` line without a customer's price (ADR-048), on the site it counts as 0.
+
+## Update 2026-12-30 (4): the audit before the boards are linked to 1C
+
+User: before real materials are linked, check the project for dead code, crashes and errors. All 1 048 variants (end sizes, every
+decor) at the live prices, and 15 kinds of 1C answers (gone, no price, 0, another currency, a shared article, a film, a pack,
+a jump, no sheet size): nothing crashes and a doubtful 1C price does not reach the list. Fixed:
+
+- **Google Sheets silent.** On 2026-12-29 23:03 Tashkent every quote of a visitor failed for some seconds. A running server now
+  keeps the last good price list and catalogue for up to an hour (`server/lastGood.ts`), requests arriving together share one
+  read, and a read answered with 5xx is tried once more. A server that has just started has nothing kept: still no price.
+- **A fitting or the edge band at 0** (an emptied field) was counted as free, so the total was too low. It is now a missing
+  price: the customer reads "Narxni menejer aytadi", staff see which part it is. A work priced 0 still counts as 0.
+- **A board's first price given per pack** waits for the manager, as a fitting's already did.
+- **Half a save** (ADR-030): when the prices cannot be written after the catalogue was, the catalogue is put back.
+
+Known, unchanged: a 1C price in USD is turned into so'm at the assumed 12 900 (`usdRate`, no field on `/manager`). Every price
+linked so far is in so'm.

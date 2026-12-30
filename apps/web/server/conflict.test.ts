@@ -203,6 +203,65 @@ describe('ADR-030 update: the version names the catalogue too', () => {
   });
 });
 
+describe('ADR-030 update: the prices cannot be written after the catalogue', () => {
+  const hinge = {
+    ...{ kind: 'hinge', brand: 'Blum', model: 'Clip', softClose: true, visible: true },
+    ...{ erpArticle: 'B1', erpPrice: 9000 },
+  };
+  const setup = () => {
+    const store = new MemoryPriceStore();
+    const catalogStore = new MemoryCatalogStore();
+    const deps: ManagerDeps = {
+      store,
+      prices: new CachedPrices(store, 60_000),
+      catalogStore,
+      catalog: new CachedCatalog(catalogStore, 60_000),
+      auth: headerAuth('9137'),
+      limiter: new RateLimiter(100, 60_000),
+      now,
+    };
+    const put = () =>
+      handleManager(
+        new Request('http://x/api/manager', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json', 'x-test-staff': '9137' },
+          body: JSON.stringify({
+            list: linkedList(),
+            catalog: { materials: [], hardware: [hinge] },
+          }),
+        }),
+        deps,
+      );
+    return { store, catalogStore, put };
+  };
+
+  it('the catalogue goes back, and the next save adds the item once, with its price', async () => {
+    const { store, catalogStore, put } = setup();
+    const save = store.save.bind(store);
+    store.save = () => Promise.reject(new Error('sheets PUT: 503'));
+    await expect(put()).rejects.toThrow('503');
+    expect(catalogStore.saved.hardware).toEqual([]);
+    store.save = save;
+    expect((await put()).status).toBe(200);
+    expect(catalogStore.saved.hardware.map((h) => h.id)).toEqual(['x_h1']);
+    expect(store.saved?.list.hardware.x_h1).toBe(9000);
+    // later tests of this file start without it
+    new CachedCatalog(new MemoryCatalogStore()).set({ materials: [], hardware: [] });
+  });
+
+  it("a colleague's save made meanwhile stays", async () => {
+    const { store, catalogStore, put } = setup();
+    const theirs = { materials: [], hardware: [], textures: {}, collections: { TINARIO: {} } };
+    store.save = async () => {
+      catalogStore.saved = theirs;
+      throw new Error('sheets PUT: 503');
+    };
+    await expect(put()).rejects.toThrow('503');
+    expect(catalogStore.saved).toBe(theirs);
+    new CachedCatalog(new MemoryCatalogStore()).set({ materials: [], hardware: [] });
+  });
+});
+
 describe('ADR-030: staff changed on two server instances', () => {
   it("an instance's cached list never drops an account added on another one", async () => {
     const store = new MemoryStaffStore();
