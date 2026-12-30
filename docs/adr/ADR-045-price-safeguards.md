@@ -117,3 +117,15 @@ price and the sheet stayed as they were.
   olish". The 30% rule does not apply: the old price was another item's, and the person sees the new one before "Saqlash". A
   price per pack is still not taken. The card says which item was taken, or why no price was.
 - **The items the founder named** for boards called otherwise on the site are searched first (`NAMED_IN_1C`).
+
+## Update 2026-12-29: what the manager types, seen on what is sold
+
+User: the lead manager enters the work and service prices and each collection's materials and fittings; check that all
+of it works. Checked on the production bundles with made-up storage: 15 models, 1 098 variants (smallest and largest sizes,
+every decor, hinges and slides replaced), the customer's price, `/b2b` and a separate recount agree. Two things fixed:
+
+- A service in % keeps one decimal (7.5 was saved as 8). So'm stay whole.
+- "Foyda va narx" shows every model on the site as it opens there. It showed the three parametric products from before
+  the collections, no longer sold (two of them at almost 0 so'm when no board is added on "Materiallar").
+
+Left as it is: a work priced 0 keeps a `/b2b` line without a customer's price (ADR-048), on the site it counts as 0.

@@ -128378,8 +128378,11 @@ function priceSourceOf(line, price, list) {
   if (line.ref.startsWith("x1c_")) return "erp";
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? "erp" : "entered";
   if (list.demo) return "demo";
-  if (line.kind === "board")
-    return fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list) ? "erp" : "demo";
+  if (line.kind === "board") {
+    if (fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list)) return "erp";
+    const typed = (list.boardSheets?.[line.ref]?.price ?? 0) > 0;
+    return typed && !list.erpCodes?.[line.ref] ? "entered" : "demo";
+  }
   const id = line.kind === "edge" ? EDGE_BAND : line.ref;
   if (fromErp(id, list)) return "erp";
   const demo = line.kind === "edge" ? priceListDemo.edgePerM : priceListDemo.hardware[id];
@@ -130552,6 +130555,8 @@ function priceListToRows(list, updatedAt) {
   const rows = [PRICE_HEADER];
   rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
   rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  if (list.b2bMarkupPct !== void 0)
+    rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -130645,6 +130650,9 @@ function rowsToPriceList(rows) {
         break;
       case "foyda_foiz":
         if (v >= 0) list.markupPct = v;
+        break;
+      case "b2b_foiz":
+        if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
@@ -131696,7 +131704,16 @@ async function report(body, deps2) {
   const lines = body.lines.map(parseLine);
   if (lines.some((l) => l === null)) return fail(400, "invalid_request");
   const { list, updatedAt } = await deps2.prices.get();
-  return json(200, await costRequest(lines, settings, markup, list, updatedAt, deps2));
+  const office = list.b2bMarkupPct ?? null;
+  const cost = await costRequest(
+    lines,
+    settings,
+    markup ?? office,
+    list,
+    updatedAt,
+    deps2
+  );
+  return json(200, { ...cost, officeMarkup: office });
 }
 var isMarkup = (x) => typeof x === "number" && x >= 0 && x <= MAX_B2B_MARKUP;
 var SELL_STEP = 1e3;

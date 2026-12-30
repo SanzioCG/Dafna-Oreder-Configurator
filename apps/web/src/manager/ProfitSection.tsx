@@ -17,8 +17,11 @@ import {
   type Template,
 } from '@dafna/engine';
 import { useMemo, useState } from 'react';
+import { MAX_B2B_MARKUP } from '../b2b/limits';
 import { translate } from '../i18n/I18n';
-import { KIND_LABEL, PRODUCTS, money } from './model';
+import { startParams } from '../state/models';
+import { KIND_LABEL, money } from './model';
+import { offeredModels } from './sameBoard';
 
 /**
  * D-20 "Foyda va narx": the overall profit %, how a board is charged (D-56: always the whole
@@ -54,6 +57,34 @@ export function ProfitSection({ list, edit }: { list: PriceList; edit: (l: Price
             <em>%</em>
           </span>
         </label>
+        <p className="mgr-note">Saytdagi mijoz narxiga qo&apos;shiladi.</p>
+      </div>
+      <div className="mgr-card mgr-profit">
+        <label className="mgr-field">
+          <span>B2B: tannarxga ustama</span>
+          <span className="mgr-input mgr-input-big">
+            <input
+              type="number"
+              min={0}
+              max={MAX_B2B_MARKUP}
+              step="any"
+              value={list.b2bMarkupPct ?? ''}
+              placeholder="—"
+              onChange={(e) =>
+                edit({
+                  ...list,
+                  b2bMarkupPct: e.target.value === '' ? undefined : Number(e.target.value),
+                })
+              }
+              data-testid="mgr-b2b-markup"
+            />
+            <em>%</em>
+          </span>
+        </label>
+        <p className="mgr-note">
+          B2B takliflariga o&apos;zi tushadi. Bo&apos;sh tursa, taklif narxi chiqmaydi yoki xodim
+          foizni taklifning o&apos;zida yozadi. Saytdagi narxga ta&apos;sir qilmaydi.
+        </p>
       </div>
       <div className="mgr-card mgr-profit" data-testid="mgr-billing">
         <div className="mgr-field">
@@ -87,6 +118,9 @@ export function customerParams(t: Template, over: Params, board: string): Params
       p = { ...p, [def.key]: board };
   return p;
 }
+
+const sizeText = (p: Params) =>
+  [p.width, p.height, p.depth].filter((v) => v !== undefined).join(' × ');
 
 /** the boards the products offer customers (the manager's, from 1C), each once */
 export function offeredBoards(): string[] {
@@ -123,36 +157,44 @@ const boardName = (id: string) => {
   return /\d\s*(мм|mm)(?![a-zа-я])/i.test(name) ? name : `${name} ${m.thicknessMm}`;
 };
 
-/** the default model of each product, priced with the list being edited */
+/**
+ * User 2026-12-29: what the lead manager types (work, services, profit) must be seen on what is
+ * sold: every model on the site, as it opens there, priced with the list being edited.
+ */
 export function Preview({ list }: { list: PriceList }) {
   const rows = useMemo(
     () =>
-      Object.values(PRODUCT_TEMPLATES).map((t) => ({
-        t,
-        ...priced(t, kioskParams(t, defaultParams(t)), list),
-      })),
+      offeredModels().map((t) => {
+        const params = startParams(t);
+        return { t, params, ...priced(t, params, list) };
+      }),
     [list],
   );
   return (
     <div className="mgr-card mgr-table-wrap" data-testid="mgr-preview">
-      <h3>Namuna: asosiy modellarning narxi (saqlashdan oldin ko&apos;rinadi)</h3>
+      <h3>Saytdagi modellarning narxi (saqlashdan oldin ko&apos;rinadi)</h3>
       <table className="mgr-table">
         <thead>
           <tr>
-            <th>Mahsulot</th>
+            <th>Model</th>
             <th>Listlar (raskroy)</th>
-            <th>Plitalar</th>
-            <th>Kromka</th>
-            <th>Furnitura</th>
-            <th>Xizmatlar</th>
-            <th>Foyda</th>
-            <th>Mijoz ko&apos;radi</th>
+            <th className="mgr-num">Plitalar</th>
+            <th className="mgr-num">Kromka</th>
+            <th className="mgr-num">Furnitura</th>
+            <th className="mgr-num">Xizmatlar</th>
+            <th className="mgr-num">Foyda</th>
+            <th className="mgr-num">Mijoz ko&apos;radi</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ t, r, nests }) => (
+          {rows.map(({ t, params, r, nests }) => (
             <tr key={t.templateId}>
-              <td>{PRODUCTS.find((p) => p.type === t.productType)?.label ?? t.templateId}</td>
+              <td>
+                {t.bazis!.names.uz ?? t.templateId}
+                <small className="mgr-sheet-line">
+                  {t.bazis!.family} · {sizeText(params)}
+                </small>
+              </td>
               <td data-testid={`mgr-sheets-${t.templateId}`}>
                 {nests.map((n) => (
                   <small key={n.material} className="mgr-sheet-line">
@@ -161,12 +203,12 @@ export function Preview({ list }: { list: PriceList }) {
                   </small>
                 ))}
               </td>
-              <td>{money(r.boards)}</td>
-              <td>{money(r.edges)}</td>
-              <td>{money(r.hardware)}</td>
-              <td>{money(r.servicesTotal + r.labor + r.assembly)}</td>
-              <td>{money(r.markup)}</td>
-              <td>
+              <td className="mgr-num">{money(r.boards)}</td>
+              <td className="mgr-num">{money(r.edges)}</td>
+              <td className="mgr-num">{money(r.hardware)}</td>
+              <td className="mgr-num">{money(r.servicesTotal + r.labor + r.assembly)}</td>
+              <td className="mgr-num">{money(r.markup)}</td>
+              <td className="mgr-num">
                 <strong data-testid={`mgr-total-${t.templateId}`}>
                   {money(r.total)} so&apos;m
                 </strong>

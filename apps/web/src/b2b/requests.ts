@@ -22,7 +22,7 @@ export interface CustomerRequest {
   who: string;
   tel: string;
   need: string;
-  /** added to the cost for the customer's price, %; null = not said yet */
+  /** added to the cost for the customer's price, %; null = the office's own (/manager) */
   markup: number | null;
   /** what the customer was given, the first one first */
   offers: Offer[];

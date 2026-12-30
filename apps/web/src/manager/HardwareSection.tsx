@@ -1,10 +1,13 @@
-import { hardwareV1, type PriceList } from '@dafna/engine';
-import { useState } from 'react';
+import { B2B_HARDWARE, hardwareV1, type PriceList } from '@dafna/engine';
+import { useMemo, useState } from 'react';
 import { Button } from '../ui/Button';
 import { ErpCodeInput, useErpLink } from './erp';
 import { HardwareFromErp } from './HardwareFromErp';
 import { shrinkImage } from './image';
 import { useMoney } from './money';
+import { usePriceMatch } from './PriceMatch';
+import { priceName } from './PriceAlerts';
+import { pricedParts, type Part } from './realPrices';
 import {
   ERRORS,
   HW_KIND,
@@ -42,6 +45,11 @@ export function HardwareSection({
   const showMoney = useMoney();
   const { link, notes } = useErpLink(list, edit);
   const [query, setQuery] = useState('');
+  // 2026-12-30: every fitting a price counts is priced here, B2B's own too
+  const priced = useMemo(
+    () => new Set(pricedParts().flatMap((p) => (p.kind === 'hardware' ? [p.id] : []))),
+    [],
+  );
   /** D-33: "+ Yangi furnitura" picks from 1C first */
   const [fromErp, setFromErp] = useState(false);
   /** D-53: a picture of the last item from 1C that was not saved */
@@ -56,10 +64,18 @@ export function HardwareSection({
   const unsaved = draft.hardware.map((h, i) => ({ h, i })).filter(({ h }) => h.id === undefined);
   const q = query.trim().toLowerCase();
   // D-35: the demo hinges / slides and the stock report's items are gone; the list holds what
-  // the manager took from 1C (or added by hand) and the parts every product adds by itself
-  const items = hardwareV1.items.filter((h) => {
+  // the manager took from 1C (or added by hand) and the parts of the furniture sold
+  const all = [...hardwareV1.items, ...B2B_HARDWARE].filter(
+    (h) =>
+      draft.hardware.some((x) => x.id === h.id) || AUTO_KINDS.includes(h.kind) || priced.has(h.id),
+  );
+  const parts: Part[] = all
+    .filter((h) => draft.hardware.find((x) => x.id === h.id)?.visible !== false)
+    .map((h) => ({ id: h.id, kind: 'hardware' }));
+  const match = usePriceMatch(list, edit, parts);
+  const items = all.filter((h) => {
     const added = draft.hardware.find((x) => x.id === h.id);
-    if (!added && !AUTO_KINDS.includes(h.kind)) return false;
+    if (!match.shows(h.id)) return false;
     const text = [
       HW_KIND[h.kind],
       h.brand,
@@ -68,6 +84,7 @@ export function HardwareSection({
       added?.model,
       list.erpCodes?.[h.id],
       h.id,
+      priceName(h.id),
     ].join(' ');
     return !q || text.toLowerCase().includes(q);
   });
@@ -88,16 +105,19 @@ export function HardwareSection({
         <div>
           <h2>Furnitura</h2>
           <p className="mgr-note">
-            Petlya, yo&apos;naltiruvchi, g&apos;ildirak, shtanga, rama. Yangi petlya yoki
-            yo&apos;naltiruvchi kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi.
-            Boshqa turlar (ruchka, oyoq) keyingi bosqichda qo&apos;shiladi. Furnitura
-            o&apos;chirilmaydi — faqat mijozdan yashiriladi.
+            Mebelga kiradigan hamma furnitura narxi shu yerda: 1C dan olinadi, 1C da
+            yo&apos;g&apos;iniki qo&apos;lda yoziladi. Yangi petlya yoki yo&apos;naltiruvchi
+            kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi. Boshqa turlar (ruchka,
+            oyoq) keyingi bosqichda qo&apos;shiladi. Furnitura o&apos;chirilmaydi — faqat mijozdan
+            yashiriladi.
           </p>
         </div>
         <Button variant="primary" onClick={() => setFromErp(true)} data-testid="mgr-hw-add">
           + Yangi furnitura
         </Button>
       </header>
+
+      {match.bar}
 
       {unsaved.length > 0 && (
         <div className="mgr-card" data-testid="mgr-hw-new">
@@ -196,7 +216,6 @@ export function HardwareSection({
             <tr>
               <th>Nomi</th>
               <th>Turi</th>
-              {showMoney && <th>Tannarx, $</th>}
               <th>Birlik</th>
               <th>Yumshoq yopiladi</th>
               <th>1C kodi</th>
@@ -207,7 +226,7 @@ export function HardwareSection({
           {brands.map((b) => (
             <tbody key={b} data-testid={`mgr-hw-brand-${b}`}>
               <tr className="mgr-group-row">
-                <th colSpan={showMoney ? 8 : 7}>
+                <th colSpan={7}>
                   {b} <small>({sorted.filter((h) => brandOf(h) === b).length} ta)</small>
                 </th>
               </tr>
@@ -220,7 +239,7 @@ export function HardwareSection({
                     ? `${added.brand} ${added.model}`
                     : h.model
                       ? `${h.brand} ${h.model}`.trim()
-                      : h.brand;
+                      : priceName(h.id);
                   const price = list.hardware[h.id] ?? 0;
                   return (
                     <tr key={h.id} data-testid={`mgr-hw-row-${h.id}`}>
@@ -231,10 +250,10 @@ export function HardwareSection({
                             {h.erpName || h.id}
                             {added && <b className="mgr-badge">qo&apos;shilgan</b>}
                           </small>
+                          {match.line(h.id)}
                         </span>
                       </td>
                       <td>{HW_KIND[h.kind] ?? h.kind}</td>
-                      {showMoney && <td>{h.costUsd !== undefined ? `$${h.costUsd}` : '—'}</td>}
                       <td>{UNIT_LABEL[h.unit] ?? h.unit}</td>
                       <td>{h.softClose ? 'Ha' : "Yo'q"}</td>
                       <td>
@@ -243,6 +262,7 @@ export function HardwareSection({
                           onChange={(v, key) => void link(h.id, v, key)}
                           label={`${name}: 1C kodi`}
                           testId={`mgr-erp-${h.id}`}
+                          exact={!!list.erpKeys?.[h.id]}
                           scope={{
                             group: 'hardware',
                             // D-32: a hinge row looks among hinges, a slide row among slides
@@ -270,7 +290,9 @@ export function HardwareSection({
                           aria-label={`${name}: narxi`}
                           data-testid={`mgr-hw-${h.id}`}
                         />
-                        {price > 0 && <small className="mgr-sub">{money(price)}</small>}
+                        <small className="mgr-sub">
+                          {price > 0 && money(price)} {match.badge(h.id)}
+                        </small>
                       </td>
                       <td>
                         {added ? (

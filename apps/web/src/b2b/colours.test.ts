@@ -1,4 +1,4 @@
-import { allMaterials, getMaterial } from '@dafna/engine';
+import { allMaterials, checkB2bPiece, getMaterial } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { usedBoards } from '../manager/sameBoard';
 import { coloursFor, painted, preferBoards } from './colours';
@@ -17,6 +17,15 @@ describe('one colour for several lines (ADR-048)', () => {
           expect(mm(next.piece[part])).toBe(mm(line.piece[part]));
       }
     }
+  });
+
+  it('walnut H3710 is not offered; a request saved in it keeps it (founder 2026-12-25)', () => {
+    const line = newOwn('b2b-wardrobe');
+    expect(coloursFor([line]).map((o) => o.colour)).not.toContain('decor.walnutCarini');
+    expect(painted(line, 'decor.walnutCarini')).toBeNull();
+    if (line.kind !== 'own') throw new Error('own');
+    const saved = { ...line.piece, body: 'egger_h3710_st12_16', front: 'egger_h3710_st12_16' };
+    expect(checkB2bPiece(saved, (id) => !!getMaterial(allMaterials, id))?.body).toBe(saved.body);
   });
 
   it('a work top not made in the colour keeps its own, and that is told', () => {

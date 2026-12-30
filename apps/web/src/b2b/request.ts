@@ -89,6 +89,8 @@ export interface RequestCost {
   demo: number;
   /** whole sheets of the request, per board */
   boards: { material: string; sheets: number }[];
+  /** the % the office set on /manager, used where the request has none of its own; null = not set */
+  officeMarkup: number | null;
   /** 1C did not answer: the picked items stand at 0 */
   erpFailed: boolean;
   /** when the office last saved the prices (Tashkent) */

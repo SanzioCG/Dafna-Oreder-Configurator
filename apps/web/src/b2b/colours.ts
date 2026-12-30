@@ -6,6 +6,7 @@ import {
   getMaterial,
   type Material,
 } from '@dafna/engine';
+import { b2bBoards } from './boards';
 import type { B2bLine, OwnLine } from './request';
 
 /** ADR-048, update 2026-12-29: one colour for several lines of a request. */
@@ -43,9 +44,7 @@ export const preferBoards = (ids: Iterable<string>) => {
 function sameThick(id: string, colour: string): Material | undefined {
   const mm = board(id)?.thicknessMm;
   if (board(id)?.decorName === colour) return board(id);
-  const all = allMaterials.materials.filter(
-    (m) => m.kind === 'ldsp' && m.thicknessMm === mm && m.decorName === colour,
-  );
+  const all = b2bBoards().filter((m) => m.thicknessMm === mm && m.decorName === colour);
   return all.find((m) => sold.has(m.id)) ?? all[0];
 }
 
@@ -100,9 +99,8 @@ export interface ColourOffer {
 /** every colour at least one of the lines can have, those for the most lines first */
 export function coloursFor(lines: B2bLine[]): ColourOffer[] {
   const first = new Map<string, string>();
-  for (const m of allMaterials.materials)
-    if (m.kind === 'ldsp' && (!first.has(m.decorName) || sold.has(m.id)))
-      first.set(m.decorName, m.id);
+  for (const m of b2bBoards())
+    if (!first.has(m.decorName) || sold.has(m.id)) first.set(m.decorName, m.id);
   return [...first]
     .map(([colour, id]) => ({
       colour,

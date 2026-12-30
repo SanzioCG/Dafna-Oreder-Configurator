@@ -333,7 +333,9 @@ describe('D-19 manager price page', () => {
     await openCatalog();
     expect(screen.getByTestId('mgr-updated').textContent).toContain('hali saqlanmagan');
     // D-35: the demo decors are gone; the built-in back panel (HDF) stays; a row opens its card
-    expect(screen.queryByTestId('mgr-material-row-egger_u727_st9_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-material-row-egger_h3860_st9_16')).toBeNull();
+    // 2026-12-30: a board only B2B's own furniture offers is priced here too, and says so
+    expect(screen.getByTestId('mgr-material-row-egger_u727_st9_16').textContent).toContain('B2B');
     // founder 2026-12-01: a collection's decors are its boards (to link to 1C)
     expect(screen.getByTestId('mgr-material-row-ldsp_white_16').textContent).toContain(
       'Белый шагрень',
@@ -462,10 +464,10 @@ describe('D-19 manager price page', () => {
     await openCatalog();
     fireEvent.click(screen.getByTestId('mgr-tab-profit'));
     const total = () =>
-      Number(screen.getByTestId('mgr-total-wardrobe').textContent?.replace(/\D/g, ''));
+      Number(screen.getByTestId('mgr-total-modest-wardrobe').textContent?.replace(/\D/g, ''));
     const t0 = total();
     // D-48: the sheets of each board (raskroy) and the LESTER models of dafna.uz
-    expect(screen.getByTestId('mgr-sheets-wardrobe').textContent).toMatch(/\d+ list/);
+    expect(screen.getByTestId('mgr-sheets-modest-wardrobe').textContent).toMatch(/\d+ list/);
     expect(screen.getByTestId('mgr-lester-stol').textContent).toContain('1 706 000');
     // D-56: boards always by the whole sheets of the raskroy - no m² switch, no waste %
     expect(screen.queryByTestId('mgr-billing-area')).toBeNull();
@@ -497,10 +499,15 @@ describe('D-19 manager price page', () => {
     fireEvent.change(screen.getByTestId('mgr-service-price-2'), { target: { value: '20000' } });
     fireEvent.click(screen.getByTestId('mgr-tab-profit'));
     expect(total()).toBeGreaterThan(t1);
+    // B2B's markup: another field, the site's price stays
+    const site = total();
+    fireEvent.change(screen.getByTestId('mgr-b2b-markup'), { target: { value: '30' } });
+    expect(total()).toBe(site);
     fireEvent.click(screen.getByTestId('mgr-save'));
     await waitFor(() => expect(screen.getByTestId('mgr-save').textContent).toBe('Saqlandi'));
     const list = (api.calls.find((c) => c.method === 'PUT')!.body as { list: PriceListLike }).list;
     expect(list.markupPct).toBe(40);
+    expect(list.b2bMarkupPct).toBe(30);
     // D-56: the server bills by the whole sheets whatever the page sends
     expect(list.boardBilling).not.toBe('area');
     expect(list.laborPerM2).toBe(0); // the labour lives in the services now (same price)
@@ -516,6 +523,7 @@ describe('D-19 manager price page', () => {
 
 interface PriceListLike {
   markupPct: number;
+  b2bMarkupPct?: number;
   boardBilling?: string;
   laborPerM2: number;
   services: { name: string; basis: string; price: number }[];

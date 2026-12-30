@@ -11,6 +11,8 @@ import { X } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
+import { usePriceMatch } from './PriceMatch';
+import { pricedParts, type Part } from './realPrices';
 import { sameBoard, usedBoards } from './sameBoard';
 import { ErpCodeInput, ErpContext, pictureWarning, useErpLink } from './erp';
 import {
@@ -50,6 +52,8 @@ interface Row {
   moisture: boolean;
   usage: string;
   visible: boolean;
+  /** it is in a price: sold on the site, or offered in B2B's own furniture */
+  priced: boolean;
 }
 
 const usageOf = (m: Material) =>
@@ -62,14 +66,21 @@ const usageOf = (m: Material) =>
         : 'Korpus / fasad';
 
 /** the boards of the page; `repeats`: the names of added boards that repeat a board shown */
-function rows(draft: CatalogDraft): { shown: Row[]; repeats: string[] } {
+function rows(
+  draft: CatalogDraft,
+  priced: ReadonlySet<string>,
+): { shown: Row[]; repeats: string[] } {
   // D-35: of the built-in boards only the back panel (HDF) stays; the demo decors are gone -
   // the boards come from 1C ("1C katalogi"). ADR-025: + the boards of the family models (MODEST
   // Kashemir), so the office links each to its 1C article. User 2026-12-23: only what the sold
-  // models use, and a name only once
+  // models use, and a name only once. 2026-12-30: + the boards of B2B's own furniture, last: every
+  // board is priced here
   const used = usedBoards(draft.collections);
   const builtIn: Row[] = allMaterials.materials
-    .filter((m) => m.kind === 'hdf' || used.has(m.id))
+    .filter(
+      (m) => !m.id.startsWith('x_') && (m.kind === 'hdf' || used.has(m.id) || priced.has(m.id)),
+    )
+    .sort((a, b) => Number(used.has(b.id)) - Number(used.has(a.id)))
     .map((m) => ({
       key: m.id,
       id: m.id,
@@ -82,8 +93,9 @@ function rows(draft: CatalogDraft): { shown: Row[]; repeats: string[] } {
       colorHex: m.colorHex,
       grain: m.group === 'wood',
       moisture: /moisture/.test(m.id),
-      usage: usageOf(m),
+      usage: used.has(m.id) || m.kind === 'hdf' ? usageOf(m) : 'B2B mebeli',
       visible: m.customerVisible,
+      priced: used.has(m.id) || priced.has(m.id),
     }));
   const added: Row[] = draft.materials.map((m, i) => ({
     key: m.id ?? `new-${i}`,
@@ -102,6 +114,7 @@ function rows(draft: CatalogDraft): { shown: Row[]; repeats: string[] } {
       .map((u) => u.label)
       .join(', '),
     visible: m.visible,
+    priced: m.id !== undefined && (m.visible || used.has(m.id)),
   }));
   // an added board that repeats one shown is left out, unless a collection sells it (or it is new)
   const inUse = (r: Row) => r.id === undefined || used.has(r.id);
@@ -173,10 +186,23 @@ export function MaterialsSection({
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
   const [open, setOpen] = useState<string | null>(null);
-  const { shown: all, repeats } = useMemo(() => rows(draft), [draft]);
+  const priced = useMemo(
+    () => new Set(pricedParts().flatMap((p) => (p.kind === 'board' ? [p.id] : []))),
+    [],
+  );
+  const { shown: all, repeats } = useMemo(() => rows(draft, priced), [draft, priced]);
+  const parts = useMemo<Part[]>(
+    () => [
+      { id: EDGE_BAND_KEY, kind: 'edge' },
+      ...all.flatMap((r) => (r.id && r.priced ? [{ id: r.id, kind: 'board' as const }] : [])),
+    ],
+    [all],
+  );
+  const match = usePriceMatch(list, edit, parts);
   const q = query.trim().toLowerCase();
   const shown = all.filter(
     (r) =>
+      match.shows(r.id) &&
       (!kind || r.kind === kind) &&
       (!q ||
         [r.name, r.code, r.brand, list.erpCodes?.[r.id ?? '']].join(' ').toLowerCase().includes(q)),
@@ -221,8 +247,9 @@ export function MaterialsSection({
         <div>
           <h2>Materiallar</h2>
           <p className="mgr-note">
-            Saytdagi plitalar: 1C dan qo&apos;shilganlar (narxi, list o&apos;lchami va qalinligi 1C
-            dan o&apos;zi keladi) va orqa devor uchun HDF. Qatorni bosing — materialning to&apos;liq
+            Plita va kromkaning narxi shu yerda kiritiladi. 1C dan qo&apos;shilganining narxi va
+            list o&apos;lchami o&apos;zi keladi, 1C da yo&apos;g&apos;iniki qo&apos;lda yoziladi.
+            Keyin plitani «Kolleksiyalar»da rang sifatida biriktiring. Qatorni bossangiz,
             kartochkasi ochiladi.
           </p>
         </div>
@@ -236,8 +263,10 @@ export function MaterialsSection({
         </span>
       </header>
 
+      {match.bar}
+
       <div className="mgr-card mgr-edge" data-testid="mgr-edge-band">
-        <strong>Kromka lentasi</strong>
+        <strong>Kromka lentasi {match.badge(EDGE_BAND_KEY)}</strong>
         <Field label="Narxi, 1 metr">
           <span className="mgr-input">
             <input
@@ -257,6 +286,7 @@ export function MaterialsSection({
             onChange={(v, key) => void putErp(EDGE_BAND_KEY, v, key)}
             label="Kromka: 1C kodi"
             testId="mgr-erp-edge"
+            exact={!!list.erpKeys?.[EDGE_BAND_KEY]}
             scope={{ group: 'material', sub: 'edge' }}
           />
         </Field>
@@ -336,7 +366,9 @@ export function MaterialsSection({
                           {[r.brand, r.code].filter(Boolean).join(' · ') || '—'}
                           {!r.builtIn && <b className="mgr-badge">qo&apos;shilgan</b>}
                           {!r.id && <b className="mgr-badge warn">saqlanmagan</b>}
+                          {r.usage === 'B2B mebeli' && <b className="mgr-badge">B2B</b>}
                         </small>
+                        {r.id && match.line(r.id)}
                       </span>
                     </span>
                   </td>
@@ -347,11 +379,15 @@ export function MaterialsSection({
                   </td>
                   <td>{(r.id && list.erpCodes?.[r.id]) || '—'}</td>
                   <td>{s ? `${s.lengthMm} × ${s.widthMm}` : '—'}</td>
-                  <td>{s && s.price > 0 ? money(s.price) : '—'}</td>
+                  <td className="mgr-price-cell">
+                    {s && s.price > 0 ? money(s.price) : '—'} {r.id && match.badge(r.id)}
+                  </td>
                   <td>{perM2 > 0 ? money(perM2) : '—'}</td>
                   <td>
                     {r.visible ? (
                       <span className="mgr-yes">Sotuvda</span>
+                    ) : r.priced ? (
+                      <span title="Mijoz tanlamaydi, lekin narxga kiradi">Narxga kiradi</span>
                     ) : (
                       <span className="mgr-no">Yashirin</span>
                     )}
@@ -404,6 +440,7 @@ export function MaterialsSection({
                 sheet={openRow.id ? sheet(openRow.id) : null}
                 putSheet={(patch) => openRow.id && putSheet(openRow.id, patch)}
                 erp={openRow.id ? (list.erpCodes?.[openRow.id] ?? '') : ''}
+                erpExact={!!(openRow.id && list.erpKeys?.[openRow.id])}
                 putErp={(v, key) => openRow.id && void putErp(openRow.id, v, key)}
                 erpNote={openRow.id ? notes[openRow.id] : undefined}
                 texture={openRow.id ? draft.textures?.[openRow.id] : undefined}
@@ -436,6 +473,7 @@ function MaterialCard({
   sheet,
   putSheet,
   erp,
+  erpExact,
   putErp,
   erpNote,
   texture,
@@ -453,6 +491,7 @@ function MaterialCard({
   sheet: { price: number; lengthMm: number; widthMm: number } | null;
   putSheet: (patch: Partial<{ price: number; lengthMm: number; widthMm: number }>) => void;
   erp: string;
+  erpExact: boolean;
   putErp: (v: string, key?: string) => void;
   /** what 1C gave for the item just picked */
   erpNote?: string;
@@ -619,7 +658,7 @@ function MaterialCard({
         <h3>Narx va 1C</h3>
         {sheet ? (
           <>
-            <Field label="1C kodi (artikul)">
+            <Field label="1C kodi: artikulni yozib, Enter'ni bosing">
               <ErpCodeInput
                 value={erp}
                 onChange={putErp}
@@ -627,6 +666,7 @@ function MaterialCard({
                 testId={`mgr-erp-${row.id}`}
                 scope={{ group: 'material', sub: boardSub(row.kind) }}
                 suggest={erpQueries(row)}
+                exact={erpExact}
               />
             </Field>
             {erpNote && (
@@ -667,7 +707,7 @@ function MaterialCard({
               </span>
             </Field>
             <p className="mgr-big">
-              1 m²: <strong>{perM2 > 0 ? `${money(perM2)} so'm` : 'sinov narxi'}</strong>
+              1 m²: <strong>{perM2 > 0 ? `${money(perM2)} so'm` : "narxi yo'q"}</strong>
             </p>
           </>
         ) : (

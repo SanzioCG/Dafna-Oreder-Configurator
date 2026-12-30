@@ -130,6 +130,22 @@ taken in and the offer renewed, changing the furniture as in the configurator.
   fields of their own for that. The INN is not asked for here.
 - Not done: requests on the server, rooms.
 
+## Update 2026-12-30: the lead manager sets every price, B2B's markup too
+
+Founder: "the lead manager in the admin panel enters the price of everything"; "for B2B it comes from there:
+the fee per m² and the percent".
+
+- **B2B's markup** is a field of `/manager` → "Foyda va narx" (`PriceList.b2bMarkupPct`, row `b2b_foiz` of the
+  tab "Narxlar"), apart from the site's profit %. Empty until typed: no usual figure is assumed. `/b2b` prices an
+  offer with it by itself. The staff may write another for one customer; emptying the field brings the office's
+  back. This replaces "staff type it, there is no default" above. Papers given out keep their prices.
+- The fee per m², edging, assembly and Rover already came from "Xizmatlar" / "Real narxlar".
+- **A board that 1C does not have** can be priced by hand on "Real narxlar" too, by the sheet, and counts as
+  typed ("qo'lda"), no longer as a trial price. This changes the rule of 2026-12-23 and ADR-054's "boards: 1C only":
+  not everything Dafna uses is in 1C (founder, 2026-12-29). A board linked to 1C still takes its price from there, and
+  one 1C does not confirm is still a trial price.
+- The assistant (ADR-031) sees no markup and cannot change it.
+
 ## Update 2026-12-30: every picture of an offer is the same size
 
 - Founder, on an offer with a large wardrobe and small chairs: "the pictures should be about the same size". Furniture and

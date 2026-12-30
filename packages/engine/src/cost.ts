@@ -78,9 +78,10 @@ function fromErp(id: string, list: PriceList): boolean {
 }
 
 /**
- * Founder 2026-12-23: a board's price comes from 1C, so one that is not linked is a trial price
- * even when a figure stands in the list. Hardware and the edge band are trial while they stand at
- * the demo list's figure.
+ * A board has no demo figure of its own, so a sheet price without a 1C link was typed by the office
+ * (founder 2026-12-29: 1C does not hold everything, the lead manager prices the rest by hand). One
+ * linked to 1C that 1C does not confirm is a trial price. Hardware and the edge band are trial while
+ * they stand at the demo list's figure.
  */
 export function priceSourceOf(
   line: Pick<BomLine, 'kind' | 'ref'>,
@@ -92,8 +93,11 @@ export function priceSourceOf(
   if (line.ref.startsWith('x1c_')) return 'erp';
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? 'erp' : 'entered';
   if (list.demo) return 'demo';
-  if (line.kind === 'board')
-    return fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list) ? 'erp' : 'demo';
+  if (line.kind === 'board') {
+    if (fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list)) return 'erp';
+    const typed = (list.boardSheets?.[line.ref]?.price ?? 0) > 0;
+    return typed && !list.erpCodes?.[line.ref] ? 'entered' : 'demo';
+  }
   const id = line.kind === 'edge' ? EDGE_BAND : line.ref;
   if (fromErp(id, list)) return 'erp';
   const demo = line.kind === 'edge' ? priceListDemo.edgePerM : priceListDemo.hardware[id];

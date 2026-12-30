@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { EMPTY_EXTENSION, applyCatalogExtension, hardwareV1 } from '@dafna/engine';
+import { EMPTY_EXTENSION, applyCatalogExtension, hardwareV1, priceListDemo } from '@dafna/engine';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MemoryCostSettingsStore,
@@ -63,11 +63,11 @@ const shop: () => Promise<SiteGoods[]> = async () => [
 ];
 
 /** the page against the real handler; `role` is signed in already */
-function open(role: StaffUser['role']) {
+function open(role: StaffUser['role'], prices = new MemoryPriceStore()) {
   const user = { login: 'x', name: 'Xodim', role };
   const deps: B2bDeps = {
     store: new MemoryCostSettingsStore(),
-    prices: new CachedPrices(new MemoryPriceStore(), 0),
+    prices: new CachedPrices(prices, 0),
     erp,
     siteGoods: shop,
     secret: 'x'.repeat(32),
@@ -412,6 +412,31 @@ describe('ADR-048 the B2B cost page', () => {
     fireEvent.click(screen.getByTestId('b2b-home'));
     expect(screen.getByTestId('b2b-request').textContent).toContain('Kelishildi');
   }, 30_000);
+
+  it("the lead manager's markup makes the price; another may be typed for one customer", async () => {
+    const store = new MemoryPriceStore();
+    await store.save({ ...priceListDemo, demo: false, b2bMarkupPct: 30 }, '2026-12-30 03:00');
+    open('manager', store);
+    await start();
+    fireEvent.click(screen.getByTestId('b2b-model-modest-desk'));
+    fireEvent.click(screen.getByTestId('b2b-add-done'));
+    fireEvent.click(screen.getByTestId('b2b-stage-offer'));
+    const sell = () => Number(screen.getByTestId('b2b-sell').textContent!.replace(/\D/g, ''));
+    await waitFor(() => expect(sell()).toBeGreaterThan(0), { timeout: 5000 });
+    const usual = sell();
+    const field = screen.getByTestId<HTMLInputElement>('b2b-markup');
+    expect([field.value, field.placeholder]).toEqual(['', '30']);
+    expect(screen.getByTestId<HTMLButtonElement>('b2b-give').disabled).toBe(false);
+    // typed figure by figure, in one and the same field
+    fireEvent.change(field, { target: { value: '1' } });
+    fireEvent.change(field, { target: { value: '10' } });
+    expect(screen.getByTestId('b2b-markup')).toBe(field);
+    await waitFor(() => expect(sell()).toBeLessThan(usual), { timeout: 5000 });
+    expect(screen.getByTestId('b2b-office-markup').textContent).toContain('30%');
+    // emptied: the office's again
+    fireEvent.change(field, { target: { value: '' } });
+    await waitFor(() => expect(sell()).toBe(usual), { timeout: 5000 });
+  }, 20_000);
 
   it('the furniture goes with its goods; nothing about the customer is sent', async () => {
     const bodies: string[] = [];

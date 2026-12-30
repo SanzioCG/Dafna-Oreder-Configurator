@@ -36,6 +36,13 @@ export const KIND_LABEL: Record<string, string> = {
 export const HW_KIND: Record<string, string> = {
   hinge: 'Petlya',
   slide: "Yo'naltiruvchi",
+  handle: 'Tutqich',
+  foot: 'Oyoqcha',
+  push: 'Bosib ochish mexanizmi',
+  hanger: 'Ilgich',
+  tube: 'Metall profil',
+  lock: 'Qulf',
+  grommet: "Kabel teshigi qopqog'i",
   castor: "G'ildirak",
   lift_frame: "Ko'tariladigan rama",
   rail: 'Shtanga',
@@ -250,6 +257,7 @@ export function fieldText(field: string | undefined): string {
     boardSheets: 'Listlar',
     hardwareprice: 'Furnitura',
     markupPct: 'Foyda %',
+    b2bMarkupPct: 'B2B ustamasi %',
   };
   return ` — ${where[part ?? ''] ?? part}${row ? `: ${row}` : ''}`;
 }

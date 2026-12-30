@@ -123,6 +123,8 @@ export interface PriceList {
    */
   boardBilling?: 'area' | 'sheets';
   markupPct: number;
+  /** what B2B adds to the cost for its customers, %; absent = the office has not said it (ADR-048) */
+  b2bMarkupPct?: number;
   roundTo: number;
   /** founder 2026-12-01: the last automatic refresh from 1C (daily); absent = never ran */
   erpSync?: ErpSync;

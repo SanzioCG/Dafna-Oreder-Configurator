@@ -163,6 +163,23 @@ describe('ADR-048 /api/b2b', () => {
     for (const bad of [-1, 501, '25', {}]) expect((await ask(bad)).status).toBe(400);
   });
 
+  it("the office's markup is taken from /manager; the request's own wins", async () => {
+    const { call, store } = setup();
+    await store.save({ ...priceListDemo, demo: false, b2bMarkupPct: 30 }, '2026-12-30 03:00');
+    const ask = async (markup?: number | null) =>
+      (await (await call('POST', 'admin', { lines: [site], markup })).json()) as RequestCost;
+    const with_ = (r: RequestCost, pct: number) =>
+      Math.ceil((r.total * (1 + pct / 100)) / 1000) * 1000;
+    for (const none of [undefined, null]) {
+      const r = await ask(none);
+      expect([r.sell, r.officeMarkup]).toEqual([with_(r, 30), 30]);
+    }
+    const r = await ask(10);
+    expect([r.sell, r.officeMarkup]).toEqual([with_(r, 10), 30]);
+    const zero = await ask(0);
+    expect(zero.sell).toBe(with_(zero, 0));
+  });
+
   it('the settings sent with the question count at once', async () => {
     const [plain, set] = [await cost([site]), await cost([site], { settings })];
     const feet = plain.lines[0]!.cost.lines.find((l) => l.item === 'hw_foot')!.cost;

@@ -198,7 +198,7 @@ describe('D-20 the kiosk path: manager saves, catalog and quote use it', () => {
         edgePerM: 1,
         services: [
           { name: 'Kesish', basis: 'm2', products: [], price: 9000 },
-          { name: 'Kafolat', basis: 'pct', products: ['desk', 'wardrobe'], price: 5 },
+          { name: 'Kafolat', basis: 'pct', products: ['desk', 'wardrobe'], price: 7.5 },
         ],
         erpCodes: { ldsp_white_16: ' LD-1 ', hinge_strax: '' },
         // D-32: the manager's group of a 1C kind
@@ -210,6 +210,8 @@ describe('D-20 the kiosk path: manager saves, catalog and quote use it', () => {
     expect(parsed.list.erpCodes).toEqual({ ldsp_white_16: 'LD-1' });
     const back = rowsToPriceList(priceListToRows(parsed.list, 'x'));
     expect(back?.list.services).toEqual(parsed.list.services);
+    // a % keeps its decimal, so'm are whole
+    expect(back?.list.services?.map((s) => s.price)).toEqual([9000, 7.5]);
     expect(back?.list.erpCodes).toEqual(parsed.list.erpCodes);
     expect(back?.list.erpKindGroups).toEqual({ 'b7e7d14a-0000-0000-0000-000000000000': 'other' });
   });

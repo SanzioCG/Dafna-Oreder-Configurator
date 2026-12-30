@@ -86757,6 +86757,11 @@ var BY_METRE = /* @__PURE__ */ new Set([
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+
 // server/staffAuth.ts
 import { createHash as createHash5, createHmac as createHmac2, randomBytes, scryptSync, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var SESSION_MS = 12 * 36e5;
@@ -87616,6 +87621,8 @@ function priceListToRows(list, updatedAt) {
   const rows = [PRICE_HEADER];
   rows.push(["yangilangan", "", "Oxirgi saqlash (Toshkent)", updatedAt, "", "", ""]);
   rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
+  if (list.b2bMarkupPct !== void 0)
+    rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -87709,6 +87716,9 @@ function rowsToPriceList(rows) {
         break;
       case "foyda_foiz":
         if (v >= 0) list.markupPct = v;
+        break;
+      case "b2b_foiz":
+        if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
