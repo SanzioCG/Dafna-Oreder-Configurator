@@ -76906,6 +76906,56 @@ function checkVersion(tab, current3, expected) {
   if (expected !== void 0 && expected !== current3) throw new TabConflict(tab);
 }
 
+// server/lastGood.ts
+var STALE_MS = 60 * 6e4;
+var RETRY_MS = 1e4;
+var LastGood = class {
+  constructor(read, ttlMs, now) {
+    this.read = read;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  read;
+  ttlMs;
+  now;
+  kept = null;
+  reading = null;
+  failedAt = -Infinity;
+  async get() {
+    const t = this.now();
+    if (this.kept) {
+      const age = t - this.kept.at;
+      if (age < this.ttlMs || age < STALE_MS && t - this.failedAt < RETRY_MS)
+        return this.kept.value;
+    }
+    this.reading ??= this.refresh().finally(() => {
+      this.reading = null;
+    });
+    return this.reading;
+  }
+  /** after a save: this instance uses the new value at once */
+  set(value) {
+    this.kept = { value, at: this.now() };
+  }
+  async refresh() {
+    const before = this.kept;
+    try {
+      const value = await this.read();
+      if (this.kept && this.kept !== before) return this.kept.value;
+      this.set(value);
+      return value;
+    } catch (e) {
+      const kept = this.kept;
+      if (!kept || this.now() - kept.at >= STALE_MS) throw e;
+      this.failedAt = this.now();
+      console.error(
+        JSON.stringify({ event: "sheet_stale", message: e instanceof Error ? e.message : "" })
+      );
+      return kept.value;
+    }
+  }
+};
+
 // src/manager/model.ts
 var EDGE_BAND_KEY = "edge_band";
 
@@ -77127,6 +77177,7 @@ function serviceAccountJwt(sa, nowSec) {
 // server/priceSheet.ts
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var RETRY_AFTER_MS = 300;
 var SheetTab = class {
   constructor(config, title, look) {
     this.config = config;
@@ -77161,7 +77212,7 @@ var SheetTab = class {
     return data.access_token;
   }
   async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+    const ask = async () => this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
       method: init.method ?? "GET",
       headers: {
         authorization: `Bearer ${await this.accessToken()}`,
@@ -77170,6 +77221,11 @@ var SheetTab = class {
       body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
       signal: AbortSignal.timeout(8e3)
     });
+    let res = await ask();
+    if (res.status >= 500 && !init.method) {
+      await new Promise((r) => setTimeout(r, RETRY_AFTER_MS));
+      res = await ask();
+    }
     if (!res.ok)
       throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
     return await res.json();
@@ -77275,25 +77331,17 @@ var SheetTab = class {
 
 // server/catalog.ts
 var CachedCatalog = class {
+  cache;
   constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
+    this.cache = new LastGood(() => store.load(), ttlMs, now);
   }
-  store;
-  ttlMs;
-  now;
-  cached = null;
   async get() {
-    const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs) {
-      this.cached = { ext: await this.store.load(), at: t };
-    }
-    applyCatalogExtension(this.cached.ext);
-    return this.cached.ext;
+    const ext = await this.cache.get();
+    applyCatalogExtension(ext);
+    return ext;
   }
   set(ext) {
-    this.cached = { ext, at: this.now() };
+    this.cache.set(ext);
     applyCatalogExtension(ext);
   }
 };
@@ -77508,7 +77556,6 @@ var INK = (0, import_pdf_lib.rgb)(0.1, 0.11, 0.13);
 var MUTED = (0, import_pdf_lib.rgb)(0.42, 0.45, 0.5);
 var LINE = (0, import_pdf_lib.rgb)(0.75, 0.77, 0.8);
 var FILL = (0, import_pdf_lib.rgb)(0.94, 0.95, 0.96);
-var ACCENT = (0, import_pdf_lib.rgb)(1, 0.68, 0.12);
 var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
 function runs(text, fonts) {
   const sets = fonts.map((f) => new Set(f.getCharacterSet()));

@@ -60,3 +60,10 @@ theme and the kiosk flag. But an open page kept showing what it had loaded. Now:
 - **The site and the kiosks** ask for the catalogue again every five minutes while they stand on the start
   screen; a configuration in progress is never changed. Prices were always taken from the server.
 - Prices are checked before the catalogue is written, so a wrong price leaves nothing half saved.
+
+## Update 2026-12-30: the catalogue goes back when the prices cannot be written
+
+A save writes "Katalog" first, then "Narxlar". When the second write failed, a board or hinge just taken from 1C stayed in the
+catalogue without its link and price; a hinge was then added a second time by the next "Saqlash". Now the catalogue is put
+back (`putBack` in `server/prices.ts`), unless a colleague has changed it since. If Google is silent for that write too, the
+page still joins the two halves of a board as before (`dropAlreadyAdded`).

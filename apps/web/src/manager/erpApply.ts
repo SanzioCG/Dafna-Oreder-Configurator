@@ -179,10 +179,11 @@ export function applyErpPrices(
       const was = next.boardSheets?.[id];
       const perM2 = (s: { price: number; lengthMm: number; widthMm: number }) =>
         (s.price * 1e6) / (s.lengthMm * s.widthMm);
-      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
+      const jumped = was && jumps(perM2(was), perM2({ ...sheet, price }));
+      if (jumped || (!(was && was.price > 0) && PACK.test(p.unit))) {
         out.held.push({
           id,
-          from: was.price,
+          from: was?.price ?? 0,
           to: price,
           sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm },
         });

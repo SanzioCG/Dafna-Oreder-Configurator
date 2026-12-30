@@ -54,4 +54,13 @@ describe("films are not boards (user 2026-12-23: frent plyonkalari qo'shilmasin)
     expect(r.list.boardSheets).toEqual(list.boardSheets);
     expect(r.list.hardware.x_h1).toBe(12_000);
   });
+
+  it("a board's first price per pack waits for the manager (ADR-045 update 4)", () => {
+    const list = { ...priceListDemo, boardSheets: {}, erpCodes: { x_m1: 'A1' } };
+    const p = { name: 'ЛДСП Дуб 4,575', price: 9_000_000, currency: 'сум', stock: 1 };
+    const pack = applyErpPrices(list, { A1: { ...p, unit: 'упак' } });
+    expect(pack.list.boardSheets).toEqual({});
+    expect(pack.held).toMatchObject([{ id: 'x_m1', from: 0, to: 9_000_000 }]);
+    expect(applyErpPrices(list, { A1: { ...p, unit: 'лист' } }).updated).toEqual(['x_m1']);
+  });
 });

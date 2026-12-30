@@ -63027,7 +63027,6 @@ var INK = (0, import_pdf_lib.rgb)(0.1, 0.11, 0.13);
 var MUTED = (0, import_pdf_lib.rgb)(0.42, 0.45, 0.5);
 var LINE = (0, import_pdf_lib.rgb)(0.75, 0.77, 0.8);
 var FILL = (0, import_pdf_lib.rgb)(0.94, 0.95, 0.96);
-var ACCENT = (0, import_pdf_lib.rgb)(1, 0.68, 0.12);
 var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
 function runs(text2, fonts) {
   const sets = fonts.map((f) => new Set(f.getCharacterSet()));
@@ -63240,6 +63239,9 @@ var versionOf = (x) => createHash("sha256").update(JSON.stringify(x) ?? "null").
 function checkVersion(tab, current, expected) {
   if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
 }
+
+// server/lastGood.ts
+var STALE_MS = 60 * 6e4;
 
 // src/manager/model.ts
 var EDGE_BAND_KEY = "edge_band";
@@ -63847,6 +63849,7 @@ function serviceAccountJwt(sa, nowSec) {
 // server/priceSheet.ts
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var RETRY_AFTER_MS = 300;
 var SheetTab = class {
   constructor(config, title, look) {
     this.config = config;
@@ -63881,7 +63884,7 @@ var SheetTab = class {
     return data.access_token;
   }
   async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+    const ask = async () => this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
       method: init.method ?? "GET",
       headers: {
         authorization: `Bearer ${await this.accessToken()}`,
@@ -63890,6 +63893,11 @@ var SheetTab = class {
       body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
       signal: AbortSignal.timeout(8e3)
     });
+    let res = await ask();
+    if (res.status >= 500 && !init.method) {
+      await new Promise((r) => setTimeout(r, RETRY_AFTER_MS));
+      res = await ask();
+    }
     if (!res.ok)
       throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
     return await res.json();

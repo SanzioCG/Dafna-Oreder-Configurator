@@ -231,6 +231,7 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
+const RETRY_AFTER_MS = 300;
 
 export interface PriceSheetConfig {
   sheetId: string;
@@ -279,15 +280,22 @@ export class SheetTab {
   }
 
   private async api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
-      method: init.method ?? 'GET',
-      headers: {
-        authorization: `Bearer ${await this.accessToken()}`,
-        'content-type': 'application/json',
-      },
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
-      signal: AbortSignal.timeout(8000),
-    });
+    const ask = async () =>
+      this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+        method: init.method ?? 'GET',
+        headers: {
+          authorization: `Bearer ${await this.accessToken()}`,
+          'content-type': 'application/json',
+        },
+        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        signal: AbortSignal.timeout(8000),
+      });
+    let res = await ask();
+    // ADR-045 update 4: Google answers a read with 503 now and then; a write is never repeated
+    if (res.status >= 500 && !init.method) {
+      await new Promise((r) => setTimeout(r, RETRY_AFTER_MS));
+      res = await ask();
+    }
     if (!res.ok)
       throw new Error(`sheets ${init.method ?? 'GET'} ${path.split('?')[0]}: ${res.status}`);
     return (await res.json()) as T;

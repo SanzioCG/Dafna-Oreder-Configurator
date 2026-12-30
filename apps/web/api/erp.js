@@ -63781,11 +63781,8 @@ var uz = {
   "present.door": "Eshik",
   "present.edit": "O'zgartirish",
   "present.confirm": "Buyurtma berish",
-  "summary.title": "Sizning shkafingiz",
   "summary.size": "O'lcham",
   "summary.sectionsRow": "Bo'limlar",
-  "summary.sectionsValue": "{count} ta: {list}",
-  "summary.change": "o'zgartirish",
   "contact.title": "Aloqa ma'lumotlari",
   "contact.subtitle": "Menejerimiz siz bilan bog'lanib, buyurtmani tasdiqlaydi.",
   "contact.firstName": "Ism",
@@ -63865,7 +63862,6 @@ var uz = {
   "consultant.message": "Yaqin atrofdagi Dafna xodimiga murojaat qiling yoki qo'ng'iroq qiling: {phone}",
   "consultant.close": "Yopish",
   "nav.next": "Keyingi",
-  "nav.nextSoon": "Keyingi bosqichlar tez orada",
   "param.width": "Kenglik",
   "param.height": "Balandlik",
   "param.depth": "Chuqurlik",
@@ -63918,10 +63914,6 @@ var uz = {
   "creason.DRAWER_TOO_HIGH": "Tortma juda baland bo'lib qoladi",
   "c.depthHang": "kiyim ilish uchun",
   "c.depthShallow": "tor joy: javon va tortmalar",
-  "interior.sections": "Bo'lim",
-  "interior.section": "{n}-bo'lim",
-  "interior.applyAll": "Barcha bo'limlarga qo'llash",
-  "interior.skipped": "{sections}-bo'limga qo'llanmadi: {reason}",
   "interior.details": "{n}-bo'lim tafsilotlari",
   "interior.details.shelves": "Javonlar ({count}), pastki yuzi: {positions} mm",
   "interior.details.rail": "Shtanga o'qi: {y} mm, osish balandligi: {h} mm",
@@ -63964,7 +63956,6 @@ var uz = {
   "color.none": "Bunday nomli rang yo'q. Boshqa so'z yozing",
   "color.group.plain": "Bir xil ranglar",
   "color.group.wood": "Yog'och",
-  "color.doorOnly": "faqat eshik",
   "color.sameAsCorpus": "Korpus bilan bir xil",
   "reason.DOOR_TOO_WIDE": "Eshik tabaqasi juda keng",
   "reason.RAIL_DEPTH_SHORT": "Shtanga uchun chuqurlik yetarli emas",
@@ -63979,7 +63970,6 @@ var uz = {
   "control.increase": "Oshirish",
   "unit.mm": "mm",
   "unit.cm": "sm",
-  "summary.overall": "Umumiy o'lcham",
   "summary.sections": "{count} ta bo'lim",
   "viewer.hint": "Bir barmoq \u2014 aylantirish \xB7 Ikki barmoq \u2014 yaqinlashtirish \xB7 Ikki marta bosing \u2014 markazlash",
   // the website on a computer (2026-12-05): a mouse, not fingers
@@ -64327,7 +64317,6 @@ var uz = {
   "param.topMaterial": "Stoleshnitsa",
   "param.legMaterial": "Oyoq rangi",
   "param.frameColor": "Karkas rangi",
-  "c.castors": "G'ildirakli (joyidan suriladi)",
   "c.baseLabel": "Asos",
   "c.baseCastors": "G'ildirakli",
   "c.basePlinth": "Plintusda",
@@ -64368,7 +64357,6 @@ var INK = (0, import_pdf_lib.rgb)(0.1, 0.11, 0.13);
 var MUTED = (0, import_pdf_lib.rgb)(0.42, 0.45, 0.5);
 var LINE = (0, import_pdf_lib.rgb)(0.75, 0.77, 0.8);
 var FILL = (0, import_pdf_lib.rgb)(0.94, 0.95, 0.96);
-var ACCENT = (0, import_pdf_lib.rgb)(1, 0.68, 0.12);
 var DIM = (0, import_pdf_lib.rgb)(0.05, 0.45, 0.85);
 function runs(text, fonts) {
   const sets = fonts.map((f) => new Set(f.getCharacterSet()));
@@ -64582,6 +64570,56 @@ function checkVersion(tab, current, expected) {
   if (expected !== void 0 && expected !== current) throw new TabConflict(tab);
 }
 
+// server/lastGood.ts
+var STALE_MS = 60 * 6e4;
+var RETRY_MS = 1e4;
+var LastGood = class {
+  constructor(read, ttlMs, now) {
+    this.read = read;
+    this.ttlMs = ttlMs;
+    this.now = now;
+  }
+  read;
+  ttlMs;
+  now;
+  kept = null;
+  reading = null;
+  failedAt = -Infinity;
+  async get() {
+    const t = this.now();
+    if (this.kept) {
+      const age = t - this.kept.at;
+      if (age < this.ttlMs || age < STALE_MS && t - this.failedAt < RETRY_MS)
+        return this.kept.value;
+    }
+    this.reading ??= this.refresh().finally(() => {
+      this.reading = null;
+    });
+    return this.reading;
+  }
+  /** after a save: this instance uses the new value at once */
+  set(value) {
+    this.kept = { value, at: this.now() };
+  }
+  async refresh() {
+    const before = this.kept;
+    try {
+      const value = await this.read();
+      if (this.kept && this.kept !== before) return this.kept.value;
+      this.set(value);
+      return value;
+    } catch (e) {
+      const kept = this.kept;
+      if (!kept || this.now() - kept.at >= STALE_MS) throw e;
+      this.failedAt = this.now();
+      console.error(
+        JSON.stringify({ event: "sheet_stale", message: e instanceof Error ? e.message : "" })
+      );
+      return kept.value;
+    }
+  }
+};
+
 // src/manager/boardType.ts
 var NOT_BOARD = /пл[её]нк|frente|френте?(?![а-яё])|кромк|столешниц|фасад(?!н)|hpl|пластик/i;
 var TYPES = [
@@ -64691,10 +64729,11 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
       const price = sheetPrice(som, p.unit, sheet);
       const was = next.boardSheets?.[id];
       const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
-      if (was && jumps(perM2(was), perM2({ ...sheet, price }))) {
+      const jumped = was && jumps(perM2(was), perM2({ ...sheet, price }));
+      if (jumped || !(was && was.price > 0) && PACK.test(p.unit)) {
         out.held.push({
           id,
-          from: was.price,
+          from: was?.price ?? 0,
           to: price,
           sheet: { lengthMm: sheet.lengthMm, widthMm: sheet.widthMm }
         });
@@ -64889,29 +64928,26 @@ async function workingUser(req, deps) {
 // server/prices.ts
 var bySheets = (list) => ({ ...list, boardBilling: "sheets" });
 var CachedPrices = class {
+  cache;
   constructor(store, ttlMs = 6e4, now = Date.now) {
-    this.store = store;
-    this.ttlMs = ttlMs;
-    this.now = now;
+    this.cache = new LastGood(
+      async () => {
+        const saved = await store.load();
+        return {
+          list: bySheets(saved?.list ?? priceListDemo),
+          updatedAt: saved?.updatedAt ?? null
+        };
+      },
+      ttlMs,
+      now
+    );
   }
-  store;
-  ttlMs;
-  now;
-  cached = null;
-  async get() {
-    const t = this.now();
-    if (this.cached && t - this.cached.at < this.ttlMs) return this.cached;
-    const saved = await this.store.load();
-    this.cached = {
-      list: bySheets(saved?.list ?? priceListDemo),
-      updatedAt: saved?.updatedAt ?? null,
-      at: t
-    };
-    return this.cached;
+  get() {
+    return this.cache.get();
   }
   /** after a save: this instance uses the new list at once (others within ttlMs) */
   set(list, updatedAt) {
-    this.cached = { list: bySheets(list), updatedAt, at: this.now() };
+    this.cache.set({ list: bySheets(list), updatedAt });
   }
 };
 var QUOTE_LIMIT = { limit: 600, windowMs: 5 * 60 * 1e3 };
@@ -65456,6 +65492,7 @@ function rowsToPriceList(rows) {
 }
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API = "https://sheets.googleapis.com/v4/spreadsheets";
+var RETRY_AFTER_MS = 300;
 var SheetTab = class {
   constructor(config, title, look) {
     this.config = config;
@@ -65490,7 +65527,7 @@ var SheetTab = class {
     return data.access_token;
   }
   async api(path, init = {}) {
-    const res = await this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
+    const ask = async () => this.fetchImpl(`${API}/${this.config.sheetId}${path}`, {
       method: init.method ?? "GET",
       headers: {
         authorization: `Bearer ${await this.accessToken()}`,
@@ -65499,6 +65536,11 @@ var SheetTab = class {
       body: init.body === void 0 ? void 0 : JSON.stringify(init.body),
       signal: AbortSignal.timeout(8e3)
     });
+    let res = await ask();
+    if (res.status >= 500 && !init.method) {
+      await new Promise((r) => setTimeout(r, RETRY_AFTER_MS));
+      res = await ask();
+    }
     if (!res.ok)
       throw new Error(`sheets ${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status}`);
     return await res.json();

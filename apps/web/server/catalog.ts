@@ -19,6 +19,7 @@ import {
   type MaterialUsage,
 } from '@dafna/engine';
 import { checkVersion, versionOf, type Versioned } from './conflict';
+import { LastGood } from './lastGood';
 import { SheetTab, type PriceSheetConfig } from './priceSheet';
 
 /**
@@ -53,24 +54,19 @@ export class MemoryCatalogStore implements CatalogStore {
 
 /** Loads the extension at most once per `ttlMs` per warm instance and applies it to the engine. */
 export class CachedCatalog {
-  private cached: { ext: CatalogExtension; at: number } | null = null;
-  constructor(
-    private readonly store: CatalogStore,
-    private readonly ttlMs = 60_000,
-    private readonly now: () => number = Date.now,
-  ) {}
+  private readonly cache: LastGood<CatalogExtension>;
+  constructor(store: CatalogStore, ttlMs = 60_000, now: () => number = Date.now) {
+    this.cache = new LastGood(() => store.load(), ttlMs, now);
+  }
 
   async get(): Promise<CatalogExtension> {
-    const t = this.now();
-    if (!this.cached || t - this.cached.at >= this.ttlMs) {
-      this.cached = { ext: await this.store.load(), at: t };
-    }
-    applyCatalogExtension(this.cached.ext);
-    return this.cached.ext;
+    const ext = await this.cache.get();
+    applyCatalogExtension(ext);
+    return ext;
   }
 
   set(ext: CatalogExtension) {
-    this.cached = { ext, at: this.now() };
+    this.cache.set(ext);
     applyCatalogExtension(ext);
   }
 }

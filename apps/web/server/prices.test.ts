@@ -513,6 +513,25 @@ describe('ADR-045: no price is better than a wrong one', () => {
     expect(ok.incomplete).toBeUndefined();
   });
 
+  it('a fitting or the edge band at 0 is no price; a work at 0 is free', async () => {
+    const first = await ask(live, wardrobe, { 'x-test-staff': '9137' });
+    const { lines } = first.breakdown as { lines: { kind: string; ref: string }[] };
+    const plate = lines.find((l) => l.kind === 'hardware')!.ref;
+    for (const list of [
+      { ...live, hardware: { [plate]: 0 } },
+      { ...live, edgePerM: 0 },
+    ]) {
+      const q = await ask(list, wardrobe);
+      expect(q).toMatchObject({ total: null, incomplete: true });
+      expect(await ask(list, { items })).toMatchObject({ total: null, incomplete: true });
+    }
+    const staff = await ask({ ...live, hardware: { [plate]: 0 } }, wardrobe, {
+      'x-test-staff': '9137',
+    });
+    expect(staff.problems).toEqual([plate]);
+    expect((await ask({ ...live, laborPerM2: 0 }, wardrobe)).total).toBeGreaterThan(0);
+  });
+
   it('params that build nothing are never "0 so\'m"; the reason goes to staff only', async () => {
     const broken = { ...wardrobe, params: { ...wardrobe.params, width: 99999 } };
     const q = await ask(live, broken);

@@ -153,7 +153,7 @@ showroom (White) and a dimmed one (Dark), on 1080p and 4K screens.
      through (`vite.config.ts`).
 8. **Components (`src/ui`).**
    - New: `Button`, `IconButton`, `StepNavigation`, `DimensionControl` (Slider + NumberField +
-     ± buttons, min / max labels), `SectionSelector`, `StatusMessage`.
+     ± buttons, min / max labels), `StatusMessage`.
    - Renamed: `SelectionGrid` (was Segmented), `MaterialSwatch` (was SwatchPicker),
      `ConfigurationSummary` (was the presentation SummaryCard).
    - Reused: `ResetToast` (on `StatusMessage`), `ParamControl`, `InteriorStep`.

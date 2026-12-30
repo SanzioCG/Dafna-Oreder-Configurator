@@ -768,10 +768,6 @@
   background: var(--adm-surface-2);
   color: var(--adm-text-2);
 }
-.mgr-card-row > td {
-  height: auto;
-  padding: 0 0 12px;
-}
 .mgr-detail {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
@@ -1268,61 +1264,6 @@
 }
 .mgr-erp-list small {
   color: var(--adm-text-3);
-}
-.mgr-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-}
-.mgr-crumbs button {
-  height: 28px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--adm-radius);
-  background: transparent;
-  color: var(--adm-accent);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.mgr-crumbs button:hover {
-  background: var(--adm-accent-soft);
-}
-.mgr-kinds {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 8px;
-}
-.mgr-kind {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--adm-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-surface);
-  color: var(--adm-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.mgr-kind:hover {
-  border-color: var(--adm-border-strong);
-  background: var(--adm-surface-2);
-}
-.mgr-kind:focus-visible {
-  outline: none;
-  box-shadow: var(--adm-ring);
-}
-.mgr-kind-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.mgr-tabs {
-  max-width: 560px;
 }
 /* D-33: a mechanism photo on the manager page */
 .mgr-hw-photo {
@@ -1993,17 +1934,6 @@
 .mgr-section > .mgr-card + .mgr-card {
   margin-top: 16px;
 }
-.mgr-col-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.mgr-col-head h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
 .mgr-col-list {
   list-style: none;
   margin: 0;
@@ -2056,25 +1986,6 @@
 .mgr-col-add input[aria-invalid='true'] {
   border-color: var(--adm-danger);
 }
-.mgr-col-models {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 12px;
-}
-.mgr-col-model {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--adm-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-surface-2);
-}
-.mgr-col-model h4 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
 .mgr-col-row {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
@@ -2124,20 +2035,12 @@
   color: var(--adm-danger);
 }
 /* the hardware card is a table card (no padding): its head and note get the card's padding */
-.mgr-table-wrap > .mgr-col-head,
 .mgr-table-wrap > .mgr-sub {
   padding: 0 16px;
-}
-.mgr-table-wrap > .mgr-col-head {
-  padding-top: 16px;
 }
 .mgr-col-price {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-.mgr-col-model .mgr-col-add input {
-  width: 120px;
-  flex: none;
 }
 
 /* founder 2026-12-01: "Kolleksiyalar" as folders to enter (one level on the screen, its path on

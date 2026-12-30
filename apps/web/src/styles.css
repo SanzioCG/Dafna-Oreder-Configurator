@@ -1127,53 +1127,6 @@ p {
   }
 }
 
-/* ---------- interior options ---------- */
-
-.preset-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.preset-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 6.5rem;
-  padding: var(--space-3) var(--space-1) var(--space-2);
-  border: var(--line-in-card);
-  border-radius: var(--radius-card);
-  background: var(--paper);
-  color: var(--ink);
-  text-align: center;
-}
-
-.preset-card.active {
-  background: var(--ink);
-  color: var(--on-ink);
-}
-
-.preset-card:disabled {
-  opacity: var(--disabled-opacity);
-}
-
-.preset-illustration {
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.preset-label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
-}
-
-.preset-sub {
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-medium);
-}
-
 /* ---------- step cards (D-4 simplified flow) ---------- */
 
 .step-card {
@@ -1253,14 +1206,6 @@ p {
 
 .collection-toggle[aria-expanded='true'] .collection-chevron {
   transform: rotate(180deg);
-}
-
-/* D-8 start screen: product choice (Shkaf / Ofis tumbasi / Stol) */
-.product-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
 }
 
 /* D-24 first start screen: the three products as bento cards (same as the model cards) */
@@ -2803,59 +2748,12 @@ button.model-card {
   outline-offset: 1px;
 }
 
-.pin-dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.pin-dot {
-  width: 0.9rem;
-  height: 0.9rem;
-  border: var(--line-in-card);
-  border-radius: 50%;
-}
-
-.pin-dot.on {
-  background: var(--ink);
-}
-
 .pin-error {
   min-height: 1.4em;
   margin: 0;
   color: var(--step-review);
   font-size: var(--fs-sm);
   text-align: center;
-}
-
-.pin-keys {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
-}
-
-.pin-key {
-  min-height: var(--tap-xl);
-  border: var(--line-in-card);
-  border-radius: var(--radius-lg, 16px);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--fs-lg, 1.4rem);
-  font-weight: var(--fw-bold);
-}
-
-.pin-key:disabled {
-  opacity: var(--disabled-opacity);
-}
-
-.pin-key-muted {
-  font-size: var(--fs-md);
-}
-
-.pin-key-ok {
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: var(--fs-md);
 }
 
 .mode-exit {
@@ -3519,15 +3417,6 @@ button.model-card {
   border: var(--line-in-card);
   background: var(--ink);
   color: var(--on-ink);
-}
-.app.site .start-scratch {
-  align-self: center;
-  min-height: 2.75rem;
-  padding: 0 var(--space-5);
-  border: var(--line-in-card);
-  border-radius: var(--radius-pill);
-  background: var(--paper);
-  color: var(--ink);
 }
 @media (max-width: 768px) {
   .site-header .site-theme {

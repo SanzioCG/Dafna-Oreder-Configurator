@@ -21,10 +21,6 @@ export const isLiftDesk = (panels: Panel[]): boolean =>
 export const liftFrameOf = (result: GenerateResult) =>
   result.hardware?.find((h) => h.ref === 'lift_frame_2leg') ?? null;
 
-/** the parts that stay on the floor; everything else rides up and down with the top */
-const STANDING = /^(glide-|frame-foot-|frame-inner-)/;
-export const ridesUp = (p: Panel): boolean => !STANDING.test(p.id);
-
 /** a real frame runs at 25-40 mm/s; the 3D shows it about ten times faster */
 export const LIFT_SPEED_MM_S = 320;
 /** the last stretch, where the motors slow down */
