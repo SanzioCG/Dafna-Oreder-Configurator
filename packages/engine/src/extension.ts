@@ -118,6 +118,13 @@ export interface CatalogExtension {
   goods?: CustomGoods[];
   /** ADR-057: collections being prepared (the office only: GET /api/catalog leaves them out) */
   projects?: CollectionProject[];
+  /**
+   * Founder 2026-12-30 ("ro'yxatdan chiqarish"): boards and fittings taken off the office's lists:
+   * offered nowhere any more. The entries themselves stay, so stored applications open as before
+   */
+  offList?: string[];
+  /** founder 2026-12-30: a photo of a built-in fitting (an added one carries its own) */
+  hardwarePhotos?: Record<string, string>;
 }
 
 export const EMPTY_EXTENSION: CatalogExtension = { materials: [], hardware: [], textures: {} };
@@ -316,6 +323,13 @@ export function textureFor(id: string): MaterialTexture | undefined {
 /** ADR-058: a fitting added on the manager page, by its item id (its photo and text) */
 export const extensionHardware = (id: string): CustomHardware | undefined =>
   current.hardware.find((h) => h.id === id);
+
+/** a fitting's photo for the customer: the one put on the manager page, else none */
+export const hardwarePhoto = (id: string): string | undefined =>
+  extensionHardware(id)?.photoUrl ?? current.hardwarePhotos?.[id];
+
+/** taken off the office's lists (CatalogExtension.offList) */
+export const isOffList = (id: string): boolean => current.offList?.includes(id) ?? false;
 
 /** the extension's hardware behind a brand option value (labels in the hardware step) */
 export function extensionBrand(kind: BrandKind, brandKey: string): CustomHardware | undefined {

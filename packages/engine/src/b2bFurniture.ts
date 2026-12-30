@@ -1,4 +1,5 @@
 import { hardwareV1, hingesForDoor, type HardwareCatalog, type HardwareItem } from './bom.js';
+import { allMaterials, getMaterial } from './catalog.js';
 import { ROT_FLAT, ROT_FRONT, ROT_SIDE, metalBox, part } from './parts.js';
 import type { BazisHardware, GenerateResult, Panel, PanelRole, Rail } from './types.js';
 
@@ -568,7 +569,8 @@ export const boardThickness = (
   materials: readonly { id: string; thicknessMm: number }[],
 ): ((id: string) => number) => {
   const by = new Map(materials.map((m) => [m.id, m.thicknessMm]));
-  return (id) => by.get(id) ?? 16;
+  // one added on the manager page is in no catalog file
+  return (id) => by.get(id) ?? getMaterial(allMaterials, id)?.thicknessMm ?? 16;
 };
 
 /** The piece's parts and hardware. The sizes are the caller's to check (checkB2bPiece). */

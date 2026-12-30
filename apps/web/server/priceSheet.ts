@@ -78,11 +78,12 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
   for (const [id, v] of Object.entries(list.hardware))
     rows.push(['furnitura', id, id, v, '', '', ...erp(id)]);
   // a 1C code of an item without a price row yet
+  const services = new Set((list.services ?? []).map((s) => s.id));
   for (const id of Object.keys(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === undefined)
+    if (!services.has(id) && !list.boardSheets?.[id] && list.hardware[id] === undefined)
       rows.push(['erp_kod', id, id, '', '', '', ...erp(id)]);
   for (const sv of list.services ?? [])
-    rows.push(['xizmat', sv.id, sv.name, sv.price, sv.basis, sv.products.join(','), '']);
+    rows.push(['xizmat', sv.id, sv.name, sv.price, sv.basis, sv.products.join(','), ...erp(sv.id)]);
   // D-32: the group of a 1C kind (material / hardware / other) in the value column
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(['erp_tur', key, '1C turi guruhi', g, '', '', '']);

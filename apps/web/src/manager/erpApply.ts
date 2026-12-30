@@ -1,5 +1,11 @@
 import { notBoard } from './boardType';
-import { b2bHardware, type HeldPrice, type PriceList } from '@dafna/engine';
+import {
+  b2bHardware,
+  hardwareV1,
+  type HeldPrice,
+  type PriceList,
+  type PriceService,
+} from '@dafna/engine';
 import { EDGE_BAND_KEY, defaultSheet, sheetFromName } from './model';
 
 /**
@@ -64,6 +70,24 @@ const BY_METRE = new Set([
 /** 1C counts it by the metre; a 6 m bar or a roll has another price */
 const METRE = /^(м|m|м\.?\s?п|п\.?\s?м|пог.*|метр.*)\.?$/i;
 
+/** founder 2026-12-30: a job of "Xizmatlar" (PriceService.id) */
+export const isServiceId = (id: string): boolean => id.startsWith('s_');
+
+/** may a 1C price per `unit` be the price of a job counted this way? A % never is one */
+export const unitFits = (basis: PriceService['basis'], unit: string): boolean => {
+  const u = unit.trim();
+  if (basis === 'm2') return PER_M2.test(u);
+  if (basis === 'edge_m' || basis === 'manual_m') return METRE.test(u);
+  return basis === 'product' && !PER_M2.test(u) && !METRE.test(u) && !PACK.test(u);
+};
+
+/** a unit that holds several: its price is not one piece's */
+export const isPack = (unit: string): boolean => PACK.test(unit);
+export const isMetre = (unit: string): boolean => METRE.test(unit.trim());
+/** counted by the metre: built in, or a rail the staff added */
+const byMetre = (id: string) =>
+  BY_METRE.has(id) || hardwareV1.items.some((i) => i.id === id && i.unit === 'm');
+
 /** a pack / roll / weight: never the price of one piece or one metre */
 const PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 
@@ -87,7 +111,9 @@ export function acceptHeld(
     boardSheets: { ...list.boardSheets },
   };
   for (const h of held) {
-    if (h.id === EDGE_BAND_KEY) next.edgePerM = h.to;
+    if (isServiceId(h.id))
+      next.services = next.services?.map((s) => (s.id === h.id ? { ...s, price: h.to } : s));
+    else if (h.id === EDGE_BAND_KEY) next.edgePerM = h.to;
     else if (hardwareIds.has(h.id)) next.hardware[h.id] = h.to;
     else
       next.boardSheets![h.id] = {
@@ -138,6 +164,9 @@ export function applyErpPrices(
   let next: PriceList = { ...list, hardware: { ...list.hardware } };
   for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
     if (!article) continue;
+    const service = next.services?.find((s) => s.id === id);
+    // a job taken out of the list, or not shown to this person
+    if (isServiceId(id) && !service) continue;
     const p = prices[erpRef(list, id)];
     if (!p) {
       out.notFound.push(id);
@@ -145,12 +174,13 @@ export function applyErpPrices(
     }
     // a board linked to a film or an edge band of its decor (a shared or mistyped article)
     // (x_h…: a hinge / slide the manager added - its price is per piece, not per sheet)
-    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    const board = id !== EDGE_BAND_KEY && !service && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
     if (p.ambiguous || (board && notBoard(p.name))) {
       out.ambiguous.push(id);
       continue;
     }
-    if (p.price === null || p.price <= 0 || (BY_METRE.has(id) && !METRE.test(p.unit.trim()))) {
+    const wrongUnit = service ? !unitFits(service.basis, p.unit) : byMetre(id) && !isMetre(p.unit);
+    if (p.price === null || p.price <= 0 || wrongUnit) {
       out.noPrice.push(id);
       continue;
     }
@@ -160,12 +190,21 @@ export function applyErpPrices(
       continue;
     }
     if (!board) {
-      const from = id === EDGE_BAND_KEY ? next.edgePerM : (next.hardware[id] ?? 0);
+      const from = service
+        ? service.price
+        : id === EDGE_BAND_KEY
+          ? next.edgePerM
+          : (next.hardware[id] ?? 0);
       if (jumps(from, som) || (from === 0 && PACK.test(p.unit))) {
         out.held.push({ id, from, to: som });
         continue;
       }
-      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      if (service)
+        next = {
+          ...next,
+          services: next.services!.map((s) => (s === service ? { ...s, price: som } : s)),
+        };
+      else if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
       else next.hardware[id] = som;
     } else {
       // founder 2026-12-01: the sheet size comes from 1C too - from the item's name ("4.57 кв",
@@ -218,6 +257,9 @@ export function takePicked(
     edgePerM: id === EDGE_BAND_KEY ? 0 : list.edgePerM,
     hardware: id in list.hardware ? { ...list.hardware, [id]: 0 } : list.hardware,
     ...(was ? { boardSheets: { ...list.boardSheets, [id]: { ...was, price: 0 } } } : {}),
+    ...(isServiceId(id)
+      ? { services: list.services?.map((s) => (s.id === id ? { ...s, price: 0 } : s)) }
+      : {}),
     erpCodes: { [id]: list.erpCodes?.[id] ?? '' },
   };
   const r = applyErpPrices(blank, price ? { [ref]: price } : {}, hardwareIds);

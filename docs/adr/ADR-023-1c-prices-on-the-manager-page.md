@@ -180,3 +180,33 @@ sheet size and thickness automatically.
   lunch. The times are our choice. Two entries in `apps/web/vercel.json`, because the Vercel Hobby plan
   allows one run a day per entry; it may start at any minute of that hour.
 - An added hinge / slide (`x_h…`) takes its 1C price per piece; the refresh used to put it among the boards.
+
+## Update (2026-12-30): 1C is searched on the page itself; "1C katalogi" is gone (founder)
+
+"1C katalogini alohida qilmasdan, materiallarni o'zidan search qiladigan qilsak, furnituralar ham,
+xizmatlar ham, 2 ta ish bo'lmasligi uchun."
+
+- "Materiallar", "Furnitura" and "Xizmatlar" have one search box each. It looks in the page's list and,
+  a moment after the last letter, in 1C. What 1C has stands under the list with its price and stock
+  (`src/manager/ErpShelf.tsx`): "Qo'shish" puts it on the list, "Boriga ulash" links it to an item that
+  is there already, and its price comes at once.
+- Where it looks: boards, then edge bands (never all of 1C: films and facades of the same decor are no
+  boards); fittings, then all of 1C; services, then all of 1C.
+- What the separate page could do stays: the folders of 1C with their counts ("1C papkalari"), adding
+  several at once, the eman.uz picture, the form of a board.
+- **Services.** A job of "Xizmatlar" can be linked to a 1C service. Its price is taken only when the 1C
+  unit is the one the job is counted in (m², metre, piece); counted another way, the link is dropped.
+  The link refreshes twice a day like the others and is not shown to an assistant (ADR-031). A
+  service of 1C is told by its folder or by how its name begins; not checked on the real 1C.
+
+## Update (2026-12-30): off the list, and a photo for any fitting (founder)
+
+- **Off the list.** "Ro'yxatdan chiqarish" on a board or an added fitting. Nothing is deleted: the entry
+  stays in the "Katalog" tab (row `chiqarilgan`), so old orders open; it is offered neither in the
+  configurator nor on /b2b and can be put back. What a collection offers, or a model or B2B's own
+  furniture is made of, cannot leave; the card says where it is used. Two people at once: in use wins.
+- **Photo.** A built-in fitting (handle, slide, hinge, foot) can have a photo too (row `furnitura_rasm`).
+  It is optional. The configurator shows it at the mechanism; a handle, foot, castor or desk frame is
+  listed there once it has one. /b2b shows it in the list of fittings.
+- **Both pages.** A board added on "Materiallar" is now offered in B2B's own furniture as well (it was
+  missed: added boards are in no catalog file).

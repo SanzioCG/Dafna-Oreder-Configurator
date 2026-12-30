@@ -77991,6 +77991,15 @@ var BY_METRE = /* @__PURE__ */ new Set([
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
 var METRE = /^(м|m|м\.?\s?п|п\.?\s?м|пог.*|метр.*)\.?$/i;
+var isServiceId = (id) => id.startsWith("s_");
+var unitFits = (basis, unit) => {
+  const u = unit.trim();
+  if (basis === "m2") return PER_M2.test(u);
+  if (basis === "edge_m" || basis === "manual_m") return METRE.test(u);
+  return basis === "product" && !PER_M2.test(u) && !METRE.test(u) && !PACK.test(u);
+};
+var isMetre = (unit) => METRE.test(unit.trim());
+var byMetre = (id) => BY_METRE.has(id) || hardwareV1.items.some((i) => i.id === id && i.unit === "m");
 var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 var HELD_CHANGE = 0.3;
 var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
@@ -78007,17 +78016,20 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
   let next = { ...list, hardware: { ...list.hardware } };
   for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
     if (!article) continue;
+    const service = next.services?.find((s) => s.id === id);
+    if (isServiceId(id) && !service) continue;
     const p = prices[erpRef(list, id)];
     if (!p) {
       out.notFound.push(id);
       continue;
     }
-    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    const board = id !== EDGE_BAND_KEY && !service && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
     if (p.ambiguous || board && notBoard(p.name)) {
       out.ambiguous.push(id);
       continue;
     }
-    if (p.price === null || p.price <= 0 || BY_METRE.has(id) && !METRE.test(p.unit.trim())) {
+    const wrongUnit = service ? !unitFits(service.basis, p.unit) : byMetre(id) && !isMetre(p.unit);
+    if (p.price === null || p.price <= 0 || wrongUnit) {
       out.noPrice.push(id);
       continue;
     }
@@ -78027,12 +78039,17 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
       continue;
     }
     if (!board) {
-      const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      const from = service ? service.price : id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
         out.held.push({ id, from, to: som });
         continue;
       }
-      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      if (service)
+        next = {
+          ...next,
+          services: next.services.map((s) => s === service ? { ...s, price: som } : s)
+        };
+      else if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
       else next.hardware[id] = som;
     } else {
       const sheet = {
@@ -78370,6 +78387,8 @@ function parsePriceList(raw, version) {
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  for (const id of Object.keys(erpCodes))
+    if (isServiceId(id) && !services.some((s) => s.id === id)) delete erpCodes[id];
   const erpKeys = {};
   if (v.erpKeys !== void 0) {
     if (typeof v.erpKeys !== "object" || v.erpKeys === null) return { ok: false, field: "erpKeys" };
@@ -78482,6 +78501,11 @@ function listForAssistant(list) {
   delete rest.services;
   delete rest.b2bMarkupPct;
   delete rest.goodsMarkupPct;
+  const parts = (x) => x && Object.fromEntries(Object.entries(x).filter(([id]) => !isServiceId(id)));
+  if (rest.erpCodes) rest.erpCodes = parts(rest.erpCodes);
+  if (rest.erpKeys) rest.erpKeys = parts(rest.erpKeys);
+  if (rest.erpSync?.held)
+    rest.erpSync = { ...rest.erpSync, held: rest.erpSync.held.filter((h) => !isServiceId(h.id)) };
   return {
     ...rest,
     laborPerM2: 0,
@@ -78496,7 +78520,10 @@ function assistantSave(stored, sent) {
     if (was) boardSheets[id] = { ...was, lengthMm: s.lengthMm, widthMm: s.widthMm };
   }
   const erpKeys = { ...stored.erpKeys };
-  for (const id of Object.keys(sent.erpCodes ?? {})) {
+  const codes = Object.fromEntries(
+    Object.entries(sent.erpCodes ?? {}).filter(([id]) => !isServiceId(id))
+  );
+  for (const id of Object.keys(codes)) {
     const key = sent.erpKeys?.[id];
     if (key) erpKeys[id] = key;
     else delete erpKeys[id];
@@ -78504,7 +78531,7 @@ function assistantSave(stored, sent) {
   return {
     ...stored,
     ...stored.boardSheets || sent.boardSheets ? { boardSheets } : {},
-    erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    erpCodes: { ...stored.erpCodes, ...codes },
     erpKeys,
     ...sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}
   };
@@ -78955,11 +78982,12 @@ function priceListToRows(list, updatedAt) {
     rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
     rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  const services = new Set((list.services ?? []).map((s) => s.id));
   for (const id of Object.keys(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+    if (!services.has(id) && !list.boardSheets?.[id] && list.hardware[id] === void 0)
       rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ...erp(sv.id)]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
   if (list.erpSync) {
@@ -79464,6 +79492,31 @@ function mergeCatalog(saved, incoming, options = {}) {
   if (!goods.ok) return { ok: false, field: goods.field };
   const projects = mergeProjects(saved.projects ?? [], inc.projects, materials, hardware, options);
   if (!projects.ok) return { ok: false, field: projects.field };
+  let offList = saved.offList ?? [];
+  if (inc.offList !== void 0) {
+    const known = (id) => typeof id === "string" && (materials.some((m) => m.id === id) || hardware.some((h) => h.id === id) || allMaterials.materials.some((m) => m.id === id));
+    if (!Array.isArray(inc.offList) || inc.offList.length > 1e3)
+      return { ok: false, field: "offList" };
+    offList = [...new Set(inc.offList.filter(known))];
+  }
+  const inUse = new Set(
+    Object.values(collections).flatMap((c) => [
+      ...c.decors ?? [],
+      ...Object.values(c.hardware ?? {})
+    ])
+  );
+  offList = offList.filter((id) => !inUse.has(id));
+  let hardwarePhotos = saved.hardwarePhotos ?? {};
+  if (inc.hardwarePhotos !== void 0) {
+    if (typeof inc.hardwarePhotos !== "object" || inc.hardwarePhotos === null)
+      return { ok: false, field: "hardwarePhotos" };
+    hardwarePhotos = {};
+    for (const [id, url] of Object.entries(inc.hardwarePhotos)) {
+      if (!b2bHardware.items.some((h) => h.id === id) || typeof url !== "string" || !textureUrlAllowed(url, options.allowDataUrls))
+        return { ok: false, field: `hardwarePhotos.${id}` };
+      hardwarePhotos[id] = url;
+    }
+  }
   return {
     ok: true,
     ext: {
@@ -79472,7 +79525,9 @@ function mergeCatalog(saved, incoming, options = {}) {
       textures: { ...textures, ...newTextures },
       ...Object.keys(collections).length > 0 ? { collections } : {},
       ...goods.goods.length > 0 ? { goods: goods.goods } : {},
-      ...projects.projects.length > 0 ? { projects: projects.projects } : {}
+      ...projects.projects.length > 0 ? { projects: projects.projects } : {},
+      ...offList.length > 0 ? { offList } : {},
+      ...Object.keys(hardwarePhotos).length > 0 ? { hardwarePhotos } : {}
     },
     links
   };
@@ -79735,6 +79790,9 @@ function catalogToRows(ext) {
         to
       ])
     ]),
+    // founder 2026-12-30: off the lists; a built-in fitting's photo
+    ...(ext.offList ?? []).map((id) => ["chiqarilgan", id]),
+    ...Object.entries(ext.hardwarePhotos ?? {}).map(([id, url]) => ["furnitura_rasm", id, url]),
     // ADR-058: the finished goods; their collections in the code column
     ...(ext.goods ?? []).map((g) => [
       "tovar",
@@ -79790,6 +79848,8 @@ function rowsToCatalog(rows) {
   const collections = {};
   const goods = [];
   const projects = [];
+  const offList = [];
+  const hardwarePhotos = {};
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -79852,6 +79912,10 @@ function rowsToCatalog(rows) {
         hardware: ids(usage),
         closed: visible === "yo'q"
       });
+    } else if (type === "chiqarilgan" && id) {
+      offList.push(id);
+    } else if (type === "furnitura_rasm" && id && textureUrlAllowed(name)) {
+      hardwarePhotos[id] = name;
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -79880,7 +79944,9 @@ function rowsToCatalog(rows) {
     textures,
     ...Object.keys(collections).length > 0 ? { collections } : {},
     ...goods.length > 0 ? { goods } : {},
-    ...projects.length > 0 ? { projects } : {}
+    ...projects.length > 0 ? { projects } : {},
+    ...offList.length > 0 ? { offList } : {},
+    ...Object.keys(hardwarePhotos).length > 0 ? { hardwarePhotos } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {

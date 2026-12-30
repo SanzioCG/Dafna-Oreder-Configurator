@@ -1,7 +1,7 @@
 import { priceListDemo } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
 import { boardType, notBoard } from './boardType';
-import { quickDraft } from './ErpCatalogSection';
+import { quickDraft } from './erpGuess';
 import { applyErpPrices, type ErpPrice } from './erpApply';
 
 describe("films are not boards (user 2026-12-23: frent plyonkalari qo'shilmasin)", () => {
@@ -25,7 +25,7 @@ describe("films are not boards (user 2026-12-23: frent plyonkalari qo'shilmasin)
     expect(boardType(name, kind)).toBe(type);
   });
 
-  it('"1C katalogi" does not take a film as a board', () => {
+  it('the 1C search does not take a film as a board', () => {
     const row = { key: 'k', article: 'K004', unit: 'м', price: 1, currency: 'сум', stock: 1 };
     const take = (name: string) => quickDraft({ ...row, name }, 'material', priceListDemo);
     expect(notBoard('Пленка ПВХ Дуб Табачный')).toBe(true);

@@ -1,6 +1,6 @@
 import { priceListDemo } from '@dafna/engine';
 import { describe, expect, it } from 'vitest';
-import { cleanName, guessFromName, quickDraft, somPrice } from './ErpCatalogSection';
+import { cleanName, guessFromName, quickDraft, somPrice } from './erpGuess';
 
 /** D-31: a 1C item read into a kiosk material / hardware brand */
 describe('D-31 guessFromName / cleanName / somPrice', () => {
@@ -54,7 +54,7 @@ describe('D-31 guessFromName / cleanName / somPrice', () => {
 
 describe('D-33 a mechanism from 1C', () => {
   it('the kiosk model line: before "/", without the brand word', async () => {
-    const { modelOf } = await import('./HardwareFromErp');
+    const { modelOf } = await import('./erpGuess');
     expect(modelOf('Hettich Sensys 8645i, 110° вкладная, доводчик, D3', 'Hettich')).toBe(
       'Sensys 8645i, 110° вкладная, доводчик, D3',
     );

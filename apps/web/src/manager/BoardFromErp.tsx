@@ -2,7 +2,7 @@ import { DEMO_BOARD_TOTALS, type PriceList } from '@dafna/engine';
 import { useContext, useState } from 'react';
 import { Button } from '../ui/Button';
 import { boardType } from './boardType';
-import { guessFromName, quickDraft, type ErpRow } from './ErpCatalogSection';
+import { guessFromName, quickDraft, type ErpRow } from './erpGuess';
 import { ERP_ERRORS, ErpContext, ErpPicker, pictureWarning, type ErpItem } from './erp';
 import { money, type MaterialDraft } from './model';
 

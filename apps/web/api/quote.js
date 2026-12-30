@@ -130125,11 +130125,12 @@ function priceListToRows(list, updatedAt) {
     rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
     rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  const services = new Set((list.services ?? []).map((s) => s.id));
   for (const id of Object.keys(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+    if (!services.has(id) && !list.boardSheets?.[id] && list.hardware[id] === void 0)
       rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ...erp(sv.id)]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
   if (list.erpSync) {
@@ -130554,6 +130555,9 @@ function catalogToRows(ext) {
         to
       ])
     ]),
+    // founder 2026-12-30: off the lists; a built-in fitting's photo
+    ...(ext.offList ?? []).map((id) => ["chiqarilgan", id]),
+    ...Object.entries(ext.hardwarePhotos ?? {}).map(([id, url]) => ["furnitura_rasm", id, url]),
     // ADR-058: the finished goods; their collections in the code column
     ...(ext.goods ?? []).map((g) => [
       "tovar",
@@ -130609,6 +130613,8 @@ function rowsToCatalog(rows) {
   const collections = {};
   const goods = [];
   const projects = [];
+  const offList = [];
+  const hardwarePhotos = {};
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -130671,6 +130677,10 @@ function rowsToCatalog(rows) {
         hardware: ids(usage),
         closed: visible === "yo'q"
       });
+    } else if (type === "chiqarilgan" && id) {
+      offList.push(id);
+    } else if (type === "furnitura_rasm" && id && textureUrlAllowed(name)) {
+      hardwarePhotos[id] = name;
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -130699,7 +130709,9 @@ function rowsToCatalog(rows) {
     textures,
     ...Object.keys(collections).length > 0 ? { collections } : {},
     ...goods.length > 0 ? { goods } : {},
-    ...projects.length > 0 ? { projects } : {}
+    ...projects.length > 0 ? { projects } : {},
+    ...offList.length > 0 ? { offList } : {},
+    ...Object.keys(hardwarePhotos).length > 0 ? { hardwarePhotos } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {

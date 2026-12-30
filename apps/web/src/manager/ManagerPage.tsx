@@ -22,7 +22,6 @@ import {
   Calculator,
   ChartColumn,
   ClipboardList,
-  Database,
   Home,
   Layers,
   LayoutGrid,
@@ -56,7 +55,6 @@ import { StatsSection } from './StatsSection';
 import { ChangePasswordForm, ForgotForm, ResetForm } from './PasswordForms';
 import { PriceAlerts, priceName } from './PriceAlerts';
 import { ERP_ERRORS, ErpContext, acceptHeld, applyErpPrices, erpApi, erpRefs } from './erp';
-import { ErpCatalogSection } from './ErpCatalogSection';
 import {
   managerLoad,
   managerSave,
@@ -95,7 +93,6 @@ type Section =
   | 'home'
   | 'orders'
   | 'collections'
-  | 'erp'
   | 'materials'
   | 'hardware'
   | 'outside'
@@ -132,7 +129,6 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       // founder 2026-12-01: a collection's decors, hardware and sizes on the site
       { id: 'collections', label: 'Kolleksiyalar', icon: LayoutGrid, roles: OFFICE },
-      { id: 'erp', label: '1C katalogi', icon: Database, roles: OFFICE },
       { id: 'materials', label: 'Materiallar', icon: Layers, roles: OFFICE },
       { id: 'hardware', label: 'Furnitura', icon: Wrench, roles: OFFICE },
       // ADR-058: what Dafna buys outside 1C: imported, or from local shops
@@ -182,6 +178,8 @@ function clashText(paths: string[]): string {
     collections: 'kolleksiya',
     materials: 'material',
     textures: 'rasm',
+    hardwarePhotos: 'furnitura rasmi',
+    offList: "ro'yxatdan chiqarilgani",
     goods: 'tashqi tovar',
     projects: 'yangi kolleksiya',
   };
@@ -435,7 +433,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
       parts.push(`${a.noPrice.length} tasining narxi yo'q (${a.noPrice.join(', ')})`);
     if (a.ambiguous.length)
       parts.push(
-        `${a.ambiguous.length} tasining artikuli 1C da bir nechta tovarda bor, «1C» tugmasi bilan aniq tovarni tanlang (${a.ambiguous.map(priceName).join(', ')})`,
+        `${a.ambiguous.length} tasining artikuli 1C da bir nechta tovarda bor, «1C» tugmasi bilan aniq tovarni tanlang (${a.ambiguous.map((id) => list.services?.find((s) => s.id === id)?.name ?? priceName(id)).join(', ')})`,
       );
     if (a.held.length) parts.push(`${a.held.length} tasi keskin o'zgargan, tasdiq kutmoqda`);
     if (a.currency.length)
@@ -716,7 +714,10 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               {list && !OWN_SAVE.includes(section) && (
                 <PriceAlerts
                   list={list}
-                  held={pulledHeld ?? list.erpSync?.held ?? []}
+                  held={(pulledHeld ?? list.erpSync?.held ?? []).filter(
+                    // one taken off the list is asked about no more
+                    (h) => !draft.offList?.includes(h.id),
+                  )}
                   heldOnly={section === 'materials' || section === 'hardware'}
                   onAccept={seesMoney(user.role) ? takeHeld : undefined}
                 />
@@ -762,11 +763,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                   draft={draft}
                   setDraft={setDraft}
                   uploadTexture={(id, image) => managerUploadTexture(id, image, fetchImpl)}
-                  onFromErp={() => setSection('erp')}
                 />
-              )}
-              {section === 'erp' && list && (
-                <ErpCatalogSection list={list} draft={draft} setDraft={setDraft} />
               )}
               {section === 'hardware' && list && (
                 <HardwareSection
@@ -802,7 +799,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                 </TypedSizeContext.Provider>
               )}
               {section === 'services' && list && seesMoney(user.role) && (
-                <ServicesSection list={list} edit={edit} />
+                <ServicesSection list={list} edit={edit} draft={draft} setDraft={setDraft} />
               )}
               {section === 'profit' && list && seesMoney(user.role) && (
                 <ProfitSection list={list} edit={edit} fetchImpl={fetchImpl} />

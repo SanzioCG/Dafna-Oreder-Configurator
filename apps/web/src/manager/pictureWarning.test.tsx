@@ -9,6 +9,7 @@ afterEach(cleanup);
 const ok = <T,>(value: T) => Promise.resolve({ ok: true as const, value });
 const api = (copy: ErpApi['copyPicture']): ErpApi => ({
   search: () => ok([]),
+  find: () => ok([]),
   match: async () => ({ ok: true, value: {} }),
   prices: () => ok({}),
   pictures: () => ok({}),
@@ -47,7 +48,6 @@ describe('D-53 eman.uz pictures', () => {
           draft={EMPTY_EXTENSION}
           setDraft={(d) => textures.push(d.textures?.hdf_white_3)}
           uploadTexture={() => Promise.resolve({ ok: false as const, code: 'network' })}
-          onFromErp={() => {}}
         />
       </ErpContext.Provider>,
     );
@@ -89,7 +89,6 @@ describe('the colour of a board with a decor photo', () => {
         draft={{ ...EMPTY_EXTENSION, materials: [board], textures }}
         setDraft={() => {}}
         uploadTexture={() => Promise.resolve({ ok: false as const, code: 'network' })}
-        onFromErp={() => {}}
       />,
     );
     fireEvent.click(screen.getByTestId('mgr-material-row-x_m1'));

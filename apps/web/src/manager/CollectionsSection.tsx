@@ -512,6 +512,8 @@ function DecorsView({
   const mixed = thicknesses.length > 1;
   const candidates = [...allMaterials.materials, ...added]
     .filter((m) => thicknesses.some((mm) => isDecorBoard(m, mm)))
+    // founder 2026-12-30: not one taken off "Materiallar"
+    .filter((m) => !draft.offList?.includes(m.id))
     .filter((m, i, all) => !c.decors.includes(m.id) && all.findIndex((x) => x.id === m.id) === i)
     // user 2026-12-23: a name only once - in the collection or in the list to choose from
     .filter(

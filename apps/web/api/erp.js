@@ -64693,6 +64693,15 @@ var BY_METRE = /* @__PURE__ */ new Set([
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
 var METRE = /^(м|m|м\.?\s?п|п\.?\s?м|пог.*|метр.*)\.?$/i;
+var isServiceId = (id) => id.startsWith("s_");
+var unitFits = (basis, unit) => {
+  const u = unit.trim();
+  if (basis === "m2") return PER_M2.test(u);
+  if (basis === "edge_m" || basis === "manual_m") return METRE.test(u);
+  return basis === "product" && !PER_M2.test(u) && !METRE.test(u) && !PACK.test(u);
+};
+var isMetre = (unit) => METRE.test(unit.trim());
+var byMetre = (id) => BY_METRE.has(id) || hardwareV1.items.some((i) => i.id === id && i.unit === "m");
 var PACK = /упак|уп\.|^уп$|короб|рулон|бухт|кг|тыс|pack|roll/i;
 var HELD_CHANGE = 0.3;
 var jumps = (from, to) => from > 0 && (to > from * (1 + HELD_CHANGE) || to < from * (1 - HELD_CHANGE));
@@ -64709,17 +64718,20 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
   let next = { ...list, hardware: { ...list.hardware } };
   for (const [id, article] of Object.entries(list.erpCodes ?? {})) {
     if (!article) continue;
+    const service = next.services?.find((s) => s.id === id);
+    if (isServiceId(id) && !service) continue;
     const p = prices[erpRef(list, id)];
     if (!p) {
       out.notFound.push(id);
       continue;
     }
-    const board = id !== EDGE_BAND_KEY && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
+    const board = id !== EDGE_BAND_KEY && !service && !hardwareIds.has(id) && !/^x_h\d+$/.test(id);
     if (p.ambiguous || board && notBoard(p.name)) {
       out.ambiguous.push(id);
       continue;
     }
-    if (p.price === null || p.price <= 0 || BY_METRE.has(id) && !METRE.test(p.unit.trim())) {
+    const wrongUnit = service ? !unitFits(service.basis, p.unit) : byMetre(id) && !isMetre(p.unit);
+    if (p.price === null || p.price <= 0 || wrongUnit) {
       out.noPrice.push(id);
       continue;
     }
@@ -64729,12 +64741,17 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
       continue;
     }
     if (!board) {
-      const from = id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      const from = service ? service.price : id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
         out.held.push({ id, from, to: som });
         continue;
       }
-      if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
+      if (service)
+        next = {
+          ...next,
+          services: next.services.map((s) => s === service ? { ...s, price: som } : s)
+        };
+      else if (id === EDGE_BAND_KEY) next = { ...next, edgePerM: som };
       else next.hardware[id] = som;
     } else {
       const sheet = {
@@ -65029,6 +65046,8 @@ function parsePriceList(raw, version) {
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  for (const id of Object.keys(erpCodes))
+    if (isServiceId(id) && !services.some((s) => s.id === id)) delete erpCodes[id];
   const erpKeys = {};
   if (v.erpKeys !== void 0) {
     if (typeof v.erpKeys !== "object" || v.erpKeys === null) return { ok: false, field: "erpKeys" };
@@ -65374,11 +65393,12 @@ function priceListToRows(list, updatedAt) {
     rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
     rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  const services = new Set((list.services ?? []).map((s) => s.id));
   for (const id of Object.keys(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+    if (!services.has(id) && !list.boardSheets?.[id] && list.hardware[id] === void 0)
       rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ...erp(sv.id)]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
   if (list.erpSync) {
@@ -65883,19 +65903,19 @@ async function erpSearch(cfg, q, top = 30, only) {
     $filter: `(${byName}) or ${byArticle.join(" or ")}`,
     $select: `${ITEM_SELECT},\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key`,
     $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F",
-    $top: String(only?.group ? 500 : 200)
+    $top: String(only?.group || only?.sub ? 500 : 200)
   });
-  const tree = only?.group ? await kindTree(cfg) : null;
+  const tree = only?.group || only?.sub ? await kindTree(cfg) : null;
   const out = [];
   for (const r of rows) {
     if (r.IsFolder || r.DeletionMark) continue;
     const item = toItem(r);
     if (!matchesSearch(words, item) && !matchesSearch(all, item)) continue;
-    if (tree && only?.group) {
+    if (tree) {
       const info = tree.info(r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key ?? "");
       item.kind = info.path;
-      if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
+      if (only?.group && groupOf(info.top, only.groups) !== only.group) continue;
+      if (only?.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -65952,8 +65972,26 @@ var SUB = {
   slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
   edge: /кромк/i
 };
-var SEARCH_SUBS = ["hinge", "slide", "edge", "ldsp", "mdf", "hdf"];
-var fits = (sub, name, kind) => SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+var SEARCH_SUBS = [
+  "hinge",
+  "slide",
+  "edge",
+  "ldsp",
+  "mdf",
+  "hdf",
+  /** any board, no film or edge band */
+  "board",
+  /** work done, not a thing sold */
+  "service"
+];
+var fits = (sub, name, kind) => {
+  if (sub === "service") return isService(name, kind);
+  if (sub === "board") return boardType(name, kind) !== null;
+  return SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+};
+var isService = (name, kind) => /услуг|работы/i.test(kind) || /^(услуг|работ[аы](?![а-яё])|распил|раскро|кромлен|кромкован|присадк|сверлен|фрезеров|сборк|монтаж|доставк)/i.test(
+  name.trim()
+);
 var treeCache = null;
 async function kindTree(cfg, now = Date.now()) {
   if (!treeCache || treeCache.url !== cfg.url || now - treeCache.at > 10 * 6e4) {
@@ -66151,19 +66189,19 @@ async function erpItemsOfKind(cfg, kind, skip = 0, top = 50) {
     $skip: String(skip)
   });
   const items = res.value.filter((r) => !r.IsFolder && !r.DeletionMark).map(toItem).sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  return { items: await withPrices(cfg, items), total: count.count ?? items.length };
+}
+async function withPrices(cfg, items) {
   const prices = await pricesOf(cfg, items);
-  return {
-    items: items.map((i) => {
-      const p = prices.get(i.key);
-      return {
-        ...i,
-        price: p?.price ?? null,
-        currency: p?.currency ?? null,
-        stock: p?.stock ?? null
-      };
-    }),
-    total: count.count ?? items.length
-  };
+  return items.map((i) => {
+    const p = prices.get(i.key);
+    return {
+      ...i,
+      price: p?.price ?? null,
+      currency: p?.currency ?? null,
+      stock: p?.stock ?? null
+    };
+  });
 }
 var json = (status, body) => new Response(JSON.stringify(body), {
   status,
@@ -66201,7 +66239,8 @@ async function handleErp(req, deps) {
           if (GUID_RE.test(k) && (g === "material" || g === "hardware" || g === "other"))
             groups[k] = g;
       }
-      return json(200, { items: await erpSearch(deps.erp, q, 30, { group, sub, groups }) });
+      const items = await erpSearch(deps.erp, q, 30, { group, sub, groups });
+      return json(200, { items: b.prices === true ? await withPrices(deps.erp, items) : items });
     }
     if (body.action === "pictures") {
       const articles = Array.isArray(body.articles) ? body.articles.filter((a) => typeof a === "string" && a.length <= 40) : null;
@@ -66330,7 +66369,7 @@ async function save(deps, list, updatedAt, version) {
 }
 
 // server/entries/erp.ts
-var limiter = new RateLimiter(200, 10 * 60 * 1e3);
+var limiter = new RateLimiter(400, 10 * 60 * 1e3);
 async function POST(request) {
   return handleErp(request, {
     erp: erpFromEnv(process.env),

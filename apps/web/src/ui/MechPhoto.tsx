@@ -1,4 +1,4 @@
-import { brandItem, extensionBrand } from '@dafna/engine';
+import { brandItem, extensionBrand, hardwarePhoto } from '@dafna/engine';
 /**
  * D-10b: a picture of each mechanism on its brand option, so the customer sees what goes into the
  * cabinet. Photos live in apps/web/public/hardware/ and are listed in PHOTOS; where none is
@@ -137,9 +137,21 @@ function SlideSketch({ hidden }: { hidden: boolean }) {
   );
 }
 
-export function MechPhoto({ kind, brand, alt }: { kind: MechKind; brand: string; alt: string }) {
+export function MechPhoto({
+  kind,
+  brand,
+  item: id,
+  alt,
+}: {
+  kind: MechKind;
+  brand: string;
+  /** the very item shown, where the brand stands only for how it closes */
+  item?: string;
+  alt: string;
+}) {
   // D-33: a photo the manager uploaded for a mechanism added on the manager page
-  const own = extensionBrand(kind, brand)?.photoUrl;
+  // founder 2026-12-30: or for a built-in one
+  const own = hardwarePhoto(id ?? brandItem(kind, brand)?.id ?? '');
   const photo = own ? { src: own } : mechPhoto(kind, brand);
   // D-20: a brand added on the manager page draws as its soft-close flag says
   // D-28: soft close / hidden slide from the hardware catalog (D-20: or the manager's own brand)

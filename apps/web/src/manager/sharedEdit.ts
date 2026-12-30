@@ -122,4 +122,6 @@ export const draftOf = (c: CatalogExtension): CatalogDraft => ({
   collections: c.collections ?? {},
   goods: c.goods ?? [],
   projects: c.projects ?? [],
+  offList: c.offList ?? [],
+  hardwarePhotos: c.hardwarePhotos ?? {},
 });

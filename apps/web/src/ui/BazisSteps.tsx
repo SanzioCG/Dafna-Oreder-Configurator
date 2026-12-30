@@ -69,7 +69,7 @@ export function BazisMechanismStep({
           </div>
           {/* Figma B4 "Mexanizm / Ixcham karta": picture, name, one line, the count */}
           <div className="mech-card">
-            <MechPhoto kind={m.kind} brand={m.brand} alt={m.name} />
+            <MechPhoto kind={m.kind} brand={m.brand} item={m.ref} alt={m.name} />
             <span className="option-text">
               <span className="option-title">{m.name}</span>
               {m.softClose && <span className="option-hint">{t('hw.softClose')}</span>}
@@ -89,11 +89,11 @@ export function BazisMechanismStep({
           <div className="mech-card">
             {a.photoUrl && (
               <span className="mech-photo">
-                <img src={a.photoUrl} alt={a.name} loading="lazy" />
+                <img src={a.photoUrl} alt={t(a.name)} loading="lazy" />
               </span>
             )}
             <span className="option-text">
-              <span className="option-title">{a.name}</span>
+              <span className="option-title">{t(a.name)}</span>
               {a.info && <span className="option-hint">{a.info}</span>}
               <span className="mech-pill">{t('hw.bazis.count.hinge', { count: a.qty })}</span>
             </span>
@@ -106,9 +106,9 @@ export function BazisMechanismStep({
             <span className="param-label">{t('hw.bazis.hanger')}</span>
           </div>
           <div className="mech-card">
-            {h.added?.photoUrl ? (
+            {h.photoUrl ? (
               <span className="mech-photo">
-                <img src={h.added.photoUrl} alt={h.added.name} loading="lazy" />
+                <img src={h.photoUrl} alt={h.added?.name ?? ''} loading="lazy" />
               </span>
             ) : (
               <HangerPicture kind={h.kind} />

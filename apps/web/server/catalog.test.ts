@@ -386,3 +386,32 @@ describe('ADR-045: a board taken from 1C straight into a collection', () => {
     ).toEqual({ ok: false, field: 'collections.MODEST.decors' });
   });
 });
+
+describe('founder 2026-12-30: taken off the list, a photo for a built-in fitting', () => {
+  const url = 'https://x.public.blob.vercel-storage.com/textures/hw_x_h1.jpg';
+  const saved = () => merged(EMPTY_EXTENSION, { materials: [board], hardware: [hinge] });
+
+  it('both are kept in the "Katalog" tab; the entry itself stays', () => {
+    const ext = merged(saved(), { offList: ['x_m1'], hardwarePhotos: { handle_rim_160: url } });
+    expect(ext.offList).toEqual(['x_m1']);
+    expect(ext.materials).toHaveLength(1);
+    expect(ext.hardwarePhotos).toEqual({ handle_rim_160: url });
+    expect(rowsToCatalog(catalogToRows(ext))).toEqual(ext);
+    // a save that says nothing of them keeps them; back on the list
+    expect(merged(ext, {}).offList).toEqual(['x_m1']);
+    expect(merged(ext, { offList: [] }).offList).toBeUndefined();
+  });
+
+  it('what a collection offers is never off the list; an unknown id is dropped', () => {
+    const ext = merged(saved(), {
+      offList: ['ldsp_kashemir_5981_16', 'x_m9'],
+      collections: { MODEST: { decors: ['ldsp_kashemir_5981_16'] } },
+    });
+    expect(ext.offList).toBeUndefined();
+  });
+
+  it('a photo only for a known fitting and from an allowed address', () => {
+    for (const hardwarePhotos of [{ nothing: url }, { handle_rim_160: 'javascript:alert(1)' }])
+      expect(mergeCatalog(EMPTY_EXTENSION, { hardwarePhotos }).ok).toBe(false);
+  });
+});

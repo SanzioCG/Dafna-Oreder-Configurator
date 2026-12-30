@@ -2902,3 +2902,20 @@
   color: var(--adm-text);
   cursor: pointer;
 }
+
+/* founder 2026-12-30: one search for the list and for 1C; what 1C has stands under the list */
+.mgr-shell .mgr-toolbar input.mgr-list-search {
+  flex: 1 1 320px;
+  max-width: 480px !important;
+}
+.mgr-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mgr-shelf select {
+  max-width: 180px;
+}
+.mgr-off summary {
+  cursor: pointer;
+}

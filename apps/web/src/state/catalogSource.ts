@@ -29,6 +29,11 @@ export async function loadCatalog(
       collections,
       // ADR-058: the finished goods and what the customer pays for each
       ...(Array.isArray(ext.goods) ? { goods: ext.goods, goodsPrices: ext.goodsPrices ?? {} } : {}),
+      // founder 2026-12-30: what was taken off the lists, and the photos of the built-in fittings
+      ...(Array.isArray(ext.offList) ? { offList: ext.offList } : {}),
+      ...(ext.hardwarePhotos && typeof ext.hardwarePhotos === 'object'
+        ? { hardwarePhotos: ext.hardwarePhotos }
+        : {}),
     };
   } catch {
     return null;
