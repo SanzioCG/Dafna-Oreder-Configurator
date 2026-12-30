@@ -11,8 +11,6 @@ import { missingEnv } from '../config';
 import { healthHandler } from '../health';
 import { parseServiceAccount } from '../sheets';
 
-const DAY_MS = 86_400_000;
-
 function backup(): SheetBackup {
   const { GOOGLE_SHEET_ID: from, BACKUP_SHEET_ID: to } = process.env;
   const account = parseServiceAccount(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
@@ -36,8 +34,7 @@ const health = healthHandler({
     },
     backup: async () => {
       if (!process.env.BACKUP_SHEET_ID) return true;
-      const day = await backup().newest();
-      return day !== null && Date.now() - Date.parse(day) < 2.5 * DAY_MS;
+      return backup().fresh();
     },
   },
 });

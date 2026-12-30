@@ -27,7 +27,8 @@ history was the only way back. A fault was seen only by a customer: Vercel keeps
   the account. It holds customers' phones and the staff's password hashes: share it with nobody.
 - To restore: open the copy, the tab's menu, "Copy to", the working spreadsheet; rename the damaged tab,
   then give the copy its name without the date. To be tried once on a spare spreadsheet.
-- After `BACKUP_SHEET_ID` is set, run the job once by hand (Vercel, Cron Jobs, Run), or `/api/health`
-  reports "backup" until the first night.
+- After `BACKUP_SHEET_ID` is set, run the job once by hand (Vercel, Cron Jobs, Run) to see that it can
+  write. A spreadsheet without any copy yet is no fault (update 2026-12-30: it was told as "no copy for
+  two days"). So nobody is told if the job never starts at all before the first copy.
 - `/api/health` is public; it names the failing part only, and asks Google at most once a minute.
 - The Hobby plan allows 12 Functions: this is the 12th.
