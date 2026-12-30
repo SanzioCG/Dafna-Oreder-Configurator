@@ -77862,6 +77862,13 @@ function linkSecretFrom(material) {
   return createHash("sha256").update(`dafna-assembly-link:${material}`).digest("base64");
 }
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+var MAX_B2B_MARKUP = 500;
+var isMarkup = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= MAX_B2B_MARKUP;
+
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";
 var TabConflict = class extends Error {
@@ -78052,12 +78059,6 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
   out.list = next;
   return out;
 }
-
-// src/b2b/limits.ts
-var MAX_B2B_QUANTITY = 200;
-var MAX_B2B_EACH = 10;
-var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
-var MAX_B2B_MARKUP = 500;
 
 // server/files.ts
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
@@ -78396,8 +78397,17 @@ function parsePriceList(raw, version) {
   if (typeof markup !== "number" || !(markup >= 0 && markup <= 300))
     return { ok: false, field: "markupPct" };
   const b2bMarkup = v.b2bMarkupPct;
-  if (b2bMarkup !== void 0 && !(money(b2bMarkup) && b2bMarkup <= MAX_B2B_MARKUP))
-    return { ok: false, field: "b2bMarkupPct" };
+  if (b2bMarkup !== void 0 && !isMarkup(b2bMarkup)) return { ok: false, field: "b2bMarkupPct" };
+  const goodsMarkupPct = {};
+  if (v.goodsMarkupPct !== void 0) {
+    if (typeof v.goodsMarkupPct !== "object" || v.goodsMarkupPct === null)
+      return { ok: false, field: "goodsMarkupPct" };
+    for (const [id, pct] of Object.entries(v.goodsMarkupPct)) {
+      if (!/^x_g\d{1,6}$/.test(id) || !isMarkup(pct))
+        return { ok: false, field: `goodsMarkupPct.${id}` };
+      goodsMarkupPct[id] = pct;
+    }
+  }
   if (v.boardBilling !== void 0 && v.boardBilling !== "area" && v.boardBilling !== "sheets")
     return { ok: false, field: "boardBilling" };
   const waste = v.wasteFactor ?? priceListDemo.wasteFactor;
@@ -78421,6 +78431,7 @@ function parsePriceList(raw, version) {
       laborPerM2: Math.round(v.laborPerM2),
       markupPct: markup,
       ...b2bMarkup !== void 0 ? { b2bMarkupPct: b2bMarkup } : {},
+      ...Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {},
       wasteFactor: Math.round(waste * 1e3) / 1e3,
       // D-56: always the whole sheets of the raskroy
       boardBilling: "sheets",
@@ -78470,6 +78481,7 @@ function listForAssistant(list) {
   const rest = { ...list };
   delete rest.services;
   delete rest.b2bMarkupPct;
+  delete rest.goodsMarkupPct;
   return {
     ...rest,
     laborPerM2: 0,
@@ -78663,7 +78675,7 @@ async function saveManager(req, deps2, user) {
     if (!merged.ok) return json(400, { error: { code: "invalid_catalog", field: merged.field } });
     deps2.catalog.set(merged.ext);
     catalog = merged.ext;
-    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0 }));
+    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0, markupPct: void 0 }));
   }
   if (!parsed) {
     const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
@@ -78682,6 +78694,8 @@ async function saveManager(req, deps2, user) {
   }
   for (const l of links) {
     if (l.article) parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
+    if (l.markupPct !== void 0)
+      parsed.list.goodsMarkupPct = { ...parsed.list.goodsMarkupPct, [l.id]: l.markupPct };
     if (l.price === void 0) continue;
     if (l.kind !== "material") parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
@@ -78912,6 +78926,8 @@ function priceListToRows(list, updatedAt) {
   rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
   if (list.b2bMarkupPct !== void 0)
     rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
+  for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
+    rows.push(["tovar_foiz", id, "Tashqi tovarning o'z foizi, %", pct, "", "", ""]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -79008,6 +79024,9 @@ function rowsToPriceList(rows) {
         break;
       case "b2b_foiz":
         if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
+        break;
+      case "tovar_foiz":
+        if (id && String(value ?? "").trim() !== "" && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
@@ -79468,7 +79487,7 @@ function mergeGoods(saved, raw, options, links) {
     const name = text(x?.name, 80).replace(/\s+/g, " ");
     const photoUrl = typeof x?.photoUrl === "string" && x.photoUrl ? x.photoUrl : void 0;
     const collections = Array.isArray(x?.collections) ? [...new Set(x.collections)].filter((f) => families.has(f)) : [];
-    if (!name || collections.length === 0) return { ok: false, field };
+    if (!name) return { ok: false, field };
     if (photoUrl && !textureUrlAllowed(photoUrl, options.allowDataUrls))
       return { ok: false, field };
     const entry = {
@@ -79487,7 +79506,15 @@ function mergeGoods(saved, raw, options, links) {
     while (goods.some((g) => g.id === `x_g${n3}`)) n3++;
     const id = `x_g${n3}`;
     const price = priceOf(x)?.price;
-    if (price) links.push({ id, kind: "goods", price });
+    const typed = x?.markupPct;
+    const markupPct = isMarkup(typed) ? typed : void 0;
+    if (price || markupPct !== void 0)
+      links.push({
+        id,
+        kind: "goods",
+        ...price ? { price } : {},
+        ...markupPct !== void 0 ? { markupPct } : {}
+      });
     goods.push({ id, ...entry });
   }
   return { ok: true, goods };

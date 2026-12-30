@@ -80955,10 +80955,12 @@ function catalogExtension() {
 }
 
 // ../../packages/engine/src/goods.ts
+var goodsMarkup = (list, id, general) => list.goodsMarkupPct?.[id] ?? general;
 function goodsPrice(list, id) {
   const cost = list.hardware[id] ?? 0;
   if (!(cost > 0)) return null;
-  return Math.round(cost * (1 + list.markupPct / 100) / list.roundTo) * list.roundTo;
+  const pct = goodsMarkup(list, id, list.markupPct);
+  return Math.round(cost * (1 + pct / 100) / list.roundTo) * list.roundTo;
 }
 
 // ../../packages/engine/catalog/fittings.v1.json
@@ -86970,6 +86972,11 @@ function giblabForLead(lead) {
   );
 }
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+
 // server/conflict.ts
 import { createHash as createHash4 } from "node:crypto";
 var TabConflict = class extends Error {
@@ -87044,11 +87051,6 @@ var BY_METRE = /* @__PURE__ */ new Set([
   EDGE_BAND_KEY,
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
-
-// src/b2b/limits.ts
-var MAX_B2B_QUANTITY = 200;
-var MAX_B2B_EACH = 10;
-var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 
 // server/files.ts
 var FILE_MAX_BYTES = 4 * 1024 * 1024;
@@ -88085,6 +88087,8 @@ function priceListToRows(list, updatedAt) {
   rows.push(["foyda_foiz", "", "Foyda, umumiy qiymatdan %", list.markupPct, "", "", ""]);
   if (list.b2bMarkupPct !== void 0)
     rows.push(["b2b_foiz", "", "B2B: tannarxga ustama, %", list.b2bMarkupPct, "", "", ""]);
+  for (const [id, pct] of Object.entries(list.goodsMarkupPct ?? {}))
+    rows.push(["tovar_foiz", id, "Tashqi tovarning o'z foizi, %", pct, "", "", ""]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -88181,6 +88185,9 @@ function rowsToPriceList(rows) {
         break;
       case "b2b_foiz":
         if (String(value ?? "").trim() !== "" && v >= 0) list.b2bMarkupPct = v;
+        break;
+      case "tovar_foiz":
+        if (id && String(value ?? "").trim() !== "" && v >= 0) (list.goodsMarkupPct ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;

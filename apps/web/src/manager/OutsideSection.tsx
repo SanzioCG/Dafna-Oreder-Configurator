@@ -1,10 +1,11 @@
+import type { PriceList } from '@dafna/engine';
 import { useState, type ReactNode } from 'react';
+import { MAX_B2B_MARKUP, isMarkup } from '../b2b/limits';
 import { Button } from '../ui/Button';
 import { money, type GoodsDraft } from './model';
 import { useMoney } from './money';
 import {
   Done,
-  Families,
   Field,
   Modal,
   PhotoField,
@@ -13,7 +14,7 @@ import {
   need,
   type CatalogProps,
 } from './OutsideForms';
-import { customerPrice, goodsFamilies } from './outside';
+import { b2bPrice, sitePrice } from './outside';
 
 /**
  * ADR-058 (user 2026-12-29): the finished things Dafna buys and sells next to its furniture (a
@@ -31,15 +32,30 @@ export function OutsideSection(props: CatalogProps) {
       ? setDraft({ ...draft, goods: goods.map((x, j) => (j === i ? { ...x, erpPrice: v } : x)) })
       : edit({ ...list, hardware: { ...list.hardware, [g.id]: v } });
 
+  const metaOf = (g: GoodsDraft) => {
+    const cost = (g.id === undefined ? g.erpPrice : list.hardware[g.id]) ?? 0;
+    const own = ownPct(g, list);
+    return [
+      g.collections.join(', ') || 'Hech bir kolleksiyada emas',
+      showMoney && cost > 0
+        ? `saytda ${money(sitePrice(cost, own ?? list.markupPct, list))} so'm${own === undefined ? '' : ` (o'z foizi ${own}%)`}`
+        : null,
+      g.visible ? null : 'sotuvda emas',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
+
   return (
     <section className="mgr-section" data-testid="mgr-outside">
       <header className="mgr-section-head">
         <div>
           <h2>Tashqi tovarlar</h2>
           <p className="mgr-note">
-            Mebel yonida sotiladigan tayyor tovarlar: stul, kreslo, lampa. «Saqlash»dan keyin
-            konfiguratorda va B2B&apos;da rasmi bilan chiqadi. 1C&apos;da yo&apos;q furnitura
-            «Furnitura»da, plita «Materiallar»da qo&apos;shiladi.
+            Mebel yonida sotiladigan tayyor tovarlar (stul, kreslo, lampa) avval shu yerda
+            yig&apos;iladi. Keyin «Kolleksiyalar»da kolleksiyani ochib, ro&apos;yxatdan
+            qo&apos;shasiz: shunda konfiguratorda chiqadi. B2B&apos;da esa ro&apos;yxatdagi hammasi
+            chiqadi.
           </p>
         </div>
         <Button variant="primary" onClick={() => setOpen({})} data-testid="out-add">
@@ -58,7 +74,7 @@ export function OutsideSection(props: CatalogProps) {
                 id={g.id ?? 'new'}
                 photo={g.photoUrl}
                 name={g.name}
-                meta={`${g.collections.join(', ')}${g.visible ? '' : ' · yashirin'}`}
+                meta={metaOf(g)}
                 fresh={g.id === undefined}
                 onEdit={() => setOpen({ index: i })}
                 onRemove={() => setDraft({ ...draft, goods: goods.filter((_, j) => j !== i) })}
@@ -88,6 +104,10 @@ export function OutsideSection(props: CatalogProps) {
     </section>
   );
 }
+
+/** the good's own %; undefined = the general ones count */
+const ownPct = (g: GoodsDraft, list: PriceList) =>
+  g.id === undefined ? g.markupPct : list.goodsMarkupPct?.[g.id];
 
 function Row({
   id,
@@ -163,28 +183,67 @@ function GoodsForm({
   const [cost, setCost] = useState(
     old?.id === undefined ? (old?.erpPrice ?? 0) : (list.hardware[old.id] ?? 0),
   );
+  /** as typed; empty = the general % */
+  const [pct, setPct] = useState(() => String((old && ownPct(old, list)) ?? ''));
+  const own = pct.trim() === '' ? undefined : Number(pct);
+  const okPct = own === undefined || isMarkup(own);
+  const office = own ?? list.b2bMarkupPct;
   const [busy, setBusy] = useState(false);
   const put = (p: Partial<GoodsDraft>) => setG((x) => ({ ...x, ...p }));
 
   return (
     <Modal title={old ? 'Tovarni o‘zgartirish' : 'Yangi tayyor tovar'} onClose={onClose}>
+      <Field label="Nomi *">
+        <input
+          type="text"
+          maxLength={80}
+          value={g.name}
+          placeholder="Masalan: Ofis stuli CH-12"
+          onChange={(e) => put({ name: e.target.value })}
+          data-testid="out-name"
+        />
+      </Field>
       <div className="mgr-grid">
-        <Field label="Nomi *">
-          <input
-            type="text"
-            maxLength={80}
-            value={g.name}
-            onChange={(e) => put({ name: e.target.value })}
-            data-testid="out-name"
-          />
-        </Field>
         <PriceField label="Tannarxi, so'm / dona" value={cost} onChange={setCost} />
+        {showMoney && (
+          <Field label="Foizi, %">
+            <input
+              type="number"
+              min={0}
+              max={MAX_B2B_MARKUP}
+              step="any"
+              value={pct}
+              placeholder={`umumiy: ${list.markupPct}`}
+              onChange={(e) => setPct(e.target.value)}
+              data-testid="out-pct"
+            />
+          </Field>
+        )}
       </div>
-      {showMoney && cost > 0 && (
-        <p className="mgr-note" data-testid="out-customer">
-          Mijoz ko&apos;radi: {money(customerPrice(cost, list))} so&apos;m (foyda {list.markupPct}
-          %).
-        </p>
+      {showMoney && (
+        <div className="mgr-out-sum" data-testid="out-customer">
+          <p>
+            <span>Mijoz narxi, saytda</span>
+            <strong>
+              {cost > 0 && okPct
+                ? `${money(sitePrice(cost, own ?? list.markupPct, list))} so'm`
+                : '—'}
+            </strong>
+          </p>
+          <p>
+            <span>Mijoz narxi, B2B&apos;da</span>
+            <strong>
+              {cost > 0 && okPct && office !== undefined
+                ? `${money(b2bPrice(cost, office))} so'm`
+                : '—'}
+            </strong>
+          </p>
+          <small>
+            {own === undefined
+              ? `Foiz bo'sh: «Foyda va narx»dagi umumiy foizlar ishlaydi (sayt ${list.markupPct}%, B2B ${list.b2bMarkupPct === undefined ? 'hali yozilmagan' : `${list.b2bMarkupPct}%`}).`
+              : "Shu foiz bu tovar uchun saytda ham, B2B'da ham umumiy foiz o'rniga ishlaydi."}
+          </small>
+        </div>
       )}
       <PhotoField
         value={g.photoUrl}
@@ -193,43 +252,51 @@ function GoodsForm({
         uploadTexture={uploadTexture}
       />
       <Field label="Mijoz uchun ma'lumot">
-        <input
-          type="text"
+        <textarea
+          rows={2}
           maxLength={400}
           value={g.info ?? ''}
           onChange={(e) => put({ info: e.target.value })}
         />
       </Field>
-      <Families
-        legend="Qaysi kolleksiya bilan taklif qilinsin? *"
-        all={goodsFamilies()}
-        value={g.collections}
-        onChange={(collections) => put({ collections })}
-      />
-      <label className="mgr-inline">
-        <input
-          type="checkbox"
-          checked={g.visible}
-          onChange={(e) => put({ visible: e.target.checked })}
+      <div className="mgr-inline">
+        <button
+          type="button"
+          role="switch"
+          className="mgr-switch"
+          aria-checked={g.visible}
+          aria-label="Sotuvda"
+          onClick={() => put({ visible: !g.visible })}
           data-testid="out-visible"
         />
-        Sotuvda (mijozga ko&apos;rinadi)
-      </label>
+        <span>Sotuvda (o&apos;chirilsa, mijozga chiqmaydi)</span>
+      </div>
       <Done
-        missing={need([g.name.trim() !== '', 'nomi'], [g.collections.length > 0, 'kolleksiya'])}
+        missing={need([g.name.trim() !== '', 'nomi'], [okPct, `foiz (0-${MAX_B2B_MARKUP})`])}
         busy={busy}
         onDone={() => {
           const item = {
             ...g,
             name: g.name.trim(),
-            ...(g.id === undefined ? { erpPrice: cost } : {}),
+            ...(g.id === undefined ? { erpPrice: cost, markupPct: own } : {}),
           };
           setDraft({
             ...draft,
             goods: old ? goods.map((x, i) => (i === index ? item : x)) : [...goods, item],
           });
-          if (item.id !== undefined && cost !== (list.hardware[item.id] ?? 0))
-            edit({ ...list, hardware: { ...list.hardware, [item.id]: cost } });
+          if (
+            item.id !== undefined &&
+            (cost !== (list.hardware[item.id] ?? 0) || own !== ownPct(item, list))
+          ) {
+            const goodsMarkupPct = { ...list.goodsMarkupPct };
+            if (own === undefined) delete goodsMarkupPct[item.id];
+            else goodsMarkupPct[item.id] = own;
+            edit({
+              ...list,
+              hardware: { ...list.hardware, [item.id]: cost },
+              goodsMarkupPct,
+            });
+          }
           onClose();
         }}
       />

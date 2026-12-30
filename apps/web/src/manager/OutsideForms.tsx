@@ -1,4 +1,5 @@
 import { FITTING_KINDS, type FittingKind, type PriceList } from '@dafna/engine';
+import { ImagePlus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { ColorField } from './ColorField';
@@ -8,39 +9,20 @@ import {
   FITTING_LABEL,
   NEW_HARDWARE,
   NEW_MATERIAL,
-  draftRef,
-  newRef,
   type CatalogDraft,
   type HardwareDraft,
   type MaterialDraft,
   type UploadTexture,
 } from './model';
 import { useMoney } from './money';
-import {
-  OUTSIDE_BOARD_MM,
-  addDecor,
-  boardFamilies,
-  putInSlots,
-  slotsOf,
-  slotsWith,
-} from './outside';
+import { OUTSIDE_BOARD_MM, slotsOf } from './outside';
+import { UploadButton } from './Upload';
 
 /**
  * ADR-058: the forms for what 1C does not have: a fitting (opened on "Furnitura") and a board
  * (on "Materiallar"), and their fields, which "Tashqi tovarlar" shares. A price is entered once: a
  * new thing's in its form, a saved one's on its page.
  */
-
-/** what to keep in mind so that the part fits the drawn model; the 3D stays as drawn */
-const FIT_HINT: Partial<Record<FittingKind, string>> = {
-  hinge: "Yangi petlya o'rniga qo'yiladigani bilan bir xil turda bo'lsin (0 mm yoki 18 mm).",
-  slide: "Uzunligi modeldagi tortmaga mos bo'lsin.",
-  hanger:
-    "Uzunligi o'rniga qo'yiladigan ilgichnikidek bo'lsin, aks holda shkafga sig'masligi mumkin.",
-  handle:
-    "Teshiklari orasi o'rniga qo'yiladigan tutqichnikidek bo'lsin, aks holda teshik mos kelmaydi.",
-  foot: "Balandligi o'rniga qo'yiladigan oyoqchanikidek bo'lsin, aks holda mebel balandligi o'zgaradi.",
-};
 
 const unitOf = (k: FittingKind) => (k === 'slide' ? 'juft' : k === 'rail' ? 'metr' : 'dona');
 
@@ -124,20 +106,35 @@ export function PhotoField({
   return (
     <div className="mgr-field">
       <span>Rasmi (konfiguratorda shu rasm ko&apos;rinadi)</span>
-      {value && <img src={value} alt="" className="mgr-hw-photo" />}
       {uploadTexture ? (
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={busy}
-          onChange={(e) => void pick(e.target.files?.[0])}
-          aria-label="Rasmi"
-          data-testid="out-photo"
-        />
+        <div className="mgr-out-pick">
+          {value ? (
+            <img src={value} alt="" className="mgr-hw-photo" />
+          ) : (
+            <ImagePlus className="mgr-icon" aria-hidden />
+          )}
+          <div>
+            <span className="mgr-inline">
+              <UploadButton
+                label={busy ? 'Yuklanmoqda…' : value ? 'Boshqa rasm' : 'Rasm tanlash'}
+                name="Rasmi"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={busy}
+                onFiles={(files) => void pick(files[0])}
+                testId="out-photo"
+              />
+              {value && !busy && (
+                <button type="button" className="mgr-del" onClick={() => onChange(undefined)}>
+                  Olib tashlash
+                </button>
+              )}
+            </span>
+            <small>JPG, PNG yoki WebP</small>
+          </div>
+        </div>
       ) : (
         <p className="mgr-note">Rasm yuklash sozlanmagan.</p>
       )}
-      {busy && <p className="mgr-note">Rasm yuklanmoqda…</p>}
       {error && (
         <p className="mgr-error" role="alert">
           {error}
@@ -171,37 +168,6 @@ export function PriceField({
   );
 }
 
-export function Families({
-  legend,
-  all,
-  value,
-  onChange,
-}: {
-  legend: string;
-  all: string[];
-  value: string[];
-  onChange: (v: string[]) => void;
-}) {
-  return (
-    <fieldset className="mgr-out-checks">
-      <legend>{legend}</legend>
-      {all.map((f) => (
-        <label key={f}>
-          <input
-            type="checkbox"
-            checked={value.includes(f)}
-            onChange={(e) =>
-              onChange(e.target.checked ? [...value, f] : value.filter((x) => x !== f))
-            }
-            data-testid={`out-family-${f}`}
-          />
-          {f}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
 export function Done({
   missing,
   busy,
@@ -215,8 +181,12 @@ export function Done({
   onDone: () => void;
 }) {
   return (
-    <>
-      {missing.length > 0 && <p className="mgr-note">To&apos;ldiring: {missing.join(', ')}.</p>}
+    <footer className="mgr-out-foot">
+      <p className="mgr-note">
+        {missing.length > 0
+          ? `To'ldiring: ${missing.join(', ')}.`
+          : 'Keyin sahifadagi «Saqlash»ni bosing.'}
+      </p>
       <Button
         variant="primary"
         disabled={missing.length > 0 || busy}
@@ -225,8 +195,7 @@ export function Done({
       >
         {label}
       </Button>
-      <p className="mgr-note">Keyin sahifadagi «Saqlash»ni bosing.</p>
-    </>
+    </footer>
   );
 }
 
@@ -245,10 +214,6 @@ export function FittingForm({
   );
   /** no type until it is chosen: it decides where the fitting lands */
   const [kind, setKind] = useState<FittingKind | ''>(old?.kind ?? '');
-  const slots = kind ? slotsOf(kind) : [];
-  const [chosen, setChosen] = useState<string[]>(() =>
-    old ? slotsWith(draft.collections, slotsOf(old.kind), draftRef(old) ?? '') : [],
-  );
   const [cost, setCost] = useState(old?.erpPrice ?? 0);
   const [busy, setBusy] = useState(false);
   const put = (p: Partial<HardwareDraft>) => setH((x) => ({ ...x, ...p }));
@@ -269,7 +234,6 @@ export function FittingForm({
       hardware: old
         ? draft.hardware.map((x, i) => (i === index ? item : x))
         : [...draft.hardware, item],
-      collections: putInSlots(draft.collections, slots, chosen, draftRef(item)!),
     });
     onClose();
   };
@@ -281,10 +245,7 @@ export function FittingForm({
           value={kind}
           // a new one has no place yet; a listed one's places hang on its type
           disabled={old !== undefined}
-          onChange={(e) => {
-            setKind(e.target.value as FittingKind);
-            setChosen([]);
-          }}
+          onChange={(e) => setKind(e.target.value as FittingKind)}
           data-testid="out-type"
         >
           <option value="">Turini tanlang…</option>
@@ -341,45 +302,23 @@ export function FittingForm({
             uploadTexture={uploadTexture}
           />
           <Field label="Mijoz uchun ma'lumot">
-            <input
-              type="text"
+            <textarea
+              rows={2}
               maxLength={400}
               value={h.info ?? ''}
               onChange={(e) => put({ info: e.target.value })}
             />
           </Field>
-          {slots.length === 0 ? (
+          {slotsOf(kind).length === 0 ? (
             <p className="mgr-note mgr-warn-text" data-testid="out-no-slot">
               Hozirgi kolleksiyalarda bunday furnitura turadigan model yo&apos;q. Ro&apos;yxatga
               saqlanadi, lekin konfiguratorda hali chiqmaydi.
             </p>
           ) : (
-            <fieldset className="mgr-out-checks">
-              <legend>Qaysi kolleksiyada va nimaning o&apos;rniga?</legend>
-              {slots.map((s) => (
-                <label key={s.key}>
-                  <input
-                    type="checkbox"
-                    checked={chosen.includes(s.key)}
-                    onChange={(e) =>
-                      setChosen(
-                        e.target.checked ? [...chosen, s.key] : chosen.filter((x) => x !== s.key),
-                      )
-                    }
-                    data-testid={`out-slot-${s.key}`}
-                  />
-                  <span>
-                    {s.family}: {s.drawn}
-                    <small>{s.models.join(', ')}</small>
-                  </span>
-                </label>
-              ))}
-              {FIT_HINT[kind] && <p className="mgr-note">{FIT_HINT[kind]}</p>}
-              <p className="mgr-note">
-                Rasm «Mexanizm» qadamida chiqadi. 3D&apos;da esa hozircha avvalgisi chizilgan holda
-                qoladi.
-              </p>
-            </fieldset>
+            <p className="mgr-note" data-testid="out-fitting-place">
+              «Saqlash»dan keyin «Kolleksiyalar»da qaysi kolleksiyada nimaning o&apos;rniga
+              turishini belgilaysiz.
+            </p>
           )}
           <Done
             missing={need([h.brand.trim() !== '', 'brend'], [h.model.trim() !== '', 'nomi'])}
@@ -405,7 +344,6 @@ export function BoardForm({
     erpSheet: { lengthMm: 2750, widthMm: 1830 },
     newKey: freshKey(),
   });
-  const [families, setFamilies] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const put = (p: Partial<MaterialDraft>) => setM((x) => ({ ...x, ...p }));
   const sheet = m.erpSheet!;
@@ -491,18 +429,11 @@ export function BoardForm({
         onBusy={setBusy}
         uploadTexture={uploadTexture}
       />
-      {fits ? (
-        <Families
-          legend="Qaysi kolleksiya ranglariga qo'shilsin? (keyin «Kolleksiyalar»da ham mumkin)"
-          all={boardFamilies()}
-          value={families}
-          onChange={setFamilies}
-        />
-      ) : (
-        <p className="mgr-note" data-testid="out-board-no-family">
-          Kolleksiya rangi faqat {OUTSIDE_BOARD_MM} mm LDSP bo&apos;ladi.
-        </p>
-      )}
+      <p className="mgr-note" data-testid="out-board-place">
+        {fits
+          ? '«Saqlash»dan keyin «Kolleksiyalar»da kerakli kolleksiya ranglariga qo‘shasiz.'
+          : `Kolleksiya rangi faqat ${OUTSIDE_BOARD_MM} mm LDSP bo'ladi, bu plita ro'yxatda turadi.`}
+      </p>
       <Done
         missing={need(
           [m.name.trim() !== '', 'nomi'],
@@ -513,7 +444,6 @@ export function BoardForm({
           setDraft({
             ...draft,
             materials: [...draft.materials, { ...m, name: m.name.trim() }],
-            collections: addDecor(draft.collections, fits ? families : [], newRef(m.newKey!)),
           });
           onClose();
         }}

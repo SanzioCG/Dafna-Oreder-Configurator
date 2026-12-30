@@ -65,3 +65,18 @@ collections" (ADR-054, its second update of the day). So the first point of the 
   the collections it stands in. The row says where it stands.
 - A board may be MDF or of another thickness, as before; only 16 mm LDSP is offered as a collection's colour. The
   collection can be left for later, on "Kolleksiyalar".
+
+## Update 2026-12-30 (3): gathered in a list first, put into a collection later; a good's own %
+
+Founder, on the form of a new finished good: "not to a collection at once: they are gathered here first, then one opens
+the collection and adds them from there", and "a percent could be added too, after the cost".
+
+- No form asks for a collection any more: a good, a fitting and a board are only added to their list. They are put into a
+  collection on "Kolleksiyalar", which has a folder "Tayyor tovarlar" beside the colours and the fittings. What stood in a
+  collection stays there.
+- A good in no collection does not show in the configurator. B2B offers every good on sale, as before.
+- A finished good may have its own % (`PriceList.goodsMarkupPct`, rows `tovar_foiz` of "Narxlar", 0-500). It replaces both
+  general ones for that good: the site's profit and B2B's markup. Empty = the general ones. The form shows both prices.
+- The % is money: it stays out of the public catalogue, and an assistant neither sees nor changes it.
+- The reminder that a new handle needs the same holes, a foot the same height and so on moved to the collection's
+  "Furnitura" folder, where the fitting is chosen.

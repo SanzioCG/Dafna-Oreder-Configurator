@@ -27,6 +27,7 @@ import {
   type CustomMaterial,
   type MaterialUsage,
 } from '@dafna/engine';
+import { isMarkup } from '../src/b2b/limits';
 import { checkVersion, versionOf, type Versioned } from './conflict';
 import { LastGood } from './lastGood';
 import { SheetTab, type PriceSheetConfig } from './priceSheet';
@@ -98,6 +99,8 @@ export interface ErpLink {
   key?: string;
   /** so'm: per sheet (material) or per unit (hardware) */
   price?: number;
+  /** ADR-058: a finished good's own % */
+  markupPct?: number;
   sheet?: { lengthMm: number; widthMm: number };
 }
 
@@ -377,7 +380,7 @@ function mergeGoods(
     const collections = Array.isArray(x?.collections)
       ? [...new Set(x.collections)].filter((f) => families.has(f))
       : [];
-    if (!name || collections.length === 0) return { ok: false, field };
+    if (!name) return { ok: false, field };
     if (photoUrl && !textureUrlAllowed(photoUrl, options.allowDataUrls))
       return { ok: false, field };
     const entry = {
@@ -396,7 +399,15 @@ function mergeGoods(
     while (goods.some((g) => g.id === `x_g${n}`)) n++;
     const id = `x_g${n}`;
     const price = priceOf(x)?.price;
-    if (price) links.push({ id, kind: 'goods', price });
+    const typed = (x as { markupPct?: unknown } | null)?.markupPct;
+    const markupPct = isMarkup(typed) ? typed : undefined;
+    if (price || markupPct !== undefined)
+      links.push({
+        id,
+        kind: 'goods',
+        ...(price ? { price } : {}),
+        ...(markupPct !== undefined ? { markupPct } : {}),
+      });
     goods.push({ id, ...entry });
   }
   return { ok: true, goods };

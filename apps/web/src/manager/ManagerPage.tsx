@@ -177,6 +177,7 @@ function clashText(paths: string[]): string {
     services: 'xizmatlar',
     markupPct: 'foyda foizi',
     b2bMarkupPct: 'B2B ustamasi',
+    goodsMarkupPct: 'tashqi tovar foizi',
     edgePerM: 'kromka narxi',
     collections: 'kolleksiya',
     materials: 'material',

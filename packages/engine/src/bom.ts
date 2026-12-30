@@ -125,6 +125,8 @@ export interface PriceList {
   markupPct: number;
   /** what B2B adds to the cost for its customers, %; absent = the office has not said it (ADR-048) */
   b2bMarkupPct?: number;
+  /** ADR-058: a finished good's own %, by its id; it replaces both general ones for that good */
+  goodsMarkupPct?: Record<string, number>;
   roundTo: number;
   /** founder 2026-12-01: the last automatic refresh from 1C (daily); absent = never ran */
   erpSync?: ErpSync;

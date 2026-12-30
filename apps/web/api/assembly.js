@@ -86248,6 +86248,11 @@ async function handleAssembly(req, deps) {
   );
 }
 
+// src/b2b/limits.ts
+var MAX_B2B_QUANTITY = 200;
+var MAX_B2B_EACH = 10;
+var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
+
 // server/conflict.ts
 import { createHash as createHash2 } from "node:crypto";
 var TabConflict = class extends Error {
@@ -86322,11 +86327,6 @@ var BY_METRE = /* @__PURE__ */ new Set([
   EDGE_BAND_KEY,
   ...b2bHardware.items.filter((i) => i.unit === "m").map((i) => i.id)
 ]);
-
-// src/b2b/limits.ts
-var MAX_B2B_QUANTITY = 200;
-var MAX_B2B_EACH = 10;
-var MAX_B2B_GOODS = MAX_B2B_QUANTITY * MAX_B2B_EACH;
 
 // server/files.ts
 var FILE_MAX_BYTES = 4 * 1024 * 1024;

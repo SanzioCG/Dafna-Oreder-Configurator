@@ -15,7 +15,7 @@ import {
 } from '@dafna/engine';
 import { applyErpPrices, erpRef, erpRefs, linkErp } from '../src/manager/erpApply';
 import { EDGE_BAND_KEY } from '../src/manager/model';
-import { MAX_B2B_MARKUP } from '../src/b2b/limits';
+import { isMarkup } from '../src/b2b/limits';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
 import {
   catalogToRows,
@@ -409,8 +409,18 @@ export function parsePriceList(
   if (typeof markup !== 'number' || !(markup >= 0 && markup <= 300))
     return { ok: false, field: 'markupPct' };
   const b2bMarkup = v.b2bMarkupPct;
-  if (b2bMarkup !== undefined && !(money(b2bMarkup) && (b2bMarkup as number) <= MAX_B2B_MARKUP))
-    return { ok: false, field: 'b2bMarkupPct' };
+  if (b2bMarkup !== undefined && !isMarkup(b2bMarkup)) return { ok: false, field: 'b2bMarkupPct' };
+  // ADR-058: a finished good's own %
+  const goodsMarkupPct: Record<string, number> = {};
+  if (v.goodsMarkupPct !== undefined) {
+    if (typeof v.goodsMarkupPct !== 'object' || v.goodsMarkupPct === null)
+      return { ok: false, field: 'goodsMarkupPct' };
+    for (const [id, pct] of Object.entries(v.goodsMarkupPct)) {
+      if (!/^x_g\d{1,6}$/.test(id) || !isMarkup(pct))
+        return { ok: false, field: `goodsMarkupPct.${id}` };
+      goodsMarkupPct[id] = pct;
+    }
+  }
   // D-48: how a board is charged; the waste of the area billing (absent = the demo's)
   if (v.boardBilling !== undefined && v.boardBilling !== 'area' && v.boardBilling !== 'sheets')
     return { ok: false, field: 'boardBilling' };
@@ -435,7 +445,8 @@ export function parsePriceList(
       edgePerM: Math.round(v.edgePerM as number),
       laborPerM2: Math.round(v.laborPerM2 as number),
       markupPct: markup,
-      ...(b2bMarkup !== undefined ? { b2bMarkupPct: b2bMarkup as number } : {}),
+      ...(b2bMarkup !== undefined ? { b2bMarkupPct: b2bMarkup } : {}),
+      ...(Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {}),
       wasteFactor: Math.round(waste * 1000) / 1000,
       // D-56: always the whole sheets of the raskroy
       boardBilling: 'sheets',
@@ -525,6 +536,7 @@ export function listForAssistant(list: PriceList): PriceList {
   const rest: PriceList = { ...list };
   delete rest.services;
   delete rest.b2bMarkupPct;
+  delete rest.goodsMarkupPct;
   return {
     ...rest,
     laborPerM2: 0,
@@ -780,7 +792,9 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     deps.catalog.set(merged.ext);
     catalog = merged.ext;
     // ADR-031: an assistant's new 1C item brings no price of the request (pricesFromErp asks 1C)
-    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: undefined }));
+    links = seesMoney(user)
+      ? merged.links
+      : merged.links.map((l) => ({ ...l, price: undefined, markupPct: undefined }));
   }
   if (!parsed) {
     const { list, updatedAt } = await deps.prices.get();
@@ -803,6 +817,8 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
   // D-31: an item just taken from 1C keeps its 1C article and price under its new id
   for (const l of links) {
     if (l.article) parsed.list = linkErp(parsed.list, l.id, l.article, l.key);
+    if (l.markupPct !== undefined)
+      parsed.list.goodsMarkupPct = { ...parsed.list.goodsMarkupPct, [l.id]: l.markupPct };
     if (l.price === undefined) continue;
     // ADR-058: a finished good's cost stands with the hardware's, under its own id
     if (l.kind !== 'material') parsed.list.hardware[l.id] = l.price;

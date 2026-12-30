@@ -1,10 +1,8 @@
 import {
   FAMILY_MODELS,
-  decorThickness,
   hardwareV1,
   isReplaceable,
   modelHardwareRefs,
-  ownDecors,
   type FittingKind,
   type PriceList,
   type Template,
@@ -24,12 +22,6 @@ export const goodsFamilies = (): string[] => [
 
 const modelsOfFamily = (family: string) =>
   offeredModels().filter((m) => m.bazis!.family === family);
-
-/** the collections with a model drawn in this board */
-export const boardFamilies = (): string[] =>
-  goodsFamilies().filter((f) =>
-    modelsOfFamily(f).some((m) => decorThickness(m) === OUTSIDE_BOARD_MM),
-  );
 
 /** a place a fitting can take: one drawn item of one collection */
 export interface Slot {
@@ -79,40 +71,6 @@ type Collections = NonNullable<CatalogDraft['collections']>;
 export const slotsWith = (collections: Collections | undefined, slots: Slot[], ref: string) =>
   slots.filter((s) => collections?.[s.family]?.hardware?.[s.ref] === ref).map((s) => s.key);
 
-/** puts the fitting into the chosen slots and takes it out of the others it stood in */
-export function putInSlots(
-  collections: Collections | undefined,
-  slots: Slot[],
-  chosen: string[],
-  ref: string,
-): Collections {
-  const out: Collections = { ...collections };
-  for (const s of slots) {
-    const hardware = { ...out[s.family]?.hardware };
-    if (chosen.includes(s.key)) hardware[s.ref] = ref;
-    else if (hardware[s.ref] === ref) delete hardware[s.ref];
-    else continue;
-    const next = { ...out[s.family], hardware };
-    if (Object.keys(hardware).length === 0) delete (next as { hardware?: unknown }).hardware;
-    out[s.family] = next;
-  }
-  return out;
-}
-
-/** adds the board to the collections' colours; one without a list of its own keeps its colours */
-export function addDecor(
-  collections: Collections | undefined,
-  families: string[],
-  ref: string,
-): Collections {
-  const out: Collections = { ...collections };
-  for (const f of families) {
-    const now = out[f]?.decors ?? [...new Set(modelsOfFamily(f).flatMap(ownDecors))];
-    out[f] = { ...out[f], decors: [...new Set([...now, ref])] };
-  }
-  return out;
-}
-
 /** an entry not saved yet leaves the collections with it */
 export function forget(collections: Collections | undefined, ref: string): Collections {
   return Object.fromEntries(
@@ -130,6 +88,9 @@ export function forget(collections: Collections | undefined, ref: string): Colle
   );
 }
 
-/** the customer's price of a finished good, as the server counts it (engine goodsPrice) */
-export const customerPrice = (cost: number, list: PriceList) =>
-  Math.round((cost * (1 + list.markupPct / 100)) / list.roundTo) * list.roundTo;
+/** the site's price of a finished good, as the server counts it (engine goodsPrice) */
+export const sitePrice = (cost: number, pct: number, list: PriceList) =>
+  Math.round((cost * (1 + pct / 100)) / list.roundTo) * list.roundTo;
+/** B2B's: whole thousands, up (server/b2bCost.ts) */
+export const b2bPrice = (cost: number, pct: number) =>
+  Math.ceil((cost * (1 + pct / 100)) / 1000) * 1000;

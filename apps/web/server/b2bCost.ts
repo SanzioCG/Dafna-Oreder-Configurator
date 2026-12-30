@@ -9,6 +9,7 @@ import {
   collectionHardware,
   costGoods,
   costPieces,
+  goodsMarkup,
   erpPickId,
   generate,
   getMaterial,
@@ -586,8 +587,9 @@ async function costRequest(
   const priceOf = (l: B2bLine, { cost, problems }: Omit<LineCost, 'sell'>): number | null => {
     // the shop's own goods cost the customer what the shop asks, whatever Dafna pays for them
     if (l.kind === 'goods' && l.site) return l.site.price;
-    if (markup === null || problems.length > 0 || cost.unpriced > 0 || cost.total <= 0) return null;
-    return Math.ceil((cost.total * (1 + markup / 100)) / SELL_STEP) * SELL_STEP;
+    const pct = l.kind === 'goods' && l.outside ? goodsMarkup(list, l.outside, markup) : markup;
+    if (pct === null || problems.length > 0 || cost.unpriced > 0 || cost.total <= 0) return null;
+    return Math.ceil((cost.total * (1 + pct / 100)) / SELL_STEP) * SELL_STEP;
   };
   const sells = out.map((l, i) => priceOf(lines[i]!, l));
   return {
