@@ -187,6 +187,10 @@ export interface CatalogDraft {
   goods?: GoodsDraft[];
   /** ADR-057: collections being prepared ("Kolleksiyalar") */
   projects?: ProjectDraft[];
+  /** founder 2026-12-30: boards and fittings taken off the lists (CatalogExtension.offList) */
+  offList?: string[];
+  /** founder 2026-12-30: built-in fitting id -> its photo */
+  hardwarePhotos?: Record<string, string>;
 }
 
 /** D-21: uploads a decor photo for a material, returns its URL or an error code */

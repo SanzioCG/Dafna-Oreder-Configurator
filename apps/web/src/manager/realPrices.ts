@@ -64,6 +64,12 @@ function modelHardware(t: Template): string[] {
   );
 }
 
+/** the boards B2B's own furniture is always made of: they stay on the list */
+export const b2bFixedBoards = (): Set<string> =>
+  new Set(
+    b2bParts().flatMap((b) => b.panels.filter((p) => p.role !== 'frame').map((p) => p.material)),
+  );
+
 export function pricedParts(): Part[] {
   const own = b2bParts();
   const boards = new Set([

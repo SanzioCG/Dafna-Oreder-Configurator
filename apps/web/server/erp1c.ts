@@ -17,7 +17,8 @@ import type { RateLimiter } from './rateLimit';
  * imported wholesale: the manager searches 1C, links an item of ours to a 1C article (the
  * existing "1C kodi" field), and pulls the current prices of the linked items.
  *
- *   POST /api/erp (x-manager-pin) {action: 'search', q}         -> {items: ErpItem[]}
+ *   POST /api/erp (x-manager-pin) {action: 'search', q}         -> {items: ErpItem[]}; with
+ *     {prices: true} -> {items: ErpRow[]} (price, currency, free stock)
  *   POST /api/erp (x-manager-pin) {action: 'prices', articles}  -> {prices: {article: ErpPrice}}
  *   POST /api/erp {action: 'counts'}  -> {counts: {kindKey: items incl. sub-kinds}} (D-50)
  *
@@ -131,19 +132,19 @@ export async function erpSearch(
     $filter: `(${byName}) or ${byArticle.join(' or ')}`,
     $select: `${ITEM_SELECT},ВидНоменклатуры_Key`,
     $expand: 'ЕдиницаИзмерения',
-    $top: String(only?.group ? 500 : 200),
+    $top: String(only?.group || only?.sub ? 500 : 200),
   });
-  const tree = only?.group ? await kindTree(cfg) : null;
+  const tree = only?.group || only?.sub ? await kindTree(cfg) : null;
   const out: ErpItem[] = [];
   for (const r of rows) {
     if (r.IsFolder || r.DeletionMark) continue;
     const item = toItem(r);
     if (!matchesSearch(words, item) && !matchesSearch(all, item)) continue;
-    if (tree && only?.group) {
+    if (tree) {
       const info = tree.info(r.ВидНоменклатуры_Key ?? '');
       item.kind = info.path;
-      if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
+      if (only?.group && groupOf(info.top, only.groups) !== only.group) continue;
+      if (only?.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -234,10 +235,30 @@ const SUB: Partial<Record<SearchSub, RegExp>> = {
   edge: /кромк/i,
 };
 /** what a search may be narrowed to; user 2026-12-23: a board's search shows boards of its type */
-export const SEARCH_SUBS = ['hinge', 'slide', 'edge', 'ldsp', 'mdf', 'hdf'] as const;
+export const SEARCH_SUBS = [
+  'hinge',
+  'slide',
+  'edge',
+  'ldsp',
+  'mdf',
+  'hdf',
+  /** any board, no film or edge band */
+  'board',
+  /** work done, not a thing sold */
+  'service',
+] as const;
 export type SearchSub = (typeof SEARCH_SUBS)[number];
-const fits = (sub: SearchSub, name: string, kind: string) =>
-  SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+const fits = (sub: SearchSub, name: string, kind: string) => {
+  if (sub === 'service') return isService(name, kind);
+  if (sub === 'board') return boardType(name, kind) !== null;
+  return SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+};
+/** founder 2026-12-30: a service of 1C, by its folder or by how its name begins */
+export const isService = (name: string, kind: string): boolean =>
+  /услуг|работы/i.test(kind) ||
+  /^(услуг|работ[аы](?![а-яё])|распил|раскро|кромлен|кромкован|присадк|сверлен|фрезеров|сборк|монтаж|доставк)/i.test(
+    name.trim(),
+  );
 
 interface KindNode {
   key: string;
@@ -294,7 +315,7 @@ export function resetKindTree() {
 
 /**
  * D-50: how many items each kind holds, its sub-kinds included (the numbers next to the folders
- * of "1C katalogi"). One read of the kind of every item (no names, no prices), page by page,
+ * of 1C on "Materiallar" and "Furnitura"). One read of the kind of every item (no names, no prices), page by page,
  * kept per warm instance for 10 minutes. Read only: nothing is written to 1C.
  */
 let countCache: { at: number; url: string; counts: Record<string, number> } | null = null;
@@ -502,19 +523,21 @@ export async function erpItemsOfKind(
     .filter((r) => !r.IsFolder && !r.DeletionMark)
     .map(toItem)
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  return { items: await withPrices(cfg, items), total: count.count ?? items.length };
+}
+
+/** found items with their price and stock */
+async function withPrices(cfg: ErpConfig, items: ErpItem[]): Promise<ErpRow[]> {
   const prices = await pricesOf(cfg, items);
-  return {
-    items: items.map((i) => {
-      const p = prices.get(i.key);
-      return {
-        ...i,
-        price: p?.price ?? null,
-        currency: p?.currency ?? null,
-        stock: p?.stock ?? null,
-      };
-    }),
-    total: count.count ?? items.length,
-  };
+  return items.map((i) => {
+    const p = prices.get(i.key);
+    return {
+      ...i,
+      price: p?.price ?? null,
+      currency: p?.currency ?? null,
+      stock: p?.stock ?? null,
+    };
+  });
 }
 
 const json = (status: number, body: unknown) =>
@@ -569,7 +592,7 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
       const q = typeof body.q === 'string' ? body.q.slice(0, 80) : '';
       if (q.trim().length < 2) return json(400, { error: { code: 'invalid_request' } });
       // D-32: search within a group (materials / hardware), the manager's groups sent along
-      const b = body as { group?: unknown; sub?: unknown; groups?: unknown };
+      const b = body as { group?: unknown; sub?: unknown; groups?: unknown; prices?: unknown };
       const group = b.group === 'material' || b.group === 'hardware' ? b.group : undefined;
       const sub = SEARCH_SUBS.find((s) => s === b.sub);
       const groups: Record<string, KindGroup> = {};
@@ -577,7 +600,9 @@ export async function handleErp(req: Request, deps: ErpDeps): Promise<Response> 
         for (const [k, g] of Object.entries(b.groups as Record<string, unknown>).slice(0, 300))
           if (GUID_RE.test(k) && (g === 'material' || g === 'hardware' || g === 'other'))
             groups[k] = g;
-      return json(200, { items: await erpSearch(deps.erp, q, 30, { group, sub, groups }) });
+      const items = await erpSearch(deps.erp, q, 30, { group, sub, groups });
+      // the search of "Materiallar", "Furnitura", "Xizmatlar": the prices in the same answer
+      return json(200, { items: b.prices === true ? await withPrices(deps.erp, items) : items });
     }
     // D-34: pictures from EMAN's shop (eman.uz) by 1C article
     if (body.action === 'pictures') {

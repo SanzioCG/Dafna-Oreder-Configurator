@@ -88,6 +88,19 @@ export function forget(collections: Collections | undefined, ref: string): Colle
   );
 }
 
+/** founder 2026-12-30 ("ro'yxatdan chiqarish"): off the lists; the entry stays for old orders */
+export function offList(draft: CatalogDraft, id: string, off: boolean): CatalogDraft {
+  const shows = <T extends { id?: string; visible: boolean }>(x: T) =>
+    x.id === id ? { ...x, visible: !off } : x;
+  const rest = (draft.offList ?? []).filter((x) => x !== id);
+  return {
+    ...draft,
+    materials: draft.materials.map(shows),
+    hardware: draft.hardware.map(shows),
+    offList: off ? [...rest, id] : rest,
+  };
+}
+
 /** the site's price of a finished good, as the server counts it (engine goodsPrice) */
 export const sitePrice = (cost: number, pct: number, list: PriceList) =>
   Math.round((cost * (1 + pct / 100)) / list.roundTo) * list.roundTo;

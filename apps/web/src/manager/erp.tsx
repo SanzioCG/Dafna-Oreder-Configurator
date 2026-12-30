@@ -29,7 +29,7 @@ export type KindGroup = 'material' | 'hardware' | 'other';
 export interface SearchScope {
   group?: 'material' | 'hardware';
   /** a board's search shows boards of its type only (no films, edge bands, work tops) */
-  sub?: 'hinge' | 'slide' | 'edge' | BoardType;
+  sub?: 'hinge' | 'slide' | 'edge' | 'board' | 'service' | BoardType;
 }
 export type { ErpPrice } from './erpApply';
 
@@ -69,6 +69,8 @@ export type ErpItemRow = ErpItem & Omit<ErpPrice, 'name' | 'unit'>;
 
 export interface ErpApi {
   search: (q: string, scope?: SearchScope) => Promise<ErpOutcome<ErpItem[]>>;
+  /** the same with price and stock in one answer (the pages' own search) */
+  find: (q: string, scope?: SearchScope) => Promise<ErpOutcome<ErpItemRow[]>>;
   prices: (articles: string[]) => Promise<ErpOutcome<Record<string, ErpPrice>>>;
   /** the one 1C item each of these surely is (server/erp1c.ts erpMatch) */
   match: (wants: ErpWant[]) => Promise<ErpOutcome<Record<string, ErpItem>>>;
@@ -92,11 +94,17 @@ export function erpApi(
   /** D-32: the manager's group of each top 1C kind */
   groups: Record<string, KindGroup> = {},
 ): ErpApi {
+  const asked = (q: string, scope?: SearchScope) => ({
+    action: 'search',
+    q,
+    ...(scope?.group || scope?.sub ? { ...scope, groups } : {}),
+  });
   return {
-    search: (q, scope) =>
+    search: (q, scope) => post(asked(q, scope), (d) => d.items as ErpItem[] | undefined, fetchImpl),
+    find: (q, scope) =>
       post(
-        scope?.group ? { action: 'search', q, ...scope, groups } : { action: 'search', q },
-        (d) => d.items as ErpItem[] | undefined,
+        { ...asked(q, scope), prices: true },
+        (d) => d.items as ErpItemRow[] | undefined,
         fetchImpl,
       ),
     prices: (articles) =>
@@ -171,7 +179,7 @@ export const NOT_TAKEN: Record<Exclude<PickedPrice, 'taken'>, string> = {
   noPrice: "1C da narxi yo'q, narx olinmadi",
   currency: "1C dagi narxi so'mda emas, narx olinmadi",
   ambiguous: 'Bu tovar plita emas, narx olinmadi',
-  unit: "1C da narxi 1 metr uchun emas, narx olinmadi. 1 metr narxini qo'lda yozing",
+  unit: "1C da narx boshqa o'lchov birligi uchun, narx olinmadi. Narxini qo'lda yozing",
   held: "1C da narx qadoq uchun ko'rsatilgan, narx olinmadi",
 };
 

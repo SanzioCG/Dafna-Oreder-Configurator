@@ -1,19 +1,20 @@
 import { EMPTY_EXTENSION, priceListDemo } from '@dafna/engine';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ErpCatalogSection } from './ErpCatalogSection';
+import { ErpShelf } from './ErpShelf';
 import { ErpContext, type ErpApi } from './erp';
 
 afterEach(cleanup);
 
 const ok = <T,>(value: T) => Promise.resolve({ ok: true as const, value });
 
-/** D-50: the numbers next to the folders of "1C katalogi" (a fake 1C) */
+/** D-50: the numbers next to the 1C folders (a fake 1C) */
 describe('D-50 items per 1C folder', () => {
   it('each kind shows its items; a group the sum of its kinds; the tree does not wait', async () => {
     let answer: (v: Record<string, number>) => void = () => {};
     const api: ErpApi = {
       search: () => ok([]),
+      find: () => ok([]),
       match: async () => ({ ok: true, value: {} }),
       prices: () => ok({}),
       pictures: () => ok({}),
@@ -36,7 +37,17 @@ describe('D-50 items per 1C folder', () => {
     };
     render(
       <ErpContext.Provider value={api}>
-        <ErpCatalogSection list={priceListDemo} draft={EMPTY_EXTENSION} setDraft={() => {}} />
+        <ErpShelf
+          group="material"
+          query=""
+          browse
+          list={priceListDemo}
+          draft={EMPTY_EXTENSION}
+          setDraft={() => {}}
+          targets={[]}
+          link={async () => {}}
+          notes={{}}
+        />
       </ErpContext.Provider>,
     );
     // the tree is there before the numbers

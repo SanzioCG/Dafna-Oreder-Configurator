@@ -1,4 +1,10 @@
-import { allMaterials, type Material } from '@dafna/engine';
+import {
+  allMaterials,
+  catalogExtension,
+  getMaterial,
+  isOffList,
+  type Material,
+} from '@dafna/engine';
 import { translate } from '../i18n/translate';
 import { sameBoard, usedBoards } from '../manager/sameBoard';
 
@@ -39,13 +45,21 @@ const named = (m: Material) => ({
  * founder 2026-12-23), unless a collection is sold in it.
  */
 export const b2bBoards = (): Material[] => {
-  const all = allMaterials.materials.filter((m) => m.kind === 'ldsp' && !NOT_TO_BUY.has(m.id));
+  // founder 2026-12-30: what is added on /manager reaches B2B too (it is in no catalog file)
+  const own = (catalogExtension().materials ?? []).flatMap(
+    (m) => getMaterial(allMaterials, m.id) ?? [],
+  );
+  const all = [...allMaterials.materials, ...own].filter(
+    (m) => m.kind === 'ldsp' && !NOT_TO_BUY.has(m.id),
+  );
   const added = (m: Material) => m.id.startsWith('x_');
   const sold = usedBoards();
-  return all.filter(
+  // founder 2026-12-30: one taken off "Materiallar" is offered no more
+  const listed = all.filter((m) => sold.has(m.id) || !isOffList(m.id));
+  return listed.filter(
     (m) =>
       !added(m) ||
       sold.has(m.id) ||
-      (m.customerVisible && !all.some((x) => !added(x) && sameBoard(named(x), named(m)))),
+      (m.customerVisible && !listed.some((x) => !added(x) && sameBoard(named(x), named(m)))),
   );
 };

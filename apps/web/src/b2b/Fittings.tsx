@@ -1,3 +1,4 @@
+import { hardwarePhoto } from '@dafna/engine';
 import { ArrowLeftRight, Undo2 } from 'lucide-react';
 import type { CostAnswer } from './b2bApi';
 import type { Wanted } from './CostPanel';
@@ -41,6 +42,10 @@ export function Fittings({
             : [];
           return (
             <li key={own}>
+              {/* the photo of "Furnitura" on /manager; one swapped for another of 1C has none */}
+              {!pick && hardwarePhoto(own) && (
+                <img className="b2b-fit-photo" src={hardwarePhoto(own)} alt="" loading="lazy" />
+              )}
               <span>
                 {lineName(l)}
                 <small>

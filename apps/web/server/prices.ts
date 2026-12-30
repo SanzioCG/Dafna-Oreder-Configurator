@@ -13,7 +13,7 @@ import {
   type PriceService,
   type SheetPrice,
 } from '@dafna/engine';
-import { applyErpPrices, erpRef, erpRefs, linkErp } from '../src/manager/erpApply';
+import { applyErpPrices, erpRef, erpRefs, isServiceId, linkErp } from '../src/manager/erpApply';
 import { EDGE_BAND_KEY } from '../src/manager/model';
 import { isMarkup } from '../src/b2b/limits';
 import { MAX_ORDER_ITEMS, MAX_QUANTITY } from '../src/lead/api';
@@ -380,6 +380,9 @@ export function parsePriceList(
       if (code.trim()) erpCodes[id] = code.trim();
     }
   }
+  // a service taken out takes its 1C link with it
+  for (const id of Object.keys(erpCodes))
+    if (isServiceId(id) && !services.some((s) => s.id === id)) delete erpCodes[id];
   // ADR-045: the exact 1C item of a link (never without its article)
   const erpKeys: Record<string, string> = {};
   if (v.erpKeys !== undefined) {
@@ -537,6 +540,13 @@ export function listForAssistant(list: PriceList): PriceList {
   delete rest.services;
   delete rest.b2bMarkupPct;
   delete rest.goodsMarkupPct;
+  // the work's 1C links and prices are no concern of theirs either
+  const parts = <T>(x: Record<string, T> | undefined) =>
+    x && Object.fromEntries(Object.entries(x).filter(([id]) => !isServiceId(id)));
+  if (rest.erpCodes) rest.erpCodes = parts(rest.erpCodes);
+  if (rest.erpKeys) rest.erpKeys = parts(rest.erpKeys);
+  if (rest.erpSync?.held)
+    rest.erpSync = { ...rest.erpSync, held: rest.erpSync.held.filter((h) => !isServiceId(h.id)) };
   return {
     ...rest,
     laborPerM2: 0,
@@ -559,7 +569,10 @@ export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
   }
   // a link sent replaces the stored one whole: its article and its key (or none)
   const erpKeys = { ...stored.erpKeys };
-  for (const id of Object.keys(sent.erpCodes ?? {})) {
+  const codes = Object.fromEntries(
+    Object.entries(sent.erpCodes ?? {}).filter(([id]) => !isServiceId(id)),
+  );
+  for (const id of Object.keys(codes)) {
     const key = sent.erpKeys?.[id];
     if (key) erpKeys[id] = key;
     else delete erpKeys[id];
@@ -567,7 +580,7 @@ export function assistantSave(stored: PriceList, sent: PriceList): PriceList {
   return {
     ...stored,
     ...(stored.boardSheets || sent.boardSheets ? { boardSheets } : {}),
-    erpCodes: { ...stored.erpCodes, ...sent.erpCodes },
+    erpCodes: { ...stored.erpCodes, ...codes },
     erpKeys,
     ...(sent.erpKindGroups ? { erpKindGroups: sent.erpKindGroups } : {}),
   };

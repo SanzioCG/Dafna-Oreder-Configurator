@@ -56,18 +56,29 @@ export const offeredModels = (): Template[] => PRODUCTS.flatMap(modelsOf);
  * Every board the sold models are made of or offered in; `collections`: as edited on the page
  * (not saved yet), else the saved ones.
  */
-export function usedBoards(collections?: Record<string, { decors?: string[] }>): Set<string> {
-  const ids = new Set<string>();
+export const usedBoards = (collections?: Collections): Set<string> =>
+  new Set(boardPlaces(collections).keys());
+
+type Collections = Record<string, { decors?: string[] }>;
+
+/** where each of them stands: a colour of a collection, or a part its models are drawn in */
+export function boardPlaces(collections?: Collections): Map<string, Set<string>> {
+  const places = new Map<string, Set<string>>();
+  const put = (id: string, place: string) =>
+    places.set(id, (places.get(id) ?? new Set()).add(place));
   for (const t of offeredModels()) {
     const saved = collectionDecors(t, allMaterials);
     const mm = decorThickness(t);
     const edited = collections?.[t.bazis!.family]?.decors?.filter(
       (id) => getMaterial(allMaterials, id)?.thicknessMm === mm,
     );
-    for (const id of edited?.length ? edited : saved) ids.add(id);
-    // the boards no decor replaces: the back, the drawer bottoms, CYBER's green fronts
-    for (const p of generate(t, { decor: saved[0] }).panels)
-      if (p.role !== 'frame') ids.add(p.material);
+    for (const id of edited?.length ? edited : saved) put(id, `${t.bazis!.family} ranglari`);
+    // the boards no decor replaces: the back, the drawer bottoms, CYBER's green fronts; drawn in
+    // two decors, what follows the decor is told from what stays
+    for (const decor of saved.slice(0, 2))
+      for (const p of generate(t, { decor }).panels)
+        if (p.role !== 'frame' && p.material !== decor)
+          put(p.material, `${t.bazis!.family} modellari`);
   }
-  return ids;
+  return places;
 }

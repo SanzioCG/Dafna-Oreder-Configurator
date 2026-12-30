@@ -1,8 +1,10 @@
 import { FITTING_KINDS, type FittingKind, type PriceList } from '@dafna/engine';
 import { ImagePlus } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { ColorField } from './ColorField';
+import { ErpContext, pictureWarning } from './erp';
+import { isMetre } from './erpApply';
 import { shrinkImage } from './image';
 import {
   ERRORS,
@@ -79,8 +81,11 @@ export function PhotoField({
   onChange,
   onBusy,
   uploadTexture,
+  article,
 }: {
   value?: string;
+  /** its 1C article: the eman.uz picture of it can be taken */
+  article?: string;
   onChange: (url: string | undefined) => void;
   /** an upload is under way: the form must wait for it */
   onBusy: (busy: boolean) => void;
@@ -88,6 +93,18 @@ export function PhotoField({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const api = useContext(ErpContext);
+  const fromEman = async () => {
+    if (!api || !article) return;
+    setBusy(true);
+    onBusy(true);
+    setError(null);
+    const r = await api.copyPicture(article);
+    if (r.ok) onChange(r.value);
+    else setError(pictureWarning(r.code));
+    setBusy(false);
+    onBusy(false);
+  };
   const pick = async (file: File | undefined) => {
     if (!file || !uploadTexture) return;
     setBusy(true);
@@ -123,6 +140,16 @@ export function PhotoField({
                 onFiles={(files) => void pick(files[0])}
                 testId="out-photo"
               />
+              {api && article && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void fromEman()}
+                  data-testid="out-photo-eman"
+                >
+                  eman.uz dagi rasmini olish
+                </Button>
+              )}
               {value && !busy && (
                 <button type="button" className="mgr-del" onClick={() => onChange(undefined)}>
                   Olib tashlash
@@ -201,33 +228,80 @@ export function Done({
 
 export const need = (...x: [boolean, string][]) => x.filter(([ok]) => !ok).map(([, name]) => name);
 
+/** founder 2026-12-30: a photo for a fitting of the collections' own (an added one has its form) */
+export function PhotoForm({
+  title,
+  value,
+  article,
+  onChange,
+  uploadTexture,
+  onClose,
+}: {
+  title: string;
+  value?: string;
+  article?: string;
+  onChange: (url: string | undefined) => void;
+  uploadTexture?: UploadTexture;
+  onClose: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <Modal title={title} onClose={onClose}>
+      <PhotoField
+        value={value}
+        article={article}
+        onChange={onChange}
+        onBusy={setBusy}
+        uploadTexture={uploadTexture}
+      />
+      <Done missing={[]} busy={busy} onDone={onClose} label="Tayyor" />
+    </Modal>
+  );
+}
+
 export function FittingForm({
   draft,
   setDraft,
   uploadTexture,
   index,
+  start,
+  unit,
+  article,
   onClose,
-}: FormProps & { index?: number; onClose: () => void }) {
+}: FormProps & {
+  index?: number;
+  /** a new one taken from 1C: what its 1C item says; `unit` = what 1C counts it in */
+  start?: Partial<HardwareDraft>;
+  unit?: string;
+  /** the 1C article of a saved one */
+  article?: string;
+  onClose: () => void;
+}) {
   const old = index === undefined ? undefined : draft.hardware[index];
   const [h, setH] = useState<HardwareDraft>(
-    old ?? { ...NEW_HARDWARE, softClose: false, newKey: freshKey() },
+    old ?? { ...NEW_HARDWARE, softClose: false, newKey: freshKey(), ...start },
   );
   /** no type until it is chosen: it decides where the fitting lands */
-  const [kind, setKind] = useState<FittingKind | ''>(old?.kind ?? '');
-  const [cost, setCost] = useState(old?.erpPrice ?? 0);
+  const [kind, setKind] = useState<FittingKind | ''>(old?.kind ?? start?.kind ?? '');
+  const [cost, setCost] = useState(old?.erpPrice ?? start?.erpPrice ?? 0);
   const [busy, setBusy] = useState(false);
   const put = (p: Partial<HardwareDraft>) => setH((x) => ({ ...x, ...p }));
 
+  /** a rail is counted by the metre: the 1C price of a whole bar is not its price */
+  const byBar = kind === 'rail' && unit !== undefined && !isMetre(unit);
   const done = () => {
     if (!kind) return;
     const item: HardwareDraft = {
       ...h,
+      ...(byBar ? { erpArticle: undefined, erpKey: undefined, erpPrice: undefined } : {}),
       kind,
       brand: h.brand.trim(),
       model: h.model.trim(),
       softClose: (kind === 'hinge' || kind === 'slide') && h.softClose,
       // one taken from 1C without a usable price keeps having none
-      ...(h.id === undefined && (cost > 0 || !h.erpKey) ? { erpPrice: cost } : {}),
+      ...(h.id === undefined && !(byBar && cost === start?.erpPrice) && (cost > 0 || !h.erpKey)
+        ? { erpPrice: cost }
+        : {}),
     };
     setDraft({
       ...draft,
@@ -256,6 +330,13 @@ export function FittingForm({
           ))}
         </select>
       </Field>
+      {start?.note && !old && <p className="mgr-note">{start.note}</p>}
+      {byBar && (
+        <p className="mgr-note mgr-warn-text" data-testid="out-by-bar">
+          1C da bu shtanganing narxi 1 metr uchun emas («{unit}»). 1 metr narxini qo&apos;lda
+          yozing.
+        </p>
+      )}
       {kind && (
         <>
           <div className="mgr-grid">
@@ -297,6 +378,7 @@ export function FittingForm({
           )}
           <PhotoField
             value={h.photoUrl}
+            article={h.id === undefined ? h.erpArticle : article}
             onChange={(photoUrl) => put({ photoUrl })}
             onBusy={setBusy}
             uploadTexture={uploadTexture}

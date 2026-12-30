@@ -25,7 +25,7 @@ export function LiftCard({ range, added }: { range: LiftRange; added?: AddedFitt
           />
         </span>
         <span className="option-text">
-          <span className="option-title">{added?.name ?? t('hw.lift.name')}</span>
+          <span className="option-title">{t(added?.name ?? 'hw.lift.name')}</span>
           {added?.info && <span className="option-hint">{added.info}</span>}
           <span className="mech-pill">
             {t('hw.lift.range', { min: cm(range.minMm), max: cm(range.maxMm) })}

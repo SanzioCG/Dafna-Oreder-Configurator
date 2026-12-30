@@ -689,3 +689,34 @@ describe('ADR-045: no price is better than a wrong one', () => {
     });
   });
 });
+
+describe('founder 2026-12-30: a job linked to a 1C service', () => {
+  const service = { id: 's_cut', name: 'Kesish', basis: 'm2' as const, products: [], price: 35000 };
+  const list = {
+    ...priceListDemo,
+    services: [service],
+    erpCodes: { s_cut: 'U-1', hdf_white_3: 'H-1' },
+    erpKeys: { s_cut: '115514ae-80f4-4095-9117-42bae0a43d76' },
+  };
+
+  it('the link is kept in the "Narxlar" tab; it goes when the job is taken out', () => {
+    const back = rowsToPriceList(priceListToRows(list, 'x'))!.list;
+    expect(back.erpCodes).toEqual(list.erpCodes);
+    expect(back.erpKeys).toEqual(list.erpKeys);
+    expect(back.services).toEqual([service]);
+    const p = parsePriceList({ ...list, services: [] }, { version: 'v' } as never);
+    if (p.ok) {
+      expect(p.list.erpCodes).toEqual({ hdf_white_3: 'H-1' });
+      expect(p.list.erpKeys?.s_cut).toBeUndefined();
+    }
+  });
+
+  it('an assistant neither sees nor changes it', () => {
+    const seen = listForAssistant(list);
+    expect(seen.erpCodes).toEqual({ hdf_white_3: 'H-1' });
+    expect(seen.erpKeys).toEqual({});
+    const kept = assistantSave(list, { ...seen, erpCodes: { s_cut: 'other' } });
+    expect(kept.erpCodes?.s_cut).toBe('U-1');
+    expect(kept.services).toEqual([service]);
+  });
+});

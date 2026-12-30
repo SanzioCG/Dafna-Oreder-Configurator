@@ -562,11 +562,8 @@ describe('D-20 manager adds materials, hardware and services', () => {
     fireEvent.click(screen.getByTestId('out-done'));
     // a hinge
     fireEvent.click(screen.getByTestId('mgr-tab-hardware'));
-    fireEvent.click(screen.getByTestId('mgr-hw-add'));
-    // D-33: the new item is picked from 1C; an item 1C does not have is added by hand
-    fireEvent.click(
-      within(screen.getByTestId('hw-from-erp')).getByRole('button', { name: "Qo'lda qo'shish" }),
-    );
+    // D-33: a new item is found in 1C by the page's search; one 1C does not have is added by hand
+    fireEvent.click(screen.getByTestId('mgr-hw-manual'));
     fireEvent.change(screen.getByTestId('out-type'), { target: { value: 'hinge' } });
     fireEvent.change(screen.getByTestId('out-brand'), { target: { value: 'Blum' } });
     fireEvent.change(screen.getByTestId('out-model'), {

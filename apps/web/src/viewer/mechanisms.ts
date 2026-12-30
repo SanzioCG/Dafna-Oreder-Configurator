@@ -3,6 +3,7 @@ import {
   brandItem,
   collectionHardware,
   extensionHardware,
+  hardwarePhoto,
   hardwareV1,
   type FittingKind,
   type GenerateResult,
@@ -94,6 +95,8 @@ export interface ModelHanger {
   ref: string;
   /** ADR-058: the one the staff added for the collection: its name, photo and text */
   added?: { name: string; info?: string; photoUrl?: string };
+  /** its photo from the manager page, the drawn one's too */
+  photoUrl?: string;
   /** pull-out hangers / rails (one per hanging compartment) */
   count: number;
   /** a pull-out hanger's length; a rail's (each, side to side) */
@@ -113,14 +116,18 @@ export function modelHangers(
     const h = extensionHardware(used[i]!.ref);
     return h && { name: `${h.brand} ${h.model}`, info: h.info, photoUrl: h.photoUrl };
   };
+  const more = (i: number) => {
+    const added = addedAt(i);
+    const photoUrl = hardwarePhoto(used[i]!.ref);
+    return { ...(added ? { added } : {}), ...(photoUrl ? { photoUrl } : {}) };
+  };
   const kind = (ref: string) => hw.items.find((i) => i.id === ref)?.kind;
   const out: ModelHanger[] = [];
   for (const [i, { ref, qty }] of items.entries()) {
     if (qty <= 0) continue;
-    const added = addedAt(i);
     if (kind(ref) === 'hanger') {
       const lengthMm = Number(/_(\d+)$/.exec(ref)?.[1] ?? 0);
-      out.push({ kind: 'pullout', ref, count: qty, lengthMm, ...(added ? { added } : {}) });
+      out.push({ kind: 'pullout', ref, count: qty, lengthMm, ...more(i) });
     }
     if (kind(ref) === 'rail') {
       // the rail is counted in metres, its holders in pieces (two per rail)
@@ -131,7 +138,7 @@ export function modelHangers(
         ref,
         count,
         lengthMm: Math.round((qty * 1000) / count),
-        ...(added ? { added } : {}),
+        ...more(i),
       });
     }
   }
@@ -140,20 +147,34 @@ export function modelHangers(
 
 /**
  * ADR-058: the handles, feet, castors and desk frame the staff added for the collection, shown
- * with their photo. The drawn ones are not listed: there is nothing to tell apart (no photo).
+ * with their photo. Founder 2026-12-30: a drawn one too, once the staff put a photo to it; one
+ * without a photo is not listed, there is nothing to tell apart.
  */
 export interface AddedFitting {
   kind: Exclude<FittingKind, MechanismKind | 'rail' | 'hanger'>;
+  /** the collection's own, listed for its photo */
+  drawn?: true;
   ref: string;
   qty: number;
+  /** a drawn one's may be a key of the dictionary */
   name: string;
   info?: string;
   photoUrl?: string;
 }
 
+const SHOWN_APART = ['handle', 'foot', 'castor', 'lift_frame'] as const;
+
 export function addedFittings(result: GenerateResult, template: Template): AddedFitting[] {
-  return collectionHardware(template, result.hardware ?? []).flatMap(({ ref, qty }) => {
+  const own = collectionHardware(template, result.hardware ?? []);
+  return own.flatMap(({ ref, qty }): AddedFitting[] => {
     const h = extensionHardware(ref);
+    const photoUrl = h ? undefined : hardwarePhoto(ref);
+    if (photoUrl && qty > 0) {
+      const item = hardwareV1.items.find((i) => i.id === ref);
+      const kind = SHOWN_APART.find((k) => k === item?.kind);
+      const name = item?.kind === 'lift_frame' ? 'hw.lift.name' : item?.nameKey;
+      return kind && name ? [{ kind, drawn: true, ref, qty, name, photoUrl }] : [];
+    }
     if (!h || h.kind === 'hinge' || h.kind === 'slide' || qty <= 0) return [];
     // shown with the drawn hangers (modelHangers)
     if (h.kind === 'rail' || h.kind === 'hanger') return [];

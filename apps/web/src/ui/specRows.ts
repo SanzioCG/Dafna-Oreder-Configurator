@@ -52,7 +52,7 @@ export function specRows(
         // ADR-058: and what the staff added for the collection (the frame has its own row)
         .concat(
           added
-            .filter((a) => a.kind !== 'lift_frame')
+            .filter((a) => a.kind !== 'lift_frame' && !a.drawn)
             .map((a) => `${a.name} — ${t('hw.bazis.count.hinge', { count: a.qty })}`),
         )
         .join(' · ')

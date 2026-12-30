@@ -210,6 +210,8 @@ export {
   sizesWithin,
   extensionBrand,
   extensionHardware,
+  hardwarePhoto,
+  isOffList,
   FITTING_KINDS,
   isFittingKind,
   type FittingKind,

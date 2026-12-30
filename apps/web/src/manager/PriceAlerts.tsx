@@ -74,6 +74,7 @@ export function PriceAlerts({
 }) {
   const boards = heldOnly ? [] : unpricedBoards(list);
   const hardware = heldOnly ? [] : demoHardware(list);
+  const nameOf = (id: string) => list.services?.find((s) => s.id === id)?.name ?? priceName(id);
   if (held.length + boards.length + hardware.length === 0) return null;
   return (
     <div className="mgr-card mgr-alerts" data-testid="mgr-price-alerts">
@@ -90,7 +91,7 @@ export function PriceAlerts({
             {held.map((h) => (
               <li key={h.id}>
                 <span>
-                  {priceName(h.id)}: {h.from > 0 ? money(h.from) : '—'} →{' '}
+                  {nameOf(h.id)}: {h.from > 0 ? money(h.from) : '—'} →{' '}
                   <strong>{money(h.to)} so&apos;m</strong>
                 </span>
                 {onAccept && (

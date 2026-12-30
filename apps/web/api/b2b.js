@@ -128934,7 +128934,7 @@ function managerDesk(b, p) {
 }
 var boardThickness = (materials) => {
   const by = new Map(materials.map((m) => [m.id, m.thicknessMm]));
-  return (id) => by.get(id) ?? 16;
+  return (id) => by.get(id) ?? getMaterial(allMaterials, id)?.thicknessMm ?? 16;
 };
 function buildB2b(p, thickness) {
   const model = b2bModel(p.model);
@@ -130221,6 +130221,9 @@ function catalogToRows(ext) {
         to
       ])
     ]),
+    // founder 2026-12-30: off the lists; a built-in fitting's photo
+    ...(ext.offList ?? []).map((id) => ["chiqarilgan", id]),
+    ...Object.entries(ext.hardwarePhotos ?? {}).map(([id, url]) => ["furnitura_rasm", id, url]),
     // ADR-058: the finished goods; their collections in the code column
     ...(ext.goods ?? []).map((g) => [
       "tovar",
@@ -130276,6 +130279,8 @@ function rowsToCatalog(rows) {
   const collections = {};
   const goods = [];
   const projects = [];
+  const offList = [];
+  const hardwarePhotos = {};
   const s = (v) => String(v ?? "").trim();
   for (const r of rows.slice(1)) {
     const c = (i) => s(r[i]);
@@ -130338,6 +130343,10 @@ function rowsToCatalog(rows) {
         hardware: ids(usage),
         closed: visible === "yo'q"
       });
+    } else if (type === "chiqarilgan" && id) {
+      offList.push(id);
+    } else if (type === "furnitura_rasm" && id && textureUrlAllowed(name)) {
+      hardwarePhotos[id] = name;
     } else if (type === "tekstura" && id && textureUrlAllowed(name)) {
       textures[id] = {
         url: name,
@@ -130366,7 +130375,9 @@ function rowsToCatalog(rows) {
     textures,
     ...Object.keys(collections).length > 0 ? { collections } : {},
     ...goods.length > 0 ? { goods } : {},
-    ...projects.length > 0 ? { projects } : {}
+    ...projects.length > 0 ? { projects } : {},
+    ...offList.length > 0 ? { offList } : {},
+    ...Object.keys(hardwarePhotos).length > 0 ? { hardwarePhotos } : {}
   };
 }
 var GoogleSheetsCatalogStore = class {
@@ -130724,11 +130735,12 @@ function priceListToRows(list, updatedAt) {
     rows.push(["list", id, boardName(id), s.price, s.lengthMm, s.widthMm, ...erp(id)]);
   for (const [id, v] of Object.entries(list.hardware))
     rows.push(["furnitura", id, id, v, "", "", ...erp(id)]);
+  const services = new Set((list.services ?? []).map((s) => s.id));
   for (const id of Object.keys(list.erpCodes ?? {}))
-    if (!list.boardSheets?.[id] && list.hardware[id] === void 0)
+    if (!services.has(id) && !list.boardSheets?.[id] && list.hardware[id] === void 0)
       rows.push(["erp_kod", id, id, "", "", "", ...erp(id)]);
   for (const sv of list.services ?? [])
-    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ""]);
+    rows.push(["xizmat", sv.id, sv.name, sv.price, sv.basis, sv.products.join(","), ...erp(sv.id)]);
   for (const [key, g] of Object.entries(list.erpKindGroups ?? {}))
     rows.push(["erp_tur", key, "1C turi guruhi", g, "", "", ""]);
   if (list.erpSync) {
@@ -131256,19 +131268,19 @@ async function erpSearch(cfg, q, top = 30, only) {
     $filter: `(${byName}) or ${byArticle.join(" or ")}`,
     $select: `${ITEM_SELECT},\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key`,
     $expand: "\u0415\u0434\u0438\u043D\u0438\u0446\u0430\u0418\u0437\u043C\u0435\u0440\u0435\u043D\u0438\u044F",
-    $top: String(only?.group ? 500 : 200)
+    $top: String(only?.group || only?.sub ? 500 : 200)
   });
-  const tree = only?.group ? await kindTree(cfg) : null;
+  const tree = only?.group || only?.sub ? await kindTree(cfg) : null;
   const out = [];
   for (const r of rows) {
     if (r.IsFolder || r.DeletionMark) continue;
     const item = toItem(r);
     if (!matchesSearch(words, item) && !matchesSearch(all, item)) continue;
-    if (tree && only?.group) {
+    if (tree) {
       const info = tree.info(r.\u0412\u0438\u0434\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u044B_Key ?? "");
       item.kind = info.path;
-      if (groupOf(info.top, only.groups) !== only.group) continue;
-      if (only.sub && !fits(only.sub, item.name, info.path)) continue;
+      if (only?.group && groupOf(info.top, only.groups) !== only.group) continue;
+      if (only?.sub && !fits(only.sub, item.name, info.path)) continue;
     }
     out.push(item);
     if (out.length >= top) break;
@@ -131292,7 +131304,14 @@ var SUB = {
   slide: /направляющ|slide|quadro|actro|ящик|innotech|arcitech|avantech/i,
   edge: /кромк/i
 };
-var fits = (sub, name, kind) => SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+var fits = (sub, name, kind) => {
+  if (sub === "service") return isService(name, kind);
+  if (sub === "board") return boardType(name, kind) !== null;
+  return SUB[sub]?.test(`${kind} ${name}`) ?? boardType(name, kind) === sub;
+};
+var isService = (name, kind) => /услуг|работы/i.test(kind) || /^(услуг|работ[аы](?![а-яё])|распил|раскро|кромлен|кромкован|присадк|сверлен|фрезеров|сборк|монтаж|доставк)/i.test(
+  name.trim()
+);
 var treeCache = null;
 async function kindTree(cfg, now = Date.now()) {
   if (!treeCache || treeCache.url !== cfg.url || now - treeCache.at > 10 * 6e4) {

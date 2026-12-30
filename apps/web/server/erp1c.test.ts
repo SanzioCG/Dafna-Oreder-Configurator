@@ -8,6 +8,7 @@ import {
   erpMatch,
   erpPrices,
   handleErp,
+  isService,
   resetKindTree,
   type ErpConfig,
 } from './erp1c';
@@ -463,5 +464,26 @@ describe('ADR-054 the 1C item a part surely is', () => {
         400,
       );
     expect(urls).toEqual([]);
+  });
+});
+
+describe('founder 2026-12-30: the search of the pages themselves', () => {
+  it('prices: true gives the price and the stock in the same answer', async () => {
+    const { fetchImpl } = fake1C();
+    const r = await handleErp(
+      req({ action: 'search', q: 'MASTER', prices: true }),
+      deps(cfg(fetchImpl)),
+    );
+    expect(((await r.json()) as { items: unknown[] }).items).toEqual([
+      expect.objectContaining({ key: KEY, price: 11598.9, currency: 'UZS', stock: 9461 }),
+    ]);
+  });
+
+  it('a service is told by its folder or by how its name begins', () => {
+    expect(isService('Распил ЛДСП', '')).toBe(true);
+    expect(isService('Кромление 2 мм', '')).toBe(true);
+    expect(isService('Любое', 'Услуги производства')).toBe(true);
+    expect(isService('Сверло для присадки', 'Инструмент')).toBe(false);
+    expect(isService('Кромка ПВХ белая', 'Кромка')).toBe(false);
   });
 });

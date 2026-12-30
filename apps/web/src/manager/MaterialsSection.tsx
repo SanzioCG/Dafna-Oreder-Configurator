@@ -12,9 +12,11 @@ import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
 import { usePriceMatch } from './PriceMatch';
-import { pricedParts, type Part } from './realPrices';
-import { sameBoard, usedBoards } from './sameBoard';
+import { b2bFixedBoards, pricedParts, type Part } from './realPrices';
+import { boardPlaces, sameBoard, usedBoards } from './sameBoard';
 import { ErpCodeInput, ErpContext, pictureWarning, useErpLink } from './erp';
+import { ErpShelf, type ShelfTarget } from './ErpShelf';
+import { ListSearch } from './ListSearch';
 import {
   EDGE_BAND_KEY,
   KIND_LABEL,
@@ -29,8 +31,9 @@ import {
 } from './model';
 import { averageLuminance, darkPhotoWarning, shrinkImage } from './image';
 import { useMoney } from './money';
+import { OffList } from './OffList';
 import { BoardForm } from './OutsideForms';
-import { forget } from './outside';
+import { forget, offList } from './outside';
 
 /**
  * D-20 "Materiallar": every board (the built-in catalog and the ones added here) with all its
@@ -67,18 +70,23 @@ const usageOf = (m: Material) =>
         ? 'Fasad'
         : 'Korpus / fasad';
 
-/** the boards of the page; `repeats`: the names of added boards that repeat a board shown */
+/**
+ * The boards of the page; `repeats`: the names of added boards that repeat a board shown; `off`:
+ * the ones taken off the list
+ */
 function rows(
   draft: CatalogDraft,
   priced: ReadonlySet<string>,
-): { shown: Row[]; repeats: string[] } {
+): { shown: Row[]; repeats: string[]; off: Row[] } {
   // D-35: of the built-in boards only the back panel (HDF) stays; the demo decors are gone -
-  // the boards come from 1C ("1C katalogi"). ADR-025: + the boards of the family models (MODEST
+  // the boards come from 1C. ADR-025: + the boards of the family models (MODEST
   // Kashemir), so the office links each to its 1C article. User 2026-12-23: only what the sold
   // models use, and a name only once. 2026-12-30: + the boards of B2B's own furniture, last: every
   // board is priced here
   const used = usedBoards(draft.collections);
-  const builtIn: Row[] = allMaterials.materials
+  const isOff = (r: Row) =>
+    r.id !== undefined && !!draft.offList?.includes(r.id) && !used.has(r.id);
+  const all: Row[] = allMaterials.materials
     .filter(
       (m) => !m.id.startsWith('x_') && (m.kind === 'hdf' || used.has(m.id) || priced.has(m.id)),
     )
@@ -99,7 +107,7 @@ function rows(
       visible: m.customerVisible,
       priced: used.has(m.id) || priced.has(m.id),
     }));
-  const added: Row[] = draft.materials.map((m, i) => ({
+  const mine: Row[] = draft.materials.map((m, i) => ({
     key: m.id ?? `new-${i}`,
     id: m.id,
     builtIn: false,
@@ -118,6 +126,8 @@ function rows(
     visible: m.visible,
     priced: m.id !== undefined && (m.visible || used.has(m.id)),
   }));
+  const builtIn = all.filter((r) => !isOff(r));
+  const added = mine.filter((r) => !isOff(r));
   // an added board that repeats one shown is left out, unless a collection sells it (or it is new)
   const inUse = (r: Row) => r.id === undefined || used.has(r.id);
   const repeat = (r: Row, i: number) =>
@@ -127,6 +137,7 @@ function rows(
   return {
     shown: [...added.filter((r, i) => !repeat(r, i)), ...builtIn],
     repeats: added.filter(repeat).map((r) => r.name),
+    off: [...mine, ...all].filter(isOff),
   };
 }
 
@@ -174,17 +185,16 @@ export function MaterialsSection({
   draft,
   setDraft,
   uploadTexture,
-  onFromErp,
 }: {
   list: PriceList;
   edit: (l: PriceList) => void;
   draft: CatalogDraft;
   setDraft: (d: CatalogDraft) => void;
   uploadTexture: UploadTexture;
-  /** D-35: "+ Yangi material" opens 1C (the materials of "1C katalogi") */
-  onFromErp?: () => void;
 }) {
   const typesPrice = useMoney();
+  /** the 1C folders stand in the place of the list */
+  const [browse, setBrowse] = useState(false);
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
   const [open, setOpen] = useState<string | null>(null);
@@ -194,7 +204,34 @@ export function MaterialsSection({
     () => new Set(pricedParts().flatMap((p) => (p.kind === 'board' ? [p.id] : []))),
     [],
   );
-  const { shown: all, repeats } = useMemo(() => rows(draft, priced), [draft, priced]);
+  const { shown: all, repeats, off } = useMemo(() => rows(draft, priced), [draft, priced]);
+  /** founder 2026-12-30: why a board cannot leave the list; null = it can */
+  const places = useMemo(() => boardPlaces(draft.collections), [draft.collections]);
+  const b2bFixed = useMemo(b2bFixedBoards, []);
+  const staysFor = (id: string): string | null => {
+    const at = [...(places.get(id) ?? []), ...(b2bFixed.has(id) ? ['B2B mebeli'] : [])];
+    return at.length > 0 ? at.join(', ') : null;
+  };
+  const target = (r: Row): ShelfTarget => ({
+    id: r.id!,
+    name: r.name,
+    board: { kind: r.kind, thicknessMm: r.thicknessMm },
+  });
+  const targets: ShelfTarget[] = [
+    { id: EDGE_BAND_KEY, name: 'Kromka lentasi' },
+    ...all.filter((r) => r.id).map(target),
+    ...off.map((r) => ({ ...target(r), off: true })),
+  ];
+  const [gone, setGone] = useState<string | null>(null);
+  const takeOff = (r: Row) => {
+    setDraft(offList(draft, r.id!, true));
+    setOpen(null);
+    setGone(`«${r.name}» ro'yxatdan chiqarildi. «Saqlash»ni bosing.`);
+  };
+  const putBack = (id: string) => {
+    setDraft(offList(draft, id, false));
+    setGone(null);
+  };
   const parts = useMemo<Part[]>(
     () => [
       { id: EDGE_BAND_KEY, kind: 'edge' },
@@ -249,10 +286,10 @@ export function MaterialsSection({
         <div>
           <h2>Materiallar</h2>
           <p className="mgr-note">
-            Plita va kromkaning narxi shu yerda kiritiladi. 1C dan qo&apos;shilganining narxi va
-            list o&apos;lchami o&apos;zi keladi, 1C da yo&apos;g&apos;iniki qo&apos;lda yoziladi.
-            Keyin plitani «Kolleksiyalar»da rang sifatida biriktiring. Qatorni bossangiz,
-            kartochkasi ochiladi.
+            Plita va kromkaning narxi shu yerda kiritiladi. Pastdagi qidiruv ro&apos;yxatdan ham, 1C
+            dan ham izlaydi: 1C dan qo&apos;shilganining narxi va list o&apos;lchami o&apos;zi
+            keladi, 1C da yo&apos;g&apos;iniki qo&apos;lda yoziladi. Keyin plitani «Kolleksiyalar»da
+            rang sifatida biriktiring. Qatorni bossangiz, kartochkasi ochiladi.
           </p>
         </div>
         <span className="mgr-inline">
@@ -262,13 +299,6 @@ export function MaterialsSection({
             data-testid="mgr-material-manual"
           >
             Qo&apos;lda qo&apos;shish
-          </Button>
-          <Button
-            variant="primary"
-            onClick={onFromErp ?? (() => setAdding(true))}
-            data-testid="mgr-material-add"
-          >
-            + Yangi material (1C dan)
           </Button>
         </span>
       </header>
@@ -308,23 +338,27 @@ export function MaterialsSection({
         <p className="mgr-note">Kromkalash ishi «Xizmatlar» bo&apos;limida (1 metr uchun).</p>
       </div>
 
-      <div className="mgr-toolbar">
-        <input
-          type="search"
-          placeholder="Qidirish: nomi, dekor kodi, 1C kodi"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Materiallarni qidirish"
-          data-testid="mgr-material-search"
-        />
+      <ListSearch
+        value={query}
+        onChange={setQuery}
+        browse={browse}
+        onBrowse={setBrowse}
+        label="Materiallarni qidirish"
+        testId="mgr-material-search"
+        count={`${shown.length} ta`}
+      >
         <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Turi bo'yicha">
           <option value="">Barcha turlar</option>
           <option value="ldsp">LDSP</option>
           <option value="mdf">MDF / LMDF</option>
           <option value="hdf">HDF</option>
         </select>
-        <span className="mgr-count">{shown.length} ta</span>
-      </div>
+      </ListSearch>
+      {gone && (
+        <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-material-gone">
+          {gone}
+        </p>
+      )}
       {repeats.length > 0 && (
         <p className="mgr-note" data-testid="mgr-material-repeats">
           Bir nomdagi plita bir marta ko&apos;rsatiladi. Hech bir modelda ishlatilmaydigan takrori:{' '}
@@ -332,82 +366,109 @@ export function MaterialsSection({
         </p>
       )}
 
-      <div className="mgr-card mgr-table-wrap">
-        <table className="mgr-table mgr-rows">
-          <thead>
-            <tr>
-              <th>Material</th>
-              <th>Turi</th>
-              <th>Qalinligi</th>
-              <th>Tekstura</th>
-              <th>1C kodi</th>
-              <th>List, mm</th>
-              <th>1 list narxi</th>
-              <th>1 m²</th>
-              <th>Holati</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((r) => {
-              const s = r.id ? sheet(r.id) : newSheet(draft.materials[r.draftIndex!]);
-              const photo = r.id
-                ? draft.textures?.[r.id]?.url
-                : draft.materials[r.draftIndex!]?.erpPicture;
-              const perM2 = s && s.price > 0 ? s.price / ((s.lengthMm * s.widthMm) / 1e6) : 0;
-              const isOpen = open === r.key;
-              return [
-                <tr
-                  key={r.key}
-                  className={isOpen ? 'mgr-row open' : 'mgr-row'}
-                  onClick={() => setOpen(isOpen ? null : r.key)}
-                  data-testid={`mgr-material-row-${r.key}`}
-                >
-                  <td>
-                    <span className="mgr-mat">
-                      <span
-                        className="mgr-swatch"
-                        style={{
-                          background: photo ? `center / cover url(${photo})` : r.colorHex,
-                        }}
-                      />
-                      <span className="mgr-name">
-                        {r.name}
-                        <small>
-                          {[r.brand, r.code].filter(Boolean).join(' · ') || '—'}
-                          {!r.builtIn && <b className="mgr-badge">qo&apos;shilgan</b>}
-                          {!r.id && <b className="mgr-badge warn">saqlanmagan</b>}
-                          {r.usage === 'B2B mebeli' && <b className="mgr-badge">B2B</b>}
-                        </small>
-                        {r.id && match.line(r.id)}
+      {!browse && (
+        <div className="mgr-card mgr-table-wrap">
+          <table className="mgr-table mgr-rows">
+            <thead>
+              <tr>
+                <th>Material</th>
+                <th>Turi</th>
+                <th>Qalinligi</th>
+                <th>Tekstura</th>
+                <th>1C kodi</th>
+                <th>List, mm</th>
+                <th>1 list narxi</th>
+                <th>1 m²</th>
+                <th>Holati</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => {
+                const s = r.id ? sheet(r.id) : newSheet(draft.materials[r.draftIndex!]);
+                const photo = r.id
+                  ? draft.textures?.[r.id]?.url
+                  : draft.materials[r.draftIndex!]?.erpPicture;
+                const perM2 = s && s.price > 0 ? s.price / ((s.lengthMm * s.widthMm) / 1e6) : 0;
+                const isOpen = open === r.key;
+                return [
+                  <tr
+                    key={r.key}
+                    className={isOpen ? 'mgr-row open' : 'mgr-row'}
+                    onClick={() => setOpen(isOpen ? null : r.key)}
+                    data-testid={`mgr-material-row-${r.key}`}
+                  >
+                    <td>
+                      <span className="mgr-mat">
+                        <span
+                          className="mgr-swatch"
+                          style={{
+                            background: photo ? `center / cover url(${photo})` : r.colorHex,
+                          }}
+                        />
+                        <span className="mgr-name">
+                          {r.name}
+                          <small>
+                            {[r.brand, r.code].filter(Boolean).join(' · ') || '—'}
+                            {!r.builtIn && <b className="mgr-badge">qo&apos;shilgan</b>}
+                            {!r.id && <b className="mgr-badge warn">saqlanmagan</b>}
+                            {r.usage === 'B2B mebeli' && <b className="mgr-badge">B2B</b>}
+                          </small>
+                          {r.id && match.line(r.id)}
+                        </span>
                       </span>
-                    </span>
-                  </td>
-                  <td>{KIND_LABEL[r.kind] ?? r.kind}</td>
-                  <td>{r.thicknessMm} mm</td>
-                  <td>
-                    <YesNo v={r.grain} />
-                  </td>
-                  <td>{(r.id && list.erpCodes?.[r.id]) || '—'}</td>
-                  <td>{s ? `${s.lengthMm} × ${s.widthMm}` : '—'}</td>
-                  <td className="mgr-price-cell">
-                    {s && s.price > 0 ? money(s.price) : '—'} {r.id && match.badge(r.id)}
-                  </td>
-                  <td>{perM2 > 0 ? money(perM2) : '—'}</td>
-                  <td>
-                    {r.visible ? (
-                      <span className="mgr-yes">Sotuvda</span>
-                    ) : r.priced ? (
-                      <span title="Mijoz tanlamaydi, lekin narxga kiradi">Narxga kiradi</span>
-                    ) : (
-                      <span className="mgr-no">Yashirin</span>
-                    )}
-                  </td>
-                </tr>,
-              ];
-            })}
-          </tbody>
-        </table>
-      </div>
+                    </td>
+                    <td>{KIND_LABEL[r.kind] ?? r.kind}</td>
+                    <td>{r.thicknessMm} mm</td>
+                    <td>
+                      <YesNo v={r.grain} />
+                    </td>
+                    <td>{(r.id && list.erpCodes?.[r.id]) || '—'}</td>
+                    <td>{s ? `${s.lengthMm} × ${s.widthMm}` : '—'}</td>
+                    <td className="mgr-price-cell">
+                      {s && s.price > 0 ? money(s.price) : '—'} {r.id && match.badge(r.id)}
+                    </td>
+                    <td>{perM2 > 0 ? money(perM2) : '—'}</td>
+                    <td>
+                      {r.visible ? (
+                        <span className="mgr-yes">Sotuvda</span>
+                      ) : r.priced ? (
+                        <span title="Mijoz tanlamaydi, lekin narxga kiradi">Narxga kiradi</span>
+                      ) : (
+                        <span className="mgr-no">Yashirin</span>
+                      )}
+                    </td>
+                  </tr>,
+                ];
+              })}
+            </tbody>
+          </table>
+          {shown.length === 0 && (
+            <p className="mgr-empty">Ro&apos;yxatda bunday material yo&apos;q.</p>
+          )}
+        </div>
+      )}
+      <ErpShelf
+        group="material"
+        query={query}
+        browse={browse}
+        list={list}
+        draft={draft}
+        setDraft={setDraft}
+        targets={targets}
+        link={putErp}
+        notes={notes}
+        restore={putBack}
+      />
+      {!browse && (
+        <OffList
+          items={off.map((r) => ({
+            id: r.id!,
+            name: r.name,
+            note: `${KIND_LABEL[r.kind] ?? r.kind}, ${r.thicknessMm} mm`,
+          }))}
+          onBack={putBack}
+        />
+      )}
       {adding && (
         <BoardForm
           draft={draft}
@@ -475,6 +536,8 @@ export function MaterialsSection({
                 texture={openRow.id ? draft.textures?.[openRow.id] : undefined}
                 putTexture={(t) => openRow.id && putTexture(openRow.id, t)}
                 uploadTexture={uploadTexture}
+                staysFor={openRow.id ? staysFor(openRow.id) : null}
+                onOff={openRow.id ? () => takeOff(openRow) : undefined}
                 onDrop={
                   openRow.draftIndex !== undefined && !openRow.id
                     ? () => dropNew(openRow.draftIndex!)
@@ -509,11 +572,16 @@ function MaterialCard({
   putTexture,
   uploadTexture,
   onDrop,
+  staysFor,
+  onOff,
 }: {
   texture?: MaterialTexture;
   putTexture: (t: MaterialTexture | null) => void;
   uploadTexture: UploadTexture;
   onDrop?: () => void;
+  /** where a saved board is used, so it stays on the list */
+  staysFor: string | null;
+  onOff?: () => void;
   row: Row;
   draft?: MaterialDraft;
   setDraft: (patch: Partial<MaterialDraft>) => void;
@@ -757,6 +825,29 @@ function MaterialCard({
             colorHex={row.builtIn ? row.colorHex : undefined}
           />
         )}
+        {onOff &&
+          (staysFor ? (
+            <p className="mgr-note" data-testid="mgr-material-stays">
+              Ro&apos;yxatdan chiqarib bo&apos;lmaydi, hozir ishlatilyapti: {staysFor}.
+              {staysFor.includes('ranglari') &&
+                ' Avval «Kolleksiyalar»da shu kolleksiya ranglaridan olib tashlang.'}
+            </p>
+          ) : (
+            <div>
+              <button
+                type="button"
+                className="mgr-del"
+                onClick={onOff}
+                data-testid="mgr-material-off"
+              >
+                Ro&apos;yxatdan chiqarish
+              </button>
+              <p className="mgr-note">
+                Endi konfiguratorda ham, B2B da ham taklif qilinmaydi. Eski buyurtmalar
+                ochilaveradi, istalgan payt qaytarsa bo&apos;ladi.
+              </p>
+            </div>
+          ))}
         {onDrop && (
           <button
             type="button"

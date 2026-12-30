@@ -1,11 +1,14 @@
 import { B2B_HARDWARE, hardwareV1, type PriceList } from '@dafna/engine';
 import { useMemo, useState } from 'react';
 import { Button } from '../ui/Button';
-import { ErpCodeInput, useErpLink } from './erp';
-import { HardwareFromErp } from './HardwareFromErp';
+import { ErpCodeInput, ErpThumb, useErpLink } from './erp';
+import { fittingDraft } from './erpGuess';
+import { ErpShelf } from './ErpShelf';
+import { ListSearch } from './ListSearch';
 import { useMoney } from './money';
-import { FittingForm } from './OutsideForms';
-import { forget, slotsOf, slotsWith } from './outside';
+import { OffList } from './OffList';
+import { FittingForm, PhotoForm } from './OutsideForms';
+import { forget, offList, slotsOf, slotsWith } from './outside';
 import { usePriceMatch } from './PriceMatch';
 import { priceName } from './PriceAlerts';
 import { pricedParts, type Part } from './realPrices';
@@ -51,12 +54,26 @@ export function HardwareSection({
     () => new Set(pricedParts().flatMap((p) => (p.kind === 'hardware' ? [p.id] : []))),
     [],
   );
-  /** D-33: "+ Yangi furnitura" picks from 1C first */
-  const [fromErp, setFromErp] = useState(false);
-  /** D-53: a picture of the last item from 1C that was not saved */
-  const [pictureNote, setPictureNote] = useState<string | null>(null);
-  /** ADR-058: the form: of a new fitting, or of an added one (its place in the draft) */
-  const [form, setForm] = useState<{ index?: number } | null>(null);
+  /** the 1C folders stand in the place of the list */
+  const [browse, setBrowse] = useState(false);
+  /**
+   * ADR-058: the form: of a new fitting (`start`: what its 1C item says), or of an added one (its
+   * place in the draft)
+   */
+  const [form, setForm] = useState<{
+    index?: number;
+    start?: Partial<HardwareDraft>;
+    unit?: string;
+  } | null>(null);
+  /** founder 2026-12-30: the photo of a built-in fitting */
+  const [photoOf, setPhotoOf] = useState<{ id: string; name: string } | null>(null);
+  const [gone, setGone] = useState<string | null>(null);
+  const putPhoto = (id: string, url: string | undefined) => {
+    const photos = { ...draft.hardwarePhotos };
+    if (url) photos[id] = url;
+    else delete photos[id];
+    setDraft({ ...draft, hardwarePhotos: photos });
+  };
   const setH = (i: number, patch: Partial<HardwareDraft>) =>
     setDraft({
       ...draft,
@@ -81,10 +98,26 @@ export function HardwareSection({
   const q = query.trim().toLowerCase();
   // D-35: the demo hinges / slides and the stock report's items are gone; the list holds what
   // the manager took from 1C (or added by hand) and the parts of the furniture sold
-  const all = [...hardwareV1.items, ...B2B_HARDWARE].filter(
+  const known = [...hardwareV1.items, ...B2B_HARDWARE].filter(
     (h) =>
       draft.hardware.some((x) => x.id === h.id) || AUTO_KINDS.includes(h.kind) || priced.has(h.id),
   );
+  /** only an added one leaves the list, and only while no collection uses it */
+  const isOff = (id: string) => {
+    const h = draft.hardware.find((x) => x.id === id);
+    return !!h && !!draft.offList?.includes(id) && placesOf(h) === '';
+  };
+  const all = known.filter((h) => !isOff(h.id));
+  const off = known.filter((h) => isOff(h.id));
+  const nameOf = (h: (typeof known)[number]) => {
+    const added = draft.hardware.find((x) => x.id === h.id);
+    if (added) return `${added.brand} ${added.model}`;
+    return h.model ? `${h.brand} ${h.model}`.trim() : priceName(h.id);
+  };
+  const putBack = (id: string) => {
+    setDraft(offList(draft, id, false));
+    setGone(null);
+  };
   const parts: Part[] = all
     .filter((h) => draft.hardware.find((x) => x.id === h.id)?.visible !== false)
     .map((h) => ({ id: h.id, kind: 'hardware' }));
@@ -122,18 +155,16 @@ export function HardwareSection({
           <h2>Furnitura</h2>
           <p className="mgr-note">
             Mebelga kiradigan hamma furnitura narxi shu yerda: 1C dan olinadi, 1C da
-            yo&apos;g&apos;iniki qo&apos;lda yoziladi. Yangi petlya yoki yo&apos;naltiruvchi
-            kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi. Tutqich, oyoqcha,
-            ilgich va boshqalarini qaysi kolleksiya ishlatishi qo&apos;shganda belgilanadi.
-            Furnitura o&apos;chirilmaydi, faqat mijozdan yashiriladi.
+            yo&apos;g&apos;iniki qo&apos;lda yoziladi. Pastdagi qidiruv ro&apos;yxatdan ham, 1C dan
+            ham izlaydi. Yangi petlya yoki yo&apos;naltiruvchi kioskning «Mexanizmlar» qadamida
+            yangi brend bo&apos;lib chiqadi. Tutqich, oyoqcha, ilgich va boshqalarini qaysi
+            kolleksiya ishlatishi qo&apos;shganda belgilanadi. Rasm qo&apos;yilsa, konfigurator va
+            B2B da ko&apos;rinadi.
           </p>
         </div>
         <span className="mgr-inline">
           <Button variant="secondary" onClick={() => setForm({})} data-testid="mgr-hw-manual">
             Qo&apos;lda qo&apos;shish
-          </Button>
-          <Button variant="primary" onClick={() => setFromErp(true)} data-testid="mgr-hw-add">
-            + Yangi furnitura (1C dan)
           </Button>
         </span>
       </header>
@@ -191,157 +222,203 @@ export function HardwareSection({
         </div>
       )}
 
-      {pictureNote && (
-        <p className="mgr-note mgr-warn-text" role="status" data-testid="hw-picture-note">
-          {pictureNote}. «Saqlash»ni bosing.
+      <ListSearch
+        value={query}
+        onChange={setQuery}
+        browse={browse}
+        onBrowse={setBrowse}
+        label="Furniturani qidirish"
+        testId="mgr-hw-search"
+        count={`${items.length} ta · ${brands.length} brend`}
+      />
+      {gone && (
+        <p className="mgr-note mgr-erp-note" role="status" data-testid="mgr-hw-gone">
+          {gone}
         </p>
       )}
-      <div className="mgr-toolbar">
-        <input
-          type="search"
-          placeholder="Qidirish: nomi, brend, 1C kodi"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Furniturani qidirish"
-        />
-        <span className="mgr-count">
-          {items.length} ta · {brands.length} brend
-        </span>
-      </div>
 
-      <div className="mgr-card mgr-table-wrap">
-        <table className="mgr-table">
-          <thead>
-            <tr>
-              <th>Nomi</th>
-              <th>Turi</th>
-              <th>Birlik</th>
-              <th>Yumshoq yopiladi</th>
-              <th>1C kodi</th>
-              <th>Narxi, so&apos;m</th>
-              <th>Holati</th>
-            </tr>
-          </thead>
-          {brands.map((b) => (
-            <tbody key={b} data-testid={`mgr-hw-brand-${b}`}>
-              <tr className="mgr-group-row">
-                <th colSpan={7}>
-                  {b} <small>({sorted.filter((h) => brandOf(h) === b).length} ta)</small>
-                </th>
+      {!browse && (
+        <div className="mgr-card mgr-table-wrap">
+          <table className="mgr-table">
+            <thead>
+              <tr>
+                <th>Nomi</th>
+                <th>Turi</th>
+                <th>Birlik</th>
+                <th>Yumshoq yopiladi</th>
+                <th>1C kodi</th>
+                <th>Narxi, so&apos;m</th>
+                <th>Holati</th>
               </tr>
-              {sorted
-                .filter((h) => brandOf(h) === b)
-                .map((h) => {
-                  const di = draft.hardware.findIndex((x) => x.id === h.id);
-                  const added = di >= 0 ? draft.hardware[di] : undefined;
-                  const name = added
-                    ? `${added.brand} ${added.model}`
-                    : h.model
-                      ? `${h.brand} ${h.model}`.trim()
-                      : priceName(h.id);
-                  const price = list.hardware[h.id] ?? 0;
-                  return (
-                    <tr key={h.id} data-testid={`mgr-hw-row-${h.id}`}>
-                      <td>
-                        <span className="mgr-name">
-                          {name}
-                          <small>
-                            {h.erpName || h.id}
-                            {added && <b className="mgr-badge">qo&apos;shilgan</b>}
-                          </small>
-                          {added && placesOf(added) && <small>{placesOf(added)}</small>}
-                          {match.line(h.id)}
-                        </span>
-                      </td>
-                      <td>{HW_KIND[h.kind] ?? h.kind}</td>
-                      <td>{UNIT_LABEL[h.unit] ?? h.unit}</td>
-                      <td>{h.softClose ? 'Ha' : "Yo'q"}</td>
-                      <td>
-                        <ErpCodeInput
-                          value={list.erpCodes?.[h.id] ?? ''}
-                          onChange={(v, key) => void link(h.id, v, key)}
-                          label={`${name}: 1C kodi`}
-                          testId={`mgr-erp-${h.id}`}
-                          exact={!!list.erpKeys?.[h.id]}
-                          scope={{
-                            group: 'hardware',
-                            // D-32: a hinge row looks among hinges, a slide row among slides
-                            sub: h.kind === 'hinge' || h.kind === 'slide' ? h.kind : undefined,
-                          }}
-                        />
-                        {notes[h.id] && (
-                          <small className="mgr-sub" role="status">
-                            {notes[h.id]}
-                          </small>
-                        )}
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          min={0}
-                          value={price}
-                          readOnly={!showMoney}
-                          onChange={(e) =>
-                            edit({
-                              ...list,
-                              hardware: { ...list.hardware, [h.id]: Number(e.target.value) },
-                            })
-                          }
-                          aria-label={`${name}: narxi`}
-                          data-testid={`mgr-hw-${h.id}`}
-                        />
-                        <small className="mgr-sub">
-                          {price > 0 && money(price)} {match.badge(h.id)}
-                        </small>
-                      </td>
-                      <td>
-                        {added ? (
-                          <span className="mgr-inline">
-                            <label className="mgr-inline">
-                              <input
-                                type="checkbox"
-                                checked={added.visible}
-                                onChange={(e) => setH(di, { visible: e.target.checked })}
-                                aria-label={`${name}: sotuvda`}
-                              />
-                              {added.visible ? 'Sotuvda' : 'Yashirin'}
-                            </label>
-                            <button
-                              type="button"
-                              className="mgr-erp-find"
-                              onClick={() => setForm({ index: di })}
-                              data-testid={`mgr-hw-info-${h.id}`}
-                            >
-                              O&apos;zgartirish
-                            </button>
+            </thead>
+            {brands.map((b) => (
+              <tbody key={b} data-testid={`mgr-hw-brand-${b}`}>
+                <tr className="mgr-group-row">
+                  <th colSpan={7}>
+                    {b} <small>({sorted.filter((h) => brandOf(h) === b).length} ta)</small>
+                  </th>
+                </tr>
+                {sorted
+                  .filter((h) => brandOf(h) === b)
+                  .map((h) => {
+                    const di = draft.hardware.findIndex((x) => x.id === h.id);
+                    const added = di >= 0 ? draft.hardware[di] : undefined;
+                    const name = nameOf(h);
+                    const photo = added ? added.photoUrl : draft.hardwarePhotos?.[h.id];
+                    const price = list.hardware[h.id] ?? 0;
+                    return (
+                      <tr key={h.id} data-testid={`mgr-hw-row-${h.id}`}>
+                        <td>
+                          <span className="mgr-erp-row">
+                            <ErpThumb src={photo} alt="" />
+                            <span className="mgr-name">
+                              {name}
+                              <small>
+                                {h.erpName || h.id}
+                                {added && <b className="mgr-badge">qo&apos;shilgan</b>}
+                              </small>
+                              {added && placesOf(added) && <small>{placesOf(added)}</small>}
+                              {match.line(h.id)}
+                            </span>
                           </span>
-                        ) : (
-                          <span className={h.use === 'kiosk' || !h.use ? 'mgr-yes' : 'mgr-sub'}>
-                            {HW_USE[h.use ?? 'kiosk']}
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-            </tbody>
-          ))}
-        </table>
-      </div>
-
-      {fromErp && (
-        <HardwareFromErp
-          list={list}
-          onAdd={(h, warning) => {
-            setDraft({ ...draft, hardware: [...draft.hardware, h] });
-            setFromErp(false);
-            setPictureNote(warning ?? null);
-          }}
-          onManual={() => {
-            setFromErp(false);
-            setForm({});
-          }}
-          onClose={() => setFromErp(false)}
+                        </td>
+                        <td>{HW_KIND[h.kind] ?? h.kind}</td>
+                        <td>{UNIT_LABEL[h.unit] ?? h.unit}</td>
+                        <td>{h.softClose ? 'Ha' : "Yo'q"}</td>
+                        <td>
+                          <ErpCodeInput
+                            value={list.erpCodes?.[h.id] ?? ''}
+                            onChange={(v, key) => void link(h.id, v, key)}
+                            label={`${name}: 1C kodi`}
+                            testId={`mgr-erp-${h.id}`}
+                            exact={!!list.erpKeys?.[h.id]}
+                            scope={{
+                              group: 'hardware',
+                              // D-32: a hinge row looks among hinges, a slide row among slides
+                              sub: h.kind === 'hinge' || h.kind === 'slide' ? h.kind : undefined,
+                            }}
+                          />
+                          {notes[h.id] && (
+                            <small className="mgr-sub" role="status">
+                              {notes[h.id]}
+                            </small>
+                          )}
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            min={0}
+                            value={price}
+                            readOnly={!showMoney}
+                            onChange={(e) =>
+                              edit({
+                                ...list,
+                                hardware: { ...list.hardware, [h.id]: Number(e.target.value) },
+                              })
+                            }
+                            aria-label={`${name}: narxi`}
+                            data-testid={`mgr-hw-${h.id}`}
+                          />
+                          <small className="mgr-sub">
+                            {price > 0 && money(price)} {match.badge(h.id)}
+                          </small>
+                        </td>
+                        <td>
+                          {added ? (
+                            <span className="mgr-inline">
+                              <label className="mgr-inline">
+                                <input
+                                  type="checkbox"
+                                  checked={added.visible}
+                                  onChange={(e) => setH(di, { visible: e.target.checked })}
+                                  aria-label={`${name}: sotuvda`}
+                                />
+                                {added.visible ? 'Sotuvda' : 'Yashirin'}
+                              </label>
+                              <button
+                                type="button"
+                                className="mgr-erp-find"
+                                onClick={() => setForm({ index: di })}
+                                data-testid={`mgr-hw-info-${h.id}`}
+                              >
+                                O&apos;zgartirish
+                              </button>
+                              {placesOf(added) === '' && (
+                                <button
+                                  type="button"
+                                  className="mgr-del"
+                                  onClick={() => {
+                                    setDraft(offList(draft, h.id, true));
+                                    setGone(`«${name}» ro'yxatdan chiqarildi. «Saqlash»ni bosing.`);
+                                  }}
+                                  data-testid={`mgr-hw-off-${h.id}`}
+                                >
+                                  Ro&apos;yxatdan chiqarish
+                                </button>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="mgr-inline">
+                              <span className={h.use === 'kiosk' || !h.use ? 'mgr-yes' : 'mgr-sub'}>
+                                {HW_USE[h.use ?? 'kiosk']}
+                              </span>
+                              <button
+                                type="button"
+                                className="mgr-erp-find"
+                                onClick={() => setPhotoOf({ id: h.id, name })}
+                                data-testid={`mgr-hw-photo-${h.id}`}
+                              >
+                                {photo ? 'Rasmi' : "Rasm qo'yish"}
+                              </button>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            ))}
+          </table>
+          {items.length === 0 && (
+            <p className="mgr-empty">Ro&apos;yxatda bunday furnitura yo&apos;q.</p>
+          )}
+        </div>
+      )}
+      <ErpShelf
+        group="hardware"
+        query={query}
+        browse={browse}
+        list={list}
+        draft={draft}
+        setDraft={setDraft}
+        targets={[
+          ...all.map((h) => ({ id: h.id, name: nameOf(h) })),
+          ...off.map((h) => ({ id: h.id, name: nameOf(h), off: true })),
+        ]}
+        link={link}
+        notes={notes}
+        restore={putBack}
+        onAdd={(row, photoUrl) =>
+          setForm({
+            start: { ...fittingDraft(row, list), ...(photoUrl ? { photoUrl } : {}) },
+            unit: row.unit,
+          })
+        }
+      />
+      {!browse && (
+        <OffList
+          items={off.map((h) => ({ id: h.id, name: nameOf(h), note: HW_KIND[h.kind] ?? h.kind }))}
+          onBack={putBack}
+        />
+      )}
+      {photoOf && (
+        <PhotoForm
+          title={photoOf.name}
+          value={draft.hardwarePhotos?.[photoOf.id]}
+          article={list.erpCodes?.[photoOf.id] || undefined}
+          onChange={(url) => putPhoto(photoOf.id, url)}
+          uploadTexture={uploadTexture}
+          onClose={() => setPhotoOf(null)}
         />
       )}
       {form && (
@@ -350,6 +427,12 @@ export function HardwareSection({
           setDraft={setDraft}
           uploadTexture={uploadTexture}
           index={form.index}
+          start={form.start}
+          unit={form.unit}
+          article={
+            (form.index !== undefined && list.erpCodes?.[draft.hardware[form.index]?.id ?? '']) ||
+            undefined
+          }
           onClose={() => setForm(null)}
         />
       )}
