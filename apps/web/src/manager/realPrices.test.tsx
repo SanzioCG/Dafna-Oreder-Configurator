@@ -1,4 +1,11 @@
-import { priceListDemo, type PriceList } from '@dafna/engine';
+import {
+  computeBom,
+  defaultParams,
+  generate,
+  priceListDemo,
+  type Params,
+  type PriceList,
+} from '@dafna/engine';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,6 +14,7 @@ import { applyErpPrices, linkErp, takePicked } from './erpApply';
 import { MoneyContext } from './money';
 import { RealPricesSection } from './RealPricesSection';
 import { b2bBoards } from '../b2b/boards';
+import { offeredModels } from './sameBoard';
 import { linkFound, pricedParts, sourceOfPart, wantOf } from './realPrices';
 
 afterEach(cleanup);
@@ -55,6 +63,35 @@ describe('ADR-054 every price in one place', () => {
     for (const m of b2bBoards()) expect(ids).toContain(m.id);
     expect(ids).not.toContain('egger_h3710_st12_16');
     expect(wantOf({ id: 'egger_u702_st9_16', kind: 'board' })?.article).toBe('U702 ST9');
+  });
+
+  it('nothing a model takes at another size, depth or fill is left out', () => {
+    const listed = new Set(pricedParts().map((p) => p.id));
+    const missing = new Set<string>();
+    const seen = new Set<string>();
+    for (const t of offeredModels()) {
+      let all: Params[] = [defaultParams(t)];
+      for (const p of t.parameters) {
+        if (p.key === 'decor') continue;
+        // the depth decides the hanger: every 4 cm of it; the rest at its ends
+        const [min, max] = [p.min ?? 0, p.max ?? 0];
+        const values =
+          p.type !== 'int'
+            ? (p.options ?? [])
+            : p.key === 'depth'
+              ? [0, 1, 2, 3, 4, 5].map((i) => Math.min(max, min + 40 * i)).concat(max)
+              : [min, max];
+        if (values.length > 0) all = all.flatMap((a) => values.map((v) => ({ ...a, [p.key]: v })));
+      }
+      for (const params of all)
+        for (const l of computeBom(t, params, generate(t, params))) {
+          if (l.kind === 'edge') continue;
+          seen.add(l.ref);
+          if (!listed.has(l.ref)) missing.add(l.ref);
+        }
+    }
+    expect([...missing]).toEqual([]);
+    expect(seen).toContain('hanger_pullout_450');
   });
 
   it('what 1C is asked: the agreed board, the article in the name, the name in the stock report', () => {

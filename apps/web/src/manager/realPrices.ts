@@ -9,6 +9,7 @@ import {
   priceSourceOf,
   type CostSource,
   type PriceList,
+  type Template,
 } from '@dafna/engine';
 import { b2bBoards } from '../b2b/boards';
 import type { ErpItem } from './erp';
@@ -44,6 +45,24 @@ function b2bParts() {
   });
 }
 
+/**
+ * A model's hardware at every size it is sold in: what its drawings list, and what the fills of a
+ * wardrobe put in their place (a longer pull-out hanger in a deeper one, or a rail).
+ */
+function modelHardware(t: Template): string[] {
+  const { sizes, param } = t.bazis!;
+  const fill = param?.interior;
+  const fills = fill
+    ? [...fill.pullOuts.map((h) => h.ref), fill.rail.ref, fill.rail.holder].map((ref) => ({
+        ref,
+        qty: 1,
+      }))
+    : [];
+  return [...sizes.map((s) => s.hardware), fills].flatMap((hs) =>
+    collectionHardware(t, hs).map((h) => h.ref),
+  );
+}
+
 export function pricedParts(): Part[] {
   const own = b2bParts();
   const boards = new Set([
@@ -52,9 +71,7 @@ export function pricedParts(): Part[] {
     ...own.flatMap((b) => b.panels.filter((p) => p.role !== 'frame').map((p) => p.material)),
   ]);
   const hardware = new Set([
-    ...offeredModels().flatMap((t) =>
-      t.bazis!.sizes.flatMap((s) => collectionHardware(t, s.hardware).map((h) => h.ref)),
-    ),
+    ...offeredModels().flatMap(modelHardware),
     ...own.flatMap((b) => (b.hardware ?? []).map((h) => h.ref)),
   ]);
   return [
