@@ -134,7 +134,7 @@ function ColourWindow({
   const others = part.others?.count(part.value) ?? 0;
   return (
     <div
-      className="mgr-modal mgr-side"
+      className="mgr-modal mgr-beside"
       data-side={side}
       role="dialog"
       aria-modal="true"

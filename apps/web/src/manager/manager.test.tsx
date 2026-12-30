@@ -322,6 +322,21 @@ describe('D-19 manager price page', () => {
     window.localStorage.removeItem(THEME_STORAGE_KEY);
   });
 
+  it('founder 2026-12-30: the way to the configurator is at the bottom, no test link in the menu', async () => {
+    const api = fakeManagerApi();
+    render(
+      <ThemeProvider>
+        <ManagerPage fetchImpl={api.impl} />
+      </ThemeProvider>,
+    );
+    await login('aziz-pass-1');
+    const bottom = await screen.findByTestId('mgr-user');
+    const link = screen.getByTestId('mgr-open-site');
+    expect(link.getAttribute('href')).toBe('/');
+    expect(bottom.contains(link)).toBe(true);
+    expect(document.querySelector('a[href*="sinov"]')).toBeNull();
+  });
+
   it('materials: the back panel (HDF) and added boards only; a sheet price and 1C code are saved', async () => {
     const api = fakeManagerApi();
     render(
