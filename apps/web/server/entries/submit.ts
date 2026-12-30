@@ -2,6 +2,7 @@
  * Vercel Function entry: POST /api/submit. Bundled by scripts/build-api.mjs into api/submit.js
  * (self-contained, engine included) — edit this source, never the bundle.
  */
+import { serverLog, watched } from '../alerts';
 import { applyCatalogFromEnv, missingEnv, submitDepsFromEnv } from '../config';
 import { handleSubmit, type SubmitDeps } from '../submit';
 import { within } from '../within';
@@ -17,19 +18,19 @@ const misconfigured = () =>
     headers: { 'content-type': 'application/json' },
   });
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = watched(async (request) => {
   const missing = missingEnv(process.env);
   if (missing.length > 0) {
-    console.error(JSON.stringify({ event: 'env_missing', missing }));
+    serverLog('env_missing', { missing });
     return misconfigured();
   }
   // module scope survives between invocations of a warm instance (token cache, rate limits)
   deps ??= submitDepsFromEnv(process.env);
   await within(applyCatalogFromEnv(process.env), CATALOG_WAIT_MS, 'catalog').catch((e: Error) =>
-    console.error(JSON.stringify({ event: 'catalog_load_failed', message: e.message })),
+    serverLog('catalog_load_failed', { message: e.message }),
   );
   return handleSubmit(request, deps);
-}
+});
 
 export async function GET(): Promise<Response> {
   return new Response(JSON.stringify({ error: { code: 'method_not_allowed' } }), {

@@ -1,0 +1,48 @@
+# ADR-062: asks the live site every hour of the day (08:17-23:17 Tashkent) whether it works. A site
+# that is down cannot say so itself. When it fails, an issue is opened for the owner (GitHub sends
+# an e-mail); when it works again, the issue is closed. No secret is needed.
+name: watch
+
+on:
+  schedule:
+    - cron: '17 3-18 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency: watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SITE: https://web-zeta-three-km1ze22s4u.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      TITLE: Sayt ishlamayapti
+    steps:
+      - name: Ask the site, tell the owner
+        run: |
+          fault=''
+          for try in 1 2 3; do
+            fault=''
+            page=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/") || true
+            [ "$page" = 200 ] || fault="Sayt ochilmayapti (javob: $page)."
+            code=$(curl -s -o health.json -m 30 -w '%{http_code}' "$SITE/api/health") || true
+            if [ "$code" != 200 ]; then
+              what=$(jq -r '.failed // [] | join(", ")' health.json 2>/dev/null | tr -cd 'a-z, ') || true
+              fault="$fault Server tekshiruvi o'tmadi (javob: $code${what:+, qismi: $what})."
+            fi
+            [ -z "$fault" ] && break
+            [ "$try" = 3 ] || sleep 65
+          done
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$fault" ]; then
+            echo "$fault"
+            [ -n "$open" ] || gh issue create --title "$TITLE" --assignee "$OWNER" --body "$fault Tekshirilgan sayt: $SITE"
+            exit 1
+          fi
+          [ -z "$open" ] || gh issue close "$open" --comment 'Sayt yana ishlayapti.'

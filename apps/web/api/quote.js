@@ -60283,6 +60283,95 @@ var require_qrcode = __commonJS({
   }
 });
 
+// server/within.ts
+function within(work, ms, what = "work") {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${what}: no answer in time`)),
+      Math.max(0, ms)
+    );
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+// server/alerts.ts
+var ALARMS = {
+  quote_failed: { text: "Mijozlarga narx chiqmayapti.", after: 3 },
+  catalog_failed: { text: "Saytda materiallar ro'yxati ochilmayapti.", after: 3 },
+  b2b_failed: { text: "B2B sahifasida hisob chiqmayapti.", after: 3 },
+  env_missing: { text: "Server sozlamasi yetishmayapti, ariza va narx ishlamaydi.", after: 1 },
+  erp_refresh_failed: { text: "1C dan narxlar yangilanmadi. Oldingi narxlar turibdi.", after: 1 },
+  retry_failed: { text: "Yuborilmay qolgan arizalarni qayta yuborib bo'lmadi.", after: 1 },
+  backup_failed: { text: "Bugungi zaxira nusxa olinmadi.", after: 1 },
+  health_sheet: { text: "Google jadvalga ulanib bo'lmayapti (arizalar va narxlar).", after: 1 },
+  health_backup: { text: "Ikki kundan beri yangi zaxira nusxa yo'q.", after: 1 }
+};
+var WINDOW_MS = 10 * 6e4;
+var QUIET_MS = 60 * 6e4;
+var SEND_WAIT_MS = 2e3;
+var Alerts = class {
+  /** config null = nothing is sent (development, previews) */
+  constructor(config) {
+    this.config = config;
+  }
+  config;
+  seen = /* @__PURE__ */ new Map();
+  told = /* @__PURE__ */ new Map();
+  sending = /* @__PURE__ */ new Set();
+  note(event) {
+    const alarm = Object.hasOwn(ALARMS, event) ? ALARMS[event] : void 0;
+    if (!this.config || !alarm) return;
+    const now = (this.config.now ?? Date.now)();
+    const recent = [...(this.seen.get(event) ?? []).filter((t2) => now - t2 < WINDOW_MS), now];
+    this.seen.set(event, recent.slice(-alarm.after));
+    if (recent.length < alarm.after) return;
+    if (now - (this.told.get(event) ?? -Infinity) < QUIET_MS) return;
+    this.told.set(event, now);
+    const work = this.send(alarm.text, event).catch((e) => {
+      this.told.delete(event);
+      console.error(JSON.stringify({ event: "alert_failed", message: e.message }));
+    }).finally(() => this.sending.delete(work));
+    this.sending.add(work);
+  }
+  /** Vercel freezes the instance after the answer: what is being sent goes first */
+  async settled() {
+    if (this.sending.size === 0) return;
+    await within(Promise.all(this.sending), SEND_WAIT_MS, "alert").catch(() => {
+    });
+  }
+  /** the event's name for the developer; never its details (they may hold more than a name) */
+  async send(text, event) {
+    const { token, chatId, fetch: f = fetch } = this.config;
+    const res = await f(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: `\u{1F6A8} Dafna sayti: ${text}
+Kod: ${event}` }),
+      signal: AbortSignal.timeout(8e3)
+    });
+    if (!res.ok) throw new Error(`telegram alert: ${res.status}`);
+  }
+};
+function alertsFromEnv(env) {
+  const chatId = env.TELEGRAM_ALERT_CHAT_ID || env.TELEGRAM_CHAT_ID;
+  return new Alerts(
+    env.VERCEL_ENV === "production" && env.TELEGRAM_BOT_TOKEN && chatId ? { token: env.TELEGRAM_BOT_TOKEN, chatId } : null
+  );
+}
+var shared = null;
+var alerts = () => shared ??= alertsFromEnv(process.env);
+function serverLog(event, detail) {
+  console.error(JSON.stringify({ event, ...detail }));
+  alerts().note(event);
+}
+var watched = (handle) => async (request) => {
+  try {
+    return await handle(request);
+  } finally {
+    await alerts().settled();
+  }
+};
+
 // ../../packages/engine/catalog/materials.v0.json
 var materials_v0_default = {
   catalogVersion: "0.1.0",
@@ -130833,9 +130922,9 @@ var authOfEnv = (env) => (req) => workingUser(req, authFromEnv(env));
 
 // server/entries/quote.ts
 var deps = null;
-async function POST(request) {
+var POST = watched(async (request) => {
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !process.env.GOOGLE_SHEET_ID) {
-    console.error(JSON.stringify({ event: "env_missing", missing: ["GOOGLE_*"] }));
+    serverLog("env_missing", { missing: ["GOOGLE_*"] });
     return new Response(JSON.stringify({ error: { code: "server_misconfigured" } }), {
       status: 503,
       headers: { "content-type": "application/json" }
@@ -130846,10 +130935,10 @@ async function POST(request) {
     auth: authOfEnv(process.env),
     catalog: catalogFromEnv(process.env).catalog,
     limiter: new RateLimiter(QUOTE_LIMIT.limit, QUOTE_LIMIT.windowMs),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail }))
+    log: serverLog
   };
   return handleQuote(request, deps);
-}
+});
 export {
   POST
 };

@@ -5,6 +5,7 @@
  * bearer). The Hobby plan allows one run a day per entry, so each time has its own entry, and
  * starts it at any minute of that hour. Bundled by scripts/build-api.mjs into api/erp.js.
  */
+import { serverLog, watched } from '../alerts';
 import { bearerMatches } from '../bearer';
 import { blobPutter, blobTokenFrom } from '../blob';
 import { authOfEnv, pricesFromEnv } from '../config';
@@ -18,7 +19,7 @@ import { RateLimiter } from '../rateLimit';
  */
 const limiter = new RateLimiter(400, 10 * 60 * 1000);
 
-export async function POST(request: Request): Promise<Response> {
+export const POST = watched(async (request) => {
   return handleErp(request, {
     erp: erpFromEnv(process.env),
     auth: authOfEnv(process.env),
@@ -26,9 +27,9 @@ export async function POST(request: Request): Promise<Response> {
     // D-34: a picture taken from eman.uz goes into the decor photo store
     putPicture: blobPutter(blobTokenFrom(process.env)),
   });
-}
+});
 
-export async function GET(request: Request): Promise<Response> {
+export const GET = watched(async (request) => {
   if (!bearerMatches(request.headers.get('authorization'), process.env.CRON_SECRET)) {
     return new Response('unauthorized', { status: 401 });
   }
@@ -54,7 +55,7 @@ export async function GET(request: Request): Promise<Response> {
     );
     return Response.json(report);
   } catch (e) {
-    console.error(JSON.stringify({ event: 'erp_refresh_failed', message: (e as Error).message }));
+    serverLog('erp_refresh_failed', { message: (e as Error).message });
     return new Response('refresh failed', { status: 500 });
   }
-}
+});

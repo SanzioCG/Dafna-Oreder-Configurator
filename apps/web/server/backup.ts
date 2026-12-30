@@ -1,0 +1,150 @@
+import { serviceAccountJwt, SHEET_TITLE, type ServiceAccount } from './sheets';
+import { PRICE_TAB } from './priceSheet';
+import { STATS_TAB } from './stats';
+
+/**
+ * ADR-062: every night each tab of the working spreadsheet is copied into a second one, as
+ * "Arizalar 2026-12-31". Only the newest KEEP_DAYS stay. The visit statistics are left out: they
+ * are large and nothing depends on them. The working spreadsheet is only read.
+ */
+export const KEEP_DAYS = 14;
+const DATED = / (\d{4}-\d{2}-\d{2})$/;
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const API = 'https://sheets.googleapis.com/v4/spreadsheets';
+
+export interface BackupConfig {
+  /** GOOGLE_SHEET_ID */
+  from: string;
+  /** BACKUP_SHEET_ID: another spreadsheet, shared with the service account as an editor */
+  to: string;
+  account: ServiceAccount;
+  fetch?: typeof fetch;
+  now?: () => Date;
+}
+
+interface Tab {
+  sheetId: number;
+  title: string;
+}
+
+export interface BackupReport {
+  day: string;
+  /** tab -> its filled rows in the copy */
+  copied: Record<string, number>;
+  removed: number;
+}
+
+export class SheetBackup {
+  private readonly fetchImpl: typeof fetch;
+  private readonly now: () => Date;
+  private token: Promise<string> | null = null;
+
+  constructor(private readonly config: BackupConfig) {
+    if (config.from === config.to) throw new Error('backup: the copy would go into the original');
+    this.fetchImpl = config.fetch ?? fetch;
+    this.now = config.now ?? (() => new Date());
+  }
+
+  private async signIn(): Promise<string> {
+    const res = await this.fetchImpl(TOKEN_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion: serviceAccountJwt(this.config.account, Math.floor(this.now().getTime() / 1000)),
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = (await res.json().catch(() => null)) as { access_token?: string } | null;
+    if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
+    return data.access_token;
+  }
+
+  private async api<T>(path: string, body?: unknown): Promise<T> {
+    const token = await (this.token ??= this.signIn());
+    const res = await this.fetchImpl(`${API}/${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+    // the path without the spreadsheet's id
+    if (!res.ok)
+      throw new Error(`backup ${path.split('?')[0]!.replace(/^[^/:]+/, '')}: ${res.status}`);
+    return (await res.json()) as T;
+  }
+
+  private async tabs(spreadsheet: string): Promise<Tab[]> {
+    const meta = await this.api<{ sheets?: { properties: Tab }[] }>(
+      `${spreadsheet}?fields=sheets(properties(sheetId,title))`,
+    );
+    return (meta.sheets ?? []).map((s) => s.properties);
+  }
+
+  private async rowCount(spreadsheet: string, title: string): Promise<number> {
+    const range = encodeURIComponent(`'${title}'!A:A`);
+    const data = await this.api<{ values?: unknown[] }>(`${spreadsheet}/values/${range}`);
+    return data.values?.length ?? 0;
+  }
+
+  async run(): Promise<BackupReport> {
+    const { from, to } = this.config;
+    // Asia/Tashkent (UTC+5)
+    const day = new Date(this.now().getTime() + 5 * 3_600_000).toISOString().slice(0, 10);
+    const source = (await this.tabs(from)).filter((t) => t.title !== STATS_TAB);
+    // an emptied or wrong spreadsheet must never push the good copies out
+    for (const title of [SHEET_TITLE, PRICE_TAB])
+      if (!source.some((t) => t.title === title)) throw new Error(`backup: no tab ${title}`);
+    let kept = await this.tabs(to);
+
+    const copied: Record<string, number> = {};
+    for (const tab of source) {
+      const title = `${tab.title} ${day}`;
+      const rows = await this.rowCount(from, tab.title);
+      if (!kept.some((t) => t.title === title)) {
+        const copy = await this.api<Tab>(`${from}/sheets/${tab.sheetId}:copyTo`, {
+          destinationSpreadsheetId: to,
+        });
+        await this.api(`${to}:batchUpdate`, {
+          requests: [
+            {
+              updateSheetProperties: {
+                properties: { sheetId: copy.sheetId, title },
+                fields: 'title',
+              },
+            },
+          ],
+        });
+      }
+      // read back: a copy that was never opened is no backup (a row may be added meanwhile)
+      const inCopy = await this.rowCount(to, title);
+      if (inCopy < rows) throw new Error(`backup: ${tab.title} has ${inCopy} of ${rows} rows`);
+      copied[tab.title] = inCopy;
+    }
+
+    kept = await this.tabs(to);
+    const dayOf = (t: Tab) => DATED.exec(t.title)?.[1];
+    const days = [...new Set(kept.map(dayOf).filter((d) => d !== undefined))].sort().reverse();
+    const old = new Set(days.slice(KEEP_DAYS));
+    const gone = kept.filter((t) => old.has(dayOf(t) ?? ''));
+    if (gone.length > 0)
+      await this.api(`${to}:batchUpdate`, {
+        requests: gone.map((t) => ({ deleteSheet: { sheetId: t.sheetId } })),
+      });
+    return { day, copied, removed: gone.length };
+  }
+
+  /** the newest day there is a copy of the applications of; null = none */
+  async newest(): Promise<string | null> {
+    const days = (await this.tabs(this.config.to))
+      .filter((t) => t.title.startsWith(`${SHEET_TITLE} `))
+      .map((t) => DATED.exec(t.title)?.[1] ?? '');
+    return days.sort().at(-1) || null;
+  }
+
+  /** the working spreadsheet answers and has its tabs */
+  async sourceOk(): Promise<boolean> {
+    const titles = (await this.tabs(this.config.from)).map((t) => t.title);
+    return titles.includes(SHEET_TITLE) && titles.includes(PRICE_TAB);
+  }
+}

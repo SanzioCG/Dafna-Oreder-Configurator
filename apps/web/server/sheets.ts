@@ -15,6 +15,7 @@ import {
   FORMAT_METADATA_KEY,
   PROTECTION_DESCRIPTION,
   SHEET_FORMAT_VERSION,
+  dataCellRequests,
   formatRequests,
 } from './sheetFormat';
 import {
@@ -28,6 +29,7 @@ import {
   type StoredLead,
   type TelegramState,
 } from './types';
+import { within } from './within';
 
 export const SHEET_TITLE = 'Arizalar';
 
@@ -237,7 +239,21 @@ export class GoogleSheetsStore implements LeadStore {
     );
     const m = /![A-Z]+(\d+)/.exec(res.updates?.updatedRange ?? '');
     if (!m) throw new Error('sheets append: no row reference');
-    return { ...lead, ref: Number(m[1]) };
+    const ref = Number(m[1]);
+    // the first application under the header takes over its white letters; later rows take this one's
+    // look. The row is stored: a failure here must never fail the application
+    if (ref === 2 && this.tabId !== undefined)
+      await within(
+        this.api(':batchUpdate', {
+          method: 'POST',
+          body: { requests: dataCellRequests(this.tabId, ref) },
+        }),
+        1500,
+        'row format',
+      ).catch((e: Error) =>
+        console.error(JSON.stringify({ event: 'row_format_failed', message: e.message })),
+      );
+    return { ...lead, ref };
   }
 
   async updateTelegram(row: RowRef, state: TelegramState, attempts: number): Promise<void> {

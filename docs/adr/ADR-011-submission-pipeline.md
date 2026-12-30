@@ -119,3 +119,9 @@ production / Bazis / GibLab export.
 
 When the sheet does not take an application, the sales chat gets it, marked as not stored; rows are
 written by the application's ID, not by a remembered row number.
+
+## Update 2026-12-30 (letters that could not be seen)
+
+Google gives an inserted row the look of the row above it. Under the header (the first application, or
+the first after all were deleted) that was white letters on a white row. The first row is now formatted
+again after it is written, and format version 11 sets dark letters on every row that is there already.

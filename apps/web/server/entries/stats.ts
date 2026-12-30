@@ -2,6 +2,7 @@
  * Vercel Function entry: POST / GET /api/stats (ADR-032: the anonymous configurator funnel).
  * Bundled by scripts/build-api.mjs into api/stats.js.
  */
+import { serverLog, watched } from '../alerts';
 import { authOfEnv } from '../config';
 import { RateLimiter } from '../rateLimit';
 import { parseServiceAccount } from '../sheets';
@@ -24,10 +25,10 @@ function handle(request: Request): Promise<Response> {
     auth: authOfEnv(process.env),
     limiter: new RateLimiter(STATS_LIMIT.limit, STATS_LIMIT.windowMs),
     now: () => new Date(),
-    log: (event, detail) => console.error(JSON.stringify({ event, ...detail })),
+    log: serverLog,
   };
   return handleStats(request, deps);
 }
 
-export const GET = handle;
-export const POST = handle;
+export const GET = watched(handle);
+export const POST = watched(handle);

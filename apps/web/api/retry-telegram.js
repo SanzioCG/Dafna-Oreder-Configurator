@@ -60283,6 +60283,95 @@ var require_qrcode = __commonJS({
   }
 });
 
+// server/within.ts
+function within(work, ms, what = "work") {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${what}: no answer in time`)),
+      Math.max(0, ms)
+    );
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+// server/alerts.ts
+var ALARMS = {
+  quote_failed: { text: "Mijozlarga narx chiqmayapti.", after: 3 },
+  catalog_failed: { text: "Saytda materiallar ro'yxati ochilmayapti.", after: 3 },
+  b2b_failed: { text: "B2B sahifasida hisob chiqmayapti.", after: 3 },
+  env_missing: { text: "Server sozlamasi yetishmayapti, ariza va narx ishlamaydi.", after: 1 },
+  erp_refresh_failed: { text: "1C dan narxlar yangilanmadi. Oldingi narxlar turibdi.", after: 1 },
+  retry_failed: { text: "Yuborilmay qolgan arizalarni qayta yuborib bo'lmadi.", after: 1 },
+  backup_failed: { text: "Bugungi zaxira nusxa olinmadi.", after: 1 },
+  health_sheet: { text: "Google jadvalga ulanib bo'lmayapti (arizalar va narxlar).", after: 1 },
+  health_backup: { text: "Ikki kundan beri yangi zaxira nusxa yo'q.", after: 1 }
+};
+var WINDOW_MS = 10 * 6e4;
+var QUIET_MS = 60 * 6e4;
+var SEND_WAIT_MS = 2e3;
+var Alerts = class {
+  /** config null = nothing is sent (development, previews) */
+  constructor(config) {
+    this.config = config;
+  }
+  config;
+  seen = /* @__PURE__ */ new Map();
+  told = /* @__PURE__ */ new Map();
+  sending = /* @__PURE__ */ new Set();
+  note(event) {
+    const alarm = Object.hasOwn(ALARMS, event) ? ALARMS[event] : void 0;
+    if (!this.config || !alarm) return;
+    const now = (this.config.now ?? Date.now)();
+    const recent = [...(this.seen.get(event) ?? []).filter((t3) => now - t3 < WINDOW_MS), now];
+    this.seen.set(event, recent.slice(-alarm.after));
+    if (recent.length < alarm.after) return;
+    if (now - (this.told.get(event) ?? -Infinity) < QUIET_MS) return;
+    this.told.set(event, now);
+    const work = this.send(alarm.text, event).catch((e) => {
+      this.told.delete(event);
+      console.error(JSON.stringify({ event: "alert_failed", message: e.message }));
+    }).finally(() => this.sending.delete(work));
+    this.sending.add(work);
+  }
+  /** Vercel freezes the instance after the answer: what is being sent goes first */
+  async settled() {
+    if (this.sending.size === 0) return;
+    await within(Promise.all(this.sending), SEND_WAIT_MS, "alert").catch(() => {
+    });
+  }
+  /** the event's name for the developer; never its details (they may hold more than a name) */
+  async send(text, event) {
+    const { token, chatId, fetch: f = fetch } = this.config;
+    const res = await f(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: `\u{1F6A8} Dafna sayti: ${text}
+Kod: ${event}` }),
+      signal: AbortSignal.timeout(8e3)
+    });
+    if (!res.ok) throw new Error(`telegram alert: ${res.status}`);
+  }
+};
+function alertsFromEnv(env) {
+  const chatId = env.TELEGRAM_ALERT_CHAT_ID || env.TELEGRAM_CHAT_ID;
+  return new Alerts(
+    env.VERCEL_ENV === "production" && env.TELEGRAM_BOT_TOKEN && chatId ? { token: env.TELEGRAM_BOT_TOKEN, chatId } : null
+  );
+}
+var shared = null;
+var alerts = () => shared ??= alertsFromEnv(process.env);
+function serverLog(event, detail) {
+  console.error(JSON.stringify({ event, ...detail }));
+  alerts().note(event);
+}
+var watched = (handle) => async (request) => {
+  try {
+    return await handle(request);
+  } finally {
+    await alerts().settled();
+  }
+};
+
 // server/bearer.ts
 import { createHash, timingSafeEqual } from "node:crypto";
 function bearerMatches(header, secret) {
@@ -86210,7 +86299,7 @@ function readPrice(cell) {
 }
 
 // server/sheetFormat.ts
-var SHEET_FORMAT_VERSION = "10";
+var SHEET_FORMAT_VERSION = "11";
 var HEADER_BG = "#191d24";
 var FORMAT_METADATA_KEY = "dafna.sheetFormat";
 var PROTECTION_DESCRIPTION = "dafna: avtomatik ustunlar";
@@ -86279,6 +86368,72 @@ var WRAPPED_KEYS = [
 ];
 var EDITABLE_KEYS = ["status", "managerNote"];
 var col = (key) => COLUMNS.findIndex((c) => c.key === key);
+function dataCellRequests(sheetId, row) {
+  const rows = (startColumnIndex, endColumnIndex) => ({
+    sheetId,
+    startRowIndex: row === void 0 ? 1 : row - 1,
+    ...row === void 0 ? {} : { endRowIndex: row },
+    startColumnIndex,
+    endColumnIndex
+  });
+  const one = (i) => rows(i, i + 1);
+  return [
+    // data: middle-aligned, clipped by default; long texts wrap; D-46: plain 10 pt text (a
+    // bold set by hand is reset - only the ID stays bold, Figma "Google Sheet")
+    {
+      repeatCell: {
+        range: rows(0, COLUMNS.length),
+        cell: {
+          userEnteredFormat: {
+            verticalAlignment: "MIDDLE",
+            wrapStrategy: "CLIP",
+            textFormat: { foregroundColor: hex(HEADER_BG), bold: false, fontSize: 10 }
+          }
+        },
+        // named without a value = cleared: the header's background and padding
+        fields: "userEnteredFormat(backgroundColor,padding,verticalAlignment,wrapStrategy,textFormat.foregroundColor,textFormat.bold,textFormat.fontSize)"
+      }
+    },
+    ...WRAPPED_KEYS.map((k) => ({
+      repeatCell: {
+        range: one(col(k)),
+        cell: { userEnteredFormat: { wrapStrategy: "WRAP" } },
+        fields: "userEnteredFormat.wrapStrategy"
+      }
+    })),
+    // founder 2026-12-03: the price with thousands separated ("1 438 000")
+    {
+      repeatCell: {
+        range: one(col("price")),
+        cell: { userEnteredFormat: { numberFormat: { type: "NUMBER", pattern: "#,##0" } } },
+        fields: "userEnteredFormat.numberFormat"
+      }
+    },
+    // the ID stands out
+    {
+      repeatCell: {
+        range: one(col("id")),
+        cell: { userEnteredFormat: { textFormat: { bold: true } } },
+        fields: "userEnteredFormat.textFormat.bold"
+      }
+    },
+    // editable columns: the status on the left (Figma), tinted note column
+    {
+      repeatCell: {
+        range: one(STATUS_COLUMN_INDEX),
+        cell: { userEnteredFormat: { horizontalAlignment: "LEFT" } },
+        fields: "userEnteredFormat.horizontalAlignment"
+      }
+    },
+    {
+      repeatCell: {
+        range: one(col("managerNote")),
+        cell: { userEnteredFormat: { backgroundColor: hex("#fffbea") } },
+        fields: "userEnteredFormat.backgroundColor"
+      }
+    }
+  ];
+}
 function formatRequests(sheetId, existing) {
   const n3 = COLUMNS.length;
   const all = { sheetId, startColumnIndex: 0, endColumnIndex: n3 };
@@ -86349,59 +86504,7 @@ function formatRequests(sheetId, existing) {
         fields: "pixelSize"
       }
     },
-    // data: middle-aligned, clipped by default; long texts wrap; D-46: plain 10 pt text (a
-    // bold set by hand is reset - only the ID stays bold, Figma "Google Sheet")
-    {
-      repeatCell: {
-        range: data,
-        cell: {
-          userEnteredFormat: {
-            verticalAlignment: "MIDDLE",
-            wrapStrategy: "CLIP",
-            textFormat: { bold: false, fontSize: 10 }
-          }
-        },
-        fields: "userEnteredFormat(verticalAlignment,wrapStrategy,textFormat.bold,textFormat.fontSize)"
-      }
-    },
-    ...WRAPPED_KEYS.map((k) => ({
-      repeatCell: {
-        range: column(col(k)),
-        cell: { userEnteredFormat: { wrapStrategy: "WRAP" } },
-        fields: "userEnteredFormat.wrapStrategy"
-      }
-    })),
-    // founder 2026-12-03: the price with thousands separated ("1 438 000")
-    {
-      repeatCell: {
-        range: column(col("price")),
-        cell: { userEnteredFormat: { numberFormat: { type: "NUMBER", pattern: "#,##0" } } },
-        fields: "userEnteredFormat.numberFormat"
-      }
-    },
-    // the ID stands out
-    {
-      repeatCell: {
-        range: column(col("id")),
-        cell: { userEnteredFormat: { textFormat: { bold: true } } },
-        fields: "userEnteredFormat.textFormat.bold"
-      }
-    },
-    // editable columns: the status on the left (Figma), tinted note column
-    {
-      repeatCell: {
-        range: column(STATUS_COLUMN_INDEX),
-        cell: { userEnteredFormat: { horizontalAlignment: "LEFT" } },
-        fields: "userEnteredFormat.horizontalAlignment"
-      }
-    },
-    {
-      repeatCell: {
-        range: column(col("managerNote")),
-        cell: { userEnteredFormat: { backgroundColor: hex("#fffbea") } },
-        fields: "userEnteredFormat.backgroundColor"
-      }
-    },
+    ...dataCellRequests(sheetId),
     // header cells of the editable columns: amber, with a note
     ...EDITABLE_KEYS.map((k) => ({
       repeatCell: {
@@ -86733,7 +86836,19 @@ var GoogleSheetsStore = class {
     );
     const m = /![A-Z]+(\d+)/.exec(res.updates?.updatedRange ?? "");
     if (!m) throw new Error("sheets append: no row reference");
-    return { ...lead, ref: Number(m[1]) };
+    const ref = Number(m[1]);
+    if (ref === 2 && this.tabId !== void 0)
+      await within(
+        this.api(":batchUpdate", {
+          method: "POST",
+          body: { requests: dataCellRequests(this.tabId, ref) }
+        }),
+        1500,
+        "row format"
+      ).catch(
+        (e) => console.error(JSON.stringify({ event: "row_format_failed", message: e.message }))
+      );
+    return { ...lead, ref };
   }
   async updateTelegram(row, state, attempts) {
     const ref = await this.locate(row);
@@ -87473,7 +87588,7 @@ async function retryNotifications(store, notifier) {
 }
 
 // server/entries/retry-telegram.ts
-async function GET(request) {
+var GET = watched(async (request) => {
   if (!bearerMatches(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return new Response("unauthorized", { status: 401 });
   }
@@ -87486,10 +87601,10 @@ async function GET(request) {
     );
     return Response.json(report);
   } catch (e) {
-    console.error(JSON.stringify({ event: "retry_failed", message: e.message }));
+    serverLog("retry_failed", { message: e.message });
     return new Response("retry failed", { status: 500 });
   }
-}
+});
 export {
   GET
 };
