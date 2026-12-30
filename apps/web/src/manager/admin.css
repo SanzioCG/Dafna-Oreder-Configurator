@@ -801,9 +801,6 @@
   align-self: center;
   color: var(--adm-text-2);
 }
-.mgr-new-row {
-  align-items: end;
-}
 
 /* ---------- drawer (D-42: a material opens on the right) and modals ---------- */
 
@@ -2773,27 +2770,6 @@
 }
 /* ---------- outside goods (OutsideSection.tsx, ADR-058) ---------- */
 
-.mgr-out-kinds {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-.mgr-out-kinds button {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  text-align: left;
-  color: var(--adm-text);
-  background: transparent;
-  border: 1px solid var(--adm-border);
-  border-radius: var(--adm-radius-lg);
-  cursor: pointer;
-}
-.mgr-out-kinds button:hover {
-  border-color: var(--adm-border-strong);
-}
-.mgr-out-kinds small,
 .mgr-order-goods {
   color: var(--adm-text-3);
   font-size: 12px;
