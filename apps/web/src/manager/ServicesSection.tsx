@@ -116,7 +116,7 @@ export function ServicesSection({
       {!browse && (
         <div className="mgr-card mgr-table-wrap">
           {shown.length === 0 ? (
-            <p className="mgr-note">
+            <p className="mgr-empty">
               {services.length === 0 ? "Hali xizmat yo'q." : "Ro'yxatda bunday xizmat yo'q."}
             </p>
           ) : (
