@@ -2,7 +2,6 @@ import {
   MAX_B2B_DRAWERS,
   MAX_B2B_SECTIONS,
   MAX_B2B_SHELVES,
-  allMaterials,
   b2bModel,
   type B2bPiece,
   type B2bSection,
@@ -11,6 +10,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { ColourField, type ColourPart } from '../manager/ColourField';
+import { b2bBoards } from './boards';
 import { SizeField } from './FurnitureForm';
 import { InsideField } from './InsideField';
 import {
@@ -29,11 +29,13 @@ const SIZES = [
   ['height', 'Balandligi'],
 ] as const;
 
-/** the boards a body or a work top may be of (another one: from 1C, in the cost) */
-const boards = (from: number, to: number) =>
-  allMaterials.materials
-    .filter((m) => m.kind === 'ldsp' && m.thicknessMm >= from && m.thicknessMm <= to)
+/** the boards a body or a work top may be of (another one: from 1C, in the cost); `now` stays */
+const boards = (from: number, to: number, now: string) => {
+  const ids = b2bBoards()
+    .filter((m) => m.thicknessMm >= from && m.thicknessMm <= to)
     .map((m) => m.id);
+  return ids.includes(now) ? ids : [now, ...ids];
+};
 
 /** ADR-048: a piece put together freely: its size, its compartments, its boards. */
 export function OwnForm({
@@ -94,7 +96,7 @@ export function OwnForm({
     (shape === 'metal' || shape === 'manager') && {
       name: 'top',
       label: 'Stol usti',
-      options: boards(16, 40),
+      options: boards(16, 40, piece.top),
       value: piece.top,
       onChange: (top: string) => set({ top }),
       others,
@@ -102,7 +104,7 @@ export function OwnForm({
     (shape !== 'metal' || piece.panels) && {
       name: 'body',
       label: shape === 'metal' ? 'Oraliq plita' : 'Korpus',
-      options: boards(16, 18),
+      options: boards(16, 18, piece.body),
       value: piece.body,
       // one colour until another is chosen for the fronts
       onChange: (body: string) =>
@@ -112,7 +114,7 @@ export function OwnForm({
     fronts && {
       name: 'front',
       label: shape === 'manager' ? 'Yon tumba va oyoq' : 'Eshik va tortma',
-      options: boards(16, 18),
+      options: boards(16, 18, piece.front),
       value: piece.front,
       onChange: (front: string) => set({ front }),
       others,

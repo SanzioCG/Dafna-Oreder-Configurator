@@ -6,6 +6,7 @@ import { ErpContext, type ErpApi, type ErpItem, type ErpPrice } from './erp';
 import { applyErpPrices, linkErp, takePicked } from './erpApply';
 import { MoneyContext } from './money';
 import { RealPricesSection } from './RealPricesSection';
+import { b2bBoards } from '../b2b/boards';
 import { linkFound, pricedParts, sourceOfPart, wantOf } from './realPrices';
 
 afterEach(cleanup);
@@ -47,6 +48,13 @@ describe('ADR-054 every price in one place', () => {
       expect(ids).toContain(id);
     // in no price: connectors and screws
     expect(ids.filter((id) => /^(screw|conn|dowel)/.test(id))).toEqual([]);
+  });
+
+  it('every board B2B offers can be given a real price here; none that cannot be bought', () => {
+    const ids = pricedParts().map((p) => p.id);
+    for (const m of b2bBoards()) expect(ids).toContain(m.id);
+    expect(ids).not.toContain('egger_h3710_st12_16');
+    expect(wantOf({ id: 'egger_u702_st9_16', kind: 'board' })?.article).toBe('U702 ST9');
   });
 
   it('what 1C is asked: the agreed board, the article in the name, the name in the stock report', () => {

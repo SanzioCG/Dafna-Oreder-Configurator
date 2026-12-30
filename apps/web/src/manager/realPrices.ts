@@ -10,6 +10,7 @@ import {
   type CostSource,
   type PriceList,
 } from '@dafna/engine';
+import { b2bBoards } from '../b2b/boards';
 import type { ErpItem } from './erp';
 import type { ErpWant } from './erpText';
 import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
@@ -18,7 +19,7 @@ import { offeredModels, usedBoards } from './sameBoard';
 
 /**
  * ADR-054: every price a cost is made of, in one list: the boards, the edge band and the hardware
- * of the models the site sells and of B2B's own furniture.
+ * of the models the site sells and of B2B's own furniture, in every board B2B offers.
  */
 export interface Part {
   id: string;
@@ -47,6 +48,7 @@ export function pricedParts(): Part[] {
   const own = b2bParts();
   const boards = new Set([
     ...usedBoards(),
+    ...b2bBoards().map((m) => m.id),
     ...own.flatMap((b) => b.panels.filter((p) => p.role !== 'frame').map((p) => p.material)),
   ]);
   const hardware = new Set([
@@ -82,9 +84,11 @@ export const sourceOfPart = (p: Part, list: PriceList): CostSource =>
 export const isReal = (s: CostSource) => s === 'erp' || s === 'entered';
 
 const UD = ['Ультрадекор', '4,575'];
+const EGGER = ['ЛДСП', 'Эггер', '16мм'];
 /**
  * What each board is in 1C, as agreed with the founder on 2026-12-25 (names and articles from his
- * screenshots of 1C). A board not named here is for a person to choose.
+ * screenshots of 1C). A board not named here is for a person to choose. A person looks at every
+ * item found before it is linked.
  */
 const BOARDS: Record<string, Omit<ErpWant, 'id'>> = {
   hdf_white_3: { article: '0101 PE', words: ['ЛХДФ', '2800', '2070', 'Апельсин'] },
@@ -98,6 +102,15 @@ const BOARDS: Record<string, Omit<ErpWant, 'id'>> = {
   kronospan_k002_16: { article: 'K002 PW', words: UD },
   kronospan_k004_16: { article: 'K004 PW', words: UD },
   kronospan_k015_16: { article: 'K015 PW', words: UD },
+  ldsp_white_22: { article: '0101 PE', words: ['ЛДСП', 'Ультрадекор', 'Белый', '22мм'] },
+  // B2B's further boards: the maker's own code and structure, in our thickness (2026-12-30)
+  egger_u702_st9_16: { article: 'U702 ST9', words: EGGER },
+  egger_u727_st9_16: { article: 'U727 ST9', words: EGGER },
+  egger_u788_st9_16: { article: 'U788 ST9', words: EGGER },
+  egger_f765_st20_16: { article: 'F765 ST20', words: EGGER },
+  egger_u335_st9_16: { article: 'U335 ST9', words: EGGER },
+  egger_h3730_st10_16: { article: 'H3730 ST10', words: EGGER },
+  egger_h3133_st12_16: { article: 'H3133 ST12', words: EGGER },
 };
 
 /** what 1C is asked for a part; null = nothing sure is known of its 1C item */

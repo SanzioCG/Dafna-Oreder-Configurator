@@ -39,3 +39,14 @@ on `/manager` lists only a few parts, so handles, hinges, slides and feet had no
 ## Update 2026-12-30
 
 A board that is not linked to 1C may be priced by hand here (by the sheet): see ADR-048, update 2026-12-30.
+
+Founder, 2026-12-30: no trial prices any more. `/b2b` offered every board of the catalogue, also those
+with no item to buy in our thickness: they could only ever have a trial price, and were not listed here.
+
+- B2B's own furniture is offered only in boards that can be bought (`src/b2b/boards.ts`); every one of
+  them is on "Real narxlar". Walnut H3710 (dropped 2026-12-25) is no longer offered here either. A
+  request saved in such a board still opens in it; any other 1C board is put in on the cost panel.
+- The match button also asks for B2B's further boards: the maker's code and structure in our
+  thickness, and the white 22 mm (0101 PE). A person still looks at each item before linking.
+- Known limit: hardware, edge band or cutting typed at exactly the trial list's figure still counts
+  as trial.
