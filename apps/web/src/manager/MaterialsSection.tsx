@@ -12,8 +12,9 @@ import { useContext, useMemo, useState } from 'react';
 import { translate } from '../i18n/I18n';
 import { Button } from '../ui/Button';
 import { usePriceMatch } from './PriceMatch';
-import { b2bFixedBoards, pricedParts, type Part } from './realPrices';
+import { b2bFixedBoards, isReal, pricedParts, sourceOfPart, type Part } from './realPrices';
 import { boardPlaces, sameBoard, usedBoards } from './sameBoard';
+import { TrialBoards } from './TrialBoards';
 import { ErpCodeInput, ErpContext, pictureWarning, useErpLink } from './erp';
 import { ErpShelf, type ShelfTarget } from './ErpShelf';
 import { ListSearch } from './ListSearch';
@@ -231,6 +232,22 @@ export function MaterialsSection({
     setOpen(null);
     setGone(`«${r.name}» ro'yxatdan chiqarildi. «Saqlash»ni bosing.`);
   };
+  /** founder 2027-01-01: the ones at a trial price, together */
+  const trialBoards = all
+    // one linked to 1C whose price waits (a jump, 1C silent) is no board without a price
+    .filter((r) => r.id && r.kind !== 'hdf' && r.priced && !list.erpCodes?.[r.id])
+    .filter((r) => !isReal(sourceOfPart({ id: r.id!, kind: 'board' }, list)))
+    .map((r) => ({
+      id: r.id!,
+      name: r.name,
+      note: [r.code, `${r.thicknessMm} mm`].filter(Boolean).join(', '),
+      staysFor: staysFor(r.id!),
+    }));
+  const takeOffAll = (ids: string[]) => {
+    setDraft(ids.reduce((d, id) => offList(d, id, true), draft));
+    setOpen(null);
+    setGone(`${ids.length} ta plita ro'yxatdan chiqarildi. «Saqlash»ni bosing.`);
+  };
   const putBack = (id: string) => {
     setDraft(offList(draft, id, false));
     setGone(null);
@@ -304,6 +321,7 @@ export function MaterialsSection({
       </header>
 
       {match.bar}
+      <TrialBoards boards={trialBoards} onOff={takeOffAll} />
 
       <div className="mgr-card mgr-edge" data-testid="mgr-edge-band">
         <strong>Kromka lentasi {match.badge(EDGE_BAND_KEY)}</strong>

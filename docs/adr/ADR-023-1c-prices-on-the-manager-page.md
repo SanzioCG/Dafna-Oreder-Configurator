@@ -210,3 +210,10 @@ xizmatlar ham, 2 ta ish bo'lmasligi uchun."
   listed there once it has one. /b2b shows it in the list of fittings.
 - **Both pages.** A board added on "Materiallar" is now offered in B2B's own furniture as well (it was
   missed: added boards are in no catalog file).
+
+## Update (2027-01-01): the boards without a sure price leave together (founder)
+
+Founder: "shu materiallarni qoldiramiz, ya'ni narxi aniq materiallar bilan". "Materiallar" shows how many boards stand at a
+trial price and are used nowhere, and takes them off the list at once (`TrialBoards.tsx`): the names first, one still
+wanted is unticked. It is the same "off the list" as before: old orders open, each can be put back. A board a
+collection is sold in, or a model or B2B's own furniture is made of, stays and says where; so does the HDF back.
