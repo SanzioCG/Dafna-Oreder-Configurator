@@ -5,9 +5,13 @@ import { STATS_TAB } from './stats';
 /**
  * ADR-062: every night each tab of the working spreadsheet is copied into a second one, as
  * "Arizalar 2026-12-31". Only the newest KEEP_DAYS stay. The visit statistics are left out: they
- * are large and nothing depends on them. The working spreadsheet is only read.
+ * are large and nothing depends on them. The working spreadsheet is only read. The cells are copied,
+ * not the tab itself: Google refused its own "copy to" on the second night (400, ADR-062 update).
  */
 export const KEEP_DAYS = 14;
+const ROWS_AT_ONCE = 200;
+/** the end of a tab's name while it is being written */
+const DRAFT = ' (yozilmoqda)';
 const DATED = / (\d{4}-\d{2}-\d{2})$/;
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -60,17 +64,22 @@ export class SheetBackup {
     return data.access_token;
   }
 
-  private async api<T>(path: string, body?: unknown): Promise<T> {
+  private async api<T>(path: string, body?: unknown, method = 'POST'): Promise<T> {
     const token = await (this.token ??= this.signIn());
     const res = await this.fetchImpl(`${API}/${path}`, {
-      method: body === undefined ? 'GET' : 'POST',
+      method: body === undefined ? 'GET' : method,
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
     });
-    // the path without the spreadsheet's id
-    if (!res.ok)
-      throw new Error(`backup ${path.split('?')[0]!.replace(/^[^/:]+/, '')}: ${res.status}`);
+    if (!res.ok) {
+      // Google's own reason; not for a write of cells, where it may repeat what is in them
+      const data = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      const reason = method === 'PUT' ? '' : ` ${(data?.error?.message ?? '').slice(0, 200)}`;
+      // the path without the spreadsheet's id
+      const what = path.split('?')[0]!.replace(/^[^/:]+/, '');
+      throw new Error(`backup ${what}: ${res.status}${reason}`.trimEnd());
+    }
     return (await res.json()) as T;
   }
 
@@ -81,10 +90,63 @@ export class SheetBackup {
     return (meta.sheets ?? []).map((s) => s.properties);
   }
 
-  private async rowCount(spreadsheet: string, title: string): Promise<number> {
-    const range = encodeURIComponent(`'${title}'!A:A`);
-    const data = await this.api<{ values?: unknown[] }>(`${spreadsheet}/values/${range}`);
-    return data.values?.length ?? 0;
+  /** what is in the cells: text and numbers as they are, a formula as its result */
+  private async values(spreadsheet: string, title: string): Promise<unknown[][]> {
+    const range = encodeURIComponent(`'${title}'`);
+    const data = await this.api<{ values?: unknown[][] }>(
+      `${spreadsheet}/values/${range}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`,
+    );
+    return data.values ?? [];
+  }
+
+  /**
+   * A new tab with these cells. It gets its name only after it was read back and is the same: a copy
+   * that was never opened is no backup, and a half-written one must not pass for the day's.
+   */
+  private async write(title: string, rows: unknown[][]): Promise<void> {
+    const { to } = this.config;
+    const draft = title + DRAFT;
+    const made = await this.api<{ replies: { addSheet: { properties: Tab } }[] }>(
+      `${to}:batchUpdate`,
+      {
+        requests: [
+          {
+            addSheet: {
+              properties: {
+                title: draft,
+                gridProperties: {
+                  rowCount: Math.max(1, rows.length),
+                  columnCount: Math.max(1, ...rows.map((r) => r.length)),
+                },
+              },
+            },
+          },
+        ],
+      },
+    );
+    for (let i = 0; i < rows.length; i += ROWS_AT_ONCE) {
+      const range = encodeURIComponent(`'${draft}'!A${i + 1}`);
+      await this.api(
+        `${to}/values/${range}?valueInputOption=RAW`,
+        { values: rows.slice(i, i + ROWS_AT_ONCE) },
+        'PUT',
+      );
+    }
+    const copy = await this.values(to, draft);
+    const wrong = rows.findIndex((r, i) => JSON.stringify(r) !== JSON.stringify(copy[i]));
+    if (wrong >= 0 || copy.length !== rows.length)
+      throw new Error(`backup: ${title} differs (${copy.length} of ${rows.length} rows)`);
+    const { sheetId } = made.replies[0]!.addSheet.properties;
+    await this.api(`${to}:batchUpdate`, {
+      requests: [{ updateSheetProperties: { properties: { sheetId, title }, fields: 'title' } }],
+    });
+  }
+
+  private async remove(tabs: Tab[]): Promise<void> {
+    if (tabs.length > 0)
+      await this.api(`${this.config.to}:batchUpdate`, {
+        requests: tabs.map((t) => ({ deleteSheet: { sheetId: t.sheetId } })),
+      });
   }
 
   async run(): Promise<BackupReport> {
@@ -96,30 +158,16 @@ export class SheetBackup {
     for (const title of [SHEET_TITLE, PRICE_TAB])
       if (!source.some((t) => t.title === title)) throw new Error(`backup: no tab ${title}`);
     let kept = await this.tabs(to);
+    // what a broken run left half-written
+    await this.remove(kept.filter((t) => t.title.endsWith(DRAFT)));
 
     const copied: Record<string, number> = {};
     for (const tab of source) {
       const title = `${tab.title} ${day}`;
-      const rows = await this.rowCount(from, tab.title);
-      if (!kept.some((t) => t.title === title)) {
-        const copy = await this.api<Tab>(`${from}/sheets/${tab.sheetId}:copyTo`, {
-          destinationSpreadsheetId: to,
-        });
-        await this.api(`${to}:batchUpdate`, {
-          requests: [
-            {
-              updateSheetProperties: {
-                properties: { sheetId: copy.sheetId, title },
-                fields: 'title',
-              },
-            },
-          ],
-        });
-      }
-      // read back: a copy that was never opened is no backup (a row may be added meanwhile)
-      const inCopy = await this.rowCount(to, title);
-      if (inCopy < rows) throw new Error(`backup: ${tab.title} has ${inCopy} of ${rows} rows`);
-      copied[tab.title] = inCopy;
+      const done = kept.some((t) => t.title === title);
+      const rows = await this.values(done ? to : from, done ? title : tab.title);
+      if (!done) await this.write(title, rows);
+      copied[tab.title] = rows.length;
     }
 
     kept = await this.tabs(to);
@@ -127,10 +175,7 @@ export class SheetBackup {
     const days = [...new Set(kept.map(dayOf).filter((d) => d !== undefined))].sort().reverse();
     const old = new Set(days.slice(KEEP_DAYS));
     const gone = kept.filter((t) => old.has(dayOf(t) ?? ''));
-    if (gone.length > 0)
-      await this.api(`${to}:batchUpdate`, {
-        requests: gone.map((t) => ({ deleteSheet: { sheetId: t.sheetId } })),
-      });
+    await this.remove(gone);
     return { day, copied, removed: gone.length };
   }
 
