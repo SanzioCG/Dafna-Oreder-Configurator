@@ -17,7 +17,6 @@ import { SectionPicker, type SectionBox } from './SectionPicker';
 import { RenderCapture, type CaptureFn } from './renderCapture';
 import { StageLights } from './StageLights';
 import { SoftFloorShadow } from './SoftFloorShadow';
-import { isLiftDesk } from './liftMotion';
 import type { MechanismView } from './mechanisms';
 import { Wardrobe3D } from './Wardrobe3D';
 import { WebGLUnavailableError, webglAvailable } from './webgl';
@@ -231,11 +230,7 @@ export function Scene({
       <RenderCapture
         target={capture}
         before={mech?.liftShow?.settle}
-        size={{
-          widthMm: W,
-          depthMm: D,
-          heightMm: isLiftDesk(view.result.panels) ? null : view.heightMm,
-        }}
+        size={{ widthMm: W, depthMm: D, heightMm: view.heightMm }}
       />
     </Canvas>
   );

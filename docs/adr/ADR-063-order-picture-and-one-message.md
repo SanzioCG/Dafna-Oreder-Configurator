@@ -13,9 +13,8 @@ and no sum.
 ## Decision
 
 - **Picture** (`src/viewer/orderPicture.ts`): always the same angle and a 1280 × 960 frame, closed and
-  open next to each other (doors open, or drawers out), width, depth and height in cm written on it, a
-  grey-beige background. A JPEG of about 100 KB. It is drawn in the customer's browser with the same
-  3D scene: what a part does in it stands in its object's `userData.picture`. The cart, the comparison
+  open next to each other (doors open, or drawers out), on a grey-beige background. A JPEG of about
+  100 KB. It is drawn in the customer's browser with the same 3D scene: what a part does in it stands in its object's `userData.picture`. The cart, the comparison
   and the "sent" screen keep the customer's own view.
 - **One order, one message** (`notifyOrder`): an album with the text under it, the customer once, the
   products under the numbers on their pictures, each with its application ID, then the sum. The
@@ -31,3 +30,5 @@ and no sum.
   retry sends them together (without pictures: they are not stored).
 - `renderPng` in the request may hold a JPEG; PNG is still taken from a page opened before the deploy.
 - The test mode (ADR-052) shows the pictures and the one message.
+- No sizes on the picture: the first version had them, the founder took them off (2027-01-02, "only in
+  the information"). The message text and the drawing have them.
