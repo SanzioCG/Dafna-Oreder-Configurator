@@ -61890,6 +61890,15 @@ function hingeCount(heightMm, hw = hardwareV1) {
   const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
   return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
 }
+var isTrialPrice = (id, price, list) => price > 0 && list.trial?.[id] === price && list.confirmed?.[id] !== price;
+function trialFitting(kind) {
+  const known = hardwareV1.items.filter((i) => i.kind === kind && i.use !== "production" && !i.id.startsWith("push_")).map((i) => priceListDemo.hardware[i.id] ?? 0).filter((p) => p > 0).sort((a, b) => a - b);
+  return known[Math.floor(known.length / 2)] ?? (kind === "tube" ? 3e4 : 2e4);
+}
+function trialBoard(board, sheet) {
+  const perM2 = priceListDemo.boardPerM2ByThickness[String(board.thicknessMm)] ?? priceListDemo.boardPerM2[board.kind] ?? priceListDemo.boardPerM2.ldsp;
+  return Math.round(perM2 * sheet.lengthMm * sheet.widthMm / 1e9) * 1e3;
+}
 
 // ../../packages/engine/src/bazisParam.ts
 var BAZIS_PARAM_GENERATOR = "bazis-param-v7";
@@ -78045,7 +78054,8 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
       continue;
     }
     if (!board) {
-      const from = service ? service.price : id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      const now = service ? service.price : id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      const from = isTrialPrice(id, now, list) ? 0 : now;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
         out.held.push({ id, from, to: som });
         continue;
@@ -78063,7 +78073,8 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
         ...sheetFromName(p.name)
       };
       const price = sheetPrice(som, p.unit, sheet);
-      const was = next.boardSheets?.[id];
+      const old = next.boardSheets?.[id];
+      const was = old && isTrialPrice(id, old.price, list) ? { ...old, price: 0 } : old;
       const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
       const jumped = was && jumps(perM2(was), perM2({ ...sheet, price }));
       if (jumped || !(was && was.price > 0) && PACK.test(p.unit)) {
@@ -78076,6 +78087,11 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
         continue;
       }
       next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    if (next.trial?.[id] !== void 0) {
+      const trial = { ...next.trial };
+      delete trial[id];
+      next = { ...next, trial };
     }
     out.updated.push(id);
   }
@@ -78438,6 +78454,8 @@ function parsePriceList(raw, version) {
     return { ok: false, field: "usdRate" };
   const confirmed = record(v.confirmed, "confirmed");
   if (typeof confirmed === "string") return { ok: false, field: confirmed };
+  const trial = record(v.trial, "trial");
+  if (typeof trial === "string") return { ok: false, field: trial };
   const offerInfo = {};
   if (v.offerInfo !== void 0) {
     if (typeof v.offerInfo !== "object" || v.offerInfo === null)
@@ -78475,6 +78493,7 @@ function parsePriceList(raw, version) {
       ...Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {},
       usdRate,
       ...Object.keys(confirmed).length > 0 ? { confirmed } : {},
+      ...Object.keys(trial).length > 0 ? { trial } : {},
       ...Object.keys(offerInfo).length > 0 ? { offerInfo } : {},
       wasteFactor: Math.round(waste * 1e3) / 1e3,
       // D-56: always the whole sheets of the raskroy
@@ -78728,7 +78747,7 @@ async function saveManager(req, deps2, user) {
     if (!merged.ok) return json(400, { error: { code: "invalid_catalog", field: merged.field } });
     deps2.catalog.set(merged.ext);
     catalog = merged.ext;
-    links = seesMoney(user) ? merged.links : merged.links.map((l) => ({ ...l, price: void 0, markupPct: void 0 }));
+    links = seesMoney(user) ? merged.links : merged.links.map((l) => l.trial ? l : { ...l, price: void 0, markupPct: void 0 });
   }
   if (!parsed) {
     const { list, updatedAt: updatedAt2 } = await deps2.prices.get();
@@ -78750,6 +78769,7 @@ async function saveManager(req, deps2, user) {
     if (l.markupPct !== void 0)
       parsed.list.goodsMarkupPct = { ...parsed.list.goodsMarkupPct, [l.id]: l.markupPct };
     if (l.price === void 0) continue;
+    if (l.trial) parsed.list.trial = { ...parsed.list.trial, [l.id]: l.price };
     if (l.kind !== "material") parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)
       parsed.list.boardSheets = {
@@ -78999,6 +79019,8 @@ function priceListToRows(list, updatedAt) {
     if (list.offerInfo?.[k]) rows.push(["taklif", k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
   for (const [id, v] of Object.entries(list.confirmed ?? {}))
     rows.push(["tasdiqlangan", id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
+  for (const [id, v] of Object.entries(list.trial ?? {}))
+    rows.push(["sinov_narxi", id, "Haqiqiy narxi noma'lum: tizim qo'ygan sinov narxi", v]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -79113,6 +79135,9 @@ function rowsToPriceList(rows) {
       }
       case "tasdiqlangan":
         if (id && v > 0) (list.confirmed ??= {})[id] = v;
+        break;
+      case "sinov_narxi":
+        if (id && v > 0) (list.trial ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
@@ -79449,7 +79474,15 @@ function mergeCatalog(saved, incoming, options = {}) {
     if (!kind || !THICKNESS.includes(Number(x?.thicknessMm)) || usage.length === 0)
       return { ok: false, field: `materials.${i}` };
     while (materials.some((m) => m.id === `x_m${next}`)) next++;
-    const link = priceOf(x);
+    const sheet = erpLinkOf({
+      erpArticle: "-",
+      erpSheet: x.erpSheet
+    })?.sheet;
+    const link = priceOf(x) ?? (sheet && {
+      price: trialBoard({ kind, thicknessMm: Number(x?.thicknessMm) }, sheet),
+      sheet,
+      trial: true
+    });
     if (link) links.push({ ...link, id: `x_m${next}`, kind: "material" });
     if (link?.key) newIds.set(`erp:${link.key}`, `x_m${next}`);
     const newM = newKeyOf(x);
@@ -79500,15 +79533,15 @@ function mergeCatalog(saved, incoming, options = {}) {
     while (hardware.some((h) => h.id === `x_h${nextH}`)) nextH++;
     const newH = newKeyOf(x);
     if (newH) newIds.set(newH, `x_h${nextH}`);
-    const linkH = priceOf(x);
-    if (linkH)
-      links.push({
-        id: `x_h${nextH}`,
-        kind: "hardware",
-        article: linkH.article,
-        key: linkH.key,
-        price: linkH.price
-      });
+    const linkH = priceOf(x) ?? { price: trialFitting(kind), trial: true };
+    links.push({
+      id: `x_h${nextH}`,
+      kind: "hardware",
+      article: linkH.article,
+      key: linkH.key,
+      price: linkH.price,
+      ..."trial" in linkH ? { trial: true } : {}
+    });
     hardware.push({
       id: `x_h${nextH++}`,
       kind,
@@ -79560,7 +79593,8 @@ function mergeCatalog(saved, incoming, options = {}) {
   const inUse = new Set(
     Object.values(collections).flatMap((c) => [
       ...c.decors ?? [],
-      ...Object.values(c.hardware ?? {})
+      ...Object.values(c.hardware ?? {}),
+      ...c.fittings ?? []
     ])
   );
   offList = offList.filter((id) => !inUse.has(id));
@@ -79684,13 +79718,14 @@ function withNewIds(raw, ids) {
   return Object.fromEntries(
     Object.entries(raw).map(([family, c]) => {
       if (typeof c !== "object" || c === null) return [family, c];
-      const { decors, hardware } = c;
+      const { decors, hardware, fittings } = c;
       const now = (v) => ids.get(String(v)) ?? v;
       return [
         family,
         {
           ...c,
           ...Array.isArray(decors) ? { decors: decors.map(now) } : {},
+          ...Array.isArray(fittings) ? { fittings: fittings.map(now) } : {},
           ...typeof hardware === "object" && hardware !== null ? {
             hardware: Object.fromEntries(
               Object.entries(hardware).map(([from, to]) => [from, now(to)])
@@ -79758,6 +79793,12 @@ function collectionsOf(raw, materials, added = []) {
           return { ok: false, field: `${field}.hardware.${from}` };
         if (from !== to) c.hardware[from] = to;
       }
+    }
+    if (x.fittings !== void 0) {
+      const known = (id) => typeof id === "string" && added.some((h) => h.id === id);
+      if (!Array.isArray(x.fittings) || x.fittings.length > 100 || !x.fittings.every(known))
+        return { ok: false, field: `${field}.fittings` };
+      if (x.fittings.length > 0) c.fittings = [...new Set(x.fittings)];
     }
     out[family] = c;
   }
@@ -79830,9 +79871,10 @@ function catalogToRows(ext) {
       t.heightMm
     ]),
     // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
-    // "furnitura:<item>")
+    // "furnitura:<item>", "furniturasi": the attached ones)
     ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
       ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...c.fittings ? [["kolleksiya", family, "furniturasi", c.fittings.join(",")]] : [],
       ...Object.entries(c.sizes ?? {}).flatMap(
         ([model, keys]) => Object.entries(keys).map(([key, v]) => [
           "kolleksiya",
@@ -79943,6 +79985,7 @@ function rowsToCatalog(rows) {
       const c2 = collections[id] ??= {};
       const list = code.split(",").map((x) => x.trim()).filter(Boolean);
       if (name === "ranglar") c2.decors = list;
+      else if (name === "furniturasi") c2.fittings = list;
       else if (name.startsWith("olcham:")) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);

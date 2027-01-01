@@ -1,6 +1,7 @@
 import {
   hardwareV1,
   hasOwnBoardPrice,
+  isTrialPrice,
   priceListDemo,
   type BomLine,
   type HardwareCatalog,
@@ -94,6 +95,7 @@ export function priceSourceOf(
   if (FOUNDER_PRICES.has(line.ref)) return fromErp(line.ref, list) ? 'erp' : 'entered';
   if (list.demo) return 'demo';
   if (list.confirmed?.[line.kind === 'edge' ? EDGE_BAND : line.ref] === price) return 'entered';
+  if (isTrialPrice(line.kind === 'edge' ? EDGE_BAND : line.ref, price, list)) return 'demo';
   if (line.kind === 'board') {
     if (fromErp(line.ref, list) && hasOwnBoardPrice(line.ref, list)) return 'erp';
     const typed = (list.boardSheets?.[line.ref]?.price ?? 0) > 0;

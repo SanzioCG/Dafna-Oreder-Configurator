@@ -432,6 +432,8 @@ export function parsePriceList(
     return { ok: false, field: 'usdRate' };
   const confirmed = record(v.confirmed, 'confirmed');
   if (typeof confirmed === 'string') return { ok: false, field: confirmed };
+  const trial = record(v.trial, 'trial');
+  if (typeof trial === 'string') return { ok: false, field: trial };
   const offerInfo: OfferInfo = {};
   if (v.offerInfo !== undefined) {
     if (typeof v.offerInfo !== 'object' || v.offerInfo === null)
@@ -471,6 +473,7 @@ export function parsePriceList(
       ...(Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {}),
       usdRate,
       ...(Object.keys(confirmed).length > 0 ? { confirmed } : {}),
+      ...(Object.keys(trial).length > 0 ? { trial } : {}),
       ...(Object.keys(offerInfo).length > 0 ? { offerInfo } : {}),
       wasteFactor: Math.round(waste * 1000) / 1000,
       // D-56: always the whole sheets of the raskroy
@@ -828,9 +831,10 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     deps.catalog.set(merged.ext);
     catalog = merged.ext;
     // ADR-031: an assistant's new 1C item brings no price of the request (pricesFromErp asks 1C)
+    // a trial price is the server's own figure, so theirs gets one too
     links = seesMoney(user)
       ? merged.links
-      : merged.links.map((l) => ({ ...l, price: undefined, markupPct: undefined }));
+      : merged.links.map((l) => (l.trial ? l : { ...l, price: undefined, markupPct: undefined }));
   }
   if (!parsed) {
     const { list, updatedAt } = await deps.prices.get();
@@ -856,6 +860,7 @@ async function saveManager(req: Request, deps: ManagerDeps, user: StaffUser): Pr
     if (l.markupPct !== undefined)
       parsed.list.goodsMarkupPct = { ...parsed.list.goodsMarkupPct, [l.id]: l.markupPct };
     if (l.price === undefined) continue;
+    if (l.trial) parsed.list.trial = { ...parsed.list.trial, [l.id]: l.price };
     // ADR-058: a finished good's cost stands with the hardware's, under its own id
     if (l.kind !== 'material') parsed.list.hardware[l.id] = l.price;
     else if (l.sheet)

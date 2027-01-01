@@ -1,5 +1,6 @@
 import { isTrialWork, type PriceList } from '@dafna/engine';
 import type { CatalogDraft } from './model';
+import { isOutside } from './outside';
 import { priceName } from './PriceAlerts';
 import { isReal, priceOf, pricedParts, sourceOfPart, type Part } from './realPrices';
 
@@ -14,7 +15,7 @@ export interface Need {
   /** what is missing, by name */
   names: string[];
   effect: string;
-  section: 'materials' | 'hardware' | 'services' | 'profit';
+  section: 'materials' | 'hardware' | 'outside' | 'services' | 'profit';
   /** the site's customers are not touched by it */
   b2bOnly?: boolean;
 }
@@ -44,8 +45,14 @@ export function readiness(
   const held = (sync?.held ?? []).filter((h) => !draft.offList?.includes(h.id));
   const asked = new Set(held.map((h) => h.id));
   const waiting = parts.filter(
-    (p) => !silent.has(p.id) && !asked.has(p.id) && !isReal(sourceOfPart(p, list)),
+    (p) =>
+      !silent.has(p.id) &&
+      !asked.has(p.id) &&
+      !isOutside(p, list) &&
+      !isReal(sourceOfPart(p, list)),
   );
+  // ADR-058 update 5: what 1C does not have is priced on its own page
+  const outside = parts.filter((p) => isOutside(p, list) && !isReal(sourceOfPart(p, list)));
   const names = (
     kinds: Part['kind'][],
     b2bOnly: boolean,
@@ -91,6 +98,14 @@ export function readiness(
       names: names(['hardware'], false),
       effect: TRIAL,
       section: 'hardware',
+    },
+    {
+      id: 'outside',
+      title: "1C'da yo'q tovarlarning narxi",
+      names: outside.map((p) => nameOf(p.id)),
+      effect: outside.every((p) => p.b2bOnly) ? 'B2B mebelining tannarxi taxminiy chiqadi.' : TRIAL,
+      section: 'outside',
+      b2bOnly: outside.every((p) => p.b2bOnly),
     },
     {
       id: 'silent-boards',

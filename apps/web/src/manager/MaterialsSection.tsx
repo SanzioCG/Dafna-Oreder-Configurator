@@ -32,8 +32,7 @@ import {
 import { averageLuminance, darkPhotoWarning, shrinkImage } from './image';
 import { useMoney } from './money';
 import { OffList } from './OffList';
-import { BoardForm } from './OutsideForms';
-import { forget, offList } from './outside';
+import { forget, isOutside, offList } from './outside';
 
 /**
  * D-20 "Materiallar": every board (the built-in catalog and the ones added here) with all its
@@ -185,7 +184,13 @@ export function MaterialsSection({
   draft,
   setDraft,
   uploadTexture,
+  openKey,
+  toOutside,
 }: {
+  /** the board whose card is open at once ("Tashqi tovarlar") */
+  openKey?: string;
+  /** opens "Tashqi tovarlar": what 1C does not have is added and priced there */
+  toOutside?: () => void;
   list: PriceList;
   edit: (l: PriceList) => void;
   draft: CatalogDraft;
@@ -197,9 +202,7 @@ export function MaterialsSection({
   const [browse, setBrowse] = useState(false);
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('');
-  const [open, setOpen] = useState<string | null>(null);
-  /** ADR-058: the form of a board 1C does not have */
-  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<string | null>(openKey ?? null);
   const priced = useMemo(
     () => new Set(pricedParts().flatMap((p) => (p.kind === 'board' ? [p.id] : []))),
     [],
@@ -288,17 +291,14 @@ export function MaterialsSection({
           <p className="mgr-note">
             Plita va kromkaning narxi shu yerda kiritiladi. Pastdagi qidiruv ro&apos;yxatdan ham, 1C
             dan ham izlaydi: 1C dan qo&apos;shilganining narxi va list o&apos;lchami o&apos;zi
-            keladi, 1C da yo&apos;g&apos;iniki qo&apos;lda yoziladi. Keyin plitani «Kolleksiyalar»da
-            rang sifatida biriktiring. Qatorni bossangiz, kartochkasi ochiladi.
+            keladi. 1C da yo&apos;g&apos;i «Tashqi tovarlar»da qo&apos;shiladi, narxi ham o&apos;sha
+            yerda. Keyin plitani «Kolleksiyalar»da rang sifatida biriktiring. Qatorni bossangiz,
+            kartochkasi ochiladi.
           </p>
         </div>
         <span className="mgr-inline">
-          <Button
-            variant="secondary"
-            onClick={() => setAdding(true)}
-            data-testid="mgr-material-manual"
-          >
-            Qo&apos;lda qo&apos;shish
+          <Button variant="secondary" onClick={toOutside} data-testid="mgr-material-manual">
+            1C&apos;da yo&apos;g&apos;ini qo&apos;shish
           </Button>
         </span>
       </header>
@@ -469,14 +469,6 @@ export function MaterialsSection({
           onBack={putBack}
         />
       )}
-      {adding && (
-        <BoardForm
-          draft={draft}
-          setDraft={setDraft}
-          uploadTexture={uploadTexture}
-          onClose={() => setAdding(false)}
-        />
-      )}
       {/* D-42: the open material on the right (Figma "Materiallar — tahrirlash (drawer)") */}
       {openRow && (
         <>
@@ -536,6 +528,7 @@ export function MaterialsSection({
                 texture={openRow.id ? draft.textures?.[openRow.id] : undefined}
                 putTexture={(t) => openRow.id && putTexture(openRow.id, t)}
                 uploadTexture={uploadTexture}
+                outside={!openRow.builtIn && isOutside(draft.materials[openRow.draftIndex!]!, list)}
                 staysFor={openRow.id ? staysFor(openRow.id) : null}
                 onOff={openRow.id ? () => takeOff(openRow) : undefined}
                 onDrop={
@@ -574,7 +567,10 @@ function MaterialCard({
   onDrop,
   staysFor,
   onOff,
+  outside,
 }: {
+  /** its price is typed on "Tashqi tovarlar" */
+  outside: boolean;
   texture?: MaterialTexture;
   putTexture: (t: MaterialTexture | null) => void;
   uploadTexture: UploadTexture;
@@ -779,13 +775,18 @@ function MaterialCard({
                   type="number"
                   min={0}
                   value={sheet.price}
-                  readOnly={!typesPrice}
+                  readOnly={!typesPrice || outside}
                   onChange={(e) => putSheet({ price: Number(e.target.value) })}
                   data-testid={`mgr-sheet-${row.id ?? 'new'}`}
                 />
                 <em>so&apos;m</em>
               </span>
             </Field>
+            {outside && (
+              <p className="mgr-note" data-testid="mgr-sheet-outside">
+                1C&apos;da yo&apos;q plita: narxi «Tashqi tovarlar»da yoziladi.
+              </p>
+            )}
             <Field label="List o'lchami, mm">
               <span className="mgr-size">
                 <input

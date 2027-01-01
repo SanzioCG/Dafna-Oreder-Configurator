@@ -3,6 +3,7 @@ import { Button } from '../ui/Button';
 import type { Need } from './needs';
 
 const PAGE: Record<Need['section'], string> = {
+  outside: 'Tashqi tovarlar',
   materials: 'Materiallar',
   hardware: 'Furnitura',
   services: 'Xizmatlar',

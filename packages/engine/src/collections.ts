@@ -14,7 +14,20 @@ export interface CollectionSettings {
   sizes?: Record<string, Record<string, number[]>>;
   /** a drawn hardware item -> the item the collection uses instead (same kind: canReplace) */
   hardware?: Record<string, string>;
+  /**
+   * ADR-058 update 4: the added fittings attached to the collection, in order, used or not; the
+   * ones `hardware` names are attached all the same
+   */
+  fittings?: string[];
 }
+
+/** every added fitting of a collection: the attached ones and the ones in use */
+export const attachedFittings = (c: CollectionSettings | undefined): string[] => [
+  ...new Set([
+    ...(c?.fittings ?? []),
+    ...Object.values(c?.hardware ?? {}).filter((id) => /^(x_|new:|erp:)/.test(id)),
+  ]),
+];
 
 /** what canReplace() needs to know of a hardware item */
 export interface ReplaceItem {

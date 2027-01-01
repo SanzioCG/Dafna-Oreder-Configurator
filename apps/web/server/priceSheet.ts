@@ -74,6 +74,8 @@ export function priceListToRows(list: PriceList, updatedAt: string): Row[] {
     if (list.offerInfo?.[k]) rows.push(['taklif', k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
   for (const [id, v] of Object.entries(list.confirmed ?? {}))
     rows.push(['tasdiqlangan', id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
+  for (const [id, v] of Object.entries(list.trial ?? {}))
+    rows.push(['sinov_narxi', id, "Haqiqiy narxi noma'lum: tizim qo'ygan sinov narxi", v]);
   rows.push(['ish_haqi_m2', '', 'Ish haqi, 1 m² plita uchun', list.laborPerM2, '', '', '']);
   rows.push(['kromka_m', '', 'Kromka, 1 metr', list.edgePerM, '', '', '']);
   // D-48: boards by area (x the waste) or by the whole sheets of the raskroy
@@ -198,6 +200,9 @@ export function rowsToPriceList(rows: unknown[][]): { list: PriceList; updatedAt
       }
       case 'tasdiqlangan':
         if (id && v > 0) (list.confirmed ??= {})[id] = v;
+        break;
+      case 'sinov_narxi':
+        if (id && v > 0) (list.trial ??= {})[id] = v;
         break;
       case 'ish_haqi_m2':
         if (v >= 0) list.laborPerM2 = v;

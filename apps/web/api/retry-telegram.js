@@ -87428,9 +87428,10 @@ function catalogToRows(ext) {
       t3.heightMm
     ]),
     // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
-    // "furnitura:<item>")
+    // "furnitura:<item>", "furniturasi": the attached ones)
     ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
       ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...c.fittings ? [["kolleksiya", family, "furniturasi", c.fittings.join(",")]] : [],
       ...Object.entries(c.sizes ?? {}).flatMap(
         ([model, keys]) => Object.entries(keys).map(([key, v]) => [
           "kolleksiya",
@@ -87541,6 +87542,7 @@ function rowsToCatalog(rows) {
       const c2 = collections[id] ??= {};
       const list = code.split(",").map((x) => x.trim()).filter(Boolean);
       if (name === "ranglar") c2.decors = list;
+      else if (name === "furniturasi") c2.fittings = list;
       else if (name.startsWith("olcham:")) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);
