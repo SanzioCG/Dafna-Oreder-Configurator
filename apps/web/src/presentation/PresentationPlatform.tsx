@@ -41,7 +41,7 @@ export function PresentationPlatform({ widthM, depthM }: { widthM: number; depth
   useEffect(() => () => halo.dispose(), [halo]);
 
   return (
-    <group>
+    <group userData={{ picture: { kind: 'screenOnly' } }}>
       {/* disc: top face at the floor (y = 0), 2 cm thick */}
       <mesh position={[0, -0.01, 0]} receiveShadow>
         <cylinderGeometry args={[radius, radius, 0.02, 96]} />

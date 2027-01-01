@@ -55,13 +55,13 @@ describe('ADR-052: the test mode', () => {
     const [m] = answer.sample;
     expect(m!.text).toContain(answer.id);
     expect(m!.text).toContain('+998901234567');
-    expect(Buffer.from(m!.pdf!, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+    expect(Buffer.from(m!.products[0]!.pdf!, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
     expect(store.rows).toEqual([]);
     expect(workshop.calls).toBe(0);
     expect(network).not.toHaveBeenCalled();
 
     // the link opens the same product without any stored application
-    const link = new URL(m!.modelUrl!);
+    const link = new URL(m!.products[0]!.modelUrl!);
     expect(link.origin + link.pathname).toBe('https://site.test/3d');
     const view = await handleAssembly(new Request(`http://x/api/assembly${link.search}&view=1`), {
       store,
@@ -83,7 +83,7 @@ describe('ADR-052: the test mode', () => {
     expect(pdf.headers.get('content-type')).toBe('application/pdf');
   });
 
-  it('several products: a message each; a help request is shown as one', async () => {
+  it('several products: one message with a drawing each; a help request is shown as one', async () => {
     const { store, deps } = setup();
     const many = (await (
       await handleOrders(
@@ -91,7 +91,15 @@ describe('ADR-052: the test mode', () => {
         deps,
       )
     ).json()) as SampleAnswer;
-    expect(many.sample.map((m) => m.id)).toEqual(many.ids);
+    expect(many.sample).toHaveLength(1);
+    const { products, text } = many.sample[0]!;
+    expect(products.map((p) => p.id)).toEqual(many.ids);
+    for (const p of products) {
+      expect(text).toContain(p.id);
+      expect(Buffer.from(p.pdf!, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+    }
+    expect(new Set(products.map((p) => p.modelUrl)).size).toBe(2);
+    expect(many.assemblyPaths).toHaveLength(2);
     const help = (await (
       await handleOrders(
         send(body({ request: { kind: 'help', step: 'size', notChosen: ['color'] } })),

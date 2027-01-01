@@ -6,6 +6,7 @@ import {
   type LeadStore,
   type Notifier,
   type NotifyOptions,
+  type OrderPart,
   type RowRef,
   type StoredLead,
   type TelegramState,
@@ -101,6 +102,14 @@ export class FakeNotifier implements Notifier, WorkshopSender {
     this.calls += 1;
     if (this.failing) throw new Error('fake notifier: failure');
     this.sent.push({ lead, png, ...(options.unsaved ? { unsaved: true } : {}) });
+  }
+
+  /** ADR-063: one delivery; its products are recorded one by one */
+  async notifyOrder(order: OrderPart[], options: NotifyOptions = {}) {
+    this.calls += 1;
+    if (this.failing) throw new Error('fake notifier: failure');
+    for (const { lead, render } of order)
+      this.sent.push({ lead, png: render, ...(options.unsaved ? { unsaved: true } : {}) });
   }
 
   async sendToWorkshop(lead: LeadRecord, by: string) {

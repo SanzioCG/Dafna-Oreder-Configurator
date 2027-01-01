@@ -8,11 +8,19 @@ import type { SubmitSuccess } from './api';
 const KEY = 'dafna.sinov';
 export const SAMPLE_URL = '/api/orders?sample=1';
 
-/** what the sales chat would have got for one product */
+/** what the sales chat would have got: one message, also for several products (ADR-063) */
 export interface SampleMessage {
   id: string;
   /** the message as Telegram gets it (its small HTML) */
   text: string;
+  /** data URLs of the pictures above the text */
+  pictures: string[];
+  products: SampleProduct[];
+}
+
+export interface SampleProduct {
+  id: string;
+  name: string;
   /** the order drawing, base64 */
   pdf?: string;
   /** the address in the drawing's QR code */

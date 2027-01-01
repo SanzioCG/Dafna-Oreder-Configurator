@@ -32,7 +32,11 @@ function Turntable({ angle, children }: { angle?: MutableRefObject<number>; chil
   useFrame(() => {
     if (group.current) group.current.rotation.y = angle?.current ?? 0;
   });
-  return <group ref={group}>{children}</group>;
+  return (
+    <group ref={group} userData={{ picture: { kind: 'turntable' } }}>
+      {children}
+    </group>
+  );
 }
 
 export interface SceneProps {
@@ -223,7 +227,11 @@ export function Scene({
         toProduct={toProduct}
         remPx={remPx}
       />
-      <RenderCapture target={capture} before={mech?.liftShow?.settle} />
+      <RenderCapture
+        target={capture}
+        before={mech?.liftShow?.settle}
+        size={{ widthMm: W, depthMm: D, heightMm: view.heightMm }}
+      />
     </Canvas>
   );
 }

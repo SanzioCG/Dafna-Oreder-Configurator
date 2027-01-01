@@ -195,6 +195,14 @@ export interface NotifyOptions {
 export interface Notifier {
   /** resolves when delivered; throws on any failure */
   notify(lead: LeadRecord, renderPng?: Uint8Array, options?: NotifyOptions): Promise<void>;
+  /** ADR-063: the products of one order in one message; the same rule */
+  notifyOrder(order: OrderPart[], options?: NotifyOptions): Promise<void>;
+}
+
+/** ADR-063: a product of an order and its picture (PNG or JPEG) */
+export interface OrderPart {
+  lead: LeadRecord;
+  render?: Uint8Array;
 }
 
 /**

@@ -16,6 +16,8 @@ export interface CartItem {
   quantity: number;
   /** render taken when the product was put in the cart (PNG data URL) */
   renderPng?: string;
+  /** ADR-063: the office's picture, taken at the same moment (JPEG data URL) */
+  orderPicture?: string;
   /** price of one piece when it was put in the cart (null = not known yet) */
   price: Pick<Quote, 'total' | 'demo' | 'currency'> | null;
 }
@@ -43,7 +45,7 @@ export function orderItems(
       product: c.product,
       params: c.params,
       quantity: c.quantity,
-      renderPng: c.renderPng,
+      renderPng: c.orderPicture ?? c.renderPng,
     })),
     ...(current ? [{ ...current, quantity: 1 }] : []),
   ];

@@ -85575,7 +85575,7 @@ function priceLine(lead) {
   const demo = isDemoPriceList(lead.priceList) ? " \xB7 sinov narxi" : "";
   return `\u{1F4B0} Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
 }
-function productLines(lead, notChosen = []) {
+function sizeAndColours(lead) {
   const cm2 = lead.sizeMm.split(" \xD7 ").map((x) => Math.round(Number(x) / 10));
   const sizeCm = cm2.length >= 2 && cm2.every((x) => Number.isFinite(x)) ? `${cm2.join(" \xD7 ")} sm` : "";
   const collection = !["", "wardrobe", "pedestal", "desk"].includes(lead.templateId);
@@ -85584,6 +85584,10 @@ function productLines(lead, notChosen = []) {
     ["Rang", "Karkas"]
   ) : lead.templateId === "desk" ? ["Stoleshnitsa", "Oyoq"] : lead.templateId === "pedestal" ? ["Korpus", "Old panel"] : ["Korpus", "Eshik"];
   const colors = `${main}: ${lead.corpus}` + (lead.door && lead.door !== "\u2014" ? ` \xB7 ${second}: ${lead.door}` : "");
+  return { sizeCm, colors };
+}
+function productLines(lead, notChosen = []) {
+  const { sizeCm, colors } = sizeAndColours(lead);
   return [
     // ADR-050: a value the visitor never got to is the model's own, not a choice: left out
     `\u{1F4D0} ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
@@ -85597,33 +85601,82 @@ var orderLines = (lead) => [
   ...lead.quantity > 1 ? [`\u{1F522} Soni: <b>${lead.quantity}</b> ta`] : []
 ];
 var modelLine = (url) => url ? [`\u{1F517} <a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D modelni ochish</a>`] : [];
+var unsavedLines = (unsaved) => unsaved ? [
+  "\u26A0\uFE0F <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling."
+] : [];
+var customerLines = (lead) => [
+  `\u{1F464} ${escapeHtml([lead.firstName, lead.lastName].filter(Boolean).join(" ") || "Ism yozilmagan")}`,
+  `\u{1F4DE} ${escapeHtml(lead.phone)}`
+];
+var goodsLines = (lead) => readGoods(lead.goods).map(
+  (g) => `\u{1FA91} ${escapeHtml(g.name)} \xD7 ${g.quantity}: <b>${g.sum === null ? "narxi yo'q" : `${som(g.sum)} so'm`}</b>`
+);
+var sourceLines = (lead) => [
+  `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
+  `Holat: <b>${escapeHtml(lead.status)}</b>`
+];
+var placeOf = (lead) => {
+  const [n3, of] = lead.orderItem.split("/").map(Number);
+  return { n: n3 || 1, of: of || 1 };
+};
+function orderText(leads, modelUrl2 = () => void 0, { unsaved = false } = {}) {
+  const first = leads[0];
+  const pieces = leads.reduce((n3, l) => n3 + l.quantity, 0);
+  const all = placeOf(first).of;
+  const goods = leads.flatMap((l) => readGoods(l.goods));
+  const sums = [...leads.map((l) => l.price), ...goods.map((g) => g.sum)];
+  const known = sums.filter((s) => s !== null);
+  const demo = leads.some((l) => l.price !== null && isDemoPriceList(l.priceList));
+  return [
+    ...unsavedLines(unsaved),
+    `\u{1F195} <b>Yangi buyurtma ${escapeHtml(first.orderId)}</b> \xB7 ${leads.length} xil, ${pieces} dona`,
+    // a resend after a fault: the others were told before, in their own message
+    ...leads.length < all ? [`\u2139\uFE0F Buyurtmada jami ${all} xil mahsulot: qolgani boshqa xabarda`] : [],
+    ...customerLines(first),
+    ...leads.flatMap((lead) => {
+      const { sizeCm, colors } = sizeAndColours(lead);
+      const url = modelUrl2(lead);
+      const price = lead.price === null ? null : lead.quantity > 1 ? `${lead.quantity} \xD7 ${som(lead.price / lead.quantity)} = ${som(lead.price)} so'm` : `${som(lead.price)} so'm`;
+      const last = [
+        ...price ? [price] : [],
+        ...url ? [`<a href="${escapeHtml(url).replace(/"/g, "&quot;")}">3D model</a>`] : []
+      ];
+      return [
+        "",
+        `<b>${placeOf(lead).n}. ${escapeHtml(lead.product)}</b> \xB7 ${lead.quantity} dona \xB7 ${escapeHtml(lead.id)}`,
+        escapeHtml([sizeCm || `${lead.sizeMm} mm`, colors].join(" \xB7 ")),
+        ...lead.sections ? [escapeHtml(lead.sections)] : [],
+        ...lead.doors ? [`${lead.templateId === "pedestal" ? "Asos" : "Eshiklar"}: ${escapeHtml(lead.doors)}`] : [],
+        ...last.length > 0 ? [last.join(" \xB7 ")] : []
+      ];
+    }),
+    "",
+    ...leads.flatMap(goodsLines),
+    ...known.length > 0 ? [
+      `\u{1F4B0} <b>Jami: ${som(known.reduce((a, b) => a + b, 0))} so'm</b>` + (known.length < sums.length ? " (narxi yo'qlari kirmagan)" : "") + (demo ? " \xB7 sinov narxi" : "")
+    ] : [],
+    ...sourceLines(first)
+  ].join("\n");
+}
 function telegramText(lead, modelUrl2, { unsaved = false } = {}) {
   const request = lead.request ? readRequest(lead.request) : null;
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const price = priceLine(lead);
   return [
-    // ADR-061: this message is the application's only copy: the office works from it
-    ...unsaved ? [
-      "\u26A0\uFE0F <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling."
-    ] : [],
+    ...unsavedLines(unsaved),
     `\u{1F195} <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` \xB7 ${escapeHtml(lead.product)}` : ""}`,
     // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
     ...(request?.parts ?? []).map(
       (p, i) => i === 0 ? `\u{1F64B} <b>${escapeHtml(p)}</b>` : `${i === 1 ? "\u{1F4CC}" : "\u23F3"} ${escapeHtml(p)}`
     ),
     ...orderLines(lead),
-    `\u{1F464} ${escapeHtml(name || "Ism yozilmagan")}`,
-    `\u{1F4DE} ${escapeHtml(lead.phone)}`,
+    ...customerLines(lead),
     ...request ? ["<b>Shu paytgacha tanlagani:</b>"] : [],
     ...productLines(lead, request?.notChosen),
     ...price ? [price] : [],
     // ADR-058: finished goods, each with its sum (not in the price above)
-    ...readGoods(lead.goods).map(
-      (g) => `\u{1FA91} ${escapeHtml(g.name)} \xD7 ${g.quantity}: <b>${g.sum === null ? "narxi yo'q" : `${som(g.sum)} so'm`}</b>`
-    ),
+    ...goodsLines(lead),
     ...modelLine(modelUrl2),
-    `\u{1F4CD} Kiosk: ${escapeHtml(lead.kiosk || "\u2014")} \xB7 Til: ${escapeHtml(lead.lang)}`,
-    `Holat: <b>${escapeHtml(lead.status)}</b>`
+    ...sourceLines(lead)
   ].join("\n");
 }
 function workshopText(lead, by, missing, modelUrl2) {
@@ -85645,6 +85698,13 @@ function workshopText(lead, by, missing, modelUrl2) {
   ].join("\n");
 }
 var CAPTION_LIMIT = 1024;
+var shownLength = (html) => html.replace(/<[^>]*>/g, "").replace(/&(?:amp|lt|gt|quot);/g, "&").length;
+var isPng = (bytes) => bytes[0] === 137;
+var pictureFile = (lead, bytes) => [
+  new Blob([bytes], { type: isPng(bytes) ? "image/png" : "image/jpeg" }),
+  `${lead.id}.${isPng(bytes) ? "png" : "jpg"}`
+];
+var pdfCaption = (lead) => `\u{1F4C4} ${lead.id}: chizma, ichki o'lchamlar va 3D model`;
 async function build3(make, lead) {
   try {
     return await make?.(lead) ?? null;
@@ -85714,7 +85774,7 @@ var TelegramNotifier = class {
     form.append("chat_id", chatId);
     form.append(
       "caption",
-      kind === "pdf" ? `\u{1F4C4} ${lead.id}: chizma, ichki o'lchamlar va 3D model` : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
+      kind === "pdf" ? pdfCaption(lead) : kind === "assembly" ? `\u{1F4D0} ${lead.id}: ustalar uchun chizma \u2014 ko'rinishlar, pozitsiyalar, spetsifikatsiya` : `\u{1FA9A} ${lead.id}: GibLab \u2014 kesish va kromka`
     );
     form.append(
       "document",
@@ -85742,27 +85802,109 @@ var TelegramNotifier = class {
   async sendSummary(lead, renderPng, options) {
     const url = options.unsaved ? void 0 : this.config.modelUrl?.(lead);
     const text = telegramText(lead, url, options);
-    if (renderPng && text.length <= CAPTION_LIMIT) {
+    if (renderPng && shownLength(text) <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append("chat_id", this.config.chatId);
       form.append("caption", text);
       form.append("parse_mode", "HTML");
-      form.append(
-        "photo",
-        new Blob([renderPng], { type: "image/png" }),
-        `${lead.id}.png`
-      );
+      form.append("photo", ...pictureFile(lead, renderPng));
       try {
         await this.call("sendPhoto", form);
         return;
       } catch {
       }
     }
+    await this.sendText(text);
+  }
+  async sendText(text) {
     await this.call(
       "sendMessage",
       JSON.stringify({ chat_id: this.config.chatId, text, parse_mode: "HTML" }),
       { "content-type": "application/json" }
     );
+  }
+  /** 2 to 10 files in one message; the text under the first picture, or one under every document */
+  async sendAlbum(type, files) {
+    const form = new FormData();
+    form.append("chat_id", this.config.chatId);
+    form.append(
+      "media",
+      JSON.stringify(
+        files.map(({ caption, html }, i) => ({
+          type,
+          media: `attach://file${i}`,
+          ...caption ? { caption } : {},
+          ...caption && html ? { parse_mode: "HTML" } : {}
+        }))
+      )
+    );
+    files.forEach(({ file: file2 }, i) => form.append(`file${i}`, ...file2));
+    await this.call("sendMediaGroup", form);
+  }
+  /**
+   * ADR-063: an order of several products: one message (the pictures as an album, the text under
+   * it), then the drawings together. As with one product, only the text has to arrive: a picture
+   * or a drawing that cannot be sent never fails the order.
+   */
+  async notifyOrder(order, options = {}) {
+    if (order.length === 1) return this.notify(order[0].lead, order[0].render, options);
+    const leads = order.map((p) => p.lead);
+    const text = orderText(
+      leads,
+      // the 3D page reads the sheet: an application that is not there has none
+      (lead) => options.unsaved ? void 0 : this.config.modelUrl?.(lead),
+      options
+    );
+    const pictures = order.flatMap(
+      ({ lead, render }) => render ? [pictureFile(lead, render)] : []
+    );
+    const fits = shownLength(text) <= CAPTION_LIMIT;
+    if (!fits || pictures.length === 0) await this.sendText(text);
+    if (pictures.length > 0) {
+      const caption = fits ? { caption: text, html: true } : {};
+      try {
+        if (pictures.length > 1)
+          await this.sendAlbum(
+            "photo",
+            pictures.map((file2, i) => ({ file: file2, ...i === 0 ? caption : {} }))
+          );
+        else {
+          const form = new FormData();
+          form.append("chat_id", this.config.chatId);
+          if (fits) {
+            form.append("caption", text);
+            form.append("parse_mode", "HTML");
+          }
+          form.append("photo", ...pictures[0]);
+          await this.call("sendPhoto", form);
+        }
+      } catch {
+        if (fits) await this.sendText(text);
+      }
+    }
+    await this.sendOrderPdfs(leads);
+  }
+  async sendOrderPdfs(leads) {
+    const made = await Promise.all(
+      leads.map(async (lead) => ({ lead, pdf: await build3(this.config.orderPdf, lead) }))
+    );
+    const files = made.flatMap(({ lead, pdf }) => pdf ? [{ lead, pdf }] : []);
+    try {
+      if (files.length === 1)
+        await this.sendDocument(this.config.chatId, files[0].lead, files[0].pdf, "pdf");
+      else if (files.length > 1)
+        await this.sendAlbum(
+          "document",
+          files.map(({ lead, pdf }) => ({
+            file: [
+              new Blob([pdf], { type: "application/pdf" }),
+              `Dafna-${lead.id}.pdf`
+            ],
+            caption: pdfCaption(lead)
+          }))
+        );
+    } catch {
+    }
   }
 };
 
@@ -87571,20 +87713,23 @@ async function applyCatalogFromEnv(env) {
 async function retryNotifications(store, notifier) {
   const leads = await store.listForRetry();
   const report = { checked: leads.length, sent: 0, failed: 0 };
+  const orders = /* @__PURE__ */ new Map();
   for (const lead of leads) {
     if (lead.telegramAttempts >= MAX_TELEGRAM_ATTEMPTS) continue;
-    const attempts = lead.telegramAttempts + 1;
+    const key = lead.orderId || lead.id;
+    orders.set(key, [...orders.get(key) ?? [], lead]);
+  }
+  for (const order of orders.values()) {
+    let sent = true;
     try {
-      await notifier.notify(lead);
+      await notifier.notifyOrder(order.map((lead) => ({ lead })));
     } catch {
-      await store.updateTelegram(lead, "failed", attempts).catch(() => {
-      });
-      report.failed += 1;
-      continue;
+      sent = false;
     }
-    await store.updateTelegram(lead, "sent", attempts).catch(() => {
-    });
-    report.sent += 1;
+    for (const lead of order)
+      await store.updateTelegram(lead, sent ? "sent" : "failed", lead.telegramAttempts + 1).catch(() => {
+      });
+    report[sent ? "sent" : "failed"] += order.length;
   }
   return report;
 }

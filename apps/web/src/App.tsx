@@ -171,12 +171,8 @@ function Configurator({
 
   /** D-25: the product on screen goes into the cart; the customer picks the next product */
   const addToCart = () => {
-    let renderPng: string | undefined;
-    try {
-      renderPng = captureRef.current?.() ?? undefined;
-    } catch {
-      renderPng = undefined;
-    }
+    const renderPng = captureRef.current?.('screen') ?? undefined;
+    const orderPicture = captureRef.current?.('order') ?? undefined;
     setCart((c) => [
       ...c,
       {
@@ -185,6 +181,7 @@ function Configurator({
         params: config.params,
         quantity: 1,
         ...(renderPng ? { renderPng } : {}),
+        ...(orderPicture ? { orderPicture } : {}),
         price: price ? { total: price.total, demo: price.demo, currency: price.currency } : null,
       },
     ]);
@@ -440,7 +437,7 @@ function Configurator({
   };
   const canAskHelp =
     !kiosk && mode === 'customer' && flow === 'configurator' && step !== 'start' && !compareOpen;
-  const captureRender = () => captureRef.current?.() ?? null;
+  const captureRender: CaptureFn = (kind) => captureRef.current?.(kind) ?? null;
   /** the application is sent, from the review's form or from the contact screen */
   const showSubmitted = (
     source: 'review' | 'cart',

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { HEADERS, LAST_COLUMN, columnLetter, leadToRow, rowToLead } from './columns';
 import { SHEET_FORMAT_VERSION } from './sheetFormat';
 import { GoogleSheetsStore, parseServiceAccount, SHEET_TITLE } from './sheets';
-import { TelegramNotifier, telegramText, workshopText } from './telegram';
+import { TelegramNotifier, orderText, telegramText, workshopText } from './telegram';
 import { LEAD_STATUSES, RowGoneError, type LeadRecord } from './types';
 
 const LEAD: LeadRecord = {
@@ -136,6 +136,97 @@ describe('Telegram notifier', () => {
     expect(f.calls.map((c) => c.url.split('/').pop())).toEqual(['sendPhoto', 'sendMessage']);
     expect(f.calls[0]!.body).toBeInstanceOf(FormData);
     expect((f.calls[1]!.body as { chat_id: string }).chat_id).toBe('-100');
+  });
+
+  describe('ADR-063: several products of one order', () => {
+    const order = (n: number, over: Partial<typeof LEAD> = {}) =>
+      Array.from({ length: n }, (_, i) => ({
+        lead: {
+          ...LEAD,
+          id: `DFN-261105-000${i + 1}`,
+          orderId: 'DFN-261105-0001',
+          orderItem: `${i + 1}/${n}`,
+          quantity: i + 1,
+          price: 1_000_000 * (i + 1),
+          priceList: 'live-1',
+          ...over,
+        },
+        render: new Uint8Array([0xff, 0xd8, 0xff]),
+      }));
+    const setup = (fail: string[] = []) => {
+      const f = fakeFetch((c) =>
+        fail.some((m) => c.url.endsWith(m))
+          ? { status: 400, json: { ok: false } }
+          : { json: { ok: true } },
+      );
+      const n = new TelegramNotifier({
+        token: 'T',
+        chatId: '-1',
+        fetch: f.impl,
+        orderPdf: async () => new Uint8Array([0x25]),
+        modelUrl: (l) => `https://example.test/3d?id=${l.id}&t=${'x'.repeat(300)}`,
+      });
+      return { n, calls: f.calls, methods: () => f.calls.map((c) => c.url.split('/').pop()) };
+    };
+    const media = (c: Call) =>
+      JSON.parse(String((c.body as FormData).get('media'))) as { type: string; caption?: string }[];
+
+    it('one album with the customer once, every product and the sum; the drawings together', async () => {
+      const { n, calls, methods } = setup();
+      await n.notifyOrder(order(3));
+      expect(methods()).toEqual(['sendMediaGroup', 'sendMediaGroup']);
+      const photos = media(calls[0]!);
+      expect(photos.map((m) => m.type)).toEqual(['photo', 'photo', 'photo']);
+      const text = photos[0]!.caption!;
+      expect(photos[1]!.caption).toBeUndefined();
+      expect(text.match(/998901234567/g)).toHaveLength(1);
+      expect(text).toContain('Aziz&lt;b&gt;');
+      for (const i of [1, 2, 3]) expect(text).toContain(`<b>${i}. Shkaf</b>`);
+      expect(text).toContain("2 × 1 000 000 = 2 000 000 so'm");
+      expect(text).toContain("Jami: 6 000 000 so'm");
+      expect(text).toContain('3 xil, 6 dona');
+      expect(((calls[0]!.body as FormData).get('file2') as File).type).toBe('image/jpeg');
+      expect(media(calls[1]!).map((m) => m.type)).toEqual(['document', 'document', 'document']);
+      expect(((calls[1]!.body as FormData).get('file1') as File).name).toBe(
+        'Dafna-DFN-261105-0002.pdf',
+      );
+    });
+
+    it('pictures or drawings refused: the order still arrives as text', async () => {
+      const { n, calls, methods } = setup(['sendMediaGroup']);
+      await n.notifyOrder(order(2));
+      expect(methods()).toEqual(['sendMediaGroup', 'sendMessage', 'sendMediaGroup']);
+      expect((calls[1]!.body as { text: string }).text).toContain('+998901234567');
+      const down = setup(['sendMediaGroup', 'sendMessage']);
+      await expect(down.n.notifyOrder(order(2))).rejects.toThrow();
+    });
+
+    it('too long for a caption: the text first, then the album without it', async () => {
+      const { n, calls, methods } = setup();
+      await n.notifyOrder(order(5, { sections: 'Javonlar '.repeat(20) }));
+      expect(methods()).toEqual(['sendMessage', 'sendMediaGroup', 'sendMediaGroup']);
+      expect(media(calls[1]!).every((m) => m.caption === undefined)).toBe(true);
+    });
+
+    it('one picture, none, one product; unknown prices and a part of an order are said', async () => {
+      const one = setup();
+      const parts = order(2);
+      await one.n.notifyOrder([parts[0]!, { lead: parts[1]!.lead }]);
+      expect(one.methods()).toEqual(['sendPhoto', 'sendMediaGroup']);
+      const none = setup();
+      await none.n.notifyOrder(parts.map(({ lead }) => ({ lead })));
+      expect(none.methods()).toEqual(['sendMessage', 'sendMediaGroup']);
+      const single = setup();
+      await single.n.notifyOrder(order(1, { orderItem: '', orderId: '' }));
+      expect(single.methods()).toEqual(['sendPhoto', 'sendDocument']);
+
+      const leads = order(3).map((p) => p.lead);
+      const text = orderText([{ ...leads[1]!, price: null }, leads[2]!]);
+      expect(text).toContain("Jami: 3 000 000 so'm</b> (narxi yo'qlari kirmagan)");
+      expect(text).toContain('Buyurtmada jami 3 xil mahsulot');
+      expect(text).toContain('<b>2. Shkaf</b>');
+      expect(orderText(leads, undefined, { unsaved: true })).toContain('Jadvalga yozilmadi');
+    });
   });
 
   it('photo rejected -> falls back to text; Telegram error -> throws without the token', async () => {
