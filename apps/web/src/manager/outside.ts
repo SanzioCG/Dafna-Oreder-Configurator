@@ -1,5 +1,6 @@
 import {
   FAMILY_MODELS,
+  attachedFittings,
   hardwareV1,
   isReplaceable,
   modelHardwareRefs,
@@ -71,12 +72,22 @@ type Collections = NonNullable<CatalogDraft['collections']>;
 export const slotsWith = (collections: Collections | undefined, slots: Slot[], ref: string) =>
   slots.filter((s) => collections?.[s.family]?.hardware?.[s.ref] === ref).map((s) => s.key);
 
+/** the collections the fitting is attached to, in use there or not */
+export const attachedTo = (collections: Collections | undefined, ref: string): string[] =>
+  Object.entries(collections ?? {})
+    .filter(([, c]) => attachedFittings(c).includes(ref))
+    .map(([family]) => family);
+
 /** an entry not saved yet leaves the collections with it */
 export function forget(collections: Collections | undefined, ref: string): Collections {
   return Object.fromEntries(
     Object.entries(collections ?? {}).map(([f, c]) => {
       const next = { ...c };
       if (c.decors) next.decors = c.decors.filter((d) => d !== ref);
+      if (c.fittings) {
+        next.fittings = c.fittings.filter((h) => h !== ref);
+        if (next.fittings.length === 0) delete next.fittings;
+      }
       if (c.hardware) {
         next.hardware = Object.fromEntries(
           Object.entries(c.hardware).filter(([, to]) => to !== ref),

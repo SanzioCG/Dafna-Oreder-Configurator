@@ -80,3 +80,17 @@ the collection and adds them from there", and "a percent could be added too, aft
 - The % is money: it stays out of the public catalogue, and an assistant neither sees nor changes it.
 - The reminder that a new handle needs the same holes, a foot the same height and so on moved to the collection's
   "Furnitura" folder, where the fitting is chosen.
+
+## Update 2027-01-01 (4): added fittings are attached to a collection as boards are
+
+Founder: "boards are added to the materials, fittings to the fittings, and we must be able to attach them to the
+collections"; "each collection has its own fittings and material, but we give some room in the configurator".
+
+- The collection's folder "Furnitura" has a list of attached fittings (`CollectionSettings.fittings`, "Katalog" row
+  `kolleksiya | <family> | furniturasi | <ids>`), filled from the fittings added on "Furnitura", any number of a type.
+  One in use (`hardware`) counts as attached, so collections saved before need no change.
+- The drawn fittings stay the base. The office marks which attached one stands in a drawn one's place; the customer
+  does not choose. `canReplace` and the built-in hinges and slides work as before.
+- A fitting of a type that no model of the collection has a place for (lock, castor) may be attached too; its row says that it
+  shows nowhere and is in no price until the model is changed.
+- An attached fitting cannot be taken off the "Furnitura" list; taken out of the collection, its drawn one is back.

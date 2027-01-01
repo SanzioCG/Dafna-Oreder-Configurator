@@ -78074,6 +78074,8 @@ function priceListToRows(list, updatedAt) {
     if (list.offerInfo?.[k]) rows.push(["taklif", k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
   for (const [id, v] of Object.entries(list.confirmed ?? {}))
     rows.push(["tasdiqlangan", id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
+  for (const [id, v] of Object.entries(list.trial ?? {}))
+    rows.push(["sinov_narxi", id, "Haqiqiy narxi noma'lum: tizim qo'ygan sinov narxi", v]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -78188,6 +78190,9 @@ function rowsToPriceList(rows) {
       }
       case "tasdiqlangan":
         if (id && v > 0) (list.confirmed ??= {})[id] = v;
+        break;
+      case "sinov_narxi":
+        if (id && v > 0) (list.trial ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;
@@ -78527,9 +78532,10 @@ function catalogToRows(ext) {
       t.heightMm
     ]),
     // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
-    // "furnitura:<item>")
+    // "furnitura:<item>", "furniturasi": the attached ones)
     ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
       ...c.decors ? [["kolleksiya", family, "ranglar", c.decors.join(",")]] : [],
+      ...c.fittings ? [["kolleksiya", family, "furniturasi", c.fittings.join(",")]] : [],
       ...Object.entries(c.sizes ?? {}).flatMap(
         ([model, keys]) => Object.entries(keys).map(([key, v]) => [
           "kolleksiya",
@@ -78640,6 +78646,7 @@ function rowsToCatalog(rows) {
       const c2 = collections[id] ??= {};
       const list = code.split(",").map((x) => x.trim()).filter(Boolean);
       if (name === "ranglar") c2.decors = list;
+      else if (name === "furniturasi") c2.fittings = list;
       else if (name.startsWith("olcham:")) {
         const [, model, key] = name.split(":");
         if (model && key) ((c2.sizes ??= {})[model] ??= {})[key] = list.map(Number);

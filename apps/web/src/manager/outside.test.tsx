@@ -35,6 +35,7 @@ function Page({
 }) {
   const [list, edit] = useState<PriceList>({
     ...priceListDemo,
+    demo: false,
     markupPct: 25,
     b2bMarkupPct: 30,
     roundTo: 1000,
@@ -74,6 +75,14 @@ const folder = (part: string) => {
   click('mgr-folder-MODEST');
   click(`mgr-folder-MODEST-${part}`);
 };
+/** the fitting of this name from the list into the collection that is open; its id or key */
+const attach = (name: string) => {
+  const pick = screen.getByTestId('mgr-col-fit-pick');
+  const id = [...pick.querySelectorAll('option')].find((o) => o.textContent!.includes(name))!.value;
+  fireEvent.change(pick, { target: { value: id } });
+  click('mgr-col-fit-add');
+  return id;
+};
 const addFoot = () => {
   click('mgr-hw-manual');
   type('out-type', 'foot');
@@ -92,6 +101,10 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
     addFoot();
     expect(now.collections).toBeUndefined();
     folder('hardware');
+    expect(screen.queryByTestId('mgr-col-hw-pick-foot_bingo_20')).toBeNull();
+    const ref = attach('Nojka');
+    expect(saved().ext.collections!.MODEST!).toEqual({ fittings: ['x_h1'] });
+    expect(screen.getByTestId(`mgr-col-fit-${ref}`).textContent).toContain('ishlatilmaydi');
     const pick = screen.getByTestId('mgr-col-hw-pick-foot_bingo_20');
     const mine = [...pick.querySelectorAll('option')].find((o) => o.textContent!.includes('Nojka'));
     fireEvent.change(pick, { target: { value: mine!.value } });
@@ -99,11 +112,72 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
     const r = saved();
     expect(r.links).toEqual([{ id: 'x_h1', kind: 'hardware', price: 4000 }]);
     expect(r.ext.collections!.MODEST!.hardware).toEqual({ foot_bingo_20: 'x_h1' });
+    expect(screen.getByTestId(`mgr-col-fit-used-${ref}`)).toBeTruthy();
     // taking the unsaved one out of the list takes it out of the collection
     goTo('fittings');
     expect(screen.getByTestId('mgr-hw-new-row').textContent).toContain('MODEST');
     fireEvent.click(screen.getByRole('button', { name: 'Mahalliy Nojka 20 mm: olib tashlash' }));
-    expect(saved().ext.collections?.MODEST?.hardware).toBeUndefined();
+    expect(saved().ext.collections?.MODEST).toEqual({});
+  });
+
+  it('several of a type are attached, one is used; taken off, the drawn one is back', () => {
+    const fitting = (id: string, kind: 'handle' | 'lock', model: string) => ({
+      id,
+      kind,
+      brandKey: id,
+      brand: 'Do‘kon',
+      model,
+      softClose: false,
+      visible: true,
+    });
+    const hardware = [
+      fitting('x_h1', 'handle', 'Qora'),
+      fitting('x_h2', 'handle', 'Oq'),
+      fitting('x_h3', 'lock', 'Qulf'),
+    ];
+    render(<Page start={{ ...EMPTY, hardware }} />);
+    folder('hardware');
+    for (const m of ['Qora', 'Oq', 'Qulf']) attach(m);
+    expect(screen.getByTestId('mgr-col-fit-empty')).toBeTruthy();
+    // no MODEST model has a place for a lock
+    expect(screen.getByTestId('mgr-col-fit-noplace-x_h3').textContent).toContain("joy yo'q");
+    click('mgr-col-fit-use-x_h1-handle_rim_160');
+    click('mgr-col-fit-use-x_h2-handle_rim_160');
+    const mine = () => now.collections!.MODEST!;
+    expect(mine()).toEqual({
+      fittings: ['x_h1', 'x_h2', 'x_h3'],
+      hardware: { handle_rim_160: 'x_h2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Do‘kon Oq: MODESTdan olib tashlash' }));
+    expect(mine()).toEqual({ fittings: ['x_h1', 'x_h3'] });
+  });
+
+  it('no price known: a trial one is given, marked and counted as not real', () => {
+    render(<Page page="fittings" />);
+    click('mgr-hw-manual');
+    type('out-type', 'foot');
+    type('out-brand', 'Mahalliy');
+    type('out-model', 'Nojka');
+    expect(screen.getByTestId('out-trial').textContent).toContain('3 000');
+    click('out-done');
+    expect(screen.getByTestId('mgr-hw-new-row').textContent).toContain('sinov narxi');
+    expect(saved().links).toEqual([{ id: 'x_h1', kind: 'hardware', price: 3000, trial: true }]);
+    folder('hardware');
+    const ref = attach('Nojka');
+    expect(screen.getByTestId(`mgr-col-fit-${ref}`).textContent).toContain('sinov');
+  });
+
+  it('the ones at 0 get a trial price with one button', () => {
+    render(<Page page="fittings" />);
+    expect(screen.queryByTestId('mgr-hw-b2b_lock')).toBeTruthy();
+    click('mgr-trial-give');
+    expect(prices.hardware.b2b_lock).toBe(20_000);
+    expect(prices.trial!.b2b_lock).toBe(20_000);
+    expect(screen.getByTestId('mgr-source-b2b_lock').className).toContain('warn');
+    expect(screen.queryByTestId('mgr-trial-give')).toBeNull();
+    // the real price typed, the mark is gone
+    type('mgr-hw-b2b_lock', '45000');
+    expect(screen.getByTestId('mgr-source-b2b_lock').className).not.toContain('warn');
   });
 
   it('a castor says no collection has a place for it', () => {

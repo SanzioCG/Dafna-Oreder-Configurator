@@ -1,4 +1,4 @@
-import { B2B_HARDWARE, hardwareV1, type PriceList } from '@dafna/engine';
+import { B2B_HARDWARE, hardwareV1, trialFitting, type PriceList } from '@dafna/engine';
 import { useMemo, useState } from 'react';
 import { Button } from '../ui/Button';
 import { ErpCodeInput, ErpThumb, useErpLink } from './erp';
@@ -8,7 +8,7 @@ import { ListSearch } from './ListSearch';
 import { useMoney } from './money';
 import { OffList } from './OffList';
 import { FittingForm, PhotoForm } from './OutsideForms';
-import { forget, offList, slotsOf, slotsWith } from './outside';
+import { attachedTo, forget, offList, slotsOf, slotsWith } from './outside';
 import { usePriceMatch } from './PriceMatch';
 import { priceName } from './PriceAlerts';
 import { pricedParts, type Part } from './realPrices';
@@ -31,6 +31,14 @@ import {
  */
 /** D-35: built-in parts the products add by themselves (priced here, not chosen by customers) */
 const AUTO_KINDS = ['castor', 'lift_frame', 'rail', 'rail_holder'];
+
+/** ADR-060 update: what a new one will stand at once it is saved */
+const priceText = (h: HardwareDraft) =>
+  h.erpPrice
+    ? `${money(h.erpPrice)} so'm`
+    : h.erpArticle
+      ? "narxi yo'q"
+      : `${money(trialFitting(h.kind))} so'm (sinov narxi)`;
 
 export function HardwareSection({
   list,
@@ -82,10 +90,14 @@ export function HardwareSection({
   /** where the collections use an added fitting */
   const placesOf = (h: HardwareDraft) => {
     const chosen = slotsWith(draft.collections, slotsOf(h.kind), draftRef(h) ?? '');
-    return slotsOf(h.kind)
-      .filter((s) => chosen.includes(s.key))
-      .map((s) => `${s.family}: ${s.drawn} o'rniga`)
-      .join(' · ');
+    const used = slotsOf(h.kind).filter((s) => chosen.includes(s.key));
+    const idle = attachedTo(draft.collections, draftRef(h) ?? '').filter(
+      (family) => !used.some((s) => s.family === family),
+    );
+    return [
+      ...used.map((s) => `${s.family}: ${s.drawn} o'rniga`),
+      ...idle.map((family) => `${family}: biriktirilgan, hali ishlatilmaydi`),
+    ].join(' · ');
   };
   /** one not saved yet leaves the collections with it */
   const drop = (i: number) =>
@@ -157,8 +169,8 @@ export function HardwareSection({
             Mebelga kiradigan hamma furnitura narxi shu yerda: 1C dan olinadi, 1C da
             yo&apos;g&apos;iniki qo&apos;lda yoziladi. Pastdagi qidiruv ro&apos;yxatdan ham, 1C dan
             ham izlaydi. Yangi petlya yoki yo&apos;naltiruvchi kioskning «Mexanizmlar» qadamida
-            yangi brend bo&apos;lib chiqadi. Tutqich, oyoqcha, ilgich va boshqalarini qaysi
-            kolleksiya ishlatishi qo&apos;shganda belgilanadi. Rasm qo&apos;yilsa, konfigurator va
+            yangi brend bo&apos;lib chiqadi. Kolleksiyaga «Kolleksiyalar» sahifasida, o&apos;sha
+            kolleksiyaning «Furnitura» papkasida biriktiriladi. Rasm qo&apos;yilsa, konfigurator va
             B2B da ko&apos;rinadi.
           </p>
         </div>
@@ -190,7 +202,7 @@ export function HardwareSection({
                     {[
                       FITTING_LABEL[h.kind],
                       h.erpArticle && `1C: ${h.erpArticle}`,
-                      h.erpPrice ? `${money(h.erpPrice)} so'm` : "narxi yo'q",
+                      priceText(h),
                       placesOf(h),
                     ]
                       .filter(Boolean)

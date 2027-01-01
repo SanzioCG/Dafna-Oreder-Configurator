@@ -9,11 +9,13 @@ import { money } from './model';
 import { useMoney } from './money';
 import {
   confirmPrice,
+  giveTrial,
   isReal,
   linkFound,
   priceOf,
   sourceOfPart,
   wantOf,
+  withoutPrice,
   type Found,
   type Part,
 } from './realPrices';
@@ -84,6 +86,7 @@ export function usePriceMatch(list: PriceList, edit: (l: PriceList) => void, par
     }));
   };
   const ready = Object.keys(found);
+  const unpriced = withoutPrice(list, parts);
 
   const bar = (
     <>
@@ -107,6 +110,20 @@ export function usePriceMatch(list: PriceList, edit: (l: PriceList) => void, par
               data-testid="mgr-trial-only"
             >
               {only ? "Hammasini ko'rsatish" : "Faqat shularni ko'rsatish"}
+            </Button>
+          )}
+          {typesPrice && unpriced.length > 0 && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                edit(giveTrial(list, unpriced));
+                setNote(
+                  `${unpriced.length} tasiga sinov narxi qo'yildi, «sinov» deb belgilanib turadi. «Saqlash»ni bosing, haqiqiy narxini keyin yozasiz.`,
+                );
+              }}
+              data-testid="mgr-trial-give"
+            >
+              Narxi yo&apos;q {unpriced.length} tasiga sinov narxi
             </Button>
           )}
           {ready.length > 0 && (

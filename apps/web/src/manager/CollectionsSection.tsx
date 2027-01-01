@@ -1,6 +1,7 @@
 import {
   FAMILY_MODELS,
   FITTING_KINDS,
+  attachedFittings,
   canReplace,
   isReplaceable,
   modelHardwareRefs,
@@ -13,6 +14,8 @@ import {
   ownDecors,
   ownValues,
   toMaterial,
+  trialFitting,
+  isTrialPrice,
   type CollectionSettings,
   type Material,
   type PriceList,
@@ -37,7 +40,15 @@ import { ErpContext } from './erp';
 import { linkErp } from './erpApply';
 import { offeredModels, sameBoard } from './sameBoard';
 import { itemName } from './outside';
-import { draftRef, erpDecor, isErpDecor, money, type CatalogDraft, type GoodsDraft } from './model';
+import {
+  FITTING_LABEL,
+  draftRef,
+  erpDecor,
+  isErpDecor,
+  money,
+  type CatalogDraft,
+  type GoodsDraft,
+} from './model';
 import { PRODUCTS, kindOf, type ProductId } from '../state/models';
 import { TypedSizeContext } from './typedSize';
 
@@ -372,6 +383,7 @@ function CollectionView({
   const c = useCollection(family, draft, setDraft);
   const swap = c.settings.hardware ?? {};
   const swapped = Object.keys(swap).length;
+  const attached = attachedFittings(c.settings).length;
 
   if (!part)
     return (
@@ -388,8 +400,8 @@ function CollectionView({
           id={`${family}-hardware`}
           icon={<Wrench className="mgr-icon" aria-hidden />}
           name={PART_NAME.hardware}
-          meta={`${c.used.length} ta${swapped ? ` · ${swapped} ta almashtirilgan` : ''}`}
-          changed={swapped > 0}
+          meta={`${c.used.length} ta${attached ? ` · ${attached} ta biriktirilgan` : ''}${swapped ? ` · ${swapped} ta almashtirilgan` : ''}`}
+          changed={swapped + attached > 0}
           onOpen={() => go(['hardware'])}
         />
         <FolderTile
@@ -411,7 +423,7 @@ function CollectionView({
     );
 
   if (part === 'decors') return <DecorsView c={c} list={list} edit={edit} draft={draft} />;
-  if (part === 'hardware') return <HardwareView c={c} list={list} draft={draft} />;
+  if (part === 'hardware') return <HardwareView family={family} c={c} list={list} draft={draft} />;
   if (part === 'goods')
     return <GoodsView family={family} list={list} draft={draft} setDraft={setDraft} />;
 
@@ -672,22 +684,216 @@ function DecorsView({
   );
 }
 
-function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draft: CatalogDraft }) {
-  // ADR-058: an added fitting not saved yet stands under its own key
-  const fresh = draft.hardware.flatMap((h) => {
-    const id = h.id === undefined ? draftRef(h) : undefined;
-    return id ? [{ id, kind: h.kind, name: `${h.brand} ${h.model}`, price: h.erpPrice }] : [];
+/** an added fitting, as the collection's list shows it */
+interface AddedFitting {
+  id: string;
+  kind: string;
+  name: string;
+  photoUrl?: string;
+  /** undefined = none */
+  price?: number;
+  trial: boolean;
+  saved: boolean;
+}
+
+/**
+ * ADR-058 update 4 (founder 2027-01-01: fittings are attached as the boards are): the drawn
+ * fittings are the collection's base; the added ones are attached from the "Furnitura" list, any
+ * number of a type, and the office marks which one stands in a drawn one's place.
+ */
+function HardwareView({
+  family,
+  c,
+  list,
+  draft,
+}: {
+  family: string;
+  c: Collection;
+  list: PriceList;
+  draft: CatalogDraft;
+}) {
+  const [pick, setPick] = useState('');
+  const added: AddedFitting[] = draft.hardware.flatMap((h) => {
+    const id = draftRef(h);
+    if (!id) return [];
+    const saved = h.id !== undefined;
+    // one not saved yet gets its trial price from the server, unless 1C is asked for it
+    const willTry = !saved && !h.erpPrice && !h.erpArticle;
+    const price = (saved ? list.hardware[id] : willTry ? trialFitting(h.kind) : h.erpPrice) || 0;
+    return [
+      {
+        id,
+        kind: h.kind,
+        name: `${h.brand} ${h.model}`,
+        photoUrl: h.photoUrl,
+        price: price > 0 ? price : undefined,
+        trial: willTry || isTrialPrice(id, price, list),
+        saved,
+      },
+    ];
   });
+  const byId = (id: string) => added.find((h) => h.id === id);
   const swap = c.settings.hardware ?? {};
-  const price = (id: string) => fresh.find((h) => h.id === id)?.price ?? list.hardware[id];
+  const attached = attachedFittings(c.settings);
+  const rest = added.filter(
+    (h) =>
+      !attached.includes(h.id) && draft.hardware.some((x) => draftRef(x) === h.id && x.visible),
+  );
+  const slots = (kind: string) =>
+    c.used.filter((ref) => itemOf(ref)!.kind === kind && isReplaceable(itemOf(ref)!));
+  const save = (fittings: string[], hardware: Record<string, string>) =>
+    c.update({
+      fittings: fittings.length ? fittings : undefined,
+      hardware: Object.keys(hardware).length ? hardware : undefined,
+    });
+  /** what stands in the place of a drawn one; the drawn one itself = as in the file */
+  const use = (ref: string, id: string) => {
+    const next = { ...swap };
+    if (id === ref) delete next[ref];
+    else next[ref] = id;
+    save(attached, next);
+  };
+  const priceText = (h: AddedFitting | undefined, id: string) => {
+    const price = h ? h.price : list.hardware[id];
+    return price ? `${money(price)} so'm` : undefined;
+  };
+  const kinds = FITTING_KINDS.filter((k) => rest.some((h) => h.kind === k));
+
   return (
     <div data-testid="mgr-col-hardware" className="mgr-col-view">
       <p className="mgr-sub">
-        Modellar Bazis faylidagi furnitura bilan chiqadi. Petlya, yo&apos;naltiruvchi, tutqich,
-        oyoqcha yoki mexanizmni boshqasiga almashtirsangiz, narx va saytdagi &quot;Mexanizmlar&quot;
-        qadami shunga o&apos;tadi (soni o&apos;zgarmaydi). 3D&apos;da avvalgisi chizilgan holda
-        qoladi. 1C&apos;da yo&apos;q furnitura avval «Furnitura» sahifasida qo&apos;shiladi, keyin
-        shu yerda tanlanadi.
+        Yangi furnitura avval «Furnitura» sahifasida qo&apos;shiladi, keyin shu yerda kolleksiyaga
+        biriktiriladi. Bir turdan bir nechtasini biriktirish mumkin, lekin mebelda bittasi
+        ishlatiladi: uni siz belgilaysiz, mijoz tanlamaydi.
+      </p>
+
+      <h3>Biriktirilgan furnitura</h3>
+      {attached.length === 0 ? (
+        <p className="mgr-note" data-testid="mgr-col-fit-none">
+          Hali hech narsa biriktirilmagan. Modellar Bazis faylidagi furnitura bilan chiqadi.
+        </p>
+      ) : (
+        <ul className="mgr-col-list mgr-out-list">
+          {attached.map((id) => {
+            const h = byId(id);
+            const name = h?.name ?? itemName(id);
+            const places = h ? slots(h.kind) : [];
+            const inUse = places.filter((ref) => swap[ref] === id);
+            return (
+              <li key={id} data-testid={`mgr-col-fit-${id}`}>
+                {h?.photoUrl ? (
+                  <img src={h.photoUrl} alt="" className="mgr-out-photo" />
+                ) : (
+                  <span className="mgr-out-photo" />
+                )}
+                <span className="mgr-col-name">
+                  <strong>{name}</strong>
+                  <small>
+                    {[
+                      h && FITTING_LABEL[h.kind as keyof typeof FITTING_LABEL],
+                      priceText(h, id) ?? "narxi yo'q",
+                      h && !h.saved && 'hali saqlanmagan',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}{' '}
+                    {h?.trial && <b className="mgr-badge warn">sinov</b>}
+                  </small>
+                  {places.length === 0 ? (
+                    <small>
+                      <span className="mgr-warn-text" data-testid={`mgr-col-fit-noplace-${id}`}>
+                        {family} modellarida bunday furnitura turadigan joy yo&apos;q. Model
+                        o&apos;zgartirilmaguncha konfiguratorda chiqmaydi va narxga
+                        qo&apos;shilmaydi.
+                      </span>
+                    </small>
+                  ) : inUse.length > 0 ? (
+                    <small>
+                      <b className="mgr-yes" data-testid={`mgr-col-fit-used-${id}`}>
+                        Ishlatiladi: {inUse.map((ref) => `${itemName(ref)} o'rniga`).join(', ')}
+                      </b>
+                    </small>
+                  ) : (
+                    <small>Hozir ishlatilmaydi.</small>
+                  )}
+                </span>
+                <span className="mgr-inline">
+                  {places
+                    .filter((ref) => swap[ref] !== id)
+                    .map((ref) => (
+                      <Button
+                        key={ref}
+                        variant="secondary"
+                        onClick={() => use(ref, id)}
+                        data-testid={`mgr-col-fit-use-${id}-${ref}`}
+                      >
+                        {places.length > 1 ? `${itemName(ref)} o'rniga ishlatish` : 'Ishlatish'}
+                      </Button>
+                    ))}
+                  <button
+                    type="button"
+                    className="mgr-del"
+                    onClick={() =>
+                      save(
+                        attached.filter((x) => x !== id),
+                        Object.fromEntries(Object.entries(swap).filter(([, to]) => to !== id)),
+                      )
+                    }
+                    aria-label={`${name}: ${family}dan olib tashlash`}
+                  >
+                    Olib tashlash
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {rest.length > 0 ? (
+        <div className="mgr-col-add">
+          <select
+            value={pick}
+            onChange={(e) => setPick(e.target.value)}
+            aria-label="Qo'shiladigan furnitura"
+            data-testid="mgr-col-fit-pick"
+          >
+            <option value="">Furnitura tanlang…</option>
+            {kinds.map((k) => (
+              <optgroup key={k} label={FITTING_LABEL[k]}>
+                {rest
+                  .filter((h) => h.kind === k)
+                  .map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+          <Button
+            variant="secondary"
+            disabled={!pick}
+            onClick={() => {
+              save([...attached, pick], swap);
+              setPick('');
+            }}
+            data-testid="mgr-col-fit-add"
+          >
+            + Qo&apos;shish
+          </Button>
+        </div>
+      ) : (
+        <p className="mgr-note" data-testid="mgr-col-fit-empty">
+          {added.length === 0
+            ? "«Furnitura» sahifasida hali qo'shilgan furnitura yo'q. Avval o'sha yerda qo'shing."
+            : "«Furnitura» sahifasida qo'shilganlarning hammasi biriktirilgan."}
+        </p>
+      )}
+
+      <h3>Mebelda ishlatiladigan furnitura</h3>
+      <p className="mgr-sub">
+        Kolleksiyaning asosi Bazis faylidagi furnitura. Boshqasi belgilansa, narx va saytdagi
+        «Mexanizmlar» qadami shunga o&apos;tadi, soni o&apos;zgarmaydi. 3D&apos;da avvalgisi
+        chizilgan holda qoladi.
       </p>
       <div className="mgr-table-wrap mgr-col-table">
         <table className="mgr-table">
@@ -705,9 +911,12 @@ function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draf
               const now = swap[ref] ?? ref;
               const options = [
                 ...hardwareV1.items
-                  .filter((i) => canReplace(item, i))
+                  .filter((i) => canReplace(item, i) && !i.id.startsWith('x_'))
                   .map((i) => ({ id: i.id, name: itemName(i.id) })),
-                ...fresh.filter((h) => h.kind === item.kind),
+                ...attached.flatMap((id) => {
+                  const h = byId(id);
+                  return h?.kind === item.kind ? [{ id, name: h.name }] : [];
+                }),
               ];
               return (
                 <tr key={ref} data-testid={`mgr-col-hw-${ref}`}>
@@ -717,12 +926,7 @@ function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draf
                     {isReplaceable(item) && options.length > 1 ? (
                       <select
                         value={now}
-                        onChange={(e) => {
-                          const next = { ...swap };
-                          if (e.target.value === ref) delete next[ref];
-                          else next[ref] = e.target.value;
-                          c.update({ hardware: Object.keys(next).length ? next : undefined });
-                        }}
+                        onChange={(e) => use(ref, e.target.value)}
                         aria-label={`${itemName(ref)}: kolleksiyada`}
                         data-testid={`mgr-col-hw-pick-${ref}`}
                       >
@@ -744,9 +948,7 @@ function HardwareView({ c, list, draft }: { c: Collection; list: PriceList; draf
                       </small>
                     )}
                   </td>
-                  <td className="mgr-col-price">
-                    {price(now) !== undefined ? `${money(price(now)!)} so'm` : '—'}
-                  </td>
+                  <td className="mgr-col-price">{priceText(byId(now), now) ?? '—'}</td>
                 </tr>
               );
             })}

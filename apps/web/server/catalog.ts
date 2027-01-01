@@ -27,6 +27,8 @@ import {
   type CustomHardware,
   type CustomMaterial,
   type MaterialUsage,
+  trialBoard,
+  trialFitting,
 } from '@dafna/engine';
 import { isMarkup } from '../src/b2b/limits';
 import { checkVersion, versionOf, type Versioned } from './conflict';
@@ -103,6 +105,8 @@ export interface ErpLink {
   /** ADR-058: a finished good's own % */
   markupPct?: number;
   sheet?: { lengthMm: number; widthMm: number };
+  /** ADR-060 update: nobody gave a price of it: `price` is a trial one */
+  trial?: boolean;
 }
 
 export type MergeResult =
@@ -232,7 +236,17 @@ export function mergeCatalog(
     if (!kind || !THICKNESS.includes(Number(x?.thicknessMm)) || usage.length === 0)
       return { ok: false, field: `materials.${i}` };
     while (materials.some((m) => m.id === `x_m${next}`)) next++;
-    const link = priceOf(x);
+    const sheet = erpLinkOf({
+      erpArticle: '-',
+      erpSheet: (x as { erpSheet?: unknown }).erpSheet,
+    })?.sheet;
+    const link =
+      priceOf(x) ??
+      (sheet && {
+        price: trialBoard({ kind, thicknessMm: Number(x?.thicknessMm) }, sheet),
+        sheet,
+        trial: true,
+      });
     if (link) links.push({ ...link, id: `x_m${next}`, kind: 'material' });
     if (link?.key) newIds.set(`erp:${link.key}`, `x_m${next}`);
     const newM = newKeyOf(x);
@@ -287,15 +301,15 @@ export function mergeCatalog(
     while (hardware.some((h) => h.id === `x_h${nextH}`)) nextH++;
     const newH = newKeyOf(x);
     if (newH) newIds.set(newH, `x_h${nextH}`);
-    const linkH = priceOf(x);
-    if (linkH)
-      links.push({
-        id: `x_h${nextH}`,
-        kind: 'hardware',
-        article: linkH.article,
-        key: linkH.key,
-        price: linkH.price,
-      });
+    const linkH = priceOf(x) ?? { price: trialFitting(kind), trial: true };
+    links.push({
+      id: `x_h${nextH}`,
+      kind: 'hardware',
+      article: linkH.article,
+      key: linkH.key,
+      price: linkH.price,
+      ...('trial' in linkH ? { trial: true } : {}),
+    });
     hardware.push({
       id: `x_h${nextH++}`,
       kind,
@@ -363,6 +377,7 @@ export function mergeCatalog(
     Object.values(collections).flatMap((c) => [
       ...(c.decors ?? []),
       ...Object.values(c.hardware ?? {}),
+      ...(c.fittings ?? []),
     ]),
   );
   // two people at once: one takes it off, the other puts it into a collection. In use wins
@@ -524,13 +539,16 @@ function withNewIds(raw: unknown, ids: Map<string, string>): unknown {
   return Object.fromEntries(
     Object.entries(raw).map(([family, c]) => {
       if (typeof c !== 'object' || c === null) return [family, c];
-      const { decors, hardware } = c as { decors?: unknown; hardware?: unknown };
+      const { decors, hardware, fittings } = c as Partial<
+        Record<keyof CollectionSettings, unknown>
+      >;
       const now = (v: unknown) => ids.get(String(v)) ?? v;
       return [
         family,
         {
           ...c,
           ...(Array.isArray(decors) ? { decors: decors.map(now) } : {}),
+          ...(Array.isArray(fittings) ? { fittings: fittings.map(now) } : {}),
           ...(typeof hardware === 'object' && hardware !== null
             ? {
                 hardware: Object.fromEntries(
@@ -619,6 +637,13 @@ export function collectionsOf(
         if (from !== to) c.hardware[from] = to as string;
       }
     }
+    if (x.fittings !== undefined) {
+      // ADR-058 update 4: of any type: one no model has a place for waits for its model
+      const known = (id: unknown) => typeof id === 'string' && added.some((h) => h.id === id);
+      if (!Array.isArray(x.fittings) || x.fittings.length > 100 || !x.fittings.every(known))
+        return { ok: false, field: `${field}.fittings` };
+      if (x.fittings.length > 0) c.fittings = [...new Set(x.fittings as string[])];
+    }
     out[family] = c;
   }
   return { ok: true, collections: out };
@@ -694,9 +719,10 @@ export function catalogToRows(ext: CatalogExtension): (string | number)[][] {
       t.heightMm,
     ]),
     // founder 2026-12-01: a collection's lists, one row each ("ranglar", "olcham:<model>:<key>",
-    // "furnitura:<item>")
+    // "furnitura:<item>", "furniturasi": the attached ones)
     ...Object.entries(ext.collections ?? {}).flatMap(([family, c]) => [
       ...(c.decors ? [['kolleksiya', family, 'ranglar', c.decors.join(',')]] : []),
+      ...(c.fittings ? [['kolleksiya', family, 'furniturasi', c.fittings.join(',')]] : []),
       ...Object.entries(c.sizes ?? {}).flatMap(([model, keys]) =>
         Object.entries(keys).map(([key, v]) => [
           'kolleksiya',
@@ -813,6 +839,7 @@ export function rowsToCatalog(rows: unknown[][]): CatalogExtension {
         .map((x) => x.trim())
         .filter(Boolean);
       if (name === 'ranglar') c.decors = list;
+      else if (name === 'furniturasi') c.fittings = list;
       else if (name.startsWith('olcham:')) {
         const [, model, key] = name.split(':');
         if (model && key) ((c.sizes ??= {})[model] ??= {})[key] = list.map(Number);

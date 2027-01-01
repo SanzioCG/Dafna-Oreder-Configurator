@@ -5,8 +5,13 @@ import {
   boardThickness,
   buildB2b,
   collectionHardware,
+  countedAtDemo,
+  getMaterial,
   newB2bPiece,
+  priceListDemo,
   priceSourceOf,
+  trialBoard,
+  trialFitting,
   type CostSource,
   type PriceList,
   type Template,
@@ -15,7 +20,7 @@ import { b2bBoards } from '../b2b/boards';
 import type { ErpItem } from './erp';
 import type { ErpWant } from './erpText';
 import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
-import { EDGE_BAND_KEY } from './model';
+import { EDGE_BAND_KEY, defaultSheet } from './model';
 import { offeredModels, usedBoards } from './sameBoard';
 
 /**
@@ -114,6 +119,39 @@ export const confirmPrice = (list: PriceList, id: string, price: number): PriceL
   ...list,
   confirmed: { ...list.confirmed, [id]: price },
 });
+
+/** the parts that stand at 0; a board nobody ever priced is counted at a trial price already */
+export const withoutPrice = (list: PriceList, parts: Part[]): Part[] =>
+  parts.filter((p) => priceOf(p, list) <= 0 && !(p.kind === 'board' && countedAtDemo(p.id, list)));
+
+/** ADR-060 update (founder 2027-01-01): a trial price for what nobody has a price of yet */
+export function giveTrial(list: PriceList, parts: Part[]): PriceList {
+  const next: PriceList = {
+    ...list,
+    hardware: { ...list.hardware },
+    boardSheets: { ...list.boardSheets },
+    trial: { ...list.trial },
+  };
+  for (const p of withoutPrice(list, parts)) {
+    if (p.kind === 'edge') {
+      next.edgePerM = priceListDemo.edgePerM;
+      continue;
+    }
+    let price: number;
+    if (p.kind === 'board') {
+      const m = getMaterial(allMaterials, p.id);
+      if (!m) continue;
+      const sheet = list.boardSheets?.[p.id] ?? defaultSheet(p.id);
+      price = trialBoard(m, sheet);
+      next.boardSheets![p.id] = { ...sheet, price };
+    } else {
+      price = trialFitting(b2bHardware.items.find((h) => h.id === p.id)?.kind ?? 'other');
+      next.hardware[p.id] = price;
+    }
+    next.trial![p.id] = price;
+  }
+  return next;
+}
 
 export const isReal = (s: CostSource) => s === 'erp' || s === 'entered';
 

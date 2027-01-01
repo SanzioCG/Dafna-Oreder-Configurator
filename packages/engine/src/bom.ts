@@ -127,6 +127,11 @@ export interface PriceList {
    * list. It holds for that price only
    */
   confirmed?: Record<string, number>;
+  /**
+   * ADR-060 update: trial prices given to parts nobody has a price of, by id. It is a trial one only
+   * while the list still holds this very figure and nobody confirmed it
+   */
+  trial?: Record<string, number>;
   /** ADR-060: what the B2B offer says of Dafna, as the office typed it; empty lines are left out */
   offerInfo?: OfferInfo;
   /** boards by area: m² x wasteFactor (the offcuts the product leaves) */
@@ -372,6 +377,33 @@ export function boardPrice(
   const m = getMaterial(catalog, id);
   if (!m) return undefined;
   return list.boardPerM2ByThickness[String(m.thicknessMm)] ?? list.boardPerM2[m.kind];
+}
+
+/** ADR-060 update: this price of the list is a trial one given to the part (trialFitting, trialBoard) */
+export const isTrialPrice = (id: string, price: number, list: PriceList): boolean =>
+  price > 0 && list.trial?.[id] === price && list.confirmed?.[id] !== price;
+
+/** a trial price for a fitting nobody has a price of: the demo list's middle one of its kind */
+export function trialFitting(kind: string): number {
+  const known = hardwareV1.items
+    // a push latch is listed as a handle and costs several
+    .filter((i) => i.kind === kind && i.use !== 'production' && !i.id.startsWith('push_'))
+    .map((i) => priceListDemo.hardware[i.id] ?? 0)
+    .filter((p) => p > 0)
+    .sort((a, b) => a - b);
+  return known[Math.floor(known.length / 2)] ?? (kind === 'tube' ? 30_000 : 20_000);
+}
+
+/** the same for a board, by the sheet: the demo list's m² price of its kind and thickness */
+export function trialBoard(
+  board: { kind: string; thicknessMm: number },
+  sheet: { lengthMm: number; widthMm: number },
+): number {
+  const perM2 =
+    priceListDemo.boardPerM2ByThickness[String(board.thicknessMm)] ??
+    priceListDemo.boardPerM2[board.kind] ??
+    priceListDemo.boardPerM2.ldsp!;
+  return Math.round((perM2 * sheet.lengthMm * sheet.widthMm) / 1e9) * 1000;
 }
 
 /** D-48: a board's sheet: the manager's sheet size, else Dafna's usual 2800 x 2070 */
