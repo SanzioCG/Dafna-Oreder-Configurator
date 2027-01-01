@@ -2637,6 +2637,27 @@
 .mgr-match .mgr-inline {
   flex-wrap: wrap;
 }
+.mgr-trial-boards {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 12px 16px;
+}
+.mgr-trial-boards ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  justify-self: stretch;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mgr-trial-boards p {
+  margin: 0;
+}
+.mgr-trial-boards small {
+  color: var(--adm-text-2);
+}
 .mgr-match-found {
   display: flex;
   align-items: center;

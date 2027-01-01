@@ -262,6 +262,44 @@ describe('founder 2026-12-30: a material is taken off the list', () => {
     expect([...(boardPlaces().get('hdf_white_3') ?? [])].join()).toContain('modellari');
   });
 
+  it('founder 2027-01-01: the unused ones at a trial price leave together, the used ones stay', () => {
+    const now = open(MaterialsSection, null, {
+      // real prices of 1C: one sold, one only B2B's own furniture is offered in
+      list: {
+        ...priceListDemo,
+        demo: false,
+        // linked, its price waits for the manager: not for the bin
+        erpCodes: { egger_u788_st9_16: 'U788 ST9' },
+        boardSheets: {
+          ldsp_oak_sonoma_16: { price: 329_400, lengthMm: 2500, widthMm: 1830 },
+          egger_u702_st9_16: { price: 500_000, lengthMm: 2800, widthMm: 2070 },
+        },
+      },
+    });
+    const offered = b2bBoards().map((m) => m.id);
+    fireEvent.click(screen.getByTestId('mgr-trial-boards-open'));
+    // used in a collection, or what B2B's own table is made with: no tick for it, it says where
+    expect(screen.queryByTestId('mgr-trial-board-kronospan_k001_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-trial-board-ldsp_oak_sonoma_light_22')).toBeNull();
+    expect(screen.queryByTestId('mgr-trial-board-hdf_white_3')).toBeNull();
+    expect(screen.queryByTestId('mgr-trial-board-egger_u702_st9_16')).toBeNull();
+    expect(screen.queryByTestId('mgr-trial-board-egger_u788_st9_16')).toBeNull();
+    const used = screen.getByTestId('mgr-trial-boards-used').textContent;
+    expect(used).toContain('TINARIO ranglari');
+    expect(used).toContain('B2B mebeli');
+    // one of them is still wanted
+    fireEvent.click(screen.getByTestId('mgr-trial-board-egger_u502_st9_16'));
+    fireEvent.click(screen.getByTestId('mgr-trial-boards-off'));
+    const off = now.draft.offList!;
+    expect(off).toContain('egger_u727_st9_16');
+    expect(off).not.toContain('egger_u502_st9_16');
+    expect(screen.queryByTestId('mgr-material-row-egger_u727_st9_16')).toBeNull();
+    expect(screen.getByTestId('mgr-material-row-egger_u702_st9_16')).toBeTruthy();
+
+    applyCatalogExtension({ ...EMPTY_EXTENSION, offList: off });
+    expect(b2bBoards().map((m) => m.id)).toEqual(offered.filter((id) => !off.includes(id)));
+  });
+
   it('offList: the entry is kept, only hidden', () => {
     const d = offList(draftOf(ext({})), 'x_m1', true);
     expect(d.materials).toHaveLength(1);
