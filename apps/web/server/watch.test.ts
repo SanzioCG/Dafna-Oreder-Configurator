@@ -122,35 +122,34 @@ describe('ADR-062 nightly backup', () => {
       COPY: [{ sheetId: 0, title: 'Sheet1', rows: [] }],
     };
     const writes: string[] = [];
-    const faults = { shortCopy: false };
+    const faults = { shortCopy: false, full: false };
     const impl = (async (input: unknown, init?: RequestInit) => {
       const url = decodeURIComponent(String(input));
       const ok = (v: unknown) => new Response(JSON.stringify(v));
       if (url.startsWith('https://oauth2')) return ok({ access_token: 'AT' });
       const [, file, rest] = /spreadsheets\/(\w+)(.*)$/.exec(url)!;
       const list = files[file!]!;
-      if (init?.method === 'POST') writes.push(`${file}${rest}`);
-      const copy = /^\/sheets\/(\d+):copyTo$/.exec(rest!);
+      if (init?.method && init.method !== 'GET') writes.push(`${file}${rest}`);
       const body = init?.body ? (JSON.parse(String(init.body)) as unknown) : null;
-      if (copy) {
-        const tab = list.find((t) => t.sheetId === Number(copy[1]))!;
-        const made = {
-          sheetId: id++,
-          title: `Copy of ${tab.title}`,
-          rows: faults.shortCopy ? tab.rows.slice(1) : [...tab.rows],
-        };
-        files[(body as { destinationSpreadsheetId: string }).destinationSpreadsheetId]!.push(made);
-        return ok({ sheetId: made.sheetId, title: made.title });
-      }
       if (rest === ':batchUpdate') {
         for (const r of (
           body as {
             requests: {
               updateSheetProperties?: { properties: Tab };
               deleteSheet?: { sheetId: number };
+              addSheet?: { properties: { title: string } };
             }[];
           }
         ).requests) {
+          if (r.addSheet) {
+            if (faults.full)
+              return new Response(JSON.stringify({ error: { message: 'No room' } }), {
+                status: 400,
+              });
+            const made = { sheetId: id++, title: r.addSheet.properties.title, rows: [] };
+            list.push(made);
+            return ok({ replies: [{ addSheet: { properties: made } }] });
+          }
           const p = r.updateSheetProperties?.properties;
           if (p) list.find((t) => t.sheetId === p.sheetId)!.title = p.title;
           if (r.deleteSheet)
@@ -161,8 +160,14 @@ describe('ADR-062 nightly backup', () => {
         }
         return ok({});
       }
-      const range = /^\/values\/'(.+)'!A:A$/.exec(rest!);
-      if (range) return ok({ values: list.find((t) => t.title === range[1])!.rows });
+      const range = /^\/values\/'(.+?)'(?:!A(\d+))?\?/.exec(rest!);
+      if (range) {
+        const tab = list.find((t) => t.title === range[1])!;
+        if (init?.method !== 'PUT') return ok({ values: tab.rows });
+        const { values } = body as { values: unknown[][] };
+        tab.rows.splice(Number(range[2]) - 1, 0, ...(faults.shortCopy ? values.slice(1) : values));
+        return ok({});
+      }
       return ok({ sheets: list.map(({ sheetId, title }) => ({ properties: { sheetId, title } })) });
     }) as typeof fetch;
     return { impl, files, writes, faults };
@@ -187,7 +192,25 @@ describe('ADR-062 nightly backup', () => {
     ]);
     expect(await make(g, '2026-12-31T00:00:00Z').newest()).toBe('2026-12-31');
     // the original is never written to
-    expect(g.writes.filter((w) => w.startsWith('MAIN') && !w.endsWith(':copyTo'))).toEqual([]);
+    expect(g.writes.filter((w) => w.startsWith('MAIN'))).toEqual([]);
+  });
+
+  it('a second day goes beside the first; many rows, numbers and blanks stay as they are', async () => {
+    const rows = Array.from({ length: 450 }, (_, i) => [`DFN-${i}`, i / 3, '', '0012', true]);
+    const g = google({ ...TABS, Arizalar: rows });
+    await make(g, '2026-12-30T20:00:00Z').run();
+    const second = await make(g, '2026-12-31T20:00:00Z').run();
+    expect(second).toMatchObject({ day: '2027-01-01', copied: { Arizalar: 450 } });
+    expect(g.files.COPY!.map((t) => t.title)).toHaveLength(5);
+    expect(g.files.COPY!.find((t) => t.title === 'Arizalar 2027-01-01')!.rows).toEqual(rows);
+  });
+
+  it("a refusal says Google's reason", async () => {
+    const g = google(TABS);
+    g.faults.full = true;
+    await expect(make(g, '2026-12-30T20:00:00Z').run()).rejects.toThrow(
+      ':batchUpdate: 400 No room',
+    );
   });
 
   it('old copies are a fault; no copy yet is not', async () => {
@@ -222,6 +245,15 @@ describe('ADR-062 nightly backup', () => {
     const g = google(TABS);
     g.faults.shortCopy = true;
     await expect(make(g, '2026-12-30T20:00:00Z').run()).rejects.toThrow('2 of 3');
+    // the half-written tab does not pass for a copy, and the next run clears it away
+    expect(await make(g, '2026-12-30T20:00:00Z').newest()).toBeNull();
+    g.faults.shortCopy = false;
+    await make(g, '2026-12-31T01:30:00Z').run();
+    expect(g.files.COPY!.map((t) => t.title)).toEqual([
+      'Sheet1',
+      'Arizalar 2026-12-31',
+      'Narxlar 2026-12-31',
+    ]);
     const empty = google({ Narxlar: [] });
     await expect(make(empty, '2026-12-30T20:00:00Z').run()).rejects.toThrow('no tab Arizalar');
     expect(empty.writes).toEqual([]);

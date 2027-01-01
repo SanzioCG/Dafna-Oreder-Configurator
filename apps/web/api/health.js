@@ -63262,6 +63262,8 @@ var MAX_BODY = 8 * 1024;
 
 // server/backup.ts
 var KEEP_DAYS = 14;
+var ROWS_AT_ONCE = 200;
+var DRAFT = " (yozilmoqda)";
 var DATED = / (\d{4}-\d{2}-\d{2})$/;
 var TOKEN_URL2 = "https://oauth2.googleapis.com/token";
 var API = "https://sheets.googleapis.com/v4/spreadsheets";
@@ -63290,16 +63292,20 @@ var SheetBackup = class {
     if (!res.ok || !data?.access_token) throw new Error(`google auth failed: ${res.status}`);
     return data.access_token;
   }
-  async api(path, body) {
+  async api(path, body, method = "POST") {
     const token = await (this.token ??= this.signIn());
     const res = await this.fetchImpl(`${API}/${path}`, {
-      method: body === void 0 ? "GET" : "POST",
+      method: body === void 0 ? "GET" : method,
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: body === void 0 ? void 0 : JSON.stringify(body),
       signal: AbortSignal.timeout(2e4)
     });
-    if (!res.ok)
-      throw new Error(`backup ${path.split("?")[0].replace(/^[^/:]+/, "")}: ${res.status}`);
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      const reason = method === "PUT" ? "" : ` ${(data?.error?.message ?? "").slice(0, 200)}`;
+      const what = path.split("?")[0].replace(/^[^/:]+/, "");
+      throw new Error(`backup ${what}: ${res.status}${reason}`.trimEnd());
+    }
     return await res.json();
   }
   async tabs(spreadsheet) {
@@ -63308,10 +63314,61 @@ var SheetBackup = class {
     );
     return (meta.sheets ?? []).map((s) => s.properties);
   }
-  async rowCount(spreadsheet, title) {
-    const range = encodeURIComponent(`'${title}'!A:A`);
-    const data = await this.api(`${spreadsheet}/values/${range}`);
-    return data.values?.length ?? 0;
+  /** what is in the cells: text and numbers as they are, a formula as its result */
+  async values(spreadsheet, title) {
+    const range = encodeURIComponent(`'${title}'`);
+    const data = await this.api(
+      `${spreadsheet}/values/${range}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`
+    );
+    return data.values ?? [];
+  }
+  /**
+   * A new tab with these cells. It gets its name only after it was read back and is the same: a copy
+   * that was never opened is no backup, and a half-written one must not pass for the day's.
+   */
+  async write(title, rows) {
+    const { to } = this.config;
+    const draft = title + DRAFT;
+    const made = await this.api(
+      `${to}:batchUpdate`,
+      {
+        requests: [
+          {
+            addSheet: {
+              properties: {
+                title: draft,
+                gridProperties: {
+                  rowCount: Math.max(1, rows.length),
+                  columnCount: Math.max(1, ...rows.map((r) => r.length))
+                }
+              }
+            }
+          }
+        ]
+      }
+    );
+    for (let i = 0; i < rows.length; i += ROWS_AT_ONCE) {
+      const range = encodeURIComponent(`'${draft}'!A${i + 1}`);
+      await this.api(
+        `${to}/values/${range}?valueInputOption=RAW`,
+        { values: rows.slice(i, i + ROWS_AT_ONCE) },
+        "PUT"
+      );
+    }
+    const copy3 = await this.values(to, draft);
+    const wrong = rows.findIndex((r, i) => JSON.stringify(r) !== JSON.stringify(copy3[i]));
+    if (wrong >= 0 || copy3.length !== rows.length)
+      throw new Error(`backup: ${title} differs (${copy3.length} of ${rows.length} rows)`);
+    const { sheetId } = made.replies[0].addSheet.properties;
+    await this.api(`${to}:batchUpdate`, {
+      requests: [{ updateSheetProperties: { properties: { sheetId, title }, fields: "title" } }]
+    });
+  }
+  async remove(tabs) {
+    if (tabs.length > 0)
+      await this.api(`${this.config.to}:batchUpdate`, {
+        requests: tabs.map((t) => ({ deleteSheet: { sheetId: t.sheetId } }))
+      });
   }
   async run() {
     const { from, to } = this.config;
@@ -63320,38 +63377,21 @@ var SheetBackup = class {
     for (const title of [SHEET_TITLE, PRICE_TAB])
       if (!source.some((t) => t.title === title)) throw new Error(`backup: no tab ${title}`);
     let kept = await this.tabs(to);
+    await this.remove(kept.filter((t) => t.title.endsWith(DRAFT)));
     const copied = {};
     for (const tab of source) {
       const title = `${tab.title} ${day}`;
-      const rows = await this.rowCount(from, tab.title);
-      if (!kept.some((t) => t.title === title)) {
-        const copy3 = await this.api(`${from}/sheets/${tab.sheetId}:copyTo`, {
-          destinationSpreadsheetId: to
-        });
-        await this.api(`${to}:batchUpdate`, {
-          requests: [
-            {
-              updateSheetProperties: {
-                properties: { sheetId: copy3.sheetId, title },
-                fields: "title"
-              }
-            }
-          ]
-        });
-      }
-      const inCopy = await this.rowCount(to, title);
-      if (inCopy < rows) throw new Error(`backup: ${tab.title} has ${inCopy} of ${rows} rows`);
-      copied[tab.title] = inCopy;
+      const done = kept.some((t) => t.title === title);
+      const rows = await this.values(done ? to : from, done ? title : tab.title);
+      if (!done) await this.write(title, rows);
+      copied[tab.title] = rows.length;
     }
     kept = await this.tabs(to);
     const dayOf = (t) => DATED.exec(t.title)?.[1];
     const days = [...new Set(kept.map(dayOf).filter((d) => d !== void 0))].sort().reverse();
     const old = new Set(days.slice(KEEP_DAYS));
     const gone = kept.filter((t) => old.has(dayOf(t) ?? ""));
-    if (gone.length > 0)
-      await this.api(`${to}:batchUpdate`, {
-        requests: gone.map((t) => ({ deleteSheet: { sheetId: t.sheetId } }))
-      });
+    await this.remove(gone);
     return { day, copied, removed: gone.length };
   }
   /** the newest day there is a copy of the applications of; null = none */

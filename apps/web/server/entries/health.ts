@@ -1,6 +1,7 @@
 /**
  * Vercel Function entry: GET /api/health (public: is the site able to work) and
- * the same address with the CRON_SECRET bearer (Vercel Cron, daily 20:00 UTC = 01:00 Tashkent):
+ * the same address with the CRON_SECRET bearer (Vercel Cron, daily 20:00 UTC = 01:00 Tashkent, and
+ * 01:30 UTC = 06:30 for a night that failed; a finished copy is not made twice):
  * the nightly copy of the spreadsheet. One entry for both: the Hobby plan allows 12.
  * Bundled by scripts/build-api.mjs into api/health.js.
  */
