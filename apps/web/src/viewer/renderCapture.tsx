@@ -1,9 +1,11 @@
 import { useThree } from '@react-three/fiber';
-import { useEffect, type MutableRefObject } from 'react';
+import { useEffect, useRef, type MutableRefObject } from 'react';
 import type { Camera, Scene, WebGLRenderer } from 'three';
 import { cssToken } from '../theme/cssToken';
+import { orderPicture, type PictureSize } from './orderPicture';
 
-export type CaptureFn = () => string | null;
+/** 'screen': the view as the customer sees it; 'order': the office's picture (orderPicture.ts) */
+export type CaptureFn = (kind?: 'screen' | 'order') => string | null;
 
 /** API render limit is 2 MB decoded: base64 of that is ~2.67 M characters; keep a margin. */
 export const MAX_RENDER_DATA_URL_CHARS = 2_600_000;
@@ -83,18 +85,25 @@ export function captureView(gl: WebGLRenderer, scene: Scene, camera: Camera): st
 export function RenderCapture({
   target,
   before,
+  size,
 }: {
   target?: MutableRefObject<CaptureFn | null>;
   /** puts what is moving at rest first (ADR-042: the desk of the presentation) */
   before?: MutableRefObject<(() => void) | null>;
+  size: PictureSize;
 }) {
   const { gl, scene, camera } = useThree();
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
   useEffect(() => {
     if (!target) return;
-    target.current = () => {
+    target.current = (kind = 'screen') => {
       try {
         before?.current?.();
-        return captureView(gl, scene, camera);
+        if (kind === 'screen') return captureView(gl, scene, camera);
+        const url = orderPicture(gl, scene, sizeRef.current);
+        gl.render(scene, camera); // the screen shows the customer's own view again
+        return url;
       } catch {
         return null;
       }

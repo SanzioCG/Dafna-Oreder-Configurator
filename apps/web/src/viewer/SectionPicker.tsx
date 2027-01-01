@@ -35,7 +35,7 @@ export function SectionPicker({
   const blue = cssToken('--primary', '#009fe3');
   const sel = boxes.find((b) => b.index === selected);
   return (
-    <group>
+    <group userData={{ picture: { kind: 'screenOnly' } }}>
       {boxes.map((b) => (
         <mesh
           key={b.index}

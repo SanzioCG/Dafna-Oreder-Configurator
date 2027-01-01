@@ -39,7 +39,12 @@ export function SoftFloorShadow({
   const w = (widthM + 0.08) / CORE;
   const d = (depthM + 0.08) / CORE;
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]} renderOrder={-1}>
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, 0.001, 0]}
+      renderOrder={-1}
+      userData={{ picture: { kind: 'shadow' } }}
+    >
       <planeGeometry args={[w, d]} />
       <meshBasicMaterial
         map={texture}

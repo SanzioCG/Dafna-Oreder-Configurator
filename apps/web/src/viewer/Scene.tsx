@@ -17,6 +17,7 @@ import { SectionPicker, type SectionBox } from './SectionPicker';
 import { RenderCapture, type CaptureFn } from './renderCapture';
 import { StageLights } from './StageLights';
 import { SoftFloorShadow } from './SoftFloorShadow';
+import { isLiftDesk } from './liftMotion';
 import type { MechanismView } from './mechanisms';
 import { Wardrobe3D } from './Wardrobe3D';
 import { WebGLUnavailableError, webglAvailable } from './webgl';
@@ -32,7 +33,11 @@ function Turntable({ angle, children }: { angle?: MutableRefObject<number>; chil
   useFrame(() => {
     if (group.current) group.current.rotation.y = angle?.current ?? 0;
   });
-  return <group ref={group}>{children}</group>;
+  return (
+    <group ref={group} userData={{ picture: { kind: 'turntable' } }}>
+      {children}
+    </group>
+  );
 }
 
 export interface SceneProps {
@@ -223,7 +228,15 @@ export function Scene({
         toProduct={toProduct}
         remPx={remPx}
       />
-      <RenderCapture target={capture} before={mech?.liftShow?.settle} />
+      <RenderCapture
+        target={capture}
+        before={mech?.liftShow?.settle}
+        size={{
+          widthMm: W,
+          depthMm: D,
+          heightMm: isLiftDesk(view.result.panels) ? null : view.heightMm,
+        }}
+      />
     </Canvas>
   );
 }

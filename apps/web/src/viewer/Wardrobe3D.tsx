@@ -179,7 +179,11 @@ function DoorLeaf({
 
   return (
     <>
-      <group ref={pivot} position={[hingeX, y, frontZ]}>
+      <group
+        ref={pivot}
+        position={[hingeX, y, frontZ]}
+        userData={{ picture: { kind: 'door', openRad: sign * angleDeg * DEG } }}
+      >
         <Board panel={panel} position={[-sign * half, 0, -panel.thicknessMm / 2]} />
         {handles.map((f) => (
           <FittingMesh key={f.id} fitting={f} origin={[hingeX, y, frontZ]} />
@@ -189,6 +193,7 @@ function DoorLeaf({
       {gap && (
         <mesh
           ref={shade}
+          userData={{ picture: { kind: 'closedOnly' } }}
           position={[
             x + (gap.right - gap.left) / 2,
             y + (gap.top - gap.bottom) / 2,
@@ -535,7 +540,7 @@ function Drawer({
   });
   return (
     <>
-      <group ref={group}>
+      <group ref={group} userData={{ picture: { kind: 'drawer', pullMm: pull } }}>
         {parts.map((p) => (
           <Board
             key={`${p.id}:${p.lengthMm}:${p.widthMm}:${p.thicknessMm}:${p.material}`}
