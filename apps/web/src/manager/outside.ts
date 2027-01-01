@@ -14,6 +14,13 @@ import { offeredModels } from './sameBoard';
 
 /** ADR-058 "Tashqi tovarlar": how a thing bought outside 1C gets into the collections' lists. */
 
+/**
+ * ADR-058 update 5 (founder 2027-01-01: "an outside good is what 1C does not have, it can be
+ * anything"): an added board or fitting without a 1C item. Linked to one later, it stops being it.
+ */
+export const isOutside = (x: { id?: string; erpArticle?: string }, list: PriceList): boolean =>
+  x.id === undefined ? !x.erpArticle : x.id.startsWith('x_') && !list.erpCodes?.[x.id];
+
 /** the thickness of a board added here: the collections' decors are drawn in it */
 export const OUTSIDE_BOARD_MM = 16;
 

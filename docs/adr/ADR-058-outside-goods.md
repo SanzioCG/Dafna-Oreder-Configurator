@@ -94,3 +94,16 @@ collections"; "each collection has its own fittings and material, but we give so
 - A fitting of a type that no model of the collection has a place for (lock, castor) may be attached too; its row says that it
   shows nowhere and is in no price until the model is changed.
 - An attached fitting cannot be taken off the "Furnitura" list; taken out of the collection, its drawn one is back.
+
+## Update 2027-01-01 (5): "Tashqi tovarlar" holds whatever 1C does not have
+
+Founder: "an outside good means 1C does not have it; it can be anything"; "a fitting or other various things, but we
+filter them". This changes the first point of update 2.
+
+- The page lists every added board and fitting without a 1C item (`isOutside`) and the finished goods. "+ Qo'shish" asks what it
+  is, then opens that form. The list is filtered by kind, a fitting also by its type, and searched by name.
+- It is one entry, not a copy: a board or a fitting still stands on "Materiallar" / "Furnitura", where its price is only
+  shown. It is typed on "Tashqi tovarlar". Once a 1C item is linked to it, it leaves this page and its price is 1C's.
+- "Qo'lda qo'shish" of those two pages became "1C'da yo'g'ini qo'shish" and leads here. A board's card (colour, photo, sheet)
+  stays on "Materiallar"; "O'zgartirish" opens it.
+- "Bosh sahifa" counts their missing prices under "Tashqi tovarlar". Attaching to a collection is as in updates 3 and 4.

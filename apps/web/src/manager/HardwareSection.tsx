@@ -8,7 +8,7 @@ import { ListSearch } from './ListSearch';
 import { useMoney } from './money';
 import { OffList } from './OffList';
 import { FittingForm, PhotoForm } from './OutsideForms';
-import { attachedTo, forget, offList, slotsOf, slotsWith } from './outside';
+import { attachedTo, forget, isOutside, offList, slotsOf, slotsWith } from './outside';
 import { usePriceMatch } from './PriceMatch';
 import { priceName } from './PriceAlerts';
 import { pricedParts, type Part } from './realPrices';
@@ -46,7 +46,10 @@ export function HardwareSection({
   draft,
   setDraft,
   uploadTexture,
+  toOutside,
 }: {
+  /** opens "Tashqi tovarlar": what 1C does not have is added and priced there */
+  toOutside?: () => void;
   list: PriceList;
   edit: (l: PriceList) => void;
   draft: CatalogDraft;
@@ -106,7 +109,9 @@ export function HardwareSection({
       hardware: draft.hardware.filter((_, j) => j !== i),
       collections: forget(draft.collections, draftRef(draft.hardware[i]!) ?? ''),
     });
-  const unsaved = draft.hardware.map((h, i) => ({ h, i })).filter(({ h }) => h.id === undefined);
+  const unsaved = draft.hardware
+    .map((h, i) => ({ h, i }))
+    .filter(({ h }) => h.id === undefined && !isOutside(h, list));
   const q = query.trim().toLowerCase();
   // D-35: the demo hinges / slides and the stock report's items are gone; the list holds what
   // the manager took from 1C (or added by hand) and the parts of the furniture sold
@@ -166,17 +171,17 @@ export function HardwareSection({
         <div>
           <h2>Furnitura</h2>
           <p className="mgr-note">
-            Mebelga kiradigan hamma furnitura narxi shu yerda: 1C dan olinadi, 1C da
-            yo&apos;g&apos;iniki qo&apos;lda yoziladi. Pastdagi qidiruv ro&apos;yxatdan ham, 1C dan
-            ham izlaydi. Yangi petlya yoki yo&apos;naltiruvchi kioskning «Mexanizmlar» qadamida
-            yangi brend bo&apos;lib chiqadi. Kolleksiyaga «Kolleksiyalar» sahifasida, o&apos;sha
-            kolleksiyaning «Furnitura» papkasida biriktiriladi. Rasm qo&apos;yilsa, konfigurator va
-            B2B da ko&apos;rinadi.
+            Mebelga kiradigan furnitura va uning narxi: 1C dan olinadi. 1C da yo&apos;g&apos;i
+            «Tashqi tovarlar»da qo&apos;shiladi, narxi ham o&apos;sha yerda yoziladi. Pastdagi
+            qidiruv ro&apos;yxatdan ham, 1C dan ham izlaydi. Yangi petlya yoki yo&apos;naltiruvchi
+            kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi. Kolleksiyaga
+            «Kolleksiyalar» sahifasida, o&apos;sha kolleksiyaning «Furnitura» papkasida
+            biriktiriladi. Rasm qo&apos;yilsa, konfigurator va B2B da ko&apos;rinadi.
           </p>
         </div>
         <span className="mgr-inline">
-          <Button variant="secondary" onClick={() => setForm({})} data-testid="mgr-hw-manual">
-            Qo&apos;lda qo&apos;shish
+          <Button variant="secondary" onClick={toOutside} data-testid="mgr-hw-manual">
+            1C&apos;da yo&apos;g&apos;ini qo&apos;shish
           </Button>
         </span>
       </header>
@@ -321,7 +326,7 @@ export function HardwareSection({
                             type="number"
                             min={0}
                             value={price}
-                            readOnly={!showMoney}
+                            readOnly={!showMoney || isOutside(h, list)}
                             onChange={(e) =>
                               edit({
                                 ...list,
@@ -334,6 +339,9 @@ export function HardwareSection({
                           <small className="mgr-sub">
                             {price > 0 && money(price)} {match.badge(h.id)}
                           </small>
+                          {isOutside(h, list) && (
+                            <small className="mgr-sub">«Tashqi tovarlar»da yoziladi</small>
+                          )}
                         </td>
                         <td>
                           {added ? (

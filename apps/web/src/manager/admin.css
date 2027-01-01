@@ -2944,3 +2944,23 @@
 .mgr-off summary {
   cursor: pointer;
 }
+
+/* ADR-058 update 5: "Tashqi tovarlar" holds every kind of thing, filtered by kind */
+.mgr-out-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.mgr-out-filter > input[type='search'] {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.mgr-out-price {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.mgr-out-list .mgr-out-price input[type='number'] {
+  width: 140px;
+}

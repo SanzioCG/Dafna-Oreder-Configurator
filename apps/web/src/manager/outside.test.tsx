@@ -13,6 +13,7 @@ import type { CatalogDraft } from './model';
 import { CollectionsSection } from './CollectionsSection';
 import { HardwareSection } from './HardwareSection';
 import { MaterialsSection } from './MaterialsSection';
+import { isOutside } from './outside';
 import { OutsideSection } from './OutsideSection';
 
 afterEach(() => {
@@ -83,8 +84,12 @@ const attach = (name: string) => {
   click('mgr-col-fit-add');
   return id;
 };
+const addNew = (group: 'board' | 'fitting' | 'goods') => {
+  click('out-add');
+  click(`out-pick-${group}`);
+};
 const addFoot = () => {
-  click('mgr-hw-manual');
+  addNew('fitting');
   type('out-type', 'foot');
   type('out-brand', 'Mahalliy');
   type('out-model', 'Nojka 20 mm');
@@ -94,8 +99,8 @@ const addFoot = () => {
 
 describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiyalar"', () => {
   it('a fitting: its type is asked first; the collection takes it in the same save', () => {
-    render(<Page page="fittings" />);
-    click('mgr-hw-manual');
+    render(<Page />);
+    addNew('fitting');
     expect(screen.queryByTestId('out-brand')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Yopish' }));
     addFoot();
@@ -114,8 +119,8 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
     expect(r.ext.collections!.MODEST!.hardware).toEqual({ foot_bingo_20: 'x_h1' });
     expect(screen.getByTestId(`mgr-col-fit-used-${ref}`)).toBeTruthy();
     // taking the unsaved one out of the list takes it out of the collection
-    goTo('fittings');
-    expect(screen.getByTestId('mgr-hw-new-row').textContent).toContain('MODEST');
+    goTo('goods');
+    expect(screen.getByTestId('out-row-new').textContent).toContain('MODEST');
     fireEvent.click(screen.getByRole('button', { name: 'Mahalliy Nojka 20 mm: olib tashlash' }));
     expect(saved().ext.collections?.MODEST).toEqual({});
   });
@@ -153,14 +158,14 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
   });
 
   it('no price known: a trial one is given, marked and counted as not real', () => {
-    render(<Page page="fittings" />);
-    click('mgr-hw-manual');
+    render(<Page />);
+    addNew('fitting');
     type('out-type', 'foot');
     type('out-brand', 'Mahalliy');
     type('out-model', 'Nojka');
     expect(screen.getByTestId('out-trial').textContent).toContain('3 000');
     click('out-done');
-    expect(screen.getByTestId('mgr-hw-new-row').textContent).toContain('sinov narxi');
+    expect(screen.getByTestId('out-row-new').textContent).toContain('sinov narxi');
     expect(saved().links).toEqual([{ id: 'x_h1', kind: 'hardware', price: 3000, trial: true }]);
     folder('hardware');
     const ref = attach('Nojka');
@@ -181,15 +186,15 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
   });
 
   it('a castor says no collection has a place for it', () => {
-    render(<Page page="fittings" />);
-    click('mgr-hw-manual');
+    render(<Page />);
+    addNew('fitting');
     type('out-type', 'castor');
     expect(screen.getByTestId('out-no-slot')).toBeTruthy();
   });
 
   it('a board: its colour is chosen in the collection; taken away, it stays in the list', () => {
-    render(<Page page="boards" />);
-    click('mgr-material-manual');
+    render(<Page />);
+    addNew('board');
     type('out-name', 'Xitoy yong‘oq');
     type('out-cost', '300000');
     click('out-done');
@@ -215,8 +220,8 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
   });
 
   it('a board that is not 16 mm LDSP is no collection colour, and is saved all the same', () => {
-    render(<Page page="boards" />);
-    click('mgr-material-manual');
+    render(<Page />);
+    addNew('board');
     type('out-name', 'Qalin plita');
     type('out-board-mm', '22');
     expect(screen.getByTestId('out-board-place').textContent).toContain('faqat 16 mm');
@@ -226,7 +231,7 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
 
   it('a finished good needs no collection; it is added to one from the list', () => {
     render(<Page />);
-    click('out-add');
+    addNew('goods');
     type('out-name', 'Ofis stuli');
     type('out-cost', '600000');
     click('out-done');
@@ -243,7 +248,7 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
 
   it("a good's own %: the general ones while it is empty, else it replaces both", () => {
     render(<Page />);
-    click('out-add');
+    addNew('goods');
     type('out-name', 'Ofis stuli');
     type('out-cost', '600000');
     const shown = () => screen.getByTestId('out-customer').textContent;
@@ -274,8 +279,55 @@ describe('ADR-058: gathered in a list first, put into a collection on "Kolleksiy
 
   it('an assistant sees neither the price nor the %', () => {
     render(<Page money={false} />);
-    click('out-add');
+    addNew('goods');
     for (const id of ['out-cost', 'out-pct', 'out-customer'])
       expect(screen.queryByTestId(id)).toBeNull();
+  });
+
+  it('everything 1C does not have is one list, filtered by kind; linked to 1C it leaves it', () => {
+    const fitting = (id: string, kind: 'handle' | 'foot', model: string) => ({
+      ...{ id, kind, brandKey: id, brand: 'X', model, softClose: false, visible: true },
+    });
+    const start: CatalogDraft = {
+      ...EMPTY,
+      hardware: [fitting('x_h1', 'handle', 'Ruchka'), fitting('x_h2', 'foot', 'Nojka')],
+      goods: [{ id: 'x_g1', name: 'Stul', collections: [], visible: true }],
+    };
+    render(<Page start={start} />);
+    addNew('board');
+    type('out-name', 'Xitoy yong‘oq');
+    click('out-done');
+    const shown = () =>
+      [...document.querySelectorAll('[data-testid^="out-row-"]')].map((x) =>
+        x.getAttribute('data-testid')!.slice(8),
+      );
+    expect(shown()).toEqual(['new', 'x_h1', 'x_h2', 'x_g1']);
+    click('out-filter-board');
+    expect(shown()).toEqual(['new']);
+    click('out-filter-fitting');
+    type('out-filter-type', 'foot');
+    expect(shown()).toEqual(['x_h2']);
+    click('out-filter-all');
+    type('out-search', 'stul');
+    expect(shown()).toEqual(['x_g1']);
+    type('out-search', '');
+    // one price: typed here, only shown on "Furnitura"
+    type('out-price-x_h1', '18000');
+    expect(prices.hardware.x_h1).toBe(18_000);
+    applyCatalogExtension({
+      ...EMPTY_EXTENSION,
+      hardware: start.hardware.map((h) => ({ ...h, id: h.id!, brandKey: h.brandKey! })),
+    });
+    goTo('fittings');
+    expect((screen.getByTestId('mgr-hw-x_h1') as HTMLInputElement).readOnly).toBe(true);
+    expect((screen.getByTestId('mgr-hw-foot_bingo_20') as HTMLInputElement).readOnly).toBe(false);
+  });
+
+  it('with a 1C item it is no outside good any more', () => {
+    const list = { ...priceListDemo, erpCodes: { x_h1: 'FR-1' } };
+    expect(isOutside({ id: 'x_h1' }, list)).toBe(false);
+    expect(isOutside({ id: 'x_h2' }, list)).toBe(true);
+    expect(isOutside({ id: 'foot_bingo_20' }, list)).toBe(false);
+    expect(isOutside({ erpArticle: 'A' }, list)).toBe(false);
   });
 });

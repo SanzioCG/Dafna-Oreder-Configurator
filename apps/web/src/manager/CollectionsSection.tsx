@@ -762,9 +762,10 @@ function HardwareView({
   return (
     <div data-testid="mgr-col-hardware" className="mgr-col-view">
       <p className="mgr-sub">
-        Yangi furnitura avval «Furnitura» sahifasida qo&apos;shiladi, keyin shu yerda kolleksiyaga
-        biriktiriladi. Bir turdan bir nechtasini biriktirish mumkin, lekin mebelda bittasi
-        ishlatiladi: uni siz belgilaysiz, mijoz tanlamaydi.
+        Yangi furnitura avval ro&apos;yxatga qo&apos;shiladi: 1C&apos;da bori «Furnitura»da,
+        yo&apos;g&apos;i «Tashqi tovarlar»da. Keyin shu yerda kolleksiyaga biriktiriladi. Bir turdan
+        bir nechtasini biriktirish mumkin, lekin mebelda bittasi ishlatiladi: uni siz belgilaysiz,
+        mijoz tanlamaydi.
       </p>
 
       <h3>Biriktirilgan furnitura</h3>
@@ -884,8 +885,8 @@ function HardwareView({
       ) : (
         <p className="mgr-note" data-testid="mgr-col-fit-empty">
           {added.length === 0
-            ? "«Furnitura» sahifasida hali qo'shilgan furnitura yo'q. Avval o'sha yerda qo'shing."
-            : "«Furnitura» sahifasida qo'shilganlarning hammasi biriktirilgan."}
+            ? "Ro'yxatda hali yangi furnitura yo'q. 1C'da borini «Furnitura»da, yo'g'ini «Tashqi tovarlar»da qo'shing."
+            : "Qo'shilgan furnituraning hammasi biriktirilgan."}
         </p>
       )}
 

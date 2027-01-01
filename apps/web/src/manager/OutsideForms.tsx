@@ -28,12 +28,12 @@ import { OUTSIDE_BOARD_MM, slotsOf } from './outside';
 import { UploadButton } from './Upload';
 
 /**
- * ADR-058: the forms for what 1C does not have: a fitting (opened on "Furnitura") and a board
- * (on "Materiallar"), and their fields, which "Tashqi tovarlar" shares. A price is entered once: a
+ * ADR-058: the forms of "Tashqi tovarlar" for a fitting (also opened on "Furnitura") and a board,
+ * and the fields they share with a finished good's. A price is entered once: a
  * new thing's in its form, a saved one's on its page.
  */
 
-const unitOf = (k: FittingKind) => (k === 'slide' ? 'juft' : k === 'rail' ? 'metr' : 'dona');
+export const unitOf = (k: FittingKind) => (k === 'slide' ? 'juft' : k === 'rail' ? 'metr' : 'dona');
 
 export interface CatalogProps {
   list: PriceList;
