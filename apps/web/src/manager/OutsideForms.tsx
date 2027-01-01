@@ -1,4 +1,10 @@
-import { FITTING_KINDS, type FittingKind, type PriceList } from '@dafna/engine';
+import {
+  FITTING_KINDS,
+  trialBoard,
+  trialFitting,
+  type FittingKind,
+  type PriceList,
+} from '@dafna/engine';
 import { ImagePlus } from 'lucide-react';
 import { useContext, useState, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
@@ -11,6 +17,7 @@ import {
   FITTING_LABEL,
   NEW_HARDWARE,
   NEW_MATERIAL,
+  money,
   type CatalogDraft,
   type HardwareDraft,
   type MaterialDraft,
@@ -21,12 +28,12 @@ import { OUTSIDE_BOARD_MM, slotsOf } from './outside';
 import { UploadButton } from './Upload';
 
 /**
- * ADR-058: the forms for what 1C does not have: a fitting (opened on "Furnitura") and a board
- * (on "Materiallar"), and their fields, which "Tashqi tovarlar" shares. A price is entered once: a
+ * ADR-058: the forms of "Tashqi tovarlar" for a fitting (also opened on "Furnitura") and a board,
+ * and the fields they share with a finished good's. A price is entered once: a
  * new thing's in its form, a saved one's on its page.
  */
 
-const unitOf = (k: FittingKind) => (k === 'slide' ? 'juft' : k === 'rail' ? 'metr' : 'dona');
+export const unitOf = (k: FittingKind) => (k === 'slide' ? 'juft' : k === 'rail' ? 'metr' : 'dona');
 
 export interface CatalogProps {
   list: PriceList;
@@ -175,13 +182,21 @@ export function PriceField({
   label,
   value,
   onChange,
+  trial,
 }: {
   label: string;
   value: number;
   onChange: (v: number) => void;
+  /** ADR-060 update: the trial price it gets while this field is empty */
+  trial?: number;
 }) {
   const showMoney = useMoney();
-  if (!showMoney) return <p className="mgr-note">Narxini bosh menejer yozadi.</p>;
+  if (!showMoney)
+    return (
+      <p className="mgr-note">
+        Narxini bosh menejer yozadi.{trial ? ' Ungacha sinov narxida turadi.' : ''}
+      </p>
+    );
   return (
     <Field label={label}>
       <input
@@ -191,6 +206,12 @@ export function PriceField({
         onChange={(e) => onChange(Math.max(0, Math.round(Number(e.target.value))))}
         data-testid="out-cost"
       />
+      {!!trial && !value && (
+        <small data-testid="out-trial">
+          Narxi noma&apos;lum bo&apos;lsa, bo&apos;sh qoldiring: {money(trial)} so&apos;m sinov
+          narxi qo&apos;yiladi.
+        </small>
+      )}
     </Field>
   );
 }
@@ -363,6 +384,7 @@ export function FittingForm({
                 label={`Tannarxi, so'm / ${unitOf(kind)}`}
                 value={cost}
                 onChange={setCost}
+                trial={h.erpArticle && !byBar ? undefined : trialFitting(kind)}
               />
             )}
           </div>
@@ -398,8 +420,8 @@ export function FittingForm({
             </p>
           ) : (
             <p className="mgr-note" data-testid="out-fitting-place">
-              «Saqlash»dan keyin «Kolleksiyalar»da qaysi kolleksiyada nimaning o&apos;rniga
-              turishini belgilaysiz.
+              «Saqlash»dan keyin «Kolleksiyalar»da kolleksiyani oching, «Furnitura» papkasida
+              ro&apos;yxatdan qo&apos;shing.
             </p>
           )}
           <Done
@@ -448,6 +470,7 @@ export function BoardForm({
           label="Tannarxi, so'm / list"
           value={m.erpPrice ?? 0}
           onChange={(erpPrice) => put({ erpPrice })}
+          trial={okSize(sheet.lengthMm) && okSize(sheet.widthMm) ? trialBoard(m, sheet) : undefined}
         />
         <Field label="List uzunligi, mm">
           <input

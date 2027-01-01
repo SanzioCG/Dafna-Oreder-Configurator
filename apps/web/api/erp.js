@@ -61958,6 +61958,7 @@ function hingeCount(heightMm, hw = hardwareV1) {
   const rule = hw.hingeRule.find((r) => heightMm <= r.maxDoorHeightMm);
   return rule ? rule.count : (hw.hingeRule.at(-1)?.count ?? 2) + 1;
 }
+var isTrialPrice = (id, price, list) => price > 0 && list.trial?.[id] === price && list.confirmed?.[id] !== price;
 
 // ../../packages/engine/src/bazisParam.ts
 var BAZIS_PARAM_GENERATOR = "bazis-param-v7";
@@ -64832,7 +64833,8 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
       continue;
     }
     if (!board) {
-      const from = service ? service.price : id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      const now = service ? service.price : id === EDGE_BAND_KEY ? next.edgePerM : next.hardware[id] ?? 0;
+      const from = isTrialPrice(id, now, list) ? 0 : now;
       if (jumps(from, som) || from === 0 && PACK.test(p.unit)) {
         out.held.push({ id, from, to: som });
         continue;
@@ -64850,7 +64852,8 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
         ...sheetFromName(p.name)
       };
       const price = sheetPrice(som, p.unit, sheet);
-      const was = next.boardSheets?.[id];
+      const old = next.boardSheets?.[id];
+      const was = old && isTrialPrice(id, old.price, list) ? { ...old, price: 0 } : old;
       const perM2 = (s) => s.price * 1e6 / (s.lengthMm * s.widthMm);
       const jumped = was && jumps(perM2(was), perM2({ ...sheet, price }));
       if (jumped || !(was && was.price > 0) && PACK.test(p.unit)) {
@@ -64863,6 +64866,11 @@ function applyErpPrices(list, prices, hardwareIds = HARDWARE) {
         continue;
       }
       next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    if (next.trial?.[id] !== void 0) {
+      const trial = { ...next.trial };
+      delete trial[id];
+      next = { ...next, trial };
     }
     out.updated.push(id);
   }
@@ -65182,6 +65190,8 @@ function parsePriceList(raw, version) {
     return { ok: false, field: "usdRate" };
   const confirmed = record(v.confirmed, "confirmed");
   if (typeof confirmed === "string") return { ok: false, field: confirmed };
+  const trial = record(v.trial, "trial");
+  if (typeof trial === "string") return { ok: false, field: trial };
   const offerInfo = {};
   if (v.offerInfo !== void 0) {
     if (typeof v.offerInfo !== "object" || v.offerInfo === null)
@@ -65219,6 +65229,7 @@ function parsePriceList(raw, version) {
       ...Object.keys(goodsMarkupPct).length > 0 ? { goodsMarkupPct } : {},
       usdRate,
       ...Object.keys(confirmed).length > 0 ? { confirmed } : {},
+      ...Object.keys(trial).length > 0 ? { trial } : {},
       ...Object.keys(offerInfo).length > 0 ? { offerInfo } : {},
       wasteFactor: Math.round(waste * 1e3) / 1e3,
       // D-56: always the whole sheets of the raskroy
@@ -65494,6 +65505,8 @@ function priceListToRows(list, updatedAt) {
     if (list.offerInfo?.[k]) rows.push(["taklif", k, OFFER_INFO_LABEL[k], list.offerInfo[k]]);
   for (const [id, v] of Object.entries(list.confirmed ?? {}))
     rows.push(["tasdiqlangan", id, "Sinov narxiga teng, lekin to'g'ri deb tasdiqlangan narx", v]);
+  for (const [id, v] of Object.entries(list.trial ?? {}))
+    rows.push(["sinov_narxi", id, "Haqiqiy narxi noma'lum: tizim qo'ygan sinov narxi", v]);
   rows.push(["ish_haqi_m2", "", "Ish haqi, 1 m\xB2 plita uchun", list.laborPerM2, "", "", ""]);
   rows.push(["kromka_m", "", "Kromka, 1 metr", list.edgePerM, "", "", ""]);
   rows.push([
@@ -65608,6 +65621,9 @@ function rowsToPriceList(rows) {
       }
       case "tasdiqlangan":
         if (id && v > 0) (list.confirmed ??= {})[id] = v;
+        break;
+      case "sinov_narxi":
+        if (id && v > 0) (list.trial ??= {})[id] = v;
         break;
       case "ish_haqi_m2":
         if (v >= 0) list.laborPerM2 = v;

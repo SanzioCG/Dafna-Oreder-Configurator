@@ -1,12 +1,18 @@
 import {
+  B2B_HARDWARE,
   B2B_MODELS,
   allMaterials,
-  b2bHardware,
   boardThickness,
   buildB2b,
   collectionHardware,
+  countedAtDemo,
+  getMaterial,
+  hardwareV1,
   newB2bPiece,
+  priceListDemo,
   priceSourceOf,
+  trialBoard,
+  trialFitting,
   type CostSource,
   type PriceList,
   type Template,
@@ -15,7 +21,7 @@ import { b2bBoards } from '../b2b/boards';
 import type { ErpItem } from './erp';
 import type { ErpWant } from './erpText';
 import { linkErp, takePicked, type ErpPrice, type PickedPrice } from './erpApply';
-import { EDGE_BAND_KEY } from './model';
+import { EDGE_BAND_KEY, defaultSheet } from './model';
 import { offeredModels, usedBoards } from './sameBoard';
 
 /**
@@ -72,6 +78,9 @@ export const b2bFixedBoards = (): Set<string> =>
     b2bParts().flatMap((b) => b.panels.filter((p) => p.role !== 'frame').map((p) => p.material)),
   );
 
+/** the fittings known now: the added ones too (b2bHardware is a list of the built-in ones) */
+const everyItem = () => [...hardwareV1.items, ...B2B_HARDWARE];
+
 export function pricedParts(): Part[] {
   const own = b2bParts();
   const site = new Set([...usedBoards(), ...offeredModels().flatMap(modelHardware)]);
@@ -88,7 +97,7 @@ export function pricedParts(): Part[] {
   return [
     ...[...boards].map((id) => ({ id, kind: 'board' as const, ...only(id) })),
     { id: EDGE_BAND_KEY, kind: 'edge' },
-    ...b2bHardware.items
+    ...everyItem()
       // connectors and screws are in no price (ADR-048)
       .filter((h) => hardware.has(h.id) && h.use !== 'production')
       .map((h) => ({ id: h.id, kind: 'hardware' as const, ...only(h.id) })),
@@ -114,6 +123,39 @@ export const confirmPrice = (list: PriceList, id: string, price: number): PriceL
   ...list,
   confirmed: { ...list.confirmed, [id]: price },
 });
+
+/** the parts that stand at 0; a board nobody ever priced is counted at a trial price already */
+export const withoutPrice = (list: PriceList, parts: Part[]): Part[] =>
+  parts.filter((p) => priceOf(p, list) <= 0 && !(p.kind === 'board' && countedAtDemo(p.id, list)));
+
+/** ADR-060 update (founder 2027-01-01): a trial price for what nobody has a price of yet */
+export function giveTrial(list: PriceList, parts: Part[]): PriceList {
+  const next: PriceList = {
+    ...list,
+    hardware: { ...list.hardware },
+    boardSheets: { ...list.boardSheets },
+    trial: { ...list.trial },
+  };
+  for (const p of withoutPrice(list, parts)) {
+    if (p.kind === 'edge') {
+      next.edgePerM = priceListDemo.edgePerM;
+      continue;
+    }
+    let price: number;
+    if (p.kind === 'board') {
+      const m = getMaterial(allMaterials, p.id);
+      if (!m) continue;
+      const sheet = list.boardSheets?.[p.id] ?? defaultSheet(p.id);
+      price = trialBoard(m, sheet);
+      next.boardSheets![p.id] = { ...sheet, price };
+    } else {
+      price = trialFitting(everyItem().find((h) => h.id === p.id)?.kind ?? 'other');
+      next.hardware[p.id] = price;
+    }
+    next.trial![p.id] = price;
+  }
+  return next;
+}
 
 export const isReal = (s: CostSource) => s === 'erp' || s === 'entered';
 
@@ -150,7 +192,7 @@ const BOARDS: Record<string, Omit<ErpWant, 'id'>> = {
 /** what 1C is asked for a part; null = nothing sure is known of its 1C item */
 export function wantOf({ id, kind }: Part): ErpWant | null {
   if (kind === 'board') return BOARDS[id] ? { id, ...BOARDS[id] } : null;
-  const h = b2bHardware.items.find((i) => i.id === id);
+  const h = everyItem().find((i) => i.id === id);
   if (!h) return null;
   // the drawing office names a part with its 1C article: "Ручка рим 160 мм (FR014)"
   const article = /\(((?=[^)]*\d)[A-Za-z\d]{4,})\)\s*$/.exec(h.model ?? '')?.[1];

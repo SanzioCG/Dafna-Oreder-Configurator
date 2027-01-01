@@ -556,6 +556,8 @@ describe('D-20 manager adds materials, hardware and services', () => {
     await openCatalog();
     // a board 1C does not have: its form
     fireEvent.click(screen.getByTestId('mgr-material-manual'));
+    fireEvent.click(screen.getByTestId('out-add'));
+    fireEvent.click(screen.getByTestId('out-pick-board'));
     fireEvent.change(screen.getByTestId('out-name'), {
       target: { value: 'Дуб Гладстоун табак' },
     });
@@ -564,6 +566,8 @@ describe('D-20 manager adds materials, hardware and services', () => {
     fireEvent.click(screen.getByTestId('mgr-tab-hardware'));
     // D-33: a new item is found in 1C by the page's search; one 1C does not have is added by hand
     fireEvent.click(screen.getByTestId('mgr-hw-manual'));
+    fireEvent.click(screen.getByTestId('out-add'));
+    fireEvent.click(screen.getByTestId('out-pick-fitting'));
     fireEvent.change(screen.getByTestId('out-type'), { target: { value: 'hinge' } });
     fireEvent.change(screen.getByTestId('out-brand'), { target: { value: 'Blum' } });
     fireEvent.change(screen.getByTestId('out-model'), {
@@ -588,6 +592,7 @@ describe('D-20 manager adds materials, hardware and services', () => {
     expect(opts('corpusMaterial')).toContain('x_m1');
     expect(opts('hingeBrand')).toContain('x_blum');
     // the hinge now has its price and 1C code row
+    fireEvent.click(screen.getByTestId('mgr-tab-hardware'));
     expect(screen.getByTestId('mgr-hw-x_h1')).toBeTruthy();
     expect(screen.getByTestId('mgr-erp-x_h1')).toBeTruthy();
     // the board's card has its price fields now
@@ -610,14 +615,18 @@ describe('D-21 unsaved new materials', () => {
     await openCatalog();
     const blanks = () => document.querySelectorAll('[data-testid^="mgr-material-row-new-"]').length;
     fireEvent.click(screen.getByTestId('mgr-material-manual'));
+    fireEvent.click(screen.getByTestId('out-add'));
+    fireEvent.click(screen.getByTestId('out-pick-board'));
     fireEvent.change(screen.getByTestId('out-name'), { target: { value: 'Xitoy' } });
     fireEvent.change(screen.getByTestId('out-cost'), { target: { value: '300000' } });
     fireEvent.click(screen.getByTestId('out-done'));
+    fireEvent.change(screen.getByTestId('out-price-new'), { target: { value: '310000' } });
+    // its card on "Materiallar": the price is typed on "Tashqi tovarlar" only
+    fireEvent.click(screen.getByTestId('out-edit-new'));
     expect(blanks()).toBe(1);
-    fireEvent.click(screen.getByTestId('mgr-material-row-new-0'));
     const price = screen.getByTestId('mgr-sheet-new') as HTMLInputElement;
-    expect(price.value).toBe('300000');
-    fireEvent.change(price, { target: { value: '310000' } });
+    expect(price.value).toBe('310000');
+    expect(price.readOnly).toBe(true);
     expect(screen.getByTestId('mgr-material-row-new-0').textContent).toContain('310 000');
     fireEvent.click(screen.getByTestId('mgr-material-drop'));
     expect(blanks()).toBe(0);

@@ -104,6 +104,7 @@ export {
   type ReplaceItem,
   modelHardwareRefs,
   collectionOf,
+  attachedFittings,
   type CollectionSettings,
 } from './collections.js';
 export { BAZIS_ARCHIVE } from './bazisArchive.js';
@@ -119,7 +120,10 @@ export {
   hingeCount,
   hingesForDoor,
   doorWeightKg,
+  isTrialPrice,
   priceListDemo,
+  trialBoard,
+  trialFitting,
   sheetCounts,
   sheetSizeOf,
   type BomLine,

@@ -1,5 +1,6 @@
 import {
   FAMILY_MODELS,
+  attachedFittings,
   hardwareV1,
   isReplaceable,
   modelHardwareRefs,
@@ -12,6 +13,13 @@ import { HW_KIND, type CatalogDraft } from './model';
 import { offeredModels } from './sameBoard';
 
 /** ADR-058 "Tashqi tovarlar": how a thing bought outside 1C gets into the collections' lists. */
+
+/**
+ * ADR-058 update 5 (founder 2027-01-01: "an outside good is what 1C does not have, it can be
+ * anything"): an added board or fitting without a 1C item. Linked to one later, it stops being it.
+ */
+export const isOutside = (x: { id?: string; erpArticle?: string }, list: PriceList): boolean =>
+  x.id === undefined ? !x.erpArticle : x.id.startsWith('x_') && !list.erpCodes?.[x.id];
 
 /** the thickness of a board added here: the collections' decors are drawn in it */
 export const OUTSIDE_BOARD_MM = 16;
@@ -71,12 +79,22 @@ type Collections = NonNullable<CatalogDraft['collections']>;
 export const slotsWith = (collections: Collections | undefined, slots: Slot[], ref: string) =>
   slots.filter((s) => collections?.[s.family]?.hardware?.[s.ref] === ref).map((s) => s.key);
 
+/** the collections the fitting is attached to, in use there or not */
+export const attachedTo = (collections: Collections | undefined, ref: string): string[] =>
+  Object.entries(collections ?? {})
+    .filter(([, c]) => attachedFittings(c).includes(ref))
+    .map(([family]) => family);
+
 /** an entry not saved yet leaves the collections with it */
 export function forget(collections: Collections | undefined, ref: string): Collections {
   return Object.fromEntries(
     Object.entries(collections ?? {}).map(([f, c]) => {
       const next = { ...c };
       if (c.decors) next.decors = c.decors.filter((d) => d !== ref);
+      if (c.fittings) {
+        next.fittings = c.fittings.filter((h) => h !== ref);
+        if (next.fittings.length === 0) delete next.fittings;
+      }
       if (c.hardware) {
         next.hardware = Object.fromEntries(
           Object.entries(c.hardware).filter(([, to]) => to !== ref),

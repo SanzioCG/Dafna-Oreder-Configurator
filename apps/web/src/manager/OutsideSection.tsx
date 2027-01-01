@@ -1,50 +1,211 @@
 import type { PriceList } from '@dafna/engine';
+import { Armchair, Layers, Wrench } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { MAX_B2B_MARKUP, isMarkup } from '../b2b/limits';
 import { Button } from '../ui/Button';
-import { money, type GoodsDraft } from './model';
+import {
+  FITTING_LABEL,
+  KIND_LABEL,
+  defaultSheet,
+  draftRef,
+  money,
+  type CatalogDraft,
+  type GoodsDraft,
+} from './model';
 import { useMoney } from './money';
 import {
+  BoardForm,
   Done,
   Field,
+  FittingForm,
   Modal,
   PhotoField,
   PriceField,
   freshKey,
   need,
+  unitOf,
   type CatalogProps,
 } from './OutsideForms';
-import { b2bPrice, sitePrice } from './outside';
+import { attachedTo, b2bPrice, forget, isOutside, sitePrice } from './outside';
+import { usePriceMatch } from './PriceMatch';
+import type { Part } from './realPrices';
+
+type Group = 'board' | 'fitting' | 'goods';
+const GROUPS: [Group, string, string, typeof Layers][] = [
+  ['board', 'Plita', 'Mebel korpusi va fasadi uchun LDSP yoki MDF', Layers],
+  ['fitting', 'Furnitura', 'Petlya, tutqich, oyoqcha, mexanizm, qulf va boshqalar', Wrench],
+  ['goods', 'Tayyor tovar', 'Mebel yonida sotiladi: stul, kreslo, lampa', Armchair],
+];
+
+/** one line of the page: a board, a fitting or a finished good of the draft */
+interface Item {
+  group: Group;
+  /** the fitting's own type ("handle") */
+  type?: string;
+  index: number;
+  id?: string;
+  key: string;
+  name: string;
+  typeName: string;
+  photo?: string;
+  /** a board without a photo shows its colour */
+  color?: string;
+  price: number;
+  unit: string;
+  collections: string[];
+  visible: boolean;
+}
+
+function itemsOf(draft: CatalogDraft, list: PriceList): Item[] {
+  const families = Object.entries(draft.collections ?? {});
+  const shown = (x: { id?: string; erpArticle?: string }) =>
+    isOutside(x, list) && !(x.id && draft.offList?.includes(x.id));
+  return [
+    ...draft.materials.flatMap((m, index): Item[] => {
+      const ref = draftRef(m);
+      if (!shown(m)) return [];
+      return [
+        {
+          group: 'board',
+          index,
+          id: m.id,
+          key: m.id ?? m.newKey ?? `m${index}`,
+          name: m.name,
+          typeName: `${KIND_LABEL[m.kind] ?? m.kind} ${m.thicknessMm} mm`,
+          photo: m.id ? draft.textures?.[m.id]?.url : m.erpPicture,
+          color: m.colorHex,
+          price: (m.id ? list.boardSheets?.[m.id]?.price : m.erpPrice) ?? 0,
+          unit: 'list',
+          collections: families.filter(([, c]) => ref && c.decors?.includes(ref)).map(([f]) => f),
+          visible: m.visible,
+        },
+      ];
+    }),
+    ...draft.hardware.flatMap((h, index): Item[] => {
+      if (!shown(h)) return [];
+      return [
+        {
+          group: 'fitting',
+          type: h.kind,
+          index,
+          id: h.id,
+          key: h.id ?? h.newKey ?? `h${index}`,
+          name: `${h.brand} ${h.model}`,
+          typeName: FITTING_LABEL[h.kind],
+          photo: h.photoUrl,
+          price: (h.id ? list.hardware[h.id] : h.erpPrice) ?? 0,
+          unit: unitOf(h.kind),
+          collections: attachedTo(draft.collections, draftRef(h) ?? ''),
+          visible: h.visible,
+        },
+      ];
+    }),
+    ...(draft.goods ?? []).map((g, index): Item => ({
+      group: 'goods',
+      index,
+      id: g.id,
+      key: g.id ?? g.newKey ?? `g${index}`,
+      name: g.name,
+      typeName: 'Tayyor tovar',
+      photo: g.photoUrl,
+      price: (g.id ? list.hardware[g.id] : g.erpPrice) ?? 0,
+      unit: 'dona',
+      collections: g.collections,
+      visible: g.visible,
+    })),
+  ];
+}
 
 /**
- * ADR-058 (user 2026-12-29): the finished things Dafna buys and sells next to its furniture (a
- * chair, a lamp), with their photo, cost and collections. A fitting that 1C does not have is
- * added on "Furnitura", a board on "Materiallar": each price is entered in one place.
+ * ADR-058 update 5 (founder 2027-01-01): everything 1C does not have - a board, a fitting, a
+ * finished good - is added, priced and found here. A board or a fitting is the same entry that
+ * "Materiallar" / "Furnitura" list; there its price is only shown.
  */
-export function OutsideSection(props: CatalogProps) {
-  const { list, edit, draft, setDraft } = props;
+export function OutsideSection(
+  props: CatalogProps & {
+    /** opens a board's card on "Materiallar" (its key there) */
+    onOpenBoard?: (key: string) => void;
+  },
+) {
+  const { list, edit, draft, setDraft, onOpenBoard } = props;
   const showMoney = useMoney();
-  /** the form: of a new thing, or of one of the list */
-  const [open, setOpen] = useState<{ index?: number } | null>(null);
-  const goods = draft.goods ?? [];
-  const setPrice = (g: GoodsDraft, i: number, v: number) =>
-    g.id === undefined
-      ? setDraft({ ...draft, goods: goods.map((x, j) => (j === i ? { ...x, erpPrice: v } : x)) })
-      : edit({ ...list, hardware: { ...list.hardware, [g.id]: v } });
+  /** the form: of a new thing (no index), or of one of the list; 'pick' = what is it? */
+  const [open, setOpen] = useState<'pick' | { group: Group; index?: number } | null>(null);
+  const [group, setGroup] = useState<Group | ''>('');
+  const [type, setType] = useState('');
+  const [query, setQuery] = useState('');
+  const all = itemsOf(draft, list);
+  const parts = all.flatMap((x): Part[] =>
+    x.id && x.group !== 'goods'
+      ? [{ id: x.id, kind: x.group === 'board' ? 'board' : 'hardware' }]
+      : [],
+  );
+  const { badge } = usePriceMatch(list, edit, parts);
+  const q = query.trim().toLowerCase();
+  const items = all.filter(
+    (x) =>
+      (!group || x.group === group) &&
+      (!type || x.type === type) &&
+      (!q || `${x.name} ${x.typeName}`.toLowerCase().includes(q)),
+  );
+  const count = (g: Group) => all.filter((x) => x.group === g).length;
+  const types = [...new Set(all.flatMap((x) => (x.type ? [x.type] : [])))];
+  const filter = (g: Group | '') => {
+    setGroup(g);
+    setType('');
+  };
 
-  const metaOf = (g: GoodsDraft) => {
-    const cost = (g.id === undefined ? g.erpPrice : list.hardware[g.id]) ?? 0;
-    const own = ownPct(g, list);
+  const setPrice = (x: Item, v: number) => {
+    const { id, index } = x;
+    const at = <T,>(xs: T[]) => xs.map((y, j) => (j === index ? { ...y, erpPrice: v } : y));
+    if (id === undefined)
+      setDraft({
+        ...draft,
+        ...(x.group === 'board'
+          ? { materials: at(draft.materials) }
+          : x.group === 'fitting'
+            ? { hardware: at(draft.hardware) }
+            : { goods: at(draft.goods ?? []) }),
+      });
+    else if (x.group === 'board')
+      edit({
+        ...list,
+        boardSheets: {
+          ...list.boardSheets,
+          [id]: { ...(list.boardSheets?.[id] ?? defaultSheet(id)), price: v },
+        },
+      });
+    else edit({ ...list, hardware: { ...list.hardware, [id]: v } });
+  };
+  /** one not saved yet leaves the list, and the collections with it */
+  const drop = (x: Item) => {
+    const rest = <T,>(xs: T[]) => xs.filter((_, j) => j !== x.index);
+    if (x.group === 'goods') return setDraft({ ...draft, goods: rest(draft.goods ?? []) });
+    const entry = x.group === 'board' ? draft.materials[x.index]! : draft.hardware[x.index]!;
+    setDraft({
+      ...draft,
+      ...(x.group === 'board'
+        ? { materials: rest(draft.materials) }
+        : { hardware: rest(draft.hardware) }),
+      collections: forget(draft.collections, draftRef(entry) ?? ''),
+    });
+  };
+  const metaOf = (x: Item) => {
+    const g = x.group === 'goods' ? draft.goods![x.index]! : undefined;
+    const own = g && ownPct(g, list);
     return [
-      g.collections.join(', ') || 'Hech bir kolleksiyada emas',
-      showMoney && cost > 0
-        ? `saytda ${money(sitePrice(cost, own ?? list.markupPct, list))} so'm${own === undefined ? '' : ` (o'z foizi ${own}%)`}`
+      x.typeName,
+      x.collections.join(', ') || 'Hech bir kolleksiyada emas',
+      g && showMoney && x.price > 0
+        ? `saytda ${money(sitePrice(x.price, own ?? list.markupPct, list))} so'm${own === undefined ? '' : ` (o'z foizi ${own}%)`}`
         : null,
-      g.visible ? null : 'sotuvda emas',
+      !g && x.id === undefined && x.price <= 0 ? "saqlansa, sinov narxi qo'yiladi" : null,
+      x.visible ? null : 'sotuvda emas',
     ]
       .filter(Boolean)
       .join(' · ');
   };
+  const form = open !== null && open !== 'pick' ? open : null;
 
   return (
     <section className="mgr-section" data-testid="mgr-outside">
@@ -52,55 +213,144 @@ export function OutsideSection(props: CatalogProps) {
         <div>
           <h2>Tashqi tovarlar</h2>
           <p className="mgr-note">
-            Mebel yonida sotiladigan tayyor tovarlar (stul, kreslo, lampa) avval shu yerda
-            yig&apos;iladi. Keyin «Kolleksiyalar»da kolleksiyani ochib, ro&apos;yxatdan
-            qo&apos;shasiz: shunda konfiguratorda chiqadi. B2B&apos;da esa ro&apos;yxatdagi hammasi
-            chiqadi.
+            1C&apos;da yo&apos;q hamma narsa: mahalliy do&apos;kondan olingan yoki chetdan
+            keltirilgan plita, furnitura va tayyor tovarlar. Narxi faqat shu yerda yoziladi. Keyin
+            «Kolleksiyalar»da MODEST yoki boshqa kolleksiyani ochib, ro&apos;yxatdan qo&apos;shasiz.
           </p>
         </div>
-        <Button variant="primary" onClick={() => setOpen({})} data-testid="out-add">
-          + Tovar qo&apos;shish
+        <Button
+          variant="primary"
+          onClick={() => setOpen(group ? { group } : 'pick')}
+          data-testid="out-add"
+        >
+          + Qo&apos;shish
         </Button>
       </header>
 
+      {all.length > 0 && (
+        <div className="mgr-out-filter">
+          <div className="mgr-inline" role="group" aria-label="Turi bo'yicha">
+            <Button
+              variant={group === '' ? 'primary' : 'secondary'}
+              aria-pressed={group === ''}
+              onClick={() => filter('')}
+              data-testid="out-filter-all"
+            >
+              Hammasi {all.length}
+            </Button>
+            {GROUPS.map(([g, name]) => (
+              <Button
+                key={g}
+                variant={group === g ? 'primary' : 'secondary'}
+                aria-pressed={group === g}
+                onClick={() => filter(g)}
+                data-testid={`out-filter-${g}`}
+              >
+                {name} {count(g)}
+              </Button>
+            ))}
+          </div>
+          {group === 'fitting' && types.length > 1 && (
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              aria-label="Furnitura turi"
+              data-testid="out-filter-type"
+            >
+              <option value="">Hamma furnitura</option>
+              {types.map((t) => (
+                <option key={t} value={t}>
+                  {FITTING_LABEL[t as keyof typeof FITTING_LABEL]}
+                </option>
+              ))}
+            </select>
+          )}
+          <input
+            type="search"
+            value={query}
+            placeholder="Nomi bo'yicha qidirish"
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Tashqi tovarlarni qidirish"
+            data-testid="out-search"
+          />
+        </div>
+      )}
+
       <div className="mgr-card">
-        {goods.length === 0 ? (
-          <p className="mgr-sub">Hali tovar yo&apos;q.</p>
+        {items.length === 0 ? (
+          <p className="mgr-sub" data-testid="out-empty">
+            {all.length === 0 ? "Hali tovar yo'q." : "Bunday tovar yo'q."}
+          </p>
         ) : (
           <ul className="mgr-col-list mgr-out-list">
-            {goods.map((g, i) => (
+            {items.map((x) => (
               <Row
-                key={g.id ?? g.newKey}
-                id={g.id ?? 'new'}
-                photo={g.photoUrl}
-                name={g.name}
-                meta={metaOf(g)}
-                fresh={g.id === undefined}
-                onEdit={() => setOpen({ index: i })}
-                onRemove={() => setDraft({ ...draft, goods: goods.filter((_, j) => j !== i) })}
+                key={x.key}
+                id={x.id ?? 'new'}
+                photo={x.photo}
+                color={x.color}
+                name={x.name}
+                meta={metaOf(x)}
+                fresh={x.id === undefined}
+                onEdit={() =>
+                  x.group === 'board'
+                    ? onOpenBoard?.(x.id ?? `new-${x.index}`)
+                    : setOpen({ group: x.group, index: x.index })
+                }
+                onRemove={() => drop(x)}
               >
-                <label className="mgr-inline">
-                  <input
-                    type="number"
-                    min={0}
-                    value={(g.id === undefined ? g.erpPrice : list.hardware[g.id]) || ''}
-                    placeholder="Narxi"
-                    readOnly={!showMoney}
-                    onChange={(e) =>
-                      setPrice(g, i, Math.max(0, Math.round(Number(e.target.value))))
-                    }
-                    aria-label={`${g.name}: narxi`}
-                    data-testid={`out-price-${g.id ?? 'new'}`}
-                  />
-                  <span className="mgr-sub">so&apos;m / dona</span>
-                </label>
+                <span className="mgr-out-price">
+                  <label className="mgr-inline">
+                    <input
+                      type="number"
+                      min={0}
+                      value={x.price || ''}
+                      placeholder="Narxi"
+                      readOnly={!showMoney}
+                      onChange={(e) => setPrice(x, Math.max(0, Math.round(Number(e.target.value))))}
+                      aria-label={`${x.name}: narxi`}
+                      data-testid={`out-price-${x.id ?? 'new'}`}
+                    />
+                    <span className="mgr-sub">so&apos;m / {x.unit}</span>
+                  </label>
+                  {x.id && x.group !== 'goods' && <small>{badge(x.id)}</small>}
+                </span>
               </Row>
             ))}
           </ul>
         )}
       </div>
 
-      {open && <GoodsForm {...props} index={open.index} onClose={() => setOpen(null)} />}
+      {open === 'pick' && (
+        <Modal title="Nima qo'shasiz?" onClose={() => setOpen(null)}>
+          <div className="mgr-folder-grid">
+            {GROUPS.map(([g, name, about, Icon]) => (
+              <button
+                key={g}
+                type="button"
+                className="mgr-folder-tile"
+                onClick={() => setOpen({ group: g })}
+                data-testid={`out-pick-${g}`}
+              >
+                <span className="mgr-folder-icon">
+                  <Icon className="mgr-icon" aria-hidden />
+                </span>
+                <span className="mgr-folder-text">
+                  <strong>{name}</strong>
+                  <small>{about}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {form?.group === 'board' && <BoardForm {...props} onClose={() => setOpen(null)} />}
+      {form?.group === 'fitting' && (
+        <FittingForm {...props} index={form.index} onClose={() => setOpen(null)} />
+      )}
+      {form?.group === 'goods' && (
+        <GoodsForm {...props} index={form.index} onClose={() => setOpen(null)} />
+      )}
     </section>
   );
 }
@@ -112,6 +362,7 @@ const ownPct = (g: GoodsDraft, list: PriceList) =>
 function Row({
   id,
   photo,
+  color,
   name,
   meta,
   fresh,
@@ -121,6 +372,7 @@ function Row({
 }: {
   id: string;
   photo?: string;
+  color?: string;
   name: string;
   meta: string;
   /** not saved yet: it may still be taken out (a saved one is only hidden) */
@@ -134,7 +386,7 @@ function Row({
       {photo ? (
         <img src={photo} alt="" className="mgr-out-photo" />
       ) : (
-        <span className="mgr-out-photo" />
+        <span className="mgr-out-photo" style={{ background: color }} />
       )}
       <span className="mgr-col-name">
         <strong>

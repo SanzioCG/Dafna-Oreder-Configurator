@@ -94,6 +94,22 @@ describe('ADR-058 fittings', () => {
     expect(swap({ foot_bingo_20: 'new:foot1' })).toMatchObject({ ok: true });
   });
 
+  it('attached fittings of any type are kept in the sheet; only an added one is attached', () => {
+    const lock = { ...foot, kind: 'lock', newKey: 'q1' };
+    const r = merged({
+      hardware: [foot, lock],
+      collections: { MODEST: { fittings: ['new:q1', 'new:foot1'] } },
+      offList: ['x_h1'],
+    });
+    expect(r.ext.collections!.MODEST).toEqual({ fittings: ['x_h2', 'x_h1'] });
+    // an attached one cannot leave the list
+    expect(r.ext.offList).toBeUndefined();
+    expect(rowsToCatalog(catalogToRows(r.ext)).collections).toEqual(r.ext.collections);
+    expect(
+      mergeCatalog(r.ext, { collections: { MODEST: { fittings: ['hinge_samet_master_0'] } } }),
+    ).toMatchObject({ ok: false });
+  });
+
   it('a hanger of a deeper wardrobe can be replaced; the masters see one hanger, not two', () => {
     const hanger = { ...foot, kind: 'hanger', model: 'Ilgich 400', newKey: 'v1' };
     const r = merged({

@@ -1,4 +1,4 @@
-import { B2B_HARDWARE, hardwareV1, type PriceList } from '@dafna/engine';
+import { B2B_HARDWARE, hardwareV1, trialFitting, type PriceList } from '@dafna/engine';
 import { useMemo, useState } from 'react';
 import { Button } from '../ui/Button';
 import { ErpCodeInput, ErpThumb, useErpLink } from './erp';
@@ -8,7 +8,7 @@ import { ListSearch } from './ListSearch';
 import { useMoney } from './money';
 import { OffList } from './OffList';
 import { FittingForm, PhotoForm } from './OutsideForms';
-import { forget, offList, slotsOf, slotsWith } from './outside';
+import { attachedTo, forget, isOutside, offList, slotsOf, slotsWith } from './outside';
 import { usePriceMatch } from './PriceMatch';
 import { priceName } from './PriceAlerts';
 import { pricedParts, type Part } from './realPrices';
@@ -32,13 +32,24 @@ import {
 /** D-35: built-in parts the products add by themselves (priced here, not chosen by customers) */
 const AUTO_KINDS = ['castor', 'lift_frame', 'rail', 'rail_holder'];
 
+/** ADR-060 update: what a new one will stand at once it is saved */
+const priceText = (h: HardwareDraft) =>
+  h.erpPrice
+    ? `${money(h.erpPrice)} so'm`
+    : h.erpArticle
+      ? "narxi yo'q"
+      : `${money(trialFitting(h.kind))} so'm (sinov narxi)`;
+
 export function HardwareSection({
   list,
   edit,
   draft,
   setDraft,
   uploadTexture,
+  toOutside,
 }: {
+  /** opens "Tashqi tovarlar": what 1C does not have is added and priced there */
+  toOutside?: () => void;
   list: PriceList;
   edit: (l: PriceList) => void;
   draft: CatalogDraft;
@@ -82,10 +93,14 @@ export function HardwareSection({
   /** where the collections use an added fitting */
   const placesOf = (h: HardwareDraft) => {
     const chosen = slotsWith(draft.collections, slotsOf(h.kind), draftRef(h) ?? '');
-    return slotsOf(h.kind)
-      .filter((s) => chosen.includes(s.key))
-      .map((s) => `${s.family}: ${s.drawn} o'rniga`)
-      .join(' · ');
+    const used = slotsOf(h.kind).filter((s) => chosen.includes(s.key));
+    const idle = attachedTo(draft.collections, draftRef(h) ?? '').filter(
+      (family) => !used.some((s) => s.family === family),
+    );
+    return [
+      ...used.map((s) => `${s.family}: ${s.drawn} o'rniga`),
+      ...idle.map((family) => `${family}: biriktirilgan, hali ishlatilmaydi`),
+    ].join(' · ');
   };
   /** one not saved yet leaves the collections with it */
   const drop = (i: number) =>
@@ -94,7 +109,9 @@ export function HardwareSection({
       hardware: draft.hardware.filter((_, j) => j !== i),
       collections: forget(draft.collections, draftRef(draft.hardware[i]!) ?? ''),
     });
-  const unsaved = draft.hardware.map((h, i) => ({ h, i })).filter(({ h }) => h.id === undefined);
+  const unsaved = draft.hardware
+    .map((h, i) => ({ h, i }))
+    .filter(({ h }) => h.id === undefined && !isOutside(h, list));
   const q = query.trim().toLowerCase();
   // D-35: the demo hinges / slides and the stock report's items are gone; the list holds what
   // the manager took from 1C (or added by hand) and the parts of the furniture sold
@@ -154,17 +171,17 @@ export function HardwareSection({
         <div>
           <h2>Furnitura</h2>
           <p className="mgr-note">
-            Mebelga kiradigan hamma furnitura narxi shu yerda: 1C dan olinadi, 1C da
-            yo&apos;g&apos;iniki qo&apos;lda yoziladi. Pastdagi qidiruv ro&apos;yxatdan ham, 1C dan
-            ham izlaydi. Yangi petlya yoki yo&apos;naltiruvchi kioskning «Mexanizmlar» qadamida
-            yangi brend bo&apos;lib chiqadi. Tutqich, oyoqcha, ilgich va boshqalarini qaysi
-            kolleksiya ishlatishi qo&apos;shganda belgilanadi. Rasm qo&apos;yilsa, konfigurator va
-            B2B da ko&apos;rinadi.
+            Mebelga kiradigan furnitura va uning narxi: 1C dan olinadi. 1C da yo&apos;g&apos;i
+            «Tashqi tovarlar»da qo&apos;shiladi, narxi ham o&apos;sha yerda yoziladi. Pastdagi
+            qidiruv ro&apos;yxatdan ham, 1C dan ham izlaydi. Yangi petlya yoki yo&apos;naltiruvchi
+            kioskning «Mexanizmlar» qadamida yangi brend bo&apos;lib chiqadi. Kolleksiyaga
+            «Kolleksiyalar» sahifasida, o&apos;sha kolleksiyaning «Furnitura» papkasida
+            biriktiriladi. Rasm qo&apos;yilsa, konfigurator va B2B da ko&apos;rinadi.
           </p>
         </div>
         <span className="mgr-inline">
-          <Button variant="secondary" onClick={() => setForm({})} data-testid="mgr-hw-manual">
-            Qo&apos;lda qo&apos;shish
+          <Button variant="secondary" onClick={toOutside} data-testid="mgr-hw-manual">
+            1C&apos;da yo&apos;g&apos;ini qo&apos;shish
           </Button>
         </span>
       </header>
@@ -190,7 +207,7 @@ export function HardwareSection({
                     {[
                       FITTING_LABEL[h.kind],
                       h.erpArticle && `1C: ${h.erpArticle}`,
-                      h.erpPrice ? `${money(h.erpPrice)} so'm` : "narxi yo'q",
+                      priceText(h),
                       placesOf(h),
                     ]
                       .filter(Boolean)
@@ -309,7 +326,7 @@ export function HardwareSection({
                             type="number"
                             min={0}
                             value={price}
-                            readOnly={!showMoney}
+                            readOnly={!showMoney || isOutside(h, list)}
                             onChange={(e) =>
                               edit({
                                 ...list,
@@ -322,6 +339,9 @@ export function HardwareSection({
                           <small className="mgr-sub">
                             {price > 0 && money(price)} {match.badge(h.id)}
                           </small>
+                          {isOutside(h, list) && (
+                            <small className="mgr-sub">«Tashqi tovarlar»da yoziladi</small>
+                          )}
                         </td>
                         <td>
                           {added ? (

@@ -2,6 +2,7 @@ import { notBoard } from './boardType';
 import {
   b2bHardware,
   hardwareV1,
+  isTrialPrice,
   type HeldPrice,
   type PriceList,
   type PriceService,
@@ -190,11 +191,13 @@ export function applyErpPrices(
       continue;
     }
     if (!board) {
-      const from = service
+      const now = service
         ? service.price
         : id === EDGE_BAND_KEY
           ? next.edgePerM
           : (next.hardware[id] ?? 0);
+      // nothing is compared with a trial price: the real one may be anything
+      const from = isTrialPrice(id, now, list) ? 0 : now;
       if (jumps(from, som) || (from === 0 && PACK.test(p.unit))) {
         out.held.push({ id, from, to: som });
         continue;
@@ -215,7 +218,8 @@ export function applyErpPrices(
       };
       const price = sheetPrice(som, p.unit, sheet);
       // compared per m²: another sheet size is no price jump
-      const was = next.boardSheets?.[id];
+      const old = next.boardSheets?.[id];
+      const was = old && isTrialPrice(id, old.price, list) ? { ...old, price: 0 } : old;
       const perM2 = (s: { price: number; lengthMm: number; widthMm: number }) =>
         (s.price * 1e6) / (s.lengthMm * s.widthMm);
       const jumped = was && jumps(perM2(was), perM2({ ...sheet, price }));
@@ -229,6 +233,11 @@ export function applyErpPrices(
         continue;
       }
       next = { ...next, boardSheets: { ...next.boardSheets, [id]: { ...sheet, price } } };
+    }
+    if (next.trial?.[id] !== undefined) {
+      const trial = { ...next.trial };
+      delete trial[id];
+      next = { ...next, trial };
     }
     out.updated.push(id);
   }

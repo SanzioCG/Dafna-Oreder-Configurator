@@ -44,3 +44,18 @@ needed a developer:
 - No code change is needed when the boards are linked. A new collection or a new kind of part still is one.
 - The live list has no dollar rate yet: an item priced in dollars is refused with a word on where to type it.
   All links made so far are in so'm.
+
+## Update 2027-01-01: a trial price for what nobody has a price of
+
+Founder: "give trial prices here, where the material is unclear". Until now an added part without a price left the customer
+without a total.
+
+- A new fitting or board saved without a price and without a 1C item gets a trial one (`trialFitting`: the demo list's middle
+  one of its type; `trialBoard`: the demo list's m² price of its thickness and kind, by its sheet). The server
+  computes it, so an assistant's entry gets one too. One taken from 1C whose price could not be used waits for 1C, as before.
+- "Furnitura" and "Materiallar" have a button that gives one to everything that stands at 0, B2B's own parts too.
+- `PriceList.trial[id]` (rows `sinov_narxi`) remembers the figure. While the list holds that very figure it is a trial price:
+  the "sinov" mark, "Narx to'g'ri", the list on "Bosh sahifa" and the trial share of a cost treat it as any other. Another price,
+  typed or from 1C, or the same one confirmed, ends it. 1C's first price is not compared with it (ADR-045's 30 %).
+- So a customer may see a total that rests on a trial price, as with the boards that are not linked yet.
+- Work, percents and finished goods get none: those are the manager's to enter.

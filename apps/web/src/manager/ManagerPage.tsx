@@ -270,6 +270,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
   }, []);
   const [section, setSection] = useState<Section>(FIRST);
   /** D-47: an order to open in "Buyurtmalar" (a "Bosh sahifa" row) */
+  const [openBoard, setOpenBoard] = useState<string>();
   const [openOrder, setOpenOrder] = useState<string | null>(null);
   /** D-30: the last "1C narxlarini olish" result */
   /** ADR-045: the jumped prices of the last "1C narxlarini olish" (null: the daily refresh's) */
@@ -602,7 +603,10 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
                         type="button"
                         className={section === id ? 'mgr-nav active' : 'mgr-nav'}
                         aria-current={section === id ? 'page' : undefined}
-                        onClick={() => setSection(id)}
+                        onClick={() => {
+                          setOpenBoard(undefined);
+                          setSection(id);
+                        }}
                         data-testid={`mgr-tab-${id}`}
                       >
                         <Icon className="mgr-icon" aria-hidden />
@@ -772,6 +776,9 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               )}
               {section === 'materials' && list && (
                 <MaterialsSection
+                  key={openBoard}
+                  openKey={openBoard}
+                  toOutside={() => setSection('outside')}
                   list={list}
                   edit={edit}
                   draft={draft}
@@ -781,6 +788,7 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               )}
               {section === 'hardware' && list && (
                 <HardwareSection
+                  toOutside={() => setSection('outside')}
                   list={list}
                   edit={edit}
                   draft={draft}
@@ -790,6 +798,10 @@ export function ManagerPage({ fetchImpl }: { fetchImpl?: typeof fetch }) {
               )}
               {section === 'outside' && list && (
                 <OutsideSection
+                  onOpenBoard={(key) => {
+                    setOpenBoard(key);
+                    setSection('materials');
+                  }}
                   list={list}
                   edit={edit}
                   draft={draft}
