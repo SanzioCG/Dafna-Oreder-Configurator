@@ -186,6 +186,14 @@ describe('sheet row mapping', () => {
 
 describe('POST /api/submit', () => {
   it('persists first, then notifies; returns the real ID', async () => {
+    // ADR-063: the order picture is a JPEG, an older page still sends a PNG
+    const jpeg = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0]).toString('base64')}`;
+    const other = await send(body({ renderPng: jpeg, idempotencyKey: 'jpeg-0123456789abcdef' }), {
+      ...deps,
+      store: new MemoryLeadStore(),
+      notifier: new FakeNotifier(),
+    });
+    expect(other.status).toBe(200);
     const { status, json } = await send(body({ renderPng: PNG }));
     expect(status).toBe(200);
     expect(json.status).toBe('submitted');
@@ -529,7 +537,7 @@ describe('D-25 several products in one order', () => {
     { product: 'desk', params: defaultParams(deskTemplate) },
   ];
 
-  it('one contact, one row per product linked by the order ID; a message each', async () => {
+  it('one contact, one row per product linked by the order ID; one message', async () => {
     const res = await handleSubmit(post(body({ items: items() })), {
       ...deps,
       linkSecret: 'test-secret-0123456789',
@@ -547,6 +555,7 @@ describe('D-25 several products in one order', () => {
       ['desk', json.id, '3/3', 1, 'Aziz'],
     ]);
     expect(new Set(store.rows.map((r) => r.id)).size).toBe(3);
+    expect(notifier.calls).toBe(1);
     expect(notifier.sent.map((s) => [s.lead.orderItem, s.png !== undefined])).toEqual([
       ['1/3', true],
       ['2/3', false],
@@ -554,6 +563,17 @@ describe('D-25 several products in one order', () => {
     ]);
     // the row survives the sheet round trip
     expect(rowToLead(leadToRow(store.rows[1]!))).toMatchObject({ orderItem: '2/3', quantity: 3 });
+  });
+
+  it('ADR-063: a failed order message is retried as one', async () => {
+    notifier.failing = true;
+    await send(body({ items: items() }));
+    expect(store.rows.map((r) => r.telegram)).toEqual(['failed', 'failed', 'failed']);
+    notifier.failing = false;
+    notifier.calls = 0;
+    expect(await retryNotifications(store, notifier)).toEqual({ checked: 3, sent: 3, failed: 0 });
+    expect(notifier.calls).toBe(1);
+    expect(store.rows.map((r) => r.telegram)).toEqual(['sent', 'sent', 'sent']);
   });
 
   it('a resend with the same key stores nothing twice', async () => {

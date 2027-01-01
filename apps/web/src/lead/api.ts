@@ -10,7 +10,7 @@ export interface SubmitItem {
   params: Params;
   /** 1..MAX_QUANTITY */
   quantity?: number;
-  /** data:image/png;base64,… render of this product */
+  /** the office's picture of this product (JPEG or PNG data URL; the name is older than the format) */
   renderPng?: string;
 }
 
@@ -107,7 +107,7 @@ export interface SubmitRequest {
   contact: ContactInput;
   lang: Lang;
   kioskId?: string;
-  /** data:image/png;base64,… (~1280 px wide render of the configured wardrobe) */
+  /** the office's picture (ADR-063), JPEG or PNG data URL */
   renderPng?: string;
   /** ADR-050: absent = an ordinary application */
   request?: HelpRequest;

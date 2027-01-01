@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { leaveTestMode, onSample, type SampleMessage } from '../lead/sample';
+import { leaveTestMode, onSample, type SampleMessage, type SampleProduct } from '../lead/sample';
 import { Button, IconButton } from './Button';
 import { QrCode } from './QrCode';
 import { CloseIcon } from './icons';
@@ -73,7 +73,29 @@ export function TestMode() {
   );
 }
 
-function Message({ message: { text, pdf, modelUrl } }: { message: SampleMessage }) {
+function Message({ message: { text, pictures, products } }: { message: SampleMessage }) {
+  // the message's small HTML (b, a) as plain text: nothing of it is put into the page as markup
+  const plain = new DOMParser().parseFromString(text, 'text/html').body.textContent ?? '';
+  return (
+    <section className="test-message">
+      {pictures.map((src, i) => (
+        <img key={i} src={src} alt={`Rasm ${i + 1}`} data-testid="test-picture" />
+      ))}
+      <pre>{plain}</pre>
+      {products.map((p) => (
+        <Product key={p.id} product={p} named={products.length > 1} />
+      ))}
+    </section>
+  );
+}
+
+function Product({
+  product: { name, pdf, modelUrl },
+  named,
+}: {
+  product: SampleProduct;
+  named: boolean;
+}) {
   const [pdfUrl, setPdfUrl] = useState<string>();
   useEffect(() => {
     if (!pdf) return;
@@ -82,11 +104,9 @@ function Message({ message: { text, pdf, modelUrl } }: { message: SampleMessage 
     setPdfUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [pdf]);
-  // the message's small HTML (b, a) as plain text: nothing of it is put into the page as markup
-  const plain = new DOMParser().parseFromString(text, 'text/html').body.textContent ?? '';
   return (
-    <section className="test-message">
-      <pre>{plain}</pre>
+    <div className="test-message">
+      {named && <strong>{name}</strong>}
       {pdfUrl ? (
         <a
           className="btn btn-secondary btn-wide"
@@ -115,6 +135,6 @@ function Message({ message: { text, pdf, modelUrl } }: { message: SampleMessage 
       ) : (
         <p role="alert">QR yo‘q: serverda sayt manzili sozlanmagan.</p>
       )}
-    </section>
+    </div>
   );
 }

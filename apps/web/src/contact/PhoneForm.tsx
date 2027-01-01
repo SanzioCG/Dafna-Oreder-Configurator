@@ -64,7 +64,7 @@ export function PhoneForm({
     }
     setSending(true);
     setFailCode(null);
-    const { order, renderPng } = orderBody(source);
+    const { order, renderPng } = await orderBody(source);
     const outcome = await submit({
       idempotencyKey: keyRef.current,
       ...order,

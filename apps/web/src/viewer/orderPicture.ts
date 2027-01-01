@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Vector2, Vector3 } from 'three';
 import type { BufferGeometry, Material, Mesh, Object3D, Scene, WebGLRenderer } from 'three';
 
 /**
@@ -15,12 +15,12 @@ const OPEN_DIR = new Vector3(0.14, 0.2, 1).normalize();
 /** the floor shadow is made for a light page; here it would be a dark stain */
 const SHADOW = 0.5;
 const FOV = 24;
-/** room round the product: sizes at the left and below */
-const PAD = { left: 130, right: 56, top: 56, bottom: 112 };
+/** room round the product: sizes at the left and below, the number in an order on top */
+const PAD = { left: 130, right: 56, top: 96, bottom: 112 };
 const GAP = 64;
 const DIM_OFFSET_PX = 34;
-/** drawn larger than needed, then scaled down: clean edges */
-const SHARP = 2;
+/** drawn larger than needed, then scaled down: clean edges (more would strain a phone) */
+const SHARP = 1.5;
 
 /** what a part does in the picture, in `userData.picture` of its object */
 export type PicturePart =
@@ -30,6 +30,7 @@ export type PicturePart =
   | { kind: 'closedOnly' }
   /** belongs to the screen, not to the product (platform, section outline) */
   | { kind: 'screenOnly' }
+  /** lighter than on the screen */
   | { kind: 'shadow' }
   /** turned by the presentation: back to the front */
   | { kind: 'turntable' };
@@ -127,7 +128,7 @@ export function orderPicture(gl: WebGLRenderer, scene: Scene, size: PictureSize)
     visible: object.visible,
     opacity: part.kind === 'shadow' ? ((object as Mesh).material as Material).opacity : null,
   }));
-  const canvas = { width: gl.domElement.width, height: gl.domElement.height };
+  const screen = gl.getSize(new Vector2());
   const ratio = gl.getPixelRatio();
   try {
     const moves = pose(parts, false);
@@ -210,7 +211,7 @@ export function orderPicture(gl: WebGLRenderer, scene: Scene, size: PictureSize)
       if (opacity !== null) ((object as Mesh).material as Material).opacity = opacity;
     }
     gl.setPixelRatio(ratio);
-    gl.setSize(canvas.width / ratio, canvas.height / ratio, false);
+    gl.setSize(screen.x, screen.y, false);
   }
   return out.toDataURL('image/jpeg', 0.9);
 }

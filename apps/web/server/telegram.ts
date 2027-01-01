@@ -5,6 +5,7 @@ import {
   type LeadRecord,
   type Notifier,
   type NotifyOptions,
+  type OrderPart,
   type WorkshopSender,
 } from './types';
 
@@ -26,8 +27,8 @@ export function priceLine(lead: Pick<LeadRecord, 'price' | 'priceList' | 'quanti
   return `💰 Narx: <b>${som(lead.price)} so'm</b>${pieces}${demo}`;
 }
 
-/** what was ordered: size, colours, interior, doors (the sales message and the workshop's) */
-function productLines(lead: LeadRecord, notChosen: string[] = []): string[] {
+/** "80 × 60 × 220 sm" and "Rang: Дуб Сонома" of an application */
+function sizeAndColours(lead: LeadRecord) {
   // width × depth × height; the electric desk: its top's length × width (ADR-042)
   const cm = lead.sizeMm.split(' × ').map((x) => Math.round(Number(x) / 10));
   const sizeCm =
@@ -45,6 +46,12 @@ function productLines(lead: LeadRecord, notChosen: string[] = []): string[] {
   const colors =
     `${main}: ${lead.corpus}` +
     (lead.door && lead.door !== '—' ? ` · ${second}: ${lead.door}` : '');
+  return { sizeCm, colors };
+}
+
+/** what was ordered: size, colours, interior, doors (the sales message and the workshop's) */
+function productLines(lead: LeadRecord, notChosen: string[] = []): string[] {
+  const { sizeCm, colors } = sizeAndColours(lead);
   return [
     // ADR-050: a value the visitor never got to is the model's own, not a choice: left out
     `📐 ${escapeHtml(sizeCm)} (${escapeHtml(lead.sizeMm)} mm)`,
@@ -70,6 +77,97 @@ const orderLines = (lead: LeadRecord) => [
 const modelLine = (url?: string) =>
   url ? [`🔗 <a href="${escapeHtml(url).replace(/"/g, '&quot;')}">3D modelni ochish</a>`] : [];
 
+/** ADR-061: this message is the application's only copy: the office works from it */
+const unsavedLines = (unsaved: boolean) =>
+  unsaved
+    ? [
+        "⚠️ <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling.",
+      ]
+    : [];
+
+const customerLines = (lead: LeadRecord) => [
+  `👤 ${escapeHtml([lead.firstName, lead.lastName].filter(Boolean).join(' ') || 'Ism yozilmagan')}`,
+  `📞 ${escapeHtml(lead.phone)}`,
+];
+
+const goodsLines = (lead: LeadRecord) =>
+  readGoods(lead.goods).map(
+    (g) =>
+      `🪑 ${escapeHtml(g.name)} × ${g.quantity}: <b>${g.sum === null ? "narxi yo'q" : `${som(g.sum)} so'm`}</b>`,
+  );
+
+const sourceLines = (lead: LeadRecord) => [
+  `📍 Kiosk: ${escapeHtml(lead.kiosk || '—')} · Til: ${escapeHtml(lead.lang)}`,
+  `Holat: <b>${escapeHtml(lead.status)}</b>`,
+];
+
+/** the product's place in its order: "2/3" -> 2 of 3 */
+const placeOf = (lead: LeadRecord) => {
+  const [n, of] = lead.orderItem.split('/').map(Number);
+  return { n: n || 1, of: of || 1 };
+};
+
+/**
+ * ADR-063: several products of one customer in ONE message: who, then the products under the
+ * numbers on their pictures, then everything's sum. Each keeps its own application ID.
+ */
+export function orderText(
+  leads: LeadRecord[],
+  modelUrl: (lead: LeadRecord) => string | undefined = () => undefined,
+  { unsaved = false }: NotifyOptions = {},
+): string {
+  const first = leads[0]!;
+  const pieces = leads.reduce((n, l) => n + l.quantity, 0);
+  const all = placeOf(first).of;
+  const goods = leads.flatMap((l) => readGoods(l.goods));
+  const sums = [...leads.map((l) => l.price), ...goods.map((g) => g.sum)];
+  const known = sums.filter((s) => s !== null);
+  const demo = leads.some((l) => l.price !== null && isDemoPriceList(l.priceList));
+  return [
+    ...unsavedLines(unsaved),
+    `🆕 <b>Yangi buyurtma ${escapeHtml(first.orderId)}</b> · ${leads.length} xil, ${pieces} dona`,
+    // a resend after a fault: the others were told before, in their own message
+    ...(leads.length < all
+      ? [`ℹ️ Buyurtmada jami ${all} xil mahsulot: qolgani boshqa xabarda`]
+      : []),
+    ...customerLines(first),
+    ...leads.flatMap((lead) => {
+      const { sizeCm, colors } = sizeAndColours(lead);
+      const url = modelUrl(lead);
+      const price =
+        lead.price === null
+          ? null
+          : lead.quantity > 1
+            ? `${lead.quantity} × ${som(lead.price / lead.quantity)} = ${som(lead.price)} so'm`
+            : `${som(lead.price)} so'm`;
+      const last = [
+        ...(price ? [price] : []),
+        ...(url ? [`<a href="${escapeHtml(url).replace(/"/g, '&quot;')}">3D model</a>`] : []),
+      ];
+      return [
+        '',
+        `<b>${placeOf(lead).n}. ${escapeHtml(lead.product)}</b> · ${lead.quantity} dona · ${escapeHtml(lead.id)}`,
+        escapeHtml([sizeCm || `${lead.sizeMm} mm`, colors].join(' · ')),
+        ...(lead.sections ? [escapeHtml(lead.sections)] : []),
+        ...(lead.doors
+          ? [`${lead.templateId === 'pedestal' ? 'Asos' : 'Eshiklar'}: ${escapeHtml(lead.doors)}`]
+          : []),
+        ...(last.length > 0 ? [last.join(' · ')] : []),
+      ];
+    }),
+    '',
+    ...leads.flatMap(goodsLines),
+    ...(known.length > 0
+      ? [
+          `💰 <b>Jami: ${som(known.reduce((a, b) => a + b, 0))} so'm</b>` +
+            (known.length < sums.length ? " (narxi yo'qlari kirmagan)" : '') +
+            (demo ? ' · sinov narxi' : ''),
+        ]
+      : []),
+    ...sourceLines(first),
+  ].join('\n');
+}
+
 /**
  * Telegram message for a new application (HTML parse mode). The phone is written as
  * +998XXXXXXXXX so Telegram turns it into a tappable number. Customer input is escaped.
@@ -80,34 +178,23 @@ export function telegramText(
   { unsaved = false }: NotifyOptions = {},
 ): string {
   const request = lead.request ? readRequest(lead.request) : null;
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(' ');
   const price = priceLine(lead);
   return [
-    // ADR-061: this message is the application's only copy: the office works from it
-    ...(unsaved
-      ? [
-          "⚠️ <b>Jadvalga yozilmadi</b>: Google javob bermadi. Ariza /manager sahifasida ko'rinmasligi mumkin, mijozga shu xabar bo'yicha qo'ng'iroq qiling.",
-        ]
-      : []),
+    ...unsavedLines(unsaved),
     `🆕 <b>Yangi ariza ${escapeHtml(lead.id)}</b>${lead.product ? ` · ${escapeHtml(lead.product)}` : ''}`,
     // ADR-050: "Yordam so'radi", the step they stopped on, what they have not chosen yet
     ...(request?.parts ?? []).map((p, i) =>
       i === 0 ? `🙋 <b>${escapeHtml(p)}</b>` : `${i === 1 ? '📌' : '⏳'} ${escapeHtml(p)}`,
     ),
     ...orderLines(lead),
-    `👤 ${escapeHtml(name || 'Ism yozilmagan')}`,
-    `📞 ${escapeHtml(lead.phone)}`,
+    ...customerLines(lead),
     ...(request ? ['<b>Shu paytgacha tanlagani:</b>'] : []),
     ...productLines(lead, request?.notChosen),
     ...(price ? [price] : []),
     // ADR-058: finished goods, each with its sum (not in the price above)
-    ...readGoods(lead.goods).map(
-      (g) =>
-        `🪑 ${escapeHtml(g.name)} × ${g.quantity}: <b>${g.sum === null ? "narxi yo'q" : `${som(g.sum)} so'm`}</b>`,
-    ),
+    ...goodsLines(lead),
     ...modelLine(modelUrl),
-    `📍 Kiosk: ${escapeHtml(lead.kiosk || '—')} · Til: ${escapeHtml(lead.lang)}`,
-    `Holat: <b>${escapeHtml(lead.status)}</b>`,
+    ...sourceLines(lead),
   ].join('\n');
 }
 
@@ -146,8 +233,17 @@ export function workshopText(
   ].join('\n');
 }
 
-/** Telegram photo captions are limited to 1024 characters. */
+/** Telegram photo captions are limited to 1024 characters, counted without the markup. */
 const CAPTION_LIMIT = 1024;
+const shownLength = (html: string) =>
+  html.replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|gt|quot);/g, '&').length;
+
+const isPng = (bytes: Uint8Array) => bytes[0] === 0x89;
+const pictureFile = (lead: LeadRecord, bytes: Uint8Array): [Blob, string] => [
+  new Blob([bytes as BlobPart], { type: isPng(bytes) ? 'image/png' : 'image/jpeg' }),
+  `${lead.id}.${isPng(bytes) ? 'png' : 'jpg'}`,
+];
+const pdfCaption = (lead: LeadRecord) => `📄 ${lead.id}: chizma, ichki o'lchamlar va 3D model`;
 
 export interface TelegramConfig {
   token: string;
@@ -261,7 +357,7 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     form.append(
       'caption',
       kind === 'pdf'
-        ? `📄 ${lead.id}: chizma, ichki o'lchamlar va 3D model`
+        ? pdfCaption(lead)
         : kind === 'assembly'
           ? `📐 ${lead.id}: ustalar uchun chizma — ko'rinishlar, pozitsiyalar, spetsifikatsiya`
           : `🪚 ${lead.id}: GibLab — kesish va kromka`,
@@ -304,16 +400,12 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
     // the 3D page reads the sheet: an application that is not there has none
     const url = options.unsaved ? undefined : this.config.modelUrl?.(lead);
     const text = telegramText(lead, url, options);
-    if (renderPng && text.length <= CAPTION_LIMIT) {
+    if (renderPng && shownLength(text) <= CAPTION_LIMIT) {
       const form = new FormData();
       form.append('chat_id', this.config.chatId);
       form.append('caption', text);
       form.append('parse_mode', 'HTML');
-      form.append(
-        'photo',
-        new Blob([renderPng as BlobPart], { type: 'image/png' }),
-        `${lead.id}.png`,
-      );
+      form.append('photo', ...pictureFile(lead, renderPng));
       try {
         await this.call('sendPhoto', form);
         return;
@@ -321,10 +413,105 @@ export class TelegramNotifier implements Notifier, WorkshopSender {
         // the photo is a bonus: fall back to the text message
       }
     }
+    await this.sendText(text);
+  }
+
+  private async sendText(text: string): Promise<void> {
     await this.call(
       'sendMessage',
       JSON.stringify({ chat_id: this.config.chatId, text, parse_mode: 'HTML' }),
       { 'content-type': 'application/json' },
     );
+  }
+
+  /** 2 to 10 files in one message; the text under the first picture, or one under every document */
+  private async sendAlbum(
+    type: 'photo' | 'document',
+    files: { file: [Blob, string]; caption?: string; html?: boolean }[],
+  ): Promise<void> {
+    const form = new FormData();
+    form.append('chat_id', this.config.chatId);
+    form.append(
+      'media',
+      JSON.stringify(
+        files.map(({ caption, html }, i) => ({
+          type,
+          media: `attach://file${i}`,
+          ...(caption ? { caption } : {}),
+          ...(caption && html ? { parse_mode: 'HTML' } : {}),
+        })),
+      ),
+    );
+    files.forEach(({ file }, i) => form.append(`file${i}`, ...file));
+    await this.call('sendMediaGroup', form);
+  }
+
+  /**
+   * ADR-063: an order of several products: one message (the pictures as an album, the text under
+   * it), then the drawings together. As with one product, only the text has to arrive: a picture
+   * or a drawing that cannot be sent never fails the order.
+   */
+  async notifyOrder(order: OrderPart[], options: NotifyOptions = {}): Promise<void> {
+    if (order.length === 1) return this.notify(order[0]!.lead, order[0]!.render, options);
+    const leads = order.map((p) => p.lead);
+    const text = orderText(
+      leads,
+      // the 3D page reads the sheet: an application that is not there has none
+      (lead) => (options.unsaved ? undefined : this.config.modelUrl?.(lead)),
+      options,
+    );
+    const pictures = order.flatMap(({ lead, render }) =>
+      render ? [pictureFile(lead, render)] : [],
+    );
+    const fits = shownLength(text) <= CAPTION_LIMIT;
+    // too long for a caption: the text first, as its own message, the pictures under it
+    if (!fits || pictures.length === 0) await this.sendText(text);
+    if (pictures.length > 0) {
+      const caption = fits ? { caption: text, html: true } : {};
+      try {
+        if (pictures.length > 1)
+          await this.sendAlbum(
+            'photo',
+            pictures.map((file, i) => ({ file, ...(i === 0 ? caption : {}) })),
+          );
+        else {
+          const form = new FormData();
+          form.append('chat_id', this.config.chatId);
+          if (fits) {
+            form.append('caption', text);
+            form.append('parse_mode', 'HTML');
+          }
+          form.append('photo', ...pictures[0]!);
+          await this.call('sendPhoto', form);
+        }
+      } catch {
+        if (fits) await this.sendText(text);
+      }
+    }
+    await this.sendOrderPdfs(leads);
+  }
+
+  private async sendOrderPdfs(leads: LeadRecord[]): Promise<void> {
+    const made = await Promise.all(
+      leads.map(async (lead) => ({ lead, pdf: await build(this.config.orderPdf, lead) })),
+    );
+    const files = made.flatMap(({ lead, pdf }) => (pdf ? [{ lead, pdf }] : []));
+    try {
+      if (files.length === 1)
+        await this.sendDocument(this.config.chatId, files[0]!.lead, files[0]!.pdf, 'pdf');
+      else if (files.length > 1)
+        await this.sendAlbum(
+          'document',
+          files.map(({ lead, pdf }) => ({
+            file: [
+              new Blob([pdf as BlobPart], { type: 'application/pdf' }),
+              `Dafna-${lead.id}.pdf`,
+            ],
+            caption: pdfCaption(lead),
+          })),
+        );
+    } catch {
+      // the order is told; a drawing can be opened on /manager
+    }
   }
 }

@@ -22,6 +22,7 @@ import { ArrowLeftIcon, CheckIcon, CloseIcon, SpinnerIcon, WarningIcon } from '.
 import type { CartItem } from '../cart/cart';
 import { failKey } from '../lead/failKey';
 import { orderBody } from '../cart/orderBody';
+import type { CaptureFn } from '../viewer/renderCapture';
 import { OnScreenKeyboard } from './OnScreenKeyboard';
 import { autoCapitalize, backspace, insertText, type KeyboardLayout } from './keyboard';
 
@@ -57,7 +58,7 @@ export interface ContactScreenProps {
     order?: { ids?: string[]; assemblyPaths?: string[] },
   ) => void;
   /** PNG data URL of the 3D view (~1280 px wide), or null when unavailable */
-  captureRender?: () => string | null;
+  captureRender?: CaptureFn;
   /** injectable for tests */
   submit?: (body: SubmitRequest) => Promise<SubmitOutcome>;
 }
@@ -172,7 +173,7 @@ export function ContactScreen({
     }
     setStatus('submitting');
     setFailCode(null);
-    const { order, renderPng } = orderBody({
+    const { order, renderPng } = await orderBody({
       product,
       params,
       cart,

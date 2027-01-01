@@ -23,20 +23,23 @@ import { checkConfiguration, priceOfOrder, summaryColumns } from './application'
 import { assemblyPath } from './assemblyLink';
 import { makeApplicationId, tashkentTimestamp } from './ids';
 import { clientIp, type RateLimiter } from './rateLimit';
-import type { LeadRecord, LeadStore, Notifier, StoredLead } from './types';
+import type { LeadRecord, LeadStore, Notifier, OrderPart, StoredLead } from './types';
 import { within } from './within';
 
 /** Whole request body (JSON incl. the base64 renders). Vercel's own limit is 4.5 MB. */
 export const MAX_BODY_CHARS = 3_000_000;
-/** Decoded render PNG. */
+/** Decoded render (PNG or JPEG). */
 export const MAX_RENDER_BYTES = 2_000_000;
 /** Compact params JSON (a few hundred characters in practice). */
 export const MAX_PARAMS_CHARS = 4_000;
 
 const KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 const KIOSK_RE = /^[A-Za-z0-9_-]{1,40}$/;
-const PNG_PREFIX = 'data:image/png;base64,';
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
+/** ADR-063: the order picture is a JPEG; a page opened before that still sends a PNG */
+const PICTURES = [
+  { prefix: 'data:image/png;base64,', signature: [0x89, 0x50, 0x4e, 0x47] },
+  { prefix: 'data:image/jpeg;base64,', signature: [0xff, 0xd8, 0xff] },
+];
 
 /**
  * ADR-061: how long Google is waited for. The customer's page gives up after 15 s and the function
@@ -89,10 +92,12 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 /** Decodes and checks the optional render; undefined = absent, null = invalid. */
 function decodeRender(value: unknown): Uint8Array | undefined | null {
   if (value === undefined || value === null || value === '') return undefined;
-  if (typeof value !== 'string' || !value.startsWith(PNG_PREFIX)) return null;
-  const bytes = Buffer.from(value.slice(PNG_PREFIX.length), 'base64');
+  if (typeof value !== 'string') return null;
+  const format = PICTURES.find((p) => value.startsWith(p.prefix));
+  if (!format) return null;
+  const bytes = Buffer.from(value.slice(format.prefix.length), 'base64');
   if (bytes.length === 0 || bytes.length > MAX_RENDER_BYTES) return null;
-  if (!PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return null;
+  if (!format.signature.every((b, i) => bytes[i] === b)) return null;
   return new Uint8Array(bytes);
 }
 
@@ -418,14 +423,16 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
 
   const renderOf = (lead: LeadRecord) =>
     items.find((_, i) => itemKey(i) === lead.idempotencyKey)?.render;
+  // ADR-063: one order, one message
+  let delivered = false;
+  try {
+    if (saved.length > 0)
+      await deps.notifier.notifyOrder(saved.map((lead) => ({ lead, render: renderOf(lead) })));
+    delivered = true;
+  } catch (e) {
+    log('telegram_failed', { id: saved[0]!.id, message: (e as Error).message });
+  }
   for (const lead of saved) {
-    let delivered = false;
-    try {
-      await deps.notifier.notify(lead, renderOf(lead));
-      delivered = true;
-    } catch (e) {
-      log('telegram_failed', { id: lead.id, message: (e as Error).message });
-    }
     // a failed bookkeeping write leaves the row "pending": the cron then retries it later
     await deps.store
       .updateTelegram(lead, delivered ? 'sent' : 'failed', 1)
@@ -436,14 +443,16 @@ export async function handleSubmit(req: Request, deps: SubmitDeps): Promise<Resp
   // ADR-061: what the sheet did not take goes to the sales chat, marked so: the office calls from
   // there. Only when Telegram is silent too is the customer asked to send again (same key).
   const orderId = ids[0] ?? makeApplicationId(itemKey(0), now);
+  const unsaved: OrderPart[] = [];
+  for (let i = 0; i < items.length; i++) {
+    if (known[i] !== null) continue;
+    const id = ids[i] ?? (i === 0 ? orderId : makeApplicationId(itemKey(i), now));
+    ids[i] = id;
+    unsaved.push({ lead: leadOf(i, id, orderId), render: items[i]!.render });
+  }
   try {
-    for (let i = 0; i < items.length; i++) {
-      if (known[i] !== null) continue;
-      const id = ids[i] ?? (i === 0 ? orderId : makeApplicationId(itemKey(i), now));
-      ids[i] = id;
-      await deps.notifier.notify(leadOf(i, id, orderId), items[i]!.render, { unsaved: true });
-      log('application_unsaved', { id });
-    }
+    await deps.notifier.notifyOrder(unsaved, { unsaved: true });
+    for (const { lead } of unsaved) log('application_unsaved', { id: lead.id });
   } catch (e) {
     log('telegram_failed', { message: (e as Error).message });
     return fail(503, 'storage_failed');

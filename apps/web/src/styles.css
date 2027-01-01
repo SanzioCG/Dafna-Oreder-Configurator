@@ -5154,6 +5154,10 @@ html[data-sinov] .app {
   display: grid;
   gap: var(--space-3);
 }
+.test-message img {
+  width: 100%;
+  border-radius: var(--radius-card);
+}
 .test-message pre {
   margin: 0;
   white-space: pre-wrap;

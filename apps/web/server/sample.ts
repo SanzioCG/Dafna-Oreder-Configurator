@@ -42,28 +42,39 @@ export async function handleSample(req: Request, deps: SampleDeps): Promise<Resp
   const answer = await handleSubmit(req, {
     store: new MemoryLeadStore(),
     notifier: {
-      async notify(lead, render) {
-        const marked = {
-          ...lead,
-          id: sampleId(lead.id),
-          orderId: lead.orderId && sampleId(lead.orderId),
-        };
-        const modelUrl = linkOf(marked);
+      notify(lead, render) {
+        return this.notifyOrder([{ lead, render }]);
+      },
+      // ADR-063: an order of several products is one message
+      async notifyOrder(order) {
+        const marked = order.map(({ lead, render }) => ({
+          render,
+          lead: {
+            ...lead,
+            id: sampleId(lead.id),
+            orderId: lead.orderId && sampleId(lead.orderId),
+          },
+        }));
         const message: SampleMessage = {
-          id: marked.id,
+          id: marked[0]!.lead.id,
           text: '',
-          ...(modelUrl ? { modelUrl } : {}),
+          pictures: [],
+          products: marked.map(({ lead }) => {
+            const modelUrl = linkOf(lead);
+            return { id: lead.id, name: lead.product, ...(modelUrl ? { modelUrl } : {}) };
+          }),
         };
+        const urlOf = (l: LeadRecord) => message.products.find((p) => p.id === l.id)?.modelUrl;
         await new TelegramNotifier({
           token: 'sample',
           chatId: 'sample',
           fetch: keepIn(message),
-          modelUrl: () => modelUrl,
+          modelUrl: urlOf,
           orderPdf: async (l) => {
             const input = orderPdfInput(l);
-            return input ? buildOrderPdf({ ...input, modelUrl }) : null;
+            return input ? buildOrderPdf({ ...input, modelUrl: urlOf(l) }) : null;
           },
-        }).notify(marked, render);
+        }).notifyOrder(marked);
         messages.push(message);
       },
     },
@@ -77,14 +88,15 @@ export async function handleSample(req: Request, deps: SampleDeps): Promise<Resp
   if (!answer.ok) return answer;
   const { id, ids } = (await answer.json()) as { id: string; ids?: string[] };
   // ADR-053: the customer's links work in a test too, the product is in them
-  const paths = messages.flatMap((m) =>
-    m.modelUrl ? [ASSEMBLY_PATH + new URL(m.modelUrl).search] : [],
+  const products = messages.flatMap((m) => m.products);
+  const paths = products.flatMap((p) =>
+    p.modelUrl ? [ASSEMBLY_PATH + new URL(p.modelUrl).search] : [],
   );
   const body: SampleAnswer = {
     id: sampleId(id),
     status: 'submitted',
     ...(ids ? { ids: ids.map(sampleId) } : {}),
-    ...(paths.length === messages.length ? { assemblyPath: paths[0], assemblyPaths: paths } : {}),
+    ...(paths.length === products.length ? { assemblyPath: paths[0], assemblyPaths: paths } : {}),
     sample: messages,
   };
   return new Response(JSON.stringify(body), {
@@ -98,10 +110,18 @@ function keepIn(message: SampleMessage): typeof fetch {
   return async (_url, init) => {
     const body = init?.body;
     if (body instanceof FormData) {
-      const file = body.get('document');
-      if (file instanceof Blob)
-        message.pdf = Buffer.from(await file.arrayBuffer()).toString('base64');
-      else message.text = String(body.get('caption') ?? '');
+      const media = JSON.parse(String(body.get('media') ?? '[]')) as { caption?: string }[];
+      for (const [, file] of body) {
+        if (!(file instanceof Blob)) continue;
+        const data = Buffer.from(await file.arrayBuffer()).toString('base64');
+        if (file.type === 'application/pdf') {
+          const product = message.products.find((p) => `Dafna-${p.id}.pdf` === (file as File).name);
+          if (product) product.pdf = data;
+        } else {
+          message.pictures.push(`data:${file.type};base64,${data}`);
+          message.text ||= String(body.get('caption') ?? media[0]?.caption ?? '');
+        }
+      }
     } else message.text = (JSON.parse(String(body)) as { text: string }).text;
     return new Response('{"ok":true}', { status: 200 });
   };
